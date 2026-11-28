@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
+import { parsePendingStep } from '../../composables/useAdFreeOffer'
 import { viewerLoadsAdsense, viewerShowsAds } from '../../utils/adFree'
 
 const source = (path: string) => readFileSync(resolve(__dirname, '../..', path), 'utf8')
@@ -73,7 +74,7 @@ describe('who sees ads', () => {
 
   it('asks a signed-out reader to sign in first, then goes on to the offer by itself', () => {
     const offer = source('composables/useAdFreeOffer.ts')
-    expect(offer).toMatch(/store\.openDialog\(\)/)
+    expect(offer).toMatch(/store\.openDialog\('ad-free'\)/)
     expect(offer).toMatch(/router\.push\(to\)/)
     for (const file of [
       'components/AdFreeHeaderButton.vue',
@@ -85,5 +86,33 @@ describe('who sees ads', () => {
       // The router's own click handler would navigate before the sign-in step could cancel it.
       expect(sfc.slice(0, sfc.indexOf('</template>')), file).not.toMatch(/<NuxtLink|:to="/)
     }
+  })
+
+  it('says why it asks, and offers no guest account on the way to removing ads', () => {
+    const dialog = source('components/AuthDialog.vue')
+    expect(dialog).toMatch(/store\.dialogReason === 'ad-free'/)
+    expect(dialog).toMatch(/engagementAccount\.signInAdFree/)
+    const guest = dialog.indexOf('signInAsGuest')
+    expect(dialog.lastIndexOf('<template v-if="!adFree">', guest)).toBeGreaterThan(-1)
+    expect(source('pages/cuenta/sin-publicidad.vue')).toMatch(/store\.openDialog\('ad-free'\)/)
+  })
+
+  it('resumes the step after a sign-in that left the page, only inside the site and for a while', () => {
+    const now = 1_000_000_000
+    const raw = (path: unknown, at: unknown) => JSON.stringify({ path, at })
+    expect(parsePendingStep(raw('/cuenta/sin-publicidad', now - 60_000), now)).toBe(
+      '/cuenta/sin-publicidad'
+    )
+    expect(parsePendingStep(raw('/en/cuenta/sin-publicidad', now), now)).toBe(
+      '/en/cuenta/sin-publicidad'
+    )
+    expect(parsePendingStep(raw('/cuenta/sin-publicidad', now - 16 * 60_000), now)).toBeNull()
+    expect(parsePendingStep(raw('/cuenta/sin-publicidad', now + 60_000), now)).toBeNull()
+    expect(parsePendingStep(raw('//evil.example/x', now), now)).toBeNull()
+    expect(parsePendingStep(raw('https://evil.example/x', now), now)).toBeNull()
+    expect(parsePendingStep(raw(42, now), now)).toBeNull()
+    expect(parsePendingStep('not json', now)).toBeNull()
+    expect(parsePendingStep(null, now)).toBeNull()
+    expect(source('plugins/ad-free.client.ts')).toMatch(/resumeAdFreeAfterSignIn\(store, router\)/)
   })
 })

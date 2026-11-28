@@ -7,6 +7,7 @@
 // signs in mid-visit and turns out to be a donor gets one reload, and only if the loader ran.
 import { decideFromHint, isAdFreeActive } from '~/utils/adFree'
 import { readAdFreeHint, useAdFree, writeAdFreeHint } from '~/composables/useAdFree'
+import { resumeAdFreeAfterSignIn } from '~/composables/useAdFreeOffer'
 import { hasStoredFirebaseSession } from '~/services/firebaseLazy'
 
 const WAIT_FOR_SERVER_MS = 4000
@@ -73,7 +74,11 @@ export default defineNuxtPlugin({
       )
     }
 
+    const router = useRouter()
     onNuxtReady(() => {
+      // A «Quitar anuncios» sign-in that left the page (Discord comes back to /cuenta) goes on to
+      // the offer once the account is in (composables/useAdFreeOffer.ts).
+      resumeAdFreeAfterSignIn(store, router)
       const plan = decideFromHint(readAdFreeHint(), new Date())
       if (plan.status !== 'wait') viewer.value = plan.status
       void settle(plan).catch(() => {
