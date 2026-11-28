@@ -439,7 +439,7 @@ async function start() {
   if (!store.isLoggedIn) {
     continueAfterSignIn.value = true
     track('ad_free_sign_in_prompt', { value: amount, currency: limits.value.currency })
-    store.openDialog()
+    store.openDialog('ad-free')
     return
   }
   starting.value = true
