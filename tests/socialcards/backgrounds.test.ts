@@ -13,6 +13,20 @@ describe("validScene", () => {
     expect(validScene("x ".repeat(400))).toBeNull();
     expect(validScene(undefined)).toBeNull();
   });
+
+  it("refuses a scene made of writing or of money, which the model would have to letter", () => {
+    // From the first dry run on the VPS (2026-11-28).
+    expect(
+      validScene(
+        "A weathered chalkboard hangs outside a corner almacén in Ciudad Vieja, its price numbers in faded chalk unchanged for weeks."
+      )
+    ).toBeNull();
+    expect(validScene("A wooden kitchen table with a loose bundle of banknotes held by a rubber band.")).toBeNull();
+    expect(validScene("A shop window with a sign announcing a sale, morning light on the glass.")).toBeNull();
+    expect(
+      validScene("A worn wooden clock above an empty almacén counter at dusk, a chair pulled out from a table.")
+    ).not.toBeNull();
+  });
 });
 
 describe("imagePrompt", () => {

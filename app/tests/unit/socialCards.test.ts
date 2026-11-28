@@ -209,7 +209,11 @@ describe('la lista de grabados', () => {
     for (const kind of DATA_KINDS) {
       expect(DATA_SCENES[kind]).toHaveLength(DATA_VARIANTS)
       for (const scene of DATA_SCENES[kind]) {
-        expect(scene).not.toMatch(/\d|\$|sign\b|banknote|flag/i)
+        // Lo que el modelo tendría que ESCRIBIR (lo dibuja mal) o que se lee como una cifra nuestra.
+        // El job rechaza lo mismo (`WRITTEN_THINGS`, classes/socialcards/backgrounds.ts).
+        expect(scene).not.toMatch(
+          /\d|\$|\b(?:numbers?|prices?|signs?|labels?|banknotes?|flags?|newspapers?|magazines?|calendars?|chalk\w*|screens?|receipts?)\b/i
+        )
       }
     }
   })
