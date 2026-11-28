@@ -4,41 +4,38 @@
   <span v-if="shown" ref="root" class="ad-free-link" :class="`ad-free-link--${variant}`">
     <VBtn
       v-if="variant === 'button'"
-      :to="localePath('/cuenta/sin-publicidad')"
+      :href="offerPath"
       variant="flat"
       color="primary"
       size="small"
       prepend-icon="mdi-cancel"
       class="text-none ad-free-link__btn"
-      @click="select"
+      @click.prevent="start(placement)"
     >
       {{ label }}
     </VBtn>
     <!-- Inside an ad's label row: plain small text, no icon, and a 24px target that does not make
-         the row taller (the unit's reserved height is the anti-CLS measure). -->
-    <NuxtLink
+         the row taller (the unit's reserved height is the anti-CLS measure).
+         Plain anchors, not NuxtLink: the router's own click handler would navigate before the
+         sign-in step could cancel it (useAdFreeOffer). Before hydration they still work as links. -->
+    <a
       v-else-if="variant === 'inline'"
-      :to="localePath('/cuenta/sin-publicidad')"
+      :href="offerPath"
       class="ad-free-link__inline"
-      @click="select"
+      @click.prevent="start(placement)"
     >
       {{ label }}
-    </NuxtLink>
-    <NuxtLink
-      v-else
-      :to="localePath('/cuenta/sin-publicidad')"
-      class="ad-free-link__a"
-      @click="select"
-    >
+    </a>
+    <a v-else :href="offerPath" class="ad-free-link__a" @click.prevent="start(placement)">
       <VIcon size="18" aria-hidden="true">mdi-cancel</VIcon>
       {{ label }}
-    </NuxtLink>
+    </a>
   </span>
 </template>
 
 <script setup lang="ts">
 import { viewerShowsAds } from '~/utils/adFree'
-import { adFreeOffered, promotionParams, type AdFreeSlot } from '~/utils/adFreeFunnel'
+import { promotionParams, type AdFreeSlot } from '~/utils/adFreeFunnel'
 import { isExtraLocale } from '~/utils/locales'
 import { observeFirstImpression } from '~/utils/newsletterFunnel'
 
@@ -49,13 +46,11 @@ const props = withDefaults(
   }
 )
 
-const localePath = useLocalePath()
 const { locale } = useI18n()
 const track = useTrack()
 const viewer = useAdFreeViewer()
-const offered = adFreeOffered(
-  useRuntimeConfig().public.adFree as { mercadopago?: boolean; paypal?: boolean }
-)
+// Signed out, the sign-in popup comes first and the offer follows by itself (useAdFreeOffer).
+const { offered, offerPath, start } = useAdFreeOffer()
 // `unknown` (SSR, hydration) keeps it: hiding it for everyone until the answer would move the page.
 const shown = computed(() => offered && viewerShowsAds(viewer.value))
 
@@ -70,10 +65,6 @@ const label = computed(() => {
   if (locale.value === 'pt') return 'Navegar sem anúncios'
   return english ? 'Browse without ads' : 'Navegá sin anuncios'
 })
-
-function select() {
-  track('select_promotion', promotionParams(props.placement))
-}
 
 const root = ref<HTMLElement | null>(null)
 let stop: (() => void) | null = null

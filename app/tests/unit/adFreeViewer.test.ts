@@ -57,4 +57,33 @@ describe('who sees ads', () => {
     expect(link).toBeLessThan(ins)
     expect(slot).not.toMatch(/mdi-close|aria-label="Cerrar/)
   })
+
+  // 2026-11-28: on a phone the home showed an ad and no way out of it. The manual unit carries the
+  // link on its label, but most of what a phone shows is Auto Ads, placed by Google where nothing of
+  // ours can sit next to them. The fixed app bar carries the button on every page with ads.
+  it('puts «Quitar anuncios» in the app bar on every page that may carry ads', () => {
+    const layout = source('layouts/default.vue')
+    const bar = layout.slice(layout.indexOf('<VAppBar'), layout.indexOf('</VAppBar>'))
+    expect(bar).toMatch(/<AdFreeHeaderButton \/>/)
+    const button = source('components/AdFreeHeaderButton.vue')
+    // The loader's own route gate, and `unknown` keeps it: rendered on the server, never popping in.
+    expect(button).toMatch(/offered && scriptAllowed\.value && viewerShowsAds\(viewer\.value\)/)
+    expect(button).not.toMatch(/ClientOnly|viewerLoadsAdsense/)
+  })
+
+  it('asks a signed-out reader to sign in first, then goes on to the offer by itself', () => {
+    const offer = source('composables/useAdFreeOffer.ts')
+    expect(offer).toMatch(/store\.openDialog\(\)/)
+    expect(offer).toMatch(/router\.push\(to\)/)
+    for (const file of [
+      'components/AdFreeHeaderButton.vue',
+      'components/AdFreeLink.vue',
+      'components/AdFreeNudge.vue',
+    ]) {
+      const sfc = source(file)
+      expect(sfc, file).toMatch(/useAdFreeOffer\(\)/)
+      // The router's own click handler would navigate before the sign-in step could cancel it.
+      expect(sfc.slice(0, sfc.indexOf('</template>')), file).not.toMatch(/<NuxtLink|:to="/)
+    }
+  })
 })

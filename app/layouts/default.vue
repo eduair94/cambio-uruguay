@@ -180,6 +180,9 @@
         <!-- Hidden on phones: the drawer header carries its own ThemeToggle, and
              the 48px it costs here is what pushed the language menu off-screen. -->
         <ThemeToggle class="d-none d-sm-flex" />
+        <!-- «Quitar anuncios» on every page with ads, phones included: most of what a phone shows
+             is Auto Ads, which nothing of ours can sit next to (components/AdFreeHeaderButton.vue). -->
+        <AdFreeHeaderButton />
         <AccountMenu />
         <LanguageMenu />
       </div>
@@ -639,6 +642,16 @@ useSchemaOrg([
 @media (max-width: 359.98px) {
   .logo_image {
     max-width: 30vw;
+  }
+}
+
+/* With «Quitar anuncios» in the bar (components/AdFreeHeaderButton.vue) the bar has no slack left
+   at 360px: flex squeezed the logo to 108px and it touched the button (measured 2026-11-28, logo
+   right edge = action cluster left edge = 212px). 27vw leaves ~10px. Where :has() is missing they
+   just touch; nothing overflows. */
+@media (max-width: 419.98px) {
+  .app-bar:has(.ad-free-header-btn) .logo_image {
+    max-width: 27vw;
   }
 }
 
