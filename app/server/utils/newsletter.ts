@@ -7,6 +7,7 @@ import { aiMarkdownToEmailHtml, cleanAiCommentary } from '../../utils/newsletter
 import { rentalSurveyUrl } from '../../utils/rentalFeedback'
 import { isExtraLocale } from '../../utils/locales'
 import { offMarketSide } from '../../utils/marketOutlier'
+import { newsletterRecommendation } from './newsletterRecommendation'
 
 export type NewsletterLang = 'es' | 'en' | 'pt'
 
@@ -80,6 +81,8 @@ export function buildDailyTelegram(data: DigestData, lang: NewsletterLang): stri
     lines.push('', TG_NEWS[lang])
     for (const n of data.news.slice(0, 3)) lines.push(`• [${n.title}](${n.link}) — _${n.source}_`)
   }
+  const rec = newsletterRecommendation(data.date, lang)
+  if (rec) lines.push('', `${rec.label}: [${rec.name}](${rec.url}), ${rec.text}`)
   lines.push('', 'https://cambio-uruguay.com/newsletter')
   return lines.join('\n')
 }
@@ -354,6 +357,12 @@ ${news.map(n => `<li><a href="${esc(n.link)}" style="color:#1565c0;">${esc(n.tit
 </ul>`
     : ''
 
+  // A site we recommend (`newsletterRecommendation.ts`): its own URL, no attribution of ours.
+  const rec = newsletterRecommendation(data.date, lang)
+  const recHtml = rec
+    ? `<p style="margin:22px 0 0;padding:12px 14px;background:#f0f6ff;border-radius:8px;font-size:14px;line-height:1.6;color:#333;"><strong>${esc(rec.label)}:</strong> <a href="${esc(rec.url)}" style="color:#1565c0;font-weight:700;">${esc(rec.name)}</a>, ${esc(rec.text)}</p>`
+    : ''
+
   const html = `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>
 <body style="margin:0;background:#f4f5f7;font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;">
 <span style="display:none;opacity:0;color:#f4f5f7;">${L.preheader}</span>
@@ -376,6 +385,7 @@ ${news.map(n => `<li><a href="${esc(n.link)}" style="color:#1565c0;">${esc(n.tit
     </table>
     ${aiHtml}
     ${newsHtml}
+    ${recHtml}
     <div style="margin:24px 0 0;text-align:center;">
       <a href="${esc(site)}" style="display:inline-block;background:#16c784;color:#fff;text-decoration:none;padding:12px 24px;border-radius:8px;font-weight:700;">cambio-uruguay.com</a>
     </div>
@@ -400,6 +410,7 @@ ${news.map(n => `<li><a href="${esc(n.link)}" style="color:#1565c0;">${esc(n.tit
     data.ai,
     '',
     ...news.map(n => `- ${n.title} (${n.source}) ${n.link}`),
+    ...(rec ? ['', `${rec.label}: ${rec.name} (${rec.url}), ${rec.text}`] : []),
     '',
     site,
     ...(survey
