@@ -2,6 +2,7 @@
 import { VideosSnapshotModel, type VideoItem } from '../../models/VideosSnapshot'
 import { connectDb } from '../../utils/db'
 import { fetchRateInputs } from '../../utils/linkedinUsd'
+import { socialCardUrl } from '../../utils/socialCardUrl'
 import { fetchBrouDay, fetchBrouEvolution } from '../../utils/xMarket'
 import { summarizeUsd } from '../../../utils/linkedinPosts'
 import { scheduleVideoTweets, videoXItem } from '../../../utils/videoPosts'
@@ -99,10 +100,11 @@ export default defineEventHandler(async event => {
   const [{ post, missing }, videos] = await Promise.all([slotPost(slot, now), loadVideos()])
   const since = Date.parse(X_VIDEOS_SINCE)
   const plan = scheduleVideoTweets(videos ?? [], now)
+  // Cada tuit sale con su tarjeta (`utils/socialCards.ts`): `{{EntryImageUrl}}` en el applet.
   const items = [
     ...(post ? [slotItem(slot, post)] : []),
     ...plan.released.filter(s => s.at.getTime() >= since).map(videoXItem),
-  ]
+  ].map(item => ({ ...item, image: socialCardUrl(item.card) }))
 
   setResponseHeader(event, 'content-type', 'application/rss+xml; charset=utf-8')
   setResponseHeader(

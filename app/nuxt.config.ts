@@ -1629,6 +1629,10 @@ export default defineNuxtConfig({
     },
     // Server-side API URL (for SSR requests)
     apiBaseServer: process.env.NUXT_API_BASE_SERVER || 'http://104.234.204.107:3528',
+    // Signs the image URL of every post in /feeds/x.xml and /feeds/linkedin.xml (utils/socialCards.ts).
+    // The SAME value as SOCIAL_CARD_SECRET in the root .env: the API refuses to draw a card whose
+    // signature it cannot check. Empty: the feeds fall back to the page's OG image.
+    socialCardSecret: process.env.SOCIAL_CARD_SECRET || '',
     // Server-side proxy that resolves eBay item metadata (FlareSolverr-backed)
     // for the import-cart "add from URL" flow. eBay's Akamai bot shield 403s a
     // direct server fetch, so we hit this proxy for ebay.* hosts. Baked from .env

@@ -16,6 +16,7 @@
 import { LINKEDIN_SITE, cdata, escapeXml } from './linkedinPosts'
 import { TCO_URL_LENGTH, TWEET_LIMIT, tweetLength, type XFeedItem } from './xPosts'
 import { getVideoTopicPage } from './videoTopics'
+import { videoCard } from './socialCards'
 
 /** Lo que el feed necesita de cada video del snapshot (`VideoItem`). */
 export interface TweetableVideo {
@@ -248,12 +249,15 @@ export function videoTweet(v: TweetableVideo): VideoTweet {
  */
 export function videoXItem({ video, at }: ScheduledVideo): XFeedItem {
   const tweet = videoTweet(video)
+  const title = cleanVideoTitle(video.title) || video.title.trim()
+  const slug = video.topics.find(t => getVideoTopicPage(t)) ?? null
   return {
     guid: `cambio-uruguay-video-${video.videoId}`,
-    title: cleanVideoTitle(video.title) || video.title,
+    title,
     link: tweet.url,
     at,
     message: tweet.message,
+    card: videoCard(slug, video.channelName.trim(), title),
   }
 }
 

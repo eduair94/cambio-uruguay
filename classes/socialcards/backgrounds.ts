@@ -1,0 +1,216 @@
+// Draws the engravings behind the social cards (pm2 `currency-social-images`).
+//
+// The app decides WHAT gets a background (`GET /api/social/backgrounds`: every guide, every LinkedIn
+// post, a few variants per data post, one per video topic) because the app owns the posts; this job
+// only fulfils the list. Per missing (or changed) key:
+//   1. Claude, on the plan's API credit (classes/llm.ts), reads the post and writes the scene to
+//      draw: art direction only. The words on the card are never Claude's: the title is the post's
+//      own first sentence, written by hand ("que no suene a IA", docs/app/LINKEDIN_FEED.md), and the
+//      figures come from the post. The data posts bring their own scene.
+//   2. OpenAI's image model draws the scene in the site's one illustrative register: the banknote
+//      vignette engraving of DESIGN.md, navy ink on white paper, the subject in the right half.
+//   3. The JPEG goes to `socialbackgrounds` (APP DB).
+// A background is drawn ONCE per key and reused every time that post comes round again, so after
+// the first runs the job costs nothing until a post is added or rewritten.
+//
+// The cards never wait for this: until a key has its engraving, the API prints the card on plain
+// paper with the post's first sentence as the title. Nothing published depends on a run succeeding.
+import { createHash } from "crypto";
+import { askJSON, llmConfigured } from "../llm";
+import { SocialBackground, SocialImageSpend } from "./model";
+import { CreditsExhaustedError, generateImage } from "./openai";
+
+export interface BackgroundRequest {
+  key: string;
+  /** The post, for Claude to read (guides, LinkedIn posts, video topics). */
+  text?: string;
+  /** A ready scene, in English (data posts): drawn as is, no Claude call. */
+  scene?: string;
+}
+
+export const STYLE =
+  "A fine-line intaglio engraving in the manner of the vignette on a banknote, printed in a single " +
+  "navy ink on plain white paper: dense parallel hatching and cross-hatching, crisp burin lines, no " +
+  "color fills, no gray wash.";
+export const COMPOSITION =
+  "Composition: the subject sits in the right half of a landscape frame; the left 45% is empty white " +
+  "paper with nothing drawn on it.";
+export const EXCLUSIONS =
+  "Absolutely no text, letters, digits, currency signs, logos, brand names, flags, portraits or " +
+  "banknote denominations anywhere in the image.";
+
+export function imagePrompt(scene: string): string {
+  return `${STYLE} Subject: ${scene.trim()} ${COMPOSITION} ${EXCLUSIONS}`;
+}
+
+export function requestHash(req: BackgroundRequest): string {
+  return createHash("sha1")
+    .update(JSON.stringify([req.text ?? "", req.scene ?? ""]))
+    .digest("hex")
+    .slice(0, 16);
+}
+
+// ---- the scene -------------------------------------------------------------------------------
+
+const SYSTEM = [
+  "You art-direct the social cards of cambio-uruguay.com, a Uruguayan website about exchange rates",
+  "and everyday money (salaries, rent, debts, cards, buying things). Every post gets one illustration,",
+  "a fine-line banknote-style engraving in navy ink; the post's own words are set beside it in type.",
+].join(" ");
+
+const SCHEMA = {
+  type: "object",
+  properties: {
+    scene: { type: "string" },
+  },
+  required: ["scene"],
+  additionalProperties: false,
+};
+
+function scenePrompt(req: BackgroundRequest): string {
+  return [
+    "The post (Spanish, from Uruguay):",
+    "<<<",
+    (req.text ?? "").trim(),
+    ">>>",
+    "",
+    "Return JSON with:",
+    "- scene: in English, 25 to 70 words. ONE concrete, everyday scene or object that makes the post's",
+    "  point visible as a quiet visual metaphor. Uruguayan settings are welcome (a Montevideo almacén,",
+    "  the Rambla, Ciudad Vieja, a feria, a bus, a kitchen table with bills). Describe only what is",
+    "  drawn: objects, place, light. No close-up faces, no screens or signs with writing, no money with",
+    "  denominations, no flags, no logos or brands.",
+  ].join("\n");
+}
+
+/** Claude's scene, or null when it is unusable (too short to draw, too long to be one scene). */
+export function validScene(raw: unknown): string | null {
+  if (typeof raw !== "string") return null;
+  const scene = raw.replace(/\s+/g, " ").trim();
+  return scene.length >= 40 && scene.length <= 700 ? scene : null;
+}
+
+export async function writeScene(req: BackgroundRequest): Promise<string | null> {
+  if (req.scene) return req.scene;
+  if (!req.text || !llmConfigured()) return null;
+  const reply = await askJSON<{ scene?: string }>(scenePrompt(req), SCHEMA, {
+    system: SYSTEM,
+    maxOutputTokens: 300,
+    cacheSystem: true,
+  });
+  return validScene(reply?.scene);
+}
+
+// ---- the run -----------------------------------------------------------------------------------
+
+export const monthKey = (d = new Date()): string => d.toISOString().slice(0, 7);
+
+export async function fetchRequests(base: string): Promise<BackgroundRequest[]> {
+  const res = await fetch(`${base}/api/social/backgrounds`, {
+    headers: { "user-agent": "CambioUruguayBot/1.0 (+https://cambio-uruguay.com)" },
+    signal: AbortSignal.timeout(60_000),
+  });
+  if (!res.ok) throw new Error(`/api/social/backgrounds respondió ${res.status}`);
+  const json = (await res.json()) as { items?: BackgroundRequest[] };
+  const items = Array.isArray(json.items) ? json.items : [];
+  return items.filter((i) => i && typeof i.key === "string" && /^[a-z0-9:_-]{3,80}$/i.test(i.key));
+}
+
+export interface RunOptions {
+  maxImages: number;
+  monthlyCapUsd: number;
+  dryRun: boolean;
+}
+
+export interface RunSummary {
+  requested: number;
+  missing: number;
+  drawn: number;
+  failed: number;
+  skippedNoScene: number;
+  spentUsd: number;
+  monthUsd: number;
+  stoppedBy: "done" | "per-run" | "monthly-cap" | "credits" | null;
+}
+
+/** The keys that need drawing: never drawn, or drawn from a post that has changed since. */
+export async function missingRequests(requests: BackgroundRequest[]): Promise<BackgroundRequest[]> {
+  const stored = await SocialBackground.find({}, { _id: 0, key: 1, hash: 1 }).lean<{ key: string; hash: string }[]>();
+  const have = new Map(stored.map((d) => [d.key, d.hash]));
+  return requests.filter((r) => have.get(r.key) !== requestHash(r));
+}
+
+export async function runSocialImages(requests: BackgroundRequest[], opts: RunOptions): Promise<RunSummary> {
+  const missing = await missingRequests(requests);
+  const month = monthKey();
+  const spend = await SocialImageSpend.findOne({ month }).lean<{ usd?: number }>();
+  let monthUsd = spend?.usd ?? 0;
+  const summary: RunSummary = {
+    requested: requests.length,
+    missing: missing.length,
+    drawn: 0,
+    failed: 0,
+    skippedNoScene: 0,
+    spentUsd: 0,
+    monthUsd,
+    stoppedBy: null,
+  };
+
+  for (const req of missing) {
+    if (summary.drawn >= opts.maxImages) {
+      summary.stoppedBy = "per-run";
+      break;
+    }
+    // A medium 1536×1024 drawing measured US$ 0.035; leave room for one more before the cap.
+    if (monthUsd + 0.06 > opts.monthlyCapUsd) {
+      summary.stoppedBy = "monthly-cap";
+      break;
+    }
+    try {
+      const scene = await writeScene(req);
+      if (!scene) {
+        summary.skippedNoScene++;
+        continue;
+      }
+      if (opts.dryRun) {
+        console.log(`[social-images] (dry-run) ${req.key}: ${scene}`);
+        summary.drawn++;
+        continue;
+      }
+      const drawn = await generateImage(imagePrompt(scene));
+      await SocialBackground.updateOne(
+        { key: req.key },
+        {
+          $set: {
+            key: req.key,
+            hash: requestHash(req),
+            image: drawn.image,
+            scene,
+            model: drawn.model,
+            costUsd: drawn.costUsd,
+            createdAt: new Date(),
+          },
+        },
+        { upsert: true }
+      );
+      await SocialImageSpend.updateOne({ month }, { $inc: { usd: drawn.costUsd, images: 1 } }, { upsert: true });
+      monthUsd += drawn.costUsd;
+      summary.spentUsd += drawn.costUsd;
+      summary.drawn++;
+      console.log(
+        `[social-images] ${req.key}: ${Math.round(drawn.image.length / 1024)} KB · US$ ${drawn.costUsd.toFixed(3)}`
+      );
+    } catch (error) {
+      if (error instanceof CreditsExhaustedError) {
+        console.warn(`[social-images] sin crédito de OpenAI este mes: ${error.message}`);
+        summary.stoppedBy = "credits";
+        break;
+      }
+      summary.failed++;
+      console.warn(`[social-images] ${req.key}: ${(error as Error).message}`);
+    }
+  }
+  if (!summary.stoppedBy) summary.stoppedBy = "done";
+  summary.monthUsd = monthUsd;
+  return summary;
+}
