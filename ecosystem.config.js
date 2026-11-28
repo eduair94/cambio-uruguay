@@ -1141,6 +1141,20 @@ module.exports = {
       log_date_format: "YYYY-MM-DD HH:mm Z",
     },
     {
+      // Social cards (classes/socialcards/): draws, once per post, the engraving behind the image
+      // every LinkedIn/X post carries (OpenAI image model on the ChatGPT plan's credit, scene and
+      // headline by Claude on the plan's credit). Hourly with a per-run budget: it works through the
+      // backlog in the first hours and then finds nothing to draw. The API renders the cards
+      // (GET /social-card); this job only fills `socialbackgrounds`. Needs APP_MONGO_URI and
+      // OPENAI_IMAGES_API_KEY (without the key it exits 0 and cards print on plain paper).
+      name: "currency-social-images",
+      autorestart: false,
+      exec_mode: "fork",
+      script: "dist/sync_social_images.js",
+      cron_restart: "34 * * * *",
+      log_date_format: "YYYY-MM-DD HH:mm Z",
+    },
+    {
       // Apps útiles (/apps-utiles-uruguay). Reads the public Google Play and App Store listing of
       // every app in classes/usefulapps/catalog.ts (robots-allowed pages only, ~230 requests at
       // 1.5 s) and writes icon, rating, last version and availability into the Nuxt app's

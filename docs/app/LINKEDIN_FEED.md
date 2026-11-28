@@ -66,11 +66,12 @@ Para rearmarlo desde cero (modo *Classic*, no *Chat*):
    `https://cambio-uruguay.com/feeds/linkedin.xml` → *Create trigger*. (No usar "New feed item
    matches", que filtra por palabra.)
 3. **Then That** → buscar **LinkedIn** → *Connect* (pide entrar con la cuenta de LinkedIn) →
-   **Share an update** → en el mensaje dejar sólo el ingrediente `{{EntryContent}}` (borrar lo que
-   IFTTT precarga) → *Create action*.
-   - Variante con imagen: **Share an update with image**, mensaje `{{EntryContent}}` e imagen
-     `{{EntryImageUrl}}` (el feed trae la OG image de la página en `enclosure` y `media:content`).
-     Probarla una vez: si IFTTT no llena `EntryImageUrl`, volver a "Share an update".
+   **Share an update with image** → mensaje sólo `{{EntryContent}}` (borrar lo que IFTTT precarga)
+   e imagen `{{EntryImageUrl}}` → *Create action*.
+   - **Desde el 28/11/2026 cada post lleva su tarjeta** (`docs/app/SOCIAL_CARDS.md`): un grabado
+     dibujado para ese post con su primera oración encima (el lunes, las cifras del dólar). El feed
+     la trae en `enclosure` y `media:content`; sin `SOCIAL_CARD_SECRET` en `app/.env`, vuelve a la
+     OG image de la página.
    - No usar **Share a link**: el texto ya trae la URL al pie y quedaría duplicada.
 4. *Continue* → nombre del applet → apagar "Receive notifications when this Applet runs" → *Finish*.
 

@@ -15,6 +15,8 @@
 // prescripción hay que oponerla") a la magnitud. La única cifra viva es la del post del dólar de
 // los lunes, que se calcula en el momento con las mismas guardas que la portada.
 
+import { contentCard, usdCard, type SocialCard } from './socialCards'
+
 export const LINKEDIN_SITE = 'https://cambio-uruguay.com'
 
 /** Primer día de la rotación: `LINKEDIN_POSTS[0]` sale este día. */
@@ -30,6 +32,8 @@ export interface LinkedinPost {
   path: string
   /** Párrafos separados por una línea en blanco. Sin la URL: se agrega al renderizar. */
   text: string
+  /** La imagen del post (`utils/socialCards.ts`). Sin ella, el grabado y el titular de este post. */
+  card?: SocialCard
 }
 
 // El orden alterna familias (dinero, trabajo, vivienda, deudas, compras, cosas que medí armando el
@@ -420,7 +424,18 @@ export function dollarPost(s: UsdSnapshot, weekIndex: number): LinkedinPost {
     ]
     text = variants[((weekIndex % variants.length) + variants.length) % variants.length]!
   }
-  return { id: 'dolar-lunes', path: '/', text }
+  const card = usdCard(
+    {
+      sell,
+      where: s.cheapestNames,
+      buy,
+      buyWhere: s.bestBuyNames,
+      brou: s.brouSell === null ? null : formatRate(s.brouSell),
+    },
+    'El dólar del lunes',
+    weekIndex
+  )
+  return { id: 'dolar-lunes', path: '/', text, card }
 }
 
 // ---- qué post corresponde a qué día ------------------------------------------------------------
@@ -508,7 +523,15 @@ export function linkedinUrl(path: string): string {
   return path === '/' ? `${LINKEDIN_SITE}/` : `${LINKEDIN_SITE}${path}`
 }
 
-/** La OG image que el sitio ya genera para cada ruta (`/__og-image__/image/<ruta>/og.png`). */
+/** Qué dice la imagen del post: la del lunes trae sus cifras; las demás, su grabado y su titular. */
+export function linkedinCard(post: LinkedinPost): SocialCard {
+  return post.card ?? contentCard(`li:${post.id}`, post.text)
+}
+
+/**
+ * La OG image que el sitio ya genera para cada ruta (`/__og-image__/image/<ruta>/og.png`). Es el
+ * respaldo de la tarjeta: la usa el feed sólo si el servidor no tiene con qué firmar una.
+ */
 export function linkedinImageUrl(path: string): string {
   return `${LINKEDIN_SITE}/__og-image__/image${path === '/' ? '' : path}/og.png`
 }
@@ -530,9 +553,14 @@ export const cdata = (s: string) => `<![CDATA[${s.split(']]>').join(']]]]><![CDA
  * RSS 2.0 con UN solo ítem: el post vigente. IFTTT dispara por cada `guid` nuevo, y el `guid` es
  * la fecha, así que una edición posterior del texto nunca se vuelve a publicar.
  */
-export function renderLinkedinFeed(date: string, post: LinkedinPost, now: Date): string {
+export function renderLinkedinFeed(
+  date: string,
+  post: LinkedinPost,
+  now: Date,
+  cardImage: string | null = null
+): string {
   const url = linkedinUrl(post.path)
-  const image = linkedinImageUrl(post.path)
+  const image = cardImage ?? linkedinImageUrl(post.path)
   const title = post.text.trim().split('\n')[0]!.slice(0, 140)
   const pubDate = postInstant(date)
   return [

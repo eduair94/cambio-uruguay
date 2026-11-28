@@ -23,6 +23,7 @@ import {
   type LinkedinRateRow,
   type UsdSnapshot,
 } from './linkedinPosts'
+import { cardNames, contentCard, dataBackground, usdCard, type SocialCard } from './socialCards'
 
 export interface XPost {
   id: string
@@ -30,6 +31,8 @@ export interface XPost {
   path: string
   /** El tuit sin la URL (se agrega al pie). Con la URL contada como 23, tiene que entrar en 280. */
   text: string
+  /** La imagen del tuit (`utils/socialCards.ts`). Sin ella, la de una guía: su grabado y su titular. */
+  card?: SocialCard
 }
 
 /** Lunes de inicio de la rotación de guías: `X_GUIDES[0]` sale ese día a la tarde. */
@@ -384,7 +387,18 @@ export function dollarTweet(s: UsdSnapshot, date: string): XPost {
     ]
     text = variants[mod(daysSinceXEpoch(date), variants.length)]!
   }
-  return { id: 'dolar-hoy', path: '/', text }
+  const card = usdCard(
+    {
+      sell,
+      where: s.cheapestNames,
+      buy,
+      buyWhere: s.bestBuyNames,
+      brou: s.brouSell === null ? null : formatRate(s.brouSell),
+    },
+    `Dólar hoy · ${label}`,
+    daysSinceXEpoch(date)
+  )
+  return { id: 'dolar-hoy', path: '/', text, card }
 }
 
 // ---- el cierre del dólar ----------------------------------------------------------------------
@@ -427,10 +441,22 @@ export function closeTweet(c: CloseSnapshot, date: string): XPost | null {
     `Cierre del ${label}: el BROU ${up ? 'subió' : 'bajó'} el dólar ${amount}, de $ ${open} a $ ${last}.\n\nSi tenés que comprar, la casa más barata a esta hora lo vende a $ ${sell} (${where}).`,
     `El dólar ${up ? 'sube' : 'baja'} ${amount} en el día: el BROU lo vende a $ ${last} (arrancó en $ ${open}).\n\nMás barato ahora: $ ${sell} en ${where}.`,
   ]
+  const card: SocialCard = {
+    v: 1,
+    bg: dataBackground('cierre', daysSinceXEpoch(date)),
+    k: `Cierre · ${label}`,
+    t: `El dólar ${up ? 'subió' : 'bajó'} ${amount} en el BROU`,
+    r: [
+      ['El BROU empezó el día en', `$ ${open}`],
+      ['A esta hora', `$ ${last}`],
+      ['Más barato para comprar ahora', `$ ${sell}`, cardNames(c.cheapestNames)],
+    ],
+  }
   return {
     id: 'dolar-cierre',
     path: '/',
     text: variants[mod(daysSinceXEpoch(date), variants.length)]!,
+    card,
   }
 }
 
@@ -518,10 +544,28 @@ export function weekTweet(w: WeekSnapshot, date: string): XPost {
     `La semana del dólar: el ${dia} el BROU lo vendía a $ ${close}, ${change}.${record}\n\nEl histórico, día por día:`,
     `Cómo terminó la semana: dólar a $ ${close} en el BROU el ${dia}, ${change}.${record}\n\nLa serie completa:`,
   ]
+  const title = w.high
+    ? 'El dólar, el más caro en seis meses'
+    : w.low
+      ? 'El dólar, el más barato en seis meses'
+      : diff === 0
+        ? 'El dólar terminó la semana igual'
+        : `El dólar terminó la semana ${moveLabel(diff)} ${diff > 0 ? 'más caro' : 'más barato'}`
+  const card: SocialCard = {
+    v: 1,
+    bg: dataBackground('semana', Math.floor(daysSinceXEpoch(date) / 7)),
+    k: 'La semana del dólar',
+    t: title,
+    r: [
+      [`BROU, el ${dia}`, `$ ${close}`],
+      ['Una semana antes', `$ ${prev}`],
+    ],
+  }
   return {
     id: 'dolar-semana',
     path: '/historico/brou/usd',
     text: variants[mod(Math.floor(daysSinceXEpoch(date) / 7), variants.length)]!,
+    card,
   }
 }
 
@@ -593,10 +637,22 @@ export function travelTweet(r: CurrencySnapshot, date: string): XPost {
     `¿Viajás a Brasil o vas a la frontera? El real más barato hoy en Uruguay: $ ${sell} (${where}).${brou}\n\n¿Reales o dólares? Los dos precios del día, lado a lado:`,
     `Real hoy, ${label}: lo más barato para comprar es $ ${sell} (${where}).${brou}\n\nAntes de cambiar, fijate si te conviene más llevar dólares y cambiar allá:`,
   ]
+  const rows: [string, string, string?][] = [
+    ['Más barato para comprar', `$ ${sell}`, cardNames(r.cheapestNames)],
+  ]
+  if (brou) rows.push(['BROU', `$ ${formatRate(r.brouSell!)}`])
+  const card: SocialCard = {
+    v: 1,
+    bg: dataBackground('real', Math.floor(daysSinceXEpoch(date) / 7)),
+    k: `Real hoy · ${label}`,
+    t: 'El real más barato en Uruguay',
+    r: rows,
+  }
   return {
     id: 'real-viaje',
     path: '/llevar-dolares-o-reales-a-brasil',
     text: variants[mod(Math.floor(daysSinceXEpoch(date) / 7), variants.length)]!,
+    card,
   }
 }
 
@@ -621,6 +677,10 @@ export interface XFeedItem {
   link: string
   at: Date
   message: string
+  /** Qué dice la imagen del tuit. La ruta la firma y la pone en `image`. */
+  card: SocialCard
+  /** URL de la imagen (la tarjeta firmada), o nada si el servidor no tiene con qué firmarla. */
+  image?: string | null
 }
 
 /** El ítem de un turno. El `guid` es el mismo que antes de sumar turnos: nada se vuelve a tuitear. */
@@ -631,6 +691,7 @@ export function slotItem(slot: XSlot, post: XPost): XFeedItem {
     link: urlFor(post.path),
     at: slot.at,
     message: xMessage(post),
+    card: post.card ?? contentCard(`x-guia:${post.id}`, post.text, 'Guía'),
   }
 }
 
@@ -664,11 +725,17 @@ export function renderXFeed(items: readonly XFeedItem[], now: Date): string {
       `<guid isPermaLink="false">${escapeXml(item.guid)}</guid>`,
       `<pubDate>${item.at.toUTCString()}</pubDate>`,
       `<description>${cdata(item.message)}</description>`,
+      ...(item.image
+        ? [
+            `<enclosure url="${escapeXml(item.image)}" type="image/png" length="0"/>`,
+            `<media:content url="${escapeXml(item.image)}" medium="image" type="image/png"/>`,
+          ]
+        : []),
       '</item>',
     ])
   return [
     '<?xml version="1.0" encoding="UTF-8"?>',
-    '<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">',
+    '<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:media="http://search.yahoo.com/mrss/">',
     '<channel>',
     '<title>Cambio Uruguay en X</title>',
     `<link>${LINKEDIN_SITE}/</link>`,

@@ -52,7 +52,10 @@ los turnos con número hace tres lecturas al backend.
 <https://ifttt.com/applets/W2Pzb7FA>. "RSS Feed: New feed item" con
 `https://cambio-uruguay.com/feeds/x.xml` → "X (Twitter): Post a tweet" con la cuenta
 **cambio_uruguay** y sólo `{{EntryContent}}` como texto. "AI Action assist" APAGADO, "Notify me if
-this fails to run" prendido. X arma sola la tarjeta del link con la OG image de la página.
+this fails to run" prendido. **Desde el 28/11/2026 la acción es "Post a tweet with image"** con
+`{{EntryImageUrl}}`: cada ítem del feed trae su tarjeta (`docs/app/SOCIAL_CARDS.md`; el dólar, el
+cierre, la semana y el real con sus cifras, las guías con su primera oración, los videos con su
+título). Un tuit con imagen no muestra la tarjeta del enlace; el enlace sigue en el texto.
 
 **La cuenta de IFTTT tiene DOS cuentas de X conectadas**: `checkleaked` (otro proyecto, con sus
 propios applets "API → Post Tweet") y `cambio_uruguay`. IFTTT sólo admite una segunda cuenta por
