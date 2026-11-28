@@ -42,7 +42,12 @@ mismo commit; si no, se borra el código de `b`. Nunca se deja un experimento ve
 
 ## Pasos de consola (los hace el dueño)
 
-### GA4: registrar las dimensiones (sin esto `ab_report` contesta error)
+### GA4: registrar las dimensiones — HECHO el 2026-11-28
+
+Registradas desde el Chrome del dueño: `q` (evento) y `ab_jubilaciones`, `ab_seguimiento` y
+`ab_alquiler_tarjeta` (usuario). GA4 junta desde ese día. Lo que sigue queda como referencia.
+
+### GA4: registrar las dimensiones (cómo, si hubiera que rehacerlo)
 
 La cuenta de servicio del sitio es **Lectora** en la propiedad: la API de administración contestó 403
 el 2026-11-28. Dos caminos:
@@ -58,7 +63,20 @@ el 2026-11-28. Dos caminos:
 
 GA4 junta cada dimensión desde el día en que se registra: no es retroactivo.
 
-### AdSense: el anuncio automático arriba del título (experimento nativo)
+### AdSense: el anuncio automático arriba del título — EN CURSO desde el 2026-11-28
+
+Creado desde el Chrome del dueño, con su OK para iniciarlo antes del 2/12 (la lectura del bucle de
+AdSense queda con ese factor de confusión, anotado en `docs/seo/adsense-growth-loop.md`): «Sin anuncio
+arriba del título en guías y páginas sueltas (CLS) — 28/11/2026», id 7144800639637090, del 28/11/2026
+al 26/2/2027, 50 % de los usuarios, aplicación automática **desactivada**. La variación excluye las
+zonas *in‑page* de arriba del H1 en el diseño de las guías y en el de las páginas sueltas; las de
+después de la primera respuesta siguen habilitadas. Se lee en AdSense → Optimización → Experimentos.
+
+Notado al configurarlo: Auto Ads ofrece zonas ENTRE los enlaces del bloque «Seguí leyendo» de arriba
+(`RelatedInline`). Si eso baja sus clics, es candidato a la próxima zona excluida (en otro experimento,
+no en éste).
+
+### AdSense: cómo se armó (referencia)
 
 La unidad *in-page* de Auto Ads que entra arriba del H1 en el celular mueve la página (CLS 0,17–0,29
 en casi todas las sesiones de Clarity de la guía de jubilaciones, la 1.ª página de entrada) y se
