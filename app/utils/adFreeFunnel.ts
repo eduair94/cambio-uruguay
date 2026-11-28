@@ -18,6 +18,8 @@ export type AdFreeSlot =
   | 'account-menu'
   | 'footer'
   | 'ad-label'
+  /** The app-bar button on every page with ads (components/AdFreeHeaderButton.vue). */
+  | 'header'
 
 /** Pages with ads seen in this browser (one per route change), the engagement signal. */
 export const NUDGE_PAGEVIEWS_KEY = 'cu_adfree_pv'

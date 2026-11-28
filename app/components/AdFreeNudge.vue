@@ -23,18 +23,23 @@
           color="primary"
           variant="flat"
           class="text-none ad-free-nudge__cta"
-          :to="offerPath"
-          @click="select"
+          :href="offerPath"
+          @click.prevent="start(slot, { content_path: route.path })"
         >
           Quitar anuncios
         </VBtn>
         <VBtn variant="text" size="small" class="text-none" @click="dismiss">Ahora no</VBtn>
       </div>
     </template>
-    <NuxtLink v-else :to="offerPath" class="ad-free-nudge__link" @click="select">
+    <a
+      v-else
+      :href="offerPath"
+      class="ad-free-nudge__link"
+      @click.prevent="start(slot, { content_path: route.path })"
+    >
       <VIcon size="16">mdi-cancel</VIcon>
       Navegá sin anuncios
-    </NuxtLink>
+    </a>
   </aside>
 </template>
 
@@ -57,7 +62,6 @@ import {
 import { observeFirstImpression } from '~/utils/newsletterFunnel'
 
 const route = useRoute()
-const localePath = useLocalePath()
 const track = useTrack()
 const viewer = useAdFreeViewer()
 const { scriptAllowed } = useAds()
@@ -66,7 +70,8 @@ const configured = (useRuntimeConfig().public.adFree ?? {}) as {
   paypal?: boolean
 }
 
-const offerPath = computed(() => localePath('/cuenta/sin-publicidad'))
+// Signed out, the sign-in popup comes first and the offer follows by itself (useAdFreeOffer).
+const { offerPath, start } = useAdFreeOffer()
 // "desde $ 200": the smallest suggestion of the first medium offered.
 const fromAmount = computed(() => {
   const limits = configured.mercadopago ? AD_FREE_AMOUNTS.mercadopago : AD_FREE_AMOUNTS.paypal
@@ -104,10 +109,6 @@ function onVisible() {
     session?.setItem(`${NUDGE_SESSION_KEY}:link`, '1')
   }
   track('view_promotion', { ...promotionParams(slot.value), content_path: route.path })
-}
-
-function select() {
-  track('select_promotion', { ...promotionParams(slot.value), content_path: route.path })
 }
 
 function dismiss() {
