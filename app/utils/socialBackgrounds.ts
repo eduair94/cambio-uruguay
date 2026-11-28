@@ -29,10 +29,10 @@ export const DATA_SCENES: Readonly<Record<DataKind, readonly string[]>> = Object
   dolar: [
     'The wooden counter of an old exchange house in Ciudad Vieja, Montevideo, with a brass bell, a ledger and a small scale, the arched window behind it opening onto the street.',
     'A row of exchange-house storefronts along the main avenue of downtown Montevideo in the morning, awnings rolled out, the Palacio Salvo tower rising at the end of the street.',
-    'An old-fashioned flip board of an exchange house, its blank tiles mid-turn, above a counter with a glass partition and a small coin tray.',
+    'The glass partition of an exchange-house window, a small coin tray beneath it and a brass desk lamp, the street reflected in the glass.',
     'Two hands exchanging a folded envelope across a counter, with a stack of plain coins and a pocket calculator beside them, seen from the side.',
     'The Rambla of Montevideo at dawn with a lone person walking toward the city, a briefcase in hand, the river calm and the buildings catching the first light.',
-    'A balance scale on a desk weighing two small stacks of plain coins, a fountain pen and a folded newspaper beside it, a window with Montevideo rooftops behind.',
+    'A balance scale on a desk weighing two small stacks of plain coins, a fountain pen and a pair of reading glasses beside it, a window with Montevideo rooftops behind.',
   ],
   cierre: [
     'The Montevideo skyline at dusk from the port, the Palacio Salvo silhouetted, a few lit windows and a ship moored at the quay.',
@@ -43,11 +43,11 @@ export const DATA_SCENES: Readonly<Record<DataKind, readonly string[]>> = Object
     'A rolled-down metal shutter of a small shop in Montevideo, a padlock and a bicycle leaning against the wall at sunset.',
   ],
   semana: [
-    'A wall calendar with its pages lifting in a breeze above a desk with a ledger and a mate gourd, morning light from a window.',
+    'A desk by a window on a Sunday morning with a closed ledger, a mate gourd and a thermos, a potted plant on the sill and the light coming in low.',
     'The Rambla of Montevideo on a quiet Sunday morning, a couple of cyclists, fishermen at the rocks and the long curve of the coast.',
     'A Sunday street market (feria) in a Montevideo neighborhood, stalls with fruit and crates, awnings and a church tower behind.',
     'An open ledger with a ribbon bookmark, a magnifying glass and a pocket watch resting on its pages, on a wooden table.',
-    'A newspaper kiosk on a Montevideo corner on a Sunday morning, magazines clipped in rows, a tree and a bench beside it.',
+    'A plane tree and an empty bench on a quiet Montevideo corner on a Sunday morning, shutters closed and a dog asleep on the sidewalk.',
     'A spiral staircase climbing a tall old building in Ciudad Vieja, seen from below, light pouring from a skylight.',
   ],
   real: [

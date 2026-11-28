@@ -78,27 +78,53 @@ function scenePrompt(req: BackgroundRequest): string {
     "- scene: in English, 25 to 70 words. ONE concrete, everyday scene or object that makes the post's",
     "  point visible as a quiet visual metaphor. Uruguayan settings are welcome (a Montevideo almacén,",
     "  the Rambla, Ciudad Vieja, a feria, a bus, a kitchen table with bills). Describe only what is",
-    "  drawn: objects, place, light. No close-up faces, no screens or signs with writing, no money with",
-    "  denominations, no flags, no logos or brands.",
+    "  drawn: objects, place, light. Nothing that carries writing or figures: no numbers, prices,",
+    "  signs, labels, chalkboards, screens, receipts or calendars. No banknotes or money with",
+    "  denominations (plain coins are fine), no close-up faces, no flags, no logos or brands.",
   ].join("\n");
 }
 
-/** Claude's scene, or null when it is unusable (too short to draw, too long to be one scene). */
+/**
+ * What a scene must not ask for: anything the image model would have to WRITE. It draws numbers and
+ * letters badly, and a price on a chalkboard next to a post about the dollar reads as a figure we
+ * published. The first dry run on the VPS (2026-11-28) asked for "price numbers in faded chalk" and
+ * for bundles of banknotes; the exclusions at the end of the image prompt do not reliably undo a
+ * subject that is made of writing.
+ */
+export const WRITTEN_THINGS =
+  /\b(numbers?|numerals?|digits?|figures?|prices?|written|writing|handwrit\w*|lettering|letters?|words?|text|labels?|signs?|signage|posters?|banknotes?|bills? of|notes? of|currency|chalk\w*|screens?|displays?|receipts?|calendars?|newspapers?|magazines?)\b/i;
+
+/** Claude's scene, or null when it is unusable: too short to draw, too long to be one scene, or made of writing. */
 export function validScene(raw: unknown): string | null {
   if (typeof raw !== "string") return null;
   const scene = raw.replace(/\s+/g, " ").trim();
-  return scene.length >= 40 && scene.length <= 700 ? scene : null;
+  if (scene.length < 40 || scene.length > 700) return null;
+  return WRITTEN_THINGS.test(scene) ? null : scene;
 }
 
+/** Two tries: a refused scene gets a second chance with the reason, then the key waits for the next run. */
 export async function writeScene(req: BackgroundRequest): Promise<string | null> {
-  if (req.scene) return req.scene;
+  // The hand-written data scenes pass the same check: one with a folded newspaper in it was drawn
+  // before the check existed.
+  if (req.scene) return validScene(req.scene);
   if (!req.text || !llmConfigured()) return null;
-  const reply = await askJSON<{ scene?: string }>(scenePrompt(req), SCHEMA, {
-    system: SYSTEM,
-    maxOutputTokens: 300,
-    cacheSystem: true,
-  });
-  return validScene(reply?.scene);
+  let prompt = scenePrompt(req);
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const reply = await askJSON<{ scene?: string }>(prompt, SCHEMA, {
+      system: SYSTEM,
+      maxOutputTokens: 300,
+      cacheSystem: true,
+    });
+    const scene = validScene(reply?.scene);
+    if (scene) return scene;
+    prompt =
+      `${scenePrompt(req)}
+
+Your previous scene was refused because it contained something the engraver ` +
+      "would have to write or that is money (numbers, prices, signs, labels, screens, chalkboards, " +
+      "banknotes, receipts). Describe only objects, places and light that carry no writing at all.";
+  }
+  return null;
 }
 
 // ---- the run -----------------------------------------------------------------------------------
