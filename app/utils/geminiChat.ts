@@ -4,11 +4,15 @@
 // Pure functions over an injected fetch, so the loop is testable without a network.
 
 export const GEMINI_API = 'https://generativelanguage.googleapis.com/v1beta'
-/** Every toolset: the whole site (sitio), today's rates (cambio) and the three directories. */
+/**
+ * Every toolset: the whole site (sitio), today's rates (cambio), the three directories and the
+ * official INE statistics (ine, github.com/eduair94/ine-uruguay-mcp).
+ */
 export const CHAT_MCP_URL =
-  'https://mcp.cambio-uruguay.com/mcp?toolsets=sitio,cambio,alquileres,autos,productos'
+  'https://mcp.cambio-uruguay.com/mcp?toolsets=sitio,cambio,alquileres,autos,productos,ine'
 export const GEMINI_KEY_STORAGE = 'cu_gemini_key'
-export const MAX_TOOL_ROUNDS = 8
+// The INE flow alone is five calls in a fixed order (operation → tables → variables → values → data).
+export const MAX_TOOL_ROUNDS = 10
 
 /** Said instead of failing when the model is still calling tools at the round limit. */
 export const ROUND_LIMIT_TEXT =
@@ -51,7 +55,15 @@ export function parseRpcBody(text: string): { result?: unknown; error?: { messag
   return JSON.parse(data[data.length - 1]!)
 }
 
-export function createMcpClient(fetchImpl: Fetch, url = CHAT_MCP_URL) {
+/** One id per chat: the MCP server is stateless and keys the INE five-step order by it. */
+export function chatSessionId(): string {
+  const c = globalThis.crypto as Crypto | undefined
+  return c?.randomUUID
+    ? c.randomUUID()
+    : `chat-${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`
+}
+
+export function createMcpClient(fetchImpl: Fetch, url = CHAT_MCP_URL, session = chatSessionId()) {
   let id = 0
   async function rpc<T>(method: string, params: Record<string, unknown> = {}): Promise<T> {
     const res = await fetchImpl(url, {
@@ -59,6 +71,7 @@ export function createMcpClient(fetchImpl: Fetch, url = CHAT_MCP_URL) {
       headers: {
         'content-type': 'application/json',
         accept: 'application/json, text/event-stream',
+        'x-mcp-client-session': session,
       },
       body: JSON.stringify({ jsonrpc: '2.0', id: ++id, method, params }),
     })
@@ -228,6 +241,11 @@ export const TOOL_STATUS: Record<string, string> = {
   search_site: 'Buscando en el sitio',
   read_page: 'Leyendo la página',
   site_sections: 'Mirando las secciones del sitio',
+  ine_select_operation: 'Buscando la estadística en el catálogo del INE',
+  ine_select_multiple_tables: 'Eligiendo la tabla del INE',
+  ine_select_multiple_table_groups: 'Leyendo la planilla oficial del INE',
+  ine_select_multiple_values: 'Eligiendo las series del INE',
+  ine_select_multiple_table_data: 'Trayendo los datos del INE',
   get_rates: 'Mirando las cotizaciones',
   best_house: 'Buscando la mejor casa de cambio',
   convert: 'Convirtiendo',
@@ -241,6 +259,7 @@ export const CHAT_INSTRUCTIONS = [
   'Sos el asistente de cambio-uruguay.com. Ayudás con todo lo que publica el sitio: cotizaciones, guías (impuestos, aduana y compras en el exterior, tarjetas, bancos, préstamos, sueldo, alquilar), herramientas, y los directorios de alquileres, autos usados y productos. Usá SOLAMENTE las herramientas disponibles.',
   'Preguntas generales o "¿dónde está…?": buscá con search_site, respondé con lo que dice el sitio y citá cada página como [título](url). Cotizaciones de hoy: herramientas de cambio. Avisos: herramientas de alquileres, autos o productos.',
   'Para comprar monopatines o bicicletas eléctricas usá search_products con vertical monopatines o bicicletas-electricas y los filtros pedidos. Para precios y ofertas usá ese catálogo, no cifras de pasajes antiguos de search_site. Para normativa o guías consultá search_site/read_page. Incluí el enlace al buscador devuelto por la herramienta y el aviso original; no inventes autonomía, potencia ni disponibilidad.',
+  'Cifras oficiales de Uruguay (inflación/IPC, salarios, salario mínimo, desempleo, ingresos, pobreza, alquileres del INE, UI/UR/BPC, población): usá las herramientas ine_* en su orden (operación → tablas → variables → valores → datos) y citá el período exacto y la planilla oficial del INE como [INE: nombre de la tabla](url).',
   'Si el sitio no cubre el tema, decilo; no respondas de memoria como si fuera información del sitio.',
   'Respondé en español rioplatense, claro y breve, en markdown sin LaTeX (las cuentas en texto: "lo ganado en el semestre ÷ 12"). Links siempre como [texto](url): la página del sitio de donde sale cada dato, el aviso original y la ficha.',
   'Si faltan datos para buscar bien, preguntá todo lo que falte en UN solo mensaje; si alcanza, buscá sin preguntar.',

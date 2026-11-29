@@ -10,7 +10,9 @@ The MCP server runs as a pm2 process (`currency-mcp`, defined in the repo-root
 ssh root@104.234.204.107 -p 2223
 cd /path/to/cambio-uruguay
 git pull
-cd mcp && npm ci && npm run build && cd ..
+# npm install, not npm ci: mcp/package-lock.json is gitignored, so a new dependency
+# (ine-uruguay-mcp, a github: dependency built on install) is never in the server's lock.
+cd mcp && npm install --no-audit --no-fund && npm run build && cd ..
 ```
 
 ## 2. Start / reload pm2
@@ -25,7 +27,7 @@ Verify locally on the box:
 
 ```bash
 curl -s http://localhost:8788/health      # → {"status":"ok","toolsets":[...]}
-# tools per toolset (29 at /mcp, 8 at /mcp/alquileres, 6 at /mcp/autos, 5 at /mcp/productos, 3 at /mcp/sitio):
+# tools per toolset (34 at /mcp, 8 at /mcp/alquileres, 6 at /mcp/autos, 5 at /mcp/productos, 3 at /mcp/sitio, 5 at /mcp/ine):
 curl -s -X POST http://localhost:8788/mcp/alquileres \
   -H "content-type: application/json" -H "accept: application/json, text/event-stream" \
   -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}' | grep -o '"name":"[a-z_]*"' | sort -u

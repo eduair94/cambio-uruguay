@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import type { CambioApi } from "../src/api";
 import { CAR_TOOLS } from "../src/register/cars";
 import { EXCHANGE_TOOLS } from "../src/register/exchange";
+import { INE_TOOLS } from "../src/register/ine";
 import { PRODUCT_TOOLS } from "../src/register/products";
 import { RENTAL_TOOLS } from "../src/register/rentals";
 import { SITE_TOOLS } from "../src/register/sitio";
@@ -34,11 +35,11 @@ async function connect(toolsets?: Toolset[], routes: Record<string, unknown> = {
 const names = async (client: Client) => (await client.listTools()).tools.map((t) => t.name).sort();
 
 describe("buildServer", () => {
-  it("exposes every toolset by default (29 tools)", async () => {
+  it("exposes every toolset by default (34 tools)", async () => {
     const client = await connect();
-    const all = [...EXCHANGE_TOOLS, ...RENTAL_TOOLS, ...CAR_TOOLS, ...PRODUCT_TOOLS, ...SITE_TOOLS].sort();
+    const all = [...EXCHANGE_TOOLS, ...RENTAL_TOOLS, ...CAR_TOOLS, ...PRODUCT_TOOLS, ...SITE_TOOLS, ...INE_TOOLS].sort();
     expect(await names(client)).toEqual(all);
-    expect(all).toHaveLength(29);
+    expect(all).toHaveLength(34);
     const prompts = (await client.listPrompts()).prompts.map((p) => p.name).sort();
     expect(prompts).toEqual(["analizar-dolar-hoy", "buscar-alquiler", "buscar-auto-usado", "comparar-barrios", "equipar-casa", "evaluar-auto", "evaluar-aviso-alquiler"]);
     expect(client.getInstructions()).toContain("rank_rentals_for_household");
@@ -55,6 +56,10 @@ describe("buildServer", () => {
     expect(await names(sitio)).toEqual([...SITE_TOOLS].sort());
     expect(sitio.getInstructions()).toContain("search_site");
     expect(sitio.getInstructions()).not.toContain("rank_rentals_for_household");
+    const ine = await connect(["ine"]);
+    expect(await names(ine)).toEqual([...INE_TOOLS].sort());
+    expect(ine.getInstructions()).toContain("ine_select_operation");
+    expect(ine.getInstructions()).not.toContain("search_site");
   });
 
   it("marks site tools read-only", async () => {

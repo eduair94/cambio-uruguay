@@ -26,6 +26,7 @@ const REGISTERED: Record<string, string[]> = {
   productos: registeredTools('products.ts', 'PRODUCT_TOOLS'),
   sitio: registeredTools('sitio.ts', 'SITE_TOOLS'),
   cambio: registeredTools('exchange.ts', 'EXCHANGE_TOOLS'),
+  ine: registeredTools('ine.ts', 'INE_TOOLS'),
 }
 
 describe('/buscar-con-ia', () => {

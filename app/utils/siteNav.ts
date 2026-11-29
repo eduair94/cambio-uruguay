@@ -4986,6 +4986,25 @@ export const NAV_SECTIONS: readonly NavSection[] = Object.freeze([
         ],
       },
       {
+        // El MCP de código abierto del INE (github.com/eduair94/ine-uruguay-mcp): copia del diseño
+        // del MCP del INE de España sobre las planillas del INE uruguayo. Demo en vivo de los cinco
+        // pasos contra mcp.cambio-uruguay.com/mcp/ine. Datos de la página en utils/ineMcp.ts.
+        to: '/mcp-ine-uruguay',
+        labelKey: 'nav.mcpIneUruguay',
+        icon: 'mdi-chart-box-outline',
+        priority: 0.6,
+        changefreq: 'monthly',
+        keywords: [
+          'mcp ine uruguay',
+          'api ine uruguay',
+          'estadisticas ine con ia',
+          'datos del ine para chatgpt',
+          'mcp estadisticas uruguay',
+          'ine uruguay datos abiertos',
+          'servidor mcp uruguay',
+        ],
+      },
+      {
         // Chat en el navegador: un botón y el visitante entra a Puter con Google/Microsoft/Apple; la IA
         // se cobra a SU cuenta (cupo gratis mensual), nunca al sitio. Alternativa: su clave de Gemini.
         // Las tools salen del MCP (CORS).
