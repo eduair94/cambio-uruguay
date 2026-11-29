@@ -1854,6 +1854,7 @@
     "limiteEfectivo": "Omejitev plačila z gotovino (Zakon 19.210)",
     "cheques": "Čeki: roki in zavrnitve",
     "cuentaRemunerada": "Obrestni računi (donos iz nedejavnih sredstev)",
+    "dolaresAPesosRinden": "Ali bi morali zamenjati dolarje za pezose, da bi zaslužili donos?",
     "letrasRegulacionMonetaria": "Zakoni o monetarni regulaciji BCU (LRM)",
     "pagarTodoConCredito": "Ali bi morali vse dati na kreditno kartico?",
     "millaItau": "Koliko je vredna milja Itaú?",

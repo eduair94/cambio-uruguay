@@ -1854,6 +1854,7 @@
     "limiteEfectivo": "Nakit ödeme limiti (19.210 sayılı Kanun)",
     "cheques": "Çekler: Son teslim tarihleri ve karşılıksız çekler",
     "cuentaRemunerada": "Faiz getiren hesaplar (atıl bakiye getirisi)",
+    "dolaresAPesosRinden": "Getiri elde etmek için doları pesoya çevirmeli misiniz?",
     "letrasRegulacionMonetaria": "BCU parasal düzenleme faturaları (LRM)",
     "pagarTodoConCredito": "Tüm masraflarınızı kredi kartına mı yüklemelisiniz?",
     "millaItau": "Bir Itaú mili ne kadar değerlidir?",

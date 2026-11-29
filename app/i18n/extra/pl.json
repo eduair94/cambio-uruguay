@@ -1854,6 +1854,7 @@
     "limiteEfectivo": "Limit płatności gotówkowych (ustawa 19.210)",
     "cheques": "Czeki: terminy i zwroty",
     "cuentaRemunerada": "Rachunki oprocentowane (dochodowość z tytułu salda bezczynności)",
+    "dolaresAPesosRinden": "Czy warto wymienić dolary na peso, aby uzyskać zysk?",
     "letrasRegulacionMonetaria": "Projekty ustaw BCU dotyczące regulacji monetarnej (LRM)",
     "pagarTodoConCredito": "Czy warto płacić całą kwotę kartą kredytową?",
     "millaItau": "Ile jest warta mila Itaú?",

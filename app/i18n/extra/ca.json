@@ -1854,6 +1854,7 @@
     "limiteEfectivo": "Límit de pagament en efectiu (Llei 19.210)",
     "cheques": "Xecs: terminis i rebots",
     "cuentaRemunerada": "Comptes amb interessos (rendiment del saldo inactiu)",
+    "dolaresAPesosRinden": "Hauries de canviar dòlars per pesos per obtenir rendiment?",
     "letrasRegulacionMonetaria": "Projectes de llei de regulació monetària (LRM) del BCU",
     "pagarTodoConCredito": "Ho has de posar tot a la targeta de crèdit?",
     "millaItau": "Quant val una milla d'Itaú?",

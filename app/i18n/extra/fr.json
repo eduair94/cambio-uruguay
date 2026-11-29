@@ -1854,6 +1854,7 @@
     "limiteEfectivo": "Limite de paiement en espèces (Loi 19.210)",
     "cheques": "Chèques : délais et rejets",
     "cuentaRemunerada": "Comptes rémunérés (rendement du solde inactif)",
+    "dolaresAPesosRinden": "Devriez-vous convertir vos dollars en pesos pour obtenir un rendement ?",
     "letrasRegulacionMonetaria": "Projets de loi de réglementation monétaire de la BCU (LRM)",
     "pagarTodoConCredito": "Devriez-vous tout payer par carte de crédit ?",
     "millaItau": "Quelle est la valeur d'un mile Itaú ?",
