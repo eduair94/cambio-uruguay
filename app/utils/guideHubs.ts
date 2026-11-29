@@ -1500,6 +1500,11 @@ export const guideHubs: readonly GuideHub[] = [
         to: '/cuenta-remunerada-uruguay',
       },
       {
+        label: 'Dólares a pesos para que rindan',
+        description: 'Cuánto deja Prex o Mercado Pago después del spread de ida y vuelta.',
+        to: '/conviene-pasar-dolares-a-pesos-uruguay',
+      },
+      {
         label: 'Préstamos P2P',
         description: 'Prestar a personas por plataformas: rendimiento y riesgo.',
         to: '/prestamos-p2p-uruguay',

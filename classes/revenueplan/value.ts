@@ -355,6 +355,7 @@ export const CONTENIDO_PATHS = new Set([
   "/contractor-en-uruguay",
   "/contribucion-inmobiliaria-uruguay",
   "/conviene-pagar-todo-con-credito-uruguay",
+  "/conviene-pasar-dolares-a-pesos-uruguay",
   "/credito-fiscal-por-alquiler-uruguay",
   "/cuando-me-puedo-jubilar-uruguay",
   "/cuando-se-cobra-el-aguinaldo-uruguay",

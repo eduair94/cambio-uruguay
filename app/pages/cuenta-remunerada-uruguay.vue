@@ -681,6 +681,13 @@
         {{ fmtDate(TPM_CONFIRMED) }}. Es la referencia del papel que compran estos fondos, no una
         tasa que alguien te prometa. No es asesoramiento financiero.
       </p>
+      <p class="text-body-2 mt-3 mb-0">
+        ¿Tu plata está en dólares? Para que rinda la tenés que vender y, para recuperarla, comprarla
+        de vuelta: el spread de esa ida y vuelta se come varios meses de rendimiento.
+        <NuxtLink :to="localePath('/conviene-pasar-dolares-a-pesos-uruguay')"
+          >Calculá si te conviene pasar tus dólares a pesos</NuxtLink
+        >.
+      </p>
     </VCard>
 
     <!-- Myth -->
