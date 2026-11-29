@@ -19,6 +19,23 @@
   ],
   "experiments": [
     {
+      "id": "calendario-2027-imprimible",
+      "shippedOn": "2026-11-29",
+      "routes": [
+        "/feriados-2027-uruguay"
+      ],
+      "queries": [
+        "feriados 2027",
+        "calendario 2027 uruguay",
+        "calendario 2027 uruguay con feriados",
+        "calendario 2027 con feriados uruguay",
+        "almanaque 2027 uruguay con feriados",
+        "calendario uruguay 2027",
+        "calendario 2027 uruguay con feriados para imprimir"
+      ],
+      "hypothesis": "En Search Console (2026-10-17..11-13) la pagina aparecia en posicion 1,0 para las consultas de CALENDARIO (calendario 2027 uruguay 322 impresiones, con feriados 169, almanaque 2027 uruguay con feriados 88, y sus vueltas: ~900 en total) con 0 clics, y en 9,6 para feriados 2027 (2.565 impresiones, 0 clics). Posicion 1 sin un clic es la firma de una cita en la respuesta de la IA de Google: quien busca un calendario quiere verlo y llevarselo impreso, y la pagina le daba una tabla. Se agrega la grilla de los doce meses con cada feriado marcado por forma (pago lleno, no pago anillo, fin de semana largo franja con raya, legible en blanco y negro) y un boton que imprime solo el calendario en una hoja A4, arriba de todo; el H1 nombra el calendario. Sale de las mismas funciones que la tabla (almanaqueDe sobre calendarioDe y finesDeSemanaLargosDe), asi que no agrega ninguna fecha. No se toco titulo, descripcion, URL, canonical ni anuncios. Se publica el 27/11 a proposito: la fila feriados-2027-pagina-nueva (29/10) reserva la ruta 28 dias, y la demanda del calendario sube en diciembre y enero. Se espera que la pagina gane clics en el cluster de calendario y suba en feriados 2027."
+    },
+    {
       "id": "jubilacion-y-franquicia-el-titulo-contesta",
       "shippedOn": "2026-11-14",
       "routes": [
