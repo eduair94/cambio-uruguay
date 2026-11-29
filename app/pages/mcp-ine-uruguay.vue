@@ -130,7 +130,8 @@
         </div>
       </div>
       <p class="ine-prose ine-prose--small">
-        Las mismas cinco herramientas están en el
+        El paquete está en <a v-bind="npmLink">npm</a> y el código en
+        <a v-bind="repoLink">GitHub</a>, con licencia MIT. Las mismas cinco herramientas están en el
         <NuxtLink :to="localePath('/asistente-ia')">asistente de este sitio</NuxtLink> y en el
         servidor completo de
         <NuxtLink :to="localePath('/buscar-con-ia')">cambio-uruguay.com</NuxtLink>, junto a
@@ -214,6 +215,7 @@ import {
   INE_CATALOG_TOTALS,
   INE_CONNECTORS,
   INE_MCP_ENDPOINT,
+  INE_MCP_NPM,
   INE_MCP_REPO,
   INE_SPAIN_MCP,
   INE_STEPS,
@@ -234,6 +236,9 @@ const stepRows = INE_STEPS.map((s, i) => ({
 }))
 
 const spainLink = { href: INE_SPAIN_MCP, target: '_blank', rel: 'noopener' }
+
+const npmLink = { href: INE_MCP_NPM, target: '_blank', rel: 'noopener' }
+const repoLink = { href: INE_MCP_REPO, target: '_blank', rel: 'noopener' }
 
 const catalogLink = {
   href: `${INE_MCP_REPO}/blob/main/Resources/Catalogo.md`,

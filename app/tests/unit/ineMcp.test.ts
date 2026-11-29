@@ -35,9 +35,9 @@ describe('/mcp-ine-uruguay', () => {
 
   it('points every connector at the hosted INE endpoint or the repo', () => {
     for (const c of INE_CONNECTORS)
-      expect(
-        c.snippet.includes(INE_MCP_ENDPOINT) || c.snippet.includes('eduair94/ine-uruguay-mcp')
-      ).toBe(true)
+      expect(c.snippet.includes(INE_MCP_ENDPOINT) || c.snippet === 'npx -y ine-uruguay-mcp').toBe(
+        true
+      )
     expect(INE_MCP_ENDPOINT).toBe(`${AI_TOOLSETS.find(s => s.id === 'ine')!.url}`)
   })
 
