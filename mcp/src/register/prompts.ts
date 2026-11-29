@@ -14,6 +14,8 @@ export const PROMPTS: Record<Exclude<Toolset, "cambio">, string[]> = {
   productos: ["equipar-casa"],
   // search_site/read_page are the workflow; a guided prompt would only restate the instructions.
   sitio: [],
+  // The five ine_* tools carry their own usage rules (ine://instructions); no prompt needed.
+  ine: [],
 };
 
 export function registerRentalPrompts(server: McpServer): void {

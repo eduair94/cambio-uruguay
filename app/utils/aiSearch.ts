@@ -8,7 +8,7 @@ export const SKILL_SOURCE_URL =
   'https://github.com/eduair94/cambio-uruguay/tree/main/mcp/skills/buscador-uruguay'
 
 export interface AiToolset {
-  id: 'alquileres' | 'autos' | 'productos' | 'sitio' | 'cambio'
+  id: 'alquileres' | 'autos' | 'productos' | 'sitio' | 'cambio' | 'ine'
   title: string
   icon: string
   url: string
@@ -114,6 +114,27 @@ export const AI_TOOLSETS: readonly AiToolset[] = Object.freeze([
       { name: 'daily_summary', what: 'resumen del mercado con IA' },
     ],
   },
+  {
+    id: 'ine',
+    title: 'Estadísticas del INE',
+    icon: 'mdi-chart-box-outline',
+    url: `${MCP_ENDPOINT}/ine`,
+    summary:
+      'Las cifras oficiales del INE —IPC, salarios, desempleo, ingresos, pobreza, alquileres, UI y UR, población— leídas de sus planillas, en cinco pasos y con la fuente de cada dato. Código abierto.',
+    tools: [
+      { name: 'ine_select_operation', what: 'paso 1: la operación estadística (IPC, IMS, ECH…)' },
+      { name: 'ine_select_multiple_tables', what: 'paso 2: la tabla, con período y variables' },
+      {
+        name: 'ine_select_multiple_table_groups',
+        what: 'paso 3: lee la planilla oficial y sus variables',
+      },
+      { name: 'ine_select_multiple_values', what: 'paso 4: los valores de cada variable' },
+      {
+        name: 'ine_select_multiple_table_data',
+        what: 'paso 5: los datos, con la planilla de origen',
+      },
+    ],
+  },
 ])
 
 export interface AiConnector {
@@ -213,7 +234,7 @@ export const AI_CONNECTORS: readonly AiConnector[] = Object.freeze([
 ])
 
 export interface AiPromptExample {
-  vertical: 'alquileres' | 'autos' | 'productos' | 'sitio'
+  vertical: 'alquileres' | 'autos' | 'productos' | 'sitio' | 'ine'
   text: string
 }
 
@@ -269,5 +290,13 @@ export const AI_PROMPT_EXAMPLES: readonly AiPromptExample[] = Object.freeze([
   {
     vertical: 'sitio',
     text: '¿Dónde me conviene cambiar dólares hoy, y cuánto me cobra el banco por una transferencia al exterior?',
+  },
+  {
+    vertical: 'ine',
+    text: '¿Cuál fue el desempleo en Montevideo y en el Interior el último mes, según el INE? Comparalo con hace un año.',
+  },
+  {
+    vertical: 'ine',
+    text: '¿Cuánto subió el IPC en los últimos 12 meses y cuánto el salario real? Dame las cifras con la planilla oficial.',
   },
 ])

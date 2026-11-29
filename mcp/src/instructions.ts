@@ -30,6 +30,10 @@ const BY_TOOLSET: Record<Toolset, string[]> = {
     "Mostrá el precio más bajo con vendedor y link y la banda típica; si conviene usado, decilo con el ahorro.",
     "Para monopatines o bicicletas eléctricas usá search_products con vertical monopatines o bicicletas-electricas: son avisos del buscador, filtrables por marca, condición y presupuesto en pesos. Incluí el aviso y el enlace del buscador con sus filtros. No atribuyas autonomía, potencia ni garantías que el aviso no declara; para la normativa buscá la guía con search_site si está disponible.",
   ],
+  ine: [
+    "INE — para cualquier cifra oficial de Uruguay (inflación/IPC, salarios/IMS, salario mínimo, desempleo, ingresos de los hogares, líneas de pobreza, alquileres y compraventas del INE, costo de la construcción, industria, UI/UR/UP/BPC, población) usá las tools ine_* en orden: ine_select_operation → ine_select_multiple_tables → ine_select_multiple_table_groups → ine_select_multiple_values → ine_select_multiple_table_data. Nunca la cifra de memoria.",
+    "Construí cada filtro tv como FK_Variable:Id con los valores del paso 4; filtrá Periodicidad y Serie cuando la tabla las tiene. Sin nult ni date devuelve el último período. Citá siempre el período exacto, la tabla y el enlace a la planilla oficial que trae source.",
+  ],
   sitio: [
     "Sitio — para cualquier pregunta sobre lo que cubre cambio-uruguay.com (impuestos, aduana y compras en el exterior, tarjetas y bancos, préstamos y deudas, sueldo y BPS, alquilar, consumo) o para saber a qué página ir: search_site primero y, si el pasaje no alcanza, read_page de la mejor página.",
     "Respondé con lo que dicen esos textos y citá la URL de cada dato. Si el sitio no lo cubre, decilo; si agregás conocimiento general, aclaralo. Si la búsqueda no trae nada, reintentá con las palabras que usaría una guía («franquicia», «aguinaldo», «garantía»).",

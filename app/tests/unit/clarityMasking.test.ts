@@ -19,6 +19,7 @@ const UNMASKED_PRE: Record<string, string> = {
   'pages/datos-abiertos-uruguay.vue': 'curl commands, MCP URLs and the attribution snippet',
   'pages/empresas.vue': 'a curl example without a key',
   'pages/buscar-con-ia.vue': 'MCP client configuration snippets',
+  'pages/mcp-ine-uruguay.vue': 'MCP client configuration snippets for the INE endpoint',
   'pages/derechos-consumidor-compras-online.vue':
     'a complaint template with [placeholders], from the chosen scenario',
   'pages/estafas-uruguay.vue': 'a complaint template with [placeholders], from the chosen scenario',
