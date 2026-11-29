@@ -224,17 +224,6 @@
       </aside>
     </section>
 
-    <VAlert
-      v-if="!noQuote && belowPrexMin"
-      type="info"
-      variant="tonal"
-      density="compact"
-      class="mb-4"
-    >
-      Prex pide {{ uyu(prexMinUyu, 0) }} la primera vez que activás Inversión Violeta: con
-      {{ uyu(r.pesosStart, 0) }} todavía no alcanzás.
-    </VAlert>
-
     <!-- Ajustes -->
     <VExpansionPanels id="ajustar" v-model="adjustOpen" class="adjust mb-8" flat>
       <VExpansionPanel value="adjust">
@@ -400,7 +389,7 @@ import { quotesForCurrency, rankUsableQuotes } from '~/utils/currencyPages'
 import { formatNumber, formatUSD, formatUYU } from '~/utils/format'
 import { rollPizarra } from '~/utils/pizarraRoll'
 import { computeCarry, tollSplit } from '~/utils/usdCarry'
-import { TPM_CONFIRMED, TPM_PCT, YIELD_LAST_REVIEWED, getYieldProduct } from '~/utils/yieldAccounts'
+import { TPM_CONFIRMED, TPM_PCT, YIELD_LAST_REVIEWED } from '~/utils/yieldAccounts'
 
 const localePath = useLocalePath()
 
@@ -441,8 +430,6 @@ const manualSell = ref<number | null>(null)
 const adjustOpen = ref<string | null>(null)
 
 const annualRate = computed(() => (productId.value === 'prex' ? prexRate.value : mpRate.value) || 0)
-
-const prexMinUyu = getYieldProduct('prex-inversion-violeta')?.minFirstUyu ?? 0
 
 // ── Dónde cambiás ──
 interface VenueQuote {
@@ -558,13 +545,6 @@ const sellMeta = computed(() => {
   return move.value === 0 ? base : `${base} · ${moveLabel(move.value)}`
 })
 const toll = computed(() => tollSplit(days.value, r.value.recoveryDays))
-const belowPrexMin = computed(
-  () =>
-    productId.value === 'prex' &&
-    prexMinUyu > 0 &&
-    r.value.pesosStart > 0 &&
-    r.value.pesosStart < prexMinUyu
-)
 
 const compareRows = computed(() => {
   const prex = carryFor(prexRate.value || 0)
@@ -647,7 +627,7 @@ const faqs = [
   },
   {
     q: '¿Mis dólares en Prex rinden?',
-    a: 'No. Inversión Violeta funciona sólo en pesos: para que rindan tenés que venderlos primero, y para recuperarlos, comprarlos de vuelta. Prex pide $ 4.000 la primera vez que lo activás.',
+    a: 'No. Inversión Violeta funciona sólo en pesos: para que rindan tenés que venderlos primero, y para recuperarlos, comprarlos de vuelta. Prex no exige una carga mínima para activar Rendimientos.',
   },
   {
     q: '¿Qué tasa usa la calculadora?',

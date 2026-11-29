@@ -58,6 +58,11 @@ export const IPC_PERIOD = 'julio 2026'
 
 /** Uruguayan VAT rate, applied on fund administration commissions. */
 export const IVA_RATE = 0.22
+/** Reglamento de BIND Ahorro Pesos, art. 18: máximo, no comisión efectiva. */
+export const BIND_FEE_CAP_PCT = 1.15
+export const BIND_FEE_CAP_WITH_IVA_PCT = BIND_FEE_CAP_PCT * (1 + IVA_RATE)
+/** Términos de Prex Rendimientos, cláusula 5: mínimo por partida, no de activación. */
+export const PREX_INVESTMENT_MIN_UYU = 100
 
 export interface SourceLink {
   label: string
@@ -145,10 +150,8 @@ export interface YieldProduct {
   /** What the fund is allowed to buy. */
   investsIn: string
   currency: YieldCurrency
-  /** Minimum for the FIRST subscription, in pesos. null = none published. */
-  minFirstUyu: number | null
-  /** Minimum for later subscriptions, in pesos. null = none. */
-  minAfterUyu: number | null
+  /** Minimum per investment, not for activation, in pesos. null = none. */
+  minInvestmentUyu: number | null
   /** What the USER is charged directly. */
   userFees: string
   /**
@@ -185,8 +188,7 @@ export const YIELD_PRODUCTS: readonly YieldProduct[] = Object.freeze([
     investsIn:
       'Depósitos a la vista en el BCU, Letras de Regulación Monetaria y otros valores públicos uruguayos. Es un fondo abierto autorizado y supervisado por el BCU.',
     currency: 'UYU',
-    minFirstUyu: 4000,
-    minAfterUyu: null,
+    minInvestmentUyu: PREX_INVESTMENT_MIN_UYU,
     userFees:
       'Sin comisión por abrir la cuenta de inversión, por suscribir al fondo ni por retirar.',
     fundFeeMaxPct: null,
@@ -207,18 +209,28 @@ export const YIELD_PRODUCTS: readonly YieldProduct[] = Object.freeze([
       'El fondo solo compra papel del BCU y del Estado uruguayo',
     ],
     cons: [
-      'Pide $4.000 la primera vez para activarlo',
+      'Los términos prevén partidas de inversión desde $ 100',
       'Solo en pesos: tus dólares en Prex no rinden',
       'No es un depósito bancario ni tiene garantía de capital',
     ],
     sources: [
+      {
+        label: 'Prex — Ayuda de Rendimientos: activación sin carga mínima',
+        url: 'https://www.prexcard.com/ayuda/rendimientos',
+        publisher: 'Prex',
+      },
+      {
+        label: 'Prex — Términos de Rendimientos, cláusula 5: partidas de inversión',
+        url: 'https://www.prexcard.com/html/terminosCondicionesRendimientos',
+        publisher: 'Prex',
+      },
       {
         label: 'Prex integra inversión a su billetera: rendimientos con disponibilidad inmediata',
         url: 'https://www.elobservador.com.uy/economia-y-empresas/prex-integra-inversion-su-billetera-el-dinero-genera-rendimientos-pero-se-puede-usar-cualquier-momento-n6038995',
         publisher: 'El Observador',
       },
       {
-        label: 'Prex lanza Inversión Violeta (mínimo $4.000, FLI, VALO AFISA, Gletir)',
+        label: 'Prex lanza Inversión Violeta (FLI, VALO AFISA, Gletir)',
         url: 'https://www.forbesuruguay.com/money/prex-lanza-inversion-violeta-herramienta-permite-invertir-dinero-cuenta-tenerlo-disponible-vez-n88459',
         publisher: 'Forbes Uruguay',
       },
@@ -240,12 +252,11 @@ export const YIELD_PRODUCTS: readonly YieldProduct[] = Object.freeze([
     investsIn:
       'Instrumentos de regulación monetaria y valores de renta fija del Tesoro (hasta el 100 % del fondo) y efectivo en cuentas en el BCU (hasta el 60 %). Duración promedio de la cartera menor o igual a 90 días.',
     currency: 'UYU',
-    minFirstUyu: null,
-    minAfterUyu: null,
+    minInvestmentUyu: null,
     userFees: 'Sin monto mínimo y sin costo directo para el usuario por activarlo.',
-    fundFeeMaxPct: 3,
+    fundFeeMaxPct: BIND_FEE_CAP_PCT,
     fundFeeNote:
-      'Según la prensa especializada que reportó la autorización del fondo, el reglamento habilita una comisión de cobro diario de hasta 3 % anual más IVA (3,66 % con IVA). Es un TOPE, no necesariamente lo que se cobra, y se descuenta dentro del fondo: el rendimiento que ves ya está neto. Importa igual, porque sobre un rendimiento bruto cercano a la TPM el costo se lleva una parte grande.',
+      'El artículo 18 del reglamento de BIND fija el tope. La comisión efectiva puede ser menor y se descuenta dentro del fondo: el rendimiento que ves ya está neto.',
     publishedRatePct: null,
     rateNote:
       'Mercado Pago no publica una tasa. Comunicó que la referencia es la Tasa de Política Monetaria del BCU, en 5,75 % anual al momento del lanzamiento; desde el 8/10/2026 esa tasa está en 6 %. Es una referencia del papel que compra el fondo, no una tasa prometida.',
@@ -261,7 +272,7 @@ export const YIELD_PRODUCTS: readonly YieldProduct[] = Object.freeze([
       'El fondo compra papel del BCU y del Tesoro, con duración ≤ 90 días',
     ],
     cons: [
-      'El reglamento del fondo habilita hasta 3 % anual + IVA de comisión',
+      'La comisión de administración se descuenta dentro del fondo',
       'Solo en pesos: no hay saldo en dólares en Mercado Pago Uruguay',
       'No es un depósito bancario ni tiene garantía de capital',
     ],
@@ -278,10 +289,9 @@ export const YIELD_PRODUCTS: readonly YieldProduct[] = Object.freeze([
         publisher: 'Montevideo Portal',
       },
       {
-        label:
-          'BCU autorizó el 27/4/2026 el fondo Bind Ahorro Pesos: política de inversión y comisión de hasta 3 % anual + IVA',
-        url: 'https://rankiapro.com/latam/noticias/el-argentino-grupo-bind-amplia-su-presencia-en-uruguay-con-una-gestora-y-lanza-su-primer-fondo-de-inversion-en-el-pais/',
-        publisher: 'RankiaPro (prensa especializada)',
+        label: 'BIND Ahorro Pesos — Reglamento de octubre de 2026, artículo 18: comisiones',
+        url: 'https://bindinversiones.com.uy/wp-content/uploads/2026/10/BIND_REGLAMENTO_BIND_AHORRO_PESOS_OCT2026-1.pdf',
+        publisher: 'BIND UY AFISA',
       },
       {
         label: 'BIND Inversiones — AFISA (ficha del fondo y reglamento)',
@@ -445,7 +455,7 @@ export const PICK_CRITERIA: readonly PickCriterion[] = Object.freeze([
   },
   {
     criterion: 'Cuánto pedís para empezar',
-    prex: '$4.000 la primera vez.',
+    prex: 'Sin carga mínima para activar. Los términos fijan partidas de inversión desde $ 100.',
     mercadoPago: 'Sin mínimo: rinde desde el primer peso.',
     winner: 'mercadopago',
   },
@@ -453,7 +463,7 @@ export const PICK_CRITERIA: readonly PickCriterion[] = Object.freeze([
     criterion: 'Qué dice el reglamento sobre la comisión',
     prex: 'El tope no figura en la ficha web; vive en el reglamento de gestión. Prex y VALO comunican que no hay costo de apertura ni de mantenimiento para el usuario.',
     mercadoPago:
-      'La prensa que reportó la autorización del fondo cita un tope de 3 % anual + IVA (3,66 % con IVA). Es un máximo, no lo que se cobra.',
+      'El artículo 18 fija el tope de administración que figura arriba. La comisión efectiva puede ser menor.',
     winner: null,
   },
   {
@@ -644,13 +654,6 @@ export function estimateYield(input: YieldInput): YieldResult {
 
 /** Días del mes que usa el modelo de saldo promedio. */
 export const AVG_MONTH_DAYS = 30
-
-/**
- * Los $4.000 de Prex se publican mal seguido. Es el monto de la PRIMERA
- * suscripción, no un piso que haya que mantener después.
- */
-export const PREX_MIN_IS_FIRST_SUBSCRIPTION =
-  'Los $4.000 de Prex son el monto de la primera suscripción: la plata que hay que poner una vez para activar Inversión Violeta. Después no hay un piso que mantener, así que un promedio más bajo que eso no te deja afuera del producto.'
 
 export interface AverageBalanceInput {
   /** Saldo con el que arranca el mes. El modelo lo deja gastar: si el mes se pone corto, esa plata se usa como cualquier otra. */

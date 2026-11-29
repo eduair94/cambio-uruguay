@@ -341,7 +341,11 @@
               </td>
               <td data-label="Cuándo llega">{{ r.settlement }}</td>
               <td data-label="Mínimo">
-                {{ r.minFirstUyu ? `$ ${fmtPesos(r.minFirstUyu)} la primera vez` : 'Sin mínimo' }}
+                {{
+                  r.minInvestmentUyu
+                    ? `$ ${fmtPesos(r.minInvestmentUyu)} por partida de inversión`
+                    : 'Sin mínimo'
+                }}
               </td>
               <td data-label="Lo que hay que saber">{{ r.caveat }}</td>
             </tr>
@@ -350,8 +354,9 @@
       </div>
       <p class="text-caption text-medium-emphasis mt-3 mb-0">
         Las comisiones del fondo van por otro lado y no se ven como línea: el reglamento del fondo
-        de Mercado Pago habilita hasta 3 % anual más IVA, y el tope del fondo de Prex no está
-        publicado en su ficha. Lo que rinde ya viene neto de eso.
+        de BIND (Mercado Pago) fija un tope anual de
+        {{ BIND_FEE_CAP_PCT.toLocaleString('es-UY') }} % más IVA. Es el máximo, no necesariamente lo
+        que se cobra. Lo que rinde ya viene neto de eso.
       </p>
     </VCard>
 
@@ -439,7 +444,7 @@ import {
   floatDaysPerCycle,
   getFloatRoute,
 } from '~/utils/floatStrategy'
-import { TPM_PCT } from '~/utils/yieldAccounts'
+import { BIND_FEE_CAP_PCT, TPM_PCT } from '~/utils/yieldAccounts'
 
 const localePath = useLocalePath()
 
@@ -580,7 +585,7 @@ const faqs = [
     id: 'prex-o-mercado-pago',
     question: '¿Prex o Mercado Pago?',
     answer:
-      'Depende del banco donde pagás la tarjeta. Prex transfiere gratis sólo a Itaú: su cartilla exonera ese banco por su nombre y cobra $ 45 a todos los demás, e Itaú tampoco cobra por mandar plata a Prex, así que el par es gratis en las dos direcciones. Mercado Pago no le cobra a ningún banco, pero acredita dentro del siguiente día hábil, lo que obliga a moverse antes del vencimiento. Y un detalle de costos: el reglamento del fondo de Mercado Pago habilita hasta 3 % anual más IVA de comisión, mientras que el tope del fondo de Prex no está publicado.',
+      'Depende del banco donde pagás la tarjeta. Prex transfiere gratis sólo a Itaú: su cartilla exonera ese banco por su nombre y cobra $ 45 a todos los demás, e Itaú tampoco cobra por mandar plata a Prex, así que el par es gratis en las dos direcciones. Mercado Pago no le cobra a ningún banco, pero acredita dentro del siguiente día hábil, lo que obliga a moverse antes del vencimiento.',
   },
   {
     id: 'que-hago-entonces',

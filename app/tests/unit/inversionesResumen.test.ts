@@ -287,7 +287,7 @@ describe('cuánto paga hoy lo de bajo riesgo', () => {
   it('mínimos y alícuotas salen de sus módulos', () => {
     const rows = lowRiskRows(LRM_BASELINE)
     const prex = getYieldProduct('prex-inversion-violeta')!
-    expect(norm(rows[0]!.minimum)).toContain(`$ ${prex.minFirstUyu!.toLocaleString('es-UY')}`)
+    expect(norm(rows[0]!.minimum)).toContain(`$ ${prex.minInvestmentUyu!.toLocaleString('es-UY')}`)
     expect(getYieldProduct('mercadopago-rendimientos')!.userFees).toMatch(/Sin monto mínimo/)
     expect(rows.find(r => r.id === 'plazo-fijo-pesos')!.irpf).toBe(
       '5,5 % hasta un año; 2,5 % de uno a tres años'

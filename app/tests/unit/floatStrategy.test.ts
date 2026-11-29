@@ -214,9 +214,10 @@ describe('floatStrategy - las rutas para pagar la tarjeta', () => {
     expect(itau!.settlement.toLowerCase()).toContain('no publica')
   })
 
-  it('el mínimo de la primera suscripción sólo lo tiene Prex', () => {
-    expect(getFloatRoute('prex-itau')!.minFirstUyu).toBe(4000)
-    expect(getFloatRoute('mercadopago')!.minFirstUyu).toBeNull()
+  it('Prex tiene un mínimo por partida, no de activación', () => {
+    expect(getFloatRoute('prex-itau')!.minInvestmentUyu).toBe(100)
+    expect(getFloatRoute('mercadopago')!.minInvestmentUyu).toBeNull()
+    expect(getFloatRoute('mercadopago')!.feeCeilingPct).toBeCloseTo(1.403, 3)
   })
 })
 

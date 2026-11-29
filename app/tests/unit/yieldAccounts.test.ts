@@ -1,13 +1,14 @@
 import { describe, expect, it } from 'vitest'
 import {
   BENCHMARKS,
+  BIND_FEE_CAP_PCT,
+  BIND_FEE_CAP_WITH_IVA_PCT,
   COPOM_MEETINGS_2026,
   IPC_INTERANUAL_PCT,
   IVA_RATE,
   LEGAL_FACTS,
   NO_CUT_ANNOUNCED_AS_OF,
   PICK_CRITERIA,
-  PREX_MIN_IS_FIRST_SUBSCRIPTION,
   RATE_MYTHS,
   TPM_CONFIRMED,
   TPM_PCT,
@@ -220,17 +221,17 @@ describe('yieldAccounts - estimateYield', () => {
     expect(r.realRatePct).toBeLessThan(2)
   })
 
-  it('the fund fee ceiling flips the real return negative — the whole point', () => {
+  it('uses the current BIND fee ceiling', () => {
     const r = estimateYield({
       amountUyu: 100000,
       annualRatePct: TPM_PCT,
       days: 365,
-      feeAnnualPct: feeWithIva(3),
+      feeAnnualPct: BIND_FEE_CAP_WITH_IVA_PCT,
     })
-    expect(r.netRatePct).toBeCloseTo(TPM_PCT - 3.66, 2)
+    expect(getYieldProduct('mercadopago-rendimientos')!.fundFeeMaxPct).toBe(BIND_FEE_CAP_PCT)
+    expect(BIND_FEE_CAP_WITH_IVA_PCT).toBeCloseTo(1.403, 3)
+    expect(r.netRatePct).toBeCloseTo(TPM_PCT - 1.403, 2)
     expect(r.netUyu).toBeGreaterThan(0)
-    expect(r.realUyu).toBeLessThan(0)
-    expect(r.realRatePct).toBeLessThan(0)
   })
 
   it('a bank fund fee of 1,2% still clears inflation', () => {
@@ -498,12 +499,9 @@ describe('yieldAccounts - saldo promedio del mes', () => {
     expect(onAverage.netUyu).toBeCloseTo(onPeak.netUyu / 2, 2)
   })
 
-  it('el mínimo de Prex es de la primera suscripción, no un promedio mínimo', () => {
-    // Distinción que es fácil de publicar mal: $4.000 es lo que hay que poner de
-    // una vez para activarlo, no el promedio que hay que mantener.
-    const prex = getYieldProduct('prex-inversion-violeta')
-    expect(prex!.minFirstUyu).toBe(4000)
-    expect(PREX_MIN_IS_FIRST_SUBSCRIPTION).toContain('primera')
-    expect(PREX_MIN_IS_FIRST_SUBSCRIPTION).not.toContain('promedio mínimo')
+  it('distingue la activación de Prex de su mínimo por partida de inversión', () => {
+    expect(getYieldProduct('prex-inversion-violeta')!.minInvestmentUyu).toBe(100)
+    expect(PICK_CRITERIA[1]!.prex).toContain('Sin carga mínima para activar')
+    expect(PICK_CRITERIA[1]!.prex).toContain('partidas de inversión desde $ 100')
   })
 })
