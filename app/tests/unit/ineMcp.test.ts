@@ -12,6 +12,7 @@ import {
   periodLabel,
   pickByWords,
   unitOf,
+  windowUntil,
 } from '../../utils/ineMcp'
 import { NAV_SECTIONS } from '../../utils/siteNav'
 
@@ -85,9 +86,18 @@ describe('demo helpers', () => {
     expect(formatValue(0.12345, '')).toBe('0,1235')
   })
 
-  it('guesses a unit from the series name', () => {
+  it('takes the unit from the series name, else the fallback', () => {
     expect(unitOf('Variaciones - Acum.12 meses')).toBe('%')
-    expect(unitOf('Línea de pobreza · Montevideo')).toBe('$')
-    expect(unitOf('Índice general')).toBe('')
+    expect(unitOf('Montevideo - CBT - inquilinos')).toBe('$')
+    expect(unitOf('Número - Índice', '%')).toBe('')
+    expect(unitOf('Total Pais · Mensual', '%')).toBe('%')
+  })
+
+  it('shows the digits an example asks for', () => {
+    expect(formatValue(6.7291, '$', 4)).toBe('$ 6,7291')
+  })
+
+  it('builds a date window that ends today', () => {
+    expect(windowUntil(new Date(2026, 10, 29), 60)).toBe('20260930:20261129')
   })
 })

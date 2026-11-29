@@ -174,7 +174,7 @@
       <div class="ine-result__figure">
         <span class="ine-result__label">{{ result.series }}</span>
         <strong class="ine-result__value">{{
-          formatValue(result.latest.valor, result.unit)
+          formatValue(result.latest.valor, result.unit, result.digits)
         }}</strong>
         <span class="ine-result__period">{{ result.latest.label }}</span>
         <a class="ine-result__source" :href="result.source.url" target="_blank" rel="noopener">
@@ -190,7 +190,7 @@
         <IneLineChart
           :title="result.series"
           :points="result.points"
-          :format="(v: number) => formatValue(v, result!.unit)"
+          :format="(v: number) => formatValue(v, result!.unit, result!.digits)"
         />
         <details class="ine-result__table">
           <summary>Ver los {{ result.points.length }} datos</summary>
@@ -205,7 +205,7 @@
               <tbody>
                 <tr v-for="p in [...result.points].reverse()" :key="p.label">
                   <td>{{ p.label }}</td>
-                  <td>{{ formatValue(p.valor, result.unit) }}</td>
+                  <td>{{ formatValue(p.valor, result.unit, result.digits) }}</td>
                 </tr>
               </tbody>
             </table>
@@ -226,6 +226,7 @@ import {
   periodLabel,
   pickByWords,
   unitOf,
+  windowUntil,
   type IneExample,
 } from '~/utils/ineMcp'
 
@@ -280,6 +281,7 @@ const nult = ref(24)
 const result = ref<{
   series: string
   unit: string
+  digits?: number
   latest: { label: string; valor: number }
   points: { label: string; valor: number }[]
   source: { url: string; pagina: string; archivo: string; operacion: string }
@@ -425,9 +427,13 @@ async function fetchData() {
 async function loadData() {
   setStatus(4, 4)
   const tv = groups.value.map(g => `${g.Id}:${chosen.value[g.Id]}`)
+  // A daily series asked "today" gets a window that ends today; everything else, the last N periods.
+  const period = example.value?.untilToday
+    ? { date: windowUntil(new Date(), Math.max(7, nult.value)) }
+    : { nult: nult.value }
   const r5 = await call(
     'ine_select_multiple_table_data',
-    { requests: [{ table_id: tableId.value, tv, nult: nult.value }] },
+    { requests: [{ table_id: tableId.value, tv, ...period }] },
     d => {
       const s = d.results[0].series?.[0]
       return s
@@ -447,7 +453,8 @@ async function loadData() {
   const op = operations.value.find(o => o.Id === operationId.value)
   result.value = {
     series: s.nombre,
-    unit: example.value?.unit || unitOf(`${s.nombre} ${res.source.table.Nombre}`),
+    unit: unitOf(s.nombre, example.value?.unit ?? ''),
+    digits: example.value?.digits,
     latest: points[points.length - 1]!,
     points,
     source: {
