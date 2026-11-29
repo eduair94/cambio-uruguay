@@ -4283,6 +4283,24 @@
       "cuanto vale la unidad previsional"
     ],
     "hypothesis": "Pagina nueva. La UP es la tercera unidad de cuenta que el BCU difunde junto a la UI y la UR, y era la unica de las tres que este sitio LEIA todos los dias sin publicar en ninguna parte: GET / devuelve la fila bcu/UP desde siempre y no habia pagina que la mostrara, mientras UI, UR y BPC si la tienen. Entra como entrada del catalogo de /indicadores, no como plantilla nueva: la ruta dinamica ya trae useSeoMeta con el numero en el titulo y en la descripcion, canonical, BreadcrumbList y FAQPage, y el sitemap y el buscador del sitio recorren listIndicatorSlugs(). Todo lo que afirma esta leido en la fuente el 29/11/2026: la crea la Ley N 19.608 (promulgada 13/4/2018, publicada 19/4/2018), que tiene tres articulos; vale 1,00 peso al inicio (art. 1), varia a diario acumulando la variacion del Indice Medio de Salarios Nominales del mes anterior (art. 2) y la administra y publica el INE (art. 3). El boletin del INE de noviembre de 2026 esta fechado el 30/10/2026 y da 1,82054 para el 29/11, exactamente lo que devolvio la fila del BCU ese dia. Y lo que NO se publica: ninguna fuente oficial dice en que se usa la UP (ni la ley, ni el boletin del INE, ni la Recopilacion de Normas de Seguros del BCU \u2014que expresa la reserva de las rentas vitalicias previsionales en Unidades REAJUSTABLES\u2014, ni el texto de la Ley N 20.130), asi que la pagina cambia el titulo \u00ab\u00bfPara que se usa?\u00bb y deja los cuatro enlaces revisados en vez de inventar un uso. Se espera trafico de marca institucional e intencion local; el racimo no tiene historia propia en Search Console porque la ruta no existia. Se mide por cuota de clics del sitio con 28 dias archivados antes y despues, sin el dia del deploy."
+  },
+  {
+    "id": "tres-guias-del-mostrador-entran-al-tema-del-dolar",
+    "shippedOn": "2026-11-29",
+    "routes": [
+      "/guias/horarios-casas-de-cambio-uruguay",
+      "/guias/dolares-deteriorados-billetes-rechazados-uruguay",
+      "/guias/cambiar-monedas-poco-comunes-uruguay"
+    ],
+    "queries": [
+      "horario casas de cambio uruguay",
+      "casas de cambio abiertas domingo uruguay",
+      "dolares rotos uruguay",
+      "aceptan dolares cara chica uruguay",
+      "donde cambiar yenes en uruguay",
+      "cambiar guaranies en uruguay"
+    ],
+    "hypothesis": "Las tres eran guias huerfanas: sin entrada en ningun tema no dibujan 'Mas sobre este tema' y por eso no reciben NINGUN enlace del bloque, que es reciproco por construccion (temaHuerfanas.test.ts, 11 a 8). Entran las tres al mismo hub, dolar-y-casas-de-cambio-uruguay, y por eso declaran una fila y no tres, igual que las tres guias de viaje del 2026-11-04. Ninguna inventa un padre, que es la regla que dejo a propinas-en-uruguay afuera dos veces: la de horarios es la mas literal, porque el hub ya lleva /casas-de-cambio-abiertas-fin-de-semana entre sus recursos, descrito textual como 'que casas de cambio atienden sabado y domingo', y sus tres related -/sucursales, /cotizacion/dolar y la guia del aeropuerto, miembro desde el 2026-11-03- ya estaban todos adentro del tema; la de dolares deteriorados entra pegada a billete-roto-o-manchado-uruguay, que es su hermana por el otro lado del mostrador, y sus tres related (billetes-y-monedas-de-uruguay, el termino dolar-billete y /cotizacion/dolar) ya eran miembros; y la de monedas poco comunes completa lo que euros-reales-donde-cambiar y cambiar-pesos-argentinos-uruguay dejan afuera, porque el intro del hub promete 'dolares, euros o reales' y su recurso /pizarra se describe como 'Dolar, euro, real y peso argentino', o sea las cuatro monedas que el sitio releva, y esta es la unica guia del catalogo sobre el yen, el franco, el guarani y el peso chileno. Se espera que las tres ganen enlaces internos desde el resto del tema (veintiuna guias hermanas, veintiun recursos y los terminos del glosario) y que el lector que llega por una consulta de mostrador -a que hora abren, me toman este billete, cotizan esta moneda- termine comparando en la pizarra en vez de en un callejon sin salida. Se mide por cuota de clics del sitio con 28 dias archivados antes y despues, excluyendo el dia del deploy. No se toco el texto, el titulo ni la descripcion de ninguna de las tres guias, ni de las paginas que solo reciben el enlace."
   }
   ]
 }
