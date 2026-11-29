@@ -447,6 +447,14 @@
         <code>GET /regional/sources</code>.
       </p>
 
+      <p class="text-body-2 mt-3 mb-0">
+        <strong>Un agradecimiento:</strong> la fuente abierta que más usa este tablero es
+        <a href="https://dolarapi.com" target="_blank" rel="noopener">DolarAPI</a>, de Enzo Notario:
+        cuatro de las filas de arriba son suyas (Argentina, Chile, Bolivia y el contraste externo de
+        Uruguay), libres y sin clave. Si necesitás esos mercados desde tu código, andá directo a
+        ella.
+      </p>
+
       <div v-if="failedSources.length" class="mt-4">
         <p class="text-body-2 mb-2">
           <strong>En esta corrida no respondieron:</strong>
