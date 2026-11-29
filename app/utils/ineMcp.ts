@@ -71,7 +71,15 @@ export interface IneExample {
   /** Per variable name, words that pick its value in step 4 (first match wins, else the first value). */
   values: Record<string, string[]>
   nult: number
+  /** Unit when the series name does not say it ("Total Pais" is a rate, "Importe" is pesos). */
   unit: string
+  /** Decimals to show (default: by magnitude). */
+  digits?: number
+  /**
+   * Ask for the window that ends today instead of the latest published period: INE publishes the
+   * UI a month ahead, so "the latest" is not "today".
+   */
+  untilToday?: boolean
 }
 
 export const INE_EXAMPLES: readonly IneExample[] = Object.freeze([
@@ -111,11 +119,12 @@ export const INE_EXAMPLES: readonly IneExample[] = Object.freeze([
   {
     id: 'pobreza',
     label: 'Línea de pobreza',
-    question: '¿Cuál es la línea de pobreza en Montevideo?',
+    question: '¿Cuál es la línea de pobreza en Montevideo para quien alquila?',
     operation: 'POBREZA',
     search: ['pobreza'],
     table: ['metodología 2017'],
-    values: { Serie: ['montevideo'] },
+    // CBT = canasta básica total = línea de pobreza; CBA is the indigence line.
+    values: { Serie: ['montevideo - cbt - inquilinos', 'montevideo - cbt'] },
     nult: 24,
     unit: '$',
   },
@@ -129,6 +138,8 @@ export const INE_EXAMPLES: readonly IneExample[] = Object.freeze([
     values: {},
     nult: 60,
     unit: '$',
+    digits: 4,
+    untilToday: true,
   },
   {
     id: 'salarios',
@@ -387,19 +398,29 @@ export function periodLabel(periodo: string): string {
 }
 
 /** es-UY figures: "6,51 %", "$ 25.383", "1,8205". */
-export function formatValue(v: number, unit: string): string {
+export function formatValue(v: number, unit: string, fixedDigits?: number): string {
   const abs = Math.abs(v)
-  const digits = abs >= 1000 ? 0 : abs >= 100 ? 1 : abs >= 1 ? 2 : 4
+  const digits = fixedDigits ?? (abs >= 1000 ? 0 : abs >= 100 ? 1 : abs >= 1 ? 2 : 4)
   const n = new Intl.NumberFormat('es-UY', { maximumFractionDigits: digits }).format(v)
   if (unit === '%') return `${n} %`
   if (unit === '$') return `$ ${n}`
   return n
 }
 
-/** A unit guessed from the series name when an example does not set one. */
+/** The unit a series name states; the fallback when it states none ("Número - Índice" has none). */
 export function unitOf(name: string, fallback = ''): string {
   const n = foldText(name)
+  if (/indice|numero/.test(n)) return ''
   if (/tasa|variaci|%|porcentaje|acum/.test(n)) return '%'
-  if (/pesos|importe|\$|valor|promedio|mediana|linea|canasta/.test(n)) return '$'
+  if (/pesos|importe|\$|valor|promedio|mediana|linea|canasta|cba|cbt/.test(n)) return '$'
   return fallback
+}
+
+/** 'YYYYMMDD:YYYYMMDD' for the `days` before `today` (local date), for the `date` filter. */
+export function windowUntil(today: Date, days: number): string {
+  const ymd = (d: Date) =>
+    `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`
+  const from = new Date(today)
+  from.setDate(from.getDate() - days)
+  return `${ymd(from)}:${ymd(today)}`
 }
