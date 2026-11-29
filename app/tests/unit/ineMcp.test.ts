@@ -4,6 +4,10 @@ import { describe, expect, it } from 'vitest'
 import { AI_TOOLSETS } from '../../utils/aiSearch'
 import {
   INE_ALTERNATIVES,
+  INE_ALTERNATIVE_TYPES,
+  INE_CATALOG_TOTALS,
+  INE_COVERAGE,
+  INE_THEMES,
   INE_CONNECTORS,
   INE_EXAMPLES,
   INE_MCP_ENDPOINT,
@@ -43,6 +47,21 @@ describe('/mcp-ine-uruguay', () => {
       expect(alt.strength.length, alt.name).toBeGreaterThan(20)
       expect(alt.limit.length, alt.name).toBeGreaterThan(10)
     }
+  })
+
+  it('lists every readable operation: the tables add up to the catalogue total', () => {
+    expect(INE_COVERAGE.reduce((n, op) => n + op.tables, 0)).toBe(INE_CATALOG_TOTALS.readable)
+    expect(new Set(INE_COVERAGE.map(op => op.code)).size).toBe(INE_COVERAGE.length)
+    for (const op of INE_COVERAGE) expect(INE_THEMES).toContain(op.theme)
+  })
+
+  it('files every alternative under a filterable type', () => {
+    for (const alt of INE_ALTERNATIVES) expect(INE_ALTERNATIVE_TYPES).toContain(alt.type)
+    for (const t of INE_ALTERNATIVE_TYPES)
+      expect(
+        INE_ALTERNATIVES.some(a => a.type === t),
+        t
+      ).toBe(true)
   })
 
   it('is reachable from the site navigation', () => {

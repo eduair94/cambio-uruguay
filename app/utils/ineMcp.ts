@@ -154,95 +154,345 @@ export const INE_EXAMPLES: readonly IneExample[] = Object.freeze([
   },
 ])
 
+export type IneTheme =
+  | 'Precios'
+  | 'Trabajo e ingresos'
+  | 'Vivienda y construcción'
+  | 'Producción'
+  | 'Unidades y cotizaciones'
+  | 'Población'
+
+export const INE_THEMES: readonly IneTheme[] = Object.freeze([
+  'Precios',
+  'Trabajo e ingresos',
+  'Vivienda y construcción',
+  'Producción',
+  'Unidades y cotizaciones',
+  'Población',
+])
+
 export interface IneCoverage {
   code: string
   name: string
+  theme: IneTheme
+  /** First and last period the readable spreadsheets cover, as people read them. */
   from: string
   to: string
+  /** Sortable year of the last period (the data table sorts by it). */
+  toYear: number
   tables: number
 }
 
-/** The operations a reader looks for first, with the span the published spreadsheets cover. */
+/**
+ * Every operation with at least one readable spreadsheet in the catalogue of INE_CATALOG_DATE
+ * (Resources/Catalogo.md of the repo). The tables add up to INE_CATALOG_TOTALS.readable.
+ */
 export const INE_COVERAGE: readonly IneCoverage[] = Object.freeze([
   {
     code: 'IPC',
     name: 'Índice de Precios del Consumo (inflación)',
-    from: '1937',
+    theme: 'Precios',
+    from: 'jul. 1937',
     to: 'oct. 2026',
+    toYear: 2026.83,
     tables: 9,
+  },
+  {
+    code: 'IPC-B10',
+    name: 'IPC base diciembre 2010 (histórico)',
+    theme: 'Precios',
+    from: 'jul. 1937',
+    to: 'oct. 2022',
+    toYear: 2022.83,
+    tables: 8,
+  },
+  {
+    code: 'IPC-B97',
+    name: 'IPC base marzo 1997 (histórico)',
+    theme: 'Precios',
+    from: 'jul. 1937',
+    to: 'dic. 2010',
+    toYear: 2010.99,
+    tables: 6,
+  },
+  {
+    code: 'IPPN',
+    name: 'Precios al productor de productos nacionales',
+    theme: 'Precios',
+    from: 'ene. 1988',
+    to: 'oct. 2026',
+    toYear: 2026.83,
+    tables: 3,
+  },
+  {
+    code: 'IPPN-B10',
+    name: 'Precios al productor, base 2010 (histórico)',
+    theme: 'Precios',
+    from: 'ene. 1968',
+    to: 'oct. 2024',
+    toYear: 2024.83,
+    tables: 2,
   },
   {
     code: 'IMS',
     name: 'Índice Medio de Salarios, nominal y real',
-    from: '1968',
+    theme: 'Trabajo e ingresos',
+    from: 'ene. 1968',
     to: 'set. 2026',
+    toYear: 2026.75,
     tables: 9,
   },
-  { code: 'SMN', name: 'Salario Mínimo Nacional', from: '1969', to: 'jul. 2026', tables: 1 },
+  {
+    code: 'SMN',
+    name: 'Salario Mínimo Nacional',
+    theme: 'Trabajo e ingresos',
+    from: 'dic. 1969',
+    to: 'jul. 2026',
+    toYear: 2026.58,
+    tables: 1,
+  },
   {
     code: 'ECH-AED',
     name: 'Actividad, empleo y desempleo (ECH)',
+    theme: 'Trabajo e ingresos',
     from: '2001',
     to: 'oct. 2026',
+    toYear: 2026.83,
     tables: 54,
   },
   {
     code: 'ECH-ING',
     name: 'Ingresos de las personas y los hogares (ECH)',
+    theme: 'Trabajo e ingresos',
     from: '2004',
     to: 'set. 2026',
+    toYear: 2026.75,
     tables: 23,
   },
   {
     code: 'POBREZA',
     name: 'Líneas de pobreza e indigencia',
-    from: '2001',
+    theme: 'Trabajo e ingresos',
+    from: 'ene. 2001',
     to: 'oct. 2026',
+    toYear: 2026.83,
     tables: 2,
   },
   {
     code: 'IAI-ALQ',
     name: 'Alquileres por barrio, departamento y tipo de vivienda',
-    from: '2019',
+    theme: 'Vivienda y construcción',
+    from: 'nov. 2019',
     to: 'set. 2026',
+    toYear: 2026.75,
     tables: 29,
   },
-  { code: 'IAI-CV', name: 'Compraventa de inmuebles', from: '2017', to: 'set. 2026', tables: 4 },
+  {
+    code: 'IAI-CV',
+    name: 'Compraventa de inmuebles',
+    theme: 'Vivienda y construcción',
+    from: 'ene. 2017',
+    to: 'set. 2026',
+    toYear: 2026.75,
+    tables: 4,
+  },
   {
     code: 'ICCV',
     name: 'Costo de la construcción de vivienda',
-    from: '1976',
+    theme: 'Vivienda y construcción',
+    from: 'ene. 1976',
     to: 'oct. 2026',
+    toYear: 2026.83,
     tables: 3,
+  },
+  {
+    code: 'ICC-B99',
+    name: 'Costo de la construcción, base 1999 (histórico)',
+    theme: 'Vivienda y construcción',
+    from: 'ene. 1976',
+    to: 'jun. 2023',
+    toYear: 2023.5,
+    tables: 3,
+  },
+  {
+    code: 'ICCV-MET',
+    name: 'Costo de la construcción por rubro de obra',
+    theme: 'Vivienda y construcción',
+    from: 'jul. 2002',
+    to: 'oct. 2026',
+    toYear: 2026.83,
+    tables: 2,
+  },
+  {
+    code: 'IVFC',
+    name: 'Volumen físico de la construcción de viviendas',
+    theme: 'Vivienda y construcción',
+    from: '1991',
+    to: '2023',
+    toYear: 2023,
+    tables: 3,
+  },
+  {
+    code: 'PERMISOS',
+    name: 'Permisos de construcción',
+    theme: 'Vivienda y construcción',
+    from: '1970',
+    to: '2022',
+    toYear: 2022,
+    tables: 2,
   },
   {
     code: 'IVFIM',
     name: 'Producción de la industria manufacturera',
-    from: '2018',
+    theme: 'Producción',
+    from: 'ene. 2018',
     to: 'set. 2026',
+    toYear: 2026.75,
     tables: 5,
   },
-  { code: 'IPPN', name: 'Precios al productor', from: '1988', to: 'oct. 2026', tables: 3 },
   {
-    code: 'UI · UP · UR · BPC',
-    name: 'Unidades de cuenta y base de prestaciones',
-    from: '1968',
-    to: 'dic. 2026',
+    code: 'IVFIM-B06',
+    name: 'Industria manufacturera, base 2006 (histórico)',
+    theme: 'Producción',
+    from: 'ene. 2002',
+    to: 'ene. 2021',
+    toYear: 2021.08,
     tables: 4,
+  },
+  {
+    code: 'IVFIM-B02',
+    name: 'Industria manufacturera, base 2002 (histórico)',
+    theme: 'Producción',
+    from: 'ene. 2002',
+    to: 'jun. 2007',
+    toYear: 2007.5,
+    tables: 11,
+  },
+  {
+    code: 'IVFIM-B88',
+    name: 'Industria manufacturera, base 1988 (histórico)',
+    theme: 'Producción',
+    from: 'ene. 1993',
+    to: 'jun. 2003',
+    toYear: 2003.5,
+    tables: 5,
+  },
+  {
+    code: 'EEE',
+    name: 'Expectativas empresariales',
+    theme: 'Producción',
+    from: 'oct. 2020',
+    to: 'oct. 2026',
+    toYear: 2026.83,
+    tables: 1,
+  },
+  {
+    code: 'ENERGIA',
+    name: 'Energía, gas y agua',
+    theme: 'Producción',
+    from: '1965',
+    to: '2021',
+    toYear: 2021,
+    tables: 11,
+  },
+  {
+    code: 'TURISMO',
+    name: 'Turismo: visitantes y divisas',
+    theme: 'Producción',
+    from: '1997',
+    to: '2021',
+    toYear: 2021,
+    tables: 4,
+  },
+  {
+    code: 'UI',
+    name: 'Unidad Indexada (diaria)',
+    theme: 'Unidades y cotizaciones',
+    from: 'jun. 2002',
+    to: 'dic. 2026',
+    toYear: 2026.92,
+    tables: 1,
+  },
+  {
+    code: 'UP',
+    name: 'Unidad Previsional (diaria)',
+    theme: 'Unidades y cotizaciones',
+    from: 'abr. 2018',
+    to: 'nov. 2026',
+    toYear: 2026.9,
+    tables: 1,
+  },
+  {
+    code: 'UR',
+    name: 'Unidad Reajustable',
+    theme: 'Unidades y cotizaciones',
+    from: 'set. 1968',
+    to: 'nov. 2026',
+    toYear: 2026.9,
+    tables: 1,
+  },
+  {
+    code: 'URA',
+    name: 'Unidad Reajustable de Alquileres',
+    theme: 'Unidades y cotizaciones',
+    from: 'dic. 1979',
+    to: 'ago. 2026',
+    toYear: 2026.66,
+    tables: 1,
+  },
+  {
+    code: 'BPC',
+    name: 'Base de Prestaciones y Contribuciones',
+    theme: 'Unidades y cotizaciones',
+    from: '2005',
+    to: '2026',
+    toYear: 2026,
+    tables: 1,
+  },
+  {
+    code: 'CAA',
+    name: 'Coeficiente de ajuste de alquileres',
+    theme: 'Unidades y cotizaciones',
+    from: 'ene. 1975',
+    to: 'set. 2026',
+    toYear: 2026.75,
+    tables: 1,
   },
   {
     code: 'COTIZ',
     name: 'Cotizaciones del BROU (compra y venta)',
-    from: '2001',
+    theme: 'Unidades y cotizaciones',
+    from: 'oct. 2001',
     to: 'nov. 2026',
+    toYear: 2026.9,
     tables: 1,
   },
   {
     code: 'PROY',
-    name: 'Proyecciones de población por sexo y edad',
+    name: 'Estimaciones y proyecciones de población',
+    theme: 'Población',
     from: '1996',
     to: '2070',
+    toYear: 2070,
     tables: 11,
+  },
+  {
+    code: 'DEMO',
+    name: 'Indicadores demográficos (fecundidad, mortalidad)',
+    theme: 'Población',
+    from: '1900',
+    to: '2022',
+    toYear: 2022,
+    tables: 1,
+  },
+  {
+    code: 'CENSOS',
+    name: 'Cuadros censales comparativos',
+    theme: 'Población',
+    from: '1852',
+    to: '2011',
+    toYear: 2011,
+    tables: 5,
   },
 ])
 
@@ -279,9 +529,19 @@ export const INE_CONNECTORS: readonly IneConnector[] = Object.freeze([
   },
 ])
 
+export type IneAlternativeType = 'MCP' | 'API' | 'Aplicación' | 'Biblioteca'
+
+export const INE_ALTERNATIVE_TYPES: readonly IneAlternativeType[] = Object.freeze([
+  'MCP',
+  'API',
+  'Aplicación',
+  'Biblioteca',
+])
+
 export interface IneAlternative {
   name: string
   url: string
+  type: IneAlternativeType
   kind: string
   covers: string
   /** Where it is genuinely better than ours: comparisons here admit it. */
@@ -294,7 +554,8 @@ export const INE_ALTERNATIVES: readonly IneAlternative[] = Object.freeze([
   {
     name: 'datosuruguay.com',
     url: 'https://datosuruguay.com/api',
-    kind: 'API REST (CC BY 4.0)',
+    type: 'API',
+    kind: 'API REST, CC BY 4.0',
     covers:
       '31 series: IPC, IMS, salario mínimo, mercado laboral, pobreza, deciles de ingreso, UR, PBI, TPM, BROU',
     strength: 'API estable y simple, con PBI, tasa de política y el BROU cada 10 minutos.',
@@ -303,7 +564,8 @@ export const INE_ALTERNATIVES: readonly IneAlternative[] = Object.freeze([
   {
     name: 'manusabbath-arch/mcp-uruguay',
     url: 'https://github.com/manusabbath-arch/mcp-uruguay',
-    kind: 'MCP en Python (stdio)',
+    type: 'MCP',
+    kind: 'MCP en Python (stdio), MIT',
     covers: 'BCU (cotizaciones y UI), Censo 2023 por localidad, indicadores sociales del MIDES',
     strength:
       'Muy cuidadoso con la calidad: huella de cada archivo leído, evaluaciones y BCU diario.',
@@ -312,23 +574,36 @@ export const INE_ALTERNATIVES: readonly IneAlternative[] = Object.freeze([
   {
     name: 'Ellweb3/uruguay-mcp',
     url: 'https://github.com/Ellweb3/uruguay-mcp',
-    kind: 'MCP en Python (stdio, SSE)',
+    type: 'MCP',
+    kind: 'MCP en Python (stdio, SSE), MIT',
     covers: '17 módulos: BCU por SOAP, BPS, IMPO, IDE, catálogo de datos abiertos',
     strength: 'Cubre el BCU y cruza fuentes en una base local.',
-    limit: 'Su parte del INE usa ANDA, que hoy responde 403, y datos abiertos de 2018.',
+    limit:
+      'Su parte del INE llama a una ruta de ANDA (/Anda5/) que hoy responde 403, y usa datos abiertos de 2018.',
   },
   {
     name: 'okfn/mcp-datos-uruguay (OKFN, AGESIC, CGU)',
     url: 'https://github.com/okfn/mcp-datos-uruguay',
-    kind: 'MCP con chat hosteado (alfa)',
+    type: 'MCP',
+    kind: 'MCP con chat hosteado, alfa',
     covers: 'Balance energético y compras públicas',
     strength: 'El único con respaldo de gobierno, presentado en Abrelatam 2026.',
     limit: 'Todavía no incluye datos del INE.',
   },
   {
+    name: 'Datos UY/AR y latamref',
+    url: 'https://latamref.dev',
+    type: 'MCP',
+    kind: 'MCP hosteados, de pago',
+    covers: 'BCU (UI, cotizaciones), feriados, IPC titular, BPC',
+    strength: 'Cero instalación; latamref cita la norma de cada serie y firma sus respuestas.',
+    limit: 'De pago y sólo con las series titulares.',
+  },
+  {
     name: 'habla-con-tu-censo',
     url: 'https://github.com/caloisio1/habla-con-tu-censo',
-    kind: 'Aplicación web (no es MCP)',
+    type: 'Aplicación',
+    kind: 'Aplicación web',
     covers: 'Microdatos de los censos 2011 y 2023',
     strength: 'Conteos exactos por barrio y segmento censal, que las tablas publicadas no dan.',
     limit: 'Sólo censos, y no se conecta a un asistente.',
@@ -336,7 +611,8 @@ export const INE_ALTERNATIVES: readonly IneAlternative[] = Object.freeze([
   {
     name: 'econuy',
     url: 'https://github.com/rxavier/econuy',
-    kind: 'Biblioteca Python + econ.uy',
+    type: 'Biblioteca',
+    kind: 'Biblioteca Python y econ.uy',
     covers:
       'Series macro del BCU, el INE y el MEF, con desestacionalización y conversión a dólares',
     strength: 'Mucho más amplia en macro (fiscal, cuentas nacionales) y con transformaciones.',
