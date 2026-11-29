@@ -5005,6 +5005,25 @@ export const NAV_SECTIONS: readonly NavSection[] = Object.freeze([
         ],
       },
       {
+        // Módulo de Odoo (integrations/odoo/, probado en 16 a 19) que guarda cada día el tipo de
+        // cambio con la cotización del BROU o de una casa de cambio, desde la API pública; más un
+        // script XML-RPC para Odoo Online. Datos de la página en utils/odooRates.ts.
+        to: '/odoo-tipo-de-cambio-uruguay',
+        labelKey: 'nav.odooTipoDeCambio',
+        icon: 'mdi-swap-horizontal-circle-outline',
+        priority: 0.6,
+        changefreq: 'monthly',
+        keywords: [
+          'odoo tipo de cambio uruguay',
+          'odoo cotizacion dolar',
+          'actualizar tipo de cambio odoo',
+          'odoo brou',
+          'modulo odoo uruguay',
+          'odoo currency rate uruguay',
+          'erp tipo de cambio automatico',
+        ],
+      },
+      {
         // Chat en el navegador: un botón y el visitante entra a Puter con Google/Microsoft/Apple; la IA
         // se cobra a SU cuenta (cupo gratis mensual), nunca al sitio. Alternativa: su clave de Gemini.
         // Las tools salen del MCP (CORS).

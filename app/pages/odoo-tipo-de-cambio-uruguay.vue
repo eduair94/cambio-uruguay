@@ -1,0 +1,461 @@
+<template>
+  <VContainer class="odoo-page py-6" style="max-width: 1000px">
+    <VBreadcrumbs
+      class="px-0 pb-2"
+      :items="[
+        { title: 'Inicio', to: localePath('/') },
+        { title: 'Desarrolladores', to: localePath('/desarrolladores') },
+        { title: 'Odoo', disabled: true },
+      ]"
+    />
+
+    <header class="odoo-hero">
+      <h1 class="odoo-title">El tipo de cambio de Uruguay en Odoo, actualizado solo</h1>
+      <p class="odoo-lead">
+        Un módulo gratuito para Odoo que todos los días guarda el tipo de cambio con la cotización
+        del BROU, o de la casa de cambio que elijas entre las más de 40 que relevamos. Lo toma de la
+        API pública de cambio-uruguay.com: sin clave, sin costo y con el código a la vista. Probado
+        el {{ ODOO_TESTED_ON }} en Odoo {{ testedVersions }}.
+      </p>
+      <div class="odoo-actions">
+        <VBtn color="primary" prepend-icon="mdi-download" :href="ODOO_ZIP_PATH" download>
+          Descargar el módulo
+        </VBtn>
+        <VBtn variant="tonal" prepend-icon="mdi-cloud-outline" href="#odoo-online">
+          Uso Odoo Online
+        </VBtn>
+        <VBtn variant="text" prepend-icon="mdi-api" :to="localePath('/desarrolladores')">
+          Documentación de la API
+        </VBtn>
+      </div>
+    </header>
+
+    <section class="odoo-section" aria-labelledby="odoo-hoy">
+      <h2 id="odoo-hoy" class="odoo-h2">Lo que guardaría Odoo hoy</h2>
+      <p class="odoo-prose">
+        Elegí la casa y el lado de la cotización. Odoo guarda cada tipo como unidades de la moneda
+        por un peso, así que con el dólar a $ 41,90 la tasa es 1 / 41,90. Es lo mismo que el módulo
+        escribe cuando corre.
+      </p>
+      <div class="odoo-controls">
+        <VSelect
+          v-model="origin"
+          :items="originItems"
+          label="Casa de cambio o banco"
+          density="comfortable"
+          variant="outlined"
+          hide-details
+          class="odoo-select"
+        />
+        <VBtnToggle
+          v-model="side"
+          mandatory
+          density="comfortable"
+          color="primary"
+          variant="outlined"
+        >
+          <VBtn value="sell">Venta</VBtn>
+          <VBtn value="buy">Compra</VBtn>
+        </VBtnToggle>
+      </div>
+      <VTable density="comfortable" class="odoo-table">
+        <thead>
+          <tr>
+            <th>Moneda</th>
+            <th class="text-right">Cotización ({{ side === 'sell' ? 'venta' : 'compra' }})</th>
+            <th class="text-right">Tasa en Odoo</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr v-for="row in previewRows" :key="row.code">
+            <td>{{ row.code }}</td>
+            <td class="text-right">
+              {{ row.pesos === null ? '—' : `$ ${formatPesos(row.pesos)}` }}
+            </td>
+            <td class="text-right odoo-mono">
+              {{ row.rate === null ? 'sin cotización' : formatRate(row.rate) }}
+            </td>
+          </tr>
+        </tbody>
+      </VTable>
+      <p class="odoo-prose odoo-prose--small">
+        Cotizaciones de hoy de {{ originLabel(origin) }}. Las monedas que la casa no cotiza o que no
+        tengas activas en Odoo se saltean.
+      </p>
+    </section>
+
+    <VAlert
+      type="info"
+      variant="tonal"
+      class="odoo-section"
+      title="Cotización de mercado, no la fiscal"
+    >
+      El módulo trae lo que cobran el BROU y las casas de cambio: sirve para precios, presupuestos,
+      cobros y tesorería. Para la contabilidad formal y los impuestos rige la cotización que publica
+      el Banco Central del Uruguay; consultalo con tu contador antes de usar otra.
+    </VAlert>
+
+    <section class="odoo-section" aria-labelledby="odoo-modulo">
+      <h2 id="odoo-modulo" class="odoo-h2">Opción 1: el módulo (Odoo.sh o instalación propia)</h2>
+      <ol class="odoo-steps">
+        <li>
+          Descargá <a :href="ODOO_ZIP_PATH" download>odoo-cambio-uruguay.zip</a> y descomprimilo en
+          la carpeta de addons de tu Odoo (en Odoo.sh, subilo al repositorio del proyecto).
+        </li>
+        <li>
+          Si no querés el BROU, cambiá <code>ORIGIN</code> en
+          <code>models/res_currency.py</code> por la casa que uses (la lista sale de
+          <a :href="originsUrl" target="_blank" rel="noopener">/parameters/origins</a>) y
+          <code>SIDE</code> por <code>"buy"</code> si preferís la compra.
+        </li>
+        <li>
+          En Odoo, con el modo desarrollador activo: Aplicaciones → Actualizar lista de aplicaciones
+          → instalá «Cambio Uruguay: tipos de cambio».
+        </li>
+        <li>
+          Activá las monedas que uses (Contabilidad → Configuración → Monedas). La moneda de la
+          compañía tiene que ser el peso uruguayo.
+        </li>
+        <li>
+          Listo: la acción planificada «Cambio Uruguay: actualizar tipos de cambio» corre una vez
+          por día. Para probarla en el momento, abrila en Ajustes → Técnico → Acciones planificadas
+          y tocá «Ejecutar manualmente».
+        </li>
+      </ol>
+      <p class="odoo-prose">
+        El módulo hace una sola consulta por día, guarda una tasa por moneda y por compañía, y si
+        corre dos veces el mismo día actualiza la tasa en vez de duplicarla. Si la API no contesta,
+        Odoo conserva la última tasa y vuelve a intentar al día siguiente.
+      </p>
+      <div v-for="file in moduleFiles" :key="file.path" class="odoo-file">
+        <div class="odoo-file__head">
+          <code>{{ file.path }}</code>
+          <VBtn
+            size="small"
+            variant="text"
+            :prepend-icon="copied === file.path ? 'mdi-check' : 'mdi-content-copy'"
+            @click="copy(file.code, file.path)"
+          >
+            {{ copied === file.path ? 'Copiado' : 'Copiar' }}
+          </VBtn>
+        </div>
+        <pre class="odoo-code"><code>{{ file.code }}</code></pre>
+      </div>
+    </section>
+
+    <section id="odoo-online" class="odoo-section" aria-labelledby="odoo-online-h">
+      <h2 id="odoo-online-h" class="odoo-h2">Opción 2: Odoo Online, con un script externo</h2>
+      <p class="odoo-prose">
+        Odoo Online no deja instalar módulos propios, pero sí escribir los tipos de cambio por su
+        API externa (XML-RPC). Este script hace lo mismo que el módulo desde afuera, sólo con la
+        biblioteca estándar de Python. Creá una clave de API en Odoo (Mis preferencias → Seguridad
+        de la cuenta → Nueva clave de API) y corré el script una vez por día con el programador de
+        tareas de tu computadora, un cron o GitHub Actions. El acceso a la API externa de Odoo
+        Online depende del plan que tengas contratado.
+      </p>
+      <pre
+        class="odoo-code odoo-code--short"
+      ><code>ODOO_URL=https://tuempresa.odoo.com ODOO_DB=tuempresa \
+ODOO_USER=admin@tuempresa.com ODOO_API_KEY=... python actualizar_tipos_odoo.py</code></pre>
+      <div class="odoo-file">
+        <div class="odoo-file__head">
+          <code>actualizar_tipos_odoo.py</code>
+          <VBtn
+            size="small"
+            variant="text"
+            :prepend-icon="copied === 'script' ? 'mdi-check' : 'mdi-content-copy'"
+            @click="copy(scriptSource, 'script')"
+          >
+            {{ copied === 'script' ? 'Copiado' : 'Copiar' }}
+          </VBtn>
+        </div>
+        <pre class="odoo-code"><code>{{ scriptSource }}</code></pre>
+      </div>
+    </section>
+
+    <section class="odoo-section" aria-labelledby="odoo-faq">
+      <h2 id="odoo-faq" class="odoo-h2">Preguntas frecuentes</h2>
+      <VExpansionPanels variant="accordion">
+        <VExpansionPanel v-for="item in faq" :key="item.q" :title="item.q">
+          <VExpansionPanelText>{{ item.a }}</VExpansionPanelText>
+        </VExpansionPanel>
+      </VExpansionPanels>
+    </section>
+
+    <VCard variant="tonal" color="primary" class="odoo-section pa-4">
+      <div class="d-flex flex-column flex-md-row align-md-center ga-3">
+        <p class="text-body-2 mb-0 flex-grow-1">
+          ¿Integrás Odoo u otro ERP para empresas uruguayas y te falta algo, como otra moneda, otro
+          formato o la cotización de un día anterior? Escribinos: la API es la misma que usa este
+          sitio y la mejoramos con lo que piden quienes la integran.
+        </p>
+        <VBtn
+          color="primary"
+          variant="flat"
+          :to="localePath('/empresas')"
+          prepend-icon="mdi-domain"
+        >
+          API para empresas
+        </VBtn>
+      </div>
+    </VCard>
+  </VContainer>
+</template>
+
+<script setup lang="ts">
+import cronXml from '~/integrations/odoo/cambio_uruguay_rates/data/ir_cron.xml?raw'
+import initPy from '~/integrations/odoo/cambio_uruguay_rates/__init__.py?raw'
+import manifestPy from '~/integrations/odoo/cambio_uruguay_rates/__manifest__.py?raw'
+import modelsInitPy from '~/integrations/odoo/cambio_uruguay_rates/models/__init__.py?raw'
+import currencyPy from '~/integrations/odoo/cambio_uruguay_rates/models/res_currency.py?raw'
+import scriptSource from '~/integrations/odoo/actualizar_tipos_odoo.py?raw'
+import {
+  ODOO_API_URL,
+  ODOO_CURRENCIES,
+  ODOO_PAGE_PATH,
+  ODOO_TESTED_ON,
+  ODOO_TESTED_VERSIONS,
+  ODOO_ZIP_PATH,
+  odooOrigins,
+  odooQuote,
+  odooRate,
+  originLabel,
+  type OdooSide,
+} from '~/utils/odooRates'
+
+const localePath = useLocalePath()
+
+const moduleFiles = [
+  { path: 'cambio_uruguay_rates/__manifest__.py', code: manifestPy },
+  { path: 'cambio_uruguay_rates/__init__.py', code: initPy },
+  { path: 'cambio_uruguay_rates/models/__init__.py', code: modelsInitPy },
+  { path: 'cambio_uruguay_rates/models/res_currency.py', code: currencyPy },
+  { path: 'cambio_uruguay_rates/data/ir_cron.xml', code: cronXml },
+]
+
+const testedVersions = `${ODOO_TESTED_VERSIONS.slice(0, -1).join(', ')} y ${ODOO_TESTED_VERSIONS.at(-1)}`
+const originsUrl = `${ODOO_API_URL}parameters/origins`
+
+const { rows } = useExchangeRates(ODOO_CURRENCIES)
+const origin = ref('brou')
+const side = ref<OdooSide>('sell')
+
+const originItems = computed(() => {
+  const list = odooOrigins(rows.value ?? [])
+  return (list.length ? list : ['brou']).map(value => ({ value, title: originLabel(value) }))
+})
+
+const previewRows = computed(() =>
+  ODOO_CURRENCIES.map(code => {
+    const pesos = odooQuote(rows.value ?? [], origin.value, code, side.value)
+    return { code, pesos, rate: pesos === null ? null : odooRate(pesos) }
+  })
+)
+
+const pesosFormat = new Intl.NumberFormat('es-UY', {
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 4,
+})
+const formatPesos = (value: number) => pesosFormat.format(value)
+const formatRate = (value: number) => value.toPrecision(6)
+
+const copied = ref('')
+let timer: ReturnType<typeof setTimeout> | undefined
+async function copy(text: string, key: string) {
+  try {
+    await navigator.clipboard.writeText(text)
+    copied.value = key
+    clearTimeout(timer)
+    timer = setTimeout(() => (copied.value = ''), 2000)
+  } catch {
+    copied.value = ''
+  }
+}
+
+const faq = [
+  {
+    q: '¿Cuánto cuesta?',
+    a: 'Nada. El módulo es de código abierto (LGPL-3) y la API de cambio-uruguay.com no pide cuenta ni clave para una consulta por día. Si tu integración necesita volumen o un acuerdo de servicio, está la API para empresas.',
+  },
+  {
+    q: '¿Qué monedas actualiza?',
+    a: 'Todas las que tengas activas en Odoo y que la casa elegida cotice. El BROU cotiza dólar, euro, real, peso argentino, libra, franco suizo y guaraní, entre otras. Las que la casa no cotiza quedan como estaban.',
+  },
+  {
+    q: '¿Compra o venta?',
+    a: 'Por defecto la venta, que es lo que pagás si comprás la moneda. Para valuar cobros en dólares muchas empresas prefieren la compra: cambiá SIDE a "buy" en el módulo o en el script.',
+  },
+  {
+    q: '¿Y si la moneda de mi compañía es el dólar?',
+    a: 'El módulo está pensado para compañías en pesos uruguayos y sólo escribe en ésas. Si tu compañía lleva la contabilidad en dólares, la tasa del peso es la cotización misma (pesos por dólar) en lugar de 1 / cotización: es un cambio de una línea en el código.',
+  },
+  {
+    q: '¿Cada cuánto se actualiza?',
+    a: 'El módulo corre una vez por día, y las casas de cambio actualizan sus pizarras durante el horario de atención. Podés cambiar la frecuencia en la acción planificada; no tiene sentido bajarla de una hora.',
+  },
+  {
+    q: '¿Es la cotización oficial?',
+    a: 'No. Es la cotización de mercado de cada banco o casa de cambio, tal como la publican. La referencia oficial es la del Banco Central del Uruguay.',
+  },
+]
+
+const canonicalUrl = `https://cambio-uruguay.com${ODOO_PAGE_PATH}`
+const title = 'Odoo: tipo de cambio de Uruguay automático'
+const description =
+  'Módulo gratis para Odoo 16 a 19: guarda cada día el tipo de cambio del BROU o de más de 40 casas de cambio. Código abierto y script para Odoo Online.'
+
+defineOgImageComponent('Cambio', {
+  title: 'Tipo de cambio de Uruguay en Odoo',
+  subtitle: 'El BROU o tu casa de cambio, todos los días y sin clave',
+  tag: 'Odoo',
+})
+
+useSeoMeta({
+  title: () => `${title} | Cambio Uruguay`,
+  description,
+  ogTitle: title,
+  ogDescription: description,
+  ogUrl: canonicalUrl,
+  twitterCard: 'summary_large_image',
+  twitterTitle: title,
+  twitterDescription: description,
+})
+
+useHead(() => ({
+  link: [{ rel: 'canonical', href: canonicalUrl }],
+  script: [
+    {
+      type: 'application/ld+json',
+      innerHTML: JSON.stringify({
+        '@context': 'https://schema.org',
+        '@graph': [
+          {
+            '@type': 'BreadcrumbList',
+            itemListElement: [
+              {
+                '@type': 'ListItem',
+                position: 1,
+                name: 'Inicio',
+                item: 'https://cambio-uruguay.com/',
+              },
+              {
+                '@type': 'ListItem',
+                position: 2,
+                name: 'Desarrolladores',
+                item: 'https://cambio-uruguay.com/desarrolladores',
+              },
+              { '@type': 'ListItem', position: 3, name: 'Odoo', item: canonicalUrl },
+            ],
+          },
+          {
+            '@type': 'SoftwareSourceCode',
+            name: 'Cambio Uruguay: tipos de cambio (módulo de Odoo)',
+            description,
+            programmingLanguage: 'Python',
+            runtimePlatform: `Odoo ${ODOO_TESTED_VERSIONS.join(', ')}`,
+            license: 'https://www.gnu.org/licenses/lgpl-3.0.html',
+            codeRepository:
+              'https://github.com/eduair94/cambio-uruguay/tree/main/app/integrations/odoo',
+            url: canonicalUrl,
+          },
+        ],
+      }),
+    },
+  ],
+}))
+</script>
+
+<style scoped>
+.odoo-hero {
+  margin-bottom: 28px;
+}
+.odoo-title {
+  font-size: clamp(1.55rem, 4.4vw, 2.5rem);
+  line-height: 1.1;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  margin-bottom: 12px;
+}
+.odoo-lead {
+  font-size: 1.05rem;
+  line-height: 1.6;
+  max-width: 760px;
+  margin-bottom: 16px;
+}
+.odoo-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.odoo-section {
+  margin-top: 32px;
+}
+.odoo-h2 {
+  font-size: clamp(1.35rem, 3vw, 1.75rem);
+  font-weight: 700;
+  line-height: 1.2;
+  margin-bottom: 10px;
+}
+.odoo-prose {
+  line-height: 1.65;
+  max-width: 760px;
+  margin-bottom: 12px;
+}
+.odoo-prose--small {
+  font-size: 0.9rem;
+  opacity: 0.85;
+}
+.odoo-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.odoo-select {
+  min-width: 240px;
+  max-width: 360px;
+  flex: 1 1 240px;
+}
+.odoo-table {
+  max-width: 640px;
+}
+.odoo-mono,
+.odoo-code code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+.odoo-steps {
+  padding-left: 1.3rem;
+  line-height: 1.65;
+  max-width: 760px;
+  margin-bottom: 12px;
+}
+.odoo-steps li {
+  margin-bottom: 6px;
+}
+.odoo-file {
+  margin-top: 16px;
+}
+.odoo-file__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 4px;
+  overflow-wrap: anywhere;
+}
+.odoo-code {
+  background: rgba(127, 127, 127, 0.12);
+  border-radius: 8px;
+  padding: 12px 14px;
+  font-size: 0.8rem;
+  line-height: 1.5;
+  overflow-x: auto;
+  white-space: pre;
+  max-height: 460px;
+}
+.odoo-code--short {
+  max-height: none;
+  margin-bottom: 12px;
+}
+</style>

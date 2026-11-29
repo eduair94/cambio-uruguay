@@ -78,6 +78,7 @@ const NO_ES_PAGINA_DE_LECTURA = new Map([
   ['/api-cotizaciones-regionales', 'referencia para desarrolladores'],
   ['/datos-abiertos-uruguay', 'referencia para desarrolladores'],
   ['/mcp-ine-uruguay', 'referencia para desarrolladores: el MCP del INE y su demo'],
+  ['/odoo-tipo-de-cambio-uruguay', 'referencia para desarrolladores: el módulo de Odoo'],
   ['/empresas', 'los planes de la API: la página ES la conversión'],
   ['/estadisticas-reddit', 'sobre el propio sitio'],
   ['/hecho-a-pedido', 'sobre el propio sitio'],

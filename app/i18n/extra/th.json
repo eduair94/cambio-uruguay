@@ -1827,6 +1827,7 @@
     "impuestoTemu": "ภาษี Temu (การซื้อสินค้าจากต่างประเทศ)",
     "buscarConIa": "ค้นหารถเช่า รถยนต์ หรือสินค้าด้วยระบบ AI",
     "mcpIneUruguay": "สถิติของ INE สำหรับ AI ของคุณ (MCP)",
+    "odooTipoDeCambio": "อัตราแลกเปลี่ยนใน Odoo",
     "asistenteIa": "ผู้ช่วย AI (ฟรี)",
     "franquiciaAduana": "ค่าธรรมเนียมศุลกากร (ฉันต้องเสียภาษีมูลค่าเพิ่มหรือไม่?)",
     "recibirRegalos": "การรับของขวัญจากต่างประเทศ",
