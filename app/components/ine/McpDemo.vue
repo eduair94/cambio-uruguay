@@ -503,7 +503,48 @@ onMounted(() => {
 <style scoped>
 .ine-demo {
   --hairline: rgba(var(--v-border-color), 0.12);
+  --engraving-ink: rgb(21, 101, 192);
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: 40px;
+  border: 1px solid var(--hairline);
+  border-radius: 16px;
+  background: rgba(var(--v-theme-on-surface), 0.02);
   font-variant-numeric: tabular-nums;
+}
+
+.v-theme--dark .ine-demo {
+  --engraving-ink: rgb(100, 181, 246);
+}
+
+/* The desk's watermark: a guilloche rosette cut by the panel's corner, past the end of the
+   68ch heading and intro, so it is felt and never sits behind a line of text. */
+.ine-demo::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  top: -120px;
+  right: -120px;
+  width: 360px;
+  height: 360px;
+  background-color: var(--engraving-ink);
+  opacity: 0.1;
+  -webkit-mask: url('/img/grabados/guilloche.webp') no-repeat center / contain;
+  mask: url('/img/grabados/guilloche.webp') no-repeat center / contain;
+  pointer-events: none;
+}
+
+@media (max-width: 1099px) {
+  .ine-demo::before {
+    display: none;
+  }
+}
+
+@media (max-width: 599px) {
+  .ine-demo {
+    padding: 24px 16px;
+  }
 }
 
 .ine-demo__head {

@@ -560,6 +560,12 @@ icon tiles the home had accumulated, all of which this document already banned.
   `ida-rinde.webp` (a sapling growing from coins beside an hourglass) and `ida-volver.webp` (a
   wallet with the notes tucked back in), printed as masks at 0.8 light / 0.55 dark like the home's
   step vignettes, because they stand alone above their labels rather than behind text.
+- **`/mcp-ine-uruguay`** adds `ine-tabuladora.webp` (a nineteenth-century census tabulating
+  machine, the hero, a mask at 0.85 light / 0.7 dark beside the title), five step vignettes
+  `ine-paso-1`…`ine-paso-5` (catalogue tray and magnifier, open ledger, card drawer, balance scale,
+  quill drawing a curve; lazy `<img>` above their labels) and `guilloche.webp`, a banknote guilloche
+  rosette used only as a watermark: behind a drawing or cut by a panel's corner, never behind a
+  line of text, at 0.1–0.14 opacity.
 - **Evidence is never drawn.** Where a page proves something with an image — the captures of the
   site's archived copies in `/acerca#trayectoria` (`public/img/trayectoria/`) — the image is a
   capture and only a capture, framed by a hairline. The engraving next to it is the ornament; no

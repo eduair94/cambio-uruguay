@@ -13,9 +13,9 @@
       <div class="ine-hero__text">
         <h1 class="ine-title">Las estadísticas del INE, para cualquier asistente de IA</h1>
         <p class="ine-lead">
-          El INE de Uruguay publica sus cifras en planillas, sin una API que un asistente pueda
-          consultar. Este servidor MCP de código abierto las lee en el momento y las sirve en cinco
-          pasos: inflación, salarios, desempleo, ingresos, pobreza, alquileres, la UI y la UR,
+          El INE de Uruguay publica sus cifras oficiales en planillas: no hay una API que las sirva
+          ya calculadas. Este servidor MCP de código abierto las lee en el momento y las sirve en
+          cinco pasos: inflación, salarios, desempleo, ingresos, pobreza, alquileres, la UI y la UR,
           población y más, con la planilla oficial de cada dato. Está calcado del que publicó el INE
           de España el 26 de noviembre de 2026.
         </p>
@@ -35,7 +35,10 @@
           </VBtn>
         </div>
       </div>
-      <div class="ine-hero__art" aria-hidden="true" />
+      <div class="ine-hero__art" aria-hidden="true">
+        <span class="ine-hero__rosette" />
+        <span class="ine-hero__machine" />
+      </div>
     </header>
 
     <IneMcpDemo class="ine-section" />
@@ -48,28 +51,25 @@
         apura, la respuesta empieza con <code>BLOCKED</code> y le dice qué paso le falta. Probalo
         arriba con «Saltear pasos».
       </p>
-      <div class="ine-table-wrap">
-        <table class="ine-table cu-mobile-cards">
-          <thead>
-            <tr>
-              <th scope="col">Paso</th>
-              <th scope="col">Herramienta</th>
-              <th scope="col">Qué hace</th>
-              <th scope="col">Se bloquea si</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="(step, i) in INE_STEPS" :key="step.tool">
-              <td data-label="Paso">{{ i + 1 }}. {{ step.title }}</td>
-              <td data-label="Herramienta">
-                <code>{{ step.tool }}</code>
-              </td>
-              <td data-label="Qué hace">{{ step.what }}</td>
-              <td data-label="Se bloquea si">{{ step.blockedWhen }}</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
+      <IneStepsStrip class="ine-block" />
+      <h3 class="ine-h3">Lo que el servidor valida antes de contestar</h3>
+      <VDataTable
+        :headers="stepHeaders"
+        :items="stepRows"
+        :mobile="smAndDown"
+        :items-per-page="-1"
+        item-value="tool"
+        density="comfortable"
+        class="ine-vt"
+        hide-default-footer
+      >
+        <template #item.tool="{ item }">
+          <code class="ine-vt__code">{{ item.tool }}</code>
+        </template>
+        <template #item.blockedWhen="{ item }">
+          <span class="ine-vt__prose">{{ item.blockedWhen }}</span>
+        </template>
+      </VDataTable>
       <p class="ine-prose ine-prose--small">
         Sin un período, el último paso devuelve el dato más reciente. Cada resultado trae la
         operación, la tabla, el enlace a la planilla del INE, la página de gub.uy, los filtros y el
@@ -87,32 +87,11 @@
         codificadores, cuadros de un solo año) y {{ INE_CATALOG_TOTALS.brokenLinks }} son enlaces
         que el propio INE devuelve rotos. El catálogo se vuelve a armar cada semana.
       </p>
-      <div class="ine-table-wrap">
-        <table class="ine-table cu-mobile-cards">
-          <thead>
-            <tr>
-              <th scope="col">Operación</th>
-              <th scope="col">Desde</th>
-              <th scope="col">Hasta</th>
-              <th scope="col" class="num">Tablas</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="op in INE_COVERAGE" :key="op.code">
-              <td data-label="Operación">
-                {{ op.name }} <span class="ine-code">{{ op.code }}</span>
-              </td>
-              <td data-label="Desde">{{ op.from }}</td>
-              <td data-label="Hasta">{{ op.to }}</td>
-              <td data-label="Tablas" class="num">{{ op.tables }}</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
+      <IneCoverageTable class="ine-block" />
       <p class="ine-prose ine-prose--small">
-        También construcción de viviendas, series históricas en bases anteriores, censos, energía,
-        turismo y permisos de construcción.
-        <a v-bind="catalogLink">Ver el catálogo completo</a>.
+        Cada operación agrupa varias planillas (por región, por división del IPC, por barrio…). Las
+        {{ INE_CATALOG_TOTALS.spreadsheets - INE_CATALOG_TOTALS.readable }} que todavía no se leen
+        están en el <a v-bind="catalogLink">catálogo completo</a>, con su motivo.
       </p>
     </section>
 
@@ -162,21 +141,32 @@
     <section class="ine-section" aria-labelledby="ine-origin">
       <h2 id="ine-origin" class="ine-h2">De dónde sale la idea</h2>
       <div class="ine-origin">
-        <p class="ine-prose">
-          El
-          <a :href="INE_SPAIN_MCP" target="_blank" rel="noopener">servidor MCP del INE de España</a>
-          resolvió bien lo difícil: que un asistente no pueda contestar una estadística sin pasar
-          por la fuente. Lo copiamos tal cual —los mismos cinco nombres de herramientas, el mismo
-          orden obligatorio, las consultas en lote, el último dato por defecto y la fuente en cada
-          respuesta— y le pusimos debajo lo que en Uruguay falta: un catálogo armado recorriendo el
-          sitio del INE y un lector que entiende sus planillas, incluidos los trimestres móviles de
-          la Encuesta Continua de Hogares.
-        </p>
-        <p class="ine-prose">
-          No comparte código con el español: está escrito de nuevo en TypeScript, con licencia MIT.
-          Tampoco es un producto del INE de Uruguay; los datos son del INE y de las fuentes que el
-          INE cita en cada planilla.
-        </p>
+        <div class="ine-origin__text">
+          <p class="ine-prose">
+            El
+            <a v-bind="spainLink">servidor MCP del INE de España</a>
+            resolvió bien lo difícil: que un asistente no pueda contestar una estadística sin pasar
+            por la fuente. Lo copiamos tal cual —los mismos cinco nombres de herramientas, el mismo
+            orden obligatorio, las consultas en lote, el último dato por defecto y la fuente en cada
+            respuesta— y le pusimos debajo lo que en Uruguay falta: un catálogo armado recorriendo
+            el sitio del INE y un lector que entiende sus planillas, incluidos los trimestres
+            móviles de la Encuesta Continua de Hogares.
+          </p>
+          <p class="ine-prose">
+            No comparte código con el español: está escrito de nuevo en TypeScript, con licencia
+            MIT. Tampoco es un producto del INE de Uruguay; los datos son del INE y de las fuentes
+            que el INE cita en cada planilla.
+          </p>
+        </div>
+        <img
+          class="ine-origin__emblem"
+          src="/img/grabados/guilloche.webp"
+          alt=""
+          width="560"
+          height="560"
+          loading="lazy"
+          decoding="async"
+        />
       </div>
     </section>
 
@@ -187,29 +177,7 @@
         programa o un asistente (al {{ INE_CATALOG_DATE }}). Ninguna lee las tablas que el INE
         publica; varias son mejores que esta en lo suyo.
       </p>
-      <div class="ine-table-wrap">
-        <table class="ine-table ine-table--alt cu-mobile-cards cu-roomy">
-          <thead>
-            <tr>
-              <th scope="col">Proyecto</th>
-              <th scope="col">Qué cubre</th>
-              <th scope="col">Dónde es mejor</th>
-              <th scope="col">Qué le falta</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="alt in INE_ALTERNATIVES" :key="alt.url">
-              <td data-label="Proyecto">
-                <a :href="alt.url" target="_blank" rel="noopener">{{ alt.name }}</a>
-                <span class="ine-alt-kind">{{ alt.kind }}</span>
-              </td>
-              <td data-label="Qué cubre" class="cu-cell-prose">{{ alt.covers }}</td>
-              <td data-label="Dónde es mejor" class="cu-cell-prose">{{ alt.strength }}</td>
-              <td data-label="Qué le falta" class="cu-cell-prose">{{ alt.limit }}</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
+      <IneAlternativesTable class="ine-block" />
       <p class="ine-prose ine-prose--small">
         Para comparar Uruguay con otros países sirven los servidores del Banco Mundial, el FMI o
         DBnomics, sin el detalle por departamento, quintil o tabla del INE.
@@ -239,12 +207,12 @@
 </template>
 
 <script setup lang="ts">
+import { useDisplay } from 'vuetify'
+import { VDataTable } from 'vuetify/components'
 import {
-  INE_ALTERNATIVES,
   INE_CATALOG_DATE,
   INE_CATALOG_TOTALS,
   INE_CONNECTORS,
-  INE_COVERAGE,
   INE_MCP_ENDPOINT,
   INE_MCP_REPO,
   INE_SPAIN_MCP,
@@ -252,6 +220,20 @@ import {
 } from '~/utils/ineMcp'
 
 const localePath = useLocalePath()
+const { smAndDown } = useDisplay()
+
+const stepHeaders = [
+  { title: 'Paso', key: 'step', sortable: false, width: 160 },
+  { title: 'Herramienta', key: 'tool', sortable: false },
+  { title: 'Responde BLOCKED si', key: 'blockedWhen', sortable: false },
+]
+const stepRows = INE_STEPS.map((s, i) => ({
+  step: `${i + 1}. ${s.title}`,
+  tool: s.tool,
+  blockedWhen: s.blockedWhen,
+}))
+
+const spainLink = { href: INE_SPAIN_MCP, target: '_blank', rel: 'noopener' }
 
 const catalogLink = {
   href: `${INE_MCP_REPO}/blob/main/Resources/Catalogo.md`,
@@ -278,6 +260,10 @@ async function copy(text: string, key: string) {
 }
 
 const faq = [
+  {
+    q: '¿Y la API del catálogo ANDA del INE?',
+    a: 'Existe y funciona (www4.ine.gub.uy/anda/index.php/api): devuelve los 393 estudios del catálogo, sus diccionarios de variables y los microdatos, por ejemplo cada persona encuestada en la Encuesta Continua de Hogares. Son datos para procesar, no las cifras publicadas: para llegar a la tasa de desempleo hay que aplicar los ponderadores y la metodología de la encuesta. Este servidor sirve las cifras que el INE ya calculó y publica en sus planillas. La página de datos abiertos de ANDA todavía remite a Google Fusion Tables, un servicio que Google cerró en 2019.',
+  },
   {
     q: '¿Es un servicio oficial del INE?',
     a: 'No. Es un proyecto de código abierto de cambio-uruguay.com que lee las planillas que el INE publica en gub.uy. Las cifras son las del INE, con sus revisiones, y cada respuesta enlaza la planilla de donde salen.',
@@ -394,18 +380,9 @@ useHead(() => ({
 /* ── Hero ── */
 .ine-hero {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 240px;
+  grid-template-columns: minmax(0, 1fr) minmax(220px, 340px);
   gap: 40px;
   align-items: center;
-}
-
-@media (max-width: 759px) {
-  .ine-hero {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .ine-hero__art {
-    display: none;
-  }
 }
 
 .ine-title {
@@ -432,18 +409,75 @@ useHead(() => ({
   gap: 8px;
 }
 
-/* The card catalogue with one drawer open: the engraving of a catalogue of statistics. */
+/* The census tabulating machine, printed over a banknote guilloche rosette: both are masks over
+   the theme's engraving ink, so one file serves light and dark and nothing competes for the LCP.
+   The rosette sits behind the drawing only, never behind a line of text. Box in px. */
 .ine-hero__art {
-  height: 232px;
+  position: relative;
+  height: 320px;
+  min-width: 0;
+}
+
+.ine-hero__rosette,
+.ine-hero__machine {
+  position: absolute;
   background-color: var(--engraving-ink);
-  opacity: 0.3;
-  -webkit-mask: url('/img/grabados/archivo.webp') no-repeat center / contain;
-  mask: url('/img/grabados/archivo.webp') no-repeat center / contain;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  mask-position: center;
+  -webkit-mask-size: contain;
+  mask-size: contain;
+}
+
+.ine-hero__rosette {
+  inset: 0;
+  opacity: 0.14;
+  -webkit-mask-image: url('/img/grabados/guilloche.webp');
+  mask-image: url('/img/grabados/guilloche.webp');
+}
+
+.ine-hero__machine {
+  inset: 32px;
+  opacity: 0.85;
+  -webkit-mask-image: url('/img/grabados/ine-tabuladora.webp');
+  mask-image: url('/img/grabados/ine-tabuladora.webp');
+}
+
+.v-theme--dark .ine-hero__machine {
+  opacity: 0.7;
+}
+
+/* Tablet and phone: the art moves under the actions as a band, smaller, still not behind text. */
+@media (max-width: 959px) {
+  .ine-hero {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+  }
+  .ine-hero__art {
+    height: 200px;
+    max-width: 320px;
+    width: 100%;
+    justify-self: center;
+  }
+  .ine-hero__machine {
+    inset: 16px;
+  }
 }
 
 /* ── Sections ── */
 .ine-section {
-  margin-top: 56px;
+  margin-top: 64px;
+}
+
+@media (max-width: 599px) {
+  .ine-section {
+    margin-top: 48px;
+  }
+}
+
+.ine-block {
+  margin-top: 24px;
 }
 
 :deep(.ine-h2),
@@ -453,6 +487,14 @@ useHead(() => ({
   line-height: 1.2;
   letter-spacing: -0.01em;
   margin-bottom: 8px;
+  text-wrap: balance;
+}
+
+.ine-h3 {
+  font-size: 1.25rem;
+  font-weight: 500;
+  line-height: 1.4;
+  margin: 40px 0 16px;
 }
 
 .ine-prose {
@@ -473,79 +515,93 @@ useHead(() => ({
   text-underline-offset: 3px;
 }
 
-.ine-origin {
-  display: grid;
-  gap: 0;
+.ine-prose code {
+  font-size: 0.8rem;
 }
 
-/* ── Tables ── */
-.ine-table-wrap {
-  overflow-x: auto;
-  border: 1px solid var(--hairline);
+/* ── The validation table (steps) ── */
+.ine-vt {
+  border: 1px solid rgba(var(--v-border-color), 0.12);
   border-radius: 12px;
+  overflow: hidden;
+  background: rgb(var(--v-theme-surface));
 }
 
-.ine-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 0.875rem;
-  font-variant-numeric: tabular-nums;
-}
-
-.ine-table th {
-  text-align: left;
-  font-size: 0.75rem;
-  font-weight: 700;
+.ine-vt :deep(th) {
+  font-size: 0.75rem !important;
+  font-weight: 700 !important;
   letter-spacing: 0.0333em;
-  color: rgba(var(--v-theme-on-surface), 0.6);
-  padding: 12px 16px;
-  border-bottom: 1px solid var(--hairline);
+  color: rgba(var(--v-theme-on-surface), 0.6) !important;
   white-space: nowrap;
 }
 
-.ine-table td {
-  padding: 12px 16px;
-  border-bottom: 1px solid var(--hairline);
+.ine-vt :deep(td) {
   vertical-align: top;
+  padding-top: 12px !important;
+  padding-bottom: 12px !important;
 }
 
-.ine-table tbody tr:last-child td {
-  border-bottom: 0;
-}
-
-.ine-table .num {
-  text-align: right;
-}
-
-.ine-table code,
-.ine-prose code {
+.ine-vt__code {
   font-size: 0.8rem;
+  color: rgb(var(--v-theme-link));
+  background: none;
   overflow-wrap: anywhere;
 }
 
-.ine-table a {
-  color: rgb(var(--v-theme-link));
-  font-weight: 600;
-  text-underline-offset: 3px;
-}
-
-.ine-code {
-  margin-left: 8px;
-  font-size: 0.75rem;
-  font-weight: 700;
-  color: rgb(var(--v-theme-link));
-  white-space: nowrap;
-}
-
-.ine-alt-kind {
+.ine-vt__prose {
   display: block;
-  margin-top: 4px;
-  font-size: 0.8rem;
-  color: rgba(var(--v-theme-on-surface), 0.6);
+  font-size: 0.875rem;
+  line-height: 1.45;
 }
 
-.ine-table--alt td:first-child {
-  min-width: 180px;
+.ine-vt :deep(.v-data-table__tr--mobile) {
+  border-bottom: 1px solid rgba(var(--v-border-color), 0.12);
+}
+
+.ine-vt :deep(.v-data-table__tr--mobile > td) {
+  display: grid !important;
+  /* Vuetify's mobile cell is a two-column grid (label | value); prose needs one column. */
+  grid-template-columns: minmax(0, 1fr) !important;
+  gap: 4px;
+  height: auto !important;
+  padding-top: 8px !important;
+  padding-bottom: 8px !important;
+}
+
+.ine-vt :deep(.v-data-table__tr--mobile .v-data-table__td-value) {
+  text-align: left;
+}
+
+/* ── Where the idea comes from: prose beside the rosette, an emblem not a background ── */
+.ine-origin {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 200px;
+  gap: 40px;
+  align-items: center;
+}
+
+.ine-origin__text {
+  min-width: 0;
+}
+
+.ine-origin__emblem {
+  width: 200px;
+  height: 200px;
+  opacity: 0.3;
+}
+
+.v-theme--dark .ine-origin__emblem {
+  filter: brightness(0) invert(1);
+  opacity: 0.2;
+}
+
+@media (max-width: 759px) {
+  .ine-origin {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ine-origin__emblem {
+    display: none;
+  }
 }
 
 /* ── Connect ── */
@@ -617,5 +673,12 @@ useHead(() => ({
   margin: 8px 0 0;
   line-height: 1.6;
   color: rgba(var(--v-theme-on-surface), 0.82);
+}
+/* Mobile card labels at the Label step, so the value leads. */
+.ine-vt :deep(.v-data-table__tr--mobile .v-data-table__td-title) {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.0333em;
+  color: rgba(var(--v-theme-on-surface), 0.6);
 }
 </style>
