@@ -60,7 +60,7 @@ export const IPC_PERIOD = 'julio 2026'
 export const IVA_RATE = 0.22
 /** Reglamento de BIND Ahorro Pesos, art. 18: máximo, no comisión efectiva. */
 export const BIND_FEE_CAP_PCT = 1.15
-export const BIND_FEE_CAP_WITH_IVA_PCT = BIND_FEE_CAP_PCT * (1 + IVA_RATE)
+export const BIND_FEE_CAP_WITH_IVA_PCT = Number((BIND_FEE_CAP_PCT * (1 + IVA_RATE)).toFixed(3))
 /** Términos de Prex Rendimientos, cláusula 5: mínimo por partida, no de activación. */
 export const PREX_INVESTMENT_MIN_UYU = 100
 
