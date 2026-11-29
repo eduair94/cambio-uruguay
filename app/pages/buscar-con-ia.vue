@@ -135,8 +135,8 @@
       </VTable>
     </div>
     <p class="text-body-2 mb-6" style="max-width: 68ch">
-      Las estadísticas oficiales del INE —inflación, salarios, desempleo, ingresos, pobreza— salen de
-      un servidor de código abierto que se puede usar solo. Cómo funciona, qué datos tiene y una
+      Las estadísticas oficiales del INE —inflación, salarios, desempleo, ingresos, pobreza— salen
+      de un servidor de código abierto que se puede usar solo. Cómo funciona, qué datos tiene y una
       prueba en vivo de sus cinco pasos, en
       <NuxtLink :to="localePath('/mcp-ine-uruguay')">el MCP del INE Uruguay</NuxtLink>.
     </p>
