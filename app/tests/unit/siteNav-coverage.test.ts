@@ -204,6 +204,10 @@ describe('the navigation model has no dead links', () => {
       // What the same account pays you for leaving money in it — the other side
       // of the card comparison, and where the debit ranking sends the reader.
       '/cuenta-remunerada-uruguay',
+      // La pregunta que esa página deja abierta para quien ahorra en dólares: venderlos para que
+      // rindan en pesos tiene un peaje (el spread de ida y vuelta) que el rendimiento paga recién
+      // a los meses. Va pegada a la cuenta remunerada porque es su calculadora.
+      '/conviene-pasar-dolares-a-pesos-uruguay',
       // Y la maniobra que esas dos entradas invitan a hacer: dejar el saldo rindiendo y pagar
       // todo con la tarjeta de crédito. Va pegada a ellas porque la decide lo que ya está acá:
       // el rendimiento del saldo contra los dos puntos de IVA que sólo da el débito.

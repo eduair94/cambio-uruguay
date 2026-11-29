@@ -1309,6 +1309,10 @@
           "label": "Cuenta remunerada"
         },
         {
+          "to": "/conviene-pasar-dolares-a-pesos-uruguay",
+          "label": "Dólares a pesos para que rindan"
+        },
+        {
           "to": "/prestamos-p2p-uruguay",
           "label": "Préstamos P2P"
         },

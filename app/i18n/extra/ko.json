@@ -1854,6 +1854,7 @@
     "limiteEfectivo": "현금 결제 한도 (법률 제19,210호)",
     "cheques": "수표: 기한 및 부도",
     "cuentaRemunerada": "이자 발생 계좌(유휴 잔액 수익률)",
+    "dolaresAPesosRinden": "수익을 얻기 위해 달러를 페소로 환전해야 할까요?",
     "letrasRegulacionMonetaria": "BCU 통화 규제 법안(LRM)",
     "pagarTodoConCredito": "모든 걸 신용카드로 결제해야 할까요?",
     "millaItau": "이타우 마일은 얼마의 가치가 있을까요?",

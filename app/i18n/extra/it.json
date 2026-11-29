@@ -1854,6 +1854,7 @@
     "limiteEfectivo": "Limite per i pagamenti in contanti (Legge 19.210)",
     "cheques": "Assegni: scadenze e mancati pagamenti",
     "cuentaRemunerada": "Conti fruttiferi (rendimento del saldo inattivo)",
+    "dolaresAPesosRinden": "Conviene convertire dollari in pesos per ottenere un rendimento?",
     "letrasRegulacionMonetaria": "BCU bollette di regolamentazione monetaria (LRM)",
     "pagarTodoConCredito": "Conviene pagare tutto con la carta di credito?",
     "millaItau": "Quanto vale un miglio Itaú?",

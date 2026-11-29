@@ -1854,6 +1854,7 @@
     "limiteEfectivo": "محدودیت پرداخت نقدی (قانون 19،210)",
     "cheques": "چک‌ها: مهلت‌ها و برگشت‌ها",
     "cuentaRemunerada": "حساب‌های دارای بهره (بازده مانده بلااستفاده)",
+    "dolaresAPesosRinden": "آیا برای کسب سود باید دلار را به پزو تبدیل کنید؟",
     "letrasRegulacionMonetaria": "لوایح مقررات پولی BCU (LRM)",
     "pagarTodoConCredito": "آیا باید همه چیز را روی کارت اعتباری گذاشت؟",
     "millaItau": "یک مایل ایتائو چقدر ارزش دارد؟",

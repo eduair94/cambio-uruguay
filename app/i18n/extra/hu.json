@@ -1854,6 +1854,7 @@
     "limiteEfectivo": "Készpénzfizetési limit (19.210. törvény)",
     "cheques": "Csekkek: határidők és visszapattanások",
     "cuentaRemunerada": "Kamatozó számlák (szabad egyenleg hozama)",
+    "dolaresAPesosRinden": "Érdemes dollárt pesóra váltani a hozam eléréséhez?",
     "letrasRegulacionMonetaria": "BCU monetáris szabályozási törvényjavaslatok (LRM)",
     "pagarTodoConCredito": "Mindent a hitelkártyára kell tenni?",
     "millaItau": "Mennyit ér egy Itaú mérföld?",

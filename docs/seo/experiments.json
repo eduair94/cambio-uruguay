@@ -4228,6 +4228,21 @@
         "mobbing uruguay"
       ],
       "hypothesis": "Pagina nueva: \"acoso laboral\" no aparecia en NINGUN archivo de app/. Lo que el sitio ya tenia eran los articulos 11 y 12 de la Ley 18.561 citados DENTRO de la guia de despido indirecto (guidesReddit.ts), o sea la cifra sin la pregunta: quien busca \"acoso laboral\" no busca despido indirecto. La apuesta es la distincion que ninguna pagina publicaba y que decide que hace el lector: el tramite del MTSS cubre el acoso moral y no tiene costo, pero no otorga compensacion economica, asi que la plata se reclama por despido indirecto; y si el acoso es sexual la ley si pone una cifra (seis mensualidades, art. 11). El SERP de estas consultas es institucional e ilegible, que es donde este sitio entra. Es el tramo contenido (8x el promedio del sitio), y entra por la familia /guias/* sin tocar classes/revenueplan/value.ts. A proposito NO se afirma que no exista una ley de acoso moral: se afirma lo que el art. 2 exige y se nombra la norma vigente que si lo abarca (Convenio 190, aprobado por la Ley 19.849)."
+    },
+    {
+      "id": "dolares-a-pesos-que-rinden-calculadora-nueva",
+      "shippedOn": "2026-11-29",
+      "routes": [
+        "/conviene-pasar-dolares-a-pesos-uruguay"
+      ],
+      "queries": [
+        "conviene pasar dolares a pesos",
+        "pasar dolares a pesos para que rindan",
+        "inversion violeta dolares",
+        "rendimientos mercado pago dolares",
+        "prex inversion violeta dolares"
+      ],
+      "hypothesis": "Pagina nueva: la calculadora de ida y vuelta para quien tiene dolares y quiere que rindan en Prex Inversion Violeta o en Mercado Pago, que solo rinden en pesos. /cuenta-remunerada-uruguay ya explicaba los dos productos pero calcula en pesos: no contestaba la pregunta del que ahorra en dolares, que es si el rendimiento paga el spread de vender y recomprar. La apuesta es esa cifra, que ningun titular de \"tu saldo rinde\" hace: con la cotizacion de Prex del 28/11/2026 (compra 40,24, venta 41,06, 2 %) y la TPM del 6 % el peaje se paga en unos cuatro meses con el dolar quieto, y a plazos cortos se pierde en dolares aunque se gane en pesos. Cotizaciones en vivo del API propio (Prex, BROU, mejor casa del dia), tasa de partida la TPM del BCU rotulada como tal porque ningun emisor publica una, dolar de equilibrio y escenarios de suba o baja. Entra al tramo contenido en classes/revenueplan/value.ts y al tema de inversiones. Se mide por cuota de clics del sitio con 28 dias archivados despues del deploy; es una ruta nueva, sin historia previa."
     }
   ]
 }

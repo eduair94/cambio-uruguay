@@ -1854,6 +1854,7 @@
     "limiteEfectivo": "Gräns för kontantbetalning (lag 19,210)",
     "cheques": "Checkar: deadlines och returer",
     "cuentaRemunerada": "Räntebärande konton (avkastning på tomgångssaldo)",
+    "dolaresAPesosRinden": "Borde man växla dollar till pesos för att få avkastning?",
     "letrasRegulacionMonetaria": "BCU:s monetära regleringsförslag (LRM)",
     "pagarTodoConCredito": "Ska man lägga allt på kreditkortet?",
     "millaItau": "Vad är en Itaú-mil värd?",

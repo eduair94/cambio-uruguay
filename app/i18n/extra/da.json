@@ -1854,6 +1854,7 @@
     "limiteEfectivo": "Kontantbetalingsgrænse (lov 19.210)",
     "cheques": "Checks: deadlines og afvisninger",
     "cuentaRemunerada": "Rentebærende konti (afkast af inaktiv saldo)",
+    "dolaresAPesosRinden": "Skal man veksle dollars til pesos for at opnå et afkast?",
     "letrasRegulacionMonetaria": "BCU's monetære reguleringslove (LRM)",
     "pagarTodoConCredito": "Skal man sætte alt på kreditkortet?",
     "millaItau": "Hvad er en Itaú-mil værd?",

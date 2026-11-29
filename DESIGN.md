@@ -555,7 +555,11 @@ icon tiles the home had accumulated, all of which this document already banned.
   `paso-pizarra`, `paso-casa`; `plano-ciudad-vieja.webp` (the peninsula's grid with a compass rose);
   `farol.webp` (a lamp of the Ciudad Vieja and a lost coin, on the error page); `archivo.webp` (a
   library card-catalogue with one drawer of blank cards open and an hourglass on top, beside the
-  heading of `/acerca#trayectoria`).
+  heading of `/acerca#trayectoria`); and the round trip of `/conviene-pasar-dolares-a-pesos-uruguay`,
+  one per station: `ida-vender.webp` (folded notes and a bell on an exchange counter),
+  `ida-rinde.webp` (a sapling growing from coins beside an hourglass) and `ida-volver.webp` (a
+  wallet with the notes tucked back in), printed as masks at 0.8 light / 0.55 dark like the home's
+  step vignettes, because they stand alone above their labels rather than behind text.
 - **Evidence is never drawn.** Where a page proves something with an image — the captures of the
   site's archived copies in `/acerca#trayectoria` (`public/img/trayectoria/`) — the image is a
   capture and only a capture, framed by a hairline. The engraving next to it is the ornament; no

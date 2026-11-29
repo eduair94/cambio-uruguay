@@ -1854,6 +1854,7 @@
     "limiteEfectivo": "Käteismaksuraja (laki 19,210)",
     "cheques": "Sekit: määräajat ja palautukset",
     "cuentaRemunerada": "Korkoa kerryttävät tilit (käyttämättömän saldon tuotto)",
+    "dolaresAPesosRinden": "Pitäisikö dollareita vaihtaa pesoiksi tuoton saamiseksi?",
     "letrasRegulacionMonetaria": "BCU:n rahapolitiikan sääntelylakit (LRM)",
     "pagarTodoConCredito": "Pitääkö kaikki laittaa luottokortille?",
     "millaItau": "Paljonko yksi Itaú-maili on arvoltaan?",

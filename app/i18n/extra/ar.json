@@ -1854,6 +1854,7 @@
     "limiteEfectivo": "Cash payment limit (Law 19,210)",
     "cheques": "الشيكات: المواعيد النهائية والشيكات المرتجعة",
     "cuentaRemunerada": "الحسابات ذات الفائدة (عائد الرصيد الخامل)",
+    "dolaresAPesosRinden": "هل ينبغي عليك استبدال الدولارات بالبيزو لتحقيق عائد؟",
     "letrasRegulacionMonetaria": "مشاريع قوانين التنظيم النقدي لبنك BCU (LRM)",
     "pagarTodoConCredito": "هل يجب عليك دفع كل شيء ببطاقة الائتمان؟",
     "millaItau": "ما قيمة ميل واحد في إيتاو؟",

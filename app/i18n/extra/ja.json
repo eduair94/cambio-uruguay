@@ -1854,6 +1854,7 @@
     "limiteEfectivo": "現金支払限度額（法律第19,210号）",
     "cheques": "小切手：期限と不渡り",
     "cuentaRemunerada": "利息付き口座（遊休残高利回り）",
+    "dolaresAPesosRinden": "利回りを得るために、ドルをペソに両替すべきでしょうか？",
     "letrasRegulacionMonetaria": "BCU金融規制法案（LRM）",
     "pagarTodoConCredito": "すべてクレジットカードで支払うべきでしょうか？",
     "millaItau": "イタウの1マイルの価値はいくらですか？",

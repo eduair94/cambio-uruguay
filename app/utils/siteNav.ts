@@ -1173,6 +1173,23 @@ export const NAV_SECTIONS: readonly NavSection[] = Object.freeze([
         ],
       },
       {
+        to: '/conviene-pasar-dolares-a-pesos-uruguay',
+        labelKey: 'nav.dolaresAPesosRinden',
+        icon: 'mdi-swap-horizontal-circle-outline',
+        priority: 0.7,
+        changefreq: 'monthly',
+        keywords: [
+          'conviene pasar dolares a pesos',
+          'pasar dolares a pesos para que rindan',
+          'inversion violeta dolares',
+          'rendimientos mercado pago dolares',
+          'spread ida y vuelta dolar',
+          'dolar de equilibrio',
+          'calculadora rendimiento prex',
+          'carry trade uruguay',
+        ],
+      },
+      {
         to: '/conviene-pagar-todo-con-credito-uruguay',
         labelKey: 'nav.pagarTodoConCredito',
         icon: 'mdi-credit-card-clock-outline',
