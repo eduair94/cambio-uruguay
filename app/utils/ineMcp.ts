@@ -6,6 +6,7 @@
 
 export const INE_MCP_ENDPOINT = 'https://mcp.cambio-uruguay.com/mcp/ine'
 export const INE_MCP_REPO = 'https://github.com/eduair94/ine-uruguay-mcp'
+export const INE_MCP_NPM = 'https://www.npmjs.com/package/ine-uruguay-mcp'
 export const INE_SPAIN_MCP = 'https://github.com/es-ine/mcp'
 export const INE_CATALOG_DATE = '29/11/2026'
 
@@ -525,7 +526,7 @@ export const INE_CONNECTORS: readonly IneConnector[] = Object.freeze([
   {
     id: 'local',
     title: 'Local, sin depender de este sitio (stdio)',
-    snippet: 'npx -y github:eduair94/ine-uruguay-mcp',
+    snippet: 'npx -y ine-uruguay-mcp',
   },
 ])
 
