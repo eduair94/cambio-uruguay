@@ -310,9 +310,24 @@ const DEUDA_TITULO_MENSAJE = [
   // El español del tier list queda EXACTO en 60, que entra; si algún día hay que ganar margen, lo
   // que sobra ahí es el prefijo «r/».
   //
-  // Las cinco que quedan no se tocaron. `/dolar/records` está reservada hasta el 2026-11-29 y
-  // `/alquilar-estando-en-clearing` (68 en inglés, 70 en portugués: el español entra) hasta el
-  // 2026-12-19. `npm run seo_debt` dice cuál se puede tocar hoy.
+  // 5 → 4 el 2026-11-29: `/dolar/records`, el primer día en que su ventana está cerrada (no tiene
+  // NINGUNA fila en el libro de cambios). Medía 64/67/64 con la marca y queda en 53/50/52, pero el
+  // defecto de largo era el menor de los dos: el `<title>` era el H1 entero —el mismo caso que
+  // `/herramientas/carrito-importacion`— y lo que ese H1 afirmaba no era cierto. La página pide seis
+  // meses de serie (`DOLLAR_TREND_PERIOD_MONTHS`, medido: 135 puntos del 29/5 al 27/11) y los
+  // publicaba como «máximos, mínimos e históricos» / «All-time high» / «Máximo histórico», cuando
+  // el máximo real del dólar en Uruguay está muy por encima de cualquier cosa que entre en medio
+  // año; y la descripción prometía además el «valor de hace un año», que `computeRecords` sólo
+  // resuelve con un punto a menos de 31 días de hace un año y por lo tanto ese recuadro no se
+  // dibujó nunca. Ahora el título dice la ventana que tiene («Máximo y mínimo del dólar en 6
+  // meses») y la descripción dice lo que la página pone y ninguna otra: el máximo y el mínimo con
+  // la fecha de cada uno y el promedio del período, sobre el dólar billete del BCU.
+  // `tests/unit/dolarRecordsWindow.test.ts` ata las tres copias a la constante.
+  //
+  // Las cuatro que quedan no se tocaron. `/alquilar-estando-en-clearing` (68 en inglés, 70 en
+  // portugués: el español entra) está reservada hasta el 2026-12-19, y `/analiticas`, `/conectar` y
+  // `/ultimos-cambios` están libres pero ninguna es una página de contenido que busque a nadie.
+  // `npm run seo_debt` dice cuál se puede tocar hoy.
   //
   // El comentario va DENTRO de la lista por lo que `DEUDA_SIN_ENLACE` en `enlacesDeContexto.test.ts`
   // deja escrito: `classes/revenueplan/debtFree.ts::parseStringList` corta en el primer `\n]`, y
@@ -321,14 +336,13 @@ const DEUDA_TITULO_MENSAJE = [
   '/alquilar-estando-en-clearing',
   '/analiticas',
   '/conectar',
-  '/dolar/records',
   '/ultimos-cambios',
 ]
 
 // Igual a la lista de arriba, a propósito: un presupuesto más alto que la deuda real es holgura, y
 // la holgura de un trinquete absorbe en silencio la página nueva que se publica sin snippet. Estuvo
 // en 10 sobre una deuda de 7 hasta el 2026-11-23.
-const MESSAGE_TITLE_OVER_BUDGET = 5
+const MESSAGE_TITLE_OVER_BUDGET = 4
 
 /** Lo mismo para las descripciones, contra 155. **SÓLO PUEDE BAJAR**, y la lista es exacta. */
 const DEUDA_DESCRIPCION_MENSAJE = [

@@ -4243,6 +4243,29 @@
         "prex inversion violeta dolares"
       ],
       "hypothesis": "Pagina nueva: la calculadora de ida y vuelta para quien tiene dolares y quiere que rindan en Prex Inversion Violeta o en Mercado Pago, que solo rinden en pesos. /cuenta-remunerada-uruguay ya explicaba los dos productos pero calcula en pesos: no contestaba la pregunta del que ahorra en dolares, que es si el rendimiento paga el spread de vender y recomprar. La apuesta es esa cifra, que ningun titular de \"tu saldo rinde\" hace: con la cotizacion de Prex del 28/11/2026 (compra 40,24, venta 41,06, 2 %) y la TPM del 6 % el peaje se paga en unos cuatro meses con el dolar quieto, y a plazos cortos se pierde en dolares aunque se gane en pesos. Cotizaciones en vivo del API propio (Prex, BROU, mejor casa del dia), tasa de partida la TPM del BCU rotulada como tal porque ningun emisor publica una, dolar de equilibrio y escenarios de suba o baja. Entra al tramo contenido en classes/revenueplan/value.ts y al tema de inversiones. Se mide por cuota de clics del sitio con 28 dias archivados despues del deploy; es una ruta nueva, sin historia previa."
-    }
+    },
+  {
+    "id": "dolar-records-deja-de-decir-historico",
+    "shippedOn": "2026-11-29",
+    "routes": [
+      "/dolar/records"
+    ],
+    "hypothesis": "El <title> de /dolar/records era el H1 entero (el mismo caso que /herramientas/carrito-importacion) y med\u00eda 64/67/64 caracteres con la marca, asi que el SERP lo cortaba; queda en 53/50/52. Pero el defecto de largo era el menor de los dos: lo que ese titulo afirmaba no era cierto. La pagina pide SEIS meses de serie (DOLLAR_TREND_PERIOD_MONTHS, verificado contra /evolution/bcu/USD/BILLETE?period=6: 135 puntos del 29/5/2026 al 27/11/2026) y los publicaba como \u00abmaximos, minimos e historicos\u00bb, \u00abAll-time high\u00bb y \u00abMaximo historico\u00bb, cuando el maximo real del dolar en Uruguay esta muy por encima de cualquier cosa que entre en medio a\u00f1o; y la descripcion prometia ademas el \u00abvalor de hace un a\u00f1o\u00bb, que computeRecords solo resuelve con un punto a menos de 31 dias de hace un a\u00f1o, o sea que ese recuadro no se dibujo nunca. Ahora el titulo dice la ventana que tiene y la descripcion dice lo que la pagina pone: el maximo y el minimo con la fecha de cada uno y el promedio del periodo. Ninguna cifra es nueva. No se toco URL, canonical, tema, enlace ni anuncio; el H1 y el subtitulo cambian para decir la misma verdad que el snippet. Se esperan mas clics desde la misma posicion y menos rebote del que llegaba buscando un maximo historico. Se mide por cuota de clics del sitio con 28 dias archivados antes y despues, sin el dia del deploy. La ruta no tenia ninguna fila en este libro."
+  },
+  {
+    "id": "unidad-previsional-pagina-nueva",
+    "shippedOn": "2026-11-29",
+    "routes": [
+      "/indicadores/unidad-previsional"
+    ],
+    "queries": [
+      "unidad previsional",
+      "unidad previsional uruguay",
+      "valor de la up uruguay",
+      "up a pesos uruguay",
+      "cuanto vale la unidad previsional"
+    ],
+    "hypothesis": "Pagina nueva. La UP es la tercera unidad de cuenta que el BCU difunde junto a la UI y la UR, y era la unica de las tres que este sitio LEIA todos los dias sin publicar en ninguna parte: GET / devuelve la fila bcu/UP desde siempre y no habia pagina que la mostrara, mientras UI, UR y BPC si la tienen. Entra como entrada del catalogo de /indicadores, no como plantilla nueva: la ruta dinamica ya trae useSeoMeta con el numero en el titulo y en la descripcion, canonical, BreadcrumbList y FAQPage, y el sitemap y el buscador del sitio recorren listIndicatorSlugs(). Todo lo que afirma esta leido en la fuente el 29/11/2026: la crea la Ley N 19.608 (promulgada 13/4/2018, publicada 19/4/2018), que tiene tres articulos; vale 1,00 peso al inicio (art. 1), varia a diario acumulando la variacion del Indice Medio de Salarios Nominales del mes anterior (art. 2) y la administra y publica el INE (art. 3). El boletin del INE de noviembre de 2026 esta fechado el 30/10/2026 y da 1,82054 para el 29/11, exactamente lo que devolvio la fila del BCU ese dia. Y lo que NO se publica: ninguna fuente oficial dice en que se usa la UP (ni la ley, ni el boletin del INE, ni la Recopilacion de Normas de Seguros del BCU \u2014que expresa la reserva de las rentas vitalicias previsionales en Unidades REAJUSTABLES\u2014, ni el texto de la Ley N 20.130), asi que la pagina cambia el titulo \u00ab\u00bfPara que se usa?\u00bb y deja los cuatro enlaces revisados en vez de inventar un uso. Se espera trafico de marca institucional e intencion local; el racimo no tiene historia propia en Search Console porque la ruta no existia. Se mide por cuota de clics del sitio con 28 dias archivados antes y despues, sin el dia del deploy."
+  }
   ]
 }

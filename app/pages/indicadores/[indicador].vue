@@ -41,6 +41,13 @@
                 }}</a>
                 (IMPO), publicado el {{ isoDayLabelEs(indicator.legal.published) }}
               </div>
+              <div v-else-if="indicator.createdBy" class="text-caption text-grey indicador-note">
+                Creada por
+                <a :href="indicator.createdBy.url" target="_blank" rel="noopener noreferrer">{{
+                  indicator.createdBy.act
+                }}</a>
+                (IMPO), publicada el {{ isoDayLabelEs(indicator.createdBy.published) }}
+              </div>
               <v-spacer class="d-none d-sm-flex" />
               <ShareButtons :url="canonicalUrl" :text="`Valor de la ${indicator.name} hoy`" />
             </div>
@@ -149,6 +156,21 @@
               >.
             </p>
             <p
+              v-else-if="indicator.code === 'UP'"
+              class="text-body-2 mt-3 mb-0 indicador-note"
+              data-testid="indicador-up-note"
+            >
+              La UP sigue a los salarios igual que la
+              <NuxtLink :to="localePath('/indicadores/unidad-reajustable')"
+                >Unidad Reajustable</NuxtLink
+              >, pero se mueve todos los días en vez de una vez por mes; la
+              <NuxtLink :to="localePath('/indicadores/unidad-indexada')">Unidad Indexada</NuxtLink>
+              sigue a la inflación. Las tres, lado a lado, en
+              <NuxtLink :to="localePath('/guias/ui-ur-bpc-diferencias')"
+                >UI, UR y BPC: diferencias</NuxtLink
+              >.
+            </p>
+            <p
               v-else-if="indicator.legal && publishedValue !== null"
               class="text-body-2 mt-3 mb-0 indicador-note"
               data-testid="indicador-bpc-uses"
@@ -225,8 +247,25 @@
           </v-card-title>
           <v-card-text>
             <p class="text-body-1 indicador-prose mb-4">{{ indicator.whatItIs }}</p>
-            <h3 class="text-subtitle-1 font-weight-bold mb-2">¿Para qué se usa?</h3>
-            <v-list density="compact" class="bg-transparent pa-0">
+            <!-- Cuando ninguna norma dice en qué se usa la unidad, el título NO promete una
+                 respuesta y el cuerpo dice qué se leyó para saberlo. Ver `IndicatorUnknownUse`. -->
+            <h3 class="text-subtitle-1 font-weight-bold mb-2">
+              {{ indicator.useUnknown ? indicator.useUnknown.heading : '¿Para qué se usa?' }}
+            </h3>
+            <template v-if="indicator.useUnknown">
+              <p class="text-body-2 indicador-prose mb-3" data-testid="indicador-use-unknown">
+                {{ indicator.useUnknown.body }}
+              </p>
+              <p class="text-caption text-grey mb-1">
+                Lo que se revisó el {{ isoDayLabelEs(indicator.useUnknown.seenOn) }}:
+              </p>
+              <ul class="text-body-2 indicador-sources">
+                <li v-for="src in indicator.useUnknown.checked" :key="src.url">
+                  <a :href="src.url" target="_blank" rel="noopener noreferrer">{{ src.label }}</a>
+                </li>
+              </ul>
+            </template>
+            <v-list v-else density="compact" class="bg-transparent pa-0">
               <v-list-item
                 v-for="(use, i) in indicator.usedFor"
                 :key="i"
@@ -536,7 +575,9 @@ const liveFormatted = computed(() =>
     : formatPesos(publishedValue.value, indicator.value!.decimals)
 )
 
-const EXAMPLE_UNITS: Record<string, number> = { UI: 1000, UR: 10 }
+// La UP vale menos de dos pesos, así que 10 UP serían $ 18 y el ejemplo no diría nada: va 1.000,
+// el orden en el que cae un monto escrito en esta unidad.
+const EXAMPLE_UNITS: Record<string, number> = { UI: 1000, UR: 10, UP: 1000 }
 
 /**
  * The BPC's snippet (2026-10-19): "Valor de la BPC 2026: 1 BPC = $ 6.864" and, in the description,
@@ -682,6 +723,14 @@ useHead({
   overflow: visible;
 }
 .indicador-note a {
+  color: rgb(var(--v-theme-primary));
+}
+.indicador-sources {
+  margin-top: 0;
+  padding-left: 20px;
+  line-height: 1.7;
+}
+.indicador-sources a {
   color: rgb(var(--v-theme-primary));
 }
 .indicador-legal {

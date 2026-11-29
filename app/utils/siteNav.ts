@@ -600,7 +600,18 @@ export const NAV_SECTIONS: readonly NavSection[] = Object.freeze([
         priority: 0.8,
         changefreq: 'daily',
         fresh: true,
-        keywords: ['indicadores', 'unidad indexada', 'ui', 'ur', 'bpc', 'inflacion'],
+        // «up» y «unidad previsional» desde el 2026-11-29, el día que la UP dejó de ser la única
+        // de las tres unidades que el BCU publica sin página propia en este sitio.
+        keywords: [
+          'indicadores',
+          'unidad indexada',
+          'ui',
+          'ur',
+          'up',
+          'unidad previsional',
+          'bpc',
+          'inflacion',
+        ],
       },
       {
         to: '/apps-economia-uruguay',
