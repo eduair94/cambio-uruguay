@@ -578,7 +578,8 @@ export const INE_ALTERNATIVES: readonly IneAlternative[] = Object.freeze([
     kind: 'MCP en Python (stdio, SSE), MIT',
     covers: '17 módulos: BCU por SOAP, BPS, IMPO, IDE, catálogo de datos abiertos',
     strength: 'Cubre el BCU y cruza fuentes en una base local.',
-    limit: 'Su parte del INE llama a una ruta de ANDA (/Anda5/) que hoy responde 403, y usa datos abiertos de 2018.',
+    limit:
+      'Su parte del INE llama a una ruta de ANDA (/Anda5/) que hoy responde 403, y usa datos abiertos de 2018.',
   },
   {
     name: 'okfn/mcp-datos-uruguay (OKFN, AGESIC, CGU)',
