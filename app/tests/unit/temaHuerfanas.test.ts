@@ -52,6 +52,7 @@ const FUERA_DE_TEMA_POR_DISENO = [
   '/contacto',
   '/datos-abiertos-uruguay', // referencia para desarrolladores
   '/mcp-ine-uruguay', // referencia para desarrolladores: el MCP del INE
+  '/odoo-tipo-de-cambio-uruguay', // referencia para desarrolladores: el módulo de Odoo
   '/desarrolladores',
   '/directorios-uruguay', // índice de los directorios del sitio
   '/empresas', // planes de la API

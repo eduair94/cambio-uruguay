@@ -20,6 +20,8 @@ const UNMASKED_PRE: Record<string, string> = {
   'pages/empresas.vue': 'a curl example without a key',
   'pages/buscar-con-ia.vue': 'MCP client configuration snippets',
   'pages/mcp-ine-uruguay.vue': 'MCP client configuration snippets for the INE endpoint',
+  'pages/odoo-tipo-de-cambio-uruguay.vue':
+    'the Odoo module source, the XML-RPC script and its command',
   'pages/derechos-consumidor-compras-online.vue':
     'a complaint template with [placeholders], from the chosen scenario',
   'pages/estafas-uruguay.vue': 'a complaint template with [placeholders], from the chosen scenario',

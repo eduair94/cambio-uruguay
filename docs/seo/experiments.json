@@ -4298,6 +4298,21 @@
       "datos ine uruguay ia"
     ],
     "hypothesis": "Pagina nueva. El INE de Espana publico el 26/11/2026 su servidor MCP institucional y el INE de Uruguay no tiene MCP ni una API de sus cifras: publica planillas Excel (su catalogo ANDA tiene API de metadatos y microdatos, no de las series calculadas) en gub.uy. La pagina presenta ine-uruguay-mcp (github.com/eduair94/ine-uruguay-mcp, MIT), que copia el diseno espanol (cinco tools en orden, BLOCKED, fuente en cada dato) sobre un catalogo de 341 planillas de 40 operaciones (228 legibles el 29/11/2026), con una demo en vivo de las cinco llamadas contra mcp.cambio-uruguay.com/mcp/ine, la tabla de cobertura, como conectarlo y una comparativa con las alternativas revisadas una por una ese dia. Se espera trafico de desarrolladores y de prensa tecnica que busca el equivalente uruguayo del anuncio espanol; la ruta no existia, asi que se mide contra cero con 28 dias archivados, sin el dia del deploy."
+  },
+  {
+    "id": "odoo-tipo-de-cambio-pagina-nueva",
+    "shippedOn": "2026-11-29",
+    "routes": [
+      "/odoo-tipo-de-cambio-uruguay"
+    ],
+    "queries": [
+      "odoo tipo de cambio uruguay",
+      "odoo cotizacion dolar",
+      "actualizar tipo de cambio odoo",
+      "modulo odoo uruguay",
+      "odoo brou"
+    ],
+    "hypothesis": "Pagina nueva. Odoo actualiza tipos de cambio con proveedores oficiales pero no trae la cotizacion de los bancos y casas de cambio uruguayos, que este sitio ya publica en su API sin clave. La pagina ofrece un modulo propio (app/integrations/odoo, LGPL-3, descargable en /descargas/odoo-cambio-uruguay.zip) que guarda cada dia la tasa del BROU o de la casa elegida, y un script XML-RPC para Odoo Online. Probado el 29/11/2026 en contenedores oficiales de Odoo 16, 17, 18 y 19: instala, el cron queda diario y sin limite (hasta la 17 un cron nuevo nace con numbercall = 1, resuelto con post_init_hook), y dos corridas el mismo dia actualizan sin duplicar; el script se probo contra un Odoo 18 vivo. Aclara que para lo fiscal rige la cotizacion del BCU. Se espera trafico de integradores y contadores que buscan automatizar el tipo de cambio en Odoo; la ruta no existia, asi que se mide contra cero con 28 dias archivados, sin el dia del deploy."
   }
   ]
 }

@@ -143,6 +143,30 @@ npm run dev</code></pre>
         </div>
       </VCard>
 
+      <!-- Integración lista para un ERP: el módulo de Odoo de integrations/odoo/. -->
+      <VCard variant="tonal" color="deep-purple" class="pa-4 mt-4">
+        <div class="d-flex flex-column flex-md-row align-md-center ga-3">
+          <div class="flex-grow-1">
+            <div class="d-flex align-center ga-2 mb-1">
+              <VIcon>mdi-swap-horizontal-circle-outline</VIcon>
+              <h2 class="text-subtitle-1 font-weight-bold">Tipo de cambio en Odoo</h2>
+            </div>
+            <p class="text-body-2 mb-0">
+              Un módulo gratuito que guarda cada día en Odoo la cotización del BROU o de la casa de
+              cambio que elijas, y un script para Odoo Online.
+            </p>
+          </div>
+          <VBtn
+            :to="localePath('/odoo-tipo-de-cambio-uruguay')"
+            color="deep-purple"
+            variant="flat"
+            prepend-icon="mdi-arrow-right"
+          >
+            Ver la integración
+          </VBtn>
+        </div>
+      </VCard>
+
       <!-- Casos reales: quién ya muestra estos datos (utils/dataShowcase.ts). -->
       <VCard variant="tonal" color="indigo" class="pa-4 mt-4">
         <div class="d-flex flex-column flex-md-row align-md-center ga-3">
