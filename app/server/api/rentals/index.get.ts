@@ -1,48 +1,29 @@
-import { loadRentalServiceZoneIds } from '../../utils/rentalZoneServices'
 import { setHeaderUnlessSent } from '../../utils/cachedResponseHeader'
-import { publicRentalAdvertisers, rentalPublicPropertyProjection } from '../../utils/rentalDetail'
+import { publicRentalAdvertisers } from '../../utils/rentalDetail'
 import {
   rentalGalleryProjection,
   withRentalGalleryPreviews,
   type RentalGalleryRow,
 } from '../../utils/rentalGalleryPreview'
 import { RentalListingModel } from '../../models/RentalListing'
-import { RentalMetaModel } from '../../models/RentalMeta'
-import { connectDb } from '../../utils/db'
-import { getRentalCoverage } from '../../utils/rentalCoverage'
 import { rentalDirectoryCacheKey } from '../../utils/rentalDirectoryWarm'
 import {
-  RENTAL_DISTANCE_SORT_FIELDS,
-  rentalDistanceProjection,
-  rentalDistanceStages,
-} from '../../../utils/rentalDistance'
+  rentalDirectoryData,
+  type RentalDirectoryMemoRecord,
+} from '../../utils/rentalDirectoryData'
 import {
-  RENTAL_PRICE_PER_M2_SORT_FIELDS,
-  rentalPricePerM2Stages,
-} from '../../../utils/rentalPricePerM2'
-import { rentalBarrioOptionPlausible } from '../../../utils/rentalBarrioOption'
-
+  RENTAL_MEMO_HEADER,
+  RENTAL_WORKER_HEADER,
+  formatRentalMemoHeader,
+  rentalWorkerId,
+} from '../../utils/rentalMemo'
+import { rentalFlag } from '../../utils/rentalFlags'
 import {
-  annotateRentalAvailability,
-  loadRentalAvailabilityIndex,
-} from '../../utils/rentalAvailability'
-import {
-  RENTAL_COLLATION,
-  RENTAL_STALE_DAYS,
-  RENTAL_INSERTED_SORT_FIELD,
-  RENTAL_TOTAL_SORT_FIELDS,
-  rentalInsertedProjection,
-  rentalMedianFacet,
-  buildRentalFilter,
-  normalizeRentalQuery,
-  rentalMongoSort,
-  rentalOfferStages,
-  rentalPublicStages,
-  type RentalFacetValue,
-  type RentalMeta,
-  type RentalProperty,
-  type RentalsResponse,
-} from '../../../utils/rentals'
+  normalizeRentalDirectoryParts,
+  type RentalsDirectoryResponse,
+} from '../../../utils/rentalDirectoryParts'
+import { annotateRentalAvailability } from '../../utils/rentalAvailability'
+import { normalizeRentalQuery } from '../../../utils/rentals'
 
 /**
  * The rental directory, filtered and paginated IN MONGO.
@@ -55,57 +36,54 @@ import {
  * Rows whose adverts stopped appearing are excluded by `lastSeen`: the documents stay (the backend
  * prunes them later, and their history is worth keeping), but a flat nobody has published for a
  * week and a half is not shown as if it were on the market today.
+ *
+ * What reaches `rentallistings` lives in server/utils/rentalDirectoryData.ts (since 2026-11-20,
+ * P5): the order of the search in 20-page windows, the facets, the department and barrio counts
+ * and the coverage are entries of the per-worker memo, and only the cards of the page are read on
+ * every request. See docs/app/RENTALS_DIRECTORY_API.md.
  */
-const STALE_DAYS = RENTAL_STALE_DAYS
 
-/**
- * The barrio selector shows up to 250 names, read from the 5,000 most published ones. The names it
- * drops (utils/rentalBarrioOption.ts) take places in whatever is read, and with ties broken
- * alphabetically a surface ("40 m2 40 m2") sorts before every barrio with as many adverts.
- * Measured on 2026-11-08 in Montevideo:
- *  - reading 250, the selector stopped at the barrios with 4 adverts;
- *  - reading 1,000, at those with 2: Casasweb's surfaces alone ("61 m2 61 m2", almost one per
- *    advert) made over 1,000 distinct names, so Retiro and Chacarita (1 advert each) stayed out.
- * Reading more costs little: the grouping runs over every advert anyway, and the reply is cut at
- * 250.
- */
-const BARRIO_FACET_SIZE = 250
-const BARRIO_FACET_READ = 5000
-
-const DEPARTMENT_FACET_STAGES = [
-  { $group: { _id: '$department', count: { $sum: 1 } } },
-  { $sort: { count: -1 } },
-  { $limit: 25 },
-]
-
-const NEIGHBORHOOD_FACET_STAGES = [
-  { $match: { neighborhood: { $ne: '' } } },
-  { $group: { _id: '$neighborhood', count: { $sum: 1 } } },
-  { $sort: { count: -1, _id: 1 } },
-  { $limit: BARRIO_FACET_READ },
-]
-
-/**
- * `buildRentalFilter` returns shallow copies of one filter, so two variants that hold the same keys
- * with the same values select exactly the same properties.
- */
-function sameRentalFilter(a: Record<string, unknown>, b: Record<string, unknown>): boolean {
-  const keys = Object.keys(a)
-  return (
-    keys.length === Object.keys(b).length &&
-    keys.every(key => Object.prototype.hasOwnProperty.call(b, key) && a[key] === b[key])
-  )
-}
+// The single pass, re-exported so the production check of an order change and the tests run THIS
+// pipeline (it lives in server/utils/rentalDirectoryOrder.ts since P5).
+export { rentalDirectoryItemsPipeline } from '../../utils/rentalDirectoryOrder'
 
 /** Lo que el navegador y el borde pueden guardar; la memoria del proceso se rige por `maxAge`. */
 export const RENTAL_DIRECTORY_CACHE_CONTROL = 'public, max-age=30, s-maxage=300'
 
+/** The memo lookups of one request, filled by the cached handler for the outer wrapper. */
+interface RentalsMemoTrace {
+  /** The cached handler ran in this request (false: Nitro answered from its outer memo). */
+  ran: boolean
+  records: RentalDirectoryMemoRecord[]
+}
+
+type DirectoryEvent = Parameters<typeof setHeaderUnlessSent>[0]
+
+const memoTrace = (event: DirectoryEvent) =>
+  (event as { context?: { rentalsMemo?: RentalsMemoTrace } }).context?.rentalsMemo
+
 /**
- * El directorio entero es un memo de 5 minutos por consulta, y el SSR de /alquileres-uruguay lo
- * lee de memoria: medido 2026-09-22, la página tardaba 4,5 s y el 100 % era esta ruta —seis
- * agregaciones sobre todo el inventario por pedido, con el sort en memoria porque `rentalPublicStages`
- * recalcula `freshAt` antes de ordenar—. Con dos permisos de SSR (`propertySsrAdmission`) eso
- * saturaba a 0,4 pedidos por segundo y el resto cobraba 503.
+ * The lookups of this request (`win=hit`, `win=miss,win=hit`, …) or `outer=hit`, and the worker:
+ * for the after-deploy classification of each answer (spec §3.1), never for the browser. Nothing
+ * personal in either.
+ */
+function setRentalsMemoHeaders(event: DirectoryEvent) {
+  const trace = memoTrace(event)
+  const memo = trace?.ran
+    ? formatRentalMemoHeader(trace.records)
+    : formatRentalMemoHeader([{ kind: 'outer', state: 'hit' }])
+  if (memo) setHeaderUnlessSent(event, RENTAL_MEMO_HEADER, memo)
+  setHeaderUnlessSent(event, RENTAL_WORKER_HEADER, rentalWorkerId())
+}
+
+/**
+ * La respuesta entera (`parts=all`) es un memo de Nitro de 60 s por consulta, y el SSR de
+ * /alquileres-uruguay lo lee de memoria: medido 2026-09-22, la página tardaba 4,5 s y el 100 % era
+ * esta ruta. Desde P5 (2026-11-20) cada parte cara tiene su propio memo adentro
+ * (server/utils/rentalDirectoryData.ts), así que reconstruir esta respuesta desde ahí cuesta
+ * ~40 ms y el memo externo bajó de 300 s a 60 s. `items` y `facets` NO pasan por él: son rebanadas
+ * del memo interno, y guardarlas acá sumaba una entrada de ~85 KB por página de scroll a la
+ * memoria sin tope de Nitro.
  *
  * La consulta de la primera página es idéntica para todo visitante (`availabilityRevision` sólo viaja
  * cuando el propio visitante reportó un aviso, y en SSR siempre es 0), así que no hay nada personal
@@ -113,170 +91,62 @@ export const RENTAL_DIRECTORY_CACHE_CONTROL = 'public, max-age=30, s-maxage=300'
  * una entrada vencida en mano sirve la vieja y registra el error en vez de propagarlo.
  */
 const cachedDirectory = defineCachedEventHandler(
-  async (event): Promise<RentalsResponse> => {
-    const query = normalizeRentalQuery(getQuery(event) as Record<string, unknown>)
+  async (event): Promise<RentalsDirectoryResponse> => {
+    const input = getQuery(event) as Record<string, unknown>
+    const query = normalizeRentalQuery(input)
+    // `items` for the next page of a scroll, `facets` for the barrio list of another department,
+    // the whole response otherwise (utils/rentalDirectoryParts.ts).
+    const parts = normalizeRentalDirectoryParts(input.parts)
+    const records: RentalDirectoryMemoRecord[] = []
 
     try {
-      await connectDb()
-      const availability = await loadRentalAvailabilityIndex()
-      const excluded = availability.excludedAdvertIds(query.availability)
-      const meta = (await RentalMetaModel.findOne({ key: 'uy-rentals' })
-        .select({ _id: 0, __v: 0 })
-        .lean()) as RentalMeta | null
-      const usdUyu = Number(meta?.usdUyu) || 0
-
-      // El filtro lo arma `buildRentalFilter` y no este archivo: lo comparte con /api/rentals/mapa,
-      // y dos copias del mismo filtro terminan divergiendo — un mapa que muestra propiedades que la
-      // lista no lista es la misma clase de contradicción que el sitio ya tuvo entre su meta
-      // description y su propio FAQ.
-      const serviceZones = query.servicios?.length
-        ? await loadRentalServiceZoneIds(query.servicios)
-        : undefined
-      const { filter, nonLocation, withoutNeighborhood } = buildRentalFilter(
-        query,
-        STALE_DAYS,
-        usdUyu,
-        serviceZones
-      )
-      const sort = rentalMongoSort(query.sort)
-      const offerStages = rentalOfferStages(query, usdUyu)
-      // Sorting alone must not change the rental-price statistics for the same search.
-      const priceStages = rentalOfferStages({ ...query, sort: 'precio' }, usdUyu)
-      const publicStages = rentalPublicStages(filter, STALE_DAYS, excluded)
-      // Every pass below reads the whole public inventory (`rentalPublicStages` re-derives each
-      // property's current offers before anything can filter on them), so each one is a full scan
-      // of `rentallistings`. Measured on the VPS on 2026-11-13: ~600 uncached searches in five hours
-      // ran ~7,500 s of these scans, up to six at once, and their bursts (513 s of scanning inside
-      // one minute) are what starve the other routes' 4 s queries into MaxTimeMSExpired 503s
-      // (Sentry CAMBIO-URUGUAY-BACKEND-12, docs/app/SENTRY_ERRORS.md). The count always rides the
-      // facet pass, and so do the department and barrio counts whenever their filter is this one:
-      // the unfiltered directory reads the inventory twice instead of five times.
-      const foldDepartments = sameRentalFilter(nonLocation, filter)
-      const foldNeighborhoods = sameRentalFilter(withoutNeighborhood, filter)
-
-      const [items, departmentRows, neighborhoodRows, dimensions, coverage] = await Promise.all([
-        RentalListingModel.aggregate([
-          ...publicStages,
-          ...offerStages,
-          ...rentalDistanceStages(query),
-          // On the advert chosen above: the card divides this same price by the same area.
-          ...(query.sort === 'precio-m2' ? rentalPricePerM2Stages() : []),
-          // Rich source evidence must not enter the blocking sort buffer.
-          {
-            $project: {
-              ...rentalPublicPropertyProjection,
-              ...rentalDistanceProjection(query),
-              ...rentalInsertedProjection(query.sort),
-              ...(query.sort === 'total'
-                ? Object.fromEntries(RENTAL_TOTAL_SORT_FIELDS.map(field => [field, 1]))
-                : {}),
-              ...(query.sort === 'precio-m2'
-                ? Object.fromEntries(RENTAL_PRICE_PER_M2_SORT_FIELDS.map(field => [field, 1]))
-                : {}),
-            },
-          },
-          { $sort: sort },
-          { $skip: (query.page - 1) * query.perPage },
-          { $limit: query.perPage },
-          ...(query.sort === 'total' ? [{ $unset: [...RENTAL_TOTAL_SORT_FIELDS] }] : []),
-          ...(Object.keys(rentalInsertedProjection(query.sort)).length
-            ? [{ $unset: [RENTAL_INSERTED_SORT_FIELD] }]
-            : []),
-          ...(query.sort === 'precio-m2' ? [{ $unset: [...RENTAL_PRICE_PER_M2_SORT_FIELDS] }] : []),
-          ...(query.refLat !== null ? [{ $unset: [...RENTAL_DISTANCE_SORT_FIELDS] }] : []),
-        ])
-          // Deep offsets retain every preceding public row in Mongo's top-k sort. Even the slim
-          // projection can exceed 100 MiB at this inventory size; allow bounded disk spill.
-          .allowDiskUse(true)
-          .collation(RENTAL_COLLATION),
-        foldDepartments
-          ? null
-          : RentalListingModel.aggregate([
-              ...rentalPublicStages(nonLocation, STALE_DAYS, excluded),
-              ...DEPARTMENT_FACET_STAGES,
-            ]).collation(RENTAL_COLLATION),
-        // Exclude the neighborhood's own selection so selecting Pocitos does not hide Cordón.
-        foldNeighborhoods
-          ? null
-          : RentalListingModel.aggregate([
-              ...rentalPublicStages(withoutNeighborhood, STALE_DAYS, excluded),
-              ...NEIGHBORHOOD_FACET_STAGES,
-            ]).collation(RENTAL_COLLATION),
-        RentalListingModel.aggregate([
-          ...publicStages,
-          {
-            $facet: {
-              total: [{ $count: 'total' }],
-              ...(foldDepartments ? { departments: DEPARTMENT_FACET_STAGES } : {}),
-              ...(foldNeighborhoods ? { neighborhoods: NEIGHBORHOOD_FACET_STAGES } : {}),
-              types: [
-                { $group: { _id: '$propertyType', count: { $sum: 1 } } },
-                { $sort: { count: -1 } },
-              ],
-              sources: [
-                { $unwind: '$sources' },
-                { $group: { _id: '$sources', count: { $sum: 1 } } },
-                { $sort: { count: -1 } },
-              ],
-              price: [...priceStages, { $group: { _id: null, max: { $max: '$priceUyu' } } }],
-              // The median rides this same pass instead of a seventh one (see rentalMedianFacet).
-              median: rentalMedianFacet(priceStages),
-            },
-          },
-        ]).collation(RENTAL_COLLATION),
-        getRentalCoverage(meta?.generatedAt, STALE_DAYS),
-      ])
-
-      const toFacet = (rows: Array<{ _id: string; count: number }>): RentalFacetValue[] =>
-        (rows || [])
-          .filter(row => row?._id)
-          .map(row => ({ value: String(row._id), count: row.count }))
-
-      const dimension = (dimensions?.[0] || {}) as Record<
-        string,
-        Array<{ _id: string; count: number }>
-      >
-      const total = Number((dimension.total?.[0] as unknown as { total?: number })?.total) || 0
-      const departments = departmentRows ?? dimension.departments ?? []
-      const neighborhoods = neighborhoodRows ?? dimension.neighborhoods ?? []
-      // The median is what tells someone whether a price is normal for the filter they built.
-      const median = Number((dimension.median?.[0] as unknown as { median?: number })?.median)
-      const medianUyu = total > 0 && Number.isFinite(median) ? Math.round(median) : 0
+      const { inputs, meta, availability } = await rentalDirectoryData.load(query)
 
       // The card carousels' photos, read for this page only (see rentalGalleryPreview.ts). A failed
       // read leaves each card with its cover: fewer photos, never a broken search.
-      const pageItems = items as RentalProperty[]
-      const galleries = pageItems.length
-        ? await RentalListingModel.find(
-            { key: { $in: pageItems.map(property => property.key) } },
-            rentalGalleryProjection
-          )
-            .lean<RentalGalleryRow[]>()
-            .catch(() => [])
-        : []
+      const cardItems = async () => {
+        const { items, total } = await rentalDirectoryData.page(inputs, records)
+        const galleries = items.length
+          ? await RentalListingModel.find(
+              { key: { $in: items.map(property => property.key) } },
+              rentalGalleryProjection
+            )
+              .lean<RentalGalleryRow[]>()
+              .catch(() => [])
+          : []
+        return {
+          total,
+          items: withRentalGalleryPreviews(items, galleries).map(property =>
+            annotateRentalAvailability(publicRentalAdvertisers(property), availability)
+          ),
+        }
+      }
 
+      if (parts === 'items') {
+        // The next page of a scroll: a slice of the search's window and the cards of that slice.
+        // No facet function is called, so a page never waits on a facet pass. The count is the
+        // window's own.
+        const { items, total } = await cardItems()
+        return { parts: 'items', items, total, page: query.page, perPage: query.perPage }
+      }
+      if (parts === 'facets')
+        return { parts: 'facets', ...(await rentalDirectoryData.facets(inputs, records)) }
+
+      // The page waits only for its window; the counts run beside it.
+      const [page, counts] = await Promise.all([
+        cardItems(),
+        rentalDirectoryData.facets(inputs, records),
+      ])
       return {
-        meta: (meta as RentalMeta | null) ?? null,
-        coverage,
-        items: withRentalGalleryPreviews(pageItems, galleries).map(property =>
-          annotateRentalAvailability(publicRentalAdvertisers(property), availability)
-        ),
-        total,
+        meta: meta ?? null,
+        coverage: rentalDirectoryData.coverage(inputs),
+        items: page.items,
+        // The count of the very pass that ordered the page; the facet's only after the fallback.
+        total: page.total ?? counts.total,
         page: query.page,
         perPage: query.perPage,
-        medianUyu,
-        facets: {
-          departments: toFacet(departments as Array<{ _id: string; count: number }>),
-          // The barrio selector offers no surface, no country (the barrio pages' rule) and no
-          // street address ("Sarandí 888"): utils/rentalBarrioOption.ts.
-          // A URL that already filters by one still works.
-          neighborhoods: toFacet(neighborhoods)
-            .filter(row => rentalBarrioOptionPlausible(row.value))
-            .slice(0, BARRIO_FACET_SIZE),
-          types: toFacet(dimension.types || []),
-          sources: toFacet(dimension.sources || []),
-          priceMaxUyu: Number((dimension.price?.[0] as unknown as { max?: number })?.max || 0),
-        },
+        medianUyu: counts.medianUyu,
+        facets: counts.facets,
       }
     } catch (error) {
       console.error('[api/rentals] failed', error)
@@ -285,12 +155,20 @@ const cachedDirectory = defineCachedEventHandler(
         statusMessage: 'Rental search is temporarily unavailable',
         cause: error,
       })
+    } finally {
+      // Handed over when this run ends: an outer-memo answer revalidated in the background must
+      // not report its lookups on the request that got the old answer.
+      const trace = memoTrace(event)
+      if (trace) {
+        trace.ran = true
+        trace.records.push(...records)
+      }
     }
   },
   {
     name: 'rentals-directory',
     getKey: event => rentalDirectoryCacheKey(getQuery(event) as Record<string, unknown>),
-    maxAge: 300,
+    maxAge: 60,
     // Sirve la página vieja mientras UN worker la reconstruye (Nitro deduplica los fallos de caché
     // en vuelo), y sobrevive una hora sin backend antes de volver a cobrar el pedido entero.
     staleMaxAge: 3600,
@@ -300,8 +178,19 @@ const cachedDirectory = defineCachedEventHandler(
     // pega acá de verdad, y un `maxAge: 0` en Nitro no vence nunca (ttl 0 = sin vencimiento).
     // NODE_ENV y no `import.meta.dev` porque tests/unit/rentalsSortMemory.test.ts transpila este
     // archivo a CommonJS y lo corre en un VM, donde `import.meta` es un error de sintaxis.
-    shouldBypassCache: event =>
-      process.env.NODE_ENV === 'development' || Boolean(getQuery(event).availabilityRevision),
+    // `parts=items`/`facets` no pasan por acá porque son tajadas del memo interno, y eso deja de ser
+    // cierto con el memo apagado (`.data/flags/rentals.json`, `"memo":"off"`): ahí el memo interno
+    // no guarda nada ni pasa por el semáforo, y sin este memo cada página de scroll costaría su
+    // ventana contada, un barrido entero. La clave empieza por las partes (rentalDirectoryCacheKey),
+    // así que una tajada nunca contesta un pedido entero.
+    shouldBypassCache: event => {
+      const input = getQuery(event)
+      return (
+        process.env.NODE_ENV === 'development' ||
+        Boolean(input.availabilityRevision) ||
+        (normalizeRentalDirectoryParts(input.parts) !== 'all' && rentalFlag('memo'))
+      )
+    },
   }
 )
 
@@ -310,14 +199,19 @@ const cachedDirectory = defineCachedEventHandler(
 // cabeceras que este sitio promete —la del navegador y el `no-store` del 503— se ponen por fuera.
 // Pero NUNCA sobre una respuesta ya enviada: ante un `If-None-Match` que coincide, el memo contesta
 // 304 y cierra la respuesta él mismo, y escribir una cabecera encima tiraba ERR_HTTP_HEADERS_SENT y
-// convertía ese 304 en un 500 (Sentry CAMBIO-URUGUAY-BACKEND-14).
-export default defineEventHandler(async (event): Promise<RentalsResponse> => {
+// convertía ese 304 en un 500 (Sentry CAMBIO-URUGUAY-BACKEND-14). Las del memo interno, también
+// por fuera: Nitro repite en cada acierto las cabeceras que el handler puso la vez que corrió.
+export default defineEventHandler(async (event): Promise<RentalsDirectoryResponse> => {
+  const trace: RentalsMemoTrace = { ran: false, records: [] }
+  if (event.context) (event.context as { rentalsMemo?: RentalsMemoTrace }).rentalsMemo = trace
   try {
     const response = await cachedDirectory(event)
     setHeaderUnlessSent(event, 'cache-control', RENTAL_DIRECTORY_CACHE_CONTROL)
-    return response as RentalsResponse
+    setRentalsMemoHeaders(event)
+    return response as RentalsDirectoryResponse
   } catch (error) {
     setHeaderUnlessSent(event, 'cache-control', 'no-store')
+    setRentalsMemoHeaders(event)
     throw error
   }
 })

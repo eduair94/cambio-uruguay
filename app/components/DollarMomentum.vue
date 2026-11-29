@@ -1,34 +1,12 @@
 <template>
-  <VCard class="dollar-momentum pa-4" variant="flat">
-    <div class="d-flex align-center justify-space-between mb-2">
-      <span class="text-overline text-grey">{{ $t('dolarHoy.today') }}</span>
-      <NuxtLink :to="localePath('/dolar-hoy')" class="see-more text-caption">
-        {{ $t('dolarHoy.seeMore') }} →
-      </NuxtLink>
-    </div>
-
-    <!-- Loading skeleton mirrors the loaded row's structure + widths so the card
-         keeps the exact same height when live data arrives (no layout shift). -->
-    <template v-if="pending">
-      <div class="d-flex align-center ga-4 flex-wrap" aria-hidden="true">
-        <div class="dm-col">
-          <div class="dm-skel dm-skel-caption" />
-          <div class="dm-skel dm-skel-value" />
-        </div>
-        <div class="dm-skel dm-skel-chip" />
-        <div class="spark-wrap flex-grow-1">
-          <div class="dm-skel dm-skel-spark" />
-        </div>
-      </div>
-    </template>
-
-    <template v-else>
+  <DollarMomentumSkeleton>
+    <template v-if="!pending" #default>
       <div class="d-flex align-center ga-4 flex-wrap">
         <div>
           <div class="text-caption text-grey">
             {{ $t('dolarHoy.buy') }} / {{ $t('dolarHoy.sell') }}
           </div>
-          <div class="text-h6 font-weight-bold">
+          <div ref="rateEl" class="dm-rate text-h6 font-weight-bold">
             {{ buy ? formatUYU(buy) : '-' }} / {{ sell ? formatUYU(sell) : '-' }}
           </div>
         </div>
@@ -53,19 +31,36 @@
         </div>
       </div>
     </template>
-  </VCard>
+  </DollarMomentumSkeleton>
 </template>
 
 <script setup lang="ts">
 import { formatUYU } from '~/utils/format'
 
-const localePath = useLocalePath()
+// The card shell (the Hoy row with its link) and the loading bars live in DollarMomentumSkeleton,
+// which the home also renders as the <ClientOnly> fallback: while the trend is pending this
+// component renders exactly that, and once loaded it fills the same shell with its row.
 const { t } = useI18n()
 const { momentum, pending } = useDollarTrend()
 const { bestBuy, bestSell } = useExchangeRates()
 
 const buy = computed(() => bestBuy('USD'))
 const sell = computed(() => bestSell('USD'))
+
+// The rate lands like the board of an exchange house (utils/pizarraRoll.ts): once, when the
+// figures replace the skeleton bars. The element exists only after the trend loads, so the ref
+// itself is the signal; the server never sets template refs, so this never runs there.
+const rateEl = ref<HTMLElement | null>(null)
+let rolled = false
+watch(
+  rateEl,
+  el => {
+    if (!el || rolled) return
+    rolled = true
+    requestAnimationFrame(() => rollPizarra(el))
+  },
+  { flush: 'post' }
+)
 
 const chipColor = computed(() =>
   momentum.value.direction === 'up'
@@ -95,64 +90,16 @@ const changeLabel = computed(() => {
 </script>
 
 <style scoped>
-.dollar-momentum {
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 12px;
-}
-.see-more {
-  color: rgb(var(--v-theme-link));
-  text-decoration: none;
-  font-weight: 600;
-}
+/* The loaded row is this component's slot content, so it carries this scope: the shell and the
+   skeleton styles are in DollarMomentumSkeleton.vue. */
 .spark-wrap {
   min-width: 120px;
   max-width: 240px;
 }
 
-/* Skeleton bars sized to mirror the loaded row so there is no layout shift when
-   live data swaps in. Theme-aware tint (on-surface) works in light + dark. */
-.dm-col {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-.dm-skel {
-  background: rgba(var(--v-theme-on-surface), 0.09);
-  border-radius: 8px;
-  animation: dm-pulse 1.4s ease-in-out infinite;
-}
-.dm-skel-caption {
-  width: 88px;
-  height: 16px;
-}
-.dm-skel-value {
-  /* caption 16 + gap 4 + value 32 = 52px = the loaded left column, so the row
-     (and card) height is identical in both states. */
-  width: 150px;
-  height: 32px;
-}
-.dm-skel-chip {
-  width: 116px;
-  height: 26px;
-  border-radius: 13px;
-}
-.dm-skel-spark {
-  width: 100%;
-  height: 28px;
-}
-@keyframes dm-pulse {
-  0%,
-  100% {
-    opacity: 1;
-  }
-  50% {
-    opacity: 0.5;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .dm-skel {
-    animation: none;
-  }
+/* The Number Breathes Rule: tabular figures, which is also what lets each rolling column of
+   the board sit exactly over the digit it becomes. */
+.dm-rate {
+  font-variant-numeric: tabular-nums;
 }
 </style>

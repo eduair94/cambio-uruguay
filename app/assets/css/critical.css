@@ -70,6 +70,30 @@ ins.adsbygoogle {
   order: 99;
 }
 
+/* Y a veces la mete DENTRO de la respuesta: entre el rótulo y el número que el lector vino a
+   buscar. Medido el 16/11/2026 en /indicadores/unidad-reajustable a 390 px: un bloque de «Ver más»
+   (enlaces de intención, `.goog-rentries`) entre «1 UR equivale a» y «$ 1.948,97», con el valor
+   empujado a y=799 de 844 — al borde del pliegue, en la página donde el móvil rebota 64 % y el
+   escritorio 25 %.
+
+   Mismo criterio que la fila de arriba: no se oculta ni se toca la unidad, se la deja entera y
+   visible DESPUÉS de lo que partía. `.cu-keep-together` va en el contenedor cuyos hijos se leen
+   como una sola cosa (rótulo + valor + fuente) y lo vuelve una columna flex, que es lo que hace
+   que `order` exista; con `.cu-keep-together--row` el contenedor ya era una fila y sólo se ordena. */
+.cu-keep-together {
+  display: flex;
+  flex-direction: column;
+}
+
+.cu-keep-together--row {
+  flex-direction: row;
+}
+
+.cu-keep-together > .google-auto-placed,
+.cu-keep-together > .ap_container {
+  order: 99;
+}
+
 /* Segunda capa, que no depende de cómo llame Google a su contenedor: el envoltorio
    cae POR ENCIMA del .v-container y arrastra a la página entera. Cada página vive
    dentro de un .v-container, así que declarar ahí la alineación corta cualquier
@@ -98,9 +122,11 @@ ins.adsbygoogle {
 }
 
 /* Header styles — scoped per theme so the light palette isn't forced dark. */
+/* Opaque in both themes: the dark bar was 82 % navy over a backdrop blur, a glass panel the
+   design system bans and the one thing on every page the compositor re-blurred while scrolling. */
 .v-theme--dark.v-app-bar,
 .v-theme--dark .v-app-bar {
-  background-color: rgba(12, 17, 32, 0.82) !important;
+  background-color: #0c1120 !important;
   border-bottom: 1px solid rgba(255, 255, 255, 0.07);
 }
 
@@ -171,12 +197,19 @@ ins.adsbygoogle {
    authored. That defect was live on 20 pages (194 elements).
    Killing the margin only in that position leaves sibling rhythm untouched, so no
    page that leans on the collapsed margin between paragraphs is affected.
-   `:where()` keeps the specificity at 0: this beats the UA sheet and loses to
-   every rule we write, including a `mt-*` utility.
+   It lives in `@layer vuetify-overrides.cu-reset`, and the layer is the part that
+   matters: Vuetify 4 ships `mt-*` and `mb-*` inside `@layer vuetify-utilities`
+   with no `!important`, and ANY rule outside a layer beats a layered one whatever
+   its specificity — `:where()` at 0 included. Unlayered, this rule erased the
+   `mt-*` of every first child on the site. In the layer it still beats the UA
+   sheet and loses to the utilities and to every unlayered rule we write
+   (tests/unit/resetsInLayer.test.ts, docs/app/CSS_RESET_SPECIFICITY.md).
    Verify with `node scripts/ua-margin-audit.mjs` (see DESIGN.md, "The Text Block
    Owns Its Top Margin Rule"). */
-:where(p, h1, h2, h3, h4, h5, h6, ul, ol, dl, blockquote, pre, figure):first-child {
-  margin-block-start: 0;
+@layer vuetify-overrides.cu-reset {
+  :where(p, h1, h2, h3, h4, h5, h6, ul, ol, dl, blockquote, pre, figure):first-child {
+    margin-block-start: 0;
+  }
 }
 
 /* ------------------------------------------------------------------ */
@@ -356,37 +389,76 @@ button:focus-visible,
 }
 
 /* ------------------------------------------------------------------ */
-/* Engagement animations (CSS-only, reduced-motion aware)              */
+/* Motion: soft feedback, reduced-motion aware                         */
 /* ------------------------------------------------------------------ */
 
-/* Scroll-reveal: opted-in elements start hidden and fade/slide up when the
-   `useReveal` IntersectionObserver adds `.is-revealed`. */
-.reveal {
-  opacity: 0;
-  transform: translateY(18px);
-  transition:
-    opacity 0.6s ease,
-    transform 0.6s ease;
-  will-change: opacity, transform;
+/* Scroll reveals and the page arrival are scripted (plugins/reveal.ts,
+   plugins/page-arrive.client.ts, Motion over the Web Animations API) and never
+   hide content from CSS: nothing here may set `opacity: 0` on an element that
+   the server rendered, or a page whose script fails stays blank. */
+
+/* Press: a button gives under the finger. `scale` is its own property, so it
+   composes with any `transform` a page already animates (the swap button
+   rotates) instead of replacing it. */
+.v-btn {
+  transition-property: box-shadow, transform, opacity, background, scale;
 }
 
-.reveal.is-revealed {
-  opacity: 1;
-  transform: none;
+.v-btn:active:not(.v-btn--disabled, .v-btn--loading, .v-btn--readonly) {
+  scale: 0.97;
+  transition-duration: 0.12s;
 }
 
-/* Reusable hover lift for cards / tiles. */
+/* Quiet Lift (DESIGN.md → Elevation): an interactive card rises 3 px. */
 .hover-lift {
   transition:
-    transform 0.2s ease,
-    box-shadow 0.2s ease;
+    transform 0.2s cubic-bezier(0.2, 0, 0, 1),
+    box-shadow 0.2s cubic-bezier(0.2, 0, 0, 1);
 }
 
-.hover-lift:hover {
-  transform: translateY(-3px);
+@media (hover: hover) {
+  .hover-lift:hover {
+    transform: translateY(-3px);
+  }
 }
 
-/* Respect users who ask for less motion: disable animations + reveal offset. */
+/* Browser surfaces carry the palette too: the selection is Action Blue at low
+   alpha (text keeps its own ink, so contrast never changes), and the caret in
+   every field is the focus colour. */
+::selection {
+  background: rgba(var(--v-theme-primary), 0.22);
+}
+
+input,
+textarea {
+  caret-color: rgb(var(--v-theme-primary));
+}
+
+/* La pizarra (utils/pizarraRoll.ts): the rate's digits roll in over its own
+   text, which is painted transparent for under a second and never replaced. */
+.pizarra-host {
+  position: relative;
+  color: transparent !important;
+}
+
+.pizarra-roll {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  white-space: pre;
+  pointer-events: none;
+}
+
+.pizarra-roll__cell {
+  display: inline-block;
+  overflow: hidden;
+}
+
+.pizarra-roll__strip {
+  display: block;
+}
+
+/* Respect users who ask for less motion. */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -397,9 +469,8 @@ button:focus-visible,
     scroll-behavior: auto !important;
   }
 
-  .reveal {
-    opacity: 1 !important;
-    transform: none !important;
+  .v-btn:active {
+    scale: none;
   }
 }
 
@@ -522,4 +593,49 @@ button:focus-visible,
 [dir='rtl'] .mdi-arrow-left::before {
   display: inline-block;
   transform: scaleX(-1);
+}
+
+/*
+ * El aviso de cookies viaja en el HTML compartido del borde para todos (primera visita, en el
+ * flujo). A quien ya decidió se le borraba recién al hidratar y la columna subía 123 px: el script
+ * del <head> (PREPAINT_CONSENT_SCRIPT en nuxt.config.ts) marca <html data-cu-consent> antes de
+ * pintar y acá no se pinta. El diálogo que abre "Configurar cookies" en el pie es un VDialog
+ * (.v-dialog) y queda afuera.
+ */
+html[data-cu-consent] .cookie-consent:not(.v-dialog) {
+  display: none;
+}
+
+/*
+ * Experimentos A/B (utils/abTests.ts, docs/analytics/AB_TESTS.md). El script del <head>
+ * (PREPAINT_AB_SCRIPT) marca <html data-ab-<id>> antes de pintar; acá se elige el brazo. El HTML
+ * del servidor lleva las dos cosas para todos: nada aparece ni desaparece después de pintar.
+ * Sin marca (servidor, programas, almacenamiento bloqueado, fuera de fecha) = control.
+ */
+.ab-jubilaciones {
+  display: none;
+}
+html[data-ab-jubilaciones='b'] .ab-jubilaciones {
+  display: block;
+}
+
+/*
+ * `alquiler-tarjeta`: en el brazo `b`, la tarjeta del directorio de alquileres en el celular sin la
+ * comparación de barrios ni el pie (anunciante, «¿ya no está?», última lectura) y con los portales de
+ * a dos por renglón; las tres cosas siguen en la ficha. GLOBAL a propósito y con selectores comunes:
+ * en el <style scoped> de la página, `:global(html[…]) .rental-card …` compiló a `html[…]` solo y
+ * dejó la página en blanco en el celular (28/11/2026, `abScopedGlobal.test.ts`).
+ */
+@media (max-width: 599px) {
+  html[data-ab-alquiler-tarjeta='b'] .rental-card .zone-bars,
+  html[data-ab-alquiler-tarjeta='b'] .rental-card__footnote {
+    display: none;
+  }
+  html[data-ab-alquiler-tarjeta='b'] .rental-card__offers {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+  html[data-ab-alquiler-tarjeta='b'] .rental-card__offer {
+    flex: 1 1 140px;
+  }
 }

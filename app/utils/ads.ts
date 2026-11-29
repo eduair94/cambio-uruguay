@@ -66,6 +66,8 @@ const NO_ADS = [
   '/buscar-con-ia',
   '/asistente-ia',
   '/contacto',
+  // El registro de mejoras: una página de confianza, no una superficie para anuncios.
+  '/novedades',
   '/offline',
   '/estado',
   // The owner's Search Console dashboard. One reader, logged in, and an ad next to the keyword
@@ -73,6 +75,8 @@ const NO_ADS = [
   '/estadisticas-de-busqueda',
   // El ranking privado de páginas: mismo lector, misma razón.
   '/estadisticas-por-pagina',
+  // El tablero privado de uso: mismo lector, misma razón.
+  '/estadisticas-de-uso',
   // La encuesta de alquileres: una conversación de un minuto, no una página para monetizar. Y su
   // panel privado.
   '/opinion-alquileres',
@@ -159,6 +163,8 @@ export function adsFlagOn(value: unknown): boolean {
  */
 const LIGHT = [
   '/autos-usados-uruguay/comparar',
+  // El comparador de avisos de motos (23/11/2026): la misma herramienta, la misma unidad única.
+  '/motos-usadas-uruguay/comparar',
   '/',
   // Un planificador es un instrumento: una sola unidad, que no se meta en la tabla.
   '/meal-prep-uruguay',

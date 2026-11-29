@@ -15,7 +15,14 @@
       </VCardTitle>
 
       <VCardText>
-        <p class="auth-benefit">{{ $t('engagementAccount.signInBenefit') }}</p>
+        <!-- Why we ask, when the reader came for something specific: «Quitar anuncios» needs an
+             account, and the generic «favorites» line read as if the button had done something
+             else. -->
+        <p class="auth-benefit">
+          {{
+            adFree ? $t('engagementAccount.signInAdFree') : $t('engagementAccount.signInBenefit')
+          }}
+        </p>
         <VBtn
           block
           color="primary"
@@ -124,17 +131,22 @@
           {{ errorMessage }}
         </VAlert>
 
-        <VDivider class="my-4" />
-        <VBtn
-          block
-          variant="text"
-          size="small"
-          prepend-icon="mdi-incognito"
-          :disabled="store.googlePending"
-          @click="store.signInAsGuest()"
-        >
-          {{ $t('auth.continueGuest') }}
-        </VBtn>
+        <!-- Not on the way to removing ads: a guest account lives in this browser only, so the
+             benefit would not reach the reader's other devices and would be lost with the site
+             data. -->
+        <template v-if="!adFree">
+          <VDivider class="my-4" />
+          <VBtn
+            block
+            variant="text"
+            size="small"
+            prepend-icon="mdi-incognito"
+            :disabled="store.googlePending"
+            @click="store.signInAsGuest()"
+          >
+            {{ $t('auth.continueGuest') }}
+          </VBtn>
+        </template>
       </VCardText>
     </VCard>
   </VDialog>
@@ -151,6 +163,7 @@ const errorMessage = computed(() => {
   return te(code) ? t(code) : `${t('auth.error')} (${code})`
 })
 const titleId = useId()
+const adFree = computed(() => store.dialogReason === 'ad-free')
 const tab = ref('password')
 const email = ref('')
 const password = ref('')

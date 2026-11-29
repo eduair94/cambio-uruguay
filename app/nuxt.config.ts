@@ -9,11 +9,27 @@ import {
   localePrefixPattern,
 } from './utils/sitemapFilters'
 import { extraMessagesVersion } from './i18n/extraMessagesVersion'
+import { I18N_MESSAGE_SOURCES, i18nMessagesVersion } from './i18n/messagesVersion'
 
 // The machine-translated messages, served as public JSON (i18n/locales/extra.ts explains why
 // they are not bundled). The hash goes in their URL so a deploy with new copy is a new URL.
 const EXTRA_MESSAGES_DIR = fileURLToPath(new URL('./i18n/extra', import.meta.url))
 const extraLocalesVersion = extraMessagesVersion(EXTRA_MESSAGES_DIR)
+
+// The route the browser fetches vue-i18n messages from before hydrating, versioned by CONTENT
+// (i18n/messagesVersion.ts explains why the module's own hash is not enough). With the version in
+// the path the response is immutable: server/plugins/i18n-messages-cache.ts says so, and
+// server/routes/_i18n/[...path].ts forwards a stale version to this one.
+const I18N_DIR = fileURLToPath(new URL('./i18n', import.meta.url))
+const ATOMIC_FS_DRIVER = fileURLToPath(new URL('./server/storage/atomicFs.mjs', import.meta.url))
+// The atomic driver is for POSIX, which is where the site builds and runs. On Windows it can do
+// neither of its two jobs: `rename` over a file another process has open is refused (EPERM), and
+// Nitro hands the driver's absolute path to Node's import(), where `C:\\...` is not a specifier
+// ("Received protocol 'c:'"). From 2026-11-20 (#350) to this line, `nuxi prepare` and `nuxt build`
+// failed on every Windows checkout. A Windows machine keeps unstorage's own `fs` driver: it only
+// ever serves one local process.
+const SITEMAP_CACHE_DRIVER = process.platform === 'win32' ? 'fs' : ATOMIC_FS_DRIVER
+const i18nMessagesVersionId = i18nMessagesVersion(I18N_DIR, I18N_MESSAGE_SOURCES)
 
 // Read only this checkout: app remains a self-contained deploy surface. PM2
 // need not load .env again; Nuxt serializes these build defaults into runtimeConfig.
@@ -49,12 +65,101 @@ const sentryDefaults = {
 // the share cards (`/__og-image__/image/en/autos-usados-uruguay/og.png`), which the `*` also
 // reaches and which social crawlers read through the wildcard group.
 // Both robots groups list these: an explicit group does not inherit the wildcard group's rules.
-const TRANSLATED_ADVERTS_DISALLOW = ['/*/autos-usados-uruguay/']
+const TRANSLATED_ADVERTS_DISALLOW = [
+  '/*/autos-usados-uruguay/',
+  // The advert comparison with a selection (`?autos=<key>`): every car card in the directory, the
+  // model and the budget pages links to its own one, so each advert minted a noindex URL that
+  // crawlers kept fetching. Clarity (2026-11-19/21): ~30 sessions of 0 s on those URLs, all
+  // Windows Chrome from the US, Brazil, Colombia, Malaysia, Hong Kong, Russia and China. The bare
+  // comparison page stays open.
+  '/autos-usados-uruguay/comparar?',
+  // Lo mismo en motos (2026-11-23): la ficha de cada aviso traducida y la comparación con
+  // selección (`?motos=<key>`). Las fichas por MODELO traducidas siguen abiertas: no van acá.
+  '/*/motos-usadas-uruguay/aviso/',
+  '/motos-usadas-uruguay/comparar?',
+  // Y en computadoras (2026-11-24): la ficha de cada aviso traducida. Vence en días y responde en
+  // los 38 idiomas; la española sigue abierta (noindex, follow), como las de autos y motos.
+  '/*/computadoras-usadas-uruguay/aviso/',
+]
+// The rules every crawler gets (the `*` group and the search-engine group below). /_nuxt/ serves
+// the public JS, CSS and fonts needed to render the site, so it is never here.
+const SITE_DISALLOW = [
+  '/admin/',
+  '/*/admin/',
+  '/server/',
+  '/*/server/',
+  '/api-reference',
+  ...[
+    // The owner's Search Console dashboard: it renders the queries visitors typed, so it is
+    // disallowed here AND noindexed on the page AND gated server-side.
+    '/estadisticas-de-busqueda',
+    // El ranking privado de páginas por visita: misma lógica que el tablero de Search Console.
+    '/estadisticas-por-pagina',
+    // El tablero privado de uso (currency-usage-insights): tráfico por página, requireAdmin.
+    '/estadisticas-de-uso',
+    // El panel privado de contactos comerciales (requireAdmin).
+    '/contactos-comerciales',
+    // La encuesta de alquileres (se llega desde los correos) y su panel privado de respuestas.
+    '/opinion-alquileres',
+    '/opiniones-alquileres',
+    // Lista de autores de r/CharruaDevs con nombre propio: noindex en la pagina y fuera del
+    // rastreo. Los mismos datos, agregados y sin nombres, estan en /mercado-it-uruguay.
+    '/ranking-usuarios-charruadevs',
+  ].flatMap(path => [path, `/*${path}`]),
+  // El teléfono del vendedor de un auto: se pide con un clic, con noindex y sin caché. Ningún
+  // rastreador tiene nada que hacer ahí (docs/app/AUTOS_CONTACTOS.md).
+  '/api/cars/contact/',
+  ...TRANSLATED_ADVERTS_DISALLOW,
+]
+// The site's API, closed to crawlers that do not render pages (see the `robots` block), and the
+// open data under it that stays open to all of them.
+const API_DISALLOW = ['/api/']
+// Without the trailing slash: /llms.txt links the index `/api/datos` itself.
+const API_OPEN = ['/api/datos']
 const TRANSLATED_ADVERTS_ALLOW = [
   '/*/autos-usados-uruguay/precios/',
   '/*/autos-usados-uruguay/hasta-',
   '/__og-image__/image/*autos-usados-uruguay/',
 ]
+
+// The cookie banner travels in the edge-cached HTML of every visitor (first-visit variant, in the
+// flow: see the `routeRules` comment). A visitor who already decided used to see it until
+// hydration removed it, and the whole column jumped 123 px (CLS 0.135 on /alquileres-uruguay).
+// This inline <head> script runs before the <body> is painted and only marks <html
+// data-cu-consent> when `cu_consent` holds a decision the app itself would accept (what
+// `useCookie` decodes — decodeURIComponent + destr — then `parseConsent`: granted|denied, bare
+// or between balanced quotes); critical.css then skips painting the inline banner. The banner
+// stays in the server HTML for everyone and Consent Mode is untouched (plugins/consent.client.ts).
+// A literal and not an import: tests/unit/gtagEnvironment and workerEntryConfig evaluate this file
+// with a closed set of imports. tests/unit/prepaint.test.ts runs this exact string and checks the
+// cookie name against CONSENT_COOKIE_NAME.
+const PREPAINT_CONSENT_SCRIPT =
+  '(function(){try{var m=document.cookie.match(/(?:^|;\\s*)cu_consent=([^;]*)/),' +
+  'v=m&&decodeURIComponent(m[1]).match(/^("?)(granted|denied)\\1$/);' +
+  "if(v)document.documentElement.setAttribute('data-cu-consent',v[2])}catch(e){}})()"
+
+// The A/B arms (utils/abTests.ts, docs/analytics/AB_TESTS.md). Same reason as the consent script:
+// the edge keeps ONE copy of the HTML per URL, so the server cannot split visitors. Before the
+// <body> is painted this reads (or creates) a random browser id in localStorage `cu_ab` and marks
+// <html data-ab-<test>="a|b"> for each test inside its UTC date window; CSS shows the arm, so no
+// variant ever moves a painted page. FNV-1a of `<id>:<test>` plus Murmur3's final mix (FNV's low
+// bit is only the parity of the characters: without the mix the arms of two tests came out
+// perfectly correlated) — one salt per test, so the arms of two tests are independent. A program-driven browser (navigator.webdriver: e2e, honest bots) gets
+// no mark and sees the control. Blocked storage throws inside the try: no mark, control.
+// A literal, like the consent script; tests/unit/abTests.test.ts runs this exact string and checks
+// the list and the hash against AB_TESTS.
+const PREPAINT_AB_SCRIPT =
+  '(function(){try{if(navigator.webdriver)return;var s=window.localStorage,k="cu_ab",' +
+  'v=s.getItem(k);if(!v||!/^[a-z0-9]{12,40}$/.test(v)){v="";' +
+  'while(v.length<16)v+=Math.random().toString(36).slice(2);v=v.slice(0,16);s.setItem(k,v)}' +
+  'var d=new Date().toISOString().slice(0,10),' +
+  't=[["jubilaciones","2026-11-28","2027-02-15"],["seguimiento","2026-11-28","2027-01-31"],' +
+  '["alquiler-tarjeta","2026-11-28","2027-01-15"]],e=document.documentElement;' +
+  'for(var i=0;i<t.length;i++){if(d<t[i][1]||d>t[i][2])continue;' +
+  'var x=v+":"+t[i][0],h=2166136261;for(var j=0;j<x.length;j++){h^=x.charCodeAt(j);' +
+  'h=Math.imul(h,16777619)>>>0}h^=h>>>16;h=Math.imul(h,2246822507);h^=h>>>13;' +
+  'h=Math.imul(h,3266489909);h^=h>>>16;e.setAttribute("data-ab-"+t[i][0],h&1?"b":"a")}}' +
+  'catch(_){}})()'
 
 export default defineNuxtConfig({
   // Keep opt-in validation/CI builds isolated from a running dev server or another staging build.
@@ -255,6 +360,15 @@ export default defineNuxtConfig({
           href: 'https://www.googletagmanager.com',
         },
       ],
+      // Marca <html data-cu-consent> antes del primer pintado si el visitante ya decidió sobre
+      // las cookies, lo único que el HTML compartido del borde no puede saber; critical.css no
+      // pinta el aviso ya decidido. Ver PREPAINT_CONSENT_SCRIPT, arriba.
+      script: [
+        { innerHTML: PREPAINT_CONSENT_SCRIPT, tagPosition: 'head' },
+        // Reparte los brazos de los experimentos A/B antes del primer pintado. Ver
+        // PREPAINT_AB_SCRIPT, arriba.
+        { innerHTML: PREPAINT_AB_SCRIPT, tagPosition: 'head' },
+      ],
     },
   },
 
@@ -433,11 +547,16 @@ export default defineNuxtConfig({
     // `server/middleware/lang-cookie-cache.ts` saca el `Set-Cookie: lang=<idioma del
     // prefijo>` que volvía BYPASS a todo /en y /pt. Nada más del render lee cookie, cabecera
     // ni sesión (auth, tema, avisos y AdSense son client-only). El asterisco es el aviso de
-    // cookies: `CookieConsent.vue` se renderiza en el servidor leyendo `cu_consent`, así que
-    // el borde guarda la variante "primera visita" y un visitante que ya decidió ve el aviso un
-    // instante hasta que hidrata. Se acepta a sabiendas: es un parpadeo, no un dato equivocado
-    // (la decisión sigue en su cookie y Consent Mode se actualiza igual), y moverlo a client-only
-    // choca con app/AGENTS.md y tests/e2e/consent.spec.ts.
+    // cookies: `CookieConsent.vue` se renderiza en el servidor y es el mismo para todos — NO lee
+    // `cu_consent` hasta que monta en el navegador (`consentBannerRendered`, utils/consent.ts) —,
+    // así que la copia del borde es siempre la de "primera visita", la pida quien la pida. Hasta el
+    // 20/11/2026 el servidor sí miraba la cookie y el borde guardaba la respuesta al primero que
+    // preguntaba: un visitante que ya había decidido dejaba guardado el HTML SIN aviso para el
+    // siguiente visitante nuevo. Moverlo a client-only choca con app/AGENTS.md y
+    // tests/e2e/consent.spec.ts; a quien ya decidió no se le pinta porque el script de
+    // `app.head.script` (PREPAINT_CONSENT_SCRIPT) marca <html data-cu-consent> antes del primer
+    // pintado y critical.css lo esconde, y sale del DOM al montar. La decisión sigue en su cookie y
+    // Consent Mode se actualiza igual.
     //
     // LO QUE NO VIVE ACÁ: el `s-maxage` es inerte hasta que en Cloudflare exista una Cache
     // Rule (Caching → Cache Rules) que marque estas rutas como cacheables respetando el TTL del
@@ -887,9 +1006,15 @@ export default defineNuxtConfig({
     // Client assets stay minified by Vite. Minifying the private Node server
     // bundle adds substantial CPU/RAM cost without reducing browser payloads.
     minify: false,
-    // Deploys run from app/ after `npm install`; the output is never shipped as
-    // a standalone artifact. Avoid the expensive dependency trace/copy pass and
-    // let Node resolve production packages from app/node_modules at runtime.
+    // Avoid the expensive dependency trace/copy pass and let Node resolve
+    // production packages from app/node_modules at runtime. The bundle then
+    // names those packages by ABSOLUTE path, so it only runs at the path it was
+    // built at: since 2026-11-27 CI builds at the server's path
+    // (/root/cambio-uruguay, bind-mounted) and scripts/externals-versions.mjs
+    // makes the server refuse a build whose package versions differ from its
+    // own app/node_modules. Turning tracing on would make the output
+    // self-contained, but changes how every server dependency resolves: it needs
+    // its own verified build.
     externals: {
       trace: false,
     },
@@ -982,6 +1107,10 @@ export default defineNuxtConfig({
       '*/10 * * * *': ['alerts:check'],
       // Rental subscriptions use a Mongo lease and a per-channel outbox across both workers.
       '2,12,22,32,42,52 * * * *': ['rentals:alerts'],
+      // :25 de cada hora: si el dato de un aviso por tema cambió de estado (el aumento de las
+      // jubilaciones, con un deploy), un correo a cada aviso confirmado. Reclamo atómico por
+      // suscriptor: los dos workers la corren y nadie recibe dos (server/tasks/topics/notify.ts).
+      '25 * * * *': ['topics:notify'],
       // :51 y :56 de cada hora: recalienta el memo de /api/rentals (portada sin filtros, Montevideo,
       // Canelones, Maldonado y página 2) justo después de que el backend escribe la horaria de
       // alquileres (pm2 currency-rentals-hourly, :47 UTC) y lejos de rentals:alerts (:52). Los dos
@@ -1258,9 +1387,10 @@ export default defineNuxtConfig({
         },
       },
     ],
-    // NOT '@vueuse/motion/nuxt': it registered the v-motion directive app-wide, putting
-    // @vueuse/motion + popmotion (~30 KB) in every page's entry chunk for one page. The home
-    // registers the directive itself (pages/index.vue).
+    // No animation module: motion is Motion (motion.dev) imported where it is used —
+    // `motion/mini`'s `animate` over the Web Animations API plus `inView`/`stagger`, a few KB in
+    // the entry for `v-reveal` and the page arrival (plugins/reveal.ts, plugins/page-arrive.client.ts).
+    // '@vueuse/motion/nuxt' put @vueuse/motion + popmotion (~30 KB) in every page's entry chunk.
   ],
 
   // Web Vitals tracking
@@ -1282,38 +1412,18 @@ export default defineNuxtConfig({
     // the CSS chunks of the private pages themselves (`/_nuxt/estadisticas-de-busqueda.*.css`,
     // which only blocked pages load) and two bot probes (`/apps/admin/…`, `/wp-content/…/server/…`).
     autoI18n: false,
-    // /estadisticas-de-busqueda is the owner's Search Console dashboard: it renders the queries
-    // visitors typed, so it is disallowed here AND noindexed on the page AND gated server-side.
-    // /_nuxt/ serves the public JS, CSS and fonts needed to render the site.
-    // Crawlers must be able to fetch those assets, including in the explicit groups below.
-    disallow: [
-      '/admin/',
-      '/*/admin/',
-      '/server/',
-      '/*/server/',
-      '/api-reference',
-      ...[
-        '/estadisticas-de-busqueda',
-        // El ranking privado de páginas por visita: misma lógica que el tablero de Search Console.
-        '/estadisticas-por-pagina',
-        // El panel privado de contactos comerciales (requireAdmin).
-        '/contactos-comerciales',
-        // La encuesta de alquileres (se llega desde los correos) y su panel privado de respuestas.
-        '/opinion-alquileres',
-        '/opiniones-alquileres',
-        // Lista de autores de r/CharruaDevs con nombre propio: noindex en la pagina y fuera del
-        // rastreo. Los mismos datos, agregados y sin nombres, estan en /mercado-it-uruguay.
-        '/ranking-usuarios-charruadevs',
-      ].flatMap(path => [path, `/*${path}`]),
-      // El teléfono del vendedor de un auto: se pide con un clic, con noindex y sin caché. Ningún
-      // rastreador tiene nada que hacer ahí (docs/app/AUTOS_CONTACTOS.md).
-      '/api/cars/contact/',
-      ...TRANSLATED_ADVERTS_DISALLOW,
-    ],
+    // The site's own API (`/api/…`, the Nuxt server routes the pages call from the browser) is
+    // closed to every crawler that does not render pages for a search engine. Clarity's bot
+    // activity (Cloudflare logs, 2026-11-21): 4.390 bot requests to /api/ in one day — AhrefsBot
+    // 1.815, Applebot 1.044, OpenAI 495 — on endpoints like /api/rentals/zone-profile that take
+    // seconds without cache. Googlebot (375) and Bingbot (146) keep it: they run the page's
+    // JavaScript, and a blocked call is a part of the page they would index empty. The open data
+    // (`/api/datos`, published for reuse) stays open to everyone.
+    disallow: [...SITE_DISALLOW, ...API_DISALLOW],
     // `/` and the exceptions to the translated adverts: nothing else disallowed above overlaps a
     // public section, so the per-section `Allow` lines it used to list (/guias, /historico…) never
     // changed a verdict — they only made every sitemap URL pay for 19 × 35 more rules.
-    allow: ['/', ...TRANSLATED_ADVERTS_ALLOW],
+    allow: ['/', ...TRANSLATED_ADVERTS_ALLOW, ...API_OPEN],
     // Explicitly welcome AI search/answer crawlers so the site can be cited by
     // Google AI Overviews/Gemini, ChatGPT Search, Perplexity and Claude. These
     // are answer engines (not just training scrapers); citation drives traffic.
@@ -1330,13 +1440,12 @@ export default defineNuxtConfig({
           'Perplexity-User',
           'Google-Extended',
           'Applebot-Extended',
-          'Bingbot',
           'Amazonbot',
           'cohere-ai',
         ],
-        allow: ['/', ...TRANSLATED_ADVERTS_ALLOW],
+        allow: ['/', ...TRANSLATED_ADVERTS_ALLOW, ...API_OPEN],
         // Un grupo propio NO hereda el disallow general: el teléfono del vendedor de un auto va
-        // repetido acá, o Bingbot y los rastreadores de IA quedan habilitados a pedirlo.
+        // repetido acá, o los rastreadores de IA quedan habilitados a pedirlo.
         disallow: [
           '/admin/',
           '/*/admin/',
@@ -1344,7 +1453,17 @@ export default defineNuxtConfig({
           '/*/server/',
           '/api/cars/contact/',
           ...TRANSLATED_ADVERTS_DISALLOW,
+          ...API_DISALLOW,
         ],
+      },
+      {
+        // The two search engines that render pages: the general rules WITHOUT the API block (see
+        // above). Bingbot moved here from the AI group on 2026-11-22; it is also Copilot's crawler,
+        // and that group now closes /api/. Google's own ads crawlers (AdsBot, Mediapartners) never
+        // read the `*` group, so they are unaffected either way.
+        userAgent: ['Googlebot', 'Bingbot'],
+        allow: ['/', ...TRANSLATED_ADVERTS_ALLOW],
+        disallow: SITE_DISALLOW,
       },
     ],
     // El índice, no /sitemap.xml.
@@ -1403,7 +1522,10 @@ export default defineNuxtConfig({
     // In memory every worker rebuilt every sitemap, and every deploy started both cold: crawlers
     // asking for the 35 sitemaps right after a release kept the workers busy building them
     // (2026-11-06). Tripwire: tests/unit/sitemapCache.test.ts.
-    runtimeCacheStorage: { driver: 'fs', base: './.data/sitemap' },
+    // The driver is `fs` with atomic writes (server/storage/atomicFs.mjs): with the plain `fs`
+    // driver a worker reading while the other was still writing got half a document and Nitro
+    // reported "Malformed data read from cache." (CAMBIO-URUGUAY-BACKEND-1E).
+    runtimeCacheStorage: { driver: SITEMAP_CACHE_DRIVER, base: './.data/sitemap' },
     // Keep non-search pages out of the sitemap so they don't waste crawl budget or show as
     // "not indexed" in Search Console: the always-noindex pages, in Spanish and under every
     // locale prefix (utils/sitemapFilters.ts — one RegExp, see why there).
@@ -1432,7 +1554,7 @@ export default defineNuxtConfig({
     },
     // Rendered cards, per worker, bounded in BYTES. Without this the module caches in Nitro's root
     // memory storage, which never evicts: each distinct card URL stayed as base64 for its 3-day
-    // TTL, on a heap capped at 512 MB (ecosystem.config.cjs). A count alone bounds nothing, since
+    // TTL, on a heap capped at 1024 MB (ecosystem.config.cjs). A count alone bounds nothing, since
     // an entry weighs what its card weighs; with `maxSize` unstorage's lru-cache driver measures
     // each entry, ~350 ordinary cards fit, and the least recently used one goes first. Only clean
     // card URLs get this far (server/middleware/og-image-locale.ts redirects any with a query).
@@ -1473,6 +1595,10 @@ export default defineNuxtConfig({
     detectBrowserLanguage: false,
     // fallbackLocale for the extra locales (see the file).
     vueI18n: './i18n.config.ts',
+    // `/_i18n/<content version>/<module hash>/<locale>/messages.json`. The version is what makes the
+    // URL safe to cache for a year (see `i18nMessagesVersionId` above); the module's hash alone
+    // stays the same when a JSON changes.
+    serverRoutePrefix: `/_i18n/${i18nMessagesVersionId}`,
     // One `/:locale(en|pt|fr|…)/<path>` record per page instead of one per locale: every page
     // answers in all 35 locales and the entry chunk does not grow with them. Guarded by
     // modules/extra-locales.ts, which fails the build if no route comes out compacted.
@@ -1503,6 +1629,10 @@ export default defineNuxtConfig({
     },
     // Server-side API URL (for SSR requests)
     apiBaseServer: process.env.NUXT_API_BASE_SERVER || 'http://104.234.204.107:3528',
+    // Signs the image URL of every post in /feeds/x.xml and /feeds/linkedin.xml (utils/socialCards.ts).
+    // The SAME value as SOCIAL_CARD_SECRET in the root .env: the API refuses to draw a card whose
+    // signature it cannot check. Empty: the feeds fall back to the page's OG image.
+    socialCardSecret: process.env.SOCIAL_CARD_SECRET || '',
     // Server-side proxy that resolves eBay item metadata (FlareSolverr-backed)
     // for the import-cart "add from URL" flow. eBay's Akamai bot shield 403s a
     // direct server fetch, so we hit this proxy for ebay.* hosts. Baked from .env
@@ -1521,6 +1651,10 @@ export default defineNuxtConfig({
     // so a process.env read would be undefined in prod. UNSET MEANS THE ROUTE 503s, on purpose:
     // the failure mode of an open default is publishing every query the site ranks for.
     adminEmails: process.env.NUXT_ADMIN_EMAILS || '',
+    // Accounts that browse without ads without paying (the site's owners), on top of the admin
+    // allowlist above, which already gets it. Separate so an owner account can skip the ads without
+    // getting the private dashboards. server/utils/adFreeOwners.ts.
+    adFreeEmails: process.env.NUXT_AD_FREE_EMAILS || '',
     // NOTE: predictionsIngestToken / POST /api/predictions/ingest is gone — the daily AI
     // price-lean + external-forecast record moved to the backend (classes/predictions/*, pm2
     // currency-predictions). The manual trigger it provided is now, on the VPS:
@@ -1568,6 +1702,20 @@ export default defineNuxtConfig({
       // Empty -> watchdog records state + logs but sends no Telegram.
       adminChatId: process.env.TELEGRAM_ADMIN_CHAT_ID || '',
     },
+    // El aporte único que deja la cuenta sin anuncios 12 meses (/cuenta/sin-publicidad,
+    // server/utils/adFreeStore.ts). Sólo servidor; se hornea en el build como todo lo demás. Sin
+    // credenciales el proveedor no aparece en la página y su checkout contesta 503.
+    adFree: {
+      mercadopagoAccessToken: process.env.MERCADOPAGO_ACCESS_TOKEN || '',
+      // "Clave secreta" de la sección Webhooks del panel de la aplicación: firma `x-signature`.
+      mercadopagoWebhookSecret: process.env.MERCADOPAGO_WEBHOOK_SECRET || '',
+      paypalClientId: process.env.PAYPAL_CLIENT_ID || '',
+      paypalClientSecret: process.env.PAYPAL_CLIENT_SECRET || '',
+      // Id del webhook dado de alta en developer.paypal.com: sin él no se puede verificar la firma
+      // y el endpoint rechaza todo aviso (la vuelta del checkout sigue confirmando igual).
+      paypalWebhookId: process.env.PAYPAL_WEBHOOK_ID || '',
+      paypalEnv: process.env.PAYPAL_ENV === 'sandbox' ? 'sandbox' : 'live',
+    },
     // Discord OAuth2 login (server-side code exchange -> Firebase custom token).
     // Secrets are server-only; the client never sees clientSecret.
     discord: {
@@ -1598,6 +1746,8 @@ export default defineNuxtConfig({
     rentalAlerts: {
       enabled: process.env.RENTAL_ALERTS_ENABLED !== '0',
     },
+    // Server-only: where server/routes/_i18n/[...path].ts sends a request for a previous version.
+    i18nMessagesVersion: i18nMessagesVersionId,
     // Public keys (exposed to client-side)
     public: {
       extraLocalesVersion,
@@ -1662,6 +1812,12 @@ export default defineNuxtConfig({
       // se firma con su copia y su URL revisadas en un commit, no con una env suelta.
       sponsorships: {
         homeRow: process.env.NUXT_PUBLIC_SPONSORSHIPS_HOME_ROW || '',
+      },
+      // Qué medios de pago del aporte sin anuncios están configurados: la página sólo ofrece esos.
+      // Booleanos derivados de las credenciales privadas de arriba, nunca las credenciales.
+      adFree: {
+        mercadopago: Boolean(process.env.MERCADOPAGO_ACCESS_TOKEN),
+        paypal: Boolean(process.env.PAYPAL_CLIENT_ID && process.env.PAYPAL_CLIENT_SECRET),
       },
       // Enlaces de afiliado (utils/affiliates.ts), una clave por id en camelCase. NUNCA en el
       // repo: un enlace de afiliado con el id de la cuenta adentro es media credencial. Vacío ->

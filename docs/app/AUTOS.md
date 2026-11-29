@@ -81,8 +81,17 @@ sólo para candidatas a oportunidad.
   seguidas con la primera página llena que no crece (el freno de Facebook) cortan las búsquedas, no
   las fichas. Toma el candado del perfil (`classes/facebook/lock.ts`: 30 min de espera la diaria,
   10 la horaria; si no, Facebook queda fuera de esa corrida). Fichas: hasta 120 por diaria y 15 por horaria,
-  6 s entre una y otra, primero las que el análisis pidió (`uy-cars-fb-wanted`) y después las que no
-  dicen año o km. Un login o checkpoint corta Facebook por el resto de la corrida.
+  6 s entre una y otra, primero las que el análisis pidió (`uy-cars-fb-wanted`), después las **nunca
+  leídas** (antes las que no dicen año o km en el título) y recién al final las re-lecturas de fichas
+  leídas hace más de 3 días, la más vieja primero. Entre las nunca leídas **se turnan la más nueva y
+  la más vieja**: hasta el 25/11/2026 era "la más nueva primero" y cada ficha leída volvía cada 3
+  días, y con ~400 fichas por día contra 150–880 autos nuevos por día el atraso no se leía nunca — en
+  los 3 días medidos, 1.257 fichas y ninguna de una tarjeta de más de 10 días; 9.980 de 20.614 autos
+  de Marketplace publicados sin descripción, o sea sin km ni riesgo declarado
+  (`fb-963318253481029`, visto a diario desde el 30/9: "16 mil km … Airbag rotos"). Una ficha que
+  se abrió y no trajo el aviso guarda `itemMissedAt` y espera 3 días como una leída, para que no
+  encabece el turno de las viejas cada hora. Un login o checkpoint corta Facebook por el resto de la
+  corrida.
 - **Listas profundas (desde 2026-10-11, sólo la diaria):** el feed por más nuevos nunca llega a un
   auto publicado hace un mes. Entre el feed y las marcas, la diaria lee 11 listas más, hasta 40
   rondas cada una (`FB_VEHICLE_LISTS`; reloj de Facebook de 45 a 75 min). Medido antes, 30 rondas
@@ -241,6 +250,20 @@ Cohorte fijada antes de mirar precios: misma marca+modelo (ids de ML), año, ver
 dentro del snapshot. Toda oportunidad publicada pasó por su ficha (en las webs, la lectura del día; en
 ML y Facebook, la página del aviso): activa, mismo precio/año/km, sin menciones de choque, recupero,
 deuda/leasing o chapa extranjera. Monedas deducidas fuera. No es tasación.
+
+**El resumen de la lista entera** (desde el 20/11/2026, `app/utils/carOpportunitySummary.ts`):
+`/api/car-opportunities` manda en cada respuesta, además de la página pedida, un campo `summary`
+calculado sobre la lista ENTERA sin filtros (mismo reloj y mismo corte de 2 días que la lista): total
+y reparto sólida/exploratoria, precio mínimo/mediano/máximo, diferencia mediana y máxima, cuántas
+entran hasta cada tope de `CAR_BUDGETS` (acumulado, la misma comparación `<=` que el filtro de
+precio), los 12 modelos con más oportunidades y la más barata. La página lo imprime arriba de las
+tarjetas, en dos tablas y en las preguntas frecuentes, porque las páginas 2 en adelante y cada filtro
+van `noindex` y el HTML canónico sólo traía las 20 primeras. Es aditivo y opcional: una respuesta
+cacheada sin el campo no dibuja nada. La respuesta "sólida o exploratoria" se arma con TODAS las
+condiciones de `tierFor` leídas de `policy` (una lista incompleta se lee como suficiente y viaja tal
+cual en el FAQPage), y los separadores de la primera frase llevan su propio espacio porque Vue
+descarta el blanco antes de `</template>`: lo cubre un test que compila y renderiza el fragmento de la
+página.
 
 ### El precio es el de contado que dice el aviso (2026-09-19)
 
@@ -500,7 +523,7 @@ Reglas, todas en `classes/autos/risk.ts` y `riskAnalyze.ts`:
   como oportunidad estricta (−38 %) con "el precio es porque tiene multas impagable" en su propio
   texto (`ml-MLU700970425`; además `impagas?\b` se cortaba en "impaga|ble"). Ahora `analyze.ts` corre
   `declaredRisks` al analizar, sobre el título (`risk_<categoría>`) y la descripción
-  (`detail_risk_<categoría>`); excluyen deuda, papeles, siniestro, recupero, mecánica y chapa
+  (`detail_risk_<categoría>`); excluyen deuda, papeles, siniestro, recupero, mecánica, reparaciones y chapa
   extranjera, y el ex taxi sigue siendo candidato como antes. Medido sobre las 104 oportunidades
   vivas: sale sólo ésa. Al medirlo aparecieron dos falsos positivos del vocabulario que ya se
   publicaban como riesgo: "prenda" suelta es el trámite de una financiación ("Título y prenda", "costo
@@ -508,24 +531,85 @@ Reglas, todas en `classes/autos/risk.ts` y `riskAnalyze.ts`:
   es una funda. Sobre las 495 descripciones con prenda, granizo o multa: 89 riesgos falsos menos, 2
   multas reales más. Una prenda cuenta sólo si el auto la TIENE ("prendado", "tiene prenda", "prenda
   vigente").
+- **Un airbag roto o faltante es un choque dicho con otras palabras (2026-11-25).** "Sin airbags" ya
+  era siniestro; "Airbag rotos", "le faltan los dos airbags", "rompió airbag" y "saltaron airbags" no
+  eran nada. Medido sobre todas las descripciones guardadas: 12 coincidencias nuevas, las 12
+  verdaderas, y la única negada ("no rompió los airbags") la descarta la regla de siempre. Lo que se
+  midió y NO entró: "para arreglar" (13 casos, ~5 verdaderos: "sin temas para arreglar", "olvídese
+  de ponerle plata para arreglar cosas, ya está todo hecho") y "armar el frente" (un solo aviso).
+- **`reparaciones`: un arreglo pendiente en un auto que anda (2026-11-25, severidad media).** `mecanica`
+  es "no anda o se vende por partes"; esta es la otra mitad de lo que el vendedor avisa: "hay que
+  hacerle distribución y embrague", "el aire no funciona", "la marcha atrás de la caja está rota",
+  "necesita alguna reparación", "detalles para hacer", "proyecto a terminar". Medido sobre las 28.380
+  descripciones guardadas: 90 avisos, 89 de 91 leídos a mano eran lo que dicen, y 68 no declaraban
+  ninguna otra cosa (salían limpios). Saca al aviso de las oportunidades, como las de severidad alta:
+  el precio bajo tiene su motivo escrito. NO entran, medidos: "detalles de chapa/pintura", "golpes" y
+  "rayones" (225 avisos: desgaste que el vendedor declara, no un arreglo), "le falta …" (la radio,
+  una taza, "un poco de amor") y "si algo no funciona te devolvemos el dinero".
+
+## El km que dice el aviso (2026-11-25)
+
+Un solo lector, `kmFromText` (`classes/autos/catalog/match.ts`), para títulos y descripciones de todas
+las fuentes. El anterior tomaba el primer "N km" del texto, y en una descripción eso coincidía con el km
+del campo de Mercado Libre el 85 % de las veces: "Año 2015 km 118.000" daba 2015, y antes del km del
+auto venían el consumo ("20 km/l"), la velocidad ("0 a 100 km/h"), la autonomía, la garantía ("hasta
+40.000 km"), el service ("cada 10.000 km") y la dirección de la automotora ("Ruta 8 km 24.500"). Y no
+leía lo que más escribe Marketplace: la etiqueta antes del número ("Km: 219.000", "kms 160.000",
+"Kilometraje: 136901"), "kmts", "145mil", "116k", "152xxx" y el número pegado a una lista con comas
+("2014,139697km").
+
+Ahora cada candidato tiene que sobrevivir a su contexto (unidad después, palabras antes en la misma
+frase, una dirección delante de la etiqueta, un año), y si quedan dos distintos gana el etiquetado,
+después uno que triplique al otro (el del auto contra el de una pieza: "183.000 km | … bujías con apenas
+2.000 km de uso") y después el afirmado como propio ("… reales", "tiene …"); si no, no hay km. Medido
+contra el campo de ML en 10.489 descripciones: 97,5 % coincide, y sólo 0,6 % erra por más de 43 % (el
+resto de los desacuerdos son el campo y el texto diciendo cifras parecidas). En Marketplace, donde el km
+sale sólo del texto, 646 autos ganan km y 81 cambian uno equivocado por el correcto. Debajo de 1.000 no
+es un km de auto usado (`kmQuality`); motos pide desde 2.
+
+Si el campo de una fuente falta o es de relleno ("1", "216" por 216.000, "111111"), `statedKm` en
+`enrich.ts` usa el de la descripción: 9 de 380 avisos de ML y 14 de 75 de Clasiautos lo tenían sólo
+ahí. Un campo bueno nunca se pisa con el texto.
+
+**"0 km" en una descripción de Marketplace casi siempre es historia** ("ficha oficial desde 0km",
+"igual a 0km", "cubiertas 0km"): de 286 fichas que lo decían, unas dos de cada tres eran usados y todas
+quedaban afuera del directorio por "nuevas". `fbIsNew` lo cuenta sólo en un auto de este año o el
+anterior cuyo texto no dice otro km; en el título sigue valiendo siempre.
 
 ## Las fotos, y qué se hace con la IA
 
-`classes/autos/llm/vision.ts` le pasa a Gemini hasta cuatro fotos del propio aviso con lo que ese aviso
-afirma y pregunta tres cosas: si el auto concuerda, si se ve daño, si son fotos de catálogo. Existe
-porque **tres de las cuatro brechas más grandes de la primera corrida en vivo eran autos chocados que
-el título no decía** y las fotos sí mostraban.
+`classes/autos/llm/vision.ts` le pasa al modelo (Claude Haiku 5.5 con los créditos de API, Gemini de
+respaldo, `classes/llm.ts`) hasta **seis** fotos del propio aviso con lo que ese aviso afirma —marca,
+modelo, año, **versión**, km y descripción— y pregunta: si el auto concuerda, si se ve daño, si son
+fotos de catálogo, **qué marca el tablero** y **qué palanca se ve**. Existe porque **tres de las cuatro
+brechas más grandes de la primera corrida en vivo eran autos chocados que el título no decía** y las
+fotos sí mostraban.
+
+**Desde el 2026-11-23 (esquema 2)** las fotos se achican a 1.024 px de lado mayor antes de mandarlas
+(`classes/vision/photos.ts`, en JS puro porque el VPS es CentOS 7 y `sharp` no carga), se descartan
+las diminutas y las repetidas, y el prompt fijo va cacheado. Seis fotos achicadas cuestan lo que
+costaban cuatro a tamaño original, y el tablero rara vez es de las primeras cuatro. La cola mira
+primero los avisos nunca mirados y después los mirados con el esquema 1, que no leía el tablero.
+`vision` en la meta `uy-cars-detail` lleva `asked`, `rejected` (contado con `photoRejection`, la
+misma regla que retira; hasta el 23/11 contaba también `matchesAdvert: false`, que no retira nada
+desde el 18/9), `odometerRead`, `kmRejected`, `rechecked` y `costUsd`.
 
 **La IA no publica, filtra.** Dos usos y ninguno más:
 
 1. Retirar en silencio una oportunidad que sus propias fotos contradicen (`photo_damage`,
-   `photo_mismatch`, `photo_catalog` en `rejectedByDetail`).
+   `photo_catalog` y `photo_km` en `rejectedByDetail`). `photo_km` es el tablero que marca **mucho
+   más** de lo que el aviso declara: más de 1,25 veces y al menos 20.000 km de diferencia
+   (`odometerContradicts`). Es el caso más votado de r/AutosUy (130.000 declarados, 208.936 en la
+   foto); un tablero que marca menos nunca retira, porque puede ser una foto vieja (el piloto vio
+   178.000 declarados contra 168.709 en el tablero). La palanca (`gearbox`) se guarda y todavía no
+   retira nada: su precisión no está medida.
 2. Corroborar lo que el vendedor YA declaró (`photoConfirms`).
 
-El sitio **nunca** publica "este auto está chocado" sobre un aviso que no lo dice: equivocarse de un
-lado cuesta una oportunidad; del otro, difama a una persona cuyo nombre y teléfono están en el aviso.
-Sólo lo inequívoco descalifica: "no se ve" no retira nada y el daño leve tampoco. Sin `GEMINI_API_KEY`
-el módulo es inerte y el resto del pipeline no cambia.
+El sitio **nunca** publica "este auto está chocado" ni "km adulterados" sobre un aviso que no lo dice:
+equivocarse de un lado cuesta una oportunidad; del otro, difama a una persona cuyo nombre y teléfono
+están en el aviso. Sólo lo inequívoco descalifica: "no se ve" no retira nada y el daño leve tampoco.
+El esquema le prohíbe al modelo transcribir matrículas, teléfonos o cualquier texto de las fotos. Sin
+ningún modelo configurado el módulo es inerte y el resto del pipeline no cambia.
 
 ## Versiones: el vocabulario se mina del corpus
 
@@ -582,6 +666,18 @@ el próximo agregado:
 
 Medido el 2026-09-18: 17.684 avisos comparables, 80 marcas, 942 modelos; mediana US$ 13.000, año 2018,
 107.000 km; 83 % nafta, 65 % manual, 51 % automotora; Montevideo 48 %.
+
+**El directorio también lo publica** (desde 2026-11-20): `/autos-usados-uruguay` pide
+`/api/car-report` en paralelo con el catálogo (clave `cars-directory-market`, tope 2,5 s,
+`transform: carsDirectorySummary` → un resumen de menos de 4 KB en el payload) y dibuja la mediana de
+los avisos en dólares en el encabezado, las franjas de precio, los presupuestos, el precio mediano por
+marca y hasta ocho preguntas frecuentes (`app/utils/carsDirectorySummary.ts`,
+`components/cars/DirectoryMarket.vue`). No recalcula ninguna mediana sobre el catálogo: el sitio
+publicaría dos. Se oculta si el informe es más de 3 días más viejo que el catálogo o tiene menos de
+1.000 avisos. La rotación NO se publica como "cuánto tarda en venderse": es la vida mediana de los
+avisos que ya salieron, y deja afuera a los que siguen publicados, que son los que más duran. Los
+atajos de filtro son botones sin href: las URLs filtradas van noindex y cada una cuesta varias
+agregaciones.
 
 ## El tasador y la guía para vender
 

@@ -3,10 +3,11 @@
 // Three languages, each independent: a failed language keeps its previous stored briefing rather
 // than blanking it. 10:37 is not a multiple of 5 (currency-sync is */5) and sits clear of the Reddit
 // jobs (nitro reddit:sentiment at 10:10, currency-aduana Mondays 09:30).
+import "./sentry_job";
 import "dotenv/config";
 
 import { buildBanksBriefing, type Lang } from "./classes/banks/news";
-import { geminiConfigured } from "./classes/gemini";
+import { groundedConfigured } from "./classes/llm";
 import { saveBriefing } from "./classes/banks/store";
 import { MongooseServer, withTimeout } from "./classes/database";
 
@@ -23,7 +24,7 @@ async function main(): Promise<void> {
     process.exit(1);
   }
 
-  if (!geminiConfigured()) {
+  if (!groundedConfigured()) {
     console.warn("[banks-news] no GEMINI_API_KEY — nothing to do, keeping the stored briefings");
     process.exit(0);
   }

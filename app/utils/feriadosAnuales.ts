@@ -309,12 +309,8 @@ export interface MesDelAlmanaque {
  * Los doce meses de un año en grilla de lunes a domingo, con cada feriado y cada fin de semana
  * largo marcados.
  *
- * POR QUÉ (2026-11-15). En Search Console, "calendario 2027 uruguay", "calendario 2027 uruguay con
- * feriados", "almanaque 2027 uruguay con feriados" y sus vueltas sumaban ~900 impresiones en 28
- * días con la página citada arriba de todo y 0 clics: quien busca un CALENDARIO quiere verlo y
- * llevárselo impreso, y la página le daba una tabla. Sale de las mismas funciones que la tabla
- * —{@link calendarioDe} y {@link finesDeSemanaLargosDe}—, así que la grilla y la tabla no pueden
- * discrepar.
+ * Complementa la tabla con una vista mensual imprimible. Reutiliza calendarioDe y
+ * finesDeSemanaLargosDe para conservar las mismas fechas y reglas en ambas vistas.
  */
 export function almanaqueDe(year: number): MesDelAlmanaque[] {
   const porFecha = new Map<string, FeriadoDelAnio[]>()

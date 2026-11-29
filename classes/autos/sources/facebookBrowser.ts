@@ -73,6 +73,17 @@ export const FB_MODEL_LISTS: readonly MarketplaceSearch[] = [
 ].map(query => ({ location: "montevideo", query }));
 
 /**
+ * Las búsquedas de MOTOS (2026-11-23). Este lector no publica motos: guarda toda tarjeta que ve en
+ * `carfbcards`, y de ahí las lee el directorio de motos (classes/motos/sources/facebook.ts), que ese
+ * día sacaba sus 34 motos de Marketplace sólo de lo que el feed y las búsquedas de AUTOS traían de
+ * rebote. Van al FINAL de la corrida diaria, después de las marcas de autos (facebookRun.ts): sólo
+ * gastan el presupuesto que los autos dejaron, y la regla de novedad las corta si no suman.
+ * Palabras que un vendedor de moto escribe y uno de auto no: "moto"/"motos" y las marcas que sólo
+ * hacen motos y concentran la oferta usada (Yumbo, Baccio, Winner, Zanella, Keeway).
+ */
+export const FB_MOTO_QUERIES: readonly string[] = ["moto", "motos", "yumbo", "baccio", "winner", "zanella", "keeway", "scooter"];
+
+/**
  * A first page this full (cards of any category) that never grows is Facebook's throttle, not a
  * short list. The vehicles feed's first page holds ~20 cards, 17 of them vehicles (2026-10-09).
  */
@@ -93,6 +104,8 @@ export interface FacebookListBudget {
 export interface FacebookRead {
   cards: FbCard[];
   items: FbItem[];
+  /** Item pages opened that did not carry the listing: stored, so the queue waits (see fbDetailQueue). */
+  missed: string[];
   pages: number;
   lists: number;
   /** Lists that ran out of listings (or reached back far enough). */
@@ -128,7 +141,7 @@ export async function readFacebookVehicles(options: {
 }): Promise<FacebookRead> {
   const cards = new Map<string, FbCard>();
   const items: FbItem[] = [];
-  const result: FacebookRead = { cards: [], items, pages: 0, lists: 0, exhausted: 0, stalled: 0, skipped: 0, note: null, sessionLost: false, busy: false };
+  const result: FacebookRead = { cards: [], items, missed: [], pages: 0, lists: 0, exhausted: 0, stalled: 0, skipped: 0, note: null, sessionLost: false, busy: false };
   const release = await (options.lock ?? acquireFacebookProfile)("autos", options.lockWaitMs);
   if (!release) {
     result.busy = true;
@@ -233,6 +246,7 @@ export async function readFacebookVehicles(options: {
       result.pages++;
       const item = fbItemFromTexts(id, texts, readAt);
       if (item) items.push(item);
+      else result.missed.push(id);
     }
   } catch (error) {
     if (error instanceof FacebookSessionError) {

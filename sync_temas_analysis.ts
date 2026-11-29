@@ -2,9 +2,10 @@
 // `currency-temas-analysis`). Fires DAILY but self-gates to 90 days on the stored `asOf`, so the
 // cadence is 90 days without relying on a drift-prone every-90-days cron. Never blanks the stored
 // analysis on a failure — a failed run just keeps the previous good analysis (or the app baseline).
+import "./sentry_job";
 import "dotenv/config";
 
-import { geminiConfigured } from "./classes/gemini";
+import { groundedConfigured } from "./classes/llm";
 import { appDbConfigured } from "./classes/appdb";
 import { readAppTopics } from "./classes/temas-analysis/appTopics";
 import { refreshTemasAnalysis } from "./classes/temas-analysis/refresh";
@@ -30,7 +31,7 @@ async function main(): Promise<void> {
     process.exit(0);
   }
 
-  if (!geminiConfigured()) {
+  if (!groundedConfigured()) {
     console.warn("[temas-analysis] no GEMINI_API_KEY — keeping the stored analysis");
     process.exit(0);
   }

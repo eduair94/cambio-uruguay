@@ -203,26 +203,46 @@ const NOINDEXED = [
   'buscar.vue',
   // El comparador de modelos se indexa en su URL; cada combinación de modelos se sale, como el asesor.
   'comparar-autos-usados-uruguay.vue',
+  // Computadoras usadas: el directorio se indexa en su URL limpia y cada combinación de filtros
+  // se sale, como motos; la ficha de cada aviso es siempre noindex (vence en días).
+  'computadoras-usadas-uruguay/aviso/[slug].vue',
+  'computadoras-usadas-uruguay/index.vue',
   // Panel privado de contactos comerciales (requireAdmin).
   'contactos-comerciales.vue',
   // El tasador se indexa en su URL; cada combinación de marca, modelo y año se sale.
   'cuanto-vale-mi-auto-uruguay.vue',
   'cuenta/index.vue',
+  // El aporte sin anuncios: plumbing de la cuenta, como el panel (docs/app/SIN_PUBLICIDAD.md).
+  'cuenta/sin-publicidad.vue',
   // La herramienta "¿tengo descuento acá?": la respuesta depende de la ubicación de quien la abre.
   'descuentos-con-tarjeta-uruguay/cerca-de-mi.vue',
   // La lista del lector vive en su navegador: nada que indexar. Los dos directorios de avisos de
   // equipar se indexan en su URL limpia; cada combinación de filtros se sale, como autos.
   // El asesor de vivienda se indexa en su URL; cada combinación de respuestas se sale.
   'donde-vivir-uruguay.vue',
+  // Emprendimientos de Instagram: la portada y cada rubro con 5 cuentas o más se indexan en su URL
+  // limpia; una búsqueda, un filtro o la página 2 se salen. La ficha de cada cuenta es siempre
+  // `noindex, follow`: la búsqueda por el nombre la gana el propio Instagram.
+  'emprendimientos-de-instagram-uruguay/[rubro].vue',
+  'emprendimientos-de-instagram-uruguay/cuenta/[handle].vue',
+  'emprendimientos-de-instagram-uruguay/index.vue',
   'equipar-casa-uruguay/mi-lista.vue',
   'equipar-casa-uruguay/productos/[categoria].vue',
   'equipar-casa-uruguay/productos/index.vue',
   // The Search Console dashboard: private, gated server-side, and noindexed so a stray link can
   // never put the site's own keyword list into the index.
   'estadisticas-de-busqueda.vue',
+  // El tablero privado de uso (currency-usage-insights): tráfico por página, requireAdmin.
+  'estadisticas-de-uso.vue',
   // El ranking privado de páginas por visita: mismo trato que el tablero de Search Console.
   'estadisticas-por-pagina.vue',
   'estado.vue',
+  // Las guías se indexan en su URL; una guía CONSOLIDADA se sale (`Guide.consolidatedInto`), porque
+  // su canónica es la página raíz que se quedó con la misma intención — el par que
+  // `slugCollision.test.ts` documenta. Que esta página siga declarando canónica, robots y
+  // estructurados desde el campo y no a mano lo mide `guideConsolidation.test.ts`, que es lo que
+  // cubre el hueco de sacarla de `OWES_OWN_SEO`.
+  'guias/[slug].vue',
   // Agency pages exclude empty/error states, thin profiles and filtered directory copies.
   'inmobiliarias-uruguay/[key].vue',
   'inmobiliarias-uruguay/index.vue',
@@ -234,6 +254,10 @@ const NOINDEXED = [
   // Motos usadas: el directorio y la ficha por modelo se indexan en su URL limpia; una
   // combinación de filtros y un modelo sin grupo se salen, igual que autos usados.
   'motos-usadas-uruguay/[key].vue',
+  // La ficha de cada aviso de moto (vence en semanas) y el comparador de avisos: siempre noindex,
+  // como sus pares de autos (23/11/2026).
+  'motos-usadas-uruguay/aviso/[key].vue',
+  'motos-usadas-uruguay/comparar.vue',
   'motos-usadas-uruguay/index.vue',
   'newsletter/archivo.vue',
   'offline.vue',
@@ -242,6 +266,9 @@ const NOINDEXED = [
   'opiniones-alquileres.vue',
   // Index the used-car opportunity list itself; filter combinations opt out.
   'oportunidades-autos-usados-uruguay.vue',
+  // Las oportunidades de computadoras usadas: la lista entera se indexa; cada filtro y la página
+  // 2 se salen, como las de autos (24/11/2026).
+  'oportunidades-computadoras-usadas-uruguay.vue',
   // Index the opportunity directory itself; query combinations opt out like rental filters.
   'oportunidades-inmobiliarias-uruguay.vue',
   // Los hilos de Reddit para contestar: pública por enlace y noindex (casi todo es texto de Reddit).

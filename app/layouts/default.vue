@@ -19,99 +19,18 @@
       class="mobile-navigation-drawer"
       :aria-label="$t('a11y.primaryNav')"
     >
-      <!-- The drawer itself is the <nav> landmark (labelled above). Neutralise
-           Vuetify's default role=listbox on the inner list (its mixed link/button/
-           divider children aren't listbox options) so it's a plain container — the
-           links inside remain the navigable content. -->
-      <!-- Build the large mobile menu only when requested. Keep it mounted after
-           the first opening so closing transitions and expanded groups survive. -->
-      <VList
+      <!-- The drawer itself is the <nav> landmark (labelled above). Build the large
+           mobile menu only when requested, and keep it mounted after the first opening
+           so closing transitions and expanded sections survive. Plain markup, no
+           Vuetify list: see the header of components/MobileNavList.vue for the cost it
+           removes. It takes no slot and stable props on purpose, so the drawer's own
+           re-renders (hover, open, close) skip it. -->
+      <MobileNavList
         v-if="drawerContentReady"
-        v-model:opened="openGroups"
-        role="presentation"
-        tabindex="-1"
-      >
-        <VListItem>
-          <VListItemTitle class="text-h6"> Menu </VListItemTitle>
-          <template #append>
-            <div class="d-flex align-center">
-              <ThemeToggle />
-              <VBtn
-                icon="mdi-close"
-                variant="text"
-                size="small"
-                :aria-label="$t('a11y.close')"
-                @click="drawer = false"
-              />
-            </div>
-          </template>
-        </VListItem>
-
-        <VDivider />
-
-        <VListItem :href="searchHref" @click="onSearchTrigger">
-          <template #prepend>
-            <VIcon>mdi-magnify</VIcon>
-          </template>
-          <VListItemTitle>{{ $t('search.triggerLabel') }}</VListItemTitle>
-        </VListItem>
-
-        <VDivider />
-
-        <!-- `fluid` zeroes Vuetify's nested indent. Without it the group inherits
-             --parent-padding of one prepend-icon width (40px) plus a 16px indent
-             step, pushing every sub-item's icon 72px in while the section headers
-             sit at 16px. -->
-        <VListGroup v-for="section in navSections" :key="section.id" :value="section.id" fluid>
-          <!-- `role="button"` is a correction, not decoration. VListGroup passes its
-               own `value` down to this activator, and Vuetify 4 derives a list item's
-               role as `isSelectable ? 'option' : 'listitem'` with `props.value != null`
-               counting as selectable — so from the 3.9 -> 4.1.5 upgrade these headers
-               shipped as `role="option"` inside a `role="presentation"` list. An option
-               outside a listbox is orphaned ARIA. What this element actually is, is the
-               disclosure toggle for the section: it owns the click handler and Vuetify
-               already points the expanded region's `aria-labelledby` at its id.
-               `no-orphan-listbox-options.spec.ts` fails if this regresses. -->
-          <template #activator="{ props: activatorProps, isOpen }">
-            <VListItem
-              v-bind="activatorProps"
-              role="button"
-              :aria-expanded="isOpen"
-              :aria-selected="undefined"
-            >
-              <VListItemTitle class="font-weight-medium">
-                {{ $t(section.titleKey) }}
-              </VListItemTitle>
-            </VListItem>
-          </template>
-
-          <template v-for="entry in section.entries" :key="entry.to ?? entry.href">
-            <VListItem
-              v-if="entry.to"
-              :to="localePath(entry.to)"
-              :exact="entry.exact"
-              @click="drawer = false"
-            >
-              <template #prepend>
-                <VIcon>{{ entry.icon }}</VIcon>
-              </template>
-              <VListItemTitle>{{ $t(entry.labelKey) }}</VListItemTitle>
-            </VListItem>
-            <VListItem
-              v-else
-              :href="entry.href"
-              target="_blank"
-              rel="noopener noreferrer"
-              @click="drawer = false"
-            >
-              <template #prepend>
-                <VIcon>{{ entry.icon }}</VIcon>
-              </template>
-              <VListItemTitle>{{ $t(entry.labelKey) }}</VListItemTitle>
-            </VListItem>
-          </template>
-        </VListGroup>
-      </VList>
+        :search-href="searchHref"
+        @close="drawer = false"
+        @search="onSearchTrigger"
+      />
     </VNavigationDrawer>
 
     <VAppBar class="app-bar px-2 px-sm-4" flat>
@@ -261,6 +180,9 @@
         <!-- Hidden on phones: the drawer header carries its own ThemeToggle, and
              the 48px it costs here is what pushed the language menu off-screen. -->
         <ThemeToggle class="d-none d-sm-flex" />
+        <!-- «Quitar anuncios» on every page with ads, phones included: most of what a phone shows
+             is Auto Ads, which nothing of ours can sit next to (components/AdFreeHeaderButton.vue). -->
+        <AdFreeHeaderButton />
         <AccountMenu />
         <LanguageMenu />
       </div>
@@ -272,10 +194,16 @@
 
     <VMain id="main" tabindex="-1" :class="formatNameRoute()">
       <CookieConsent />
+      <!-- A quien lee español y cayó en otra versión: la misma página, en español (un enlace, nunca
+           una redirección). Regla en utils/languageHint.ts. -->
+      <LanguageHint />
       <!-- `--rail` sólo cuando el riel de escritorio va a renderizar: sin el id de la unidad la
            clase no se aplica y la grilla no existe (una grilla vacía robaría 300 px a toda página
            de densidad normal y dejaría de colapsar los márgenes entre hijos). -->
-      <div class="container_custom" :class="{ 'container_custom--rail': railOn }">
+      <div
+        class="container_custom"
+        :class="{ 'container_custom--rail': railOn, 'container_custom--wide': wideOn }"
+      >
         <!-- La familia de la página (directorio, sus páginas y sus análisis), ARRIBA: el bloque del
              pie no alcanzaba en páginas de 15.000 px. Sale de utils/directorios.ts. -->
         <FamiliaNav />
@@ -319,6 +247,10 @@
                including after an ad-free page or an unfilled response. Query and
                hash changes keep this instance: filtering is not a new page. -->
           <AdSlot :key="route.path" placement="content-end" />
+          <!-- The offer to browse without ads, right AFTER the ad it removes: appearing or being
+               closed, it never moves the ad (a moved ad under the pointer invites accidental
+               clicks). components/AdFreeNudge.vue decides whether this viewer and page get it. -->
+          <LazyAdFreeNudge :key="`ad-free-${route.path}`" />
         </ClientOnly>
         <!-- El riel de escritorio: 300x600 fijo a la DERECHA de la columna de lectura, nunca
              adentro (DESIGN.md → "The Rail Is Not The Column Rule"). ÚLTIMO hijo de
@@ -362,6 +294,9 @@ const loadingStore = useLoadingStore()
 // hidratación); el <ClientOnly> envuelve sólo la unidad, como en newsletter/[fecha].vue.
 const { canRender: canRenderAd } = useAds()
 const railOn = computed(() => canRenderAd('sidebar'))
+// Los directorios declaran `definePageMeta({ wide: true })` y usan un marco de 2200 en vez de la
+// columna de 1280 (ver `.container_custom--wide`). Es de la ruta, así que SSR y cliente coinciden.
+const wideOn = computed(() => route.meta.wide === true)
 
 const formatNameRoute = () => {
   // Format the route name to be used in class names
@@ -430,7 +365,6 @@ const isActiveRoute = (path: string) => {
 // page there and it appears in all of them; a page that is in none fails the
 // `siteNav-coverage` unit test.
 const { t } = useI18n()
-const navSections = NAV_SECTIONS
 const primaryNav = computed(() => NAV_SECTIONS.flatMap(s => s.entries.filter(e => e.primary)))
 const moreGroups = computed(() =>
   NAV_SECTIONS.map(s => ({ ...s, entries: s.entries.filter(e => !e.primary) })).filter(
@@ -473,20 +407,6 @@ function bucketIntoColumns(sections: readonly NavSection[], columnCount: number)
 const MEGA_MENU_COLUMNS = 4
 const megaMenuColumns = computed(() => bucketIntoColumns(moreGroups.value, MEGA_MENU_COLUMNS))
 const navLabel = (entry: NavEntry): string => t(entry.labelKey)
-
-// Open the drawer group that owns the current route, so a mobile visitor lands
-// inside the section they are already browsing.
-const openGroups = ref<string[]>([])
-watch(
-  () => route.path,
-  () => {
-    const section = NAV_SECTIONS.find(s =>
-      s.entries.some(e => e.to && e.to !== '/' && route.path.startsWith(e.to))
-    )
-    openGroups.value = section ? [section.id] : ['market']
-  },
-  { immediate: true }
-)
 
 // Search palette. `paletteActivated` defers loading the component (and, inside
 // it, the ~220-document index) until the first hint that someone wants to
@@ -622,7 +542,9 @@ useSchemaOrg([
     name: 'Cambio Uruguay',
     alternateName: 'Cambio Uruguay - Cotización del Dólar',
     url: 'https://cambio-uruguay.com',
-    foundingDate: '2023',
+    // Decía '2023', pero Internet Archive tiene la portada funcionando el 2022-12-27 (la primera
+    // captura, utils/archiveHistory.ts; tests/unit/archiveHistory.test.ts ata las dos fechas).
+    foundingDate: '2022-12',
     description:
       'Plataforma líder en Uruguay para comparar cotizaciones del dólar y divisas en más de 40 casas de cambio en tiempo real.',
     areaServed: {
@@ -723,11 +645,20 @@ useSchemaOrg([
   }
 }
 
-/* App bar: subtle bottom hairline + slight blur for a modern, layered feel */
+/* With «Quitar anuncios» in the bar (components/AdFreeHeaderButton.vue) the bar has no slack left
+   at 360px: flex squeezed the logo to 108px and it touched the button (measured 2026-11-28, logo
+   right edge = action cluster left edge = 212px). 27vw leaves ~10px. Where :has() is missing they
+   just touch; nothing overflows. */
+@media (max-width: 419.98px) {
+  .app-bar:has(.ad-free-header-btn) .logo_image {
+    max-width: 27vw;
+  }
+}
+
+/* App bar: a bottom hairline. No backdrop blur: the bar is opaque, so the blur showed nothing and
+   still made the compositor re-blur the page under it on every scrolled frame. */
 .app-bar {
   border-bottom: 1px solid rgba(255, 255, 255, 0.07);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
 }
 
 /* Navigation Button Styles — compact so the full bar fits from the lg
@@ -1060,10 +991,25 @@ useSchemaOrg([
 .avanzado_main .container_custom {
   max-width: none;
 }
-/* Directorios con sidebar + grilla de tarjetas: el cap de 1280 deja media
-   pantalla vacía en monitores anchos. La página pone su propio tope. */
-.alquileres-uruguay_main .container_custom {
-  max-width: none;
+/* Directorios (`definePageMeta({ wide: true })`): filtros + grilla de resultados. Con el tope de
+   1280 un monitor de 2048 mostraba dos tarjetas por fila con 376 px vacíos de cada lado. El marco
+   sigue centrado y con tope, pero de 2200, y ADENTRO van la página y el riel juntos: pasado ese
+   ancho el aire queda igual a los dos lados, nunca la página a un lado y el anuncio contra el borde.
+   Lo que pasa adentro del marco (qué bloque usa el ancho y cuál es lectura) está en el bloque sin
+   scope de abajo, junto al riel.
+   El margen crece con la pantalla, como en cualquier listado a todo el ancho (Airbnb: 24, 40, 80):
+   del borde al contenido hay clamp(28px, 5vw, 80px) — 28 en el teléfono (el de todo el sitio), 55 a
+   1100, 72 a 1440 y 80 desde 1600. Con 28 fijos, a 2048 px la grilla quedaba pegada a los bordes.
+   `--frame-gutter` es la parte del marco; los otros 16 son del <VContainer> de la página. */
+.container_custom--wide {
+  --frame-gutter: clamp(12px, 5vw - 16px, 64px);
+  max-width: 2200px;
+  padding-inline: var(--frame-gutter);
+}
+/* Los bloques del final arrancan en el mismo borde que la página (el margen del marco + 16), no
+   centrados en una columna ancha: un solo borde izquierdo para todo. */
+.container_custom--wide .layout-tail {
+  margin-inline: 0;
 }
 /* Ampliaciones, "Seguí leyendo" y newsletter son lectura: conservan el ancho que tienen en
    cualquier ruta con tope (1280 menos el padding de 12 + 12) aunque la ruta lo haya liberado, y
@@ -1150,5 +1096,30 @@ useSchemaOrg([
     grid-row: 1 / span 99;
     align-self: start;
   }
+  /* En el marco de un directorio (`--wide`) el riel queda del borde derecho a la misma distancia
+     que el contenido del izquierdo (el margen del marco + los 16 del <VContainer> de la página):
+     con el margen del marco solo quedaba 16 px más cerca del borde. `.container_custom` repetido
+     para ganarle al padding con scope del layout sin depender del orden. */
+  .container_custom.container_custom--wide.container_custom--rail {
+    padding-inline-end: calc(var(--frame-gutter) + 16px);
+  }
+}
+
+/* Adentro del marco de un directorio (`--wide`, ver arriba). El <VContainer> de la página llena su
+   columna: Vuetify lo topa en 1000/1400 y varias páginas le ponían 1120 o 1280 propios, así que la
+   regla lleva `.container_custom` dos veces de especificidad para ganarles sin depender del orden.
+   Lo que usa el ancho es lo que la página marca `cu-listing` (filtros, grilla, barra de la lista);
+   todo lo demás es lectura y se queda en 1224, el ancho interior del pie del layout, alineado a la
+   izquierda con todo lo demás. Un párrafo suelto en esos bloques (la bajada del título, la entrada
+   de una sección) conserva los 56rem que tenía en la columna de 900. SIN scope por lo mismo que el
+   riel: el contenedor y sus hijos son de la página. */
+.container_custom.container_custom--wide > .v-container {
+  max-width: none;
+}
+.container_custom.container_custom--wide > .v-container > :not(.cu-listing) {
+  max-width: 1224px;
+}
+.container_custom.container_custom--wide > .v-container > :not(.cu-listing) > p {
+  max-width: 56rem;
 }
 </style>

@@ -11,6 +11,7 @@ import { normalizeAdPath } from './ads'
 import { CONSENT_STRICT_REGIONS, type ConsentDecision } from './consent'
 import { LOCALE_PREFIX_RE } from './locales'
 import { CLARITY_PRIVATE_QUERY_PARAMS } from './clarityValues'
+import { PRESELECTED_COMPARISONS, landedComparisonPath } from './landingComparison'
 
 export {
   CLARITY_COOKIES,
@@ -95,6 +96,28 @@ export function clarityReferrerAllowed(referrer: unknown): boolean {
   return !queryNames(referrer).some(name => PRIVATE_PARAMS.has(name.toLowerCase()))
 }
 
+/**
+ * The comparators that can open with a listing already picked, and the query parameter that picks
+ * it (./landingComparison, shared with the AdSense gate). Mirrors CAR_COMPARISON_PATH
+ * (./carComparison) and MOTO_COMPARE_PATH (./motos), kept apart so the runtime chunk does not carry
+ * those modules; a test holds them equal.
+ */
+export const CLARITY_PRESELECTED_COMPARISONS = PRESELECTED_COMPARISONS
+
+/**
+ * Whether a tab whose FIRST page was `url` may be recorded at all.
+ *
+ * A person reaches a comparison with a listing already picked by tapping "Comparar" on a card,
+ * inside the site: the tab started on another page. A tab that STARTS there is a shared link —
+ * rare — or the farm that walked one such URL per listing and per locale (24–25/11/2026: 137 of
+ * the last 250 recorded sessions, one page, zero taps, each after solving Cloudflare's challenge).
+ * Those recordings are what made the bounce look like a site problem; leaving them out keeps the
+ * frustration signals about people.
+ */
+export function clarityLandingAllowed(url: unknown): boolean {
+  return landedComparisonPath(url) === null
+}
+
 export type ClarityStartDecision = 'skip' | 'wait' | 'load'
 
 export interface ClarityStartInput {
@@ -169,6 +192,8 @@ export const CLARITY_RESTART_CAPPED_ROUTES: readonly string[] = Object.freeze([
   '/alquileres-uruguay',
   '/autos-usados-uruguay',
   '/motos-usadas-uruguay',
+  '/computadoras-usadas-uruguay',
+  '/oportunidades-computadoras-usadas-uruguay',
   '/equipar-casa-uruguay/productos',
   '/celulares-uruguay',
   '/venta-viviendas-uruguay',
@@ -227,7 +252,7 @@ const FAMILY_RULES: ReadonlyArray<[ClarityFamily, RegExp]> = [
   ['motos', /(?:^|-)motos?(?:-|$)/],
   [
     'productos',
-    /^(?:equipar-casa-uruguay|celulares-uruguay|sillas-escritorio-uruguay|monopatines-electricos-uruguay|bicicletas-electricas-uruguay|tiendas-online-uruguay|precios-de-supermercado-uruguay|precio|cambios-de-precio-uruguay|ciberlunes-y-black-friday-uruguay)$/,
+    /^(?:equipar-casa-uruguay|celulares-uruguay|sillas-escritorio-uruguay|monopatines-electricos-uruguay|bicicletas-electricas-uruguay|tiendas-online-uruguay|precios-de-supermercado-uruguay|precio|cambios-de-precio-uruguay|ciberlunes-y-black-friday-uruguay|productos-que-te-cambian-la-vida-uruguay|emprendimientos-de-instagram-uruguay|computadoras-usadas-uruguay|precios-componentes-pc-uruguay|oportunidades-computadoras-usadas-uruguay|precios-notebooks-usadas-uruguay)$/,
   ],
   [
     'cotizaciones',

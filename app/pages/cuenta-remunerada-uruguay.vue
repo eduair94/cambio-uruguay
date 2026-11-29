@@ -268,12 +268,12 @@
       </VAlert>
     </section>
 
-    <!-- La otra comparación que se hace mucho —Prex contra un fondo de liquidez—, en video, de un
-         creador uruguayo (utils/creatorVideos.ts) -->
+    <!-- Las cuentas entre sí y contra un fondo de liquidez, en video, de un creador uruguayo
+         (utils/creatorVideos.ts) -->
     <CreatorVideos
       page="/cuenta-remunerada-uruguay"
-      title="¿Y contra un fondo de liquidez? En video"
-      intro="Un creador uruguayo compara la cuenta remunerada de Prex con el Fondo Centenario de Liquidez de Gletir: costos, liquidez y qué mirar antes de elegir. Si te sirve, suscribite a su canal."
+      title="Las cuentas remuneradas, en video"
+      intro="Un creador uruguayo explica qué hay adentro de una cuenta remunerada (Itaú, Prex, Mercado Pago, Balance) y la compara con el Fondo Centenario de Liquidez de Gletir: rendimiento, costos y liquidez. Si te sirve, suscribite a su canal."
     />
 
     <!-- ¿Va a bajar? -->
@@ -680,6 +680,13 @@
         >, en {{ fmtNum(TPM_PCT) }}% anual: el COPOM la dejó en ese nivel en su comunicado del
         {{ fmtDate(TPM_CONFIRMED) }}. Es la referencia del papel que compran estos fondos, no una
         tasa que alguien te prometa. No es asesoramiento financiero.
+      </p>
+      <p class="text-body-2 mt-3 mb-0">
+        ¿Tu plata está en dólares? Para que rinda la tenés que vender y, para recuperarla, comprarla
+        de vuelta: el spread de esa ida y vuelta se come varios meses de rendimiento.
+        <NuxtLink :to="localePath('/conviene-pasar-dolares-a-pesos-uruguay')"
+          >Calculá si te conviene pasar tus dólares a pesos</NuxtLink
+        >.
       </p>
     </VCard>
 

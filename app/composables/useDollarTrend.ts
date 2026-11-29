@@ -1,4 +1,4 @@
-import { toSeries } from '~/utils/dollarSeries'
+import { DOLLAR_TREND_PERIOD_MONTHS, toSeries } from '~/utils/dollarSeries'
 import { computeMomentum, computeRecords, type Momentum, type Records } from '~/utils/rateStats'
 
 /** Lazy BCU USD trend (momentum + records). Safe on the home critical path. */
@@ -11,7 +11,7 @@ export function useDollarTrend() {
       // BILLETE (cash USD) gives exactly one quote per day; the untyped feed
       // returns several types per date, which made the day-over-day momentum and
       // sparkline compare same-day quotes instead of consecutive days.
-      const res = await getEvolutionData('bcu', 'USD', 'BILLETE', 6)
+      const res = await getEvolutionData('bcu', 'USD', 'BILLETE', DOLLAR_TREND_PERIOD_MONTHS)
       const series = toSeries((res?.data as any)?.evolution)
       return series
     },

@@ -321,6 +321,43 @@ module.exports = {
       log_date_format: "YYYY-MM-DD HH:mm Z",
     },
     {
+      // La ficha propia de cada aviso de moto (classes/motos/detail.ts): cilindrada, color, tipo,
+      // galería y lo que declara la descripción. Va directo a moto.mercadolibre.com.uy, como
+      // currency-autos-detail (:11) y currency-rentals-ml-detail (:35): a los :51 ya terminaron las
+      // dos. 120 fichas a 2 s, unos cinco minutos; la toma currency-motos-hourly a los :44.
+      name: "currency-motos-detail",
+      autorestart: false,
+      exec_mode: "fork",
+      script: "dist/sync_motos_detail.js",
+      cron_restart: "51 * * * *",
+      log_date_format: "YYYY-MM-DD HH:mm Z",
+    },
+    {
+      // /computadoras-usadas-uruguay + /precios-componentes-pc-uruguay (docs/app/COMPUTADORAS.md):
+      // Marketplace entero, los usados de ML, las piezas nuevas de ML y de nueve tiendas uruguayas, y
+      // fichas de Facebook. Más de una hora: a las 17:17 no pisa ninguna diaria del puente de ML
+      // (sillas 11:41, equipar 12:47, motos 13:38, celulares 14:29, movilidad 15:33, armadores 18:05)
+      // y la horaria de las 18:03 se saltea sola (candado propio en sync_computadoras.ts).
+      name: "currency-computadoras",
+      autorestart: false,
+      exec_mode: "fork",
+      script: "dist/sync_computadoras.js",
+      cron_restart: "17 17 * * *",
+      log_date_format: "YYYY-MM-DD HH:mm Z",
+    },
+    {
+      // Horaria: un tramo rotativo de búsquedas de Marketplace por más nuevas, hasta 20 fichas y la
+      // republicación sobre lo guardado. Ni ML ni tiendas. El minuto :03 no lo usa ningún consumidor
+      // del puente de ML ni del Chrome de Facebook (movilidad :07, rentals-detail :15, sillas :23).
+      name: "currency-computadoras-hourly",
+      autorestart: false,
+      exec_mode: "fork",
+      script: "dist/sync_computadoras.js",
+      args: "--fast",
+      cron_restart: "3 * * * *",
+      log_date_format: "YYYY-MM-DD HH:mm Z",
+    },
+    {
       // Medidor de uso de la API (claves de empresas, classes/apikeys/): copia el hash de Redis de
       // ayer y de hoy a Mongo `api_usage_days` y anota el último uso de cada clave. Fuera de la API
       // porque currency-server es cluster ×2 y nada programado puede vivir adentro.
@@ -340,6 +377,18 @@ module.exports = {
       exec_mode: "fork",
       script: "dist/sync_competitor_monitor.js",
       cron_restart: "3-58/5 * * * *",
+      log_date_format: "YYYY-MM-DD HH:mm Z",
+    },
+    {
+      // Prueba mensual del correo del sitio (sync_mail_health.ts): un correo a admin@ con el mismo
+      // SMTP que el buzón, el newsletter y el monitor. Mantiene viva la clave de Brevo, que vence
+      // tras 90 días sin enviar, y deja en la bandeja la prueba de que el correo llega (22/11/2026:
+      // durante meses Brevo aceptaba y nada llegaba). Día 1 a las 13:23 UTC, un minuto libre.
+      name: "currency-mail-health",
+      autorestart: false,
+      exec_mode: "fork",
+      script: "dist/sync_mail_health.js",
+      cron_restart: "23 13 1 * *",
       log_date_format: "YYYY-MM-DD HH:mm Z",
     },
     {
@@ -477,6 +526,17 @@ module.exports = {
       exec_mode: "fork",
       script: "dist/sync_rentals_casasweb_detail.js",
       cron_restart: "25 * * * *",
+      log_date_format: "YYYY-MM-DD HH:mm Z",
+    },
+    {
+      // What the photos of rental and sale adverts show, kept in the shadow (private `photofacts`,
+      // nothing published) until a person labels a sample (docs/app/PHOTO_FACTS.md). At :12, away
+      // from the harvest (:47) and the advert-page jobs (:25, :35) that read the same portals.
+      name: "currency-photo-facts",
+      autorestart: false,
+      exec_mode: "fork",
+      script: "dist/sync_photo_facts.js",
+      cron_restart: "12 * * * *",
       log_date_format: "YYYY-MM-DD HH:mm Z",
     },
     {
@@ -760,6 +820,17 @@ module.exports = {
       exec_mode: "fork",
       script: "dist/sync_revenue_plan.js",
       cron_restart: "50 11 * * *",
+      log_date_format: "YYYY-MM-DD HH:mm Z",
+    },
+    {
+      // /estadisticas-de-uso (privada, requireAdmin): Cloudflare RUM, GA4 comportamiento, inspección de URLs,
+      // sitefeedbacks y, cuando exista su variable, Clarity/Bing/Cloudflare zona/CrUX. Escribe APP DB
+      // usageinsightsnapshots + usageinsightdays. Necesita APP_MONGO_URI. docs/analytics/USAGE_INSIGHTS.md
+      name: "currency-usage-insights",
+      autorestart: false,
+      exec_mode: "fork",
+      script: "dist/sync_usage_insights.js",
+      cron_restart: "21 12 * * *",
       log_date_format: "YYYY-MM-DD HH:mm Z",
     },
     {
@@ -1070,6 +1141,20 @@ module.exports = {
       log_date_format: "YYYY-MM-DD HH:mm Z",
     },
     {
+      // Social cards (classes/socialcards/): draws, once per post, the engraving behind the image
+      // every LinkedIn/X post carries (OpenAI image model on the ChatGPT plan's credit, scene and
+      // headline by Claude on the plan's credit). Hourly with a per-run budget: it works through the
+      // backlog in the first hours and then finds nothing to draw. The API renders the cards
+      // (GET /social-card); this job only fills `socialbackgrounds`. Needs APP_MONGO_URI and
+      // OPENAI_IMAGES_API_KEY (without the key it exits 0 and cards print on plain paper).
+      name: "currency-social-images",
+      autorestart: false,
+      exec_mode: "fork",
+      script: "dist/sync_social_images.js",
+      cron_restart: "34 * * * *",
+      log_date_format: "YYYY-MM-DD HH:mm Z",
+    },
+    {
       // Apps útiles (/apps-utiles-uruguay). Reads the public Google Play and App Store listing of
       // every app in classes/usefulapps/catalog.ts (robots-allowed pages only, ~230 requests at
       // 1.5 s) and writes icon, rating, last version and availability into the Nuxt app's
@@ -1095,6 +1180,45 @@ module.exports = {
       exec_mode: "fork",
       script: "dist/sync_armadores.js",
       cron_restart: "5 18 * * *",
+      log_date_format: "YYYY-MM-DD HH:mm Z",
+    },
+    {
+      // Productos que te cambian la vida (/productos-que-te-cambian-la-vida-uruguay): lo que nombró
+      // r/uruguay en el hilo del 19/11/2026 con su precio de hoy, SÓLO Mercado Libre por el puente
+      // :9656 (classes/productosvida/registry.ts). El minuto :13 es el hueco libre del puente
+      // (:13–:21, después de movilidad-specs :01 y movilidad-horaria :07, antes de sillas-horaria
+      // :23). Las horas 00/04/16/20 esquivan autos-parts (02/18/22), el barrido diario de autos
+      // (07:43 a ~10:15) y la diaria de sillas (11:41). A lo sumo 66 pedidos (33 búsquedas × 2
+      // páginas). pm2 lanza la app al registrarla, al recrearla y en cada `pm2 resurrect`, a
+      // cualquier minuto: fuera de :13–:14 de esas horas `main()` deja una línea y sale sin leer ni
+      // conectar. Ninguna página nueva después de 6 minutos desde el arranque; en el peor caso
+      // (cada pedido agota sus reintentos) la última termina ~8,5 minutos después, antes de las :23.
+      // Needs APP_MONGO_URI.
+      name: "currency-productos-vida",
+      autorestart: false,
+      exec_mode: "fork",
+      script: "dist/sync_productos_vida.js",
+      cron_restart: "13 0,4,16,20 * * *",
+      log_date_format: "YYYY-MM-DD HH:mm Z",
+    },
+    {
+      // Emprendimientos de Instagram (/emprendimientos-de-instagram-uruguay): descubre cuentas
+      // (semillas, sugerencias de la página, Reddit una vez por día, Uruguay Emprendedor una vez por
+      // semana con 80 fichas por corrida, 12 búsquedas web por corrida con Gemini y la bola de nieve
+      // de colaboraciones, menciones y textos de posts de curadoras), lee hasta 50 perfiles públicos
+      // de Instagram por corrida en UN Chrome headless sin sesión (~8 min; Instagram limita la IP
+      // a unas 200 lecturas de perfil por hora y media, medido el 23/11/2026, y la corrida corta
+      // sola si empieza a limitar) y clasifica lo nuevo con los créditos
+      // de Claude (Gemini de respaldo). Diez corridas por día porque las fotos firmadas vencen a los
+      // ~4 días y cada cuenta publicada se relee antes; sin las 6 y las 8 UTC para no leer Instagram
+      // desde la misma IP que la corrida completa de alquileres (04:52, que lee sus cuentas de
+      // inmobiliarias). Sale con 1 si Instagram no devuelve perfiles, sin cambiar ningún estado.
+      // `EMPRENDIMIENTOS_ENABLED=0` la apaga. Needs APP_MONGO_URI.
+      name: "currency-emprendimientos",
+      autorestart: false,
+      exec_mode: "fork",
+      script: "dist/sync_emprendimientos.js",
+      cron_restart: "28 0,2,4,10,12,14,16,18,20,22 * * *",
       log_date_format: "YYYY-MM-DD HH:mm Z",
     },
     {

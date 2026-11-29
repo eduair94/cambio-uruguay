@@ -182,7 +182,10 @@ system preference after hydration.
 - Evidence and freshness stay close to every comparison or recommendation.
 - Color carries meaning; hierarchy comes from type, spacing, and tonal layering.
 - Responsive layouts recompose instead of merely shrinking.
-- Motion acknowledges state changes without delaying access to content.
+- Motion acknowledges state changes without delaying access to content; one authored moment (the
+  rate board) and soft, scripted arrivals everywhere else.
+- The only ornament is an engraving in the manner of a banknote vignette, printed in the theme's
+  link ink: never an aurora, a glass panel or a gradient headline.
 - Every token has a light-theme counterpart chosen for contrast, not for symmetry.
 
 ## Colors
@@ -361,7 +364,8 @@ and sits in the same column on every route. A bare `<div>` or a `<v-row>` at the
 the 12px — and Vuetify 4's grid no longer hides that behind the v3 negative row margins — which is
 how 57 of 214 templates measured 12px on 2026-09-12 while the rest measured 28. Use `fluid` where
 width is information (charts, wide tables, the branches directory) so the 1200px cap does not crop
-them; the full-bleed exceptions stay on the route class, never on the page.
+them; the full-bleed exceptions stay on the route class, never on the page. Directories are the
+one exception a page declares, and only as a flag the layout reads (The Directory Frame Rule).
 `tests/unit/pageContainer.test.ts` reads the source; `npm run audit:gutters` reads the rendered
 result.
 
@@ -402,6 +406,24 @@ sticks at 80px (the 64px bar plus the 16px the page keeps under it), and that is
 because it covers nothing: it lives in its own column. A rail whose unit goes unfilled leaves its
 column empty rather than reflowing the text to full width — a wider column mid-read is the
 layout shift the reserved box exists to prevent. `tests/unit/adRail.test.ts` reads the source.
+
+**The Directory Frame Rule.** A directory — filters beside a grid of results — is the one page where
+width is the content: inside the 1280px cap with a rail, a 2048px monitor showed two cards per row
+and 376px of empty screen on each side (`/autos-usados-uruguay`, 2026-11-22). Such a page declares
+`definePageMeta({ wide: true })` and the layout swaps the cap for a **frame**: 2200px, centred, with
+the page AND the rail inside it. So spare width always lands evenly on both sides; never the page
+flush left with the ad flush right. Its margin grows with the screen, as on any full-width listing
+(Airbnb steps 24, 40, 80): `clamp(28px, 5vw, 80px)` from the edge to the content — 28 on a phone,
+the site's usual, 55 at 1100, 72 at 1440, 80 from 1600. A fixed 28 left the grid flush against both
+edges of a 2048 screen. With the rail, the right side adds the page container's 16 too, so the rail
+sits exactly as far from the edge as the content does on the left. Inside the frame there is one
+left edge for everything. What uses the width is what the page marks `cu-listing` (the filter grid,
+the results, a sticky list bar). Every other block is reading: it stays at 1224px (the tail's inner
+width) and is **left-aligned**, not centred in a wide column. A loose paragraph in it keeps the
+56rem it had in the 900px column. The tail aligns left with them. A child route that is reading (a
+listing's own page) sets `wide: false`, which wins over its parent's meta. Text pages never take
+the flag: a guide's measure is its design, and an editorial hub with a directory embedded halfway
+down stays capped. `tests/unit/wideDirectories.test.ts` reads the source.
 
 **The Min-Width Zero Rule.** Any grid or flex item that can contain an image, a long thread title,
 or a URL carries `min-width: 0`. Without it the item's min-content floor silently widens the whole
@@ -522,6 +544,74 @@ thick colored edge.
 **The No Side Tab Rule.** A card, list item, or callout never carries a colored border above 1px on
 one side. State goes in a labelled chip, not in a stripe.
 
+## Engravings
+
+The site's one illustrative register: fine-line intaglio drawings of Montevideo and of the trade
+itself, in the manner of the vignette on a banknote. They replace the aurora glows, glass panels and
+icon tiles the home had accumulated, all of which this document already banned.
+
+- **The set** (`app/public/img/grabados/`): `rambla.webp` (the Rambla with the Palacio Salvo, 1534 ×
+  400) and `rambla-800.webp` for phones; four step vignettes `paso-monedas`, `paso-monto`,
+  `paso-pizarra`, `paso-casa`; `plano-ciudad-vieja.webp` (the peninsula's grid with a compass rose);
+  `farol.webp` (a lamp of the Ciudad Vieja and a lost coin, on the error page); `archivo.webp` (a
+  library card-catalogue with one drawer of blank cards open and an hourglass on top, beside the
+  heading of `/acerca#trayectoria`); and the round trip of `/conviene-pasar-dolares-a-pesos-uruguay`,
+  one per station: `ida-vender.webp` (folded notes and a bell on an exchange counter),
+  `ida-rinde.webp` (a sapling growing from coins beside an hourglass) and `ida-volver.webp` (a
+  wallet with the notes tucked back in), printed as masks at 0.8 light / 0.55 dark like the home's
+  step vignettes, because they stand alone above their labels rather than behind text.
+- **Evidence is never drawn.** Where a page proves something with an image — the captures of the
+  site's archived copies in `/acerca#trayectoria` (`public/img/trayectoria/`) — the image is a
+  capture and only a capture, framed by a hairline. The engraving next to it is the ornament; no
+  generated or retouched picture stands in for the evidence.
+- **Ink only.** Every file is navy line work on full transparency (alpha = how dark the line is),
+  produced from a generated drawing by stripping its paper. They carry no text, digits, currency
+  signs, flags, portraits or denominations: an engraving that looks like a real banknote is a
+  liability, one that looks like the city is not.
+- **Two ways to print one.** Above the fold, as a CSS `mask-image` over `--engraving-ink` (Ink Blue
+  in light, Link Sky in dark) so one file serves both themes and nothing competes for the LCP; below
+  the fold, as a lazy `<img>`, navy on paper in light and `filter: brightness(0) invert(1)` at about
+  half opacity in dark.
+- **Never behind a line of text.** The hero's Rambla is cleared in the middle by a second, radial
+  mask; the plan in the nearby-finder card fades out toward the copy. Opacity stays between 0.14
+  and 0.3: the drawing is felt before it is looked at.
+- **Box in px.** An engraving is its own element whose top and height are pixels, never a share of
+  a section whose height depends on content (`tests/unit/homeHeroStability.test.ts`).
+
+**The Engraving Is The Ornament Rule.** A surface that wants character gets an engraving from this
+set, or a new one made the same way (same style sentence, ink extracted, under 100 KB). It does not
+get a gradient, a glow, a blurred panel, or an icon blown up to 48px.
+
+## Motion
+
+Motion runs on Motion (motion.dev): `animate` from `motion/mini`, which drives the browser's Web
+Animations API (compositor-run, interruptible, released when it ends). It is never in the entry
+chunk: the scroll triggers are the browser's own `IntersectionObserver`, and `motion/mini` is
+imported on demand (when something is primed, or once the app is idle for the page arrival). The vocabulary lives in `app/utils/motionPresets.ts`: two curves (`EASE_ARRIVE`
+`cubic-bezier(0.16, 1, 0.3, 1)` for arrivals, `EASE_FEEDBACK` `cubic-bezier(0.2, 0, 0, 1)` for
+feedback) and four durations (0.14 s feedback, 0.24 s state, 0.56 s arrival, 0.9 s the board).
+
+- **The focal moment, "la pizarra".** When today's dollar lands in the home's hero, its digits roll
+  into place right to left like the board of an exchange house (`utils/pizarraRoll.ts`). It runs
+  once, over the real text (painted transparent for under a second, never replaced), so what is
+  read, copied and announced is always the figure itself.
+- **Arrivals (`v-reveal`).** A block the reader scrolls down to settles 14px and fades in;
+  `v-reveal.children` does the same to a list, one item after another, the whole stagger capped at
+  0.4s. Nothing is hidden by CSS: an element on screen at mount, the server HTML, a failed script
+  and reduced motion all render as written (`plugins/reveal.ts`).
+- **Page arrival.** After a client-side navigation the page column goes from 35% to full opacity in
+  0.24s (`plugins/page-arrive.client.ts`). Opacity only: a transform would re-parent every
+  `position: fixed` child, and a leave animation or a View Transition would hold the old page while
+  slow directories resolve.
+- **Feedback.** A pressed button gives to `scale: 0.97` (its own property, so it composes with any
+  transform a page animates); interactive cards use Quiet Lift. Both live in `critical.css`.
+- **Reduced motion** skips every scripted movement and flattens CSS durations; the press feedback
+  is removed too. Nothing on the site needs to move to be understood.
+
+**The One Board Rule.** The rolling digits are the site's signature and appear once per page, on
+the figure the page exists to answer. A second board on the same screen turns a signature into a
+slot machine.
+
 ## Components
 
 ### Buttons
@@ -604,6 +694,9 @@ the closing call to action rather than floating over the content.
 
 - **Don't** add a second generic stylesheet or import `vuetify/styles`.
 - **Don't** use glass, glow, gradients, or icon tiles as substitutes for authored information.
+  When a surface needs character, it gets an engraving (see Engravings).
+- **Don't** hide server-rendered content with CSS to animate it in; scripted arrivals only prime
+  what is still below the fold.
 - **Don't** make permanently dark sections depend on dark-theme inheritance.
 - **Don't** hide a ranking's sample size or present AI prose as the underlying measurement.
 - **Don't** use `--v-theme-primary` for small blue text, or a raw sentiment hue for any text.

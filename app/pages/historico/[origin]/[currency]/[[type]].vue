@@ -26,10 +26,15 @@
                       }}
                     </h1>
                     <div class="d-flex flex-wrap ga-2 align-center mt-1">
-                      <v-chip color="secondary" size="small">
+                      <v-chip color="secondary" size="small" class="hero-chip">
                         {{ route.params.currency }}
                       </v-chip>
-                      <v-chip v-if="route.params.type" color="accent" size="small">
+                      <v-chip
+                        v-if="route.params.type"
+                        color="accent"
+                        size="small"
+                        class="hero-chip"
+                      >
                         {{ (route.params.type as string).toUpperCase() }}
                       </v-chip>
                     </div>
@@ -48,7 +53,7 @@
                 </div>
               </v-col>
               <v-col cols="12" md="4" class="text-center text-md-right">
-                <div class="d-flex flex-column flex-md-row justify-start justify-md-end ga-2">
+                <div class="d-flex flex-row flex-wrap justify-start justify-md-end ga-2">
                   <v-btn
                     v-if="isBcu || evolutionData.localData.website"
                     :href="isBcu ? BCU_HISTORY_SOURCE : evolutionData.localData.website"
@@ -172,7 +177,7 @@
                 {{ $t('mirror.body', { casa: exchangeHouseName, source: mirror.sourceName }) }}
               </p>
               <VBtn
-                :to="localePath(`/casa/${mirror.source}`)"
+                :to="localePath(mirrorSourcePath(mirror))"
                 size="small"
                 variant="tonal"
                 density="comfortable"
@@ -273,6 +278,7 @@
                   density="compact"
                   :loading="loading"
                   hide-details
+                  aria-label="Período de análisis"
                   @update:model-value="onPeriodChange"
                 >
                   <template #prepend-inner>
@@ -426,9 +432,7 @@
           <v-card>
             <v-card-title class="d-flex align-center flex-wrap ga-3 py-3">
               <v-icon start>mdi-chart-line</v-icon>
-              {{
-                isBcu ? bcuSeriesLabel : `${$t('evolucionCotizaciones')} - ${route.params.currency}`
-              }}
+              <span class="text-wrap">{{ chartLabel }}</span>
               <v-spacer />
               <v-btn-toggle v-model="chartType" mandatory density="compact">
                 <v-btn
@@ -445,26 +449,21 @@
               </v-btn-toggle>
             </v-card-title>
             <v-card-text>
-              <div
-                :class="['chart-container']"
-                role="img"
-                :aria-label="
-                  isBcu
-                    ? bcuSeriesLabel
-                    : `${$t('evolucionCotizaciones')} - ${route.params.currency}`
-                "
-                style="position: relative; height: 400px"
-              >
+              <!-- The name goes on the <canvas role="img"> that vue-chartjs renders, not on this
+                   wrapper: a named div around an unnamed img role is what axe flagged. -->
+              <div :class="['chart-container']" style="position: relative; height: 400px">
                 <Line
                   v-if="chartType === 'line'"
                   :data="chartData"
                   :options="chartOptions"
+                  :aria-label="chartLabel"
                   style="position: absolute; top: 0; left: 0; width: 100%; height: 100%"
                 />
                 <Bar
                   v-else
                   :data="chartData"
                   :options="chartOptions"
+                  :aria-label="chartLabel"
                   style="position: absolute; top: 0; left: 0; width: 100%; height: 100%"
                 />
               </div>
@@ -549,11 +548,11 @@
       :heading="$t('faq.title')"
     />
 
-    <!-- Up-link to the casa hub. This leaf is the site's highest-impression
-         page; /casa/[origin] is the page meant to win the "cambio {casa}" brand
-         query and had almost no inbound internal links. Worded differently from
-         the up-links on /historico/[origin] and /sucursales/[origin] so three
-         pages do not repeat one anchor. -->
+    <!-- Enlace a la página de MARCA de la casa (utils/casaBrandPage.ts), con el nombre de la
+         casa en el ancla. Esta página es la del dólar —o la del real, o la del euro— de esa casa:
+         su título arranca por la moneda («Dólar en BROU hoy») para no disputarle a la de marca la
+         consulta que trae sólo el nombre. Antes este botón mandaba a /casa/<casa>, la ficha que
+         ahora declara canónica a la página de marca. -->
     <v-row class="mt-6">
       <v-col v-if="evolutionData?.localData" cols="12" class="text-center">
         <v-btn
@@ -562,10 +561,10 @@
           color="primary"
           variant="tonal"
           size="large"
-          :to="localePath(isBcu ? '/historico/bcu' : `/casa/${route.params.origin}`)"
+          :to="localePath(brandHubPath)"
         >
           <v-icon start>mdi-storefront-outline</v-icon>
-          {{ isBcu ? bcuText.hubLink : $t('casaPage.fromHistorico', { casa: exchangeHouseName }) }}
+          {{ isBcu ? bcuText.hubLink : $t('historical.brandLink', { origin: exchangeHouseName }) }}
         </v-btn>
       </v-col>
       <v-col cols="12" class="text-center">
@@ -614,7 +613,8 @@ import {
   formatBcuReference,
   hasSingleBcuReference,
 } from '~/utils/bcuHistory'
-import { mirrorOf } from '~/utils/rateMirrors'
+import { mirrorOf, mirrorSourcePath } from '~/utils/rateMirrors'
+import { casaBrandPath, casaHubPath } from '~/utils/casaBrandPage'
 import { computePageRecords, sanitizeSeries } from '~/utils/rateStats'
 import { currencyDisplayName, currencyFromSlug, type CurrencyLang } from '~/utils/currencyPages'
 import {
@@ -993,6 +993,16 @@ const answerFacts = computed(() => {
   return isBcu.value ? fromRows : (fromRows ?? rateAnswerFacts(payload?.statistics))
 })
 
+// A dónde va el botón con el nombre de la casa: su página de marca. Con la misma regla de frescura
+// que la descripción «Live» de abajo: si la última cotización no es de hoy, la casa puede no estar
+// en el tablero del día y su página de marca responde 404 (`cambio_minas`, 19/10/2026), así que el
+// botón cae en la ficha, que existe siempre. El BCU tiene su propia página y no pasa por la regla.
+const brandHubPath = computed(() => {
+  const origin = String(route.params.origin)
+  if (isBcu.value) return casaBrandPath(origin)
+  return casaHubPath(origin, (answerFacts.value?.ageDays ?? Number.POSITIVE_INFINITY) < 1)
+})
+
 /** Render an ISO date as `DD/MM/AAAA` in Montevideo. */
 const formatDay = (iso: string) =>
   new Date(iso).toLocaleDateString(localeTag.value, {
@@ -1021,6 +1031,10 @@ const bcuType = computed(() =>
   String(bcuRows.value[0]?.type ?? route.params.type ?? '').toUpperCase()
 )
 const bcuSeriesLabel = computed(() => bcuText.value.series(currencyName.value, bcuType.value))
+// The chart card's title, also the accessible name of its <canvas role="img">.
+const chartLabel = computed(() =>
+  isBcu.value ? bcuSeriesLabel.value : `${t('evolucionCotizaciones')} - ${route.params.currency}`
+)
 const bcuExplanation = computed(() =>
   bcuReferenceExplanation(currencyName.value, bcuType.value, locale.value)
 )
@@ -1483,6 +1497,11 @@ const foldedAlternates = computed(() =>
 // asked for. The rate lives in the description, never the <title>: a title is
 // cached in the SERP for weeks and would go stale, while Google refreshes a
 // description. Falls back to the generic sentence when the payload is short.
+//
+// El título arranca por la MONEDA («Dólar en BROU hoy: cotización e histórico»), no por la casa:
+// «Cambio Principal Real hoy» le disputaba a la página de marca la consulta «cambio principal» —
+// 1.684 impresiones de esa consulta sola en 28 días cayeron en /historico/cambio_principal/brl—.
+// Ver utils/casaBrandPage.ts.
 const seoTitle = computed(() =>
   isBcu.value
     ? bcuText.value.detailTitle(currencyLabel.value)
@@ -1702,11 +1721,16 @@ useHead(() => ({
   transition: transform 0.2s ease;
 }
 
-/* Glassmorphism effect for chips */
-.v-chip {
+/* Glassmorphism effect for the two chips in the blue header. Scoped to a class of
+   their own: a bare `.v-chip` here also reaches the chips this file passes to
+   VDataTable's slots, and turned every Compra/Venta value white on white. The text
+   is forced white because the tonal chip paints it with `.text-secondary` /
+   `.text-accent`, both !important (orange on glass did not read). */
+.hero-chip {
   backdrop-filter: blur(10px);
   background: rgba(255, 255, 255, 0.15) !important;
   border: 1px solid rgba(255, 255, 255, 0.2);
+  color: #fff !important;
 }
 
 /* The generic "Histórico de Cotizaciones" label above the H1. It used to BE the

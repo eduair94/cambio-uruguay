@@ -156,6 +156,7 @@
                 size="small"
                 variant="tonal"
                 color="primary"
+                class="rate-use-btn"
                 :aria-label="`Usar ${pct(offer.rate)} de ${offer.bankName}, ${offer.channelLabel}`"
                 @click="applyRate(offer.rate)"
               >
@@ -226,7 +227,13 @@
             >, {{ BCU_DEPOSIT_RATES.period }}. Total del sistema (personas y empresas):
             {{ marketTotal == null ? 'sin dato' : pct(marketTotal) }}.
           </p>
-          <VBtn size="small" variant="tonal" color="primary" @click="applyRate(marketRate)">
+          <VBtn
+            size="small"
+            variant="tonal"
+            color="primary"
+            class="rate-use-btn"
+            @click="applyRate(marketRate)"
+          >
             Usar esta tasa
           </VBtn>
         </template>
@@ -462,6 +469,13 @@
             que rindan, un plazo fijo local no es el instrumento.
           </p>
         </section>
+
+        <!-- En video: un creador uruguayo que contesta lo mismo (utils/creatorVideos.ts) -->
+        <CreatorVideos
+          page="/herramientas/calculadora-plazo-fijo"
+          title="Plazo fijo y las otras opciones en pesos, en video"
+          intro="Un creador uruguayo compara el plazo fijo con las unidades indexadas, los fondos y las Letras de Regulación Monetaria para un perfil conservador. Si te sirve, suscribite a su canal."
+        />
       </div>
     </template>
 
@@ -807,8 +821,10 @@ const faq = [
   border-radius: 12px;
 }
 
-.ref-panel :where(h2, h3, p, ul) {
-  margin-top: 0;
+@layer vuetify-overrides.cu-reset {
+  .ref-panel :where(h2, h3, p, ul) {
+    margin-top: 0;
+  }
 }
 
 .ref-title {
@@ -908,6 +924,17 @@ const faq = [
 
 .table-scroll {
   overflow-x: auto;
+}
+
+/* En el teléfono «Usar» es la única acción de cada banco y medía 56x28: tamaño de botón por
+   defecto y 44 px de alto. Por CSS, no con el useDisplay de Vuetify: el HTML se cachea en el
+   borde y el servidor y el cliente dibujan el mismo marcado. */
+@media (max-width: 599.98px) {
+  .rate-use-btn {
+    min-height: 44px;
+    padding: 0 16px;
+    font-size: 0.875rem;
+  }
 }
 </style>
 

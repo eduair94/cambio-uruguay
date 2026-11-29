@@ -23,7 +23,7 @@ export function measurementPath(route: MeasurementRoute): string | null {
   const plain = path.replace(LOCALE_PREFIX_RE, '') || '/'
   if (
     isBareRoute(path) ||
-    /^\/(?:api|cuenta|conectar|mi-lista|estadisticas-por-pagina|estadisticas-de-busqueda)(?:\/|$)/.test(
+    /^\/(?:api|cuenta|conectar|mi-lista|estadisticas-por-pagina|estadisticas-de-busqueda|estadisticas-de-uso)(?:\/|$)/.test(
       plain
     ) ||
     !/^\/(?:[\w-]+|:item)?(?:\/(?:[\w-]+|:item))*\/?$/.test(path) ||
@@ -52,9 +52,20 @@ export function measurementContext(path: string, origin: string) {
 export const LINK_AREAS = [
   'bank_decision',
   'guide_next_steps',
+  // The guide's first recommendations repeated INSIDE the article, and the "what next" row right
+  // under a tool's result. Both exist because the end-of-page modules sit 17-19 phone screens
+  // down (measured 2026-11-16): same destinations, different place, so they need their own area
+  // to be compared with the ones at the bottom.
+  'guide_inline_next',
+  'related_inline',
   'guide_section',
   'guide_contents',
   'related_pages',
+  // "Más sobre este tema" (TemaVecinos) and the family bar (FamiliaNav), since 2026-11-20. Before
+  // that their clicks read as `content`, so that area's share drops from that day on without
+  // anyone reading less.
+  'topic_neighbours',
+  'family_nav',
   // The rental ficha (/alquileres/<key>): which block a click to another ficha, the barrio page or
   // the directory came from. Before these, every one of them read as `content`.
   'rental_gone',

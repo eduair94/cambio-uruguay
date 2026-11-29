@@ -30,6 +30,7 @@ import {
   type ClarityQuery,
   clarityFamily,
   clarityKeepRecording,
+  clarityLandingAllowed,
   clarityLocale,
   clarityQueryRestarts,
   clarityReferrerAllowed,
@@ -39,6 +40,8 @@ import {
   parseClaritySeed,
   strictRegionFromTimeZone,
 } from '../utils/clarityPolicy'
+import { tabLandingUrl } from '../utils/landingComparison'
+import { abAssignments, abProperties } from '../utils/abTests'
 import * as clarity from './clarity'
 
 /** Per tab: the country does not change between two pages of one visit. */
@@ -146,8 +149,9 @@ export function startClarityRuntime(options: ClarityRuntimeOptions): void {
     saveData: signals.connection?.saveData === true,
   }
   let cookie = storedDecision()
-  // The same for every page of this tab (see clarityReferrerAllowed).
+  // The same for every page of this tab (see clarityReferrerAllowed and clarityLandingAllowed).
   const referrerAllowed = clarityReferrerAllowed(document.referrer)
+  const landingAllowed = clarityLandingAllowed(tabLandingUrl())
   let seed: number | null = null
   let region: Promise<boolean | null> | null = null
   let queryChanges = 0
@@ -166,11 +170,14 @@ export function startClarityRuntime(options: ClarityRuntimeOptions): void {
     clarity.set('locale', clarityLocale(path))
     clarity.set('ads', adDensityForPath(path, { toolsAds }))
     clarity.set('consent', cookie === 'granted' ? 'explicita' : 'por-defecto')
+    // Los brazos A/B (utils/abTests.ts): filtrar grabaciones por brazo en el tablero.
+    for (const [key, arm] of Object.entries(abProperties(abAssignments()))) clarity.set(key, arm)
   }
 
   /** The route rules: the excluded pages, the private query parameters, the filter cap. */
   const routeAllowed = (path: string, query: ClarityQuery) =>
     referrerAllowed &&
+    landingAllowed &&
     clarityRouteAllowed(path, query) &&
     clarityKeepRecording({ path, queryChanges })
 

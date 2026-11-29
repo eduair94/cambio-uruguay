@@ -9,7 +9,7 @@ MOBILE: Results first; persistent filters open a right-side drawer with fixed ac
 <template>
   <VContainer class="rentals pt-1 pt-sm-4" :class="{ 'rentals--mobile': smAndDown }">
     <VBreadcrumbs :items="breadcrumbs" density="compact" class="rentals-breadcrumbs px-0 py-1" />
-    <div class="rentals-workspace">
+    <div class="rentals-workspace cu-listing">
       <header class="rentals-head">
         <h1>{{ t('title') }}</h1>
         <p class="rentals-lead">{{ t('subtitle') }}</p>
@@ -805,8 +805,12 @@ import { VPagination } from 'vuetify/components'
 import { rentalAvailabilityCopy } from '~/utils/rentalAvailabilityMessages'
 import { useDisplay } from 'vuetify'
 import SearchFilters from '~/components/rentals/SearchFilters.vue'
-import ReferenceAddress from '~/components/rentals/ReferenceAddress.vue'
 import SavedPanel from '~/components/rentals/SavedPanel.vue'
+// Estático a propósito, aunque sólo se pinte en el mapa: usa PropertyPhotoCarousel, que nada fuera
+// de esta página usa. Cargado con import() (como en #342), Rollup deja el carrusel dentro del chunk
+// de la página para dárselo, el chunk deja de ser la "fachada" de la página y el manifiesto la
+// pierde: la página salía sin su CSS y todo su código se anunciaba como prefetch en TODO el sitio.
+// Ver app/modules/catalogue-prefetch/README.md, "A chunk without a facade".
 import MapPropertyDetail from '~/components/rentals/MapPropertyDetail.vue'
 import RentalAlertButton from '~/components/rentals/RentalAlertButton.vue'
 import RentalAlertDialogHost from '~/components/rentals/RentalAlertDialogHost.vue'
@@ -873,13 +877,23 @@ import {
 } from '~/utils/rentalLayout'
 // The card names the place as the ficha does: "Pocitos", never the portal's "POCITOS".
 import { rentalDisplayZone } from '~/utils/rentalDisplayPlace'
+import { shareMatchingOffer } from '~/utils/rentalSharedOffer'
+import { trackFilterChanges } from '~/utils/directoryFilterTracking'
 
 const LocationsMap = defineAsyncComponent(() => import('~/components/map/LocationsMap.vue'))
+// Sólo se pinta mientras se elige un punto: la lista no precarga su JS ni espera su CSS. Puede ser
+// diferido porque no comparte con la página nada que sea sólo de ella (su chunk importa la entrada
+// y rentalMessages, medido en el build del 20/11/2026).
+const ReferenceAddress = defineAsyncComponent(
+  () => import('~/components/rentals/ReferenceAddress.vue')
+)
 const { t, locale } = useI18n({ useScope: 'local', messages: rentalMessages })
 const { t: globalT } = useI18n({ useScope: 'global' })
 const availability = useRentalAvailability()
 const availabilityCopy = computed(() => rentalAvailabilityCopy(locale.value))
 const localePath = useLocalePath()
+// Directorio: filtros + grilla con el ancho del marco (layouts/default.vue, `.container_custom--wide`).
+definePageMeta({ wide: true })
 const route = useRoute()
 const router = useRouter()
 const { smAndDown } = useDisplay()
@@ -914,6 +928,8 @@ const query = computed(() =>
   normalizeRentalQuery({ ...route.query, ...rentalReferenceQuery(rentalReference.reference.value) })
 )
 const agencyName = useAgencySelection(() => query.value.agency)
+// La invitación del final (experimento A/B `seguimiento`) ofrece la alerta de ESTA búsqueda.
+declareFollowUpAlert(() => ({ kind: 'rental-search', filters: { ...query.value }, hasHost: true }))
 // The site's own API gets the point's coordinates, to measure and sort by distance, and never its
 // label: the server does not read it, and it can be the address the visitor typed.
 const requestParams = computed(() =>
@@ -930,10 +946,12 @@ const view = computed(() => (route.query.view === 'mapa' ? 'mapa' : 'lista'))
 // montar; por eso no hay desajuste de hidratación.
 const layout = ref<RentalLayout>(DEFAULT_RENTAL_LAYOUT)
 const viewMode = computed(() => (view.value === 'mapa' ? 'mapa' : layout.value))
+// matchingOffer llega como copia de una de sus ofertas; compartir la referencia hace que el
+// payload la escriba una sola vez (utils/rentalSharedOffer.ts).
 const { data, pending, error, refresh } = await useAsyncData<RentalsResponse>(
   'rental-directory',
   () => $fetch('/api/rentals', { query: availability.withRevision(requestParams.value) }),
-  { watch: [requestKey] }
+  { watch: [requestKey], transform: (response: RentalsResponse) => shareMatchingOffer(response) }
 )
 const items = computed(() => data.value?.items ?? [])
 // La antigüedad se mide contra un instante FIJADO EN EL SERVIDOR y transferido en el payload. Con
@@ -982,9 +1000,14 @@ const feed = useInfiniteFeed<RentalListItem>({
   pageCount: () => pageCount.value,
   perPage: () => data.value?.perPage || 24,
   resetKey: () => feedResetKey.value,
+  // Only the cards: the scroll already holds page 1's counts (utils/rentalDirectoryParts.ts).
   fetchPage: (page, signal) =>
-    $fetch<RentalsResponse>('/api/rentals', {
-      query: availability.withRevision({ ...requestParams.value, page: String(page) }),
+    $fetch<Pick<RentalsResponse, 'items'>>('/api/rentals', {
+      query: availability.withRevision({
+        ...requestParams.value,
+        page: String(page),
+        parts: 'items',
+      }),
       signal,
     }).then(response => response.items),
   enabled: () => view.value === 'lista' && !error.value,
@@ -1128,9 +1151,13 @@ const neighborhoodFacets = computed(
   () => neighborhoodOverride.value ?? data.value?.facets.neighborhoods ?? []
 )
 let neighborhoodRequest = 0
-watch(requestKey, () => {
+const track = useTrack()
+watch(requestKey, (next, prev) => {
   neighborhoodRequest++
   neighborhoodOverride.value = null
+  // Qué filtro se tocó, por nombre y sin valor (utils/directoryFilterTracking.ts). La carga de la
+  // página no llega acá: el watcher sólo corre cuando la búsqueda cambia.
+  trackFilterChanges(track, 'alquileres', JSON.parse(prev), JSON.parse(next))
 })
 async function loadNeighborhoods(department: string) {
   const request = ++neighborhoodRequest
@@ -1140,8 +1167,9 @@ async function loadNeighborhoods(department: string) {
   }
   neighborhoodOverride.value = []
   try {
-    const result = await $fetch<RentalsResponse>('/api/rentals', {
-      query: { department, perPage: 6 },
+    // Only the counts: this reads the barrio list and nothing else.
+    const result = await $fetch<Pick<RentalsResponse, 'facets'>>('/api/rentals', {
+      query: { department, parts: 'facets' },
     })
     if (request === neighborhoodRequest) neighborhoodOverride.value = result.facets.neighborhoods
   } catch {
@@ -1284,7 +1312,8 @@ const mapMarkers = computed(() =>
     hours: '',
     lat: point.lat,
     lng: point.lng,
-    mapUrl: point.url,
+    // No advert link on the point: `popups` is off and the detail panel carries it.
+    mapUrl: '',
     source: 'alquileres',
   }))
 )
@@ -1801,11 +1830,9 @@ useSchemaOrg([
 }
 
 .rentals {
-  /* El directorio es sidebar + grilla: con 1280 fijos un monitor de 2560
-     mostraba 2 tarjetas y media pantalla vacía. Medido a 2560: 2200 da 5
-     columnas de 348px (legibles) y sigue centrando; el tope va acá porque el
-     layout ya liberó el cap global para esta ruta. */
-  max-width: 2200px;
+  /* El directorio es sidebar + grilla: con 1280 fijos un monitor de 2560 mostraba 2 tarjetas y
+     media pantalla vacía. El tope ya no va acá: es el marco de 2200 del layout (`wide`), que
+     contiene también al riel, así el aire sobrante queda parejo a los dos lados. */
   padding-bottom: 48px;
 }
 .rentals--mobile {
@@ -1825,7 +1852,8 @@ useSchemaOrg([
   display: flex;
   align-items: center;
   gap: 6px;
-  padding: 5px 0;
+  /* 4 y no 5: la barra mide 53 con botones de 44 (contrato del e2e: ≤ 72, un renglón). */
+  padding: 4px 0;
   background: rgb(var(--v-theme-background));
   border-bottom: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
 }
@@ -2466,18 +2494,26 @@ useSchemaOrg([
 
 @media (max-width: 959px) {
   .rentals-head {
-    margin: 8px 0 24px;
+    /* 12 y no 24: la caja de 44 px del enlace de abajo ya deja aire bajo el texto. */
+    margin: 8px 0 12px;
   }
   .rentals-breadcrumbs {
     display: none;
   }
   .rentals-provenance {
-    margin-top: 8px;
+    margin-top: 4px;
+    /* 12 y no 8: si la fecha baja de renglón, arranca donde termina la caja de 44 px del enlace
+       (que cuelga 12 px bajo su margen), no 4 px adentro. En un solo renglón no cambia nada. */
+    row-gap: 12px;
   }
   .rentals-provenance > a {
     min-height: 44px;
     display: inline-flex;
     align-items: center;
+    /* La caja de 44 px se queda (blanco táctil), pero se monta sobre el aire de arriba (el último
+       renglón del copete, texto) y de abajo (el margen del encabezado) en vez de empujar los
+       resultados 24 px hacia abajo. */
+    margin-block: -12px;
   }
   .rentals-mobile-bar > .v-btn {
     flex: 0 0 44px;
@@ -2590,7 +2626,9 @@ useSchemaOrg([
     font-size: 0.875rem;
   }
 }
-@media (max-width: 599px) {
+/* Desde 360 px el enlace y la fecha entran en un renglón; abajo de eso van en columna, como antes
+   del 20/11/2026 (cuando la columna regía hasta 599). */
+@media (max-width: 359px) {
   .rentals-provenance {
     flex-direction: column;
     align-items: flex-start;
@@ -2599,6 +2637,95 @@ useSchemaOrg([
   /* En columna el punto separaría dos renglones, no dos textos. */
   .rentals-provenance__sep {
     display: none;
+  }
+  /* En columna la caja de 44 px se montaría sobre la fecha: vuelve a ocupar su lugar. */
+  .rentals-provenance > a {
+    margin-block: 0;
+  }
+}
+/* Teléfono: el primer aviso arriba de los 400 px a 390×844 sin el anuncio automático (medido en
+   producción el 20/11/2026: estaba a 504). La cuenta y el orden comparten renglón; la mediana va
+   debajo, a todo el ancho. Prefijo `.rentals` para ganarle a `.rentals--mobile …` y a las reglas
+   de 599 de `.rentals-sort` / `.rentals-toolbar` sin `!important`. */
+@media (max-width: 959px) {
+  .rentals .rentals-head h1 {
+    margin-bottom: 4px;
+  }
+  .rentals .rentals-toolbar {
+    --rentals-sort-width: 10.25rem;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) var(--rentals-sort-width);
+    align-items: start;
+    gap: 0 8px;
+    margin: 8px 0;
+  }
+  /* El resumen ocupa el renglón entero y el orden se apoya en su punta derecha; el h2 le deja el
+     lugar con su relleno. */
+  .rentals .rentals-summary {
+    grid-column: 1 / -1;
+    grid-row: 1;
+    margin-right: 0;
+  }
+  .rentals .rentals-summary h2 {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    padding-inline-end: calc(var(--rentals-sort-width) + 8px);
+    font-size: 1rem;
+    line-height: 1.2;
+  }
+  .rentals .rentals-summary h2 + p {
+    margin-top: 0;
+  }
+  .rentals .rentals-sort {
+    grid-column: 2;
+    grid-row: 1;
+    min-width: 0;
+  }
+  .rentals .rentals-sort :deep(.v-field) {
+    --v-field-padding-start: 12px;
+  }
+  /* 44 y no 40: era el único control del teléfono por debajo del blanco táctil. */
+  .rentals .rentals-sort :deep(.v-field__input) {
+    min-height: 44px;
+  }
+  /* Sólo el valor mostrado: el <input> sigue en 16 px y iOS no hace zoom al tocarlo. */
+  .rentals .rentals-sort :deep(.v-select__selection-text) {
+    font-size: 0.875rem;
+  }
+}
+/* Entre 600 y 959 sobra renglón: el orden se ensancha hasta que "Menor costo mensual total" (179 px
+   de texto, 58 de relleno y flecha) entra sin cortarse. Abajo de 600 se queda en 10.25rem: más ancho
+   partiría la cuenta en tres renglones. */
+@media (min-width: 600px) and (max-width: 959px) {
+  .rentals .rentals-toolbar {
+    --rentals-sort-width: 15rem;
+  }
+}
+@media (max-width: 599px) {
+  /* Paso List Text de DESIGN.md: dos renglones desde 320 px (eran tres). */
+  .rentals .rentals-lead {
+    font-size: 0.875rem;
+    line-height: 1.45;
+  }
+}
+/* Abajo de 360 el orden no entra al lado de la cuenta: vuelve debajo, como antes. */
+@media (max-width: 359px) {
+  .rentals .rentals-toolbar {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .rentals .rentals-summary h2 {
+    display: block;
+    min-height: 0;
+    padding-inline-end: 0;
+  }
+  .rentals .rentals-summary h2 + p {
+    margin-top: 4px;
+  }
+  .rentals .rentals-sort {
+    grid-column: 1;
+    grid-row: 2;
+    margin-top: 8px;
   }
 }
 /* Fila horizontal en pantallas anchas, como InfoCasas y la vista lista de

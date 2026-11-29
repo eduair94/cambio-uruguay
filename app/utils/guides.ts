@@ -12,17 +12,20 @@
 
 // The Reddit-mined economy/finance/legal guides live in their own module and
 // are appended to the catalogue below (keeps this file focused on the core set).
+import { billetesGuides } from './guidesBilletes'
 import { consumoGuides } from './guidesConsumo'
 import { deudasGuides } from './guidesDeudas'
 import { importacionGuides } from './guidesImportacion'
 import { pagosGuides } from './guidesPagos'
 import { patrimonioGuides } from './guidesPatrimonio'
 import { politicaMonetariaGuides } from './guidesPoliticaMonetaria'
+import { pobrezaGuides } from './guidesPobreza'
 import { parejaGuides } from './guidesPareja'
 import { primavera2026Guides } from './guidesPrimavera2026'
 import { redditGuides } from './guidesReddit'
 import { trabajoBpsGuides } from './guidesTrabajoBps'
 import { tramitesGuides } from './guidesTramites'
+import { verano2027Guides } from './guidesVerano2027'
 import { viviendaGuides } from './guidesVivienda'
 
 /** An optional comparison table rendered below a section's prose. */
@@ -126,6 +129,29 @@ export interface Guide {
    * names and compares with public tariffs; the guide text never changes because of the link.
    */
   affiliateIds?: string[]
+  /**
+   * Una herramienta propia de la guía, debajo del encabezado. Hoy sólo la calculadora del aumento
+   * de jubilaciones (`components/guides/JubilacionesEstimator.vue`), que es el brazo `b` del
+   * experimento A/B `jubilaciones` (utils/abTests.ts): el CSS la muestra sólo en ese brazo.
+   */
+  widget?: 'aumento-jubilaciones'
+  /**
+   * La página raíz que se queda con la señal de búsqueda de esta guía, cuando las dos cubren la
+   * MISMA intención y el sitio tenía dos URLs compitiendo por la misma consulta.
+   *
+   * Por qué existe y no se borra la guía: `tests/unit/slugCollision.test.ts` documenta el defecto
+   * —`/<x>` y `/guias/<x>` las dos `index, follow`, las dos canónicas de sí mismas, las dos en el
+   * sitemap, así que Google reparte entre ellas los enlaces internos, las impresiones y los clics—
+   * y escribe el arreglo: la guía pasa a canónica HACIA la página y sale del sitemap, conservando
+   * sus enlaces entrantes. Borrarla tiraría la señal que esos enlaces acumularon; consolidarla la
+   * mueve a la URL que se queda.
+   *
+   * Con el campo puesto, `pages/guias/[slug].vue` emite `rel=canonical` y `og:url` hacia acá y se
+   * declara `noindex, follow` (sigue pasando autoridad por sus enlaces), y
+   * `server/api/__sitemap__/urls.get.ts` no la publica — las tres señales que una consolidación
+   * necesita decir a la vez. Ruta del sitio, absoluta y sin dominio (`/impuesto-temu-uruguay`).
+   */
+  consolidatedInto?: string
 }
 
 /**
@@ -141,7 +167,7 @@ export const guides: readonly Guide[] = [
     slug: 'conviene-comprar-dolares-hoy',
     title: '¿Conviene comprar dólares hoy en Uruguay?',
     description:
-      'Cómo decidir si conviene comprar dólares hoy en Uruguay: qué mirar en la cotización, el spread entre casas de cambio y tu propio horizonte de necesidad.',
+      'Si comprás, lo que pagás es la venta de la casa, y del mejor al peor puede haber varios pesos por dólar. Con plazo largo, escaloná y no adivines el piso.',
     tag: 'DECISIÓN',
     updatedAt: '2026-06-16',
     sections: [
@@ -178,7 +204,7 @@ export const guides: readonly Guide[] = [
     slug: 'billete-cable-transferencia',
     title: 'BILLETE es efectivo; CABLE va al exterior',
     description:
-      'Qué significan BILLETE, CABLE, TRANSFERENCIA, eBROU e INTERBANCARIO en las cotizaciones del dólar en Uruguay y por qué cada tipo tiene un precio distinto.',
+      'BILLETE es el efectivo en mano y suele pagar más spread; TRANSFERENCIA mueve saldos entre cuentas; CABLE va al exterior; el INTERBANCARIO no es público.',
     tag: 'TIPOS',
     updatedAt: '2026-06-16',
     sections: [
@@ -830,7 +856,7 @@ export const guides: readonly Guide[] = [
     slug: 'casas-de-cambio-vs-bancos',
     title: 'Tu banco no siempre da el mejor cambio',
     description:
-      'Diferencias entre cambiar divisas en casas de cambio o en bancos en Uruguay: cotizaciones, comodidad, requisitos y cuándo conviene cada opción.',
+      'El banco no da automáticamente el mejor precio: en montos chicos la comodidad puede justificar una diferencia, y en efectivo la referencia son las casas.',
     tag: 'COMPARATIVA',
     updatedAt: '2026-06-17',
     sections: [
@@ -859,7 +885,7 @@ export const guides: readonly Guide[] = [
     slug: 'como-leer-cotizacion-dolar',
     title: 'Leer la cotización: la compra te la pagan',
     description:
-      'Aprendé a leer la cotización del dólar en Uruguay: compra y venta, spread, tipos de operación y cómo identificar rápido el mejor precio para tu caso.',
+      'Los dos números son de la casa: compra es lo que te paga y venta lo que te cobra. El spread es la brecha, y el interbancario no es un precio al público.',
     tag: 'BÁSICOS',
     updatedAt: '2026-06-17',
     sections: [
@@ -885,7 +911,7 @@ export const guides: readonly Guide[] = [
     slug: 'unidad-indexada-explicada',
     title: 'Unidad Indexada: ajusta por el IPC',
     description:
-      'Qué es la Unidad Indexada (UI) en Uruguay, por qué ajusta por inflación, en qué contratos aparece y cómo convertir UI a pesos uruguayos.',
+      'La UI se ajusta todos los días por el IPC y el BCU publica su valor: multiplicás las UI por el del día. No es la UR, que ajusta por salarios.',
     tag: 'INDEXACIÓN',
     updatedAt: '2026-06-17',
     sections: [
@@ -911,7 +937,7 @@ export const guides: readonly Guide[] = [
     slug: 'inflacion-y-dolar-uruguay',
     title: 'Inflación y dólar no van siempre juntos',
     description:
-      'Cómo se relacionan la inflación y el dólar en Uruguay, por qué muchos ahorran en dólares y qué mirar para entender el poder de compra del peso.',
+      'No se mueven juntos ni en la misma magnitud: el dólar también sube o baja por oferta y demanda, la región y el BCU. La inflación la mide el IPC del INE.',
     tag: 'ECONOMÍA',
     updatedAt: '2026-06-17',
     sections: [
@@ -937,7 +963,7 @@ export const guides: readonly Guide[] = [
     slug: 'evitar-comisiones-cambio',
     title: 'La comisión se esconde en la cotización',
     description:
-      'Identificá y evitá comisiones ocultas, mínimos y malas cotizaciones al cambiar divisas en Uruguay, y aprendé a comparar el costo real de cada operación.',
+      'Un lugar sin comisión puede salir más caro por la cotización: pedí el total a pagar o a recibir, y en montos altos pedí que te mejoren el precio.',
     tag: 'COSTOS',
     updatedAt: '2026-06-17',
     sections: [
@@ -1026,7 +1052,7 @@ export const guides: readonly Guide[] = [
     slug: 'como-afecta-la-fed-al-dolar',
     title: 'Fed: más tasa tiende a un dólar más fuerte',
     description:
-      'Qué es la Reserva Federal de EE.UU., cómo sus decisiones de tasas mueven al dólar en el mundo y por qué eso llega hasta la cotización en Uruguay.',
+      'Si la Fed sube la tasa, invertir en dólares rinde más y el dólar global tiende a fortalecerse; si la baja, a debilitarse. Acá se mezcla con el BCU.',
     tag: 'GLOBAL',
     updatedAt: '2026-06-17',
     sections: [
@@ -1052,7 +1078,7 @@ export const guides: readonly Guide[] = [
     slug: 'proteger-ahorros-de-la-inflacion',
     title: 'Contra la inflación: dólares o indexados',
     description:
-      'Estrategias prácticas para que la inflación no licúe tus ahorros en Uruguay: dólares, Unidad Indexada, plazos fijos y diversificación.',
+      'El dólar conviene si tus metas son en dólares; si gastás en pesos suma riesgo de cambio. Los instrumentos en UI ajustan por inflación y ahorran en pesos.',
     tag: 'AHORRO',
     updatedAt: '2026-06-17',
     sections: [
@@ -1790,6 +1816,7 @@ export const guides: readonly Guide[] = [
   // Tanda del 2026-10-21: cómo saber si tengo deudas, comprar en Shein e IRPF de alquileres.
   // Guardadas por `tests/unit/guiasPrimavera2026*.test.ts`.
   ...primavera2026Guides,
+  ...verano2027Guides,
   // El Impuesto al Patrimonio de las personas físicas, 2026-11-01: el impuesto de TENER, que el
   // sitio sólo nombraba como keyword de la página del impuesto a las RENTAS. Deliberadamente sin
   // tasa —el art. 53 la manda reducir cada año y ninguna publicación de la DGI imprime el
@@ -1800,6 +1827,21 @@ export const guides: readonly Guide[] = [
   // sobre `utils/monetaryPolicyRate.ts` porque el número escrito a mano ya envejeció una vez: el
   // COPOM lo subió el 8/10/2026 y tres páginas publicaron 5,75 % hasta hoy.
   ...politicaMonetariaGuides,
+  // La línea de pobreza y la de indigencia del INE, 2026-11-15: la vara oficial del INGRESO, que
+  // le faltaba al racimo que ya contestaba la misma pregunta desde el GASTO (vivir con 25.000,
+  // vivir con el mínimo, los precios del SIPC). Su ángulo propio es que la línea NO es un número
+  // sino doce: cambia con el tamaño del hogar, la región y —lo que casi nunca se nombra— si el
+  // hogar ALQUILA. Cuerpo armado con plantillas sobre `utils/povertyLine.ts` por la misma razón
+  // que la guía de la TPM; el detalle entero está en la cabecera de `guidesPobreza.ts`.
+  ...pobrezaGuides,
+  // El billete roto, manchado o entintado, 2026-11-24: la pregunta que el propio BCU publica en sus
+  // preguntas frecuentes y contesta con una línea y un enlace a un ancla, donde el artículo que
+  // decide está pegado entre circulares. Va como guía y no como página raíz por el motivo de la
+  // guía de la historia laboral: `/guias/*` es una familia que el plan de ingreso ya valúa como
+  // lectura larga, mientras una página raíz nueva pediría clasificarla en
+  // `classes/revenueplan/value.ts`, que es backend y se despliega aparte. El detalle entero, con lo
+  // que la norma NO dice, en la cabecera de `guidesBilletes.ts`.
+  ...billetesGuides,
 ]
 
 /**
@@ -1814,4 +1856,19 @@ export function getGuide(slug: string): Guide | undefined {
 /** Every guide slug, in catalogue order. Used by the route guard and sitemap. */
 export function guideSlugs(): string[] {
   return guides.map(guide => guide.slug)
+}
+
+/**
+ * La ruta canónica de una guía: la suya, o la página raíz que la consolidó.
+ *
+ * Es la única cuenta de dónde vive la señal de una guía, para que la página, el sitemap y el test
+ * de colisión no puedan separarse en silencio.
+ */
+export function guideCanonicalPath(slug: string): string {
+  return getGuide(slug)?.consolidatedInto ?? `/guias/${slug}`
+}
+
+/** True cuando la guía cedió su señal a una página raíz (ver {@link Guide.consolidatedInto}). */
+export function isGuideConsolidated(slug: string): boolean {
+  return Boolean(getGuide(slug)?.consolidatedInto)
 }

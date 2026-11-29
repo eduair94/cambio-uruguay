@@ -29,6 +29,8 @@
       publica Antel, con el documento al lado, y marcado lo que no publica.
     </p>
 
+    <RelatedInline class="mb-6" />
+
     <!-- La secuencia primero: es la pregunta. -->
     <section aria-labelledby="secuencia-title" class="mb-6">
       <h2 id="secuencia-title" class="text-h6 font-weight-bold mb-2">Qué pasa, y en qué orden</h2>
@@ -394,10 +396,12 @@ const faq: FaqItem[] = ANTEL_DEUDA_FAQ.map(f => ({
 }))
 
 const canonicalUrl = 'https://cambio-uruguay.com/que-pasa-si-no-pago-antel'
-const title = 'Antel: cuándo te corta y 72 h para volver'
+// La cifra que se busca («bloqueo por mora antel», «con cuántas facturas impagas te cortan antel»)
+// va en el título y la descripción, sacada de `ESCALERAS` y de `RECONEXION`:
+// `tests/unit/snippetConLaRespuesta.test.ts` la ata a esas constantes.
+const title = 'Bloqueo por mora de Antel: 1 o 2 facturas'
 const description =
-  'Antel corta por facturas, no por días: en fijo la 2.ª impaga bloquea salientes, en móvil la 1.ª. ' +
-  'Al pagar: 48 h hábiles el fijo, 72 h internet, sin cargo.'
+  'Antel bloquea por facturas, no por días: en fijo la 2.ª impaga corta las salientes y a los 30 días todo; en móvil, la 1.ª. Vuelve en 48 h hábiles o 72 h.'
 
 defineOgImageComponent('Cambio', {
   title: 'Deuda con Antel',

@@ -200,6 +200,18 @@ export const DIRECTORIO_PATHS = new Set([
   "/armadores-de-muebles-montevideo",
   "/monopatines-electricos-uruguay",
   "/bicicletas-electricas-uruguay",
+  "/productos-que-te-cambian-la-vida-uruguay",
+  "/emprendimientos-de-instagram-uruguay",
+  "/computadoras-usadas-uruguay",
+  // La tabla contra la que el directorio de computadoras compara cada aviso: precios relevados por
+  // pieza, la misma forma que /precios-de-supermercado-uruguay. Sin medición propia todavía (nació
+  // el 2026-11-24); va con su directorio y no con contenido, porque lo que la página afirma son
+  // medianas relevadas y no texto.
+  "/precios-componentes-pc-uruguay",
+  // Sus oportunidades y el informe de notebooks (2026-11-24), como las de autos: la lista de
+  // oportunidades y el informe del mercado de autos ya están en este tramo.
+  "/oportunidades-computadoras-usadas-uruguay",
+  "/precios-notebooks-usadas-uruguay",
   "/tiendas-online-uruguay",
   "/sillas-escritorio-uruguay",
   "/precios-de-supermercado-uruguay",
@@ -239,6 +251,7 @@ export const DIRECTORIO_PREFIXES = [
   "/alquiler-",
   "/autos-usados-uruguay/",
   "/celulares-uruguay/",
+  "/computadoras-usadas-uruguay/",
   "/equipar-casa-uruguay/",
   "/inmobiliarias-uruguay/",
   "/motos-usadas-uruguay/",
@@ -342,6 +355,7 @@ export const CONTENIDO_PATHS = new Set([
   "/contractor-en-uruguay",
   "/contribucion-inmobiliaria-uruguay",
   "/conviene-pagar-todo-con-credito-uruguay",
+  "/conviene-pasar-dolares-a-pesos-uruguay",
   "/credito-fiscal-por-alquiler-uruguay",
   "/cuando-me-puedo-jubilar-uruguay",
   "/cuando-se-cobra-el-aguinaldo-uruguay",
@@ -349,6 +363,7 @@ export const CONTENIDO_PATHS = new Set([
   "/cuanto-sale-el-pasaporte-uruguayo",
   "/cuanto-sale-la-cedula-de-identidad-uruguaya",
   "/cuanto-sale-la-partida-de-nacimiento-uruguay",
+  "/cuanto-sale-transferir-un-auto-uruguay",
   "/cuanto-vale-una-milla-itau-uruguay",
   "/cuenta-remunerada-uruguay",
   "/declaracion-de-irpf-uruguay",
@@ -466,6 +481,11 @@ export const CONTENIDO_PATHS = new Set([
   // `/garantia-de-alquiler-uruguay` SI convierte topes en UR a pesos de hoy, y por eso entra con la
   // tanda de abajo: la conversion de un tope fijo no es un dato en vivo.
   "/coeficiente-de-reajuste-de-alquileres-uruguay",
+  // Pagina nueva del 2026-11-20, clasificada en el mismo commit que la publica: Ley 19.978,
+  // Decreto 86/022 y Ley 16.074 sobre un catalogo FIJO del repo (app/utils/teletrabajo.ts), sin un
+  // solo dato en vivo en su <script setup>; misma clase que sus vecinas de hub
+  // /horas-extras-uruguay y /licencias-especiales-uruguay.
+  "/teletrabajo-uruguay",
   // ---------------------------------------------------------------------------------------------
   // Tanda del 2026-11-09: las ocho que ya cumplian la linea escrita el 11-03 y nadie habia barrido.
   //
@@ -544,6 +564,50 @@ export const CONTENIDO_PATHS = new Set([
   "/prestamo-sin-recibo-de-sueldo-uruguay",
   "/prestamos-para-jubilados-uruguay",
   "/saldar-deudas-uruguay",
+  // 2026-11-20: nace `/carne-de-manipulacion-de-alimentos-uruguay` y entra clasificada, en el mismo
+  // commit que la publica, que es lo que la deuda de `contenidoTramoParity.test.ts` pide de toda
+  // pagina nueva de lectura larga. No pide NINGUN dato en vivo —su `<script setup>` no tiene un
+  // solo `useFetch`: la tabla de las diez intendencias y las tres transcripciones del Reglamento
+  // Bromatologico salen de `app/utils/foodHandlerCard.ts`—, asi que la linea mecanica del 22/10 la
+  // resuelve sin dudar: es texto, no una serie con texto alrededor. Y es la misma clase de pagina
+  // que su vecina de hub `/carne-de-salud-uruguay`, ya clasificada arriba.
+  "/carne-de-manipulacion-de-alimentos-uruguay",
+  // ---------------------------------------------------------------------------------------------
+  // Tanda del 2026-11-21: las tres del hub de aduana que el 11-09 quedaron afuera por el ENDPOINT
+  // que piden, cuando lo que decide es qué hacen con la respuesta.
+  //
+  // El barrido del 11-09 dejó escrito, unas líneas más arriba, que «las demás de la deuda quedan
+  // donde están: o piden una serie a una ruta propia del sitio (`/api/market-series`,
+  // `/api/aduana`, `/api/cars/*`), o no leen nada y su motivo es otro». Para `/api/aduana` eso
+  // mezcla dos cosas distintas, y se ve mirando a sus CUATRO consumidores de la deuda:
+  //
+  //   - `/problemas-con-la-aduana-uruguay` lee el corpus entero y lo DIBUJA: `facts`, `problems`,
+  //     `sources` y `pendingReview` salen a la pantalla con su fecha y su fuente. Ahí la respuesta
+  //     ES el cuerpo de la página, o sea una serie con texto alrededor, y se queda en la deuda.
+  //   - las tres de abajo no tocan el corpus. La respuesta entra por `regimeRulesFromPayload`
+  //     (`app/utils/regimeOverlay.ts`) y por ningún otro lado —`aduanaData` se nombra exactamente
+  //     dos veces en cada una: el `useFetch` y el `computed` del overlay—, y esa función arranca de
+  //     `DEFAULT_REGIME_RULES` (el catálogo FIJO de `app/utils/importRules.ts`) y le mapea encima
+  //     CINCO identificadores de hecho: el tope anual de la franquicia, la tasa y el mínimo de la
+  //     prestación única, la exoneración de IVA de la TIFA y la fecha desde la que se exige el
+  //     registro del vendedor. Todo lo demás del payload se ignora, un campo malo nunca puede
+  //     borrar una regla y sin respuesta la página sirve la baseline y sigue funcionando.
+  //
+  // O sea que es la MISMA operación que las ocho del 11-09 —convertir en pesos de hoy una cifra que
+  // una norma fija— con una sola diferencia: ahí el número vive en UR o UI y acá viene escrito en
+  // dólares y fechas en el propio decreto, así que en vez de un indicador se lee el parámetro. Lo
+  // que la página AFIRMA son los regímenes; el overlay sólo mantiene al día sus montos. La línea
+  // mecánica del 22/10 no podía decidirlas porque mira SI hay un `useFetch`; la señal no era el
+  // endpoint, era el consumidor.
+  //
+  // Y el racimo decide, como en la tanda del 29/10: el hub `importaciones-y-aduana-uruguay` declara
+  // diecisiete entradas y tenía ocho acá y cuatro en la deuda, con la familia hermana `/importar/*`
+  // ya en `CONTENIDO_BUCKETS`. Las tres son lectura larga y `ads.ts` les da dos unidades en flujo;
+  // sin estas líneas la cola de trabajo las ordena OCHO VECES por debajo de la guía equivalente de
+  // `/guias/*`, que es la misma clase de página y la misma intención de búsqueda.
+  "/envio-directo-o-casillero-uruguay",
+  "/franquicia-aduana-uruguay",
+  "/importar-a-uruguay-siendo-extranjero",
 ]);
 
 export function tierOf(bucket: string): Tier {

@@ -212,6 +212,9 @@ import {
   type PropertySaleAreaBasis,
 } from '~/utils/propertySales'
 import { propertySaleSourceName, propertySalesMessages } from '~/utils/propertySalesMessages'
+// La ficha es lectura: no hereda el marco ancho del directorio padre (vue-router mezcla la meta
+// de los registros, y la del hijo gana).
+definePageMeta({ wide: false })
 const route = useRoute()
 const localePath = useLocalePath()
 const { t, locale } = useI18n({ useScope: 'local', messages: propertySalesMessages })
@@ -392,8 +395,10 @@ defineOgImageComponent('Cambio', {
   max-width: 1280px;
   padding: 12px;
 }
-:where(.sale-detail) :where(h1, h2, p, dl, dd) {
-  margin: 0;
+@layer vuetify-overrides.cu-reset {
+  :where(.sale-detail) :where(h1, h2, p, dl, dd) {
+    margin: 0;
+  }
 }
 .sale-detail a:not(.v-btn) {
   color: rgb(var(--v-theme-link));

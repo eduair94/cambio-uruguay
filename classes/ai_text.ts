@@ -14,7 +14,19 @@ import fs from "fs";
 import path from "path";
 import "dotenv/config";
 import { askClaude, askClaudeJson, claudeConfigured, claudeHasBudget, claudeSaturated } from "./claude";
-import { askPlain, askWithImage, geminiConfigured } from "./gemini";
+// The fallback leg goes through classes/llm.ts: prepaid Claude API credit first, then Gemini. So
+// "gemini" below means "not the subscription" — EXCEPT when AI_TEXT_PROVIDER=gemini pins it: then
+// it is Gemini and nothing else, credit included, which is the point of pinning (reproducing who
+// wrote an answer).
+import * as gemini from "./gemini";
+import * as llm from "./llm";
+
+const pinnedToGemini = (): boolean => (process.env.AI_TEXT_PROVIDER || "").trim().toLowerCase() === "gemini";
+const llmConfigured = (): boolean => (pinnedToGemini() ? gemini.geminiConfigured() : llm.llmConfigured());
+const askPlain = (prompt: string, timeoutMs?: number): Promise<string | null> =>
+  pinnedToGemini() ? gemini.askPlain(prompt, timeoutMs) : llm.askPlain(prompt, timeoutMs);
+const askWithImage = (prompt: string, image: { data: Buffer; mimeType: string }, timeoutMs?: number): Promise<string | null> =>
+  pinnedToGemini() ? gemini.askWithImage(prompt, image, timeoutMs) : llm.askWithImage(prompt, image, timeoutMs);
 
 export type TextProvider = "claude" | "gemini";
 
@@ -44,7 +56,7 @@ export async function resolveProvider(): Promise<TextProvider> {
   const preferred = preferredProvider();
   if (preferred === "claude" && !(await claudeHasBudget())) {
     console.warn("[ai] Claude sin cupo o inalcanzable — esta corrida usa Gemini");
-    resolved = geminiConfigured() ? "gemini" : "claude";
+    resolved = llmConfigured() ? "gemini" : "claude";
     return resolved;
   }
   resolved = preferred;
@@ -89,7 +101,7 @@ export async function askText(prompt: string, opts: TextOptions = {}): Promise<s
     if (text) return text;
     // One fall-through, not a retry loop: if Claude produced nothing, asking it again costs quota
     // to get the same nothing.
-    if (!geminiConfigured()) return null;
+    if (!llmConfigured()) return null;
     console.warn("[ai] Claude no devolvió nada — se prueba con Gemini");
   }
 
@@ -179,7 +191,7 @@ export async function askTextWithImage(
     }
   }
 
-  if (geminiConfigured()) {
+  if (llmConfigured()) {
     const hinted = opts.systemHint ? `${opts.systemHint}\n\n${prompt}` : prompt;
     const text = await askWithImage(hinted, { data: image.data, mimeType: image.mimeType }, opts.timeoutMs);
     if (text) return text;
@@ -211,7 +223,7 @@ export async function askStructured<T>(
       model: opts.model,
     });
     if (value) return value;
-    if (!geminiConfigured()) return null;
+    if (!llmConfigured()) return null;
     console.warn("[ai] Claude no devolvió el objeto — se prueba con Gemini");
   }
 

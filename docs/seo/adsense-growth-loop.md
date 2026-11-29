@@ -347,6 +347,30 @@ consultas reales. El primer diagnóstico persistido se comprobará después de l
 ordinaria; no se relanza para obtenerlo. No va en `experiments.json`: es instrumentación privada,
 sin una intervención de adquisición que medir.
 
+## Experimento de anuncios automáticos: 28/11/2026 (sesión de Claude, a pedido del dueño)
+
+Lo creó otra herramienta (Claude Code), con el OK explícito del dueño para iniciarlo ese mismo día
+aunque cae dentro de la ventana que este registro lee el 2/12. **La lectura del 2/12 tiene un factor de
+confusión nuevo**: desde el 28/11/2026 (≈ 16 h UTC) la mitad del tráfico recibe una variación de los
+anuncios automáticos.
+
+- **Qué:** experimento nativo de AdSense «Sin anuncio arriba del título en guías y páginas sueltas
+  (CLS) — 28/11/2026», id 7144800639637090, del 28/11/2026 al 26/2/2027, 50 % de los usuarios,
+  **aplicación automática desactivada** (el ganador lo decide una persona, con ingreso y CLS).
+- **La variación:** zonas excluidas de los anuncios *in‑page* arriba del H1 en el diseño de las guías
+  (sobre y debajo del aviso de cookies, y entre la etiqueta y el H1) y en el de las páginas sueltas
+  (sobre y debajo del aviso de cookies, y entre las migas y el H1). Las zonas posteriores a la primera
+  respuesta siguen habilitadas. Las dos zonas ya excluidas en la portada siguen igual en los dos brazos.
+- **Por qué:** la unidad *in‑page* que entra arriba del H1 en el celular mueve la página (CLS 0,17–0,29
+  en casi todas las sesiones de Clarity de `/guias/aumento-de-jubilaciones-uruguay`, la primera página
+  de entrada del sitio el 28/11).
+- **Otros cambios del mismo día que tocan la medición:** tres experimentos A/B de interfaz
+  (`docs/analytics/AB_TESTS.md`, PR #437/#438), entre ellos una calculadora que en la mitad de las visitas
+  de la guía de jubilaciones empuja hacia abajo la unidad manual del artículo, y el bloque «Seguí
+  leyendo» arriba en 20 páginas sueltas.
+- **Lectura:** panel de Experimentos de AdSense (ingreso, RPM e impresiones por brazo) y, para la
+  experiencia, el CLS por página de `/estadisticas-de-uso` o de Clarity.
+
 ## Próximas decisiones
 
 - Verificar las fuentes de la excepción Cambio Principal cuando cambien los datos de origen y, como máximo, en la revisión mensual siguiente. La fecha del 14/9 es una comprobación puntual, no una vigilancia automática de la web propia. La tabla semanal no interpreta ausencia de horario como cierre.

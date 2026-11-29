@@ -39,6 +39,7 @@ const underEveryLocale = (path: string) => [
 const PRIVATE_PAGES = [
   '/estadisticas-de-busqueda',
   '/estadisticas-por-pagina',
+  '/estadisticas-de-uso',
   '/opinion-alquileres',
   '/opiniones-alquileres',
   '/contactos-comerciales',
@@ -71,10 +72,39 @@ describe('robots.txt rules', () => {
     expect(robots.autoI18n).toBe(false)
   })
 
+  // The ceiling is the measured problem (776 rules), not a target: each private page costs two
+  // rules (`/x` and `/*/x`) and 26 was the 24 of 2026-11-06 plus /estadisticas-de-uso (2026-11-20).
+  // 29 adds the advert comparison with a selection (2026-11-21) and the API block with its open-data
+  // exception (`/api/` + `/api/datos/`, 2026-11-22): still two orders of magnitude under 776.
+  // 31 adds the moto adverts translated and the moto comparison with a selection (2026-11-23).
+  // A prefix shared by two private pages (`/estadisticas-de-`) would fit under 24, but it would also
+  // block any future public `/estadisticas-de-…` page in silence, so each one keeps its own line.
   it('keep the wildcard group small enough to test every sitemap URL against', () => {
     const [wildcard] = groups()
-    expect(wildcard._rules.length).toBeLessThanOrEqual(24)
-    for (const group of groups()) expect(group._rules.length).toBeLessThanOrEqual(24)
+    expect(wildcard._rules.length).toBeLessThanOrEqual(31)
+    for (const group of groups()) expect(group._rules.length).toBeLessThanOrEqual(31)
+  })
+
+  // Clarity's bot activity, 2026-11-21: 4.390 bot requests to /api/ in one day, mostly AhrefsBot,
+  // Applebot and OpenAI. The engines that RENDER pages keep the API (a blocked call is a part of the
+  // page indexed empty); everyone keeps the open data.
+  it('close the site API to crawlers that do not render pages, never to Googlebot or Bingbot', () => {
+    const [wildcard, ai, renderers] = groups()
+    const api = ['/api/rentals/zone-profile', '/api/branches', '/api/rentals']
+    for (const group of [wildcard, ai]) {
+      expect(api.filter(path => !blocked(group, path))).toEqual([])
+      expect(blocked(group, '/api/datos/alquileres')).toBe(false)
+      expect(blocked(group, '/api/datos')).toBe(false)
+    }
+    const agents = (group: { userAgent: string[] }) => group.userAgent.map(ua => ua.toLowerCase())
+    expect(agents(renderers)).toEqual(expect.arrayContaining(['googlebot', 'bingbot']))
+    expect(agents(ai)).not.toContain('bingbot')
+    expect(api.filter(path => blocked(renderers, path))).toEqual([])
+    expect(blocked(renderers, '/api/datos/alquileres')).toBe(false)
+    // The search-engine group still gets every private page and the seller phone.
+    const privateOpen = PRIVATE_PAGES.filter(path => !blocked(renderers, path))
+    expect(privateOpen).toEqual([])
+    expect(blocked(renderers, '/api/cars/contact/ml-MLU1')).toBe(true)
   })
 
   it('block each private page, bare and under every locale prefix', () => {
@@ -117,6 +147,40 @@ describe('robots.txt rules', () => {
         '/__og-image__/image/fr/autos-usados-uruguay/precios/chevrolet-onix/og.png',
       ]
       expect(cards.filter(path => blocked(group, path))).toEqual([])
+    }
+  })
+
+  // Every car card links to a comparison of its own advert (`?autos=<key>`, noindex): one URL per
+  // advert for crawlers to fetch. The selection is closed, the bare comparison page is not.
+  it('keep crawlers out of the advert comparisons with a selection, not out of the page', () => {
+    for (const group of groups()) {
+      expect(blocked(group, '/autos-usados-uruguay/comparar?autos=ml-MLU1513098568')).toBe(true)
+      expect(blocked(group, '/autos-usados-uruguay/comparar?autos=fb-1,julio-26444')).toBe(true)
+      expect(blocked(group, '/autos-usados-uruguay/comparar')).toBe(false)
+    }
+  })
+
+  // Motos copió la forma de autos el 2026-11-23: ficha por aviso y comparador con selección.
+  it('close the translated moto adverts and the moto comparison selection, not the pages', () => {
+    for (const group of groups()) {
+      expect(blocked(group, '/fr/motos-usadas-uruguay/aviso/ml-MLU1544194156')).toBe(true)
+      expect(blocked(group, '/motos-usadas-uruguay/comparar?motos=ml-MLU1544194156')).toBe(true)
+      expect(blocked(group, '/motos-usadas-uruguay/aviso/ml-MLU1544194156')).toBe(false)
+      expect(blocked(group, '/motos-usadas-uruguay/comparar')).toBe(false)
+      expect(blocked(group, '/en/motos-usadas-uruguay/yumbo-gtr-125')).toBe(false)
+      expect(blocked(group, '/motos-usadas-uruguay')).toBe(false)
+    }
+  })
+
+  // Computadoras (2026-11-24): la ficha de cada aviso traducida se cierra; el directorio, la ficha
+  // española y la tabla de componentes quedan abiertos en todos los idiomas.
+  it('close the translated computer adverts, not the pages', () => {
+    for (const group of groups()) {
+      expect(blocked(group, '/fr/computadoras-usadas-uruguay/aviso/fb-1234567890')).toBe(true)
+      expect(blocked(group, '/computadoras-usadas-uruguay/aviso/fb-1234567890')).toBe(false)
+      expect(blocked(group, '/computadoras-usadas-uruguay')).toBe(false)
+      expect(blocked(group, '/en/computadoras-usadas-uruguay')).toBe(false)
+      expect(blocked(group, '/precios-componentes-pc-uruguay')).toBe(false)
     }
   })
 

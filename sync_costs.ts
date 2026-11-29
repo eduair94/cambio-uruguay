@@ -1,9 +1,10 @@
 // Cost-of-living live figures (pm2 app `currency-costs`, daily 09:43 UTC ≈ 06:43
 // America/Montevideo). Never blanks the stored figures on a failure — a failed refresh just
 // means the previous good figures (or the app's own baseline) keep serving.
+import "./sentry_job";
 import "dotenv/config";
 
-import { geminiConfigured } from "./classes/gemini";
+import { groundedConfigured } from "./classes/llm";
 import { refreshLiveCosts } from "./classes/costs/refresh";
 import { saveCosts } from "./classes/costs/store";
 import { MongooseServer, withTimeout } from "./classes/database";
@@ -19,7 +20,7 @@ async function main(): Promise<void> {
     process.exit(1);
   }
 
-  if (!geminiConfigured()) {
+  if (!groundedConfigured()) {
     console.warn("[costs] no GEMINI_API_KEY — nothing to do, keeping the stored figures");
     process.exit(0);
   }

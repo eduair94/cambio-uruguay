@@ -3,9 +3,10 @@
 // prices — they move on a scale of weeks, so a weekly cadence is enough. Never blanks the stored
 // figures on a failure — a failed refresh just means the previous good figures (or the app's own
 // baseline) keep serving.
+import "./sentry_job";
 import "dotenv/config";
 
-import { geminiConfigured } from "./classes/gemini";
+import { groundedConfigured } from "./classes/llm";
 import { refreshLiveFinancing } from "./classes/financing/refresh";
 import { saveFinancing } from "./classes/financing/store";
 import { MongooseServer, withTimeout } from "./classes/database";
@@ -21,7 +22,7 @@ async function main(): Promise<void> {
     process.exit(1);
   }
 
-  if (!geminiConfigured()) {
+  if (!groundedConfigured()) {
     console.warn("[financing] no GEMINI_API_KEY — nothing to do, keeping the stored figures");
     process.exit(0);
   }

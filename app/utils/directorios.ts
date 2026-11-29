@@ -225,6 +225,48 @@ export const DIRECTORIOS: readonly DirectorioEntry[] = Object.freeze([
     analisis: Object.freeze(['/ciberlunes-y-black-friday-uruguay']),
   },
   {
+    id: 'productos-vida',
+    to: '/productos-que-te-cambian-la-vida-uruguay',
+    familia: 'compras',
+    titulo: 'Productos que te cambian la vida',
+    queCompara:
+      'Lo que r/uruguay dijo que le cambió la vida, con lo que piden por cada uno en Mercado Libre.',
+    icon: 'mdi-lightbulb-on-outline',
+    // Habla por producto, cada uno con su banda y su fecha: no hay un total que publicar.
+    unidad: 'productos',
+    fuente: 'sin-cifra',
+  },
+  {
+    id: 'computadoras',
+    to: '/computadoras-usadas-uruguay',
+    familia: 'compras',
+    titulo: 'Computadoras usadas',
+    queCompara:
+      'Notebooks, PCs y piezas usadas, cada PC comparada contra lo que salen hoy sus mismas piezas nuevas y usadas.',
+    icon: 'mdi-laptop',
+    // La página imprime "{{ payload.total }} avisos" de la vista por defecto, que son las
+    // computadoras enteras: las piezas sueltas se ven pidiéndolas.
+    unidad: 'avisos',
+    fuente: 'relevado',
+    tambien: Object.freeze([
+      { to: '/oportunidades-computadoras-usadas-uruguay', label: 'Oportunidades' },
+      { to: '/precios-componentes-pc-uruguay', label: 'Precios de componentes' },
+    ]),
+    // El informe de notebooks se calcula con los avisos de este directorio.
+    analisis: Object.freeze(['/precios-notebooks-usadas-uruguay']),
+  },
+  {
+    id: 'emprendimientos',
+    to: '/emprendimientos-de-instagram-uruguay',
+    familia: 'compras',
+    titulo: 'Emprendimientos de Instagram',
+    queCompara:
+      'Emprendimientos uruguayos que venden por Instagram, por rubro y departamento, con sus fotos y cuándo publicaron.',
+    icon: 'mdi-instagram',
+    unidad: 'emprendimientos',
+    fuente: 'relevado',
+  },
+  {
     id: 'tiendas',
     to: '/tiendas-online-uruguay',
     familia: 'compras',

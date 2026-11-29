@@ -20,7 +20,7 @@
         <a href="#sales-coverage">{{ t('coverage') }}</a>
       </div>
     </header>
-    <div class="sales-directory__workspace">
+    <div class="sales-directory__workspace cu-listing">
       <aside class="sales-directory__sidebar" :aria-label="t('filters')">
         <PropertySalesSearchFilters
           v-model:open="filtersOpen"
@@ -296,6 +296,7 @@ import {
 import { propertySaleSourceName, propertySalesMessages } from '~/utils/propertySalesMessages'
 import { DIRECTORIOS_HUB, directoriosHubListItem } from '~/utils/directorios'
 import type { PropertyPreviewRequest } from '~/utils/photoViewer'
+import { trackFilterChanges } from '~/utils/directoryFilterTracking'
 const { t, locale } = useI18n({ useScope: 'local', messages: propertySalesMessages })
 const { t: globalT } = useI18n({ useScope: 'global' })
 // Un solo visor para toda la grilla: la tarjeta sólo dice qué foto tocaron.
@@ -420,8 +421,13 @@ function announce(message: string) {
   toast.value = message
   toastOpen.value = true
 }
+const track = useTrack()
 function navigate(next: PropertySalesQuery) {
-  return router.push({ path: route.path, query: propertySalesQueryToParams(next) })
+  const params = propertySalesQueryToParams(next)
+  // Todo cambio de filtro pasa por acá: qué filtro, por nombre y sin valor
+  // (utils/directoryFilterTracking.ts). La carga de la página no pasa, así que no cuenta.
+  trackFilterChanges(track, 'ventas', propertySalesQueryToParams(query.value), params)
+  return router.push({ path: route.path, query: params })
 }
 function openFilters(event: MouseEvent) {
   facetController?.abort()
@@ -623,12 +629,13 @@ defineOgImageComponent('Cambio', { title: t('title'), description: t('seoDescrip
 </script>
 <style scoped>
 .sales-directory {
-  max-width: 1280px;
-  /* 16px at the sides: the same x=28 edge as every page under the section bar (FamiliaNav). */
+  /* Sin tope propio: el ancho lo decide el marco del layout (`wide`, layouts/default.vue). 16px at the sides: the same x=28 edge as every page under the section bar (FamiliaNav). */
   padding: 12px 16px;
 }
-:where(.sales-directory) :where(h1, h2, h3, p) {
-  margin: 0;
+@layer vuetify-overrides.cu-reset {
+  :where(.sales-directory) :where(h1, h2, h3, p) {
+    margin: 0;
+  }
 }
 .sales-directory__header {
   padding: 12px 0 24px;
@@ -737,7 +744,9 @@ defineOgImageComponent('Cambio', { title: t('title'), description: t('seoDescrip
 }
 .sales-directory__grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  /* Tantas columnas como entren de 280: en la columna de siempre (~596) son las dos de antes, y en
+     el marco ancho del layout (`wide`) suman columnas del mismo tamaño en vez de estirar dos. */
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
   gap: 16px;
 }
 .sales-directory__empty {

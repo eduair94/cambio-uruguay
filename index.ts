@@ -76,6 +76,7 @@ import { ga4Configured } from "./classes/site-analytics/ga4";
 import { isPartialSyncRun } from "./classes/sync_health";
 import { emptyRealtime, fetchRealtime } from "./classes/site-analytics/realtime";
 import { POSITIONSTACK_REVERSE_URL, reverseGeocodeQuery } from "./classes/geo/positionstack";
+import { socialCardHandler } from "./classes/socialcards/route";
 import sentryInit from "./sentry";
 
 moment.tz.setDefault("America/Montevideo");
@@ -974,9 +975,11 @@ const main = async () => {
    *       Consumidor, MEF / Area Defensa del Consumidor), la fuente oficial:
    *       `precios.gub.uy` responde 301 hacia `www.precios.uy`.
    *
-   *       Lo que agrega esta API es el HISTORICO, que el origen no guarda: su
-   *       API devuelve solo el precio de hoy con su fecha y no tiene endpoint de
-   *       serie.
+   *       Lo que agrega esta API es la SERIE DIARIA por articulo el mismo dia,
+   *       que el comparador oficial no muestra: su API devuelve solo el precio
+   *       vigente con su fecha y no tiene endpoint de serie. El SIPC si guarda
+   *       su historico desde 2007 y publica los precios diarios como datos
+   *       abiertos, en un archivo anual que se actualiza cada tres meses.
    *     responses:
    *       200:
    *         description: Catalogo con minimo, mediana y maximo nacional por articulo
@@ -1498,6 +1501,10 @@ const main = async () => {
       return res.json({ generatedAt: null, windowDays: 0, checked: 0, quotes: [], available: false });
     }
   });
+
+  // La imagen de cada post de LinkedIn y X (classes/socialcards/). No va en la documentación de la
+  // API: la URL la arma y la firma el feed del app, y sin firma válida contesta 404.
+  server.get("social-card/:file", socialCardHandler);
 
   /**
    * @openapi

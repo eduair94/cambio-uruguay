@@ -6,6 +6,7 @@ FIRST VIEWPORT: Title with the key-facts strip, the cover photo with its counter
 FORM: A portal-style property page (Mercado Libre / InfoCasas grammar) with the site's provenance demoted to footnotes, never removed.
 -->
 <script setup lang="ts">
+import RentalPhotoFacts from '~/components/rentals/RentalPhotoFacts.vue'
 import BudgetPlanner from '~/components/rentals/BudgetPlanner.vue'
 import PropertyGallery from '~/components/rentals/PropertyGallery.vue'
 import { rentalPageMessages } from '~/utils/rentalPageMessages'
@@ -395,6 +396,19 @@ const branches = computed(() =>
         },
       ]
     : []
+)
+// La invitación del final (experimento A/B `seguimiento`): alquileres nuevos en el mismo barrio.
+declareFollowUpAlert(() =>
+  property.value?.department
+    ? {
+        kind: 'rental-search',
+        filters: {
+          department: property.value.department,
+          neighborhood: property.value.neighborhood || undefined,
+        },
+        hasHost: false,
+      }
+    : null
 )
 const nearbyLink = computed(() => ({
   path: localePath('/alquileres-uruguay'),
@@ -839,6 +853,9 @@ useHead(() => ({
             </ul>
           </template>
           <p class="rental-page__note">{{ t('sourceFacts') }}</p>
+          <!-- Lo que las FOTOS del aviso elegido muestran y el aviso no dice, rotulado como visto por
+               una IA (utils/photoFactsPublic.ts). Lo pide el navegador: no cambia el HTML de la ficha. -->
+          <RentalPhotoFacts :property-key="propertyKey" :listing-id="selectedOffer.listingId" />
         </section>
         <!-- La variación del AVISO elegido, no de la vivienda: la misma vivienda publicada en tres
              portales tiene tres precios pedidos, y promediarlos sería un número que nadie publicó. -->
@@ -1385,8 +1402,10 @@ useHead(() => ({
    was silently flattening seventeen blocks to zero — the amenity chips sat flush against their
    own heading. `:where()` scores zero, so the reset still clears the UA margins and every class
    below still wins. Medido en producción antes y después; ver docs/app/CSS_RESET_SPECIFICITY.md. */
-:where(.rental-page) :where(h1, h2, h3, p, ul, ol, dl, dd) {
-  margin: 0;
+@layer vuetify-overrides.cu-reset {
+  :where(.rental-page) :where(h1, h2, h3, p, ul, ol, dl, dd) {
+    margin: 0;
+  }
 }
 .rental-page h1 {
   font-size: clamp(1.35rem, 3vw, 1.75rem);
@@ -2121,9 +2140,11 @@ useHead(() => ({
   .rental-page__section:first-of-type {
     margin-top: 20px;
   }
+  /* 1003: above the sticky chip row, below Vuetify's app bar (1004), the drawer's scrim (1005)
+     and the drawer (1006), so the open menu covers this bar (fixedBarsBelowDrawer.test.ts). */
   .rental-page__mobile-action {
     position: fixed;
-    z-index: 1900;
+    z-index: 1003;
     inset: auto 0 0;
     display: grid;
     grid-template-columns: auto minmax(0, 1fr) auto;

@@ -1,6 +1,13 @@
 // app/tests/unit/payroll.test.ts
 import { describe, expect, it } from 'vitest'
-import { computePayroll, fonasaRate, nominalForLiquido, PAYROLL_UY } from '../../utils/payroll'
+import {
+  computeAguinaldoLiquido,
+  computePayroll,
+  fonasaRate,
+  marginalRate,
+  nominalForLiquido,
+  PAYROLL_UY,
+} from '../../utils/payroll'
 import { URUGUAY } from '../../utils/calculators'
 
 const BPC = URUGUAY.bpc // 6864 (2026)
@@ -96,11 +103,22 @@ describe('computePayroll — IRPF edges', () => {
     expect(r.irpf.tax).toBeGreaterThanOrEqual(0)
   })
 
-  it('drops the credit rate to 8% at or above 15 BPC of monthly nominal', () => {
-    const below = computePayroll({ nominal: 15 * BPC - 1 })
-    const atOrAbove = computePayroll({ nominal: 15 * BPC })
-    expect(below.irpf.creditRate).toBe(PAYROLL_UY.creditRateLow)
-    expect(atOrAbove.irpf.creditRate).toBe(PAYROLL_UY.creditRateHigh)
+  it('keeps the 14% credit rate up to and including 15 BPC, 8% above it', () => {
+    // Decreto 148/007 art. 63 («Hasta 15 BPC 14% / Más de 15 BPC 8%») and BPS Comunicado R 5/2026
+    // («≤ 102.960 14 %»). Until 2026-11-20 this module switched AT 15 BPC: $ 1.210 less in hand
+    // than `irpfCasos.estimateMonthlyWithholding` for the same $ 102.960.
+    expect(computePayroll({ nominal: 15 * BPC }).irpf.creditRate).toBe(PAYROLL_UY.creditRateLow)
+    expect(computePayroll({ nominal: 15 * BPC + 1 }).irpf.creditRate).toBe(
+      PAYROLL_UY.creditRateHigh
+    )
+  })
+
+  it('agrees with estimateMonthlyWithholding exactly at 15 BPC', async () => {
+    const { estimateMonthlyWithholding } = await import('../../utils/irpfCasos')
+    expect(computePayroll({ nominal: 15 * BPC }).irpf.tax).toBeCloseTo(
+      estimateMonthlyWithholding(15 * BPC).withholding,
+      0
+    )
   })
 
   it('a child raises the FONASA rate as well as adding an IRPF deduction', () => {
@@ -191,5 +209,102 @@ describe('nominalForLiquido (reverse mode)', () => {
   })
   it('returns 0 for a zero target', () => {
     expect(nominalForLiquido(0)).toBe(0)
+  })
+
+  // The líquido is NOT monotonic in the nominal: it drops when the nominal crosses 2,5 BPC (FONASA
+  // 3 % -> 4,5 %), 10 BPC (+6 % on the IRPF base) and 15 BPC (credit 14 % -> 8 %). A plain
+  // bisection could land on the far side of a drop and return a nominal much higher than needed:
+  // until 2026-11-20 a $ 55.000 target returned $ 69.542 although $ 68.640 already gives $ 55.010.
+  const STEPS = [2.5 * BPC, 10 * BPC, 15 * BPC]
+
+  it('returns the smallest nominal across a drop at 10 BPC and at 15 BPC', () => {
+    const a = nominalForLiquido(55000)
+    expect(a).toBeLessThanOrEqual(10 * BPC)
+    expect(Math.abs(computePayroll({ nominal: a }).liquido - 55000)).toBeLessThan(0.5)
+    const b = nominalForLiquido(76000)
+    expect(b).toBeLessThanOrEqual(15 * BPC)
+    expect(Math.abs(computePayroll({ nominal: b }).liquido - 76000)).toBeLessThan(0.5)
+  })
+
+  it('never skips a step that already reaches the target (10.000 to 250.000, every 250)', () => {
+    for (let target = 10000; target <= 250000; target += 250) {
+      const nominal = nominalForLiquido(target)
+      expect(Math.abs(computePayroll({ nominal }).liquido - target)).toBeLessThan(0.5)
+      for (const step of STEPS) {
+        if (step < nominal) expect(computePayroll({ nominal: step }).liquido).toBeLessThan(target)
+      }
+    }
+  })
+})
+
+describe('computeAguinaldoLiquido', () => {
+  it('descuenta jubilatorio, FONASA, FRL e IRPF a la tasa marginal del sueldo', () => {
+    // $ 50.000 por mes, seis meses: aguinaldo $ 25.000. FONASA 4,5 % (sueldo > 2,5 BPC, solo),
+    // IRPF 10 % (el sueldo pasa 7 BPC y no llega a 10).
+    const r = computeAguinaldoLiquido({ aguinaldo: 25000, sueldoMensual: 50000 })
+    expect(r.jubilatorio.amount).toBe(3750)
+    expect(r.fonasa).toEqual({ rate: 4.5, amount: 1125 })
+    expect(r.frl.amount).toBe(25)
+    expect(r.irpf).toEqual({ rate: 10, amount: 2500 })
+    expect(r.totalDescuentos).toBe(7400)
+    expect(r.liquido).toBe(17600)
+  })
+
+  it('la tasa de FONASA sale del sueldo del mes, no del aguinaldo', () => {
+    // El aguinaldo de $ 15.000 está por debajo de 2,5 BPC, el sueldo de $ 30.000 no.
+    expect(computeAguinaldoLiquido({ aguinaldo: 15000, sueldoMensual: 30000 }).fonasa.rate).toBe(
+      4.5
+    )
+    expect(
+      computeAguinaldoLiquido({ aguinaldo: 15000, sueldoMensual: 30000, hijos: 1 }).fonasa.rate
+    ).toBe(6)
+    expect(
+      computeAguinaldoLiquido({
+        aguinaldo: 15000,
+        sueldoMensual: 30000,
+        hijos: 2,
+        conyugeACargo: true,
+      }).fonasa.rate
+    ).toBe(8)
+  })
+
+  it('sin IRPF hasta 7 BPC de sueldo, y la tasa sube con el 6 % por encima de 10 BPC', () => {
+    expect(computeAguinaldoLiquido({ aguinaldo: 20000, sueldoMensual: 40000 }).irpf.amount).toBe(0)
+    // $ 80.000 + 6 % = $ 84.800: entre 10 y 15 BPC, 15 %.
+    expect(computeAguinaldoLiquido({ aguinaldo: 40000, sueldoMensual: 80000 }).irpf.rate).toBe(15)
+    // Justo en 7 BPC sigue en la franja de 0 %.
+    const bpc = URUGUAY.bpc
+    expect(computeAguinaldoLiquido({ aguinaldo: 1000, sueldoMensual: 7 * bpc }).irpf.rate).toBe(0)
+  })
+
+  it('avisa cuando el aguinaldo pasa el tope jubilatorio en vez de inventarlo', () => {
+    expect(
+      computeAguinaldoLiquido({ aguinaldo: 150000, sueldoMensual: 300000 }).superaTopeJubilatorio
+    ).toBe(true)
+    expect(
+      computeAguinaldoLiquido({ aguinaldo: 25000, sueldoMensual: 50000 }).superaTopeJubilatorio
+    ).toBe(false)
+  })
+
+  it('nunca da un líquido negativo ni mayor que el nominal', () => {
+    for (const sueldo of [0, 20000, 60000, 120000, 400000]) {
+      const r = computeAguinaldoLiquido({ aguinaldo: sueldo / 2, sueldoMensual: sueldo })
+      expect(r.liquido).toBeGreaterThanOrEqual(0)
+      expect(r.liquido).toBeLessThanOrEqual(r.aguinaldo)
+    }
+  })
+})
+
+describe('marginalRate', () => {
+  it('devuelve la tasa de la franja en la que cae la base', () => {
+    const brackets = [
+      { upTo: 100, rate: 0 },
+      { upTo: 200, rate: 10 },
+      { upTo: null, rate: 20 },
+    ]
+    expect(marginalRate(0, brackets)).toBe(0)
+    expect(marginalRate(100, brackets)).toBe(0)
+    expect(marginalRate(150, brackets)).toBe(10)
+    expect(marginalRate(5000, brackets)).toBe(20)
   })
 })

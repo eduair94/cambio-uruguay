@@ -194,6 +194,9 @@ history.replaceState.
           Los íconos, las notas y las fechas de versión se leyeron de las tiendas el
           {{ storesLabel }}.
         </template>
+        Las apps y webs que hacen desarrolladores uruguayos por su cuenta y que todavía no están en
+        las tiendas o no usa mucha gente están en
+        <NuxtLink :to="localePath('/apps-hechas-en-uruguay')">apps hechas en Uruguay</NuxtLink>.
         ¿Falta una app o cambió algo? Escribinos desde
         <NuxtLink :to="localePath('/contacto')">contacto</NuxtLink>.
       </p>
@@ -456,8 +459,10 @@ useHead(() => ({
 <style scoped>
 /* Reset en :where() también para la raíz (especificidad 0): con :is() el reset le ganaba a los
    márgenes del propio autor (memoria reset-css-is-vs-where, docs/app/CSS_RESET_SPECIFICITY.md). */
-:where(.ua-page) :where(p, h1, h2, h3, ul, ol) {
-  margin-top: 0;
+@layer vuetify-overrides.cu-reset {
+  :where(.ua-page) :where(p, h1, h2, h3, ul, ol) {
+    margin-top: 0;
+  }
 }
 .ua-eyebrow {
   margin-bottom: 8px;

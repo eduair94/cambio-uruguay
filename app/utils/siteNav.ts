@@ -600,7 +600,18 @@ export const NAV_SECTIONS: readonly NavSection[] = Object.freeze([
         priority: 0.8,
         changefreq: 'daily',
         fresh: true,
-        keywords: ['indicadores', 'unidad indexada', 'ui', 'ur', 'bpc', 'inflacion'],
+        // «up» y «unidad previsional» desde el 2026-11-29, el día que la UP dejó de ser la única
+        // de las tres unidades que el BCU publica sin página propia en este sitio.
+        keywords: [
+          'indicadores',
+          'unidad indexada',
+          'ui',
+          'ur',
+          'up',
+          'unidad previsional',
+          'bpc',
+          'inflacion',
+        ],
       },
       {
         to: '/apps-economia-uruguay',
@@ -645,6 +656,28 @@ export const NAV_SECTIONS: readonly NavSection[] = Object.freeze([
           'identidad digital tuid abitab',
           'app omnibus montevideo',
           'apps que todo uruguayo deberia tener',
+        ],
+      },
+      {
+        // Las apps y webs que hacen desarrolladores uruguayos por su cuenta. No entran en
+        // /apps-utiles-uruguay (sólo apps de tienda publicadas por quien presta el servicio); la
+        // lista nació del hilo «Recopilatorio apps uruguayas» de r/CharruaDevs (17/11/2026).
+        to: '/apps-hechas-en-uruguay',
+        labelKey: 'nav.appsHechasEnUruguay',
+        icon: 'mdi-cellphone-text',
+        priority: 0.6,
+        changefreq: 'monthly',
+        keywords: [
+          'apps uruguayas',
+          'apps hechas en uruguay',
+          'aplicaciones uruguayas',
+          'apps de desarrolladores uruguayos',
+          'software uruguayo',
+          'proyectos de charruadevs',
+          'luce',
+          'carpincho',
+          'subtitio',
+          'kiosko',
         ],
       },
     ],
@@ -1148,6 +1181,23 @@ export const NAV_SECTIONS: readonly NavSection[] = Object.freeze([
           'fondo de liquidez inmediata',
           'bind ahorro pesos',
           'plazo fijo vs rendimiento diario',
+        ],
+      },
+      {
+        to: '/conviene-pasar-dolares-a-pesos-uruguay',
+        labelKey: 'nav.dolaresAPesosRinden',
+        icon: 'mdi-swap-horizontal-circle-outline',
+        priority: 0.7,
+        changefreq: 'monthly',
+        keywords: [
+          'conviene pasar dolares a pesos',
+          'pasar dolares a pesos para que rindan',
+          'inversion violeta dolares',
+          'rendimientos mercado pago dolares',
+          'spread ida y vuelta dolar',
+          'dolar de equilibrio',
+          'calculadora rendimiento prex',
+          'carry trade uruguay',
         ],
       },
       {
@@ -2199,6 +2249,34 @@ export const NAV_SECTIONS: readonly NavSection[] = Object.freeze([
         ],
       },
       {
+        // El teletrabajo tiene ley propia desde 2021 (19.978) y reglamento desde 2022 (86/022), y
+        // el sitio no lo nombraba en ninguna página: la palabra sólo aparecía como keyword
+        // («teletrabajo vivienda») en este archivo y en `tools.ts`. Las preguntas que se buscan son
+        // de plata y las contesta la norma: quién pone el equipo, quién paga los servicios, cuántas
+        // horas podés no contestar y si la hora de más de un día es extra (no lo es: el exceso
+        // diario se compensa en la misma semana, art. 8).
+        to: '/teletrabajo-uruguay',
+        labelKey: 'nav.teletrabajo',
+        icon: 'mdi-laptop-account',
+        priority: 0.8,
+        changefreq: 'monthly',
+        fresh: true,
+        keywords: [
+          'teletrabajo uruguay',
+          'ley de teletrabajo uruguay',
+          'ley 19978',
+          'decreto 86022 teletrabajo',
+          'derecho a la desconexion uruguay',
+          'quien paga la luz en el teletrabajo',
+          'teletrabajo derechos uruguay',
+          'me pueden obligar a teletrabajar',
+          'volver a la oficina teletrabajo',
+          'teletrabajo horas extras uruguay',
+          'acuerdo de teletrabajo uruguay',
+          'teletrabajo hibrido uruguay',
+        ],
+      },
+      {
         to: '/licencias-especiales-uruguay',
         labelKey: 'nav.licenciasEspeciales',
         icon: 'mdi-calendar-heart',
@@ -2594,6 +2672,34 @@ export const NAV_SECTIONS: readonly NavSection[] = Object.freeze([
         ],
       },
       {
+        // «carne de manipulacion de alimentos» se busca como un precio y como un
+        // plazo, y afuera se contesta con UNA cifra. No hay una: el carné no es
+        // nacional. El Reglamento Bromatológico exige el carné de salud y pone la
+        // capacitación a cargo del empleador; el carné lo crea, lo cobra y lo
+        // fecha cada intendencia, así que sale $ 0 en Montevideo y $ 850 en
+        // Paysandú. Ninguna página del sitio lo contestaba.
+        to: '/carne-de-manipulacion-de-alimentos-uruguay',
+        labelKey: 'nav.carneManipulacionAlimentos',
+        icon: 'mdi-silverware-fork-knife',
+        priority: 0.8,
+        changefreq: 'monthly',
+        fresh: true,
+        keywords: [
+          'carne de manipulacion de alimentos',
+          'carne de manipulador de alimentos',
+          'carne de manipulacion de alimentos uruguay',
+          'cuanto sale el carne de manipulacion de alimentos',
+          'carne de manipulacion de alimentos montevideo',
+          'carne de manipulacion de alimentos online',
+          'curso de manipulacion de alimentos uruguay',
+          'certificado de habilitacion en manipulacion de alimentos',
+          'carne de manipulacion de alimentos canelones',
+          'carne de manipulacion de alimentos maldonado',
+          'cuanto dura el carne de manipulacion de alimentos',
+          'renovar carne de manipulacion de alimentos',
+        ],
+      },
+      {
         // «cuanto sale la libreta de conducir» se busca como precio y afuera se
         // contesta «depende de tu intendencia». Dejó de depender en 2023: el
         // Congreso de Intendentes y el Sucive unificaron la emisión en UR 1,25,
@@ -2770,7 +2876,7 @@ export const NAV_SECTIONS: readonly NavSection[] = Object.freeze([
           'vendedor registrado aduana',
           'tiendamia iva',
           'exoneracion iva estados unidos',
-          '1 de octubre 2026 aduana',
+          '1 de febrero 2027 aduana',
         ],
       },
       {
@@ -4095,6 +4201,30 @@ export const NAV_SECTIONS: readonly NavSection[] = Object.freeze([
         ],
       },
       {
+        // La guía `/guias/transferir-un-auto-uruguay` contesta el CÓMO. Esta página contesta el
+        // CUÁNTO (la libreta: el importe nacional del Texto Ordenado del SUCIVE) y compara lo que
+        // piden las nueve fuentes oficiales leídas, con su fecha. Son dos consultas distintas y
+        // por eso son dos URLs.
+        to: '/cuanto-sale-transferir-un-auto-uruguay',
+        labelKey: 'nav.transferirAutoCosto',
+        icon: 'mdi-car-key',
+        priority: 0.8,
+        changefreq: 'monthly',
+        fresh: true,
+        keywords: [
+          'cuanto sale transferir un auto uruguay',
+          'transferencia de auto uruguay',
+          'cambio de titularidad vehiculo uruguay',
+          'costo transferencia auto uruguay',
+          'libreta de propiedad precio uruguay',
+          'documento de identificacion vehicular',
+          'requisitos transferencia auto intendencia',
+          'transferencia vehiculo canelones',
+          'transferencia vehiculo maldonado',
+          'transferir una moto uruguay',
+        ],
+      },
+      {
         // El SOA aparecía en el sitio SÓLO como un ítem de costo (`utils/carAdvisor.ts`,
         // `/que-auto-comprar-uruguay`, `/conviene-auto-moto-o-omnibus-uruguay` lo suman al gasto
         // mensual) y en ninguna parte se decía qué cubre. El ángulo propio son las dos cosas que la
@@ -4598,6 +4728,24 @@ export const NAV_SECTIONS: readonly NavSection[] = Object.freeze([
         ],
       },
       {
+        to: '/emprendimientos-de-instagram-uruguay',
+        labelKey: 'nav.emprendimientosInstagram',
+        icon: 'mdi-instagram',
+        priority: 0.7,
+        changefreq: 'daily',
+        fresh: true,
+        keywords: [
+          'emprendimientos uruguayos instagram',
+          'emprendimientos instagram uruguay',
+          'tiendas de instagram uruguay',
+          'emprendimientos montevideo',
+          'tortas por encargo montevideo instagram',
+          'regalos originales uruguay',
+          'hecho en uruguay instagram',
+          'impresion 3d uruguay instagram',
+        ],
+      },
+      {
         to: '/cambios-de-precio-uruguay',
         labelKey: 'nav.cambiosDePrecio',
         icon: 'mdi-swap-vertical',
@@ -4666,6 +4814,75 @@ export const NAV_SECTIONS: readonly NavSection[] = Object.freeze([
         ],
       },
       {
+        // Computadoras y piezas usadas de Facebook Marketplace y Mercado Libre, cada PC comparada
+        // contra lo que salen hoy sus piezas (currency-computadoras). Va al lado de motos porque
+        // comparte la forma de directorio de avisos, no el tema.
+        to: '/computadoras-usadas-uruguay',
+        labelKey: 'nav.computadorasUsadas',
+        icon: 'mdi-laptop',
+        priority: 0.8,
+        changefreq: 'daily',
+        fresh: true,
+        keywords: [
+          'computadoras usadas uruguay',
+          'notebook usada uruguay',
+          'pc gamer usada uruguay',
+          'pc usada montevideo',
+          'placa de video usada uruguay',
+          'cuanto vale mi pc usada',
+        ],
+      },
+      {
+        // La tabla contra la que el directorio compara cada aviso, publicada sola: el precio de hoy
+        // de cada componente nuevo y usado, y cuánto sale armar unas PCs tipo.
+        to: '/precios-componentes-pc-uruguay',
+        labelKey: 'nav.preciosComponentesPc',
+        icon: 'mdi-chip',
+        priority: 0.7,
+        changefreq: 'daily',
+        fresh: true,
+        keywords: [
+          'precio placa de video uruguay',
+          'cuanto sale armar una pc uruguay',
+          'precio procesador uruguay',
+          'precio memoria ram uruguay',
+          'componentes de pc uruguay',
+          'armar pc gamer uruguay precio',
+        ],
+      },
+      {
+        // Las computadoras usadas que piden bastante menos que sus iguales o sus piezas, con la
+        // regla de las oportunidades de autos (24/11/2026).
+        to: '/oportunidades-computadoras-usadas-uruguay',
+        labelKey: 'nav.oportunidadesComputadoras',
+        icon: 'mdi-tag-arrow-down-outline',
+        priority: 0.7,
+        changefreq: 'daily',
+        fresh: true,
+        keywords: [
+          'notebook usada barata uruguay',
+          'oportunidades computadoras usadas',
+          'pc gamer barata uruguay',
+          'ofertas notebooks usadas montevideo',
+        ],
+      },
+      {
+        // Cuánto se pide por una notebook usada por marca, procesador, generación, RAM y chip de Mac.
+        to: '/precios-notebooks-usadas-uruguay',
+        labelKey: 'nav.preciosNotebooks',
+        icon: 'mdi-chart-box-outline',
+        priority: 0.7,
+        changefreq: 'daily',
+        fresh: true,
+        keywords: [
+          'precio notebook usada uruguay',
+          'cuanto sale una notebook usada',
+          'precio macbook usada uruguay',
+          'precio macbook air m1 uruguay',
+          'notebook i5 usada precio',
+        ],
+      },
+      {
         to: '/monopatines-electricos-uruguay',
         labelKey: 'nav.monopatines',
         icon: 'mdi-scooter-electric',
@@ -4695,6 +4912,24 @@ export const NAV_SECTIONS: readonly NavSection[] = Object.freeze([
           'e-bike uruguay',
           'bici electrica usada',
           'normativa bicicleta electrica uruguay',
+        ],
+      },
+      {
+        to: '/productos-que-te-cambian-la-vida-uruguay',
+        labelKey: 'nav.productosVida',
+        icon: 'mdi-lightbulb-on-outline',
+        priority: 0.7,
+        changefreq: 'daily',
+        fresh: true,
+        keywords: [
+          'productos que te cambian la vida',
+          'que producto te cambio la vida reddit uruguay',
+          'mejores compras mercado libre uruguay',
+          'precio freidora de aire uruguay',
+          'precio lavavajillas uruguay',
+          'precio aspiradora robot uruguay',
+          'calientacama precio',
+          'secarropas precio uruguay',
         ],
       },
       {
@@ -4816,6 +5051,23 @@ export const NAV_SECTIONS: readonly NavSection[] = Object.freeze([
         ],
       },
       {
+        to: '/quienes-usan-cambio-uruguay',
+        labelKey: 'showcase.nav',
+        icon: 'mdi-account-group-outline',
+        priority: 0.5,
+        changefreq: 'monthly',
+        keywords: [
+          'quién usa',
+          'casos de uso',
+          'widget cotización',
+          'cotización del día en mi web',
+          'iframe dólar',
+          'api cotizaciones',
+          'diario norte',
+          'el tema de hoy',
+        ],
+      },
+      {
         to: '/api-cotizacion-intradia',
         labelKey: 'intradayApi.nav',
         icon: 'mdi-chart-timeline-variant',
@@ -4932,6 +5184,23 @@ export const NAV_SECTIONS: readonly NavSection[] = Object.freeze([
         priority: 0.5,
         changefreq: 'monthly',
         keywords: ['contacto', 'escribir', 'soporte', 'mail'],
+      },
+      {
+        // El registro público de mejoras y arreglos (utils/siteChangelog.ts).
+        to: '/novedades',
+        labelKey: 'legal.changelogNav',
+        icon: 'mdi-update',
+        priority: 0.5,
+        changefreq: 'weekly',
+        keywords: [
+          'novedades',
+          'changelog',
+          'actualizaciones',
+          'mejoras',
+          'arreglos',
+          'cambios del sitio',
+          'que hay de nuevo',
+        ],
       },
       {
         to: '/mapa-del-sitio',
@@ -5064,11 +5333,16 @@ export const EXCLUDED_ROUTES: readonly string[] = Object.freeze([
   '/equipar-casa-uruguay/mi-lista',
   '/widget',
   '/cuenta',
+  // The ad-free donation: account plumbing, noindex, reached from the account menu and the
+  // donation card, never from the navigation.
+  '/cuenta/sin-publicidad',
   // The owner's Search Console dashboard: not content, not for readers, and its whole point is that
   // the queries it renders never become a public page.
   '/estadisticas-de-busqueda',
   // El ranking privado de páginas por visita (GA4): la lista de trabajo del sitio, no contenido.
   '/estadisticas-por-pagina',
+  // El tablero privado de uso (Cloudflare, GA4, indexación, opiniones): tráfico por página, no contenido.
+  '/estadisticas-de-uso',
   // La encuesta de quienes usan los alquileres: se llega desde los correos y desde la pregunta al
   // final de los resultados, no es contenido para buscadores. Y su panel privado de lectura.
   '/opinion-alquileres',
@@ -5094,6 +5368,8 @@ export const EXCLUDED_ROUTES: readonly string[] = Object.freeze([
   // para "comparar autos usados" es /comparar-autos-usados-uruguay (modelos); se llega desde el
   // directorio, las tarjetas y cada ficha.
   '/autos-usados-uruguay/comparar',
+  // El de avisos de motos, igual (23/11/2026).
+  '/motos-usadas-uruguay/comparar',
 ])
 
 /**
@@ -5122,6 +5398,10 @@ export const DYNAMIC_ROUTE_KEYS: Readonly<Record<string, string>> = Object.freez
   'venta-viviendas-uruguay/[key]': 'consumer',
   'autos-usados-uruguay/[key]': 'consumer',
   'motos-usadas-uruguay/[key]': 'consumer',
+  'motos-usadas-uruguay/aviso/[key]': 'consumer',
+  // La ficha de cada aviso de computadora o pieza usada (noindex, vence en días). Misma sección que
+  // su directorio.
+  'computadoras-usadas-uruguay/aviso/[slug]': 'consumer',
   'autos-usados-uruguay/precios/[slug]': 'consumer',
   'inmobiliarias-uruguay/[key]': 'consumer',
   'blog/[slug]': 'news',
@@ -5149,6 +5429,10 @@ export const DYNAMIC_ROUTE_KEYS: Readonly<Record<string, string>> = Object.freez
   // Una ficha por tienda de /tiendas-online-uruguay. Los slugs son el registro curado de
   // utils/storeDirectory.ts; misma sección que el hub.
   'tiendas-online-uruguay/[tienda]': 'consumer',
+  // /emprendimientos-de-instagram-uruguay: una página por rubro de la taxonomía
+  // (utils/emprendimientos.ts) y una ficha por cuenta publicada (noindex). Misma sección que el hub.
+  'emprendimientos-de-instagram-uruguay/[rubro]': 'consumer',
+  'emprendimientos-de-instagram-uruguay/cuenta/[handle]': 'consumer',
   // Una página por modelo de celular (marca+familia+almacenamiento) de /celulares-uruguay. El slug
   // es la propia `key` del modelo (classes/phones/identify.ts) y GET /api/phones/<slug> es la
   // misma fuente que decide si existe.
@@ -5317,18 +5601,37 @@ const TYPE_ORDER: Readonly<Record<SearchType, number>> = Object.freeze({
   casa: 8,
 })
 
-/** Runs only when the tiered pass finds nothing: a bounded single-typo rescue. */
+/**
+ * Runs only when the tiered pass finds nothing: a bounded typo rescue (at most two edits against
+ * a title word). With one token, that token is rescued as before. With more than one, every token
+ * of 4+ characters has to land in the document, in its text or as a near-miss of a title word
+ * (shorter ones count only when present): rescuing only the
+ * longest token and ignoring the rest let one word propose anything ("subaru impreza" -> impreza
+ * ~ empresa -> "Qué empresa abrir"), while the typo in "canadiense dolr" is the short word.
+ */
 function didYouMean(tokens: string[], docs: readonly SearchDoc[]): SearchResult[] {
   const q = tokens.reduce((longest, t) => (t.length > longest.length ? t : longest), '')
   if (q.length < 4) return []
+  const multi = tokens.length > 1
   const out: SearchResult[] = []
   for (const doc of docs) {
-    let best = 3
-    for (const word of doc._title.split(/[\s-]+/)) {
-      const d = levenshtein(q, word, 2)
-      if (d < best) best = d
+    const words = doc._title.split(/[\s-]+/)
+    let worst = 0
+    for (const token of tokens) {
+      let best = 3
+      if (multi && doc._hay.includes(token)) best = 0
+      // A short word absent from the document ("hoy", "en", "uy") neither vetoes nor scores:
+      // "cotizacon hoy" is still the cotización typo.
+      else if (multi && token.length < 4) continue
+      else if (token.length >= 4)
+        for (const word of words) {
+          const d = levenshtein(token, word, 2)
+          if (d < best) best = d
+        }
+      if (best > worst) worst = best
+      if (worst > 2) break
     }
-    if (best <= 2) out.push({ doc, score: 2 - best, suggestion: true })
+    if (worst <= 2) out.push({ doc, score: 2 - worst, suggestion: true })
   }
   return out
     .sort((a, b) => b.score - a.score || TYPE_ORDER[a.doc.type] - TYPE_ORDER[b.doc.type])

@@ -34,6 +34,15 @@
             </p>
           </header>
 
+          <!-- La herramienta de la guía (hoy sólo la calculadora de jubilaciones). Va en el HTML de
+               todos y critical.css la muestra sólo en el brazo `b` del experimento A/B
+               `jubilaciones` (utils/abTests.ts): mostrarla al hidratar movería la página. -->
+          <GuidesJubilacionesEstimator
+            v-if="guide.widget === 'aumento-jubilaciones'"
+            class="ab-jubilaciones mb-6"
+            :minimum-anchor="minimumAnchor"
+          />
+
           <VDivider class="mb-6" />
 
           <!-- Sections -->
@@ -116,6 +125,27 @@
               <ClientOnly v-if="i === 0 && adsOn">
                 <AdSlot placement="in-article" class="mb-6" />
               </ClientOnly>
+              <!-- Las primeras recomendaciones de la guía, ADENTRO del artículo (utils/guideReading
+                   → guideInlineNext): la lista del final cae en la pantalla 17 del teléfono. En el
+                   HTML del servidor, como la del final. -->
+              <nav
+                v-if="inlineNext && i === inlineNext.afterSection"
+                class="guide-next guide-next--inline mb-6"
+                :aria-label="readingT('guideReading.inlineNext')"
+                data-link-area="guide_inline_next"
+              >
+                <p class="guide-next-label text-overline mb-0">
+                  {{ readingT('guideReading.inlineNext') }}
+                </p>
+                <ul class="guide-next-list">
+                  <li v-for="link in inlineNext.links" :key="link.to">
+                    <NuxtLink :to="localePath(link.to)">
+                      <span>{{ link.label }}</span>
+                      <VIcon size="18" aria-hidden="true">mdi-arrow-right</VIcon>
+                    </NuxtLink>
+                  </li>
+                </ul>
+              </nav>
             </template>
           </article>
 
@@ -221,8 +251,8 @@ import { adDensityForPath } from '~/utils/ads'
 import { authorReference } from '~/utils/authorEntity'
 import { measurementContext, measurementPath } from '~/utils/engagementMeasurement'
 import { hubOfGuide } from '~/utils/guideHubs'
-import { getGuide } from '~/utils/guides'
-import { guideNextSteps, guideSectionIds } from '~/utils/guideReading'
+import { getGuide, guideCanonicalPath, isGuideConsolidated } from '~/utils/guides'
+import { guideInlineNext, guideNextSteps, guideSectionIds } from '~/utils/guideReading'
 import { guideReadingMessages } from '~/utils/guideReadingMessages'
 
 // Reject unknown slugs at the route guard so they 404 (on SSR and client nav)
@@ -246,8 +276,16 @@ const guide = computed(() => getGuide(slug.value))
 const hub = computed(() => hubOfGuide(slug.value))
 const adsOn = computed(() => adDensityForPath(route.path) !== 'none')
 const sectionIds = computed(() => guideSectionIds(guide.value?.sections ?? []))
+/** Dónde explica la guía la jubilación mínima: la calculadora enlaza ahí a quien cobra cerca. */
+const minimumAnchor = computed(() => {
+  const index = (guide.value?.sections ?? []).findIndex(s => /m[ií]nima/i.test(s.heading))
+  return index >= 0 ? sectionIds.value[index] : undefined
+})
 const nextSteps = computed(() =>
   guide.value ? guideNextSteps(guide.value, hub.value?.resources) : []
+)
+const inlineNext = computed(() =>
+  guide.value ? guideInlineNext(guide.value, nextSteps.value) : null
 )
 const contents = computed(() => {
   const current = guide.value
@@ -288,7 +326,12 @@ if (!guide.value) {
 const { canRender } = useAffiliates()
 const affiliateIds = computed(() => (guide.value?.affiliateIds ?? []).filter(id => canRender(id)))
 
-const canonicalUrl = computed(() => `https://cambio-uruguay.com/guias/${slug.value}`)
+// La canónica de una guía consolidada es la página raíz que se quedó con su intención, no ella
+// misma: `Guide.consolidatedInto` explica por qué el par no se arregla borrando una de las dos.
+// Todo lo que declara "dónde vive esto" —canonical, `og:url`, el `@id` del JSON-LD y el botón de
+// compartir— sale de acá, así que las señales no pueden decir dos cosas distintas.
+const canonicalUrl = computed(() => `https://cambio-uruguay.com${guideCanonicalPath(slug.value)}`)
+const consolidated = computed(() => isGuideConsolidated(slug.value))
 
 const updatedDisplay = computed(() =>
   guide.value
@@ -319,6 +362,9 @@ useSeoMeta({
   twitterCard: 'summary_large_image',
   twitterTitle: () => guide.value?.title ?? 'Guía',
   twitterDescription: () => guide.value?.description ?? '',
+  // `follow` y no `noindex, nofollow`: la guía consolidada sigue enlazando a media docena de
+  // páginas del sitio y su valor está justamente en seguir pasando esa autoridad.
+  robots: () => (consolidated.value ? 'noindex, follow' : 'index, follow'),
 })
 
 // Article + BreadcrumbList JSON-LD for rich results, with author Eduardo Airaudo
@@ -557,6 +603,15 @@ useHead({
 .guide-next h2 {
   margin-top: 0;
   margin-bottom: 12px;
+}
+
+/* La versión de adentro del artículo: la misma lista, sin título de sección. */
+.guide-next--inline {
+  padding-block: 12px;
+}
+
+.guide-next-label {
+  color: rgba(var(--v-theme-on-surface), 0.72);
 }
 
 .guide-next-list a {

@@ -45,6 +45,7 @@ const NO_RELATED = [
   '/cuenta',
   '/conectar',
   '/contacto',
+  '/novedades',
   '/offline',
   '/estado',
   '/buscar',
@@ -73,6 +74,7 @@ const NEVER_SUGGEST = new Set<string>([
   '/estado',
   '/conectar',
   '/contacto',
+  '/novedades',
   '/mapa-del-sitio',
   '/privacidad',
   '/terminos',
@@ -331,6 +333,27 @@ export const OPPORTUNITY_RELATED = {
  * `tests/unit/relatedPages.test.ts` fails if any target here stops existing.
  */
 export const CURATED: Readonly<Record<string, readonly string[]>> = Object.freeze({
+  // Las tres páginas sueltas con más entradas (GA4, 28/11/2026) llevan el bloque de arriba
+  // (`RelatedInline`) desde ese día: su siguiente pregunta es la que la propia página nombra al final,
+  // a 12–27 pantallas en el celular. El motor elegía vecinas por palabras («deuda» → gastos comunes,
+  // auto con deuda); acá van las que la página misma recomienda.
+  '/que-pasa-si-no-pago-antel': [
+    '/factura-de-ute-uruguay',
+    '/factura-de-ose-uruguay',
+    '/salir-del-clearing',
+    '/saldar-deudas-uruguay',
+    '/defensa-al-consumidor-uruguay',
+  ],
+  '/denunciar-ruidos-molestos-uruguay': [
+    '/a-quien-le-reclamo-uruguay',
+    '/defensa-al-consumidor-uruguay',
+    '/alquilar-en-uruguay',
+  ],
+  '/trabajo-para-menores-de-edad-uruguay': [
+    '/cuanto-me-tienen-que-pagar-uruguay',
+    '/denunciar-trabajo-en-negro-uruguay',
+    '/salud-financiera',
+  ],
   // Used cars: the buyer's next questions are debts, fines, running costs and the licence.
   '/autos-usados-uruguay': [
     '/oportunidades-autos-usados-uruguay',
@@ -424,9 +447,18 @@ export const CURATED: Readonly<Record<string, readonly string[]>> = Object.freez
   // Apps útiles: lo que sigue es plata (las de economía), trámites y el aviso de estafas.
   '/apps-utiles-uruguay': [
     '/apps-economia-uruguay',
+    '/apps-hechas-en-uruguay',
     '/certificados-bps-uruguay',
     '/a-quien-le-reclamo-uruguay',
     '/estafas-uruguay',
+  ],
+  // Las apps que hacen desarrolladores de acá: lo que sigue son las oficiales, las de plata (que ya
+  // tienen su sección de comunidad) y cómo ve la comunidad el trabajo en software.
+  '/apps-hechas-en-uruguay': [
+    '/apps-utiles-uruguay',
+    '/apps-economia-uruguay',
+    '/mercado-it-uruguay',
+    '/que-empresa-abrir-uruguay',
   ],
   // Quien vino por las apps de plata casi siempre busca también las del Estado.
   '/apps-economia-uruguay': [
@@ -479,6 +511,12 @@ export const CURATED: Readonly<Record<string, readonly string[]>> = Object.freez
     '/impuestos-inversiones-uruguay',
     '/indicadores',
     '/salud-financiera',
+  ],
+  // IVA: the next question is how much of it comes back with a card, and what an import pays.
+  '/herramientas/calculadora-iva': [
+    '/descuento-de-iva-con-tarjeta-uruguay',
+    '/impuesto-temu-uruguay',
+    '/franquicia-aduana-uruguay',
   ],
   '/herramientas/calculadora-sueldo-liquido': [
     '/cuanto-me-tienen-que-pagar-uruguay',
@@ -573,6 +611,58 @@ export const CURATED: Readonly<Record<string, readonly string[]>> = Object.freez
     '/alquileres-uruguay',
     '/primer-alquiler-uruguay',
     '/sillas-escritorio-uruguay',
+  ],
+  // Lo que r/uruguay dijo que le cambió la vida: el lector sigue comparando precios de compras de
+  // la casa y del día a día. Ninguna ruta de su propio tema (alquiler y vivienda): «Más sobre este
+  // tema» ya las muestra y RelatedPages las descartaría (temaVecinosRutas).
+  // Quien recorre emprendimientos de Instagram está comprando algo chico o un regalo, y antes de
+  // pagarle a una cuenta conviene saber qué hacer si sale mal.
+  // Quien compara una computadora usada está por gastar en tecnología y le compra a un particular:
+  // antes de pagar conviene saber qué hacer si sale mal, y si el precio de la tienda es real. Las
+  // vecinas de su propio tema (celulares, la calculadora de importación, tiendas online) ya las
+  // muestra «Más sobre este tema», y la tabla de componentes va en la barra de la familia: acá no
+  // se repiten (RelatedPages las descartaría).
+  '/computadoras-usadas-uruguay': [
+    '/estafas-uruguay',
+    '/ciberlunes-y-black-friday-uruguay',
+    '/cambios-de-precio-uruguay',
+    '/sillas-escritorio-uruguay',
+    '/mercado-it-uruguay',
+  ],
+  // Las dos páginas nuevas de la familia (24/11/2026): las mismas vecinas que el directorio. Las
+  // hermanas de la familia y las del tema ya las muestran la barra y «Más sobre este tema».
+  '/oportunidades-computadoras-usadas-uruguay': [
+    '/estafas-uruguay',
+    '/ciberlunes-y-black-friday-uruguay',
+    '/cambios-de-precio-uruguay',
+    '/sillas-escritorio-uruguay',
+  ],
+  '/precios-notebooks-usadas-uruguay': [
+    '/ciberlunes-y-black-friday-uruguay',
+    '/cambios-de-precio-uruguay',
+    '/sillas-escritorio-uruguay',
+    '/mercado-it-uruguay',
+  ],
+  '/precios-componentes-pc-uruguay': [
+    '/ciberlunes-y-black-friday-uruguay',
+    '/cambios-de-precio-uruguay',
+    '/sillas-escritorio-uruguay',
+    '/estafas-uruguay',
+  ],
+  '/emprendimientos-de-instagram-uruguay': [
+    '/tiendas-online-uruguay',
+    '/estafas-uruguay',
+    '/productos-que-te-cambian-la-vida-uruguay',
+    '/ciberlunes-y-black-friday-uruguay',
+    '/cambios-de-precio-uruguay',
+  ],
+  '/productos-que-te-cambian-la-vida-uruguay': [
+    '/sillas-escritorio-uruguay',
+    '/precios-de-supermercado-uruguay',
+    '/ciberlunes-y-black-friday-uruguay',
+    '/cambios-de-precio-uruguay',
+    '/tiendas-online-uruguay',
+    '/bicicletas-electricas-uruguay',
   ],
   '/herramientas/costo-de-vida': [
     OPPORTUNITIES_PATH,

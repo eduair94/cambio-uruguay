@@ -9,7 +9,17 @@ on:
     # `ready_for_review` además de los tres de siempre: un borrador que pasa a listo tiene que
     # volver a correr para que el job `automerge` de abajo lo vea.
     types: [opened, synchronize, reopened, ready_for_review]
+  # Un dispatch (el del job `automerge` o uno a mano) corre los dos deploys, y cada script del VPS
+  # decide solo si hay algo que compilar: compara la huella de lo que compila (árbol de git, deps,
+  # Node, .env) con la que dejó el build que está sirviendo, y si coinciden saltea el build. Así una
+  # ráfaga de merges no recompila N veces el mismo `main`, y un PR que no tocó `app/` no paga un
+  # `nuxt build` de 12 minutos. `force` es la escotilla para recompilar igual.
   workflow_dispatch:
+    inputs:
+      force:
+        description: 'Recompilar aunque el VPS ya sirva un build con la misma huella'
+        type: boolean
+        default: false
 
 # PR checks can replace older PR checks without waiting for a production build.
 # Production deploys stay serialized and are never cancelled during a swap/reload.
@@ -44,17 +54,36 @@ jobs:
       # `npm install`, not `npm ci` — same as the server's deploy.sh. The cache
       # above only warms ~/.npm; it does not change how the tree is resolved.
       - run: npm install --force --no-audit --no-fund
+      - run: npm run test
+
+  # Lint corre en paralelo con los tests y no detrás de ellos: en el mismo job eran 2m18s de lint y
+  # 2m28s de tests en fila (run 45235277631), con los dos en el camino crítico del deploy.
+  lint:
+    name: Lint
+    needs: changes
+    if: github.event_name == 'workflow_dispatch' || needs.changes.outputs.appTests == 'true'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - run: npm install --force --no-audit --no-fund
       # Lint gates the deploy too, and not for tidiness: the guide-expansion bot
       # on the VPS runs `npm run lint` before it publishes anything, so a single
       # unformatted file merged to `main` makes EVERY expansion fail with the
       # same `prettier/prettier` wall until someone reformats it by hand. Nothing
       # in CI used to notice — `npm run test` passes on unformatted code.
       - run: npm run lint
-      - run: npm run test
 
   deploy:
     name: Zero-downtime deploy
-    needs: [secret-scan, test, backend-test, changes]
+    needs: [secret-scan, lint, test, backend-test, changes]
     # Deploy only for pushes to main (and manual dispatch on main); never for PRs
     # — AND only when the push actually touched the Nuxt app.
     #
@@ -66,10 +95,22 @@ jobs:
     # workflow has had a path filter since it was written; the app half never
     # got one.
     #
-    # `workflow_dispatch` deliberately bypasses the gate: it is the escape hatch
-    # for redeploying the current main by hand (recovering a bad server state,
-    # forcing a rebuild after an out-of-band change), and dorny/paths-filter has
-    # no meaningful base to diff against on a manual run anyway.
+    # `workflow_dispatch` deliberately bypasses the gate (dorny/paths-filter has
+    # no meaningful base to diff against on a manual run). It no longer means
+    # "rebuild": the job asks the server (`deploy.sh --check`) and skips the build
+    # when the app tree, the deps, Node and app/.env all match the fingerprint
+    # stored in the live `.output`, and the app still answers 200. The `force`
+    # input is the escape hatch for rebuilding anyway (recovering a bad server
+    # state the health check cannot see).
+    #
+    # WHERE it builds (since 2026-11-27): on this runner, not on the server. From
+    # 26/11 16:30 to 27/11 three server builds in a row stalled for hours in the
+    # Nitro stage, with the box at 56-57 of 62 GB used by other projects and
+    # 13-16 GB in swap; the first one held this queue for GitHub's 6-hour limit.
+    # The same `nuxt build` takes under 6 minutes here (E2E has built it on this
+    # runner since 2026-09-18). The server only checks, swaps and reloads:
+    # `deploy.sh --artifact`, with the same candidate SSR check and health checks
+    # as before. The manual fallback is still `bash scripts/deploy.sh` on the box.
     #
     # Safe to gate on `app/**` because the Nuxt app is self-contained: no
     # workspaces, no `file:` deps, no alias in nuxt.config pointing outside
@@ -80,22 +121,36 @@ jobs:
     if: >-
       !cancelled() &&
       needs.secret-scan.result == 'success' &&
+      needs.lint.result == 'success' &&
       needs.test.result == 'success' &&
       (needs.backend-test.result == 'success' || needs.backend-test.result == 'skipped') &&
       github.ref == 'refs/heads/main' &&
       (github.event_name == 'workflow_dispatch' ||
       (github.event_name == 'push' && needs.changes.outputs.app == 'true'))
     runs-on: ubuntu-latest
+    # A stuck build must not hold the `production-deploy` queue for GitHub's default 6 hours, which
+    # is what the first stalled server build did on 2026-11-26. Here the build takes ~6 minutes and
+    # the publish on the server a few more.
+    timeout-minutes: 40
+    env:
+      # Path to the app dir on the server. Override with a repo variable if it ever moves. The build
+      # runs at this SAME path on the runner (see "Mount the checkout at the server's path").
+      APP_DIR: ${{ vars.DEPLOY_APP_DIR || '/root/cambio-uruguay/app' }}
+      FORCE: ${{ github.event_name == 'workflow_dispatch' && inputs.force && 'true' || 'false' }}
     steps:
-      - name: Run remote deploy over SSH
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+
+      - name: Open SSH to the server
         env:
           SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
           HOST: ${{ secrets.DEPLOY_HOST }}
           PORT: ${{ secrets.DEPLOY_PORT }}
           DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
-          # Path to the app dir on the server. Override with a repo variable if
-          # it ever moves; defaults to the documented location in deploy.sh.
-          APP_DIR: ${{ vars.DEPLOY_APP_DIR || '/root/cambio-uruguay/app' }}
         run: |
           set -euo pipefail
           : "${SSH_KEY:?missing repository secret DEPLOY_SSH_KEY}"
@@ -108,12 +163,113 @@ jobs:
           chmod 600 ~/.ssh/deploy_key
           # Pin the host key (TOFU on first run) so the SSH session can't be MITM'd.
           ssh-keyscan -p "$PORT" -H "$HOST" >> ~/.ssh/known_hosts 2>/dev/null
+          # One alias for the steps below, so none of them repeats host, port, user or key.
+          printf 'Host prod\n  HostName %s\n  Port %s\n  User %s\n  IdentityFile ~/.ssh/deploy_key\n  IdentitiesOnly yes\n  ServerAliveInterval 30\n' \
+            "$HOST" "$PORT" "$DEPLOY_USER" > ~/.ssh/config
+          chmod 600 ~/.ssh/config
 
-          # deploy.sh pulls main, builds into a staging dir, atomically swaps
-          # .output and `pm2 reload`s — the live site never goes down.
-          ssh -i ~/.ssh/deploy_key -p "$PORT" -o IdentitiesOnly=yes \
-            "$DEPLOY_USER@$HOST" \
-            "cd '$APP_DIR' && bash scripts/deploy.sh"
+      # nitro.externals.trace is false (nuxt.config): the server bundle imports vue, mongoose,
+      # firebase-admin and ~40 more packages by ABSOLUTE path from app/node_modules, and at run time
+      # it resolves them from the SERVER's app/node_modules. Built under the runner's workspace path,
+      # none of those imports would exist on the server. So the checkout is bind-mounted at the
+      # server's path and built there; scripts/externals-versions.mjs then records the versions it
+      # was built against, and the server refuses to swap if its own node_modules differ.
+      # (/root is made traversable only on this throwaway VM.)
+      - name: Mount the checkout at the server's path
+        run: |
+          set -euo pipefail
+          repo="${APP_DIR%/app}"
+          sudo chmod 755 /root
+          sudo mkdir -p "$repo"
+          sudo mount --bind "$GITHUB_WORKSPACE" "$repo"
+          test -f "$APP_DIR/nuxt.config.ts"
+
+      # Nuxt bakes app/.env into the server bundle (runtimeConfig defaults) and the file only exists
+      # on the server. It is never printed, and the last step removes it, the build and the key.
+      # The output that carries it goes straight to the server: never an Actions artifact, which on
+      # a public repository anyone can download.
+      - name: Bring app/.env from the server
+        run: |
+          set -euo pipefail
+          umask 077
+          ssh prod "cat '$APP_DIR/.env'" > "$APP_DIR/.env"
+          test -s "$APP_DIR/.env"
+
+      # The same recipe as build_fingerprint() in scripts/deploy.sh, computed BEFORE npm install,
+      # which may rewrite the lockfile. Node is this runner's.
+      - name: Fingerprint the build
+        id: fp
+        working-directory: ${{ env.APP_DIR }}
+        run: |
+          set -euo pipefail
+          tree="$(git rev-parse --verify -q 'HEAD:app')"
+          deps="$(cat package.json package-lock.json | sha256sum | cut -d' ' -f1)"
+          env_sum="$(sha256sum .env | cut -d' ' -f1)"
+          fp="$(printf 'app-tree=%s deps=%s node=%s env=%s\n' "$tree" "$deps" "$(node --version)" "$env_sum" |
+            sha256sum | cut -d' ' -f1)"
+          echo "fingerprint=$fp" >> "$GITHUB_OUTPUT"
+          echo "Fingerprint ${fp:0:12} (app tree ${tree:0:12}, node $(node --version))"
+
+      # deploy.sh --check syncs the server tree, installs nothing and only answers. On the first run
+      # after this change the server still has the old deploy.sh: it pulls, sees itself changed and
+      # re-executes the new one with the same arguments before doing anything else.
+      - name: Ask the server whether this build is already live
+        id: decide
+        if: env.FORCE != 'true'
+        env:
+          FP: ${{ steps.fp.outputs.fingerprint }}
+        run: |
+          set -euo pipefail
+          ssh prod "cd '$APP_DIR' && bash scripts/deploy.sh --check $FP" | tee "$RUNNER_TEMP/check.log"
+          if grep -q 'DEPLOY_DECISION=skip' "$RUNNER_TEMP/check.log"; then
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Install dependencies
+        if: steps.decide.outputs.skip != 'true'
+        working-directory: ${{ env.APP_DIR }}
+        run: npm install --force --no-audit --no-fund
+
+      # Same flags as the server build had: 12 GB of heap (the build's peak passed 10 GB with the 35
+      # locales, see scripts/deploy.sh). The runner has 16 GB.
+      - name: Build
+        if: steps.decide.outputs.skip != 'true'
+        working-directory: ${{ env.APP_DIR }}
+        env:
+          NODE_OPTIONS: --max-old-space-size=12288
+        run: npx nuxt build
+
+      - name: Package the build
+        id: pack
+        if: steps.decide.outputs.skip != 'true'
+        working-directory: ${{ env.APP_DIR }}
+        run: |
+          set -euo pipefail
+          test -f .output/server/index.mjs
+          node scripts/externals-versions.mjs write .output
+          tar -C .output -czf "$RUNNER_TEMP/app-output.tgz" .
+          echo "sha256=$(sha256sum "$RUNNER_TEMP/app-output.tgz" | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+          du -h "$RUNNER_TEMP/app-output.tgz"
+
+      # deploy.sh --artifact: checksum, unpack into the staging dir, external package versions,
+      # candidate SSR on a side port, swap, rolling reload, health checks, edge purge. Anything that
+      # fails before the swap leaves the live site untouched, and the tarball is deleted either way.
+      - name: Publish on the server
+        if: steps.decide.outputs.skip != 'true'
+        env:
+          FP: ${{ steps.fp.outputs.fingerprint }}
+          SUM: ${{ steps.pack.outputs.sha256 }}
+        run: |
+          set -euo pipefail
+          remote=".cache/cambio-uruguay-deploy/app-$GITHUB_SHA.tgz"
+          ssh prod "umask 077 && mkdir -p .cache/cambio-uruguay-deploy && cat > '$remote'" < "$RUNNER_TEMP/app-output.tgz"
+          ssh prod "cd '$APP_DIR' && bash scripts/deploy.sh --artifact \"\$HOME/$remote\" --fingerprint $FP --sha256 $SUM"
+
+      - name: Remove the secrets from the runner
+        if: always()
+        run: |
+          rm -f "$GITHUB_WORKSPACE/app/.env" "$RUNNER_TEMP/app-output.tgz" ~/.ssh/deploy_key ~/.ssh/config
+          rm -rf "$GITHUB_WORKSPACE/app/.output"
 
   # --- Root Express backend (index.ts, classes/, sync*.ts, ecosystem.config.js…)
   # This is a SEPARATE deploy surface from app/ above: different repo area,
@@ -160,10 +316,25 @@ jobs:
               - 'classes/monitor/access.ts'
               - 'classes/equipar/registry.ts'
               - 'classes/usefulapps/catalog.ts'
+              # productosVidaParity.test.ts compara claves, orden, label y mlQueries[0] con app/utils/productosVidaCatalog.ts
+              - 'classes/productosvida/registry.ts'
+              # emprendimientos.test.ts compara rubros, departamentos y la lectura de handles con app/utils/emprendimientos.ts
+              - 'classes/emprendimientos/taxonomy.ts'
+              - 'classes/emprendimientos/handles.ts'
               # I3 (final review, Plan D): app/utils/priceEvents.ts hand-mirrors this file's calendar
               # array; a root-only edit here (e.g. the November-date manual update) must still run the
               # app suite so priceEventsCalendarParity.test.ts catches a mismatch before it deploys.
               - 'classes/priceevents/calendar.ts'
+              # Las dos mitades del cotejo de tramos del plan de ingreso
+              # (app/tests/unit/contenidoTramoParity.test.ts y directoriosTramoParity.test.ts) leen
+              # este archivo: una exige que cada página de lectura larga esté en un tramo y la otra
+              # que cada directorio declarado valga como directorio. Las tandas que retiran esa
+              # deuda tocan SÓLO este archivo del lado del backend, así que sin esta línea una ruta
+              # clasificada acá y no retirada de `DEUDA_SIN_TRAMO` deja el push en verde (la suite
+              # del app no corre) y el rojo aparece recién en el próximo cambio de `app/`, contra
+              # otro autor. Mismo motivo que las dos líneas de `app/tests/unit/` en
+              # `backendContracts`, al revés.
+              - 'classes/revenueplan/value.ts'
             backendContracts:
               - 'app/utils/**'
               # La copia del MCP de la regla de "fuera de mercado": tests/market_outlier_parity.test.ts
@@ -237,7 +408,7 @@ jobs:
 
   backend-deploy:
     name: Backend zero-downtime deploy
-    needs: [secret-scan, test, backend-test, changes, deploy]
+    needs: [secret-scan, lint, test, backend-test, changes, deploy]
     # `needs: deploy` (the app deploy job above) is not a functional dependency
     # — it exists purely to sequence the two deploy jobs so their SSH sessions
     # never `git pull` the SAME repo tree at the same time (see the race note in
@@ -248,6 +419,7 @@ jobs:
       always() &&
       needs.secret-scan.result == 'success' &&
       needs.backend-test.result == 'success' &&
+      (needs.lint.result == 'success' || needs.lint.result == 'skipped') &&
       (needs.test.result == 'success' || needs.test.result == 'skipped') &&
       github.ref == 'refs/heads/main' &&
       (github.event_name == 'workflow_dispatch' ||
@@ -264,6 +436,9 @@ jobs:
           # if it ever moves; defaults to the documented location in
           # scripts/deploy-backend.sh.
           REPO_DIR: ${{ vars.DEPLOY_REPO_DIR || '/root/cambio-uruguay' }}
+          # Sin `--force`, deploy-backend.sh saltea npm install, tsc y el reload de la API si la
+          # huella coincide con la del dist/ vivo (el registro de los jobs de pm2 corre siempre).
+          FORCE_FLAG: ${{ github.event_name == 'workflow_dispatch' && inputs.force && '--force' || '' }}
         run: |
           set -euo pipefail
           : "${SSH_KEY:?missing repository secret DEPLOY_SSH_KEY}"
@@ -285,7 +460,7 @@ jobs:
           # Deploy section.
           ssh -i ~/.ssh/deploy_key -p "$PORT" -o IdentitiesOnly=yes \
             "$DEPLOY_USER@$HOST" \
-            "cd '$REPO_DIR' && bash scripts/deploy-backend.sh"
+            "cd '$REPO_DIR' && bash scripts/deploy-backend.sh $FORCE_FLAG"
 
   # --- Los PRs propios se aprueban, se mergean y se despliegan solos ---------------------------
   # Los abren las sesiones de Claude (la corrida diaria en la nube, sesiones locales) con la cuenta
@@ -305,11 +480,12 @@ jobs:
   #
   # El deploy se DISPARA a mano después del merge: un push hecho con el GITHUB_TOKEN no dispara
   # workflows (regla de GitHub contra bucles), así que el `on: push` de arriba nunca vería este
-  # merge. `workflow_dispatch` sí está permitido, y ese camino corre los tests sobre `main` y
-  # despliega app y backend enteros (ver el comentario del job `deploy`).
+  # merge. `workflow_dispatch` sí está permitido, y ese camino corre los tests sobre `main` y llama
+  # a los dos deploys; cada uno compila sólo si su huella cambió respecto de lo que ya sirve el VPS
+  # (ver el comentario del job `deploy`), así que el lado que el PR no tocó termina en segundos.
   automerge:
     name: Auto-approve + merge
-    needs: [secret-scan, test, backend-test, changes]
+    needs: [secret-scan, lint, test, backend-test, changes]
     if: >-
       !cancelled() &&
       github.event_name == 'pull_request' &&
@@ -320,6 +496,7 @@ jobs:
       !contains(github.event.pull_request.labels.*.name, 'no-automerge') &&
       needs.changes.result == 'success' &&
       needs.secret-scan.result == 'success' &&
+      (needs.lint.result == 'success' || needs.lint.result == 'skipped') &&
       (needs.test.result == 'success' || needs.test.result == 'skipped') &&
       (needs.backend-test.result == 'success' || needs.backend-test.result == 'skipped')
     runs-on: ubuntu-latest
