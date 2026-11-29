@@ -157,10 +157,9 @@
               <tr>
                 <th scope="row">Mínimo</th>
                 <td data-label="Mínimo">
-                  <template v-if="p.minFirstUyu">
-                    ${{ fmtPesos(p.minFirstUyu) }} la primera vez;
-                    {{
-                      p.minAfterUyu ? `$${fmtPesos(p.minAfterUyu)} después` : 'sin mínimo después'
+                  <template v-if="p.minInvestmentUyu">
+                    Sin carga mínima para activar; partidas de inversión desde ${{
+                      fmtPesos(p.minInvestmentUyu)
                     }}
                   </template>
                   <template v-else>Sin mínimo</template>
@@ -387,7 +386,7 @@
             v-model.number="feePct"
             type="number"
             min="0"
-            step="0.1"
+            step="0.001"
             label="Comisión anual (con IVA)"
             suffix="%"
             density="comfortable"
@@ -430,7 +429,7 @@
               v-model.number="feePct"
               type="number"
               min="0"
-              step="0.1"
+              step="0.001"
               label="Comisión anual (con IVA)"
               suffix="%"
               density="comfortable"
@@ -546,7 +545,9 @@
           <VIcon start size="small">mdi-percent-outline</VIcon>Sin comisión
         </VBtn>
         <VBtn variant="tonal" size="small" @click="loadScenario('tope')">
-          <VIcon start size="small">mdi-alert-outline</VIcon>Con el tope de 3% + IVA
+          <VIcon start size="small">mdi-alert-outline</VIcon>Tope BIND ({{
+            fmtNum(BIND_FEE_CAP_PCT)
+          }}% + IVA)
         </VBtn>
         <VBtn variant="tonal" size="small" @click="loadScenario('fondo')">
           <VIcon start size="small">mdi-bank-outline</VIcon>Fondo con comisión publicada (1,4%)
@@ -648,17 +649,6 @@
           </p>
         </div>
       </div>
-
-      <VAlert
-        v-if="mode === 'promedio' && belowPrexMin"
-        type="info"
-        variant="tonal"
-        density="comfortable"
-        class="mt-4"
-        border="start"
-      >
-        {{ PREX_MIN_IS_FIRST_SUBSCRIPTION }} Mercado Pago no pide mínimo.
-      </VAlert>
 
       <VAlert
         v-if="result.realRatePct < 0"
@@ -832,13 +822,14 @@
 import {
   AVG_MONTH_DAYS,
   BENCHMARKS,
+  BIND_FEE_CAP_PCT,
+  BIND_FEE_CAP_WITH_IVA_PCT,
   COPOM_MEETINGS_2026,
   IPC_INTERANUAL_PCT,
   IPC_PERIOD,
   LEGAL_FACTS,
   NO_CUT_ANNOUNCED_AS_OF,
   PICK_CRITERIA,
-  PREX_MIN_IS_FIRST_SUBSCRIPTION,
   RATE_MYTHS,
   TPM_PCT,
   TPM_CONFIRMED,
@@ -848,7 +839,6 @@ import {
   estimateAverageBalance,
   estimateYield,
   feeWithIva,
-  getYieldProduct,
   liveProducts,
   type YieldCurrency,
 } from '~/utils/yieldAccounts'
@@ -932,21 +922,14 @@ const yearResult = computed(() =>
 )
 
 /**
- * Los $4.000 de Prex son la primera suscripción, no un piso a mantener: el
- * cartel aclara eso en vez de decirle a alguien que no califica.
- */
-const prexMinUyu = getYieldProduct('prex-inversion-violeta')?.minFirstUyu ?? 0
-const belowPrexMin = computed(() => prexMinUyu > 0 && (avgBalance.value || 0) < prexMinUyu)
-
-/**
  * Three presets, all at the policy rate, differing only in the commission — the
  * variable that decides whether the real return is positive. 1,4 % is the
- * published, IVA-included fee of BLZ Liquidez Pesos; 3,66 % is the ceiling the
- * BIND fund's rules allow.
+ * published, IVA-included fee of BLZ Liquidez Pesos; BIND uses the regulatory
+ * ceiling, not an effective commission.
  */
 function loadScenario(kind: 'sin' | 'tope' | 'fondo') {
   ratePct.value = TPM_PCT
-  feePct.value = kind === 'tope' ? feeWithIva(3) : kind === 'fondo' ? 1.4 : 0
+  feePct.value = kind === 'tope' ? BIND_FEE_CAP_WITH_IVA_PCT : kind === 'fondo' ? 1.4 : 0
 }
 
 // ── Static content ──

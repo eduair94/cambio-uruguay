@@ -474,9 +474,9 @@ export function lowRiskRows(snapshot: LrmSnapshotDoc): LowRiskRow[] {
       ],
       irpf: 'Exonerado si el fondo invierte en valores públicos (Título 7, art. 38 lit. P)',
       minimum:
-        prex?.minFirstUyu != null
-          ? `${money(prex.minFirstUyu)} la primera vez en Prex; sin mínimo en Mercado Pago`
-          : 'No publicado en Prex; sin mínimo en Mercado Pago',
+        prex?.minInvestmentUyu != null
+          ? `${money(prex.minInvestmentUyu)} por partida en Prex, sin carga mínima para activar; sin mínimo en Mercado Pago`
+          : 'Sin carga mínima para activar en Prex; sin mínimo en Mercado Pago',
       exit: 'Sí: rescate diario en días hábiles',
       asOf: TPM_CONFIRMED,
       sourceUrl: BCU_HOME,
