@@ -764,7 +764,7 @@
     </section>
 
     <!-- The homepage's single manual promotion follows the main rate lookup. -->
-    <VContainer class="py-4">
+    <VContainer class="home-slot">
       <!-- Labelled as advertising, so an ad-free account does not get it (utils/adFree.ts). -->
       <ConLaTuyaBanner v-if="viewerShowsAds(adFreeViewer)" />
       <!-- La fila patrocinada: un bloque APARTE del ranking de arriba, nunca dentro de
@@ -775,7 +775,7 @@
 
     <!-- Nearby Casa Finder Banner - flagship tourist tool, links to the
          dedicated smart nearby-finder page. -->
-    <section v-reveal class="nearby-finder-banner py-8 py-sm-10">
+    <section v-reveal class="nearby-finder-banner">
       <VContainer>
         <VCard class="nearby-finder-card pa-6 pa-md-10" elevation="0">
           <img
@@ -816,14 +816,14 @@
          sitio y casi nadie llega hasta el final. Va después de las cotizaciones, el ranking de
          casas y el buscador de casas cercanas —lo que la visita vino a resolver— y nunca entre el
          conversor y su resultado. Reserva su alto y se colapsa si AdSense no tiene qué servir. -->
-    <VContainer class="py-0">
+    <VContainer class="home-slot">
       <AdSlot placement="content-end" class="home-ad" />
     </VContainer>
 
     <!-- Promo video: the engraved street of exchange houses (PromoVideo.vue), plays once
          when it scrolls into view and rests on its last frame. Sits between the rates and
          the how-it-works steps so it reinforces "compare before you change" organically. -->
-    <section v-reveal class="promo-section py-8 py-sm-12">
+    <section v-reveal class="promo-section">
       <VContainer>
         <VRow justify="center">
           <VCol cols="12" md="10" lg="9" class="text-center mb-6">
@@ -943,7 +943,7 @@
     <!-- FAQ Section - data-grounded FAQ + single FAQPage JSON-LD via FaqBlock -->
     <FaqBlock
       v-if="homeFaqItems.length"
-      class="faq-section section-band py-8 py-sm-12"
+      class="faq-section section-band"
       :items="homeFaqItems"
       :heading="t('faq.title')"
     />
@@ -954,7 +954,7 @@
          (`sitetoppages.guides`, ver docs/analytics/PAGE_RANKING.md), así que se actualiza sola.
          Sólo en español: las guías son páginas en español. En el HTML del servidor, para que los
          enlaces cuenten. -->
-    <section v-if="homeGuides.length" class="home-guides-section py-8 py-sm-12">
+    <section v-if="homeGuides.length" class="home-guides-section">
       <VContainer>
         <VRow>
           <VCol cols="12" class="section-head mb-4 mb-sm-8">
@@ -1071,7 +1071,7 @@
          inbound internal links. Rendered from the SSR rate rows, so these links
          are in the server HTML, and every origin comes from live localData, so
          none of them can 404. -->
-    <section v-if="hubCasas.length" v-reveal class="casa-hubs-section py-8 py-sm-12">
+    <section v-if="hubCasas.length" v-reveal class="casa-hubs-section">
       <VContainer>
         <VRow>
           <VCol cols="12" class="text-center mb-6">
@@ -2876,9 +2876,13 @@ useSeoMeta({
   --good: #2bd47d;
   --radius-lg: 16px;
   --radius-md: 12px;
-  /* 32 px on a phone: at 56 px two sections stood 112 px apart, more than a screen of a 390 px
-     phone spent on nothing every few sections. 8vw takes over from 400 px and caps at 104. */
-  --section-pad: clamp(32px, 8vw, 104px);
+  /* One section rhythm for the whole page: every block at its top level pads itself by this, so
+     two neighbours stand 2 × pad apart — 48 px on a phone, 80 px from 1143 px up. Until
+     2026-11-30 the page mixed three systems: this token at up to 104 px (208 px between two
+     bands), Vuetify's `py-8 py-sm-12` on the sections components bring, and `py-4` containers that
+     kept their 32 px when the promotion they hold rendered nothing; measured gaps ran 46–112 px
+     on a phone and 55–196 px on a desktop. */
+  --section-pad: clamp(24px, 3.5vw, 40px);
 
   background-color: rgb(var(--v-theme-background));
 }
@@ -3576,6 +3580,43 @@ useSeoMeta({
 }
 
 /* ---- Section rhythm: one canvas, optional translucent bands ---- */
+/* Every section at the top level of the page, the ones child components render included (their
+   root carries this page's scope), takes the one padding. `!important` because those components
+   bring Vuetify's `py-8 py-sm-12`, which are !important utilities, and keep them on other pages. */
+.home-container > section:not(.hero-section) {
+  padding-block: var(--section-pad) !important;
+}
+
+/* ...and the section is the only thing that pads: Vuetify's VContainer adds 16 px above and below
+   its content, which put every gap at 2 × pad + 32 (81 px on a phone, 113 on a desktop, measured).
+   Its side padding stays: that is the page gutter. */
+.home-container > section:not(.hero-section) > :deep(.v-container:not(.donation-card)),
+.home-container > .home-slot {
+  padding-top: 0;
+  padding-bottom: 0;
+}
+
+/* Two blocks that brought 24 px of their own to the gap: the donation strip's margin (its
+   hairline and the 24 px under it stay; nothing sits below its text) and the pillar article's
+   closing list (`mb-6`, an !important utility). */
+.home-container > section > :deep(.donation-card) {
+  margin-block: 0;
+  padding-bottom: 0;
+}
+.pillar-article > :last-child,
+.pillar-article > :last-child > li:last-child {
+  margin-bottom: 0 !important;
+}
+.home-container > .home-slot {
+  padding-block: var(--section-pad) !important;
+}
+
+/* A promotion or ad slot that renders nothing leaves no gap behind (an ad-free account, no
+   paid row booked): its children are then only Vue's comment placeholders, which `:empty` ignores. */
+.home-container > .home-slot:empty {
+  display: none;
+}
+
 .top-exchanges-section,
 .how-it-works-section,
 .features-section,
@@ -3583,7 +3624,6 @@ useSeoMeta({
 .pillar-content-section,
 .cta-section {
   position: relative;
-  padding-block: var(--section-pad);
   background: transparent;
 }
 
