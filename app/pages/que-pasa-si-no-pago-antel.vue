@@ -483,7 +483,7 @@ useHead(() => ({
   text-decoration: none;
 }
 .cu-link:hover {
-  text-decoration: underline;
+  text-decoration: var(--cu-link-hover, underline);
 }
 .escaleras th {
   white-space: nowrap;

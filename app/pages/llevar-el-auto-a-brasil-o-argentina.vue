@@ -494,7 +494,7 @@ useHead(() => ({
   content: '↗ ';
 }
 .source-tag:hover {
-  text-decoration: underline;
+  text-decoration: var(--cu-link-hover, underline);
 }
 .car-abroad-link {
   color: rgb(var(--v-theme-primary));
@@ -502,6 +502,6 @@ useHead(() => ({
   text-decoration: none;
 }
 .car-abroad-link:hover {
-  text-decoration: underline;
+  text-decoration: var(--cu-link-hover, underline);
 }
 </style>

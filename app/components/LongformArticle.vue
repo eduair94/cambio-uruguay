@@ -220,7 +220,7 @@ const allRelated = computed<LongformLink[]>(() => {
   font-weight: 600;
 }
 .longform-sources-list a:hover {
-  text-decoration: underline;
+  text-decoration: var(--cu-link-hover, underline);
 }
 .source-publisher {
   color: rgba(var(--v-theme-on-surface), 0.6);

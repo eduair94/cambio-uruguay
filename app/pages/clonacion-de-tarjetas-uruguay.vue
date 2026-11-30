@@ -701,7 +701,7 @@ useHead(() => ({
   text-align: left;
 }
 .issuer-btn:hover {
-  text-decoration: underline;
+  text-decoration: var(--cu-link-hover, underline);
 }
 .num {
   font-variant-numeric: tabular-nums;

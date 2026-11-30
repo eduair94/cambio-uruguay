@@ -895,7 +895,7 @@ useHead(() => ({
   text-decoration: none;
 }
 .stats-link:hover {
-  text-decoration: underline;
+  text-decoration: var(--cu-link-hover, underline);
 }
 .share-cell {
   min-width: 140px;

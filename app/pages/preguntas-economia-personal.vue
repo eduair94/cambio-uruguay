@@ -696,7 +696,7 @@ useHead(() => ({
 .related-links a:hover,
 .source-link:focus-visible,
 .related-links a:focus-visible {
-  text-decoration: underline;
+  text-decoration: var(--cu-link-hover, underline);
 }
 
 .method-note {
@@ -737,7 +737,7 @@ useHead(() => ({
 .source-index__list a:hover span,
 .source-index__list a:focus-visible span {
   color: rgb(var(--v-theme-primary));
-  text-decoration: underline;
+  text-decoration: var(--cu-link-hover, underline);
 }
 
 .source-index__list span {

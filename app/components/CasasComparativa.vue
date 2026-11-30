@@ -1462,7 +1462,7 @@ useHead(() => ({
 
 .casas-link:hover,
 .casas-sources a:hover {
-  text-decoration: underline;
+  text-decoration: var(--cu-link-hover, underline);
 }
 
 .casas-stars {

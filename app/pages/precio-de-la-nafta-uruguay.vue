@@ -484,7 +484,7 @@ useHead(() => ({
   text-decoration: none;
 }
 .cu-link:hover {
-  text-decoration: underline;
+  text-decoration: var(--cu-link-hover, underline);
 }
 .sources {
   padding-left: 1.1rem;

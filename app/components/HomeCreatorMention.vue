@@ -350,7 +350,7 @@ function onClick(linkKind: 'mention' | 'video' | 'channel' | 'subscribe') {
 
 .creator-mention__card-title a:hover,
 .creator-mention__card-title a:focus-visible {
-  text-decoration: underline;
+  text-decoration: var(--cu-link-hover, underline);
 }
 
 .creator-mention__card-meta {

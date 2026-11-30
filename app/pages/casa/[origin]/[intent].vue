@@ -902,7 +902,7 @@ useHead({
   text-decoration: none;
 }
 .casa-link:hover {
-  text-decoration: underline;
+  text-decoration: var(--cu-link-hover, underline);
 }
 
 .table-scroll {

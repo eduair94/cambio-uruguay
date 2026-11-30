@@ -313,7 +313,7 @@ useSeoMeta({
 
 .widget-link:hover {
   color: rgb(var(--v-theme-link));
-  text-decoration: underline;
+  text-decoration: var(--cu-link-hover, underline);
 }
 
 /* Light theme (?theme=light) — for embedding on light-background sites. */

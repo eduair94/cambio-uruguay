@@ -113,7 +113,7 @@ function setQty(next: number) {
   word-break: break-word;
 }
 .line-item .line-name[href]:hover {
-  text-decoration: underline;
+  text-decoration: var(--cu-link-hover, underline);
 }
 .min-w-0 {
   min-width: 0;

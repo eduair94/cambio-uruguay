@@ -254,7 +254,7 @@ useHead({
   overflow-wrap: anywhere;
 
   &:hover {
-    text-decoration: underline;
+    text-decoration: var(--cu-link-hover, underline);
   }
 }
 

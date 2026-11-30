@@ -442,7 +442,7 @@ useHead(() => ({
 }
 
 .pz-who:hover {
-  text-decoration: underline;
+  text-decoration: var(--cu-link-hover, underline);
 }
 
 .pz-legend {
@@ -579,7 +579,7 @@ useHead(() => ({
 }
 
 .pz-link:hover {
-  text-decoration: underline;
+  text-decoration: var(--cu-link-hover, underline);
 }
 
 /* Label step, and the tag borders are tinted from the theme's own signal

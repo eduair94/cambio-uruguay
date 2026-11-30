@@ -119,7 +119,7 @@ onMounted(() => {
 }
 .vida-offer:hover .vida-offer__title,
 .vida-offer:focus-visible .vida-offer__title {
-  text-decoration: underline;
+  text-decoration: var(--cu-link-hover, underline);
   text-underline-offset: 2px;
 }
 .vida-offer__text {

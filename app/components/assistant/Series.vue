@@ -181,6 +181,6 @@ const summary = computed(() => {
   text-decoration: none;
 }
 .more:hover {
-  text-decoration: underline;
+  text-decoration: var(--cu-link-hover, underline);
 }
 </style>

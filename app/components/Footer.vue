@@ -369,7 +369,7 @@ $teal: #4dd0e1;
     color: $teal;
   }
   &:hover {
-    text-decoration: underline;
+    text-decoration: var(--cu-link-hover, underline);
   }
   &:focus-visible {
     outline: 2px solid $teal;
@@ -546,7 +546,7 @@ $teal: #4dd0e1;
 
     &:hover {
       color: $ink;
-      text-decoration: underline;
+      text-decoration: var(--cu-link-hover, underline);
     }
   }
 }

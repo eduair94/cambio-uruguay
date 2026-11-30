@@ -604,7 +604,7 @@ useHead(() => ({
 }
 
 .source a:hover {
-  text-decoration: underline;
+  text-decoration: var(--cu-link-hover, underline);
 }
 
 /* Relacionadas */

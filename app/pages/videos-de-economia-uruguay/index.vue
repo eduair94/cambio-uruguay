@@ -481,7 +481,7 @@ useHead(() => ({
 }
 
 .topic-more:hover {
-  text-decoration: underline;
+  text-decoration: var(--cu-link-hover, underline);
 }
 
 .video-grid {
@@ -518,7 +518,7 @@ useHead(() => ({
 }
 
 .channel-name:hover {
-  text-decoration: underline;
+  text-decoration: var(--cu-link-hover, underline);
 }
 
 .channel-blurb {

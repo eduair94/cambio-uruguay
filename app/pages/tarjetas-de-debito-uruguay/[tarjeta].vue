@@ -518,7 +518,7 @@ useHead({
 }
 .entity-link-list a:hover,
 .entity-link:hover {
-  text-decoration: underline;
+  text-decoration: var(--cu-link-hover, underline);
 }
 .entity-publisher {
   color: rgba(var(--v-theme-on-surface), 0.6);

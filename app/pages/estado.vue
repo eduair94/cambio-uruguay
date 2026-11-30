@@ -294,7 +294,7 @@ defineOgImageComponent('Cambio', {
   text-decoration: none;
 }
 .casa-link:hover {
-  text-decoration: underline;
+  text-decoration: var(--cu-link-hover, underline);
 }
 .estado-table :deep(th) {
   font-weight: 700;

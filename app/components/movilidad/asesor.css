@@ -120,7 +120,7 @@
 }
 .asesor__name a:hover,
 .asesor__name a:focus-visible {
-  text-decoration: underline;
+  text-decoration: var(--cu-link-hover, underline);
 }
 .asesor__price {
   margin: 4px 0 0;

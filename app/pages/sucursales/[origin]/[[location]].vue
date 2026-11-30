@@ -749,7 +749,7 @@ useHead(() => {
   color: rgb(var(--v-theme-link));
 }
 .suc-chip:hover {
-  text-decoration: underline;
+  text-decoration: var(--cu-link-hover, underline);
 }
 .suc-list {
   columns: 2;
@@ -766,7 +766,7 @@ useHead(() => {
   text-decoration: none;
 }
 .suc-link:hover {
-  text-decoration: underline;
+  text-decoration: var(--cu-link-hover, underline);
 }
 
 .text-wrap {
@@ -781,6 +781,6 @@ useHead(() => {
   line-height: 1.4;
 }
 .casa-hub-link:hover {
-  text-decoration: underline;
+  text-decoration: var(--cu-link-hover, underline);
 }
 </style>

@@ -527,7 +527,7 @@ useHead(() => ({
 }
 .cmp a:hover,
 .cmp a:focus-visible {
-  text-decoration: underline;
+  text-decoration: var(--cu-link-hover, underline);
 }
 h3 a {
   color: rgb(var(--v-theme-link));
@@ -535,7 +535,7 @@ h3 a {
 }
 h3 a:hover,
 h3 a:focus-visible {
-  text-decoration: underline;
+  text-decoration: var(--cu-link-hover, underline);
 }
 .related {
   margin: 0;
@@ -553,6 +553,6 @@ h3 a:focus-visible {
   text-decoration: none;
 }
 .brand-link:hover {
-  text-decoration: underline;
+  text-decoration: var(--cu-link-hover, underline);
 }
 </style>

@@ -44,7 +44,7 @@ const localePath = useLocalePath()
   text-decoration: none;
 }
 .assistant-directories__links a:hover {
-  text-decoration: underline;
+  text-decoration: var(--cu-link-hover, underline);
 }
 .assistant-directories__links a:focus-visible {
   outline: 2px solid rgb(var(--v-theme-primary));

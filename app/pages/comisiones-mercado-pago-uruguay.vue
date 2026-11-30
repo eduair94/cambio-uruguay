@@ -417,7 +417,7 @@ useHead(() => ({
   text-decoration: none;
 }
 .cu-link:hover {
-  text-decoration: underline;
+  text-decoration: var(--cu-link-hover, underline);
 }
 .sources-list {
   margin-top: 0;
@@ -431,6 +431,6 @@ useHead(() => ({
   text-decoration: none;
 }
 .sources-list a:hover {
-  text-decoration: underline;
+  text-decoration: var(--cu-link-hover, underline);
 }
 </style>

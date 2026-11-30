@@ -344,7 +344,7 @@ useHead(() => ({
 }
 .thread-list a:hover {
   color: rgb(var(--v-theme-primary));
-  text-decoration: underline;
+  text-decoration: var(--cu-link-hover, underline);
 }
 .thread-meta {
   display: block;

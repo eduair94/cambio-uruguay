@@ -597,7 +597,7 @@ useHead(() => ({
   font-weight: 600;
 }
 .sources-list a:hover {
-  text-decoration: underline;
+  text-decoration: var(--cu-link-hover, underline);
 }
 
 .faq-panels :deep(.v-expansion-panel-title) {

@@ -1178,7 +1178,7 @@ useHead(() => ({
   white-space: nowrap;
 }
 .step-link:hover {
-  text-decoration: underline;
+  text-decoration: var(--cu-link-hover, underline);
 }
 
 /* FAQ */
@@ -1196,7 +1196,7 @@ useHead(() => ({
   text-decoration: none;
 }
 .faq-a :deep(a):hover {
-  text-decoration: underline;
+  text-decoration: var(--cu-link-hover, underline);
 }
 
 /* Relacionadas */
@@ -1253,7 +1253,7 @@ useHead(() => ({
   line-height: 1.5;
 }
 .sources-list a:hover {
-  text-decoration: underline;
+  text-decoration: var(--cu-link-hover, underline);
 }
 
 /* Un botón de texto largo no puede empujar el ancho de la página en móvil. */

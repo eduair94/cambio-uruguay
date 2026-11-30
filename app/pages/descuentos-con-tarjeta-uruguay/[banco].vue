@@ -755,7 +755,7 @@ useHead(() => ({
 }
 .rubro h3 a:hover,
 .rubro h3 a:focus-visible {
-  text-decoration: underline;
+  text-decoration: var(--cu-link-hover, underline);
 }
 .table-scroll {
   overflow-x: auto;
@@ -785,7 +785,7 @@ useHead(() => ({
 }
 .cmp a:hover,
 .cmp a:focus-visible {
-  text-decoration: underline;
+  text-decoration: var(--cu-link-hover, underline);
 }
 .related {
   margin: 0;
@@ -803,6 +803,6 @@ useHead(() => ({
   text-decoration: none;
 }
 .brand-link:hover {
-  text-decoration: underline;
+  text-decoration: var(--cu-link-hover, underline);
 }
 </style>

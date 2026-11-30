@@ -328,7 +328,7 @@ useHead({
 }
 
 .publicidad-contact__mail:hover {
-  text-decoration: underline;
+  text-decoration: var(--cu-link-hover, underline);
 }
 
 @media (max-width: 599.98px) {

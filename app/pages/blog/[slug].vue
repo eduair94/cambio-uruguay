@@ -300,7 +300,7 @@ useHead({
   text-decoration: none;
 }
 .post-body :deep(a:hover) {
-  text-decoration: underline;
+  text-decoration: var(--cu-link-hover, underline);
 }
 .sources-box,
 .related-box {
@@ -321,7 +321,7 @@ useHead({
   text-decoration: none;
 }
 .sources-list a:hover {
-  text-decoration: underline;
+  text-decoration: var(--cu-link-hover, underline);
 }
 .related-link {
   color: rgb(var(--v-theme-link));
@@ -329,7 +329,7 @@ useHead({
   font-size: 0.92rem;
 }
 .related-link:hover {
-  text-decoration: underline;
+  text-decoration: var(--cu-link-hover, underline);
 }
 .cta-post {
   background: rgba(33, 150, 243, 0.1);

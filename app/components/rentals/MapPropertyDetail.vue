@@ -560,7 +560,7 @@ onMounted(async () => {
   font-size: 0.8rem;
 }
 .rental-map-detail__offers a:hover .rental-map-detail__offer-line:first-child {
-  text-decoration: underline;
+  text-decoration: var(--cu-link-hover, underline);
 }
 .rental-map-detail__offer-line {
   display: flex;

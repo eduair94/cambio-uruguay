@@ -607,7 +607,7 @@ useHead(() => ({
 }
 .pagar-link:hover,
 .pagar-sources a:hover {
-  text-decoration: underline;
+  text-decoration: var(--cu-link-hover, underline);
 }
 .pagar-sources {
   margin: 0;

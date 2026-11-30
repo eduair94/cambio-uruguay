@@ -1603,7 +1603,7 @@ useHead(() => ({
 }
 
 .linkish:hover {
-  text-decoration: underline;
+  text-decoration: var(--cu-link-hover, underline);
 }
 
 /* Fichas ---------------------------------------------------------------- */
@@ -1755,7 +1755,7 @@ useHead(() => ({
 }
 
 .src-list a:hover {
-  text-decoration: underline;
+  text-decoration: var(--cu-link-hover, underline);
 }
 
 .src-list--page li {

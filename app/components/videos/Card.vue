@@ -145,7 +145,7 @@ const viewsLabel = computed(() => {
 
 .video-card__title a:hover,
 .video-card__title a:focus-visible {
-  text-decoration: underline;
+  text-decoration: var(--cu-link-hover, underline);
 }
 
 .video-card__meta {
@@ -162,7 +162,7 @@ const viewsLabel = computed(() => {
 }
 
 .video-card__channel:hover {
-  text-decoration: underline;
+  text-decoration: var(--cu-link-hover, underline);
 }
 
 .video-card__sep {

@@ -777,7 +777,7 @@ useHead(() => ({
 
 .criterion-sources a:hover {
   color: rgb(var(--v-theme-primary));
-  text-decoration: underline;
+  text-decoration: var(--cu-link-hover, underline);
 }
 
 .status-cell {
@@ -964,7 +964,7 @@ useHead(() => ({
 
 .source-register__groups a:hover {
   color: rgb(var(--v-theme-primary));
-  text-decoration: underline;
+  text-decoration: var(--cu-link-hover, underline);
 }
 
 .faq-section {

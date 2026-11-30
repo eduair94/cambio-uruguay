@@ -1375,7 +1375,7 @@ useHead(() => ({
 }
 .bank-card__title a:hover,
 .bank-card__title a:focus-visible {
-  text-decoration: underline;
+  text-decoration: var(--cu-link-hover, underline);
 }
 /* Dot and title on one baseline-centred row — the card-item prepend slot placed the
    dot against the block's top edge instead of the heading's optical centre. */
@@ -1394,7 +1394,7 @@ useHead(() => ({
 }
 .bank-card__fichas a:hover,
 .bank-card__fichas a:focus-visible {
-  text-decoration: underline;
+  text-decoration: var(--cu-link-hover, underline);
 }
 
 /* 44 px de alto para el objetivo táctil. A 26 px ya cumplía WCAG 2.5.8 (AA, 24 px); esto es
@@ -1448,7 +1448,7 @@ useHead(() => ({
 }
 .cmp a:hover,
 .cmp a:focus-visible {
-  text-decoration: underline;
+  text-decoration: var(--cu-link-hover, underline);
 }
 .tier-text {
   font-style: italic;

@@ -836,7 +836,7 @@ useSchemaOrg([
 
 .mega-menu__all:hover,
 .mega-menu__all:focus-visible {
-  text-decoration: underline;
+  text-decoration: var(--cu-link-hover, underline);
 }
 
 .v-theme--light .mega-menu {

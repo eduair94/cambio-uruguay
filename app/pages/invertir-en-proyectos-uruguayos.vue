@@ -552,7 +552,7 @@ useHead(() => ({
 }
 .proyecto-link:hover,
 .proyectos-sources a:hover {
-  text-decoration: underline;
+  text-decoration: var(--cu-link-hover, underline);
 }
 
 .cross-link {

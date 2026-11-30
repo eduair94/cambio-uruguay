@@ -257,7 +257,7 @@ const modelPath = computed(() =>
 }
 .eq-card__title a:hover,
 .eq-card__title a:focus-visible {
-  text-decoration: underline;
+  text-decoration: var(--cu-link-hover, underline);
 }
 /* El enlace del título cubre la tarjeta entera, como en la de autos: Clarity medía toques sobre la
    etiqueta «Usado» y el resto de la tarjeta que no llevaban a ningún lado (/equipar-casa-uruguay/

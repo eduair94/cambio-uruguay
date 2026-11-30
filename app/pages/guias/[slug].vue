@@ -523,7 +523,7 @@ useHead({
 }
 
 .guide-link:hover {
-  text-decoration: underline;
+  text-decoration: var(--cu-link-hover, underline);
 }
 
 .guide-sources {
@@ -547,7 +547,7 @@ useHead({
   font-weight: 600;
 }
 .guide-sources-list a:hover {
-  text-decoration: underline;
+  text-decoration: var(--cu-link-hover, underline);
 }
 .source-publisher {
   color: rgba(var(--v-theme-on-surface), 0.6);

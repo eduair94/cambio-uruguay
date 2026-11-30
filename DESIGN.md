@@ -429,6 +429,21 @@ down stays capped. `tests/unit/wideDirectories.test.ts` reads the source.
 or a URL carries `min-width: 0`. Without it the item's min-content floor silently widens the whole
 row past the viewport — the single most common responsive defect in this codebase.
 
+**The Stack Reads From The Left Rule.** Right alignment belongs to a value that shares its line
+with a label, and to nothing else. The moment the second piece of a row drops below the first — a
+note under a card title, a value under its label, a date under a headline — it starts where the
+first piece starts. The defect is never authored: a row is written side by side
+(`justify-space-between`, `ml-auto`, `text-right`) and the phone wraps it, so the alignment that
+was right beside the title is wrong beneath it and no test sees the difference. Measured on
+2026-11-30, the card mode of `cu-mobile-cards` printed a chip on the left and its own note on the
+right inside one cell, because the cell carried `text-align: right` for the case where the value
+fits. Three tools, in this order: let `space-between` (not `text-align`) put the value on the
+right, so a wrapped value falls back to the start by itself; close a wrapping row with `.cu-trail`
+instead of `ml-auto`, which pushes the trailing piece only while it shares the line; and where a
+column really stacks at a breakpoint, use the responsive utility (`text-sm-right`), never the bare
+one. `npm run audit:stacked` reads the rendered page at 390px and exits 1 on any
+sub-text that sits under its title and still hugs the right edge.
+
 **The Table Row Is Not One Line Rule.** Vuetify's table densities are calibrated for a cell holding
 one line, and every comparison surface here holds two or three: a value plus its caption. At
 `comfortable` the 8px of vertical padding that separates two one-line rows has to separate two
@@ -621,7 +636,8 @@ feedback) and four durations (0.14 s feedback, 0.24 s state, 0.56 s arrival, 0.9
   `position: fixed` child, and a leave animation or a View Transition would hold the old page while
   slow directories resolve.
 - **Feedback.** A pressed button gives to `scale: 0.97` (its own property, so it composes with any
-  transform a page animates); interactive cards use Quiet Lift. Both live in `critical.css`.
+  transform a page animates); interactive cards use Quiet Lift; a link's line is inked in
+  (Components → Links). All three live in `critical.css`.
 - **Reduced motion** skips every scripted movement and flattens CSS durations; the press feedback
   is removed too. Nothing on the site needs to move to be understood.
 
@@ -651,6 +667,28 @@ slot machine.
 - **Style:** Pill-shaped, concise, and semantic; filled for selected states, quiet tonal treatments
   for metadata. Weight 600.
 - **State:** Never use hue alone — retain text, icon, or tier letter.
+
+### Links
+
+- **At rest:** the theme's link ink (The Link Token Rule). A link inside a sentence may carry a
+  quiet one-pixel line so it does not depend on colour alone; a link that stands on its own — a
+  card title, a source, a "see all" — carries none.
+- **Pointer:** the line is inked in. A hairline one pixel thick, in the text's own colour at 72 %,
+  starts a few pixels low and transparent and settles under the text in 0.24 s on `EASE_FEEDBACK`.
+  It is the engraving's register applied to type: a fine line that arrives, never the browser's
+  underline switched on. A link already underlined re-inks the same way.
+- **Touch:** nothing sticks. `:hover` stays applied after a tap, which left the title of a card
+  underlined under the finger; on a screen without hover the line is not drawn at all and the
+  press answers with the browser's tap highlight, tinted Action Blue.
+- **Keyboard:** the same line plus the global 2px focus ring.
+
+**The Ink Line Rule.** A page declares *which* element takes the line and nothing about the line:
+its hover rule is `text-decoration: var(--cu-link-hover, underline)`, one declaration. The token
+(`underline` with a pointer, `none` on touch), the drawing (`@keyframes cu-ink-in`) and the tap
+highlight live once in `critical.css`. Before 2026-11-30 the site had 198 hover rules, one per
+page, each switching on a bare `underline`; `tests/unit/linkHoverToken.test.ts` fails on a new
+one. Thickness, offset and colour are not a page's to set on hover — the animation holds them, and
+it sits above every declaration a page could write.
 
 ### Cards / Containers
 

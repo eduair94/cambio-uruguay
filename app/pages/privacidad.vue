@@ -604,7 +604,7 @@ useHead(() => ({
   font-weight: 600;
 }
 .legal-link:hover {
-  text-decoration: underline;
+  text-decoration: var(--cu-link-hover, underline);
 }
 .legal-cta {
   background: rgba(var(--v-theme-primary), 0.1);

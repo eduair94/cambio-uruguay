@@ -493,7 +493,7 @@ html[data-theme='dark'] .opportunity-card__labels .opportunity-card__label--caut
   text-decoration: none;
 }
 .opportunity-card h3 a:hover {
-  text-decoration: underline;
+  text-decoration: var(--cu-link-hover, underline);
 }
 .opportunity-card__specs {
   font-size: 0.83rem;

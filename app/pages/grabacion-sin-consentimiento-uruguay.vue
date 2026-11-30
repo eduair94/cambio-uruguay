@@ -813,7 +813,7 @@ useHead(() => ({
 }
 .rec-link:hover,
 .rec-sources-list a:hover {
-  text-decoration: underline;
+  text-decoration: var(--cu-link-hover, underline);
 }
 
 .rec-sources-list {

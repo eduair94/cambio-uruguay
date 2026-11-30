@@ -158,7 +158,7 @@
             size="x-small"
             :color="endpoint.licencia ? 'teal' : 'grey'"
             variant="tonal"
-            class="ml-auto"
+            class="cu-trail"
           >
             {{ endpoint.licencia ? 'CC BY 4.0' : 'avisos de terceros' }}
           </VChip>

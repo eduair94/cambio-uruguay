@@ -1354,7 +1354,7 @@ function fmtDate(iso: string): string {
   font-size: 0.82rem;
 }
 .src-link:hover {
-  text-decoration: underline;
+  text-decoration: var(--cu-link-hover, underline);
 }
 .src-chip {
   display: inline-flex;
@@ -1497,6 +1497,6 @@ function fmtDate(iso: string): string {
   text-decoration: none;
 }
 .sources-list a:hover {
-  text-decoration: underline;
+  text-decoration: var(--cu-link-hover, underline);
 }
 </style>

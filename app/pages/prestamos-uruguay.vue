@@ -808,7 +808,7 @@ useHead(() => ({
 
 .prestamos-link:hover,
 .prestamos-sources a:hover {
-  text-decoration: underline;
+  text-decoration: var(--cu-link-hover, underline);
 }
 
 .cta-prestamos {

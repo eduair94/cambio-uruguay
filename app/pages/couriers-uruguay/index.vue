@@ -651,7 +651,7 @@ useHead(() => ({
 
 .couriers-link:hover,
 .couriers-sources a:hover {
-  text-decoration: underline;
+  text-decoration: var(--cu-link-hover, underline);
 }
 
 .cta-couriers {

@@ -1063,7 +1063,7 @@ useHead(() => ({
   color: #0d47a1;
 }
 .faq-source:hover {
-  text-decoration: underline;
+  text-decoration: var(--cu-link-hover, underline);
 }
 .guarantee-grid {
   display: grid;

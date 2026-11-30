@@ -159,7 +159,7 @@ onBeforeUnmount(() => observer?.disconnect())
   white-space: nowrap;
 }
 .more:hover {
-  text-decoration: underline;
+  text-decoration: var(--cu-link-hover, underline);
 }
 .nav {
   display: flex;

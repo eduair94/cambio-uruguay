@@ -280,6 +280,6 @@ useHead(() => ({
 
 .casa-link:hover,
 .casa-link:focus-visible {
-  text-decoration: underline;
+  text-decoration: var(--cu-link-hover, underline);
 }
 </style>

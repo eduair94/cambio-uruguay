@@ -591,7 +591,7 @@ useHead({
   text-decoration: none;
 }
 .branch-link:hover {
-  text-decoration: underline;
+  text-decoration: var(--cu-link-hover, underline);
 }
 
 .branch-list {

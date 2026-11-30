@@ -130,7 +130,7 @@ const emit = defineEmits<{ remove: [slug: string] }>()
 .cmp-model__remove:hover,
 .cmp-model__remove:focus-visible {
   opacity: 1;
-  text-decoration: underline;
+  text-decoration: var(--cu-link-hover, underline);
 }
 .is-best {
   font-weight: 700;

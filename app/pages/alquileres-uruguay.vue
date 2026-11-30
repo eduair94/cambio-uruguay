@@ -2158,7 +2158,7 @@ useSchemaOrg([
   text-decoration: none;
 }
 .rental-card h3 a:hover {
-  text-decoration: underline;
+  text-decoration: var(--cu-link-hover, underline);
 }
 .rental-card__specs,
 .rental-card__address {
@@ -2263,7 +2263,7 @@ useSchemaOrg([
   text-decoration: none;
 }
 .rental-card__detail:hover {
-  text-decoration: underline;
+  text-decoration: var(--cu-link-hover, underline);
 }
 .rentals-map {
   border-radius: 12px;

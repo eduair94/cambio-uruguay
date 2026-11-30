@@ -146,7 +146,15 @@
     min-height: 0 !important;
     min-width: 0;
     padding: 0.4rem 0 !important;
-    text-align: right;
+    /* The value reaches the right edge because `space-between` puts it there, and
+       only while it shares the line with its label. Text alignment stays at the
+       start on purpose: a value too long for that line drops below the label and
+       fills the card's width, and with `text-align: right` (how this rule read
+       until 2026-11-30) it kept hugging the right edge under a label that starts
+       on the left — a chip on the left and its note on the right, in the same
+       cell. DESIGN.md, The Stack Reads From The Left Rule;
+       `node scripts/stacked-align-audit.mjs` measures it. */
+    text-align: start;
     white-space: normal !important;
     /* A URL, a tracking code or a long unbroken token would otherwise push the
        card past the viewport (see DESIGN.md, The Min-Width Zero Rule). */
@@ -158,8 +166,8 @@
      boletos $ 2.288 …") is three flex items on one line, and the caption wins the space:
      the amount gets squeezed into a two-character column and breaks as "$ / 13. / 788".
      Dropping the caption to its own full-width line gives the number the row back.
-     No alignment is set: it inherits the cell's, which is right in a label/value row and
-     left in the title cell or a prose one. */
+     It is a line of its own under the label, so it starts where the label starts: the
+     cell's alignment, which is the start edge in every kind of cell. */
   .cu-mobile-cards tbody td > .text-caption,
   .cu-mobile-cards tbody td > .cu-cell-note {
     flex: 1 0 100%;
@@ -175,7 +183,7 @@
     flex: 0 0 auto;
     margin-right: 0.5rem;
     font-weight: 600;
-    text-align: left;
+    text-align: start;
     color: rgb(var(--v-theme-on-surface));
     opacity: 0.65;
   }

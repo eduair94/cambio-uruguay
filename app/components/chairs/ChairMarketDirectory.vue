@@ -718,7 +718,7 @@ const ratingAria = (product: ChairCatalogCard): string =>
 }
 
 .card-title a:hover {
-  text-decoration: underline;
+  text-decoration: var(--cu-link-hover, underline);
 }
 
 .card-rating {

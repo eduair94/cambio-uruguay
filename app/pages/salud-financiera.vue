@@ -709,7 +709,7 @@ useHead(() => ({
   text-decoration: none;
 }
 .salud-link:hover {
-  text-decoration: underline;
+  text-decoration: var(--cu-link-hover, underline);
 }
 .calc-card p {
   color: inherit;

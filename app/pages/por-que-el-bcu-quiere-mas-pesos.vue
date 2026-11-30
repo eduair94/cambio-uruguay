@@ -650,7 +650,7 @@ defineOgImageComponent('Cambio', {
   text-decoration: none;
 }
 .src-link:hover {
-  text-decoration: underline;
+  text-decoration: var(--cu-link-hover, underline);
 }
 .src-num {
   color: rgb(var(--v-theme-primary));

@@ -488,7 +488,7 @@ useHead({
 }
 .eq-line__title a:hover,
 .eq-line__title a:focus-visible {
-  text-decoration: underline;
+  text-decoration: var(--cu-link-hover, underline);
 }
 .eq-line__side {
   display: flex;

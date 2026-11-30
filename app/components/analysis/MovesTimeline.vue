@@ -195,7 +195,7 @@ const pctClass = (direction: 'up' | 'down' | 'flat') =>
 
 .headline-link:hover,
 .headline-link:focus-visible {
-  text-decoration: underline;
+  text-decoration: var(--cu-link-hover, underline);
 }
 
 @media (prefers-reduced-motion: reduce) {

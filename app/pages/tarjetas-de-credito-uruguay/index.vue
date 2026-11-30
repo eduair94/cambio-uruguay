@@ -719,7 +719,7 @@ useHead(() => ({
 }
 .tarjetas-changes a:hover,
 .tarjetas-changes a:focus-visible {
-  text-decoration: underline;
+  text-decoration: var(--cu-link-hover, underline);
 }
 
 .rank-verified dd strong {
@@ -958,7 +958,7 @@ useHead(() => ({
 }
 .rank-map-link:hover,
 .rank-map-link:focus-visible {
-  text-decoration: underline;
+  text-decoration: var(--cu-link-hover, underline);
 }
 
 .rank-plabel {
@@ -1024,6 +1024,6 @@ useHead(() => ({
   text-decoration: none;
 }
 .tarjetas-sources a:hover {
-  text-decoration: underline;
+  text-decoration: var(--cu-link-hover, underline);
 }
 </style>
