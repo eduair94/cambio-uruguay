@@ -41,6 +41,7 @@ const es = {
       app: 'Desde la app, sin ir a ningún lado.',
       digital: 'Desde la banca web o la app del banco.',
       unknown: 'En sus sucursales.',
+      alsoWhatsapp: 'También atiende por WhatsApp.',
     },
     when: {
       q: '¿Cuándo?',
@@ -125,6 +126,10 @@ const es = {
     note: 'Horarios habituales, según el registro del BCU y de cada entidad. En feriados pueden cambiar.',
   },
   facts: { title: 'Según {casa}' },
+  whatsapp: {
+    cta: 'Escribir por WhatsApp',
+    branch: 'WhatsApp de {branch}',
+  },
   topic: {
     canales: 'Cómo se opera',
     requisitos: 'Requisitos',
@@ -183,6 +188,7 @@ const en: typeof es = {
       app: 'In the app, without going anywhere.',
       digital: "In the bank's online banking or app.",
       unknown: 'At its branches.',
+      alsoWhatsapp: 'It also answers on WhatsApp.',
     },
     when: {
       q: 'When?',
@@ -267,6 +273,10 @@ const en: typeof es = {
     note: "Usual opening hours, from the Central Bank's register and each entity. They may change on public holidays.",
   },
   facts: { title: 'According to {casa}' },
+  whatsapp: {
+    cta: 'Message on WhatsApp',
+    branch: 'WhatsApp of {branch}',
+  },
   topic: {
     canales: 'How to trade',
     requisitos: 'Requirements',
@@ -325,6 +335,7 @@ const pt: typeof es = {
       app: 'Pelo app, sem sair de casa.',
       digital: 'Pelo internet banking ou pelo app do banco.',
       unknown: 'Nas suas agências.',
+      alsoWhatsapp: 'Também atende pelo WhatsApp.',
     },
     when: {
       q: 'Quando?',
@@ -409,6 +420,10 @@ const pt: typeof es = {
     note: 'Horários habituais, segundo o registro do BCU e de cada entidade. Em feriados podem mudar.',
   },
   facts: { title: 'Segundo a {casa}' },
+  whatsapp: {
+    cta: 'Escrever pelo WhatsApp',
+    branch: 'WhatsApp de {branch}',
+  },
   topic: {
     canales: 'Como operar',
     requisitos: 'Requisitos',

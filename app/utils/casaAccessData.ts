@@ -15,11 +15,22 @@
 // ayuda a cambiar: frases de venta («la mejor cotización»), «compra y venta de moneda extranjera» a
 // secas y los horarios de sucursal, que ya salen del registro.
 //
+// LOS WHATSAPP (30/11/2026). Un número entra sólo si se cumplen las dos puntas: la entidad lo
+// enlaza desde su propio sitio (un botón, el ícono de una sucursal o el pie) y el número es una
+// cuenta de WhatsApp Business cuyo perfil apunta a la misma entidad (su sitio, su correo o su
+// dirección). Se consultó el perfil con la API de WhatsApp del dueño del sitio, sólo lectura, sin
+// mandar ningún mensaje. Para qué sirve cada uno (`purpose`) sale del texto del botón en el sitio
+// o de la descripción del perfil. Los de sucursal se asignan por el orden explícito del sitio
+// (cada sucursal con su número) y se cotejan contra la dirección del perfil. La búsqueda por nombre
+// en el directorio de cuentas de empresa no sirvió: devolvía homónimos, y para «Prex» una cuenta
+// de soporte que no es de Prex. Nada de esa búsqueda entró. Los horarios del perfil vienen vacíos y
+// tampoco se usaron.
+//
 // LO QUE NO SE PUDO LEER ESE DÍA. `cambio_minas` (el sitio respondía error 500), `cambio_argentino`
 // (el dominio no resolvía) y `cambio_romantico` (página de verificación anti-bot). Y varios números
 // de WhatsApp —Gales, Suizo, Matriz, Indumex, Cambilex, Cambial, Oriental— que el sitio sólo trae
 // dentro de un enlace o de un script y no como texto: sin cita no hay dato, así que el número no
-// está. Tampoco entró el tope anual de cliente ocasional de Eurodracma, que dos páginas del mismo
+// está como texto (varios entraron después como WhatsApp, con la verificación de arriba). Tampoco entró el tope anual de cliente ocasional de Eurodracma, que dos páginas del mismo
 // sitio dan distinto.
 //
 // PARA SUMAR O CORREGIR UNA ENTIDAD: leer la fuente, escribir el dato en una oración llana (lo que
@@ -92,6 +103,7 @@ export const CASA_ACCESS: Readonly<Record<string, CasaAccessProfile>> = {
   // La cuenta OCA Blue. Lo del tipo de cambio sale de su cartilla: OCA no fija uno propio para
   // transferir en otra moneda, usa el que Itaú da a sus clientes por internet.
   oca: {
+    whatsapp: { number: '59898331730', purpose: 'Atención al cliente' },
     facts: [
       {
         topic: 'canal_digital',
@@ -128,6 +140,7 @@ export const CASA_ACCESS: Readonly<Record<string, CasaAccessProfile>> = {
   // ---------------------------------------------------------------------------------------------
 
   brou: {
+    whatsapp: { number: '59821996000', purpose: 'Atención al cliente' },
     facts: [
       {
         topic: 'canal_digital',
@@ -172,6 +185,7 @@ export const CASA_ACCESS: Readonly<Record<string, CasaAccessProfile>> = {
         url: 'https://www.brou.com.uy/institucional/comision-manejo-efectivo',
       },
       { label: 'BROU — cotizaciones', url: 'https://www.brou.com.uy/cotizaciones' },
+      { label: 'BROU — sitio oficial', url: 'https://www.brou.com.uy/' },
     ],
     checkedOn: CHECKED,
   },
@@ -347,14 +361,11 @@ export const CASA_ACCESS: Readonly<Record<string, CasaAccessProfile>> = {
   },
 
   cambio18: {
+    whatsapp: { number: '59899237680', purpose: 'Cambio online por transferencia y cotizaciones' },
     facts: [
       {
         topic: 'canales',
         text: 'Además de las sucursales, hace cambio online por transferencia bancaria: escribís por WhatsApp, te pasan una cotización personalizada y recibís el dinero en tu cuenta.',
-      },
-      {
-        topic: 'contacto',
-        text: 'El WhatsApp para operar online es +598 99 237 680.',
       },
       {
         topic: 'horario',
@@ -397,6 +408,7 @@ export const CASA_ACCESS: Readonly<Record<string, CasaAccessProfile>> = {
   },
 
   cambilex: {
+    whatsapp: { number: '59891419359', purpose: 'Cotizaciones para empresas' },
     facts: [
       {
         topic: 'canales',
@@ -448,11 +460,23 @@ export const CASA_ACCESS: Readonly<Record<string, CasaAccessProfile>> = {
         label: 'Cambilex — preguntas frecuentes',
         url: 'https://cambilex.com.uy/preguntas-frecuentes/',
       },
+      { label: 'Cambilex — cambio de moneda', url: 'https://cambilex.com.uy/cambio-de-moneda/' },
     ],
     checkedOn: CHECKED,
   },
 
   gales: {
+    branchWhatsapp: {
+      'cambio-gales-av-dr-luis-alberto-de-herrera-1248-local-020': '59899493872',
+      'cambio-gales-av-18-de-julio-1046': '59892300889',
+      'cambio-gales-av-gorlero-esq-29': '59891899304',
+      'cambio-gales-rincon-483': '59891772177',
+      'cambio-gales-21-de-setiembre-2850': '59898664990',
+      'cambio-gales-av-alfredo-arocena-1625': '59892319990',
+      'cambio-gales-avda-de-las-americas-6000-local-003': '59891411611',
+      'cambio-gales-juan-carlos-patron-1804-bis': '59891500004',
+    },
+    whatsapp: { number: '59891001976', purpose: 'Operativa online y consultas' },
     facts: [
       {
         topic: 'canales',
@@ -479,6 +503,7 @@ export const CASA_ACCESS: Readonly<Record<string, CasaAccessProfile>> = {
         url: 'https://www.gales.com.uy/servicios/cambio-de-moneda/',
       },
       { label: 'Gales — registro', url: 'https://www.gales.com.uy/registro/' },
+      { label: 'Gales — sucursales', url: 'https://www.gales.com.uy/sucursales' },
     ],
     checkedOn: CHECKED,
   },
@@ -508,14 +533,11 @@ export const CASA_ACCESS: Readonly<Record<string, CasaAccessProfile>> = {
   },
 
   la_favorita: {
+    whatsapp: { number: '59824004577', purpose: 'Cotizaciones para comprar o vender' },
     facts: [
       {
         topic: 'canales',
         text: 'Da cotizaciones por WhatsApp para comprar o vender dólares, pesos argentinos, reales, euros u otras monedas.',
-      },
-      {
-        topic: 'contacto',
-        text: 'WhatsApp +598 2400 4577.',
       },
       {
         topic: 'otros',
@@ -534,6 +556,7 @@ export const CASA_ACCESS: Readonly<Record<string, CasaAccessProfile>> = {
   },
 
   suizo: {
+    whatsapp: { number: '59896704056', purpose: 'Cotización preferencial personalizada' },
     facts: [
       {
         topic: 'canales',
@@ -547,11 +570,8 @@ export const CASA_ACCESS: Readonly<Record<string, CasaAccessProfile>> = {
   },
 
   cambio_fenix: {
+    whatsapp: { number: '59892244849', purpose: 'Cotizaciones' },
     facts: [
-      {
-        topic: 'contacto',
-        text: 'Para pedir cotización publica el WhatsApp +598 92 244 849.',
-      },
       {
         topic: 'requisitos',
         text: 'Para registrar a una persona pide el formulario de registro firmado, copia del documento de identidad y copia de un comprobante de domicilio.',
@@ -590,14 +610,15 @@ export const CASA_ACCESS: Readonly<Record<string, CasaAccessProfile>> = {
   },
 
   cambio_oriental: {
+    branchWhatsapp: {
+      'cambio-oriental-juan-antonio-lavalleja-1261': '59899993659',
+      'cambio-oriental-coronel-carlos-lecuder-454': '59898126195',
+      'cambio-oriental-juan-antonio-lavalleja-1774': '59899993894',
+    },
     facts: [
       {
         topic: 'canales',
         text: 'A empresas les ofrece hacer las transacciones sin moverse de la empresa.',
-      },
-      {
-        topic: 'contacto',
-        text: 'En su web, cada sucursal tiene un enlace para contactarla por WhatsApp.',
       },
     ],
     costs: [],
@@ -632,6 +653,10 @@ export const CASA_ACCESS: Readonly<Record<string, CasaAccessProfile>> = {
   // ---------------------------------------------------------------------------------------------
 
   matriz: {
+    whatsapp: {
+      number: '59899045303',
+      purpose: 'Cotización preferencial y consultas de operativa',
+    },
     facts: [
       {
         topic: 'contacto',
@@ -649,6 +674,7 @@ export const CASA_ACCESS: Readonly<Record<string, CasaAccessProfile>> = {
   },
 
   indumex: {
+    whatsapp: { number: '59895158410', purpose: 'Consultas' },
     facts: [
       {
         topic: 'contacto',
@@ -673,6 +699,7 @@ export const CASA_ACCESS: Readonly<Record<string, CasaAccessProfile>> = {
   },
 
   varlix: {
+    whatsapp: { number: '59897198514', purpose: 'Consultas' },
     facts: [
       {
         topic: 'contacto',
@@ -747,6 +774,7 @@ export const CASA_ACCESS: Readonly<Record<string, CasaAccessProfile>> = {
   },
 
   cambio_maiorano: {
+    whatsapp: { number: '59897913911', purpose: 'Consultas' },
     facts: [
       {
         topic: 'contacto',
@@ -764,6 +792,12 @@ export const CASA_ACCESS: Readonly<Record<string, CasaAccessProfile>> = {
   },
 
   aeromar: {
+    branchWhatsapp: {
+      'aeromar-emilio-inzaurraga-calle-31-esquina-avda-gorlero': '59894648540',
+      'aeromar-aparicio-saravia-esq-tacuarembo-local-2-maldoando': '59894283546',
+      'aeromar-calle-cecilia-burgueno-entre-sarandi-y-18-de-julio-local-006': '59894307793',
+      'aeromar-ruta-39-y-luis-alberto-de-herrera': '59894309701',
+    },
     facts: [
       {
         topic: 'contacto',
@@ -778,6 +812,8 @@ export const CASA_ACCESS: Readonly<Record<string, CasaAccessProfile>> = {
         url: 'https://aeromar.com.uy/compra-venta-monedas.php',
       },
       { label: 'Aeromar — sitio oficial', url: 'https://aeromar.com.uy/' },
+      { label: 'Aeromar — sucursales y contacto', url: 'https://aeromar.com.uy/contacto.php' },
+      { label: 'Cambio Maiorano — contacto', url: 'https://www.cambiomaiorano.com/contacto' },
     ],
     checkedOn: CHECKED,
   },

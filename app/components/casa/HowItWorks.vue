@@ -68,6 +68,21 @@
         </li>
       </ul>
       <p v-else class="chw__text">{{ t('noPrice', { casa }) }}</p>
+      <!-- El WhatsApp que la entidad ofrece para operar o consultar, al lado del precio: es la
+           acción que más rápido lleva de «a cuánto está» a «lo quiero». -->
+      <div v-if="whatsapp" class="chw__wa" data-testid="casa-how-whatsapp">
+        <a
+          :href="whatsapp.href"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="chw__wa-btn"
+          :data-cta="`casa-how-whatsapp-${origin}`"
+        >
+          <VIcon size="20" aria-hidden="true">mdi-whatsapp</VIcon>
+          {{ t('whatsapp.cta') }}
+        </a>
+        <span class="chw__wa-what">{{ whatsapp.purpose }} · {{ whatsapp.label }}</span>
+      </div>
       <p v-if="quotes.length" class="chw__note">
         {{ t('priceHint', { code: currencyCode }) }}
         <template v-if="!fresh && asOfLabel">{{ t('asOf', { date: asOfLabel }) }}</template>
@@ -203,7 +218,10 @@
                 <template v-if="placeOf(branch)">· {{ placeOf(branch) }}</template>
               </p>
               <p v-if="branch.hours" class="chw__branch-line">{{ branch.hours }}</p>
-              <p v-if="branch.phone || branch.mapUrl" class="chw__branch-actions">
+              <p
+                v-if="branch.phone || branch.mapUrl || branch.whatsapp"
+                class="chw__branch-actions"
+              >
                 <a v-if="branch.tel" :href="branch.tel" class="chw__link chw__action">
                   <VIcon size="16" aria-hidden="true">mdi-phone-outline</VIcon>
                   {{ branch.phone }}
@@ -212,6 +230,18 @@
                   <VIcon size="16" aria-hidden="true">mdi-phone-outline</VIcon>
                   {{ branch.phone }}
                 </span>
+                <a
+                  v-if="branch.whatsapp"
+                  :href="branch.whatsapp.href"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="chw__link chw__action"
+                  :aria-label="t('whatsapp.branch', { branch: branch.name })"
+                  :data-cta="`casa-how-branch-whatsapp-${origin}`"
+                >
+                  <VIcon size="16" aria-hidden="true">mdi-whatsapp</VIcon>
+                  WhatsApp
+                </a>
                 <a
                   v-if="branch.mapUrl"
                   :href="branch.mapUrl"
@@ -423,6 +453,7 @@ const { data: profile } = await useFetch<CasaProfile | null>(
 const category = computed(() => profile.value?.category ?? categoryForOrigin(props.origin))
 const access = computed(() => profile.value?.access ?? null)
 const branches = computed(() => profile.value?.branches ?? null)
+const whatsapp = computed(() => profile.value?.whatsapp ?? null)
 const hasReputation = computed(() =>
   Boolean(profile.value && (profile.value.strengths.length || profile.value.weaknesses.length))
 )
@@ -535,6 +566,9 @@ const glance = computed(() => {
       own.departments.length > 1
         ? t('glance.where.many', { n: own.total, m: own.departments.length })
         : t('glance.where.sameDept', { n: own.total, dept: own.departments[0] ?? '' })
+  }
+  if (!closed && (whatsapp.value || own?.shown.some(branch => branch.whatsapp))) {
+    where = `${where} ${t('glance.where.alsoWhatsapp')}`
   }
   tiles.push({
     id: 'where',
@@ -810,6 +844,36 @@ const otherCurrencies = computed(() =>
 .chw__how {
   font-size: 0.875rem;
   line-height: 1.5;
+}
+
+/* WhatsApp: el botón con el color de la marca, y para qué es al lado. El verde de WhatsApp con
+   texto blanco no llega a 4,5:1, así que el fondo es el verde oscuro que la marca usa para eso. */
+.chw__wa {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  margin-top: 16px;
+}
+.chw__wa-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 8px 16px;
+  border-radius: 8px;
+  background: #075e54;
+  color: #fff;
+  font-weight: 700;
+  text-decoration: none;
+}
+.chw__wa-btn:hover {
+  background: #064d45;
+  text-decoration: var(--cu-link-hover, underline);
+}
+.chw__wa-what {
+  font-size: 0.875rem;
+  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
 }
 
 /* La cuenta: monto, en qué está, y las dos respuestas. */

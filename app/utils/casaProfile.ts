@@ -87,6 +87,20 @@ export interface CasaAccessProfile {
   sources: CasaAccessSource[]
   /** Día en que se leyeron las fuentes, `AAAA-MM-DD`. */
   checkedOn: string
+  /**
+   * El WhatsApp de la entidad para operar o consultar, con para qué lo ofrece. Sólo un número que
+   * la entidad enlaza desde su propio sitio y que es una cuenta de WhatsApp Business de la misma
+   * entidad (ver la cabecera de `casaAccessData.ts`). `number` en E.164 sin «+».
+   */
+  whatsapp?: { number: string; purpose: string }
+  /** El WhatsApp de cada sucursal, por el slug de la sucursal en el registro, cuando el sitio lo da. */
+  branchWhatsapp?: Readonly<Record<string, string>>
+}
+
+/** Un enlace de WhatsApp listo para mostrar: `https://wa.me/…` y el número escrito para leer. */
+export interface WhatsAppLink {
+  href: string
+  label: string
 }
 
 /** Una sucursal, con lo justo para ir: dónde, cuándo, a qué número llamar y el mapa. */
@@ -106,6 +120,8 @@ export interface CasaBranchCard {
   mapUrl: string
   /** Las franjas leídas del horario, para decir si está abierta ahora. */
   windows: OpeningDayWindow[]
+  /** El WhatsApp de ESTA sucursal, cuando la entidad lo publica. */
+  whatsapp: WhatsAppLink | null
 }
 
 export interface CasaBranchSummary {
@@ -135,6 +151,8 @@ export interface CasaProfile {
   /** Monedas que cotiza hoy, por código. */
   currencies: string[]
   branches: CasaBranchSummary
+  /** El WhatsApp de la entidad para operar o consultar, y para qué lo ofrece; null si no publica. */
+  whatsapp: (WhatsAppLink & { purpose: string }) | null
 }
 
 /** Lo que se toma del directorio de sucursales (`/api/branches`). */
@@ -229,7 +247,22 @@ function singleTel(phone: string): string | null {
   return `tel:+598${clean.replace(/\D/g, '').replace(/^0+/, '')}`
 }
 
-function branchCard(branch: BranchPage): CasaBranchCard {
+/**
+ * Un número uruguayo en E.164 sin «+» (`59899045303`) como enlace y como se lee:
+ * `+598 99 045 303` un celular, `+598 2400 4577` una línea. null si no tiene esa forma.
+ */
+export function whatsappLink(number: string | undefined | null): WhatsAppLink | null {
+  const digits = String(number ?? '').replace(/\D/g, '')
+  const mobile = /^598(9\d)(\d{3})(\d{3})$/.exec(digits)
+  const line = /^598([24]\d{3})(\d{4})$/.exec(digits)
+  if (!mobile && !line) return null
+  const label = mobile
+    ? `+598 ${mobile[1]} ${mobile[2]} ${mobile[3]}`
+    : `+598 ${line![1]} ${line![2]}`
+  return { href: `https://wa.me/${digits}`, label }
+}
+
+function branchCard(branch: BranchPage, whatsapp?: string): CasaBranchCard {
   // El registro deja a veces un separador colgando al final («13 a 18 hs. -»).
   const hours = displayableHours(branch.hoursLabel).replace(/[\s\-–]+$/, '')
   return {
@@ -243,13 +276,15 @@ function branchCard(branch: BranchPage): CasaBranchCard {
     tel: singleTel(tidy(branch.phoneLabel)),
     mapUrl: httpUrl(branch.mapUrl),
     windows: hours ? parseOpeningHours(hours) : [],
+    whatsapp: whatsappLink(whatsapp),
   }
 }
 
 /** Las sucursales de una entidad, resumidas: cuántas, dónde, las tres que se muestran y la franja. */
 export function buildBranchSummary(
   origin: string,
-  branches: readonly BranchPage[] | undefined | null
+  branches: readonly BranchPage[] | undefined | null,
+  branchWhatsapp: Readonly<Record<string, string>> = {}
 ): CasaBranchSummary {
   const own = (branches ?? []).filter(branch => branch.origin === origin)
   const perDept = new Map<string, number>()
@@ -262,7 +297,9 @@ export function buildBranchSummary(
   return {
     total: own.length,
     departments,
-    shown: rankBranches(own).slice(0, MAX_BRANCHES_SHOWN).map(branchCard),
+    shown: rankBranches(own)
+      .slice(0, MAX_BRANCHES_SHOWN)
+      .map(branch => branchCard(branch, branchWhatsapp[branch.slug])),
     weekday: dominantWeekdayHours(own.map(branch => branch.hoursLabel)),
   }
 }
@@ -292,6 +329,12 @@ export function buildCasaProfile(
     website: httpUrl(casa?.website),
     bcu: httpUrl(casa?.bcu),
     currencies: [...(directory?.quotes?.[origin] ?? [])],
-    branches: buildBranchSummary(origin, directory?.branches),
+    branches: buildBranchSummary(origin, directory?.branches, access?.branchWhatsapp),
+    whatsapp: entityWhatsapp(access),
   }
+}
+
+function entityWhatsapp(access: CasaAccessProfile | undefined) {
+  const link = whatsappLink(access?.whatsapp?.number)
+  return link && access?.whatsapp ? { ...link, purpose: access.whatsapp.purpose } : null
 }
