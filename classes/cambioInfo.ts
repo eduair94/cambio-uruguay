@@ -4,6 +4,7 @@ import BCU_Details from "./bcu_details";
 import { currentFrozenMarks, markFrozen } from "./frozen_marks";
 import { Cambio } from "./cambio";
 import { origins } from "./origins";
+import { latestOfficialRates, OFFICIAL_LOOKBACK_DAYS, OfficialRate } from "./official_rates";
 import {
   buildRateAnalytics,
   RateAnalyticsQuery,
@@ -159,6 +160,12 @@ class CambioInfo extends Cambio {
       });
     }
     return res;
+  }
+  /** GET /official-rates: la última cotización oficial del BCU por moneda (ver classes/official_rates.ts). */
+  async get_official_rates(): Promise<OfficialRate[]> {
+    const since = moment.tz("America/Montevideo").subtract(OFFICIAL_LOOKBACK_DAYS, "days").startOf("day").toDate();
+    const rows = (await this.db.allEntriesSort({ origin: "bcu", date: { $gte: since } }, { date: -1 })) as CambioObj[];
+    return latestOfficialRates(rows as any);
   }
   get_bcu() {
     const data = {};

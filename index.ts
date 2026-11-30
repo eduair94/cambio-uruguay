@@ -2522,6 +2522,45 @@ const main = async () => {
 
   /**
    * @openapi
+   * /official-rates:
+   *   get:
+   *     tags:
+   *       - Exchange Rates
+   *     summary: Última cotización oficial del BCU por moneda
+   *     description: |
+   *       La última cotización publicada por el Banco Central del Uruguay para cada moneda
+   *       (dólar billete, cable y promedio fondo, euro, real, peso argentino, libra, franco suizo,
+   *       guaraní, UI, UP y UR), con el día al que corresponde. A diferencia de `GET /`, que sólo
+   *       trae lo fechado hoy, responde también los fines de semana y feriados con la última
+   *       vigente. `primary` marca la fila a usar por moneda (el billete cuando existe). Valores
+   *       en pesos uruguayos por unidad.
+   *     responses:
+   *       200:
+   *         description: Una fila por moneda y tipo
+   *         content:
+   *           application/json:
+   *             example:
+   *               - code: "USD"
+   *                 type: "BILLETE"
+   *                 name: "DLS. USA BILLETE"
+   *                 day: "2026-11-27"
+   *                 buy: 40.613
+   *                 sell: 40.613
+   *                 primary: true
+   *               - code: "EUR"
+   *                 type: ""
+   *                 name: "EURO"
+   *                 day: "2026-11-27"
+   *                 buy: 44.398132
+   *                 sell: 44.398132
+   *                 primary: true
+   */
+  server.getJson("official-rates", async (): Promise<any> => {
+    return await redisCache.getOrSet("official-rates", async () => cambio_info.get_official_rates(), 300);
+  });
+
+  /**
+   * @openapi
    * /localData:
    *   get:
    *     tags:

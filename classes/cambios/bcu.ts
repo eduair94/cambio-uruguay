@@ -47,6 +47,10 @@ class CambioBCU extends Cambio {
       code: "UR",
       type: "",
     },
+    EURO: { code: "EUR", type: "" },
+    "LIBRA ESTERLINA": { code: "GBP", type: "" },
+    "FRANCO SUIZO": { code: "CHF", type: "" },
+    GUARANI: { code: "PYG", type: "" },
   };
 
   async get_data(): Promise<CambioObj[]> {
