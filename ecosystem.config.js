@@ -1351,5 +1351,19 @@ module.exports = {
       cron_restart: "3 13 * * *",
       log_date_format: "YYYY-MM-DD HH:mm Z",
     },
+    {
+      // Termómetro del mercado (docs/app/MARKET_TRENDS.md): ¿sube, baja o no hay tendencia clara?
+      // por cohorte de alquiler, vivienda en venta y auto usado, y por cotización. Lee `marketseries`
+      // (APP DB) y las cotizaciones (base del backend), escribe `markettrends`, `markettrendmetas` y
+      // una vez por mes `markettrendreports`. 13:33 UTC: media hora después de currency-market-series
+      // (13:03), que escribe la mediana del día. Una corrida con menos del 60 % de las series con
+      // veredicto de la anterior no escribe y sale con 1. Needs APP_MONGO_URI.
+      name: "currency-market-trends",
+      autorestart: false,
+      exec_mode: "fork",
+      script: "dist/sync_market_trends.js",
+      cron_restart: "33 13 * * *",
+      log_date_format: "YYYY-MM-DD HH:mm Z",
+    },
   ],
 };

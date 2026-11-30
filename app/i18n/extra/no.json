@@ -1618,7 +1618,8 @@
       "antesDeSenar": "Har bilen gjeld?",
       "bancoOCasa": "Er banken billigere?",
       "giro": "Hvor henter man en transfer?",
-      "queConviene": "Hvilken lønner seg?"
+      "queConviene": "Hvilken lønner seg?",
+      "subenOBajan": "Går prisene opp eller ned?"
     },
     "enlaces": {
       "oportunidadesCompra": "Boliger til salgs under sammenlignbare priser"
@@ -1777,6 +1778,7 @@
     "tiendasOnline": "Nettbutikker i Uruguay",
     "ciberlunes": "CyberMonday og Black Friday i Uruguay",
     "cambiosDePrecio": "Prisendringer",
+    "termometroMercado": "Markedstermometer",
     "dolarBlue": "Blå dollar i dag",
     "cotizacionesRegion": "Regionale valutakurser",
     "brasilRuta": "Dollar eller reais for Brasil?",

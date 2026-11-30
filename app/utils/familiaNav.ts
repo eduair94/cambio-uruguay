@@ -100,6 +100,10 @@ const GRUPOS: Readonly<Record<string, readonly GrupoDef[]>> = {
         { to: '/alquilar-en-uruguay', labelKey: 'familiaNav.preguntas.garantia' },
         { to: '/alquilar-sin-recibo-de-sueldo', labelKey: 'familiaNav.preguntas.sinRecibo' },
         { to: '/alquilar-estando-en-clearing', labelKey: 'familiaNav.preguntas.clearing' },
+        // El veredicto del termómetro (sube, baja o sin tendencia clara) sale de alquileres, autos y
+        // cotizaciones a la vez: como análisis no sería de ninguna familia (la regla de SHARED), así
+        // que va como GRUPO en las tres, con la pregunta del lector.
+        { to: '/termometro-del-mercado-uruguay', labelKey: 'familiaNav.preguntas.subenOBajan' },
       ],
     },
   ],
@@ -123,6 +127,7 @@ const GRUPOS: Readonly<Record<string, readonly GrupoDef[]>> = {
       labelKey: 'familiaNav.grupos.antesDeComprar',
       links: [
         { to: '/comprar-auto-con-deuda-uruguay', labelKey: 'familiaNav.preguntas.antesDeSenar' },
+        { to: '/termometro-del-mercado-uruguay', labelKey: 'familiaNav.preguntas.subenOBajan' },
       ],
     },
     // Las otras formas de moverse, y la cuenta que las compara. Van como GRUPO y no como análisis
@@ -189,6 +194,7 @@ const GRUPOS: Readonly<Record<string, readonly GrupoDef[]>> = {
       links: [
         { to: '/banco-o-casa-de-cambio-uruguay', labelKey: 'familiaNav.preguntas.bancoOCasa' },
         { to: '/cobrar-giro-del-exterior-uruguay', labelKey: 'familiaNav.preguntas.giro' },
+        { to: '/termometro-del-mercado-uruguay', labelKey: 'familiaNav.preguntas.subenOBajan' },
       ],
     },
   ],

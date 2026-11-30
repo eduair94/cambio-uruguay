@@ -321,6 +321,12 @@ jobs:
               # emprendimientos.test.ts compara rubros, departamentos y la lectura de handles con app/utils/emprendimientos.ts
               - 'classes/emprendimientos/taxonomy.ts'
               - 'classes/emprendimientos/handles.ts'
+              # marketTrends.test.ts compara constantes, ventanas, tipos y `marketSlug` con
+              # app/utils/marketTrends.ts leyendo estos archivos como texto
+              - 'classes/markettrends/types.ts'
+              - 'classes/markettrends/build.ts'
+              - 'classes/markettrends/refresh.ts'
+              - 'classes/marketseries/cohorts.ts'
               # I3 (final review, Plan D): app/utils/priceEvents.ts hand-mirrors this file's calendar
               # array; a root-only edit here (e.g. the November-date manual update) must still run the
               # app suite so priceEventsCalendarParity.test.ts catches a mismatch before it deploys.

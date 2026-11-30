@@ -1600,7 +1600,8 @@
       "antesDeSenar": "O carro tem dívidas?",
       "bancoOCasa": "Compensa trocar no banco?",
       "giro": "Onde receber uma remessa?",
-      "queConviene": "Qual compensa?"
+      "queConviene": "Qual compensa?",
+      "subenOBajan": "Os preços sobem ou descem?"
     },
     "enlaces": {
       "oportunidadesCompra": "Oportunidades de compra"
@@ -1759,6 +1760,7 @@
     "tiendasOnline": "Lojas online no Uruguai",
     "ciberlunes": "CyberMonday e Black Friday no Uruguai",
     "cambiosDePrecio": "Mudanças de preço",
+    "termometroMercado": "Termômetro do mercado",
     "dolarBlue": "Dólar blue hoje",
     "cotizacionesRegion": "Cotações da região",
     "brasilRuta": "Dólares ou reais para o Brasil?",

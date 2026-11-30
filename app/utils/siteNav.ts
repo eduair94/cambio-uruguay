@@ -4771,6 +4771,25 @@ export const NAV_SECTIONS: readonly NavSection[] = Object.freeze([
         ],
       },
       {
+        // El veredicto de cada serie (sube, baja, sin tendencia clara) y el informe mensual
+        // (`/termometro-del-mercado-uruguay/<AAAA-MM>`, DYNAMIC_ROUTE_KEYS). docs/app/MARKET_TRENDS.md.
+        to: '/termometro-del-mercado-uruguay',
+        labelKey: 'nav.termometroMercado',
+        icon: 'mdi-thermometer',
+        priority: 0.7,
+        changefreq: 'daily',
+        fresh: true,
+        keywords: [
+          'suben los alquileres uruguay',
+          'bajan los precios uruguay',
+          'tendencia precio alquileres',
+          'tendencia precio autos usados',
+          'va a subir el dolar uruguay',
+          'termometro del mercado',
+          'informe mensual de precios uruguay',
+        ],
+      },
+      {
         to: '/cambios-de-precio-uruguay',
         labelKey: 'nav.cambiosDePrecio',
         icon: 'mdi-swap-vertical',
@@ -5545,6 +5564,8 @@ export const DYNAMIC_ROUTE_KEYS: Readonly<Record<string, string>> = Object.freez
   'sucursales/[origin]/[[location]]': 'houses',
   'sillas-escritorio-uruguay/[slug]': 'news',
   'temas/[slug]': 'learn',
+  // El informe mensual congelado del termómetro del mercado; misma sección que su portada.
+  'termometro-del-mercado-uruguay/[mes]': 'consumer',
   'videos-de-economia-uruguay/[tema]': 'news',
 })
 

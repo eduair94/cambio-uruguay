@@ -15,7 +15,16 @@
 // prescripción hay que oponerla") a la magnitud. La única cifra viva es la del post del dólar de
 // los lunes, que se calcula en el momento con las mismas guardas que la portada.
 
-import { contentCard, usdCard, type SocialCard } from './socialCards'
+import { marketPct } from './marketSeries'
+import {
+  hasSeasonalHeadline,
+  MARKET_TRENDS_SEASONAL_NOTE,
+  reportMonthLabel,
+  reportPath,
+  type MarketTrendHeadline,
+  type MarketTrendReport,
+} from './marketTrends'
+import { contentCard, usdCard, type CardRow, type SocialCard } from './socialCards'
 
 export const LINKEDIN_SITE = 'https://cambio-uruguay.com'
 
@@ -505,16 +514,79 @@ export function wantsUsd(date: string): boolean {
 }
 
 /**
- * El post de `date`. Temporada > lunes del dólar > rotación. Si el lunes no hay datos confiables,
+ * El post de `date`. Temporada > informe del termómetro > lunes del dólar > rotación. Si el lunes no hay datos confiables,
  * sale el post de la rotación que le tocaba a ese día: nunca un post con números inventados.
  */
-export function pickLinkedinPost(date: string, usd: UsdSnapshot | null): LinkedinPost {
+export function pickLinkedinPost(
+  date: string,
+  usd: UsdSnapshot | null,
+  report: MarketTrendReport | null = null
+): LinkedinPost {
   const seasonal = LINKEDIN_SEASONAL[date.slice(5)]
   if (seasonal) return seasonal
+  if (report && termometroPostDate(report) === date) return termometroPost(report)
   const n = daysSinceEpoch(date)
   if (usd && isMonday(date)) return dollarPost(usd, Math.floor(n / 7))
   const len = LINKEDIN_POSTS.length
   return LINKEDIN_POSTS[((n % len) + len) % len]!
+}
+
+// ---- el informe mensual del termómetro del mercado ---------------------------------------------
+//
+// La única otra cifra viva: sale UNA vez por informe, el día siguiente al que el job lo escribió
+// (corre a las 10:33 de Montevideo, después del post de las 9), y sus números son los del informe
+// congelado, que no se reescribe nunca: lo que dice el post es lo que dice la página que enlaza.
+
+/** El día del post de un informe: el siguiente al día de Montevideo en que se escribió. */
+export function termometroPostDate(report: Pick<MarketTrendReport, 'generatedAt'>): string | null {
+  const t = Date.parse(report?.generatedAt ?? '')
+  if (!Number.isFinite(t)) return null
+  const parts = Object.fromEntries(MVD_PARTS.formatToParts(new Date(t)).map(p => [p.type, p.value]))
+  return addDays(`${parts.year}-${parts.month}-${parts.day}`, 1)
+}
+
+/** Los titulares con una serie detrás ("ningún mercado se movió" no tiene). */
+export const termometroHeadlines = (report: MarketTrendReport): MarketTrendHeadline[] =>
+  (report.headlines ?? []).filter(h => h.seriesKey && typeof h.text === 'string')
+
+/** "Viviendas en Pocitos: subieron…" → "Viviendas en Pocitos"; "El dólar subió…" → "El dólar". */
+function headlineSubject(h: MarketTrendHeadline): string {
+  if (h.vertical === 'fx') return h.text.split(/ (?:subió|bajó) /)[0]!
+  return h.text.split(': ')[0]!
+}
+
+/** La tarjeta del informe: hasta tres titulares con su cambio en la ventana del titular. */
+export function termometroCard(report: MarketTrendReport): SocialCard {
+  const rows: CardRow[] = termometroHeadlines(report)
+    .slice(0, 3)
+    .map(h => [
+      headlineSubject(h),
+      `${marketPct((h.ratePerMonth * h.windowDays) / 30)} en ${h.windowDays} días`,
+    ])
+  return {
+    v: 1,
+    k: `Termómetro · ${reportMonthLabel(report.month)}`,
+    t: 'Qué subió y qué bajó',
+    ...(rows.length ? { r: rows } : {}),
+  }
+}
+
+/** Hasta cinco titulares del informe, tal como los escribió el job. */
+export function termometroPost(report: MarketTrendReport): LinkedinPost {
+  const month = reportMonthLabel(report.month)
+  const shown = termometroHeadlines(report).slice(0, 5)
+  const lines = shown.map(h => `• ${h.text}.`)
+  // A coastal dollar rent moving in summer is the season, not necessarily a trend: said next to it.
+  const seasonal = hasSeasonalHeadline(shown) ? `\n\n${MARKET_TRENDS_SEASONAL_NOTE}` : ''
+  const text = lines.length
+    ? `Qué subió y qué bajó en ${month}, según los precios pedidos en Uruguay:\n\n${lines.join('\n')}${seasonal}\n\nCada titular se repitió los tres últimos días del mes. Son precios de avisos, no de contratos ni ventas cerradas. El informe completo:`
+    : `En ${month} ningún mercado que seguimos se movió de forma clara: ni los alquileres, ni las viviendas, ni los autos usados, ni las cotizaciones.\n\nSon precios de avisos, no de contratos ni ventas cerradas. El informe:`
+  return {
+    id: `termometro-${report.month}`,
+    path: reportPath(report.month),
+    text,
+    card: termometroCard(report),
+  }
 }
 
 // ---- el feed -----------------------------------------------------------------------------------

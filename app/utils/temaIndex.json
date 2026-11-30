@@ -315,6 +315,10 @@
       "icon": "mdi-chart-areaspline",
       "resources": [
         {
+          "to": "/termometro-del-mercado-uruguay",
+          "label": "Termómetro del mercado"
+        },
+        {
           "to": "/evolucion-precio-alquileres-uruguay",
           "label": "Evolución del alquiler"
         },

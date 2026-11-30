@@ -20,9 +20,20 @@ import {
   escapeXml,
   formatPesos,
   formatRate,
+  termometroCard,
+  termometroHeadlines,
   type LinkedinRateRow,
   type UsdSnapshot,
 } from './linkedinPosts'
+import {
+  hasSeasonalHeadline,
+  isSeasonalRentalKey,
+  MARKET_TRENDS_SEASONAL_NOTE,
+  reportMonthLabel,
+  reportPath,
+  type MarketTrendHeadline,
+  type MarketTrendReport,
+} from './marketTrends'
 import { cardNames, contentCard, dataBackground, usdCard, type SocialCard } from './socialCards'
 
 export interface XPost {
@@ -692,6 +703,74 @@ export function slotItem(slot: XSlot, post: XPost): XFeedItem {
     at: slot.at,
     message: xMessage(post),
     card: post.card ?? contentCard(`x-guia:${post.id}`, post.text, 'Guía'),
+  }
+}
+
+/** La salvedad de temporada cuando la entera no entra en 280 junto a los titulares elegidos. */
+export const X_SEASONAL_NOTE_SHORT = 'Maldonado y Rocha: temporada, no necesariamente tendencia.'
+
+/** El tuit del informe queda en el feed esta cantidad de días desde que el job lo escribió. */
+export const X_TERMOMETRO_DAYS = 7
+
+/**
+ * El tuit del informe mensual del termómetro: los titulares que entren en 280, tal como los
+ * escribió el job (son los del informe congelado que enlaza).
+ */
+export function termometroTweet(report: MarketTrendReport): XPost {
+  const month = reportMonthLabel(report.month)
+  const path = reportPath(report.month)
+  const headlines = termometroHeadlines(report)
+  const card = termometroCard(report)
+  const id = `termometro-${report.month}`
+  if (!headlines.length)
+    return {
+      id,
+      path,
+      text: `En ${month} ningún mercado que seguimos se movió de forma clara: ni los alquileres, ni las viviendas, ni los autos usados, ni las cotizaciones.`,
+      card,
+    }
+  const head = `Qué subió y qué bajó en ${month} en Uruguay, sobre precios pedidos:`
+  // A coastal dollar rent among the tweeted lines carries the seasonal caveat, inside the 280.
+  const compose = (shown: MarketTrendHeadline[]): string => {
+    const body = `${head}\n\n${shown.map(h => `• ${h.text}`).join('\n')}`
+    if (!hasSeasonalHeadline(shown)) return body
+    const full = `${body}\n\n${MARKET_TRENDS_SEASONAL_NOTE}`
+    return tweetLength(xMessage({ id, path, text: full })) <= TWEET_LIMIT
+      ? full
+      : `${body}\n\n${X_SEASONAL_NOTE_SHORT}`
+  }
+  const fits = (text: string): boolean => tweetLength(xMessage({ id, path, text })) <= TWEET_LIMIT
+  const shown: MarketTrendHeadline[] = []
+  for (const h of headlines) {
+    if (fits(compose([...shown, h]))) shown.push(h)
+    else if (shown.length) break
+    // The first line goes in whole, as always; a coastal one that cannot carry its caveat within
+    // 280 is skipped instead, so no tweet says "subieron" of a beach town without "temporada".
+    else if (!isSeasonalRentalKey(h.seriesKey)) shown.push(h)
+  }
+  if (!shown.length)
+    return {
+      id,
+      path,
+      text: `Qué subió y qué bajó en ${month} en Uruguay, sobre precios pedidos. Los titulares, en el informe:`,
+      card,
+    }
+  return { id, path, text: compose(shown), card }
+}
+
+/** El ítem del informe, desde que el job lo escribió y por `X_TERMOMETRO_DAYS` días; si no, null. */
+export function termometroXItem(report: MarketTrendReport | null, now: Date): XFeedItem | null {
+  const at = Date.parse(report?.generatedAt ?? '')
+  if (!report || !Number.isFinite(at)) return null
+  if (now.getTime() < at || now.getTime() - at > X_TERMOMETRO_DAYS * DAY_MS) return null
+  const post = termometroTweet(report)
+  return {
+    guid: `cambio-uruguay-termometro-${report.month}`,
+    title: post.text.trim().split('\n')[0]!.slice(0, 140),
+    link: urlFor(post.path),
+    at: new Date(at),
+    message: xMessage(post),
+    card: post.card!,
   }
 }
 

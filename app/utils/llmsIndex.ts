@@ -228,6 +228,11 @@ function renderDirectorios(site: string, directorios: readonly DirectorioEntry[]
       'serie diaria por barrio, tipo y dormitorios, con el nivel y la variación de la misma oferta por separado. Se recalcula una vez por día.'
     ),
     item(
+      'Termómetro del mercado',
+      `${site}/termometro-del-mercado-uruguay`,
+      'si suben, bajan o no tienen tendencia clara los alquileres, las viviendas, los autos usados y las cotizaciones, serie por serie y con el método escrito; precios pedidos, no de cierre. Se recalcula una vez por día, y cada mes deja un informe congelado en /termometro-del-mercado-uruguay/<AAAA-MM>.'
+    ),
+    item(
       'Todos los directorios',
       `${site}/directorios-uruguay`,
       'qué compara cada uno y su cifra con fecha.'
