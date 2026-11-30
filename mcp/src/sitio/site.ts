@@ -125,6 +125,8 @@ export async function readPage(site: SiteApi, input: { page: string; offset?: nu
   if (res.nextOffset !== null) lines.push("", `[La página sigue: read_page con offset=${res.nextOffset}]`);
   return {
     text: lines.join("\n"),
+    // El cuerpo también va acá: Claude Code y otros clientes le muestran al modelo el
+    // structuredContent cuando existe, y sin el texto veía sólo título y largo de la página.
     data: compact({
       title: res.title,
       url: res.url,
@@ -132,6 +134,7 @@ export async function readPage(site: SiteApi, input: { page: string; offset?: nu
       offset: res.offset,
       totalChars: res.totalChars,
       nextOffset: res.nextOffset ?? undefined,
+      text: res.text,
     }),
   };
 }
