@@ -50,6 +50,29 @@ export function odooRate(pesosPerUnit: number): number {
   return 1 / pesosPerUnit
 }
 
+/** Una fila de GET /official-rates (classes/official_rates.ts). */
+export interface OdooOfficialRate {
+  code: string
+  type: string
+  day: string
+  buy: number
+  sell: number
+  primary: boolean
+}
+
+/**
+ * La cotización oficial que guarda el módulo con ORIGIN = "bcu": la fila `primary` de la moneda
+ * (el billete para el dólar), con el día que publica el BCU.
+ */
+export function odooOfficialQuote(
+  rows: readonly OdooOfficialRate[],
+  code: string
+): { pesos: number; day: string } | null {
+  const row = rows.find(r => r.code === code && r.primary)
+  const pesos = row?.sell || row?.buy
+  return row && pesos && pesos > 0 ? { pesos, day: row.day } : null
+}
+
 /** Casas que pueden alimentar el módulo hoy: las que tienen dólar sin tipo especial. BROU primero. */
 export function odooOrigins(rows: readonly OdooQuoteRow[]): string[] {
   const origins = new Set(

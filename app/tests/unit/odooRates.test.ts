@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest'
 import {
   ODOO_API_URL,
   ODOO_ZIP_PATH,
+  odooOfficialQuote,
   odooOrigins,
   odooQuote,
   odooRate,
@@ -45,6 +46,18 @@ describe('odooQuote / odooRate', () => {
   })
 })
 
+describe('odooOfficialQuote', () => {
+  const OFFICIAL = [
+    { code: 'USD', type: 'BILLETE', day: '2026-11-27', buy: 40.613, sell: 40.613, primary: true },
+    { code: 'USD', type: 'CABLE', day: '2026-11-27', buy: 40.6, sell: 40.6, primary: false },
+    { code: 'EUR', type: '', day: '2026-11-27', buy: 44.398132, sell: 44.398132, primary: true },
+  ]
+  it('toma la fila primaria (el billete) con el día que publica el BCU', () => {
+    expect(odooOfficialQuote(OFFICIAL, 'USD')).toEqual({ pesos: 40.613, day: '2026-11-27' })
+    expect(odooOfficialQuote(OFFICIAL, 'BRL')).toBeNull()
+  })
+})
+
 describe('módulo y script de integrations/odoo', () => {
   const currency = read('cambio_uruguay_rates', 'models', 'res_currency.py')
   const script = read('actualizar_tipos_odoo.py')
@@ -58,6 +71,16 @@ describe('módulo y script de integrations/odoo', () => {
       expect(code).toContain('"User-Agent"')
       expect(code).toContain('1.0 / pesos')
       expect(code).toContain('not r') // descarta filas con `type` (eBROU, interbancario)
+    }
+  })
+
+  it('por defecto la oficial del BCU, de GET /official-rates, con el día que publica', () => {
+    expect(currency).toMatch(/^ORIGIN = "bcu"$/m)
+    expect(script).toContain('os.environ.get("ORIGIN", "bcu")')
+    for (const code of [currency, script]) {
+      expect(code).toContain('"official-rates"')
+      expect(code).toContain('get("primary")')
+      expect(code).toContain('["day"]')
     }
   })
 
