@@ -7,7 +7,7 @@
 // Una mediana de precios diaria está autocorrelacionada casi siempre: el test simple declara
 // tendencias que no existen.
 import { twoSidedP } from "./normal";
-import { median, pairwiseSlopes } from "./theilSen";
+import { senSlope } from "./theilSen";
 
 export interface MannKendallResult {
   s: number;
@@ -73,7 +73,7 @@ function acf(x: readonly number[], maxLag: number): number[] | null {
 function hamedRaoFactor(y: readonly number[]): number {
   const n = y.length;
   if (n < 3) return 1;
-  const slope = median(pairwiseSlopes(y));
+  const slope = senSlope(y);
   const detrended = y.map((v, i) => v - (i + 1) * slope);
   const r = acf(averageRanks(detrended), n - 1);
   if (!r) return 1;
@@ -106,4 +106,60 @@ export function mannKendall(input: readonly number[], opts: { hamedRao?: boolean
     else if (s < 0) z = (s + 1) / Math.sqrt(varS);
   }
   return { s, varS, z, p: twoSidedP(z), n };
+}
+
+export interface MannKendallAr1Result extends MannKendallResult {
+  /** Lag-1 autocorrelation of the Sen-detrended series (biased estimator). */
+  phi: number;
+  /** One-sided 95 % upper bound used for the correction, in [0, AR1_PHI_CAP]. */
+  phiUpper: number;
+  /** Var(S) inflation factor, ≥ 1. */
+  factor: number;
+}
+
+/** One-sided 95 % normal quantile. */
+const Z_95 = 1.6448536269514722;
+/** At φ → 1 the factor diverges; 0.995 already makes a 90-day window worth ~1 independent point. */
+const AR1_PHI_CAP = 0.995;
+
+/**
+ * Mann-Kendall with the variance correction of Yue y Wang (2004) for an AR(1) error, made
+ * conservative ON PURPOSE: Var(S) is multiplied by n/n* = 1 + 2·Σ_{k=1}^{n-1} (1 - k/n)·φ^k, with φ
+ * NOT the estimate but its one-sided 95 % upper bound — the bias-corrected lag-1 autocorrelation of
+ * the Sen-detrended series, r + (1 + 3r)/n (Marriott-Pope), plus 1,645·√((1 - r²)/n), clamped to
+ * [0, 0.995]. A negative autocorrelation never deflates the variance.
+ *
+ * Why the bound and not φ̂: in 30–90 days a φ of 0.9 is estimated near 0.7, and every test that
+ * plugs in the estimate (Hamed-Rao, TFPW, this same correction with φ̂) declared 10–70 % false
+ * trends on simulated AR(1) series with φ = 0.9; with the bound the false rate stayed ≤ 5,5 % for
+ * φ ∈ {0; 0,6; 0,9} and windows of 30/60/90 days. Measurement in classes/markettrends/verdict.ts.
+ *
+ * Non-finite values are dropped first (positions are those of the remaining values). n < 3 or all
+ * ties → z = 0, p = 1.
+ */
+export function mannKendallAr1(input: readonly number[]): MannKendallAr1Result {
+  const y = input.filter((v) => Number.isFinite(v));
+  const plain = mannKendall(y);
+  const n = y.length;
+  if (n < 3 || !(plain.varS > 0)) return { ...plain, z: 0, p: 1, phi: 0, phiUpper: 0, factor: 1 };
+  const slope = senSlope(y);
+  const r = acf(
+    y.map((v, i) => v - i * slope),
+    1,
+  );
+  const phi = r ? r[1]! : 0;
+  const corrected = phi + (1 + 3 * phi) / n;
+  const bound = corrected + Z_95 * Math.sqrt(Math.max(0, 1 - corrected * corrected) / n);
+  const phiUpper = Math.min(AR1_PHI_CAP, Math.max(0, bound));
+  let sum = 0;
+  let power = 1;
+  for (let k = 1; k < n; k += 1) {
+    power *= phiUpper;
+    sum += (1 - k / n) * power;
+  }
+  const factor = 1 + 2 * sum;
+  const varS = plain.varS * factor;
+  const s = plain.s;
+  const z = s > 0 ? (s - 1) / Math.sqrt(varS) : s < 0 ? (s + 1) / Math.sqrt(varS) : 0;
+  return { s, varS, z, p: twoSidedP(z), n, phi, phiUpper, factor };
 }
