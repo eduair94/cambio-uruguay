@@ -262,7 +262,8 @@
     "updated": "Atnaujinama kas 10 min.",
     "reviews": "„Trustpilot“ atsiliepimai",
     "since": "Prisijungęs nuo {year}",
-    "sinceAria": "Svetainės kopijos, išsaugotos interneto archyve nuo {date}"
+    "sinceAria": "Svetainės kopijos, išsaugotos interneto archyve nuo {date}",
+    "updatedAria": "Pažiūrėkite, kada kiekvienas namas paskutinį kartą atnaujintas"
   },
   "a11y": {
     "swap": "Valiutų keitimas",
@@ -492,33 +493,45 @@
     "cta": "Palyginti įkainius"
   },
   "tour": {
-    "start": "Apsilankykite",
+    "start": "Kaip tai veikia? (30 sek.)",
     "next": "Toliau",
     "prev": "Atgal",
     "done_btn": "Atlikta",
     "welcome": {
-      "title": "Sveiki atvykę į Cambio Uruguay",
-      "desc": "30 sekundžių trukmės apžvalga, kaip gauti geriausią valiutos kursą. Uždarykite bet kuriuo metu."
-    },
-    "converter": {
-      "title": "Tiesioginis konverteris",
-      "desc": "Konvertuokite dolerį ir daugiau nei 14 valiutų pagal šiandienos realų kursą."
-    },
-    "recommend": {
-      "title": "Kur keistis?",
-      "desc": "Mes jums pasakysime, kuris keityklos pasiūlymas yra geriausias."
-    },
-    "promo": {
-      "title": "Pažiūrėkite, kaip tai veikia",
-      "desc": "Trumpa apžvalga, kodėl verta palyginti prieš keičiant."
-    },
-    "theme": {
-      "title": "Šviesi ar tamsi",
-      "desc": "Čia galite pakeisti temą pagal savo skonį."
+      "title": "Kaip rasti geriausią tarifą",
+      "desc": "Apsilankykite keitiklyje per mažiau nei minutę. Uždarykite jį kada panorėję."
     },
     "done": {
-      "title": "Pasiruošę išsaugoti!",
-      "desc": "Naršykite palyginamąją priemonę, įrankius ir žemėlapį iš meniu. Smagaus mainymosi!"
+      "title": "Atlikta!",
+      "desc": "Norėdami vėl pamatyti, mygtukas yra virš keitiklio. Sėkmingo keitimo!"
+    },
+    "amount": {
+      "title": "Kiek keisitės?",
+      "desc": "Įveskite sumą arba palieskite spartųjį klavišą. Rezultatas atnaujinamas jums rašant: nėra ką paspausti."
+    },
+    "currencies": {
+      "title": "Kuri valiuta, į kurią",
+      "desc": "Pasirinkite „Nuo“ ir „Iki“. Apvalus mygtukas tarp jų sukeičia juos: iš dolerių pirkimo į pardavimą."
+    },
+    "house": {
+      "title": "Konkretus namas?",
+      "desc": "Palikite „Geriausias“, kad pamatytumėte geriausią kainą rinkoje, arba pasirinkite savo banką ar valiutų keityklą, kad pamatytumėte jos pačios."
+    },
+    "result": {
+      "title": "Rezultatas",
+      "desc": "Ką gaunate tokiu tarifu. Rodyklės viduryje apverčia klausimą: kiek jums reikia norint gauti tokią sumą."
+    },
+    "filters": {
+      "title": "Kur galite keistis",
+      "desc": "Internete reikia sąskaitos tame banke ar finansinių technologijų įmonėje; fiziškai prie kasos sąskaitos nereikia. Pasirinkite skyrių, kad matytumėte tik tai, kas yra šalia jūsų."
+    },
+    "ranking": {
+      "title": "Kur apsimoka",
+      "desc": "Didžiausią kainą mokantys ir pigiausi parduodami namai, nurodant, kiek už kiekvieną mokate arba gaunate. Palieskite vieną iš jų, kad pamatytumėte jo istoriją."
+    },
+    "frozen": {
+      "title": "Užšaldytos kainos",
+      "desc": "Geltonas ženklelis su dienomis žymi namą, kurio kaina tiek laiko buvo skelbiama ta pati: ji gali būti pasenusi. Šis mygtukas pašalina jį iš reitingo."
     }
   },
   "howItWorks": "Kaip tai veikia?",
@@ -1404,15 +1417,15 @@
     "useCode": "arba susiekite su kodu"
   },
   "dolarRecords": {
-    "title": "Urugvajaus doleris: aukščiausios, žemiausios ir istoriniai duomenys",
-    "subtitle": "Oficialaus dolerio kurso įrašai ir vidurkiai.",
-    "max": "Visų laikų rekordas",
-    "min": "Visų laikų žemiausias lygis",
+    "title": "Dolerio kursas per pastaruosius 6 mėnesius buvo aukščiausias ir žemiausias",
+    "subtitle": "Per pastaruosius 6 mėnesius oficialus grynųjų pinigų dolerio kursas.",
+    "max": "Laikotarpio aukščiausias",
+    "min": "Žemiausias laikotarpis",
     "yearAgo": "prieš 1 metus",
     "monthlyAvg": "Laikotarpio vidurkis",
-    "noData": "Kol kas nėra istorinių duomenų.",
-    "metaTitle": "Urugvajaus doleris: aukščiausios, žemiausios ir istoriniai duomenys",
-    "metaDescription": "Visų laikų aukščiausia ir žemiausia dolerio vertė Urugvajuje, vertė prieš metus ir laikotarpio vidurkis, remiantis oficialiu BCU kursu.",
+    "noData": "Duomenų apie šį laikotarpį dar nėra.",
+    "metaTitle": "Dolerio kainos aukščiausios ir žemiausios per 6 mėnesius",
+    "metaDescription": "Aukščiausias ir žemiausias dolerio kursas per pastaruosius 6 mėnesius, kiekvienas su savo data, pridėjus laikotarpio vidurkį, apskaičiuotą pagal BCU paskelbtą grynųjų pinigų kursą.",
     "seeMoreIntro": "Patikrinkite",
     "seeToday": "dolerio kursas šiandien",
     "seeMoreOr": "arba",
@@ -1429,8 +1442,11 @@
     "title": "Kiek sutaupote lygindami?",
     "amount": "Suma doleriais",
     "saving": "Jūs sutaupote",
-    "vsAvg": "Geriausio namo pasirinkimas, palyginti su rinkos vidurkiu",
-    "noData": "Įkeliami tarifai…"
+    "noData": "Įkeliami tarifai…",
+    "presets": "Greitos sumos",
+    "pct": "{pct} % žemiau vidurkio",
+    "bestLine": "{house}, {rate} už dolerį",
+    "avgLine": "Vidutiniškai {count} namų ({rate})"
   },
   "dolarHoy": {
     "nav": "Doleris šiandien",
@@ -1826,8 +1842,8 @@
     "importarCategorias": "Importavimas pagal kategoriją (kiek kainuoja kiekvienas elementas)",
     "impuestoTemu": "Temu mokestis (pirkimai užsienyje)",
     "buscarConIa": "Ieškokite nuomos, automobilių ar produktų naudodami dirbtinį intelektą",
-    "mcpIneUruguay": "INE statistika jūsų dirbtiniam intelektui (MCP)",
-    "odooTipoDeCambio": "Valiutų kursai Odoo",
+    "mcpIneUruguay": "INE statistika jūsų DI (MCP)",
+    "odooTipoDeCambio": "Valiutų kursai Odoo mieste",
     "asistenteIa": "Dirbtinio intelekto asistentas (nemokamas)",
     "franquiciaAduana": "Muitinės lengvata (ar moku PVM?)",
     "recibirRegalos": "Dovanų gavimas iš užsienio",
@@ -2620,5 +2636,12 @@
   "sucursalesHeading": "{origin} {location} rajone: filialai ir darbo laikas",
   "sucursalesHeadingAll": "{origin}: filialai ir darbo laikas Urugvajuje",
   "sucursalesCountSource": "{count} filialai pagal BCU registrą",
-  "sucursalesBcuLink": "pamatyti įstaigą BCU"
+  "sucursalesBcuLink": "pamatyti įstaigą BCU",
+  "converterLive": {
+    "hint": "Rezultatas atnaujinamas savaime",
+    "cta": "Pažiūrėkite, kur tai apsimoka"
+  },
+  "frozenFilter": {
+    "label": "Slėpti įšaldytas kainas"
+  }
 }

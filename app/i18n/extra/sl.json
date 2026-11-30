@@ -262,7 +262,8 @@
     "updated": "Posodobljeno vsakih 10 minut",
     "reviews": "Ocene Trustpilota",
     "since": "Na spletu od {year}",
-    "sinceAria": "Kopije spletnega mesta, ki jih je shranil Internet Archive od {date}"
+    "sinceAria": "Kopije spletnega mesta, ki jih je shranil Internet Archive od {date}",
+    "updatedAria": "Oglejte si, kdaj je bila vsaka hiša nazadnje posodobljena"
   },
   "a11y": {
     "swap": "Zamenjaj valute",
@@ -492,33 +493,45 @@
     "cta": "Primerjajte cene"
   },
   "tour": {
-    "start": "Oglejte si ogled",
+    "start": "Kako deluje? (30 s)",
     "next": "Naprej",
     "prev": "Nazaj",
     "done_btn": "Končano",
     "welcome": {
-      "title": "Dobrodošli na Cambio Uruguay",
-      "desc": "30-sekundni ogled, kako dobiti najboljši menjalni tečaj. Zaprete ga lahko kadar koli."
-    },
-    "converter": {
-      "title": "Pretvornik v živo",
-      "desc": "Pretvorite dolar in več kot 14 valut po današnjem realnem tečaju."
-    },
-    "recommend": {
-      "title": "Kje se preobleči?",
-      "desc": "Povedali vam bomo, katera menjalnica vam bo najbolje plačala za vaš denar."
-    },
-    "promo": {
-      "title": "Oglejte si, kako deluje",
-      "desc": "Hiter pogled na to, zakaj se primerjava pred spremembo splača."
-    },
-    "theme": {
-      "title": "Svetlo ali temno",
-      "desc": "Tukaj lahko spremenite temo po svojih željah."
+      "title": "Kako najti najboljšo ceno",
+      "desc": "Sprehod skozi pretvornik v manj kot minuti. Zaprite ga, kadar koli želite."
     },
     "done": {
-      "title": "Pripravljeni za shranjevanje!",
-      "desc": "Raziščite primerjalnik, orodja in zemljevid v meniju. Veselo menjavo!"
+      "title": "Končano!",
+      "desc": "Če ga želite ponovno videti, je gumb nad pretvornikom. Veselo menjavo!"
+    },
+    "amount": {
+      "title": "Koliko menjaš?",
+      "desc": "Vnesite znesek ali tapnite bližnjico. Rezultat se posodablja med tipkanjem: ni treba ničesar pritisniti."
+    },
+    "currencies": {
+      "title": "V katero valuto, v katero",
+      "desc": "Izberite »Od« in »Do«. Okrogli gumb med njima ju preklaplja: od nakupa dolarjev do njihove prodaje."
+    },
+    "house": {
+      "title": "Določena hiša?",
+      "desc": "Za ogled najboljše cene na trgu pustite možnost »Najboljše« ali pa izberite svojo banko ali menjalnico, da si ogledate njeno."
+    },
+    "result": {
+      "title": "Rezultat",
+      "desc": "Kaj dobite pri tej stopnji. Puščici na sredini obrneta vprašanje: koliko morate prejeti ta znesek."
+    },
+    "filters": {
+      "title": "Kje lahko zamenjate",
+      "desc": "Za spletno uporabo je potreben račun pri tej banki ali fintech podjetju; osebno je to na okencu, račun ni potreben. Izberite svoj oddelek, da vidite samo tisto, kar je v vaši bližini."
+    },
+    "ranking": {
+      "title": "Kjer se splača",
+      "desc": "Hiše, ki plačajo največ, in tiste, ki se prodajo najceneje, glede na to, koliko plačate ali dobite pri vsaki od njih. Dotaknite se ene, da si ogledate njeno zgodovino."
+    },
+    "frozen": {
+      "title": "Zamrznjene cene",
+      "desc": "Rumena značka z dnevi označuje hišo, ki je tako dolgo objavljala enako ceno: cena je morda zastarela. S tem gumbom jo odstranite iz lestvice."
     }
   },
   "howItWorks": "Kako deluje?",
@@ -1404,15 +1417,15 @@
     "useCode": "ali povezavo s kodo"
   },
   "dolarRecords": {
-    "title": "Urugvajski dolar: vzponi, padci in zgodovinski podatki",
-    "subtitle": "Zapisi in povprečja uradnega menjalnega tečaja dolarja.",
-    "max": "Rekordna vrednost vseh časov",
-    "min": "Najnižja vrednost vseh časov",
+    "title": "Najvišja in najnižja vrednost dolarja v zadnjih 6 mesecih",
+    "subtitle": "V zadnjih 6 mesecih uradnega tečaja gotovinskega dolarja.",
+    "max": "Obdobje najvišje",
+    "min": "Najnižja vrednost obdobja",
     "yearAgo": "Pred 1 letom",
     "monthlyAvg": "Povprečje obdobja",
-    "noData": "Zgodovinski podatki še niso na voljo.",
-    "metaTitle": "Urugvajski dolar: vzponi, padci in zgodovinski podatki",
-    "metaDescription": "Najvišja in najnižja vrednost dolarja v Urugvaju vseh časov, vrednost izpred enega leta in povprečje obdobja, na podlagi uradnega tečaja BCU.",
+    "noData": "Za to obdobje še ni podatkov.",
+    "metaTitle": "Najvišja in najnižja vrednost dolarja v zadnjih 6 mesecih",
+    "metaDescription": "Najvišja in najnižja vrednost dolarja v zadnjih 6 mesecih, vsak z datumom, ter povprečje obdobja, na podlagi tečaja gotovinskega dolarja, ki ga je objavil BCU.",
     "seeMoreIntro": "Preverite",
     "seeToday": "menjalni tečaj dolarja danes",
     "seeMoreOr": "ali",
@@ -1429,8 +1442,11 @@
     "title": "Koliko prihranite s primerjavo?",
     "amount": "Znesek v dolarjih",
     "saving": "Prihranite",
-    "vsAvg": "izbira najboljše hiše v primerjavi s povprečjem na trgu",
-    "noData": "Nalaganje cen …"
+    "noData": "Nalaganje cen …",
+    "presets": "Hitri zneski",
+    "pct": "{pct} % pod povprečjem",
+    "bestLine": "Pri {house}, {rate} na dolar",
+    "avgLine": "V povprečju hiš {count} ({rate})"
   },
   "dolarHoy": {
     "nav": "Dolar danes",
@@ -2620,5 +2636,12 @@
   "sucursalesHeading": "{origin} in {location}: poslovalnice in odpiralni čas",
   "sucursalesHeadingAll": "{origin}: poslovalnice in odpiralni čas v Urugvaju",
   "sucursalesCountSource": "Podružnice {count} glede na register BCU",
-  "sucursalesBcuLink": "Oglejte si institucijo na BCU"
+  "sucursalesBcuLink": "Oglejte si institucijo na BCU",
+  "converterLive": {
+    "hint": "Rezultat se posodablja samodejno",
+    "cta": "Poglejte, kje se splača"
+  },
+  "frozenFilter": {
+    "label": "Skrij zamrznjene cene"
+  }
 }

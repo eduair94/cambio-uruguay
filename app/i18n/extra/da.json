@@ -262,7 +262,8 @@
     "updated": "Opdateres hvert 10. minut",
     "reviews": "Trustpilot-anmeldelser",
     "since": "Online siden {year}",
-    "sinceAria": "Kopier af webstedet gemt af Internetarkivet siden {date}"
+    "sinceAria": "Kopier af webstedet gemt af Internetarkivet siden {date}",
+    "updatedAria": "Se hvornår hvert hus sidst blev opdateret"
   },
   "a11y": {
     "swap": "Byt valutaer",
@@ -492,33 +493,45 @@
     "cta": "Sammenlign priser"
   },
   "tour": {
-    "start": "Tag en rundvisning",
+    "start": "Hvordan fungerer det? (30 sekunder)",
     "next": "Næste",
     "prev": "Tilbage",
     "done_btn": "Færdig",
     "welcome": {
-      "title": "Velkommen til Cambio Uruguay",
-      "desc": "En 30-sekunders gennemgang af, hvordan du får den bedste valutakurs. Luk den når som helst."
-    },
-    "converter": {
-      "title": "Live-konverter",
-      "desc": "Omregn dollaren og 14+ valutaer til dagens reelle kurs."
-    },
-    "recommend": {
-      "title": "Hvor skal man skifte?",
-      "desc": "Vi fortæller dig, hvilket byttehus der giver dig bedst for dine penge."
-    },
-    "promo": {
-      "title": "Se hvordan det fungerer",
-      "desc": "Et hurtigt overblik over, hvorfor det betaler sig at sammenligne, før du skifter."
-    },
-    "theme": {
-      "title": "Lys eller mørk",
-      "desc": "Skift temaet efter din smag her."
+      "title": "Sådan finder du den bedste pris",
+      "desc": "En gennemgang af konverteren på under et minut. Luk den, når du har lyst."
     },
     "done": {
-      "title": "Klar til at gemme!",
-      "desc": "Udforsk sammenligningsværktøjerne, værktøjerne og kortet i menuen. God fornøjelse med byttet!"
+      "title": "Færdig!",
+      "desc": "For at se den igen, er knappen over konverteren. God fornøjelse med at bytte!"
+    },
+    "amount": {
+      "title": "Hvor meget bytter du?",
+      "desc": "Indtast beløbet, eller tryk på en genvej. Resultatet opdateres, mens du skriver: der er intet at trykke på."
+    },
+    "currencies": {
+      "title": "Hvilken valuta, til hvilken",
+      "desc": "Vælg \"Fra\" og \"Til\". Den runde knap mellem dem bytter dem om: fra at købe dollars til at sælge dem."
+    },
+    "house": {
+      "title": "Et bestemt hus?",
+      "desc": "Vælg \"Den bedste\" for at se den bedste kurs på markedet, eller vælg din bank eller vekselkontor for at se dens egen."
+    },
+    "result": {
+      "title": "Resultatet",
+      "desc": "Hvad du får til den sats. Pilene i midten vender spørgsmålet om: hvor meget du skal bruge for at modtage det beløb."
+    },
+    "filters": {
+      "title": "Hvor du kan bytte",
+      "desc": "Online kræver en konto i den pågældende bank eller fintech-virksomhed; personligt er det ved skranken, ingen konto nødvendig. Vælg din afdeling for kun at se, hvad der er i nærheden af dig."
+    },
+    "ranking": {
+      "title": "Hvor det betaler sig",
+      "desc": "De huse, der betaler mest, og dem, der sælges billigst, med hvad du betaler eller får for hver af dem. Tryk på et for at se dets historik."
+    },
+    "frozen": {
+      "title": "Frosne priser",
+      "desc": "Det gule mærke med dage markerer et hus, der har offentliggjort den samme pris i så lang tid: det kan være forældet. Denne knap fjerner dem fra rangeringen."
     }
   },
   "howItWorks": "Hvordan fungerer det?",
@@ -1404,15 +1417,15 @@
     "useCode": "eller link med en kode"
   },
   "dolarRecords": {
-    "title": "Dollar i Uruguay: højdepunkter, lavpunkter og historiske data",
-    "subtitle": "Optegnelser og gennemsnit af den officielle dollarkurs.",
-    "max": "Rekordhøjde",
-    "min": "Laveste niveau nogensinde",
+    "title": "Dollarens højeste og laveste niveau de seneste 6 måneder",
+    "subtitle": "I løbet af de sidste 6 måneder med den officielle kontantkurs i dollar.",
+    "max": "Periode høj",
+    "min": "Periode lav",
     "yearAgo": "For 1 år siden",
     "monthlyAvg": "Periodens gennemsnit",
-    "noData": "Ingen historiske data tilgængelige endnu.",
-    "metaTitle": "Dollar i Uruguay: højdepunkter, lavpunkter og historiske data",
-    "metaDescription": "Dollarens rekordhøjeste og laveste kurs i Uruguay, værdi fra et år siden og gennemsnittet i perioden, baseret på den officielle BCU-kurs.",
+    "noData": "Ingen data for perioden endnu.",
+    "metaTitle": "Dollarens højeste og laveste niveau over 6 måneder",
+    "metaDescription": "Dollarens højeste og laveste kurs i løbet af de sidste 6 måneder, hver med sin dato, plus periodens gennemsnit, ud fra den kontante dollarkurs offentliggjort af BCU.",
     "seeMoreIntro": "Tjek",
     "seeToday": "dollarkursen i dag",
     "seeMoreOr": "eller den",
@@ -1429,8 +1442,11 @@
     "title": "Hvor meget sparer du ved at sammenligne?",
     "amount": "Beløb i dollars",
     "saving": "Du sparer",
-    "vsAvg": "Valg af det bedste hus i forhold til markedsgennemsnittet",
-    "noData": "Indlæser priser…"
+    "noData": "Indlæser priser…",
+    "presets": "Hurtige beløb",
+    "pct": "{pct} % under gennemsnittet",
+    "bestLine": "Ved {house}, {rate} pr. dollar",
+    "avgLine": "Ved gennemsnittet af {count}-huse ({rate})"
   },
   "dolarHoy": {
     "nav": "Dollar i dag",
@@ -1826,7 +1842,7 @@
     "importarCategorias": "Import efter kategori (hvad hver vare betaler)",
     "impuestoTemu": "Temu-skat (køb i udlandet)",
     "buscarConIa": "Søg efter lejebiler, biler eller produkter med AI",
-    "mcpIneUruguay": "INE-statistik til din AI (MCP)",
+    "mcpIneUruguay": "INE-statistik for din AI (MCP)",
     "odooTipoDeCambio": "Valutakurser i Odoo",
     "asistenteIa": "AI-assistent (gratis)",
     "franquiciaAduana": "Toldgodtgørelse (betaler jeg moms?)",
@@ -2620,5 +2636,12 @@
   "sucursalesHeading": "{origin} i {location}: filialer og åbningstider",
   "sucursalesHeadingAll": "{origin}: filialer og åbningstider i Uruguay",
   "sucursalesCountSource": "{count}-grene i henhold til BCU-registret",
-  "sucursalesBcuLink": "se institutionen på BCU"
+  "sucursalesBcuLink": "se institutionen på BCU",
+  "converterLive": {
+    "hint": "Resultatet opdateres af sig selv",
+    "cta": "Se hvor det betaler sig"
+  },
+  "frozenFilter": {
+    "label": "Skjul fastfrosne priser"
+  }
 }

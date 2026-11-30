@@ -262,7 +262,8 @@
     "updated": "Diperbarui setiap 10 menit",
     "reviews": "Ulasan Trustpilot",
     "since": "Online sejak {year}",
-    "sinceAria": "Salinan situs yang disimpan oleh Internet Archive sejak {date}"
+    "sinceAria": "Salinan situs yang disimpan oleh Internet Archive sejak {date}",
+    "updatedAria": "Lihat kapan setiap rumah terakhir diperbarui."
   },
   "a11y": {
     "swap": "Tukar mata uang",
@@ -492,33 +493,45 @@
     "cta": "Bandingkan harga"
   },
   "tour": {
-    "start": "Ikuti tur",
+    "start": "Bagaimana cara kerjanya? (30 detik)",
     "next": "Berikutnya",
     "prev": "Kembali",
     "done_btn": "Selesai",
     "welcome": {
-      "title": "Selamat datang di Cambio Uruguay",
-      "desc": "Tur singkat 30 detik tentang cara mendapatkan nilai tukar terbaik. Tutup kapan saja."
-    },
-    "converter": {
-      "title": "Konverter langsung",
-      "desc": "Konversikan dolar dan 14+ mata uang lainnya menggunakan kurs riil hari ini."
-    },
-    "recommend": {
-      "title": "Di mana harus berganti pakaian?",
-      "desc": "Kami akan memberi tahu Anda lembaga penukaran uang mana yang memberikan nilai terbaik untuk uang Anda."
-    },
-    "promo": {
-      "title": "Lihat cara kerjanya",
-      "desc": "Sekilas tentang mengapa membandingkan sebelum melakukan perubahan itu bermanfaat."
-    },
-    "theme": {
-      "title": "Terang atau gelap",
-      "desc": "Ubah tema sesuai keinginan Anda di sini."
+      "title": "Bagaimana cara menemukan tarif terbaik?",
+      "desc": "Panduan singkat penggunaan konverter ini, kurang dari satu menit. Tutup kapan pun Anda mau."
     },
     "done": {
-      "title": "Siap untuk menabung!",
-      "desc": "Jelajahi komparator, alat, dan peta dari menu. Selamat bertransaksi!"
+      "title": "Selesai!",
+      "desc": "Untuk melihatnya lagi, tombolnya ada di atas konverter. Selamat bertransaksi!"
+    },
+    "amount": {
+      "title": "Berapa banyak yang Anda tukarkan?",
+      "desc": "Ketik jumlahnya atau tekan pintasan. Hasilnya akan diperbarui saat Anda mengetik: tidak perlu menekan apa pun."
+    },
+    "currencies": {
+      "title": "Mata uang mana, ke mana",
+      "desc": "Pilih \"Dari\" dan \"Ke\". Tombol bulat di antara keduanya akan menukarnya: dari membeli dolar menjadi menjualnya."
+    },
+    "house": {
+      "title": "Sebuah rumah tertentu?",
+      "desc": "Biarkan \"Terbaik\" untuk melihat nilai tukar terbaik di pasaran, atau pilih bank atau lembaga penukaran mata uang Anda untuk melihat nilai tukar mereka sendiri."
+    },
+    "result": {
+      "title": "Hasilnya",
+      "desc": "Apa yang Anda dapatkan dengan tarif tersebut. Panah di tengah membalikkan pertanyaan: berapa banyak yang Anda butuhkan untuk menerima jumlah tersebut."
+    },
+    "filters": {
+      "title": "Di mana Anda dapat melakukan pertukaran",
+      "desc": "Pembelian online memerlukan rekening di bank atau perusahaan fintech tersebut; pembelian langsung di loket, tidak perlu rekening. Pilih departemen Anda untuk melihat hanya layanan yang dekat dengan Anda."
+    },
+    "ranking": {
+      "title": "Di mana hal itu menguntungkan",
+      "desc": "Rumah-rumah yang menawarkan harga jual tertinggi dan termurah, beserta harga yang Anda bayarkan atau dapatkan untuk masing-masing rumah. Ketuk salah satu untuk melihat riwayatnya."
+    },
+    "frozen": {
+      "title": "Harga beku",
+      "desc": "Lencana kuning dengan jumlah hari menandai rumah yang telah mempublikasikan harga yang sama selama periode tersebut: harga tersebut mungkin sudah tidak berlaku. Tombol ini akan menghapus rumah tersebut dari peringkat."
     }
   },
   "howItWorks": "Bagaimana cara kerjanya?",
@@ -1404,15 +1417,15 @@
     "useCode": "atau tautan dengan kode"
   },
   "dolarRecords": {
-    "title": "Dolar AS di Uruguay: titik tertinggi, terendah, dan data historis.",
-    "subtitle": "Catatan dan rata-rata nilai tukar dolar resmi.",
-    "max": "Rekor tertinggi sepanjang masa",
-    "min": "Terendah sepanjang masa",
+    "title": "Nilai tukar dolar tertinggi dan terendah dalam 6 bulan terakhir.",
+    "subtitle": "Selama 6 bulan terakhir, nilai tukar dolar tunai resmi.",
+    "max": "Periode tinggi",
+    "min": "Periode rendah",
     "yearAgo": "1 tahun yang lalu",
     "monthlyAvg": "Rata-rata periode",
-    "noData": "Belum ada data historis yang tersedia.",
-    "metaTitle": "Dolar AS di Uruguay: titik tertinggi, terendah, dan data historis.",
-    "metaDescription": "Nilai tukar dolar AS di Uruguay mencapai titik tertinggi dan terendah sepanjang masa, berdasarkan nilai tukar setahun yang lalu dan rata-rata periode, berdasarkan kurs resmi BCU.",
+    "noData": "Belum ada data untuk periode tersebut.",
+    "metaTitle": "Harga tertinggi dan terendah dolar selama 6 bulan",
+    "metaDescription": "Nilai tukar dolar tertinggi dan terendah selama 6 bulan terakhir, masing-masing beserta tanggalnya, ditambah rata-rata periode, dari nilai tukar dolar tunai yang dipublikasikan oleh BCU.",
     "seeMoreIntro": "Periksa",
     "seeToday": "kurs dolar hari ini",
     "seeMoreOr": "atau",
@@ -1429,8 +1442,11 @@
     "title": "Berapa banyak yang Anda hemat dengan membandingkan?",
     "amount": "Jumlah dalam dolar",
     "saving": "Anda menghemat",
-    "vsAvg": "Memilih rumah terbaik dibandingkan dengan harga rata-rata pasar.",
-    "noData": "Kecepatan pemuatan…"
+    "noData": "Kecepatan pemuatan…",
+    "presets": "Jumlah cepat",
+    "pct": "{pct} % di bawah rata-rata",
+    "bestLine": "Pada {house}, {rate} per dolar",
+    "avgLine": "Rata-rata rumah {count} ({rate})"
   },
   "dolarHoy": {
     "nav": "Dolar hari ini",
@@ -1827,7 +1843,7 @@
     "impuestoTemu": "Pajak Temu (pembelian luar negeri)",
     "buscarConIa": "Cari penyewaan, mobil, atau produk dengan AI.",
     "mcpIneUruguay": "Statistik INE untuk AI Anda (MCP)",
-    "odooTipoDeCambio": "Kurs mata uang di Odoo",
+    "odooTipoDeCambio": "Nilai tukar di Odoo",
     "asistenteIa": "Asisten AI (gratis)",
     "franquiciaAduana": "Potongan bea cukai (apakah saya membayar PPN?)",
     "recibirRegalos": "Menerima hadiah dari luar negeri",
@@ -2620,5 +2636,12 @@
   "sucursalesHeading": "{origin} di {location}: cabang dan jam buka",
   "sucursalesHeadingAll": "{origin}: cabang dan jam buka di Uruguay",
   "sucursalesCountSource": "Cabang {count} menurut registrasi BCU",
-  "sucursalesBcuLink": "lihat institusi tersebut di BCU"
+  "sucursalesBcuLink": "lihat institusi tersebut di BCU",
+  "converterLive": {
+    "hint": "Hasilnya diperbarui secara otomatis.",
+    "cta": "Lihat di mana hal itu menguntungkan"
+  },
+  "frozenFilter": {
+    "label": "Sembunyikan harga beku"
+  }
 }

@@ -262,7 +262,8 @@
     "updated": "Uuendatakse iga 10 minuti järel",
     "reviews": "Trustpiloti arvustused",
     "since": "Võrgus alates {year}-st",
-    "sinceAria": "Internet Archive'i poolt alates {date}-st salvestatud saidi koopiad"
+    "sinceAria": "Internet Archive'i poolt alates {date}-st salvestatud saidi koopiad",
+    "updatedAria": "Vaadake, millal iga maja viimati uuendati"
   },
   "a11y": {
     "swap": "Vaheta valuutasid",
@@ -492,33 +493,45 @@
     "cta": "Võrdle hindu"
   },
   "tour": {
-    "start": "Tehke ringkäik",
+    "start": "Kuidas see töötab? (30 sekundit)",
     "next": "Järgmine",
     "prev": "Tagasi",
     "done_btn": "Valmis",
     "welcome": {
-      "title": "Tere tulemast Cambio Uruguay-i",
-      "desc": "30-sekundiline ringkäik parima vahetuskursi leidmiseks. Sulge see igal ajal."
-    },
-    "converter": {
-      "title": "Otseülekanne konverter",
-      "desc": "Konverteeri dollar ja 14+ valuutat tänase reaalkursi järgi."
-    },
-    "recommend": {
-      "title": "Kuhu vahetada?",
-      "desc": "Me ütleme teile, milline vahetuspunkt on teie raha eest parim."
-    },
-    "promo": {
-      "title": "Vaata, kuidas see töötab",
-      "desc": "Kiire pilk sellele, miks enne muudatuste tegemist võrdlemine tasub end ära."
-    },
-    "theme": {
-      "title": "Hele või tume",
-      "desc": "Vaheta teema siin oma maitse järgi."
+      "title": "Kuidas leida parim hind",
+      "desc": "Konverteri läbimine vähem kui minutiga. Sulgege see millal iganes soovite."
     },
     "done": {
-      "title": "Valmis salvestama!",
-      "desc": "Avastage menüüst võrdlusvahendit, tööriistu ja kaarti. Head vahetamist!"
+      "title": "Valmis!",
+      "desc": "Selle uuesti nägemiseks on nupp konverteri kohal. Head vahetamist!"
+    },
+    "amount": {
+      "title": "Kui palju sa vahetad?",
+      "desc": "Tippige summa või puudutage otseteed. Tulemus uueneb tippimise ajal: pole vaja midagi vajutada."
+    },
+    "currencies": {
+      "title": "Milline valuuta, millisesse",
+      "desc": "Vali „Alates“ ja „Kuhu“. Nende vahel olev ümmargune nupp vahetab neid: dollarite ostmiselt müümisele."
+    },
+    "house": {
+      "title": "Konkreetne maja?",
+      "desc": "Turu parima hinna nägemiseks jätke valik „Parim” või valige oma pank või valuutavahetuspunkt, et näha selle enda oma."
+    },
+    "result": {
+      "title": "Tulemus",
+      "desc": "Mida sa selle kursi juures saad. Keskel olevad nooled pööravad küsimuse ümber: kui palju sa selle summa saamiseks vajad."
+    },
+    "filters": {
+      "title": "Kus saab vahetada",
+      "desc": "Veebis on vaja pangas või finantstehnoloogiaettevõttes kontot; isiklikult letis pole kontot vaja. Valige oma osakond, et näha ainult seda, mis on teie lähedal."
+    },
+    "ranking": {
+      "title": "Kus see tasub end ära",
+      "desc": "Kõige kallimad ja kõige odavamad majad koos sellega, mida iga maja eest maksate või saate. Puudutage ühte, et näha selle ajalugu."
+    },
+    "frozen": {
+      "title": "Külmutatud hinnad",
+      "desc": "Kollane märk päevadega tähistab maja, mille hind on nii kaua olnud sama: see võib olla aegunud. See nupp eemaldab need edetabelist."
     }
   },
   "howItWorks": "Kuidas see toimib?",
@@ -1404,15 +1417,15 @@
     "useCode": "või link koodiga"
   },
   "dolarRecords": {
-    "title": "Dollar Uruguays: tõusud, mõõnad ja ajaloolised andmed",
-    "subtitle": "Dollari ametliku vahetuskursi andmed ja keskmised näitajad.",
-    "max": "Kõigi aegade kõrgeim",
-    "min": "Kõigi aegade madalaim tase",
+    "title": "Dollari kõrgeim ja madalaim kurss viimase 6 kuu jooksul",
+    "subtitle": "Viimase 6 kuu jooksul ametlik dollari sularaha kurss.",
+    "max": "Perioodi kõrgeim",
+    "min": "Perioodi madalseis",
     "yearAgo": "1 aasta tagasi",
     "monthlyAvg": "Perioodi keskmine",
-    "noData": "Ajaloolised andmed pole veel saadaval.",
-    "metaTitle": "Dollar Uruguays: tõusud, mõõnad ja ajaloolised andmed",
-    "metaDescription": "Dollari kõigi aegade kõrgeim ja madalaim kurss Uruguays, nii aasta tagasi kui ka perioodi keskmine, mis põhineb ametlikul BCU kursil.",
+    "noData": "Selle perioodi kohta andmed veel puuduvad.",
+    "metaTitle": "Dollari kõrgeim ja madalaim kurss 6 kuu jooksul",
+    "metaDescription": "Dollari kõrgeim ja madalaim kurss viimase 6 kuu jooksul koos kuupäevaga, millele lisandub perioodi keskmine, mis põhineb BCU avaldatud dollari sularahakursil.",
     "seeMoreIntro": "Kontrollige",
     "seeToday": "dollari vahetuskurss täna",
     "seeMoreOr": "või",
@@ -1429,8 +1442,11 @@
     "title": "Kui palju võrdlemisega kokku hoida saab?",
     "amount": "Summa dollarites",
     "saving": "Sa säästad",
-    "vsAvg": "parima maja valimine võrreldes turu keskmisega",
-    "noData": "Hindade laadimine…"
+    "noData": "Hindade laadimine…",
+    "presets": "Kiired summad",
+    "pct": "{pct} % alla keskmise",
+    "bestLine": "{house} juures on {rate} dollari kohta",
+    "avgLine": "{count} majade keskmisel tasemel ({rate})"
   },
   "dolarHoy": {
     "nav": "Dollar täna",
@@ -1826,7 +1842,7 @@
     "importarCategorias": "Importimine kategooriate kaupa (kui palju iga üksus maksab)",
     "impuestoTemu": "Temu maks (välismaised ostud)",
     "buscarConIa": "Otsi rendiautosid, autosid või tooteid tehisintellekti abil",
-    "mcpIneUruguay": "INE statistika teie tehisintellektile (MCP)",
+    "mcpIneUruguay": "INE statistika teie tehisintellekti (MCP) jaoks",
     "odooTipoDeCambio": "Vahetuskursid Odoos",
     "asistenteIa": "Tehisintellekti assistent (tasuta)",
     "franquiciaAduana": "Tollimaksuvabastus (kas ma maksan käibemaksu?)",
@@ -2620,5 +2636,12 @@
   "sucursalesHeading": "{origin} {location}-s: filiaalid ja lahtiolekuajad",
   "sucursalesHeadingAll": "{origin}: filiaalid ja lahtiolekuajad Uruguays",
   "sucursalesCountSource": "{count} harud vastavalt BCU registrile",
-  "sucursalesBcuLink": "vaata asutust BCU-s"
+  "sucursalesBcuLink": "vaata asutust BCU-s",
+  "converterLive": {
+    "hint": "Tulemus uueneb iseenesest",
+    "cta": "Vaata, kus see tasub end ära"
+  },
+  "frozenFilter": {
+    "label": "Peida külmutatud hinnad"
+  }
 }

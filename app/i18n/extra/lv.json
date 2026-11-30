@@ -262,7 +262,8 @@
     "updated": "Atjaunināts ik pēc 10 minūtēm",
     "reviews": "Trustpilot atsauksmes",
     "since": "Tiešsaistē kopš {year}",
-    "sinceAria": "Vietnes kopijas, ko Internet Archive saglabājis kopš {date}"
+    "sinceAria": "Vietnes kopijas, ko Internet Archive saglabājis kopš {date}",
+    "updatedAria": "Skatiet, kad katra māja pēdējo reizi tika atjaunināta"
   },
   "a11y": {
     "swap": "Apmainīt valūtas",
@@ -492,33 +493,45 @@
     "cta": "Salīdzināt cenas"
   },
   "tour": {
-    "start": "Dodieties ekskursijā",
+    "start": "Kā tas darbojas? (30 sekundes)",
     "next": "Nākamais",
     "prev": "Atpakaļ",
     "done_btn": "Pabeigts",
     "welcome": {
-      "title": "Laipni lūdzam Cambio Uruguay",
-      "desc": "30 sekunžu pamācība par to, kā iegūt vislabāko valūtas maiņas kursu. Aizveriet to jebkurā laikā."
-    },
-    "converter": {
-      "title": "Tiešraides pārveidotājs",
-      "desc": "Konvertējiet dolāru un vairāk nekā 14 valūtas pēc šodienas reālā kursa."
-    },
-    "recommend": {
-      "title": "Kur mainīties?",
-      "desc": "Mēs jums pastāstām, kurš maiņas punkts ir visizdevīgākais par jūsu naudu."
-    },
-    "promo": {
-      "title": "Skatiet, kā tas darbojas",
-      "desc": "Īss ieskats tajā, kāpēc salīdzināšana pirms izmaiņām atmaksājas."
-    },
-    "theme": {
-      "title": "Gaišs vai tumšs",
-      "desc": "Mainiet tēmu šeit pēc savas patikas."
+      "title": "Kā atrast vislabāko likmi",
+      "desc": "Pāreja cauri pārveidotājam aizņem mazāk nekā minūti. Aizveriet to, kad vien vēlaties."
     },
     "done": {
-      "title": "Gatavs glābšanai!",
-      "desc": "Izpētiet salīdzinātāju, rīkus un karti no izvēlnes. Veiksmīgu apmaiņu!"
+      "title": "Gatavs!",
+      "desc": "Lai to vēlreiz redzētu, poga atrodas virs pārveidotāja. Veiksmīgu apmaiņu!"
+    },
+    "amount": {
+      "title": "Cik daudz jūs apmaināt?",
+      "desc": "Ievadiet summu vai pieskarieties saīsnei. Rezultāts tiek atjaunināts, rakstot: nav nekā, ko nospiest."
+    },
+    "currencies": {
+      "title": "Kurā valūtā, kurā",
+      "desc": "Izvēlieties \"No\" un \"Uz\". Apaļā poga starp tām maina tos: no dolāru pirkšanas uz pārdošanu."
+    },
+    "house": {
+      "title": "Konkrēta māja?",
+      "desc": "Atstājiet \"Labākais\", lai redzētu labāko cenu tirgū, vai izvēlieties savu banku vai valūtas maiņas punktu, lai redzētu savu."
+    },
+    "result": {
+      "title": "Rezultāts",
+      "desc": "Ko jūs saņemat par šo likmi. Bultiņas vidū apgriež jautājumu: cik daudz jums ir nepieciešams, lai saņemtu šo summu."
+    },
+    "filters": {
+      "title": "Kur var apmainīties",
+      "desc": "Tiešsaistē ir nepieciešams konts attiecīgajā bankā vai finanšu tehnoloģiju uzņēmumā; klātienē pie kases konts nav nepieciešams. Izvēlieties savu nodaļu, lai redzētu tikai to, kas atrodas jūsu tuvumā."
+    },
+    "ranking": {
+      "title": "Kur tas atmaksājas",
+      "desc": "Mājas, kas maksā visvairāk, un tās, kas tiek pārdotas vislētāk, norādot, cik maksājat vai saņemat par katru no tām. Pieskarieties vienai no tām, lai skatītu tās vēsturi."
+    },
+    "frozen": {
+      "title": "Saldētas cenas",
+      "desc": "Dzeltenā nozīmīte ar dienām apzīmē māju, kurai tik ilgi ir publicēta viena un tā pati cena: tā var būt novecojusi. Šī poga to izņem no reitinga."
     }
   },
   "howItWorks": "Kā tas darbojas?",
@@ -1404,15 +1417,15 @@
     "useCode": "vai saite ar kodu"
   },
   "dolarRecords": {
-    "title": "Urugvajas dolārs: augstākie, zemākie un vēsturiskie dati",
-    "subtitle": "Oficiālā dolāra maiņas kursa ieraksti un vidējie rādītāji.",
-    "max": "Visu laiku augstākais rādītājs",
-    "min": "Visu laiku zemākais līmenis",
+    "title": "Dolāra vērtības pieaugums un kritums pēdējo 6 mēnešu laikā",
+    "subtitle": "Oficiālā dolāra skaidras naudas kursa pēdējo 6 mēnešu laikā.",
+    "max": "Perioda maksimums",
+    "min": "Perioda zemākais līmenis",
     "yearAgo": "pirms 1 gada",
     "monthlyAvg": "Perioda vidējais rādītājs",
-    "noData": "Vēsturiski dati vēl nav pieejami.",
-    "metaTitle": "Urugvajas dolārs: augstākie, zemākie un vēsturiskie dati",
-    "metaDescription": "Urugvajas dolāra visu laiku augstākais un zemākais kurss, vērtība pirms gada un perioda vidējais rādītājs, pamatojoties uz oficiālo BCU kursu.",
+    "noData": "Par šo periodu datu vēl nav.",
+    "metaTitle": "Dolāra augstākā un zemākā vērtība 6 mēnešu laikā",
+    "metaDescription": "Dolāra augstākais un zemākais kurss pēdējo 6 mēnešu laikā, katrs ar savu datumu, kā arī perioda vidējais rādītājs no BCU publicētā dolāra skaidras naudas kursa.",
     "seeMoreIntro": "Pārbaudiet",
     "seeToday": "dolāra maiņas kurss šodien",
     "seeMoreOr": "vai",
@@ -1429,8 +1442,11 @@
     "title": "Cik daudz ietaupīsiet, salīdzinot?",
     "amount": "Summa dolāros",
     "saving": "Jūs ietaupāt",
-    "vsAvg": "Labākās mājas izvēle, salīdzinot ar tirgus vidējo cenu",
-    "noData": "Notiek tarifu ielāde…"
+    "noData": "Notiek tarifu ielāde…",
+    "presets": "Ātras summas",
+    "pct": "{pct} % zem vidējā līmeņa",
+    "bestLine": "{house}, {rate} par dolāru",
+    "avgLine": "{count} māju ({rate}) vidējā vērtība"
   },
   "dolarHoy": {
     "nav": "Dolārs šodien",
@@ -2620,5 +2636,12 @@
   "sucursalesHeading": "{origin} {location} rajonā: filiāles un darba laiks",
   "sucursalesHeadingAll": "{origin}: filiāles un darba laiks Urugvajā",
   "sucursalesCountSource": "{count} filiāles saskaņā ar BCU reģistru",
-  "sucursalesBcuLink": "apskatīt iestādi BCU"
+  "sucursalesBcuLink": "apskatīt iestādi BCU",
+  "converterLive": {
+    "hint": "Rezultāts atjauninās pats par sevi",
+    "cta": "Skatiet, kur tas atmaksājas"
+  },
+  "frozenFilter": {
+    "label": "Slēpt iesaldētās cenas"
+  }
 }

@@ -262,7 +262,8 @@
     "updated": "每10分钟更新一次",
     "reviews": "Trustpilot 评论",
     "since": "自 {year} 起上线",
-    "sinceAria": "自 {date} 以来，互联网档案馆保存了该网站的副本。"
+    "sinceAria": "自 {date} 以来，互联网档案馆保存了该网站的副本。",
+    "updatedAria": "查看每栋房屋上次更新时间"
   },
   "a11y": {
     "swap": "货币互换",
@@ -492,33 +493,45 @@
     "cta": "比较价格"
   },
   "tour": {
-    "start": "参观",
+    "start": "它是如何运作的？（30秒）",
     "next": "下一个",
     "prev": "后退",
     "done_btn": "完毕",
     "welcome": {
-      "title": "欢迎来到 Cambio Uruguay",
-      "desc": "只需30秒，即可了解如何获得最佳汇率。随时可以关闭。"
-    },
-    "converter": {
-      "title": "实时转换器",
-      "desc": "按今日实际汇率兑换美元和 14 种以上货币。"
-    },
-    "recommend": {
-      "title": "在哪里换衣服？",
-      "desc": "我们会告诉你哪家外汇兑换机构的汇率最高。"
-    },
-    "promo": {
-      "title": "看看它是如何运作的",
-      "desc": "快速了解一下为什么在做出改变之前进行比较是值得的。"
-    },
-    "theme": {
-      "title": "浅色或深色",
-      "desc": "您可以在这里切换到您喜欢的主题。"
+      "title": "如何找到最优惠的价格",
+      "desc": "一分钟内即可了解转换器的使用方法。您可以随时关闭它。"
     },
     "done": {
-      "title": "准备存钱！",
-      "desc": "从菜单中探索比较器、工具和地图。祝您交易愉快！"
+      "title": "完毕！",
+      "desc": "想再次查看？按钮就在转换器上方。祝您兑换愉快！"
+    },
+    "amount": {
+      "title": "你们要兑换多少？",
+      "desc": "输入金额或点击快捷键。结果会随着您的输入实时更新，无需按任何按钮。"
+    },
+    "currencies": {
+      "title": "哪种货币，兑换成哪种货币？",
+      "desc": "选择“从”和“到”。它们之间的圆形按钮可以交换它们：从购买美元切换到出售美元。"
+    },
+    "house": {
+      "title": "某栋房子？",
+      "desc": "点击“最佳”查看市场上的最佳汇率，或者选择您的银行或兑换机构查看其自身汇率。"
+    },
+    "result": {
+      "title": "结果",
+      "desc": "按照这个利率你能得到什么。中间的箭头则反过来问：你需要多少才能得到这个数额。"
+    },
+    "filters": {
+      "title": "您可以在哪里兑换",
+      "desc": "在线办理需要在该银行或金融科技公司开设账户；到店办理则无需账户，只需前往柜台即可。选择您所在的部门，即可查看附近的办理点。"
+    },
+    "ranking": {
+      "title": "哪里有利可图",
+      "desc": "这里列出了收益最高的房屋和售价最低的房屋，以及每套房产的成交价和收益。点击即可查看其历史记录。"
+    },
+    "frozen": {
+      "title": "价格冻结",
+      "desc": "带有天数的黄色徽章表示该房屋的价格已连续显示该天数：价格可能已过时。点击此按钮可将其从排名中移除。"
     }
   },
   "howItWorks": "它是如何运作的？",
@@ -1404,15 +1417,15 @@
     "useCode": "或通过代码链接"
   },
   "dolarRecords": {
-    "title": "美元兑乌拉圭汇率：最高价、最低价及历史数据",
-    "subtitle": "官方美元汇率的记录和平均值。",
-    "max": "历史最高",
-    "min": "历史最低",
+    "title": "Dollar high and low over the last 6 months",
+    "subtitle": "过去 6 个月官方现金美元汇率。",
+    "max": "时期高峰",
+    "min": "低谷期",
     "yearAgo": "1年前",
     "monthlyAvg": "期间平均值",
-    "noData": "目前尚无历史数据可供参考。",
-    "metaTitle": "美元兑乌拉圭汇率：最高价、最低价及历史数据",
-    "metaDescription": "美元兑乌拉圭汇率的历史最高点和最低点，一年前的价值和期间平均值，基于 BCU 官方汇率。",
+    "noData": "目前尚无该时期的数据。",
+    "metaTitle": "Dollar high and low over 6 months",
+    "metaDescription": "过去 6 个月美元的最高价和最低价，以及每个最高价和最低价的日期，加上 BCU 公布的现金美元汇率的期间平均值。",
     "seeMoreIntro": "检查",
     "seeToday": "今日美元汇率",
     "seeMoreOr": "或者",
@@ -1429,8 +1442,11 @@
     "title": "通过比价可以节省多少钱？",
     "amount": "金额（美元）",
     "saving": "您保存",
-    "vsAvg": "选择最佳房屋与市场平均水平",
-    "noData": "装载率…"
+    "noData": "装载率…",
+    "presets": "快速数量",
+    "pct": "{pct} 低于平均值",
+    "bestLine": "每美元 {house} 或 {rate}",
+    "avgLine": "平均而言，{count} 栋房屋（{rate}）"
   },
   "dolarHoy": {
     "nav": "今日美元",
@@ -1826,8 +1842,8 @@
     "importarCategorias": "按类别导入（每件商品的价格）",
     "impuestoTemu": "Temu税（海外购物）",
     "buscarConIa": "利用人工智能搜索租赁车辆、汽车或产品",
-    "mcpIneUruguay": "供您的 AI 使用的 INE 统计数据（MCP）",
-    "odooTipoDeCambio": "Odoo 中的汇率",
+    "mcpIneUruguay": "INE 统计数据适用于您的 AI (MCP)",
+    "odooTipoDeCambio": "Odoo中的汇率",
     "asistenteIa": "人工智能助手（免费）",
     "franquiciaAduana": "海关免税额（我需要缴纳增值税吗？）",
     "recibirRegalos": "收到来自国外的礼物",
@@ -2620,5 +2636,12 @@
   "sucursalesHeading": "{origin} 在 {location}：分店及营业时间",
   "sucursalesHeadingAll": "{origin}：乌拉圭各分店及营业时间",
   "sucursalesCountSource": "根据BCU注册信息，{count}是分支机构。",
-  "sucursalesBcuLink": "请访问BCU的机构。"
+  "sucursalesBcuLink": "请访问BCU的机构。",
+  "converterLive": {
+    "hint": "结果会自动更新。",
+    "cta": "看看哪里能赚钱。"
+  },
+  "frozenFilter": {
+    "label": "隐藏冻结价格"
+  }
 }

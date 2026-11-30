@@ -262,7 +262,8 @@
     "updated": "Actualitzat cada 10 minuts",
     "reviews": "Ressenyes de Trustpilot",
     "since": "En línia des de {year}",
-    "sinceAria": "Còpies del lloc web desades per l'Internet Archive des de {date}"
+    "sinceAria": "Còpies del lloc web desades per l'Internet Archive des de {date}",
+    "updatedAria": "Veure quan es va actualitzar cada casa per última vegada"
   },
   "a11y": {
     "swap": "Intercanviar divises",
@@ -492,33 +493,45 @@
     "cta": "Compara tarifes"
   },
   "tour": {
-    "start": "Fes un recorregut",
+    "start": "Com funciona? (30 segons)",
     "next": "Següent",
     "prev": "Enrere",
     "done_btn": "Fet",
     "welcome": {
-      "title": "Benvingut a Cambio Uruguay",
-      "desc": "Un recorregut de 30 segons sobre com aconseguir el millor tipus de canvi. Tanca'l quan vulguis."
-    },
-    "converter": {
-      "title": "Convertidor en directe",
-      "desc": "Converteix el dòlar i més de 14 monedes al tipus de canvi real d'avui."
-    },
-    "recommend": {
-      "title": "On canviar?",
-      "desc": "T'expliquem quina casa de canvi paga millor pels teus diners."
-    },
-    "promo": {
-      "title": "Mira com funciona",
-      "desc": "Una ullada ràpida a per què comparar abans de canviar val la pena."
-    },
-    "theme": {
-      "title": "Clar o fosc",
-      "desc": "Canvia el tema al teu gust aquí."
+      "title": "Com trobar la millor tarifa",
+      "desc": "Un recorregut pel convertidor, en menys d'un minut. Tanca'l quan vulguis."
     },
     "done": {
-      "title": "A punt per guardar!",
-      "desc": "Explora el comparador, les eines i el mapa des del menú. Bon intercanvi!"
+      "title": "Fet!",
+      "desc": "Per tornar-ho a veure, el botó és a sobre del convertidor. Bon intercanvi!"
+    },
+    "amount": {
+      "title": "Quant estàs intercanviant?",
+      "desc": "Escriu la quantitat o toca una drecera. El resultat s'actualitza a mesura que escrius: no hi ha res per prémer."
+    },
+    "currencies": {
+      "title": "Quina moneda, en quina",
+      "desc": "Trieu \"De\" i \"A\". El botó rodó entre ells els intercanvia: de comprar dòlars a vendre'ls."
+    },
+    "house": {
+      "title": "Una casa en concret?",
+      "desc": "Deixa \"El millor\" per veure el millor tipus de canvi del mercat o tria el teu banc o casa de canvi per veure el seu propi."
+    },
+    "result": {
+      "title": "El resultat",
+      "desc": "Què obtens a aquest ritme. Les fletxes del mig inverteixen la pregunta: quant necessites per rebre aquesta quantitat."
+    },
+    "filters": {
+      "title": "On pots intercanviar",
+      "desc": "En línia cal tenir un compte en aquest banc o fintech; en persona és al taulell, no cal tenir cap compte. Tria el teu departament per veure només el que hi ha a prop teu."
+    },
+    "ranking": {
+      "title": "On paga.",
+      "desc": "Les cases que paguen més i les que es venen més barates, amb el que pagues o reps a cadascuna. Toca'n una per veure'n l'historial."
+    },
+    "frozen": {
+      "title": "Preus congelats",
+      "desc": "El distintiu groc amb dies marca una casa que ha publicat el mateix preu durant aquest temps: pot estar desactualitzada. Aquest botó la treu del rànquing."
     }
   },
   "howItWorks": "Com funciona?",
@@ -1404,15 +1417,15 @@
     "useCode": "o enllaçar amb un codi"
   },
   "dolarRecords": {
-    "title": "Dòlar a l'Uruguai: màxims, mínims i dades històriques",
-    "subtitle": "Registres i mitjanes del tipus de canvi oficial del dòlar.",
-    "max": "Màxim històric",
-    "min": "Mínim històric",
+    "title": "Màxims i mínims del dòlar durant els darrers 6 mesos",
+    "subtitle": "Durant els darrers 6 mesos del tipus de canvi oficial del dòlar en efectiu.",
+    "max": "Màxim del període",
+    "min": "Mínim del període",
     "yearAgo": "fa 1 any",
     "monthlyAvg": "Mitjana del període",
-    "noData": "Encara no hi ha dades històriques disponibles.",
-    "metaTitle": "Dòlar a l'Uruguai: màxims, mínims i dades històriques",
-    "metaDescription": "Màxim i mínim històrics del dòlar a l'Uruguai, valor des de fa un any i mitjana del període, basat en el tipus de canvi oficial del BCU.",
+    "noData": "Encara no hi ha dades del període.",
+    "metaTitle": "Màxims i mínims del dòlar durant 6 mesos",
+    "metaDescription": "Màxim i mínim del dòlar durant els darrers 6 mesos, cadascun amb la seva data, més la mitjana del període, a partir del tipus de canvi del dòlar en efectiu publicat pel BCU.",
     "seeMoreIntro": "Comproveu el",
     "seeToday": "tipus de canvi del dòlar avui",
     "seeMoreOr": "o el",
@@ -1429,8 +1442,11 @@
     "title": "Quant estalvies comparant?",
     "amount": "Import en dòlars",
     "saving": "Estalvieu",
-    "vsAvg": "triar la millor casa en comparació amb la mitjana del mercat",
-    "noData": "Tarifes de càrrega…"
+    "noData": "Tarifes de càrrega…",
+    "presets": "Quantitats ràpides",
+    "pct": "{pct} % per sota de la mitjana",
+    "bestLine": "A {house}, {rate} per dòlar",
+    "avgLine": "A la mitjana de les cases {count} ({rate})"
   },
   "dolarHoy": {
     "nav": "Dòlar avui",
@@ -1826,7 +1842,7 @@
     "importarCategorias": "Importació per categoria (el que paga cada article)",
     "impuestoTemu": "Impost Temu (compres a l'estranger)",
     "buscarConIa": "Cerca lloguers, cotxes o productes amb IA",
-    "mcpIneUruguay": "Estadístiques de l'INE per a la teva IA (MCP)",
+    "mcpIneUruguay": "Estadístiques de l'INE per a la vostra IA (MCP)",
     "odooTipoDeCambio": "Tipus de canvi a Odoo",
     "asistenteIa": "Assistent d'IA (gratuït)",
     "franquiciaAduana": "Franquícia duanera (pago l'IVA?)",
@@ -2620,5 +2636,12 @@
   "sucursalesHeading": "{origin} a {location}: sucursals i horaris d'obertura",
   "sucursalesHeadingAll": "{origin}: sucursals i horaris d'obertura a l'Uruguai",
   "sucursalesCountSource": "Branques {count} segons el registre de la BCU",
-  "sucursalesBcuLink": "veure la institució a la BCU"
+  "sucursalesBcuLink": "veure la institució a la BCU",
+  "converterLive": {
+    "hint": "El resultat s'actualitza sol",
+    "cta": "Veure on val la pena"
+  },
+  "frozenFilter": {
+    "label": "Amaga els preus congelats"
+  }
 }

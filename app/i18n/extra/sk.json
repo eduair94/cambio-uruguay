@@ -262,7 +262,8 @@
     "updated": "Aktualizované každých 10 minút",
     "reviews": "Recenzie Trustpilotu",
     "since": "Online od {year}",
-    "sinceAria": "Kópie stránky uložené v internetovom archíve od {date}"
+    "sinceAria": "Kópie stránky uložené v internetovom archíve od {date}",
+    "updatedAria": "Pozrite si, kedy bol každý dom naposledy aktualizovaný"
   },
   "a11y": {
     "swap": "Výmena mien",
@@ -492,33 +493,45 @@
     "cta": "Porovnajte sadzby"
   },
   "tour": {
-    "start": "Vydajte sa na prehliadku",
+    "start": "Ako to funguje? (30 s)",
     "next": "Ďalej",
     "prev": "Späť",
     "done_btn": "Hotovo",
     "welcome": {
-      "title": "Vitajte na Cambio Uruguay",
-      "desc": "30-sekundová ukážka, ako získať najlepší výmenný kurz. Môžete ju kedykoľvek zatvoriť."
-    },
-    "converter": {
-      "title": "Živý konvertor",
-      "desc": "Preveďte dolár a viac ako 14 mien podľa dnešného skutočného kurzu."
-    },
-    "recommend": {
-      "title": "Kde sa prezliecť?",
-      "desc": "Povieme vám, ktorá zmenáreň sa za vaše peniaze oplatí najlepšie."
-    },
-    "promo": {
-      "title": "Pozrite sa, ako to funguje",
-      "desc": "Rýchly pohľad na to, prečo sa oplatí porovnávať pred zmenou."
-    },
-    "theme": {
-      "title": "Svetlé alebo tmavé",
-      "desc": "Tu si môžete zmeniť tému podľa svojich predstáv."
+      "title": "Ako nájsť najlepšiu sadzbu",
+      "desc": "Prehliadka prevodníka za menej ako minútu. Zatvorte ho, kedykoľvek budete chcieť."
     },
     "done": {
-      "title": "Pripravení na záchranu!",
-      "desc": "Preskúmajte porovnávač, nástroje a mapu z ponuky. Prajeme príjemnú výmenu!"
+      "title": "Hotovo!",
+      "desc": "Ak ho chcete znova vidieť, tlačidlo sa nachádza nad konvertorom. Prajem vám príjemnú výmenu!"
+    },
+    "amount": {
+      "title": "Koľko vymieňate?",
+      "desc": "Zadajte sumu alebo klepnite na skratku. Výsledok sa aktualizuje počas písania: nie je potrebné nič stlačiť."
+    },
+    "currencies": {
+      "title": "Do ktorej meny, do ktorej",
+      "desc": "Vyberte „Od“ a „Do“. Okrúhle tlačidlo medzi nimi ich prepína: z nákupu dolárov na ich predaj."
+    },
+    "house": {
+      "title": "Konkrétny dom?",
+      "desc": "Ak chcete zobraziť najlepší kurz na trhu, vyberte možnosť „Najlepší“ alebo si vyberte svoju banku či zmenáreň a pozrite si ich vlastný."
+    },
+    "result": {
+      "title": "Výsledok",
+      "desc": "Čo dostanete pri tejto sadzbe. Šípky v strede obracajú otázku: koľko potrebujete, aby ste dostali túto sumu."
+    },
+    "filters": {
+      "title": "Kde si môžete vymeniť",
+      "desc": "Online vyžaduje účet v danej banke alebo fintech spoločnosti; osobne je to pri pulte, účet nie je potrebný. Vyberte si svoje oddelenie, aby ste videli iba to, čo je vo vašej blízkosti."
+    },
+    "ranking": {
+      "title": "Kde sa to oplatí",
+      "desc": "Domy, ktoré platia najviac, a tie, ktoré sa predávajú najlacnejšie, s ohľadom na to, čo za každý z nich zaplatíte alebo dostanete. Klepnutím na jeden z nich zobrazíte jeho históriu."
+    },
+    "frozen": {
+      "title": "Zmrazené ceny",
+      "desc": "Žltý odznak s počtom dní označuje dom, ktorý zverejnil rovnakú cenu tak dlho: cena môže byť zastaraná. Toto tlačidlo ich vyradí z rebríčka."
     }
   },
   "howItWorks": "Ako to funguje?",
@@ -1404,15 +1417,15 @@
     "useCode": "alebo odkaz s kódom"
   },
   "dolarRecords": {
-    "title": "Dolár v Uruguaji: maximá, minimá a historické údaje",
-    "subtitle": "Záznamy a priemery oficiálneho kurzu dolára.",
-    "max": "Historické maximum",
-    "min": "Historické minimum",
+    "title": "Najvyšší a najnižší kurz dolára za posledných 6 mesiacov",
+    "subtitle": "Oficiálny kurz hotovostného dolára za posledných 6 mesiacov.",
+    "max": "Obdobie maxima",
+    "min": "Nízka hodnota obdobia",
     "yearAgo": "Pred 1 rokom",
     "monthlyAvg": "Priemer za obdobie",
-    "noData": "Zatiaľ nie sú k dispozícii žiadne historické údaje.",
-    "metaTitle": "Dolár v Uruguaji: maximá, minimá a historické údaje",
-    "metaDescription": "Historické maximum a minimum dolára v Uruguaji, hodnota spred jedného roka a priemer za dané obdobie, na základe oficiálneho kurzu BCU.",
+    "noData": "Zatiaľ nie sú k dispozícii žiadne údaje za dané obdobie.",
+    "metaTitle": "Najvyšší a najnižší kurz dolára za 6 mesiacov",
+    "metaDescription": "Najvyššia a najnižšia hodnota dolára za posledných 6 mesiacov, každá s dátumom, plus priemer za dané obdobie, z kurzu hotovostného dolára zverejneného BCU.",
     "seeMoreIntro": "Skontrolujte",
     "seeToday": "kurz dolára dnes",
     "seeMoreOr": "alebo",
@@ -1429,8 +1442,11 @@
     "title": "Koľko ušetríte porovnaním?",
     "amount": "Suma v dolároch",
     "saving": "Ušetríte",
-    "vsAvg": "výber najlepšieho domu oproti priemeru na trhu",
-    "noData": "Načítavajú sa sadzby…"
+    "noData": "Načítavajú sa sadzby…",
+    "presets": "Rýchle sumy",
+    "pct": "{pct} % pod priemerom",
+    "bestLine": "Pri {house}, {rate} za dolár",
+    "avgLine": "V priemere domov {count} ({rate})"
   },
   "dolarHoy": {
     "nav": "Dolár dnes",
@@ -2620,5 +2636,12 @@
   "sucursalesHeading": "{origin} v {location}: pobočky a otváracie hodiny",
   "sucursalesHeadingAll": "{origin}: pobočky a otváracie hodiny v Uruguaji",
   "sucursalesCountSource": "Pobočky {count} podľa registra BCU",
-  "sucursalesBcuLink": "pozrite si inštitúciu na BCU"
+  "sucursalesBcuLink": "pozrite si inštitúciu na BCU",
+  "converterLive": {
+    "hint": "Výsledok sa aktualizuje sám",
+    "cta": "Pozrite sa, kde sa to oplatí"
+  },
+  "frozenFilter": {
+    "label": "Skryť zmrazené ceny"
+  }
 }
