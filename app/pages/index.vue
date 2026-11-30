@@ -766,9 +766,9 @@
       <AdSlot placement="content-end" class="home-ad" />
     </VContainer>
 
-    <!-- Promo video: short branded clip, lazy + autoplay-in-view (muted), the
-         visitor can tap to unmute. Sits between the rates and the how-it-works
-         steps so it reinforces "compare before you change" organically. -->
+    <!-- Promo video: the engraved street of exchange houses (PromoVideo.vue), plays once
+         when it scrolls into view and rests on its last frame. Sits between the rates and
+         the how-it-works steps so it reinforces "compare before you change" organically. -->
     <section v-reveal class="promo-section py-8 py-sm-12">
       <VContainer>
         <VRow justify="center">
