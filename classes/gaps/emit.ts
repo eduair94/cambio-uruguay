@@ -28,7 +28,24 @@ export const NAV_MARKER = "  // <<< generated-nav >>>";
 export const ADDENDA_MARKER = "  // <<< generated-addenda >>>";
 
 const q = (value: string): string => JSON.stringify(value);
-const list = (values: readonly string[], indent: string): string =>
+
+/**
+ * A single-quoted TypeScript string literal for ANY text (the style `generatedPages.ts` is written in).
+ *
+ * The text comes from a model that read Reddit threads and fetched pages, so it is attacker-influenced,
+ * and the file it lands in is imported by the test run (as root, on the production box) and then pushed
+ * to `main`. Swapping the double quotes of `JSON.stringify` for single ones left an apostrophe inside
+ * the text free to close the literal: `d'Or', evil(), '` became live code.
+ */
+export const sq = (value: string): string =>
+  `'${JSON.stringify(value).slice(1, -1).replace(/\\"/g, '"').replace(/'/g, "\\'")}'`;
+
+/** Line terminators of ECMAScript: any of them ends a `//` comment. Built from code points on purpose. */
+const LINE_BREAKS = new RegExp(`[\\r\\n${String.fromCharCode(0x2028, 0x2029)}]+`, "g");
+/** Text that is safe to put after `//`: one line, whatever the title contained. */
+export const oneLine = (value: string): string => value.replace(LINE_BREAKS, " ");
+
+const list =(values: readonly string[], indent: string): string =>
   values.length ? `[\n${values.map((v) => `${indent}  ${q(v)},`).join("\n")}\n${indent}]` : "[]";
 
 export interface EmitContext {
@@ -67,7 +84,7 @@ export function emitDataFile({ spec, topicLabel, today, askedIn }: EmitContext):
     .map((source) => `    { title: ${q(source.title)}, url: ${q(source.url)} },`)
     .join("\n");
 
-  const content = `// ${spec.title}
+  const content = `// ${oneLine(spec.title)}
 //
 // Página escrita automáticamente por el pipeline de huecos de Reddit el ${today}, a partir de
 // preguntas reales que el sitio no contestaba. Antes de publicarse: la pregunta pasó la lista de
@@ -135,7 +152,7 @@ export function emitNavEntry(current: string, spec: PageSpec): EmittedFile | nul
     throw new Error(`app/utils/generatedPages.ts perdió el marcador ${NAV_MARKER.trim()}`);
   }
 
-  const keywords = spec.keywords.map((k) => `      ${JSON.stringify(k).replace(/"/g, "'")},`).join("\n");
+  const keywords = spec.keywords.map((k) => `      ${sq(k)},`).join("\n");
   const entry = [
     "  {",
     `    to: '${route}',`,

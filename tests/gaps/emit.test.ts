@@ -7,6 +7,8 @@ import {
   emitNavEntry,
   emitPageFile,
   NAV_MARKER,
+  oneLine,
+  sq,
 } from "../../classes/gaps/emit";
 import type { PageSpec } from "../../classes/gaps/pageSpec";
 
@@ -101,6 +103,47 @@ describe("gaps/emit — the nav entry", () => {
 
   it("refuses loudly if the marker was removed, instead of silently not registering the page", () => {
     expect(() => emitNavEntry("export const GENERATED_NAV = []\n", spec)).toThrow(/marcador/);
+  });
+});
+
+// The spec is written by a model that read Reddit threads and fetched pages. Its text ends up in
+// TypeScript that the test run imports on the production box and that is then pushed to main, so
+// text has to stay text whatever it contains.
+describe("gaps/emit — model text never becomes code", () => {
+  const evaluate = (literal: string): unknown => new Function(`return ${literal}`)();
+  const hostile = [
+    "d'Or', globalThis.__pwned = true, '",
+    "termina en barra \\",
+    "barra y comilla \\' y más",
+    'comillas "dobles" y \'simples\'',
+    "salto\nde línea y\ttab",
+    `separador${String.fromCharCode(0x2028)}de línea`,
+    "${process.exit(1)} y `backticks`",
+  ];
+
+  it.each(hostile)("sq() writes a literal that reads back as the same text: %j", (text) => {
+    const literal = sq(text);
+    expect(literal.startsWith("'") && literal.endsWith("'")).toBe(true);
+    expect(evaluate(literal)).toBe(text);
+    expect((globalThis as any).__pwned).toBeUndefined();
+  });
+
+  it("a keyword with an apostrophe stays inside its string in the nav file", () => {
+    const evil = { ...spec, slug: "otra-guia-uruguay", keywords: ["normal", hostile[0]] };
+    const content = emitNavEntry(NAV_FILE, evil)!.content;
+    const line = content.split("\n").find((l) => l.includes("d\\'Or"))!;
+    expect(evaluate(line.trim().replace(/,$/, ""))).toBe(hostile[0]);
+    expect(content).not.toContain("d'Or', globalThis");
+  });
+
+  it("a title with line breaks stays on the comment line of the data file", () => {
+    const sep = String.fromCharCode(0x2028);
+    const evil = { ...ctx, spec: { ...spec, title: `Título\nglobalThis.__pwned = true;${sep}process.exit(1);\r\n//` } };
+    const firstLines = emitDataFile(evil).content.split(/\r\n|[\n\r]/);
+    expect(firstLines[0].startsWith("// Título globalThis.__pwned = true;")).toBe(true);
+    expect(firstLines[0]).not.toContain(sep);
+    expect(firstLines[1]).toBe("//");
+    expect(oneLine(`a\nb\r\nc${sep}d`)).toBe("a b c d");
   });
 });
 
