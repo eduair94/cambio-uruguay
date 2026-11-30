@@ -110,11 +110,17 @@ la página es una cohorte agregada (ajustada por composición) sobre las cohorte
 Para cada serie y ventana:
 
 1. **Qué se testea depende de la naturaleza de la serie.**
-   - Medianas de mercado (ruido alrededor de un nivel que deriva): Mann-Kendall con corrección de
-     Hamed-Rao sobre el logaritmo de la mediana → p-valor.
+   - Medianas de mercado (ruido alrededor de un nivel que deriva): Mann-Kendall sobre el logaritmo
+     de la mediana → p-valor. **Cambio medido (tarea 2, 29/11/2026)**: la corrección de Hamed-Rao
+     daba 25 % de tendencias falsas con ruido AR(1) φ = 0,6 y 45 % con φ = 0,9 (TFPW y bloques de 7
+     días tampoco bajaban del 15 % con φ = 0,9); se reemplazó por la corrección de varianza AR(1) de
+     Yue y Wang con φ en su cota superior de una cola al 95 % (`mannKendallAr1`), que queda ≤ 5,5 %
+     por serie en φ ∈ {0; 0,6; 0,9} y 30/60/90 días, a costa de potencia. Tabla en
+     `classes/markettrends/verdict.ts`.
    - Cotizaciones (casi un paseo al azar): Mann-Kendall sobre el NIVEL de un paseo al azar declara
      tendencias falsas muy seguido aun con Hamed-Rao. Para ellas se testea la **deriva**: media de los
-     rendimientos diarios en log con error estándar de Newey-West → p-valor. Va a dar "sin tendencia
+     rendimientos diarios en log con error estándar de Newey-West → p-valor (con el valor crítico
+     "fixed-b" de Kiefer-Vogelsang: con el de la normal el tamaño real a 30 días era 8–10 %). Va a dar "sin tendencia
      clara" la mayoría de las veces, y eso es verdad: el dato fuerte de la cotización es el percentil
      de hoy dentro del año, que se publica siempre.
 2. Theil-Sen → ritmo, expresado en % por mes (para las cotizaciones, la deriva anualizada a mes).
@@ -140,9 +146,14 @@ cotización, y ruido + nivel fijo con el ruido medido de las medianas de cada me
 series reales con los rendimientos barajados por bloques. La tasa de veredictos falsos tiene que
 quedar en ≤ 5 %. Si no, se endurece el método antes de publicar, no después.
 
-**Cambio de régimen**: PELT sobre los rendimientos diarios (log) de la mediana o de la cotización,
-segmento mínimo de 14 días, penalización BIC. Se publica sólo la fecha del último cambio y el ritmo
-antes y después, y sólo si los dos tramos tienen veredicto distinto.
+**Cambio de régimen**: PELT sobre los rendimientos diarios (log) de la cotización, y sobre el
+logaritmo de la mediana con una recta por tramo para los mercados, segmento mínimo de 14 días,
+penalización BIC. Se publica sólo la fecha del último cambio y el ritmo antes y después, y sólo si
+los dos tramos tienen veredicto distinto. **Cambio medido (tarea 2)**: sobre los rendimientos de una
+mediana ruidosa PELT no encontraba ni un quiebre de 0 % a 3 % mensual, y el costo de media y varianza
+hace de cualquier tramo congelado un régimen propio; la versión publicada usa costo de recta (mercado)
+o de media (cotizaciones), penalización 9·ln n / 3·ln n y veredicto de cada tramo a p ≤ 0,005, y
+publica ≤ 4 % de cambios falsos sobre ruido sin tendencia (≤ 2,5 % en cotizaciones con GARCH).
 
 ## 6. Dónde vive
 

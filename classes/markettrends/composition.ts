@@ -1,0 +1,46 @@
+// Mediana ajustada por composición (spec §4): el valor de una cohorte agregada (departamento,
+// Uruguay, "todos los autos", el barrio entero) es el promedio ponderado de las medianas de sus
+// subcohortes finas, con pesos FIJOS — la cantidad de avisos de cada subcohorte el primer día de la
+// ventana. Así un mes en que entran muchos monoambientes no "baja" el alquiler de Montevideo.
+import { TREND_MIX_MIN_WEIGHT, type DayValue } from "./types";
+
+const usable = (p: DayValue): boolean => Number.isFinite(p.v) && Number.isFinite(p.n) && p.n > 0;
+
+/**
+ * Mix-adjusted series over [fromDay, toDay] (inclusive, "YYYY-MM-DD").
+ * - Base day = the first day in the window on which ANY child has a usable value. Each child's
+ *   weight = its `n` that day; a child absent on the base day weighs 0 for the whole window.
+ * - Day value = Σ w·v / Σ w over the weighted children present that day; the day is skipped when
+ *   they weigh less than TREND_MIX_MIN_WEIGHT of the base total.
+ * - Output `n` = Σ n that day of the weighted children present (the sample behind the value: a
+ *   child with weight 0 contributes nothing to the value, so it does not count toward the gate).
+ */
+export function mixAdjusted(children: ReadonlyArray<{ key: string; points: readonly DayValue[] }>, fromDay: string, toDay: string): DayValue[] {
+  const byChild = children.map((c) => {
+    const m = new Map<string, DayValue>();
+    for (const p of c.points) if (p.d >= fromDay && p.d <= toDay && usable(p)) m.set(p.d, p);
+    return m;
+  });
+  const days = [...new Set(byChild.flatMap((m) => [...m.keys()]))].sort();
+  if (days.length === 0) return [];
+  const baseDay = days[0]!;
+  const weights = byChild.map((m) => m.get(baseDay)?.n ?? 0);
+  const baseTotal = weights.reduce((a, b) => a + b, 0);
+  if (!(baseTotal > 0)) return [];
+
+  const out: DayValue[] = [];
+  for (const d of days) {
+    let w = 0;
+    let wv = 0;
+    let n = 0;
+    byChild.forEach((m, i) => {
+      const p = m.get(d);
+      if (!p || !(weights[i]! > 0)) return;
+      w += weights[i]!;
+      wv += weights[i]! * p.v;
+      n += p.n;
+    });
+    if (w > 0 && w / baseTotal >= TREND_MIX_MIN_WEIGHT) out.push({ d, v: wv / w, n });
+  }
+  return out;
+}
