@@ -566,6 +566,22 @@ $teal: #4dd0e1;
     padding: 32px 16px 18px;
   }
 
+  // The nine channels fit one row on a phone. At their fixed 40px they needed 376 of the 364
+  // the rail has at 390, so the last icon wrapped to a row of its own and pushed the directory
+  // 42px down. They share the row's width instead (40.4px each at 390, 33 at 320) and keep
+  // their 40px height.
+  .cu-footer__social {
+    flex-wrap: nowrap;
+    gap: 0;
+  }
+
+  .cu-footer__social-btn {
+    flex: 1 1 0;
+    width: auto;
+    min-width: 0;
+    max-width: 44px;
+  }
+
   // One column of closed sections: a heading per row, its links one tap away.
   .cu-footer__dir {
     grid-template-columns: minmax(0, 1fr);

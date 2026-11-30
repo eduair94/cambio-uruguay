@@ -2,8 +2,8 @@
   <div class="guides-page">
     <VContainer>
       <!-- Header -->
-      <header class="text-center pt-2 pb-6 py-md-12">
-        <VChip class="mb-4" color="primary" size="small" variant="tonal">
+      <header class="cu-page-head text-center pt-0 pb-6 py-md-12">
+        <VChip class="mb-3 mb-md-4" color="primary" size="small" variant="tonal">
           <VIcon start size="small">mdi-book-open-variant</VIcon>
           {{ t('guias.tag') }}
         </VChip>

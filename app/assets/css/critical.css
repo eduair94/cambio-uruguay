@@ -238,6 +238,25 @@ ins.adsbygoogle {
   }
 }
 
+/* The centred head of an index page — eyebrow chip, h1, lead — on a phone.
+   Seventeen pages open with the same `<header>` and none of them asked for what
+   it measured at 390px on /contacto (2026-11-30): a head 250px tall for 147px
+   of chip, title and lead. 39 of them sat between the chip and the
+   title it announces: the chip's 16px plus the 0.67em the browser gives an h1,
+   which do not collapse because the chip is inline. Another 16 was the lead's
+   browser margin under the header's own 24.
+   `.cu-page-head` hands the gaps back to the utilities the header declares: the
+   chip keeps 12px to its title (one group), the title its `mb-4`, and the header
+   its `pb-6` to what follows. Below md only: from 960px the header's `py-md-*`
+   sets a different, roomier scene, and nobody reported that one. */
+@layer vuetify-overrides.cu-reset {
+  @media (max-width: 959.98px) {
+    .cu-page-head > :where(h1, p) {
+      margin-block: 0;
+    }
+  }
+}
+
 /* ------------------------------------------------------------------ */
 /* An alert is content, not a spacer                                    */
 /* ------------------------------------------------------------------ */

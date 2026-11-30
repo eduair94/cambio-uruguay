@@ -6,6 +6,7 @@
     <VBtn
       v-if="installer?.available.value || installer?.busy.value"
       variant="text"
+      class="cu-btn-flush"
       prepend-icon="mdi-cellphone-arrow-down"
       :loading="installer?.busy.value"
       data-testid="pwa-install-action"

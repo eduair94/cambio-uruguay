@@ -11,7 +11,8 @@
 // can see it, because it only exists once the browser has wrapped the row
 // (DESIGN.md → "The Stack Reads From The Left Rule").
 //
-// What it measures, per rendered text line R:
+// What it measures, per rendered text R (every line of it: a right-aligned text
+// that wraps shows it on its short line, usually the last one):
 //   1. there is a text line T right above it (gap ≤ 36px) that starts at least
 //      40px further left and belongs to another element — or R sits below the
 //      first line of a cell whose label is a `::before` (the `cu-mobile-cards`
@@ -105,22 +106,19 @@ const probe = () => {
     if (!el || /^(?:SCRIPT|STYLE|NOSCRIPT|TEMPLATE|OPTION)$/.test(el.tagName)) continue
     if (!visible(el) || srOnly(el)) continue
     range.selectNodeContents(node)
-    let first = true
+    // Every line of the node is an item; the first one carries them all, because
+    // a right-aligned text that wraps shows it on its SHORT line, usually the last.
+    const lines = []
     for (const r of range.getClientRects()) {
       if (r.width < 2 || r.height < 2) continue
       const t = r.top + sy
       if (t > MAX_Y) break
-      items.push({
-        l: r.left + sx,
-        r: r.right + sx,
-        t,
-        b: r.bottom + sy,
-        el,
-        text: first ? text : '',
-        first,
-      })
-      first = false
+      lines.push({ l: r.left + sx, r: r.right + sx, t, b: r.bottom + sy, el, text: '' })
     }
+    if (!lines.length) continue
+    lines[0].text = text
+    lines[0].lines = lines
+    items.push(...lines)
   }
   const ATOMIC = 'img, svg, canvas, video, iframe, input, select, textarea, .v-icon, .v-avatar'
   for (const el of root.querySelectorAll(ATOMIC)) {
@@ -255,6 +253,13 @@ const probe = () => {
     return { l, r, shared: row.some(o => o.r <= l + 2 && l - o.r > 16) }
   }
 
+  // A line that is alone on its row, against the right edge of `box`, with room
+  // to its left: pushed there, not a full line that merely reaches the edge.
+  const pushed = (line, scope, box) => {
+    const run = runOf(line, scope)
+    return !run.shared && box.r - run.r <= 20 && run.l - box.l >= 40
+  }
+
   const findings = []
   const seen = new Set()
   const report = (R, title, cause, container) => {
@@ -280,7 +285,7 @@ const probe = () => {
 
   for (let i = 0; i < items.length; i++) {
     const R = items[i]
-    if (R.atomic || !R.first) continue
+    if (R.atomic || !R.lines) continue
     const cell = R.el.closest('td, th')
     if (cell && getComputedStyle(cell).display === 'table-cell') continue
     if (R.el.closest('.v-data-table__tr--mobile')) continue
@@ -296,8 +301,7 @@ const probe = () => {
         while (piece.parentElement !== host.el) piece = piece.parentElement
         if (piece.getBoundingClientRect().top + sy - box.t < 0.9 * host.line) continue
       }
-      const run = runOf(R, host.el)
-      if (run.shared || box.r - run.r > 20 || run.l - box.l < 40) continue
+      if (!R.lines.some(line => pushed(line, host.el, box))) continue
       const cause = causeOf(R.el, host.el.parentElement)
       if (cause) report(R, host.label, cause, host.el)
       continue
@@ -325,10 +329,7 @@ const probe = () => {
       if (!piece.contains(T.el) && piece.getBoundingClientRect().top + sy < T.b - 2) continue
     }
 
-    const run = runOf(R, C)
-    if (run.shared) continue // a label shares the row
-    if (box.r - run.r > 20) continue // not against the right edge
-    if (run.l - box.l < 40) continue // a full line, not a pushed one
+    if (!R.lines.some(line => pushed(line, C, box))) continue
     if (runOf(T, C).l - box.l > 24) continue // the title does not start on the left
 
     const cause = causeOf(R.el, C)
