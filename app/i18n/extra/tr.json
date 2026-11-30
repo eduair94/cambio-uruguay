@@ -2118,6 +2118,7 @@
     "ratingCount": "{count} görüşleri",
     "noRating": "Yeterli sayıda değerlendirme yok.",
     "ratingAria": "{count} kişinin yorumlarına göre 5 üzerinden {stars} yıldız.",
+    "fewOpinions": "{count} hakkındaki görüşler: Puan veremeyecek kadar az.",
     "sourcesTitle": "Bu fiyatlar nereden geliyor?",
     "sourcesNote": "Fiyatlar her mağaza ve pazar yerinden günlük olarak okunmaktadır. Karşılaştırmak için, dolar cinsinden yayınlanan fiyatlar, o günün referans kuru (1 ABD Doları = {rate} Dolar) kullanılarak pesoya çevrilir; orijinal fiyat her zaman sandalye sayfasında gösterilir.",
     "sourceName": "Kaynak",

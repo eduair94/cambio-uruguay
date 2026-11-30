@@ -2118,6 +2118,7 @@
     "ratingCount": "{count} 观点",
     "noRating": "评论数量不足",
     "ratingAria": "{stars} 星（满分 5 星），来自 {count} 的评价",
+    "fewOpinions": "{count} 的评论：数量太少，无法评分。",
     "sourcesTitle": "这些价格的来源",
     "sourcesNote": "我们每日从各商店和市场获取价格。为了便于比较，以美元标价的产品会根据当日参考汇率（1 美元 = {rate} 美元）转换为比索；椅子页面上始终显示原价。",
     "sourceName": "来源",

@@ -2118,6 +2118,7 @@
     "ratingCount": "Les opinions de {count}",
     "noRating": "Pas assez d'avis",
     "ratingAria": "{stars} sur 5 étoiles d'après les avis de {count}",
+    "fewOpinions": "Avis de {count} : trop peu nombreux pour attribuer une note.",
     "sourcesTitle": "D'où viennent ces prix ?",
     "sourcesNote": "Les prix sont relevés quotidiennement auprès de chaque magasin et plateforme de vente en ligne. Pour faciliter la comparaison, les prix affichés en dollars sont convertis en pesos au taux de change du jour (1 USD = {rate} USD) ; le prix initial est toujours indiqué sur la page du produit.",
     "sourceName": "Source",

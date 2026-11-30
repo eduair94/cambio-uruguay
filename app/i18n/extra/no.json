@@ -2118,6 +2118,7 @@
     "ratingCount": "{count}-meninger",
     "noRating": "Ikke nok anmeldelser",
     "ratingAria": "{stars} av 5 stjerner fra {count}-anmeldelser",
+    "fewOpinions": "{count}-anmeldelser: for få til å gi det en poengsum",
     "sourcesTitle": "Hvor disse prisene kommer fra",
     "sourcesNote": "Prisene leses daglig fra hver butikk og markedsplass. For å sammenligne dem konverteres prisene publisert i dollar til pesos med dagens referansekurs (USD 1 = $ {rate}); den opprinnelige prisen vises alltid på stolsiden.",
     "sourceName": "Kilde",

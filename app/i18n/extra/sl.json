@@ -2118,6 +2118,7 @@
     "ratingCount": "Mnenja {count}",
     "noRating": "Ni dovolj ocen",
     "ratingAria": "{stars} od 5 zvezdic na podlagi mnenj {count}",
+    "fewOpinions": "Mnenja o {count}: premalo, da bi mu dali oceno",
     "sourcesTitle": "Od kod prihajajo te cene",
     "sourcesNote": "Cene se dnevno odčitavajo v vsaki trgovini in tržnici. Za primerjavo se cene, objavljene v dolarjih, pretvorijo v pesose po referenčnem tečaju dneva (1 USD = $ {rate}); prvotna cena je vedno prikazana na strani stola.",
     "sourceName": "Vir",
@@ -2486,7 +2487,7 @@
     },
     "drafts": {
       "title": "Kaj bi odgovorilo",
-      "subtitle": "Odgovori, ki jih je bot pripravil in so prestali vsa preverjanja – podatki o viru, pregledovalec, ki potrjuje, da stran odgovori na vprašanje, aktivna povezava – vendar niso bili nikoli poslani: račun ne sme objavljati na Redditu. Besedilo je točno takšno, kot bi bilo objavljeno, če ne bi bilo urejeno.",
+      "subtitle": "Odgovori, ki jih je bot pripravil in so prestali vsa preverjanja – podatki z viri, pregledovalec, ki potrjuje, da stran odgovarja na vprašanje, povezava v živo – vendar niso bili nikoli poslani: račun ne sme objavljati na Redditu. Besedilo je točno takšno, kot bi bilo objavljeno, če ne bi bilo urejeno.",
       "badge": "Ni poslano",
       "more": "Prikaži več {n}"
     },

@@ -2118,6 +2118,7 @@
     "ratingCount": "{count} vélemények",
     "noRating": "Nincs elég értékelés",
     "ratingAria": "{stars} az 5 csillagból a {count} vélemények alapján",
+    "fewOpinions": "{count} vélemények: túl kevés ahhoz, hogy pontot adjunk neki",
     "sourcesTitle": "Honnan származnak ezek az árak",
     "sourcesNote": "Az árakat naponta olvassák le minden üzletből és piactérről. Az összehasonlításhoz a dollárban közzétett árakat a napi referenciaárfolyammal (1 USD = {rate} USD) átváltják pesóra; az eredeti ár mindig megjelenik a szék oldalán.",
     "sourceName": "Forrás",
@@ -2486,7 +2487,7 @@
     },
     "drafts": {
       "title": "Mit válaszolt volna",
-      "subtitle": "A bot által írt válaszok, amelyek minden ellenőrzésen megfeleltek – forrásadatok, egy véleményező megerősítő válasza az oldalnak, élő link –, de soha nem kerültek elküldésre: a fiók nem posztolhat a Redditen. A szöveg pontosan az, ami szerkesztetlenül kikerült volna.",
+      "subtitle": "A bot által írt válaszok, amelyek minden ellenőrzésen megfeleltek – forrásadatok, egy véleményező megerősítése az oldal kérdésére, élő link –, de soha nem kerültek elküldésre: a fiók nem posztolhat a Redditen. A szöveg pontosan az, ami szerkesztetlenül kikerült volna.",
       "badge": "Nincs elküldve",
       "more": "Mutasd a {n} további részeit"
     },

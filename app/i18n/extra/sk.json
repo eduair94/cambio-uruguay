@@ -2118,6 +2118,7 @@
     "ratingCount": "Názory {count}",
     "noRating": "Nedostatok recenzií",
     "ratingAria": "{stars} z 5 hviezdičiek podľa názorov {count}",
+    "fewOpinions": "Názory na {count}: príliš málo na to, aby sa dalo hodnotenie",
     "sourcesTitle": "Odkiaľ pochádzajú tieto ceny",
     "sourcesNote": "Ceny sa denne odčítavajú z každého obchodu a trhoviska. Pre porovnanie sa ceny zverejnené v dolároch prepočítavajú na pesos podľa referenčného kurzu dňa (1 USD = $ {rate}); pôvodná cena sa vždy zobrazuje na stránke stoličky.",
     "sourceName": "Zdroj",

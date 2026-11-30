@@ -2118,6 +2118,7 @@
     "ratingCount": "Názory {count}",
     "noRating": "Nedostatek recenzí",
     "ratingAria": "{stars} z 5 hvězdiček dle názorů {count}",
+    "fewOpinions": "Názory na {count}: příliš málo na to, aby se dalo hodnocení",
     "sourcesTitle": "Odkud tyto ceny pocházejí",
     "sourcesNote": "Ceny se denně odečítají z každého obchodu a tržiště. Pro porovnání se ceny uvedené v dolarech přepočítávají na pesos podle referenčního kurzu daného dne (1 USD = $ {rate}); původní cena je vždy uvedena na stránce židle.",
     "sourceName": "Zdroj",

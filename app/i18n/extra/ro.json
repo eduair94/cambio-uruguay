@@ -2118,6 +2118,7 @@
     "ratingCount": "Opinii {count}",
     "noRating": "Nu sunt suficiente recenzii",
     "ratingAria": "{stars} din 5 stele din opiniile {count}",
+    "fewOpinions": "Opinii {count}: prea puține pentru a-i acorda un scor",
     "sourcesTitle": "De unde provin aceste prețuri",
     "sourcesNote": "Prețurile sunt citite zilnic din fiecare magazin și piață. Pentru a le compara, prețurile publicate în dolari sunt convertite în pesos la cursul de referință al zilei (1 USD = $ {rate}); prețul original este întotdeauna afișat pe pagina scaunului.",
     "sourceName": "Sursă",

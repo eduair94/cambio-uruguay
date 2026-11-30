@@ -2118,6 +2118,7 @@
     "ratingCount": "opinioni {count}",
     "noRating": "Non ci sono abbastanza recensioni",
     "ratingAria": "{stars} su 5 stelle da {count} opinioni",
+    "fewOpinions": "Opinioni su {count}: troppo poche per assegnare un punteggio",
     "sourcesTitle": "Da dove provengono questi prezzi",
     "sourcesNote": "I prezzi vengono rilevati quotidianamente da ogni negozio e marketplace. Per confrontarli, i prezzi pubblicati in dollari vengono convertiti in pesos utilizzando il tasso di cambio di riferimento del giorno (1 dollaro USA = {rate} dollari); il prezzo originale è sempre visualizzato nella pagina della sedia.",
     "sourceName": "Fonte",

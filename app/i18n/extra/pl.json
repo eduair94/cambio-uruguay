@@ -2118,6 +2118,7 @@
     "ratingCount": "Opinie {count}",
     "noRating": "Za mało recenzji",
     "ratingAria": "{stars} na 5 gwiazdek z opinii {count}",
+    "fewOpinions": "Opinie o {count}: zbyt mało, aby wystawić ocenę",
     "sourcesTitle": "Skąd się biorą te ceny",
     "sourcesNote": "Ceny są odczytywane codziennie z każdego sklepu i targowiska. Aby je porównać, ceny publikowane w dolarach są przeliczane na peso po kursie referencyjnym dnia (1 USD = $ {rate}); cena pierwotna jest zawsze podana na stronie krzesła.",
     "sourceName": "Źródło",

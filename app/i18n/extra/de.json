@@ -2118,6 +2118,7 @@
     "ratingCount": "{count}-Meinungen",
     "noRating": "Nicht genügend Bewertungen",
     "ratingAria": "{stars} von 5 Sternen basierend auf den Bewertungen von {count}",
+    "fewOpinions": "{count}-Meinungen: zu wenige für eine Bewertung",
     "sourcesTitle": "Woher diese Preise kommen",
     "sourcesNote": "Die Preise werden täglich von jedem Geschäft und Marktplatz abgerufen. Zum Vergleich werden die in Dollar angegebenen Preise mit dem tagesaktuellen Referenzkurs (1 US-Dollar = {rate} Pesos) in Pesos umgerechnet; der Originalpreis wird stets auf der Produktseite angezeigt.",
     "sourceName": "Quelle",

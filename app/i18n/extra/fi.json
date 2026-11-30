@@ -2118,6 +2118,7 @@
     "ratingCount": "{count}-mielipiteet",
     "noRating": "Ei tarpeeksi arvosteluja",
     "ratingAria": "{stars} / 5 tähteä {count}-mielipiteistä",
+    "fewOpinions": "{count}-mielipiteitä: liian vähän antaakseen sille arvosanan",
     "sourcesTitle": "Mistä nämä hinnat tulevat",
     "sourcesNote": "Hinnat luetaan päivittäin kustakin myymälästä ja markkinapaikasta. Niiden vertailemiseksi dollareissa julkaistut hinnat muunnetaan pesoiksi päivän viitekurssilla (1 USD = $ {rate}); alkuperäinen hinta näkyy aina tuolin sivulla.",
     "sourceName": "Lähde",
