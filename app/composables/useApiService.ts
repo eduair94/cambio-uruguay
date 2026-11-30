@@ -88,6 +88,9 @@ export const useApiService = () => {
     return await $fetch('/', {
       baseURL: getApiBaseUrl(),
       query: { date: date || undefined },
+      // SSR waits for these rates: a stalled API must reach the existing error/fallback path.
+      timeout: 2500,
+      retry: 0,
     }).catch(error => {
       // Extract detailed error information
       const errorResponse = error.response?.data || error.data || null
@@ -107,6 +110,8 @@ export const useApiService = () => {
   const getLocalData = async (): Promise<any> => {
     return await $fetch('/localData', {
       baseURL: getApiBaseUrl(),
+      timeout: 2500,
+      retry: 0,
     }).catch(error => {
       // Extract detailed error information
       const errorResponse = error.response?.data || error.data || null
