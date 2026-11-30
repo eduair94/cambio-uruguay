@@ -1,62 +1,68 @@
 <template>
-  <div ref="wrap" class="promo-video">
+  <div ref="wrap" class="promo-video" :class="{ 'promo-video--ended': ended }">
     <video
       ref="vid"
       class="promo-video__el"
-      :poster="poster"
+      :poster="posterSrc"
       muted
-      loop
       playsinline
       preload="none"
+      disablepictureinpicture
       :aria-label="label"
-      @click="toggleMute"
+      @ended="ended = true"
+      @click="replay"
     >
       <source :src="src" type="video/mp4" />
     </video>
-
-    <button
-      type="button"
-      class="promo-video__mute"
-      :aria-label="muted ? t('a11y.unmute') : t('a11y.mute')"
-      :title="muted ? t('a11y.unmute') : t('a11y.mute')"
-      @click.stop="toggleMute"
-    >
-      <VIcon size="20">{{ muted ? 'mdi-volume-off' : 'mdi-volume-high' }}</VIcon>
-    </button>
   </div>
 </template>
 
 <script setup lang="ts">
-withDefaults(
+// The home's engraved street: a banknote-vignette engraving (the site's only ornament, see
+// DESIGN.md "Engravings") brought to life for six seconds. It plays ONCE when it scrolls into
+// view and rests on its last frame — three people, each at a different exchange house — which
+// is a finished engraving on its own; a loop would show the jump back to the first frame.
+// No audio, so no mute button. Design: docs/superpowers/specs/2026-11-29-home-video-grabado-design.md
+const props = withDefaults(
   defineProps<{
     src?: string
     poster?: string
     label?: string
   }>(),
   {
-    src: '/videos/promo-cambio.mp4',
-    poster: '/videos/promo-cambio.jpg',
+    src: '/videos/grabado-casas-de-cambio.mp4',
+    poster: '/videos/grabado-casas-de-cambio.webp',
     label: 'Cambio Uruguay',
   }
 )
 
-const { t } = useI18n()
-const track = useTrack()
-
 const wrap = ref<HTMLElement>()
 const vid = ref<HTMLVideoElement>()
-const muted = ref(true)
+// The poster is ~200 KB of fine line work and the section sits far below the fold, so it is
+// only attached when the box gets near the viewport (SSR renders the paper colour instead).
+const posterSrc = ref<string | undefined>(undefined)
+const ended = ref(false)
+let near: IntersectionObserver | null = null
 let io: IntersectionObserver | null = null
 
 onMounted(() => {
   const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
-  // Lazy + polite: only load/play the clip while it is on screen (preload=none
-  // means no bytes are fetched until then), and pause when scrolled away.
+  near = new IntersectionObserver(
+    ([entry]) => {
+      if (!entry.isIntersecting) return
+      posterSrc.value = props.poster
+      near?.disconnect()
+    },
+    { rootMargin: '600px 0px' }
+  )
+  if (wrap.value) near.observe(wrap.value)
+  if (reduce) return
+  // Play while on screen (preload=none: no bytes until then); pause if scrolled away mid-play.
   io = new IntersectionObserver(
     ([entry]) => {
       const el = vid.value
-      if (!el) return
-      if (entry.isIntersecting && !reduce) el.play().catch(() => {})
+      if (!el || ended.value) return
+      if (entry.isIntersecting) el.play().catch(() => {})
       else el.pause()
     },
     { threshold: 0.4 }
@@ -64,38 +70,39 @@ onMounted(() => {
   if (wrap.value) io.observe(wrap.value)
 })
 
-onBeforeUnmount(() => io?.disconnect())
+onBeforeUnmount(() => {
+  near?.disconnect()
+  io?.disconnect()
+})
 
-function toggleMute() {
+function replay() {
   const el = vid.value
-  if (!el) return
-  el.muted = !el.muted
-  muted.value = el.muted
-  if (!el.muted) {
-    el.play().catch(() => {})
-    // Unmuting is a strong interest signal (GA4).
-    track('promo_unmute', {})
-  }
+  if (!el || !ended.value) return
+  ended.value = false
+  el.currentTime = 0
+  el.play().catch(() => {})
 }
 </script>
 
 <style scoped>
+/* Presented as a printed plate: the clip's own paper (#f9ebdd, sampled from the video so the
+   box never flashes another colour before the poster arrives), a double hairline of Map Ink,
+   no glass, no drop shadow. In the dark theme the plate is printed in negative — inverted and
+   hue-turned, so the navy lines come out pale blue on night ink — the same move DESIGN.md
+   "Engravings" makes for the lazy engravings below the fold. */
 .promo-video {
+  --plate-ink: #102c4c;
   position: relative;
   width: 100%;
   max-width: 820px;
   margin: 0 auto;
-  border-radius: 16px;
-  overflow: hidden;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  box-shadow: 0 30px 80px -34px rgba(0, 0, 0, 0.75);
   aspect-ratio: 16 / 9;
-  background: #0a0e1a;
-}
-
-.v-theme--light .promo-video {
-  border-color: rgba(15, 23, 42, 0.12);
-  box-shadow: 0 24px 60px -34px rgba(15, 23, 42, 0.35);
+  overflow: hidden;
+  border-radius: 4px;
+  background: #f9ebdd;
+  border: 1px solid color-mix(in srgb, var(--plate-ink) 40%, transparent);
+  outline: 1px solid color-mix(in srgb, var(--plate-ink) 20%, transparent);
+  outline-offset: 4px;
 }
 
 .promo-video__el {
@@ -103,32 +110,18 @@ function toggleMute() {
   width: 100%;
   height: 100%;
   object-fit: cover;
+}
+
+.v-theme--dark .promo-video {
+  --plate-ink: #64b5f6;
+  background: #0a0e1a;
+}
+
+.v-theme--dark .promo-video__el {
+  filter: invert(1) hue-rotate(180deg);
+}
+
+.promo-video--ended .promo-video__el {
   cursor: pointer;
-}
-
-.promo-video__mute {
-  position: absolute;
-  bottom: 12px;
-  right: 12px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 40px;
-  height: 40px;
-  border-radius: 999px;
-  color: #fff;
-  background: rgba(10, 14, 26, 0.6);
-  border: 1px solid rgba(255, 255, 255, 0.25);
-  backdrop-filter: blur(6px);
-  transition: background 0.15s ease;
-}
-
-.promo-video__mute:hover {
-  background: rgba(10, 14, 26, 0.85);
-}
-
-.promo-video__mute:focus-visible {
-  outline: 2px solid #fff;
-  outline-offset: 2px;
 }
 </style>
