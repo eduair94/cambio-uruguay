@@ -269,24 +269,22 @@
 
     <section class="mt-10">
       <h2 class="text-h5 mb-3">Alícuotas de la patente</h2>
-      <div class="patente__scroll">
-        <VTable density="comfortable">
-          <thead>
-            <tr>
-              <th scope="col">Vehículo</th>
-              <th scope="col" class="text-end">Alícuota</th>
-              <th scope="col">Sobre qué</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="row in rateRows" :key="row.label">
-              <td>{{ row.label }}</td>
-              <td class="text-end">{{ row.rate }}</td>
-              <td>{{ row.base }}</td>
-            </tr>
-          </tbody>
-        </VTable>
-      </div>
+      <VTable class="cu-mobile-cards cu-roomy" density="comfortable">
+        <thead>
+          <tr>
+            <th scope="col">Vehículo</th>
+            <th scope="col" class="text-end">Alícuota</th>
+            <th scope="col">Sobre qué</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr v-for="row in rateRows" :key="row.label">
+            <td data-label="">{{ row.label }}</td>
+            <td data-label="Alícuota" class="text-end">{{ row.rate }}</td>
+            <td data-label="Sobre qué" class="cu-cell-prose">{{ row.base }}</td>
+          </tr>
+        </tbody>
+      </VTable>
       <p class="text-body-2 text-medium-emphasis mt-2 mb-0">
         Piso: ningún modelo 1992 o posterior paga menos de
         {{ uyuDecimals(PATENTE_2026.floorUyu) }} por año. Los modelos de 1991 o anteriores pagan un
@@ -299,26 +297,26 @@
       <p class="text-body-2 text-medium-emphasis mb-3">
         Auto o camioneta usado a nafta o gasoil. Vale para 2026 y para 2027.
       </p>
-      <div class="patente__scroll">
-        <VTable density="comfortable" data-testid="patente-value-table">
-          <thead>
-            <tr>
-              <th scope="col">Valor de mercado</th>
-              <th scope="col" class="text-end">Por año</th>
-              <th scope="col" class="text-end">Cuota en fecha</th>
-              <th scope="col" class="text-end">Contado</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="row in valueRows" :key="row.valueUsd">
-              <td>{{ usd(row.valueUsd) }}</td>
-              <td class="text-end">{{ uyu(row.annualUyu) }}</td>
-              <td class="text-end">{{ uyu(row.instalmentOnTimeUyu) }}</td>
-              <td class="text-end">{{ uyu(row.yearUpfrontUyu) }}</td>
-            </tr>
-          </tbody>
-        </VTable>
-      </div>
+      <VTable class="cu-mobile-cards" density="comfortable" data-testid="patente-value-table">
+        <thead>
+          <tr>
+            <th scope="col">Valor de mercado</th>
+            <th scope="col" class="text-end">Por año</th>
+            <th scope="col" class="text-end">Cuota en fecha</th>
+            <th scope="col" class="text-end">Contado</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr v-for="row in valueRows" :key="row.valueUsd">
+            <td data-label="">{{ usd(row.valueUsd) }}</td>
+            <td data-label="Por año" class="text-end">{{ uyu(row.annualUyu) }}</td>
+            <td data-label="Cuota en fecha" class="text-end">
+              {{ uyu(row.instalmentOnTimeUyu) }}
+            </td>
+            <td data-label="Contado" class="text-end">{{ uyu(row.yearUpfrontUyu) }}</td>
+          </tr>
+        </tbody>
+      </VTable>
     </section>
 
     <section v-if="modelRows.length" class="mt-10">
@@ -327,31 +325,27 @@
         Con el precio mediano que se pide hoy por cada modelo en su año más común. Es una
         estimación: el aforo oficial puede ser distinto.
       </p>
-      <div class="patente__scroll">
-        <VTable density="comfortable" data-testid="patente-model-table">
-          <thead>
-            <tr>
-              <th scope="col">Modelo</th>
-              <th scope="col" class="text-end">Precio típico</th>
-              <th scope="col" class="text-end">Por año</th>
-              <th scope="col" class="text-end">Cuota en fecha</th>
-              <th scope="col" class="text-end">Contado</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="row in modelRows" :key="row.slug">
-              <td>
-                <NuxtLink :to="localePath(carMarketPath(row.slug))">{{ row.name }}</NuxtLink>
-                <span class="text-caption text-medium-emphasis ml-1">{{ row.year }}</span>
-              </td>
-              <td class="text-end">{{ usd(row.priceUsd) }}</td>
-              <td class="text-end">{{ uyu(row.annualUyu) }}</td>
-              <td class="text-end">{{ uyu(row.instalmentOnTimeUyu) }}</td>
-              <td class="text-end">{{ uyu(row.yearUpfrontUyu) }}</td>
-            </tr>
-          </tbody>
-        </VTable>
-      </div>
+      <VDataTable
+        :headers="modelHeaders"
+        :items="modelRows"
+        :items-per-page="-1"
+        :mobile="smAndDown"
+        hide-default-footer
+        density="comfortable"
+        item-value="slug"
+        data-testid="patente-model-table"
+      >
+        <template #item.name="{ item }">
+          <NuxtLink :to="localePath(carMarketPath(item.slug))">{{ item.name }}</NuxtLink>
+          <span class="text-caption text-medium-emphasis ml-1">{{ item.year }}</span>
+        </template>
+        <template #item.priceUsd="{ item }">{{ usd(item.priceUsd) }}</template>
+        <template #item.annualUyu="{ item }">{{ uyu(item.annualUyu) }}</template>
+        <template #item.instalmentOnTimeUyu="{ item }">
+          {{ uyu(item.instalmentOnTimeUyu) }}
+        </template>
+        <template #item.yearUpfrontUyu="{ item }">{{ uyu(item.yearUpfrontUyu) }}</template>
+      </VDataTable>
       <p class="text-body-2 mt-3 mb-0">
         Para un auto en particular, con sus kilómetros y lo que cuesta tenerlo por mes:
         <NuxtLink :to="localePath(CAR_VALUATION_PATH)">tasador de autos usados</NuxtLink>.
@@ -382,22 +376,22 @@
         desde 2024, con los valores de {{ PATENTE_MOTO_MONTEVIDEO.year }} (la norma los actualiza
         cada año por IPC más 5 %, y la tabla actualizada no está publicada):
       </p>
-      <div class="patente__scroll">
-        <VTable density="compact" class="patente__moto-table">
-          <thead>
-            <tr>
-              <th scope="col">Cilindrada</th>
-              <th scope="col" class="text-end">Por año ({{ PATENTE_MOTO_MONTEVIDEO.year }})</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="row in PATENTE_MOTO_MONTEVIDEO.rows" :key="row.cc">
-              <td>{{ row.cc }}</td>
-              <td class="text-end">{{ uyu(row.amount) }}</td>
-            </tr>
-          </tbody>
-        </VTable>
-      </div>
+      <VTable class="cu-mobile-cards patente__moto-table" density="compact">
+        <thead>
+          <tr>
+            <th scope="col">Cilindrada</th>
+            <th scope="col" class="text-end">Por año ({{ PATENTE_MOTO_MONTEVIDEO.year }})</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr v-for="row in PATENTE_MOTO_MONTEVIDEO.rows" :key="row.cc">
+            <td data-label="">{{ row.cc }}</td>
+            <td :data-label="`Por año (${PATENTE_MOTO_MONTEVIDEO.year})`" class="text-end">
+              {{ uyu(row.amount) }}
+            </td>
+          </tr>
+        </tbody>
+      </VTable>
       <p class="text-body-2 mt-2 mb-0">
         Fuente:
         <a :href="PATENTE_MOTO_MONTEVIDEO.sourceUrl" target="_blank" rel="noopener noreferrer">{{
@@ -432,7 +426,8 @@
 </template>
 
 <script setup lang="ts">
-import { VAutocomplete } from 'vuetify/components'
+import { useDisplay } from 'vuetify'
+import { VAutocomplete, VDataTable } from 'vuetify/components'
 import { PATENTE_2026 } from '~/utils/carAdvisorFigures'
 import { CARS_PATH, carMarketPath } from '~/utils/cars'
 import type { PublicCarMarketSnapshot } from '~/utils/carsPublic'
@@ -464,6 +459,17 @@ interface CarsFacetsResponse {
 }
 
 const localePath = useLocalePath()
+// En el teléfono ninguna tabla se desliza de costado: la de modelos es un VDataTable que apila cada
+// fila con su rótulo, y las demás llevan `cu-mobile-cards`.
+const { smAndDown } = useDisplay()
+const END = 'end' as const
+const modelHeaders = [
+  { title: 'Modelo', key: 'name' },
+  { title: 'Precio típico', key: 'priceUsd', align: END },
+  { title: 'Por año', key: 'annualUyu', align: END },
+  { title: 'Cuota en fecha', key: 'instalmentOnTimeUyu', align: END },
+  { title: 'Contado', key: 'yearUpfrontUyu', align: END },
+]
 
 /** Los enlaces a las fuentes oficiales abren en otra pestaña. */
 const NEW_TAB = { target: '_blank', rel: 'noopener noreferrer' }
@@ -827,11 +833,9 @@ useHead({
   border-color: rgb(var(--v-theme-primary));
   border-width: 2px;
 }
-.patente__scroll {
-  overflow-x: auto;
-}
-.patente__scroll td,
-.patente__scroll th {
+/* Sin `overflow-x`: en el teléfono las tablas se apilan, no se deslizan. */
+.v-table :deep(td),
+.v-table :deep(th) {
   font-variant-numeric: tabular-nums;
 }
 .patente__moto-table {
