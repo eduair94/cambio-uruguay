@@ -2,12 +2,14 @@
 
 Sirve para Odoo Online, donde no se pueden instalar módulos propios. Correlo una vez por día
 (cron, Programador de tareas de Windows o GitHub Actions). Sólo usa la biblioteca estándar.
+Escribe la tasa en cada compañía en pesos uruguayos a la que tenga acceso el usuario, y no
+toca las compañías en otra moneda ni las tasas sin compañía.
 """
 import json
 import os
 import urllib.request
 import xmlrpc.client
-from datetime import date
+from datetime import datetime, timedelta, timezone
 
 ODOO_URL = os.environ.get("ODOO_URL", "https://tuempresa.odoo.com")
 DB = os.environ.get("ODOO_DB", "tuempresa")
@@ -32,15 +34,44 @@ def call(model, method, *args, **kwargs):
     return odoo.execute_kw(DB, uid, API_KEY, model, method, list(args), kwargs)
 
 
-today = date.today().isoformat()
-for currency in call("res.currency", "search_read", [["name", "in", list(quotes)]], fields=["name"]):
-    pesos = quotes[currency["name"]].get(SIDE)
-    if not pesos:
-        continue
-    values = {"rate": 1.0 / pesos}
-    found = call("res.currency.rate", "search", [["currency_id", "=", currency["id"]], ["name", "=", today]])
-    if found:
-        call("res.currency.rate", "write", found, values)
-    else:
-        call("res.currency.rate", "create", dict(values, currency_id=currency["id"], name=today))
-    print(f"1 {currency['name']} = {pesos} UYU ({ORIGIN}, {SIDE})")
+# Uruguay está en UTC-3 todo el año: la fecha de hoy allá, aunque el script corra en un servidor en UTC.
+today = datetime.now(timezone(timedelta(hours=-3))).date().isoformat()
+allowed = call("res.users", "read", [uid], fields=["company_ids"])[0]["company_ids"]
+companies = call(
+    "res.company",
+    "search_read",
+    [["id", "in", allowed], ["currency_id.name", "=", "UYU"]],
+    fields=["name"],
+    context={"allowed_company_ids": allowed},
+)
+if not companies:
+    raise SystemExit("Ninguna compañía en pesos uruguayos (UYU): no hay nada que actualizar.")
+
+currencies = call("res.currency", "search_read", [["name", "in", list(quotes)]], fields=["name"])
+for company in companies:
+    context = {"allowed_company_ids": [company["id"]]}
+    for currency in currencies:
+        pesos = quotes[currency["name"]].get(SIDE)
+        if not pesos:
+            continue
+        values = {"rate": 1.0 / pesos}
+        found = call(
+            "res.currency.rate",
+            "search",
+            [
+                ["currency_id", "=", currency["id"]],
+                ["company_id", "=", company["id"]],
+                ["name", "=", today],
+            ],
+            context=context,
+        )
+        if found:
+            call("res.currency.rate", "write", found, values, context=context)
+        else:
+            call(
+                "res.currency.rate",
+                "create",
+                dict(values, currency_id=currency["id"], company_id=company["id"], name=today),
+                context=context,
+            )
+        print(f"{company['name']}: 1 {currency['name']} = {pesos} UYU ({ORIGIN}, {SIDE})")

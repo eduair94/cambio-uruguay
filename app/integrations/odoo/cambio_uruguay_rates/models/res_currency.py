@@ -25,9 +25,12 @@ class ResCurrency(models.Model):
             for row in response.json()
             if row.get("origin") == ORIGIN and not row.get("type")
         }
-        today = fields.Date.context_today(self)
-        rates = self.env["res.currency.rate"]
-        companies = self.env["res.company"].search([("currency_id.name", "=", "UYU")])
+        # La fecha de Uruguay, no la del usuario del cron (que suele no tener zona y daría la de UTC:
+        # después de las 21:00 la tasa quedaría fechada al día siguiente).
+        today = fields.Date.context_today(self.with_context(tz="America/Montevideo"))
+        # sudo: cada compañía en pesos recibe su tasa aunque el usuario del cron no tenga acceso a todas.
+        rates = self.env["res.currency.rate"].sudo()
+        companies = self.env["res.company"].sudo().search([("currency_id.name", "=", "UYU")])
         for currency in self.search([("name", "in", list(quotes))]):
             pesos = quotes[currency.name].get(SIDE)
             if not pesos:

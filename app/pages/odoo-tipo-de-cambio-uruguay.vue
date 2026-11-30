@@ -95,6 +95,59 @@
       el Banco Central del Uruguay; consultalo con tu contador antes de usar otra.
     </VAlert>
 
+    <section class="odoo-section" aria-labelledby="odoo-vs">
+      <h2 id="odoo-vs" class="odoo-h2">¿El proveedor del BCU de Odoo Enterprise o este módulo?</h2>
+      <p class="odoo-prose">
+        Odoo Enterprise trae la actualización automática de tipos de cambio y, para Uruguay, un
+        proveedor que lee la cotización oficial del Banco Central. No compiten: sirven para cosas
+        distintas.
+      </p>
+      <!-- En pantallas chicas, una tarjeta por fila: la tabla de tres columnas dejaba la de este
+           módulo fuera de la pantalla a 390 px. -->
+      <dl class="odoo-compare-cards d-sm-none">
+        <div v-for="row in comparison" :key="row.label" class="odoo-compare-cards__row">
+          <dt>{{ row.label }}</dt>
+          <dd><span>Odoo Enterprise (BCU):</span> {{ row.enterprise }}</dd>
+          <dd><span>Este módulo:</span> {{ row.ours }}</dd>
+        </div>
+      </dl>
+      <div class="odoo-compare d-none d-sm-block">
+        <VTable density="comfortable" class="odoo-compare__table">
+          <thead>
+            <tr>
+              <th scope="col" />
+              <th scope="col">Odoo Enterprise (proveedor BCU)</th>
+              <th scope="col">Módulo de Cambio Uruguay</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="row in comparison" :key="row.label">
+              <th scope="row">{{ row.label }}</th>
+              <td>{{ row.enterprise }}</td>
+              <td>{{ row.ours }}</td>
+            </tr>
+          </tbody>
+        </VTable>
+      </div>
+      <p class="odoo-prose">
+        <strong>Usá el del BCU</strong> para la contabilidad y todo lo que mire la DGI: es la
+        referencia oficial. <strong>Usá este módulo</strong> si tenés Odoo Community, que de fábrica
+        no trae actualización automática, o si necesitás saber cuánto cuesta realmente comprar o
+        vender la moneda: listas de precios en dólares, cobros en efectivo, presupuestos y
+        tesorería. En Community también hay módulos de terceros que leen el BCU, como el de
+        <a
+          href="https://apps.odoo.com/apps/modules/18.0/qapps_currency_rate_bcu"
+          target="_blank"
+          rel="noopener"
+          >Polpo ERP</a
+        >.
+      </p>
+      <VAlert type="warning" variant="tonal" density="comfortable" class="odoo-prose">
+        No los actives a la vez en la misma compañía: los dos escriben la tasa del día en la misma
+        tabla de Odoo y el último en correr pisa al otro.
+      </VAlert>
+    </section>
+
     <section class="odoo-section" aria-labelledby="odoo-modulo">
       <h2 id="odoo-modulo" class="odoo-h2">Opción 1: el módulo (Odoo.sh o instalación propia)</h2>
       <ol class="odoo-steps">
@@ -113,8 +166,8 @@
           → instalá «Cambio Uruguay: tipos de cambio».
         </li>
         <li>
-          Activá las monedas que uses (Contabilidad → Configuración → Monedas). La moneda de la
-          compañía tiene que ser el peso uruguayo.
+          Activá las monedas que uses (Contabilidad → Configuración → Monedas). El módulo escribe en
+          cada compañía cuya moneda sea el peso uruguayo; las demás quedan como estaban.
         </li>
         <li>
           Listo: la acción planificada «Cambio Uruguay: actualizar tipos de cambio» corre una vez
@@ -272,6 +325,47 @@ async function copy(text: string, key: string) {
   }
 }
 
+// Revisado el 29/11/2026. El proveedor BCU es parte de `currency_rate_live`, el módulo de Odoo
+// Enterprise: el `l10n_uy_currency_update` de ADHOC (github.com/ingadhoc/uruguay) depende de él y
+// llama a su `_parse_bcu_data` sin definirlo. Odoo Community no trae `currency_rate_live`.
+const comparison = [
+  {
+    label: 'Edición de Odoo',
+    enterprise: 'Sólo Enterprise (Odoo Online y Odoo.sh incluidos)',
+    ours: 'Community, Enterprise y Odoo.sh; Odoo Online con el script',
+  },
+  {
+    label: 'Qué cotización trae',
+    enterprise: 'La oficial del Banco Central del Uruguay',
+    ours: 'La de mercado del BROU o de la casa de cambio que elijas, compra o venta',
+  },
+  {
+    label: 'Para qué sirve',
+    enterprise: 'Contabilidad, impuestos y todo lo que mire la DGI',
+    ours: 'Listas de precios, cobros en efectivo, presupuestos y tesorería',
+  },
+  {
+    label: 'Costo',
+    enterprise: 'Incluido en la suscripción de Enterprise',
+    ours: 'Gratis, código abierto (LGPL-3), sin clave de API',
+  },
+  {
+    label: 'Cómo se activa',
+    enterprise: 'Contabilidad → Configuración → Ajustes → Tasas de cambio automáticas',
+    ours: 'Instalar el módulo o programar el script',
+  },
+  {
+    label: 'Varias compañías',
+    enterprise: 'Se configura por compañía',
+    ours: 'Todas las compañías en pesos, con una sola acción planificada',
+  },
+  {
+    label: 'Código',
+    enterprise: 'Cerrado (licencia de Odoo Enterprise)',
+    ours: 'Abierto: se puede leer y cambiar línea por línea',
+  },
+]
+
 const faq = [
   {
     q: '¿Cuánto cuesta?',
@@ -286,8 +380,16 @@ const faq = [
     a: 'Por defecto la venta, que es lo que pagás si comprás la moneda. Para valuar cobros en dólares muchas empresas prefieren la compra: cambiá SIDE a "buy" en el módulo o en el script.',
   },
   {
+    q: '¿Funciona con varias compañías?',
+    a: 'Sí. El módulo guarda la tasa en cada compañía cuya moneda sea el peso uruguayo, aunque el usuario de la acción planificada no tenga acceso a todas, y no toca las compañías en otra moneda ni las tasas cargadas sin compañía. El script hace lo mismo con las compañías en pesos a las que tiene acceso el usuario de la clave de API. Lo probamos con tres compañías (dos en pesos y una en dólares) en Odoo 16, 17, 18 y 19.',
+  },
+  {
     q: '¿Y si la moneda de mi compañía es el dólar?',
-    a: 'El módulo está pensado para compañías en pesos uruguayos y sólo escribe en ésas. Si tu compañía lleva la contabilidad en dólares, la tasa del peso es la cotización misma (pesos por dólar) en lugar de 1 / cotización: es un cambio de una línea en el código.',
+    a: 'Esa compañía queda como estaba: el módulo sólo escribe en las compañías en pesos uruguayos. Si tu compañía lleva la contabilidad en dólares, la tasa del peso es la cotización misma (pesos por dólar) en lugar de 1 / cotización: es un cambio de una línea en el código.',
+  },
+  {
+    q: 'Odoo Enterprise ya actualiza el tipo de cambio, ¿para qué sirve esto?',
+    a: 'Para la contabilidad, usá ese: Odoo Enterprise trae un proveedor que lee la cotización oficial del BCU, que es la que corresponde. Este módulo es para Odoo Community, que de fábrica no trae actualización automática, o para cuando necesitás la cotización de mercado del BROU o de una casa de cambio. La comparación completa está más arriba.',
   },
   {
     q: '¿Cada cuánto se actualiza?',
@@ -423,6 +525,42 @@ useHead(() => ({
 .odoo-mono,
 .odoo-code code {
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+.odoo-compare-cards {
+  margin-bottom: 16px;
+}
+.odoo-compare-cards__row {
+  padding: 10px 0;
+  border-bottom: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
+}
+.odoo-compare-cards__row dt {
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+.odoo-compare-cards__row dd {
+  margin: 0 0 2px;
+  line-height: 1.5;
+}
+.odoo-compare-cards__row dd span {
+  font-weight: 600;
+  opacity: 0.8;
+}
+.odoo-compare {
+  overflow-x: auto;
+  margin-bottom: 16px;
+}
+.odoo-compare__table {
+  min-width: 560px;
+}
+.odoo-compare__table th[scope='row'] {
+  font-weight: 600;
+  white-space: nowrap;
+  vertical-align: top;
+}
+.odoo-compare__table td {
+  vertical-align: top;
+  padding-top: 10px;
+  padding-bottom: 10px;
 }
 .odoo-steps {
   padding-left: 1.3rem;
