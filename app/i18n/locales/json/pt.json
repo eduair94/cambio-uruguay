@@ -257,7 +257,8 @@
     "updated": "Atualizado a cada 10 min",
     "reviews": "Avaliações no Trustpilot",
     "since": "No ar desde {year}",
-    "sinceAria": "Cópias do site salvas pelo Internet Archive desde {date}"
+    "sinceAria": "Cópias do site salvas pelo Internet Archive desde {date}",
+    "updatedAria": "Ver quando cada casa atualizou"
   },
   "a11y": {
     "swap": "Trocar moedas",
@@ -487,33 +488,45 @@
     "cta": "Comparar cotações"
   },
   "tour": {
-    "start": "Ver tour guiado",
+    "start": "Como funciona? (30 s)",
     "next": "Próximo",
     "prev": "Anterior",
     "done_btn": "Pronto",
     "welcome": {
-      "title": "Bem-vindo ao Cambio Uruguay",
-      "desc": "Um tour de 30 segundos sobre como obter a melhor cotação. Feche quando quiser."
-    },
-    "converter": {
-      "title": "Conversor ao vivo",
-      "desc": "Converta o dólar e +14 moedas com a cotação real de hoje."
-    },
-    "recommend": {
-      "title": "Onde trocar?",
-      "desc": "Dizemos em qual casa de câmbio vale mais a pena operar para ganhar mais."
-    },
-    "promo": {
-      "title": "Veja como funciona",
-      "desc": "Um olhar rápido sobre por que comparar antes de trocar."
-    },
-    "theme": {
-      "title": "Claro ou escuro",
-      "desc": "Mude o tema do seu jeito aqui."
+      "title": "Como achar o melhor câmbio",
+      "desc": "Um passeio pelo conversor, em menos de um minuto. Feche quando quiser."
     },
     "done": {
-      "title": "Pronto para economizar!",
-      "desc": "Explore o comparador, as ferramentas e o mapa no menu. Bom câmbio!"
+      "title": "Pronto!",
+      "desc": "Para ver de novo, o botão fica acima do conversor. Bom câmbio!"
+    },
+    "amount": {
+      "title": "Quanto você vai trocar?",
+      "desc": "Digite o valor ou toque num atalho. O resultado é calculado enquanto você digita: não precisa apertar nada."
+    },
+    "currencies": {
+      "title": "Qual moeda e para qual",
+      "desc": "Escolha «De» e «Para». O botão redondo do meio inverte as duas: de comprar dólares você passa a vendê-los."
+    },
+    "house": {
+      "title": "Uma casa em particular?",
+      "desc": "Deixe «A melhor» para ver a melhor cotação do mercado, ou escolha seu banco ou casa de câmbio para ver a dela."
+    },
+    "result": {
+      "title": "O resultado",
+      "desc": "O que você recebe com essa cotação. As setas do meio invertem a pergunta: quanto você precisa para receber esse valor."
+    },
+    "filters": {
+      "title": "Onde você pode trocar",
+      "desc": "Online exige conta nesse banco ou fintech; presencial é o balcão, sem ser cliente. Escolha seu departamento para ver só o que está perto."
+    },
+    "ranking": {
+      "title": "Onde compensa",
+      "desc": "As casas que pagam mais e as que vendem mais barato, com o que você paga ou recebe em cada uma. Toque numa para ver o histórico."
+    },
+    "frozen": {
+      "title": "Preços congelados",
+      "desc": "O selo amarelo com dias marca uma casa que publica o mesmo preço há esse tempo: pode estar desatualizado. Este botão tira essas casas do ranking."
     }
   },
   "howItWorks": "Como funciona?",
@@ -1411,8 +1424,11 @@
     "title": "Quanto você economiza comparando?",
     "amount": "Valor em dólares",
     "saving": "Você economiza",
-    "vsAvg": "escolhendo a melhor casa vs a média do mercado",
-    "noData": "Carregando cotações…"
+    "noData": "Carregando cotações…",
+    "presets": "Valores rápidos",
+    "pct": "{pct} % abaixo da média",
+    "bestLine": "Na {house}, a {rate} por dólar",
+    "avgLine": "Na média de {count} casas ({rate})"
   },
   "dolarHoy": {
     "nav": "Dólar hoje",
@@ -2447,6 +2463,12 @@
       "openThread": "Ver no Reddit",
       "none": "Ainda não respondeu nenhum."
     },
+    "drafts": {
+      "title": "O que teria respondido",
+      "subtitle": "Respostas que o bot redigiu e que passaram por todos os controles —números com fonte, um revisor que confirma que a página responde à pergunta, link ativo— mas que não foram enviadas: a conta não está habilitada para publicar no Reddit. O texto é o que teria saído, sem edição.",
+      "badge": "Não enviada",
+      "more": "Ver mais {n}"
+    },
     "subs": {
       "title": "Onde responde"
     },
@@ -2604,5 +2626,12 @@
   "sucursalesHeading": "{origin} em {location}: agências e horários",
   "sucursalesHeadingAll": "{origin}: agências e horários no Uruguai",
   "sucursalesCountSource": "{count} agências segundo o cadastro do BCU",
-  "sucursalesBcuLink": "ver a instituição no BCU"
+  "sucursalesBcuLink": "ver a instituição no BCU",
+  "converterLive": {
+    "hint": "O resultado se atualiza sozinho",
+    "cta": "Ver onde compensa"
+  },
+  "frozenFilter": {
+    "label": "Ocultar preços congelados"
+  }
 }

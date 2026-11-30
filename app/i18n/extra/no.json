@@ -262,7 +262,8 @@
     "updated": "Oppdateres hvert 10. minutt",
     "reviews": "Trustpilot-anmeldelser",
     "since": "På nett siden {year}",
-    "sinceAria": "Kopier av nettstedet lagret av Internet Archive siden {date}"
+    "sinceAria": "Kopier av nettstedet lagret av Internet Archive siden {date}",
+    "updatedAria": "Se når hvert hus sist ble oppdatert"
   },
   "a11y": {
     "swap": "Bytt valutaer",
@@ -492,33 +493,45 @@
     "cta": "Sammenlign priser"
   },
   "tour": {
-    "start": "Ta en omvisning",
+    "start": "Hvordan fungerer det? (30 sekunder)",
     "next": "Neste",
     "prev": "Tilbake",
     "done_btn": "Ferdig",
     "welcome": {
-      "title": "Velkommen til Cambio Uruguay",
-      "desc": "En 30-sekunders omvisning i hvordan du får den beste valutakursen. Steng den når som helst."
-    },
-    "converter": {
-      "title": "Live-konverter",
-      "desc": "Konverter dollaren og 14+ valutaer til dagens reelle kurs."
-    },
-    "recommend": {
-      "title": "Hvor skal man bytte?",
-      "desc": "Vi forteller deg hvilket byttehus som gir deg best valuta for pengene."
-    },
-    "promo": {
-      "title": "Se hvordan det fungerer",
-      "desc": "En rask titt på hvorfor det lønner seg å sammenligne før du endrer."
-    },
-    "theme": {
-      "title": "Lys eller mørk",
-      "desc": "Bytt tema slik du liker det her."
+      "title": "Slik finner du den beste prisen",
+      "desc": "En gjennomgang av konverteren på under ett minutt. Lukk den når du vil."
     },
     "done": {
-      "title": "Klar til å lagre!",
-      "desc": "Utforsk sammenligningsverktøyet, verktøyene og kartet fra menyen. Lykke til med byttet!"
+      "title": "Ferdig!",
+      "desc": "For å se den igjen, er knappen over konverteren. Lykke til med byttet!"
+    },
+    "amount": {
+      "title": "Hvor mye bytter du?",
+      "desc": "Skriv inn beløpet eller trykk på en snarvei. Resultatet oppdateres mens du skriver: det er ingenting å trykke på."
+    },
+    "currencies": {
+      "title": "Hvilken valuta, til hvilken",
+      "desc": "Velg «Fra» og «Til». Den runde knappen mellom dem bytter mellom å kjøpe dollar og selge dem."
+    },
+    "house": {
+      "title": "Et bestemt hus?",
+      "desc": "La «Den beste» stå for å se den beste kursen på markedet, eller velg din bank eller vekslingskontor for å se sin egen."
+    },
+    "result": {
+      "title": "Resultatet",
+      "desc": "Hva du får med den satsen. Pilene i midten snur spørsmålet: hvor mye du trenger for å motta det beløpet."
+    },
+    "filters": {
+      "title": "Hvor du kan bytte",
+      "desc": "På nett krever det en konto i den banken eller fintech-tjenesten; personlig er det i skranken, ingen konto er nødvendig. Velg avdeling for å se bare hva som er i nærheten av deg."
+    },
+    "ranking": {
+      "title": "Der det lønner seg",
+      "desc": "Husene som betaler mest og de som selger billigst, med hva du betaler eller får for hver av dem. Trykk på ett for å se historikken."
+    },
+    "frozen": {
+      "title": "Frosne priser",
+      "desc": "Det gule merket med dager markerer et hus som har publisert samme pris så lenge: det kan være utdatert. Denne knappen fjerner dem fra rangeringen."
     }
   },
   "howItWorks": "Hvordan fungerer det?",
@@ -1404,15 +1417,15 @@
     "useCode": "eller lenke med en kode"
   },
   "dolarRecords": {
-    "title": "Dollar i Uruguay: topper, bunner og historiske data",
-    "subtitle": "Registreringer og gjennomsnitt av den offisielle dollarkursen.",
-    "max": "Rekordhøyt",
-    "min": "All-time low",
+    "title": "Dollarkursen er høyest og lavest de siste 6 månedene",
+    "subtitle": "I løpet av de siste 6 månedene med den offisielle kontantkursen i dollar.",
+    "max": "Periode høy",
+    "min": "Periode lav",
     "yearAgo": "For 1 år siden",
     "monthlyAvg": "Periodegjennomsnitt",
-    "noData": "Ingen historiske data tilgjengelig ennå.",
-    "metaTitle": "Dollar i Uruguay: topper, bunner og historiske data",
-    "metaDescription": "Dollarens høyeste og laveste kurs noensinne i Uruguay, verdi fra ett år siden og gjennomsnittlig periode, basert på den offisielle BCU-kursen.",
+    "noData": "Ingen data for perioden ennå.",
+    "metaTitle": "Dollarens høyeste og laveste nivå over 6 måneder",
+    "metaDescription": "Dollarkursens høyeste og laveste kurs de siste 6 månedene, hver med sin dato, pluss gjennomsnittet for perioden, fra kontantkursen publisert av BCU.",
     "seeMoreIntro": "Sjekk",
     "seeToday": "dollarkursen i dag",
     "seeMoreOr": "eller den",
@@ -1429,8 +1442,11 @@
     "title": "Hvor mye sparer du ved å sammenligne?",
     "amount": "Beløp i dollar",
     "saving": "Du sparer",
-    "vsAvg": "å velge det beste huset kontra gjennomsnittet på markedet",
-    "noData": "Laster inn priser…"
+    "noData": "Laster inn priser…",
+    "presets": "Raske beløp",
+    "pct": "{pct} % under gjennomsnittet",
+    "bestLine": "Ved {house}, {rate} per dollar",
+    "avgLine": "Gjennomsnittet av {count}-hus ({rate})"
   },
   "dolarHoy": {
     "nav": "Dollar i dag",
@@ -1828,7 +1844,7 @@
     "importarCategorias": "Import etter kategori (hva hver vare betaler)",
     "impuestoTemu": "Temu-skatt (kjøp i utlandet)",
     "buscarConIa": "Søk etter utleiebiler, biler eller produkter med AI",
-    "mcpIneUruguay": "INE-statistikk for din KI (MCP)",
+    "mcpIneUruguay": "INE-statistikk for din AI (MCP)",
     "odooTipoDeCambio": "Valutakurser i Odoo",
     "asistenteIa": "AI-assistent (gratis)",
     "franquiciaAduana": "Tollfradrag (betaler jeg mva.?)",
@@ -2465,6 +2481,12 @@
       "openThread": "Åpne på Reddit",
       "none": "Ingenting er besvart ennå."
     },
+    "drafts": {
+      "title": "Hva det ville ha svart",
+      "subtitle": "Svarene boten utarbeidet som bestod alle kontroller – innhentede tall, en anmelder som bekrefter at siden svarer på spørsmålet, en live-lenke – men som aldri ble sendt: kontoen har ikke lov til å legge ut på Reddit. Teksten er akkurat det som ville blitt sendt ut uten redigering.",
+      "badge": "Ikke sendt",
+      "more": "Vis {n} mer"
+    },
     "subs": {
       "title": "Hvor den svarer"
     },
@@ -2622,5 +2644,12 @@
   "sucursalesHeading": "{origin} i {location}: filialer og åpningstider",
   "sucursalesHeadingAll": "{origin}: filialer og åpningstider i Uruguay",
   "sucursalesCountSource": "{count}-grener i henhold til BCU-registeret",
-  "sucursalesBcuLink": "se institusjonen ved BCU"
+  "sucursalesBcuLink": "se institusjonen ved BCU",
+  "converterLive": {
+    "hint": "Resultatet oppdateres av seg selv",
+    "cta": "Se hvor det lønner seg"
+  },
+  "frozenFilter": {
+    "label": "Skjul frosne priser"
+  }
 }

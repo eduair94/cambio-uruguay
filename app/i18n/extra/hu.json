@@ -262,7 +262,8 @@
     "updated": "10 percenként frissül",
     "reviews": "Trustpilot-vélemények",
     "since": "Online {year} óta",
-    "sinceAria": "Az oldalnak az Internet Archive által {date} óta mentett másolatai"
+    "sinceAria": "Az oldalnak az Internet Archive által {date} óta mentett másolatai",
+    "updatedAria": "Nézd meg, mikor frissült utoljára az egyes házak"
   },
   "a11y": {
     "swap": "Valuták cseréje",
@@ -492,33 +493,45 @@
     "cta": "Árak összehasonlítása"
   },
   "tour": {
-    "start": "Túra megtekintése",
+    "start": "Hogyan működik? (30 másodperc)",
     "next": "Következő",
     "prev": "Vissza",
     "done_btn": "Kész",
     "welcome": {
-      "title": "Üdvözöljük a Cambio Uruguay-ben",
-      "desc": "30 másodperces útmutató a legjobb árfolyam eléréséhez. Bármikor bezárhatod."
-    },
-    "converter": {
-      "title": "Élő konverter",
-      "desc": "Váltsa át a dollárt és több mint 14 valutát a mai valós árfolyamon."
-    },
-    "recommend": {
-      "title": "Hol kell átöltözni?",
-      "desc": "Megmondjuk, melyik csereház fizeti a legjobban a pénzét."
-    },
-    "promo": {
-      "title": "Nézd meg, hogyan működik",
-      "desc": "Egy gyors áttekintés arról, hogy miért kifizetődő az összehasonlítás a változtatás előtt."
-    },
-    "theme": {
-      "title": "Világos vagy sötét",
-      "desc": "Váltsd át a témát az ízlésed szerint itt."
+      "title": "Hogyan találjuk meg a legjobb árat",
+      "desc": "Egy perc alatt végigsétálhatsz az átalakítón. Bármikor bezárhatod."
     },
     "done": {
-      "title": "Készen áll a mentésre!",
-      "desc": "Fedezze fel az összehasonlítót, az eszközöket és a térképet a menüből. Kellemes cserét!"
+      "title": "Kész!",
+      "desc": "Ha újra szeretnéd látni, a gomb a konverter felett van. Jó cserét!"
+    },
+    "amount": {
+      "title": "Mennyit cserélsz?",
+      "desc": "Írd be az összeget, vagy koppints egy parancsikonra. Az eredmény frissül gépelés közben: nincs mit megnyomni."
+    },
+    "currencies": {
+      "title": "Melyik valutába, melyikbe",
+      "desc": "Válassz a „Feladó” és a „Címzett” lehetőségek közül. A közöttük lévő kerek gomb felcseréli őket: dollár vételéről eladásra."
+    },
+    "house": {
+      "title": "Egy adott ház?",
+      "desc": "Hagyd a „A legjobb” opciót a piacon elérhető legjobb ár megtekintéséhez, vagy válaszd ki a bankod vagy pénzváltód ajánlatát."
+    },
+    "result": {
+      "title": "Az eredmény",
+      "desc": "Amit ezen az áron kapsz. A középső nyilak megfordítják a kérdést: mennyit kell kapnod ahhoz, hogy megkapd ezt az összeget."
+    },
+    "filters": {
+      "title": "Hol lehet váltani",
+      "desc": "Online számlát igényel az adott banknál vagy fintech cégnél; személyesen a pultnál nincs szükség számlára. Válaszd ki a részlegedet, hogy csak a hozzád legközelebb esőket lásd."
+    },
+    "ranking": {
+      "title": "Ahol megéri",
+      "desc": "A legtöbbet fizető és a legolcsóbban elkelt házak, azzal együtt, hogy mennyit fizet vagy kap az egyes házakért. Koppintson az egyikre az előzmények megtekintéséhez."
+    },
+    "frozen": {
+      "title": "Fagyasztott árak",
+      "desc": "A napokkal jelölt sárga jelvény olyan házat jelöl, amelynek ára már régóta ugyanaz: lehet, hogy elavult. Ez a gomb eltávolítja őket a rangsorból."
     }
   },
   "howItWorks": "Hogyan működik?",
@@ -1404,15 +1417,15 @@
     "useCode": "vagy linkelj egy kóddal"
   },
   "dolarRecords": {
-    "title": "Dollár Uruguayban: csúcsok, mélypontok és historikus adatok",
-    "subtitle": "A hivatalos dollárárfolyam feljegyzései és átlagai.",
-    "max": "Minden idők legmagasabbja",
-    "min": "Minden idők legalacsonyabb értéke",
+    "title": "A dollár árfolyamának csúcsai és mélypontjai az elmúlt 6 hónapban",
+    "subtitle": "A hivatalos készpénzdollár árfolyam az elmúlt 6 hónapban.",
+    "max": "Időszaki csúcs",
+    "min": "Alacsony időszak",
     "yearAgo": "1 évvel ezelőtt",
     "monthlyAvg": "Időszaki átlag",
-    "noData": "Még nincsenek elérhető historikus adatok.",
-    "metaTitle": "Dollár Uruguayban: csúcsok, mélypontok és historikus adatok",
-    "metaDescription": "Az uruguayi dollár minden idők legmagasabb és legalacsonyabb árfolyama, egy évvel ezelőtti érték és az időszak átlaga, a hivatalos BCU árfolyam alapján.",
+    "noData": "Az adott időszakra vonatkozóan még nincsenek adatok.",
+    "metaTitle": "A dollár árfolyama 6 hónap alatt a legmagasabb és legalacsonyabb szinten van.",
+    "metaDescription": "A dollár árfolyamának csúcs- és mélypontja az elmúlt 6 hónapban, mindegyik dátummal, plusz az időszak átlaga, a BCU által közzétett készpénzes dollárárfolyam alapján.",
     "seeMoreIntro": "Ellenőrizze a",
     "seeToday": "dollár árfolyam ma",
     "seeMoreOr": "vagy a",
@@ -1429,8 +1442,11 @@
     "title": "Mennyit spórolsz az összehasonlítással?",
     "amount": "Összeg dollárban",
     "saving": "Megtakarítasz",
-    "vsAvg": "A legjobb ház kiválasztása a piaci átlaggal szemben",
-    "noData": "Árak betöltése…"
+    "noData": "Árak betöltése…",
+    "presets": "Gyors összegek",
+    "pct": "{pct} %-kal az átlag alatt",
+    "bestLine": "{house}-ként, {rate} dolláronként",
+    "avgLine": "A {count} házak átlagánál ({rate})"
   },
   "dolarHoy": {
     "nav": "Dollár ma",
@@ -1828,8 +1844,8 @@
     "importarCategorias": "Importálás kategóriák szerint (mennyibe kerül az egyes tételek ára)",
     "impuestoTemu": "Temu adó (külföldi vásárlások)",
     "buscarConIa": "Keressen bérelhető autókat, bérautókat vagy termékeket mesterséges intelligenciával",
-    "mcpIneUruguay": "INE-statisztikák az MI-d számára (MCP)",
-    "odooTipoDeCambio": "Árfolyamok az Odoóban",
+    "mcpIneUruguay": "INE statisztikák az AI-hoz (MCP)",
+    "odooTipoDeCambio": "Árfolyamok Odoo-ban",
     "asistenteIa": "AI asszisztens (ingyenes)",
     "franquiciaAduana": "Vámkedvezmény (fizetek ÁFA-t?)",
     "recibirRegalos": "Külföldről kapott ajándékok",
@@ -2465,6 +2481,12 @@
       "openThread": "Megnyitás a Redditen",
       "none": "Még semmire sem érkezett válasz."
     },
+    "drafts": {
+      "title": "Mit válaszolt volna",
+      "subtitle": "A bot által írt válaszok, amelyek minden ellenőrzésen megfeleltek – forrásadatok, egy véleményező megerősítő válasza az oldalnak, élő link –, de soha nem kerültek elküldésre: a fiók nem posztolhat a Redditen. A szöveg pontosan az, ami szerkesztetlenül kikerült volna.",
+      "badge": "Nincs elküldve",
+      "more": "Mutasd a {n} további részeit"
+    },
     "subs": {
       "title": "Ahol válaszol"
     },
@@ -2622,5 +2644,12 @@
   "sucursalesHeading": "{origin} {location}-ben: fiókok és nyitvatartási idők",
   "sucursalesHeadingAll": "{origin}: fiókok és nyitvatartási idők Uruguayban",
   "sucursalesCountSource": "{count} fióktelepek a BCU nyilvántartás szerint",
-  "sucursalesBcuLink": "lásd az intézményt a BCU-n"
+  "sucursalesBcuLink": "lásd az intézményt a BCU-n",
+  "converterLive": {
+    "hint": "Az eredmény magától frissül",
+    "cta": "Nézd meg, hol fizet"
+  },
+  "frozenFilter": {
+    "label": "Rögzített árak elrejtése"
+  }
 }

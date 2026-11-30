@@ -262,7 +262,8 @@
     "updated": "Her 10 dakikada bir güncellenir",
     "reviews": "Trustpilot yorumları",
     "since": "{year} tarihinden beri çevrimiçi",
-    "sinceAria": "Siteye ait kopyalar {date} tarihinden beri İnternet Arşivi tarafından kaydedilmiştir."
+    "sinceAria": "Siteye ait kopyalar {date} tarihinden beri İnternet Arşivi tarafından kaydedilmiştir.",
+    "updatedAria": "Her evin en son ne zaman güncellendiğini görün."
   },
   "a11y": {
     "swap": "Döviz takası",
@@ -492,33 +493,45 @@
     "cta": "Fiyatları karşılaştırın"
   },
   "tour": {
-    "start": "Bir tura katılın",
+    "start": "Nasıl çalışıyor? (30 s)",
     "next": "Sonraki",
     "prev": "Geri",
     "done_btn": "Tamamlamak",
     "welcome": {
-      "title": "Cambio Uruguay'ye hoş geldiniz.",
-      "desc": "En iyi döviz kurunu nasıl elde edeceğinizi gösteren 30 saniyelik bir tur. İstediğiniz zaman kapatabilirsiniz."
-    },
-    "converter": {
-      "title": "Canlı dönüştürücü",
-      "desc": "Dolar ve 14'ten fazla para birimini bugünkü reel kur üzerinden çevirin."
-    },
-    "recommend": {
-      "title": "Nerede değişiklik yapmalıyım?",
-      "desc": "Size hangi döviz bürosunun paranız için en iyi fiyatı verdiğini söylüyoruz."
-    },
-    "promo": {
-      "title": "Nasıl çalıştığını görün.",
-      "desc": "Değişiklik yapmadan önce karşılaştırma yapmanın neden faydalı olduğuna dair kısa bir bakış."
-    },
-    "theme": {
-      "title": "Açık veya koyu",
-      "desc": "Temayı buradan istediğiniz gibi değiştirebilirsiniz."
+      "title": "En iyi fiyatı nasıl bulabilirim?",
+      "desc": "Dönüştürücünün nasıl çalıştığını bir dakikadan kısa sürede öğrenin. İstediğiniz zaman kapatabilirsiniz."
     },
     "done": {
-      "title": "Tasarruf etmeye hazırım!",
-      "desc": "Menüden karşılaştırma aracını, araçları ve haritayı inceleyin. İyi alışverişler!"
+      "title": "Tamamlamak!",
+      "desc": "Tekrar görmek için, düğme dönüştürücünün üzerinde yer almaktadır. İyi alışverişler!"
+    },
+    "amount": {
+      "title": "Ne kadar döviz bozduruyorsunuz?",
+      "desc": "Miktarı yazın veya bir kısayol tuşuna basın. Siz yazarken sonuç güncellenir: basmanız gereken bir şey yok."
+    },
+    "currencies": {
+      "title": "Hangi para birimi, hangi",
+      "desc": "\"Kimden\" ve \"Kime\" seçeneklerini belirleyin. Aralarındaki yuvarlak düğme, bu seçenekleri değiştirir: dolar satın almaktan dolar satmaya."
+    },
+    "house": {
+      "title": "Belirli bir ev mi?",
+      "desc": "Piyasadaki en iyi kuru görmek için \"En İyi\" seçeneğini bırakın veya kendi bankanızın veya döviz büronuzun kursunu görmek için o kurumu seçin."
+    },
+    "result": {
+      "title": "Sonuç",
+      "desc": "Bu oranda ne elde edersiniz? Ortadaki oklar soruyu tersine çeviriyor: Bu miktarı almak için ne kadar paraya ihtiyacınız var?"
+    },
+    "filters": {
+      "title": "Döviz bozdurabileceğiniz yer",
+      "desc": "Çevrimiçi işlem için ilgili banka veya fintech şirketinde bir hesabınızın olması gerekir; şahsen işlem yapmak için ise gişeye gitmeniz yeterlidir, hesap gerekmez. Sadece size yakın olanları görmek için departmanınızı seçin."
+    },
+    "ranking": {
+      "title": "Nerede kazanç sağlıyor?",
+      "desc": "En yüksek getiri sağlayan ve en ucuz satılan evler, her birinden ne kadar ödediğiniz veya ne kadar aldığınızı gösteriyor. Geçmişini görmek için üzerine dokunun."
+    },
+    "frozen": {
+      "title": "Dondurulmuş fiyatlar",
+      "desc": "Günleri gösteren sarı rozet, aynı fiyatı o kadar süredir yayınlayan bir evi işaretler: fiyat güncel olmayabilir. Bu düğme onları sıralamadan çıkarır."
     }
   },
   "howItWorks": "Nasıl çalışıyor?",
@@ -1404,15 +1417,15 @@
     "useCode": "veya bir kodla bağlantı kurun"
   },
   "dolarRecords": {
-    "title": "Uruguay'da Dolar: zirveler, dipler ve tarihsel veriler",
-    "subtitle": "Resmi dolar kurunun kayıtları ve ortalamaları.",
-    "max": "Tüm zamanların en yüksek seviyesi",
-    "min": "Tüm zamanların en düşük seviyesi",
+    "title": "Son 6 ayda doların en yüksek ve en düşük seviyeleri",
+    "subtitle": "Son 6 ayın resmi dolar kuru.",
+    "max": "Dönem yüksek",
+    "min": "Dönem düşük",
     "yearAgo": "1 yıl önce",
     "monthlyAvg": "Dönem ortalaması",
-    "noData": "Henüz herhangi bir tarihsel veri mevcut değil.",
-    "metaTitle": "Uruguay'da Dolar: zirveler, dipler ve tarihsel veriler",
-    "metaDescription": "Uruguay'da doların tüm zamanların en yüksek ve en düşük değerleri, bir yıl önceki değerler ve resmi BCU kuruna göre dönem ortalaması.",
+    "noData": "Döneme ait henüz veri yok.",
+    "metaTitle": "Doların 6 ay içindeki en yüksek ve en düşük seviyeleri",
+    "metaDescription": "BCU tarafından yayınlanan nakit dolar kuruna göre, son 6 ayın en yüksek ve en düşük dolar değerleri, tarihleriyle birlikte ve dönem ortalaması.",
     "seeMoreIntro": "Kontrol edin",
     "seeToday": "Bugünkü dolar kuru",
     "seeMoreOr": "veya",
@@ -1429,8 +1442,11 @@
     "title": "Karşılaştırma yaparak ne kadar tasarruf edersiniz?",
     "amount": "Dolar cinsinden tutar",
     "saving": "Kazanıyorsun",
-    "vsAvg": "Piyasa ortalamasına kıyasla en iyi evi seçmek",
-    "noData": "Yükleme oranları…"
+    "noData": "Yükleme oranları…",
+    "presets": "Hızlı miktarlar",
+    "pct": "{pct} ortalamanın % altında",
+    "bestLine": "{house}'de, dolar başına {rate}",
+    "avgLine": "{count} evinin ({rate}) ortalamasında"
   },
   "dolarHoy": {
     "nav": "Bugünkü dolar",
@@ -1828,8 +1844,8 @@
     "importarCategorias": "Kategoriye göre ithalat (her ürünün fiyatı)",
     "impuestoTemu": "Temu vergisi (yurtdışı alımları)",
     "buscarConIa": "Yapay zekâ ile kiralık ev, araba veya ürün arayın.",
-    "mcpIneUruguay": "Yapay zekanız için INE istatistikleri (MCP)",
-    "odooTipoDeCambio": "Odoo'da döviz kurları",
+    "mcpIneUruguay": "Yapay zekanız (MCP) için INE istatistikleri",
+    "odooTipoDeCambio": "Odoo'daki döviz kurları",
     "asistenteIa": "Yapay zeka asistanı (ücretsiz)",
     "franquiciaAduana": "Gümrük indirimi (KDV ödemem gerekiyor mu?)",
     "recibirRegalos": "Yurtdışından hediye almak",
@@ -2465,6 +2481,12 @@
       "openThread": "Reddit'te açın",
       "none": "Henüz kimse cevap vermedi."
     },
+    "drafts": {
+      "title": "Ne cevap vermiş olurdu?",
+      "subtitle": "Botun hazırladığı ve her türlü kontrolden geçen (kaynaklı rakamlar, sayfanın soruyu yanıtladığını doğrulayan bir inceleyici, canlı bağlantı) ancak asla gönderilmeyen yanıtlar: hesabın Reddit'te paylaşım yapmasına izin verilmiyor. Metin, tam olarak düzenlenmeden gönderilecek olan haliyle aynıdır.",
+      "badge": "Gönderilmedi",
+      "more": "{n}'yi daha fazla göster"
+    },
     "subs": {
       "title": "Cevap verdiği yer"
     },
@@ -2622,5 +2644,12 @@
   "sucursalesHeading": "{origin}, {location} bölgesinde: şubeler ve çalışma saatleri",
   "sucursalesHeadingAll": "{origin}: Uruguay'daki şubeleri ve çalışma saatleri",
   "sucursalesCountSource": "BCU kayıtlarına göre {count} şubeleri",
-  "sucursalesBcuLink": "BCU'daki kurumu görün"
+  "sucursalesBcuLink": "BCU'daki kurumu görün",
+  "converterLive": {
+    "hint": "Sonuç otomatik olarak güncellenir.",
+    "cta": "Nerede kazanç sağladığına bakın."
+  },
+  "frozenFilter": {
+    "label": "Dondurulmuş fiyatları gizle"
+  }
 }

@@ -262,7 +262,8 @@
     "updated": "Cập nhật mỗi 10 phút",
     "reviews": "Đánh giá trên Trustpilot",
     "since": "Trực tuyến từ {year}",
-    "sinceAria": "Các bản sao của trang web được lưu trữ bởi Internet Archive từ năm {date}."
+    "sinceAria": "Các bản sao của trang web được lưu trữ bởi Internet Archive từ năm {date}.",
+    "updatedAria": "Xem thời điểm cập nhật lần cuối của mỗi ngôi nhà."
   },
   "a11y": {
     "swap": "Hoán đổi tiền tệ",
@@ -492,33 +493,45 @@
     "cta": "So sánh giá cả"
   },
   "tour": {
-    "start": "Hãy tham quan",
+    "start": "Nó hoạt động như thế nào? (30 giây)",
     "next": "Kế tiếp",
     "prev": "Mặt sau",
     "done_btn": "Xong",
     "welcome": {
-      "title": "Chào mừng đến với Cambio Uruguay",
-      "desc": "Hướng dẫn nhanh 30 giây về cách nhận được tỷ giá hối đoái tốt nhất. Có thể đóng bất cứ lúc nào."
-    },
-    "converter": {
-      "title": "Bộ chuyển đổi trực tiếp",
-      "desc": "Chuyển đổi đô la Mỹ và hơn 14 loại tiền tệ khác theo tỷ giá thực hiện hiện tại."
-    },
-    "recommend": {
-      "title": "Nên thay đổi ở đâu?",
-      "desc": "Chúng tôi sẽ cho bạn biết sàn giao dịch nào trả giá tốt nhất cho tiền của bạn."
-    },
-    "promo": {
-      "title": "Hãy xem cách nó hoạt động",
-      "desc": "Cùng tìm hiểu nhanh lý do tại sao việc so sánh trước khi thay đổi lại mang lại lợi ích."
-    },
-    "theme": {
-      "title": "Sáng hay tối",
-      "desc": "Bạn có thể thay đổi chủ đề theo ý thích tại đây."
+      "title": "Làm thế nào để tìm được mức giá tốt nhất?",
+      "desc": "Hướng dẫn sử dụng bộ chuyển đổi chỉ trong chưa đầy một phút. Bạn có thể đóng nó bất cứ lúc nào bạn muốn."
     },
     "done": {
-      "title": "Sẵn sàng tiết kiệm!",
-      "desc": "Hãy khám phá công cụ so sánh, các công cụ hỗ trợ và bản đồ từ menu. Chúc bạn trao đổi vui vẻ!"
+      "title": "Xong!",
+      "desc": "Để xem lại, hãy nhấn nút phía trên bộ chuyển đổi. Chúc bạn trao đổi vui vẻ!"
+    },
+    "amount": {
+      "title": "Bạn muốn đổi bao nhiêu tiền?",
+      "desc": "Nhập số tiền hoặc nhấn phím tắt. Kết quả sẽ cập nhật ngay khi bạn nhập: không cần nhấn bất cứ nút nào."
+    },
+    "currencies": {
+      "title": "Loại tiền tệ nào, quy đổi sang loại nào?",
+      "desc": "Chọn \"Từ\" và \"Đến\". Nút tròn ở giữa sẽ hoán đổi vị trí: từ mua đô la sang bán đô la."
+    },
+    "house": {
+      "title": "Một ngôi nhà cụ thể?",
+      "desc": "Hãy chọn \"Tốt nhất\" để xem tỷ giá tốt nhất trên thị trường, hoặc chọn ngân hàng hoặc công ty chuyển đổi ngoại tệ của bạn để xem tỷ giá của riêng họ."
+    },
+    "result": {
+      "title": "Kết quả",
+      "desc": "Những gì bạn nhận được với tỷ lệ đó. Các mũi tên ở giữa đảo ngược câu hỏi: bạn cần bao nhiêu để nhận được số tiền đó."
+    },
+    "filters": {
+      "title": "Nơi bạn có thể trao đổi",
+      "desc": "Giao dịch trực tuyến yêu cầu có tài khoản tại ngân hàng hoặc công ty fintech đó; giao dịch trực tiếp tại quầy, không cần tài khoản. Chọn bộ phận của bạn để chỉ hiển thị những dịch vụ gần bạn."
+    },
+    "ranking": {
+      "title": "Nơi mà nó mang lại lợi nhuận",
+      "desc": "Hiển thị những ngôi nhà có giá trị cao nhất và những ngôi nhà bán rẻ nhất, cùng với số tiền bạn trả hoặc nhận được khi mua mỗi ngôi nhà. Chạm vào một ngôi nhà để xem lịch sử giao dịch của nó."
+    },
+    "frozen": {
+      "title": "Giá đóng băng",
+      "desc": "Biểu tượng màu vàng có hiển thị số ngày cho biết ngôi nhà nào đã niêm yết cùng một mức giá trong khoảng thời gian đó: mức giá có thể đã lỗi thời. Nút này sẽ loại bỏ ngôi nhà đó khỏi bảng xếp hạng."
     }
   },
   "howItWorks": "Nó hoạt động như thế nào?",
@@ -1404,15 +1417,15 @@
     "useCode": "hoặc liên kết bằng mã"
   },
   "dolarRecords": {
-    "title": "Tỷ giá Đô la Mỹ tại Uruguay: mức cao nhất, mức thấp nhất và dữ liệu lịch sử.",
-    "subtitle": "Số liệu và mức trung bình của tỷ giá hối đoái đô la chính thức.",
-    "max": "Mức cao nhất mọi thời đại",
-    "min": "Mức thấp nhất mọi thời đại",
+    "title": "Mức cao và thấp của đồng đô la trong 6 tháng qua",
+    "subtitle": "Trong 6 tháng gần đây, tỷ giá đô la tiền mặt chính thức đã được tính toán.",
+    "max": "Thời kỳ cao nhất",
+    "min": "Thời kỳ thấp",
     "yearAgo": "1 năm trước",
     "monthlyAvg": "Trung bình kỳ",
-    "noData": "Hiện chưa có dữ liệu lịch sử nào.",
-    "metaTitle": "Tỷ giá Đô la Mỹ tại Uruguay: mức cao nhất, mức thấp nhất và dữ liệu lịch sử.",
-    "metaDescription": "Mức cao nhất và thấp nhất mọi thời đại của đồng đô la tại Uruguay, giá trị từ một năm trước và mức trung bình của kỳ, dựa trên tỷ giá chính thức của BCU.",
+    "noData": "Hiện chưa có dữ liệu cho giai đoạn này.",
+    "metaTitle": "Giá trị đồng đô la cao nhất và thấp nhất trong 6 tháng",
+    "metaDescription": "Mức cao nhất và thấp nhất của đồng đô la trong 6 tháng qua, mỗi mức đều kèm theo ngày tháng và mức trung bình trong kỳ, được tính từ tỷ giá đô la giao ngay do BCU công bố.",
     "seeMoreIntro": "Kiểm tra",
     "seeToday": "Tỷ giá hối đoái đô la hôm nay",
     "seeMoreOr": "hoặc",
@@ -1429,8 +1442,11 @@
     "title": "So sánh sẽ giúp bạn tiết kiệm được bao nhiêu?",
     "amount": "Số tiền tính bằng đô la",
     "saving": "Bạn tiết kiệm",
-    "vsAvg": "Lựa chọn ngôi nhà tốt nhất so với mức trung bình thị trường.",
-    "noData": "Tốc độ tải…"
+    "noData": "Tốc độ tải…",
+    "presets": "Số tiền nhanh chóng",
+    "pct": "{pct} % dưới mức trung bình",
+    "bestLine": "Với tỷ giá {house}, {rate} mỗi đô la",
+    "avgLine": "Tính trung bình số nhà {count} ({rate})"
   },
   "dolarHoy": {
     "nav": "Đô la hôm nay",
@@ -1828,7 +1844,7 @@
     "importarCategorias": "Nhập khẩu theo danh mục (mỗi mặt hàng phải trả bao nhiêu tiền)",
     "impuestoTemu": "Thuế Temu (mua hàng ở nước ngoài)",
     "buscarConIa": "Tìm kiếm dịch vụ cho thuê, xe hơi hoặc sản phẩm bằng trí tuệ nhân tạo (AI).",
-    "mcpIneUruguay": "Thống kê INE cho AI của bạn (MCP)",
+    "mcpIneUruguay": "Số liệu thống kê INE cho AI của bạn (MCP)",
     "odooTipoDeCambio": "Tỷ giá hối đoái trong Odoo",
     "asistenteIa": "Trợ lý AI (miễn phí)",
     "franquiciaAduana": "Mức miễn thuế hải quan (Tôi có phải trả thuế VAT không?)",
@@ -2465,6 +2481,12 @@
       "openThread": "Mở trên Reddit",
       "none": "Chưa có câu trả lời nào."
     },
+    "drafts": {
+      "title": "Câu trả lời sẽ là gì?",
+      "subtitle": "Câu trả lời do bot soạn thảo đã vượt qua mọi khâu kiểm tra — số liệu có nguồn gốc, người đánh giá xác nhận trang đó trả lời câu hỏi, liên kết hoạt động — nhưng chưa bao giờ được gửi đi: tài khoản đó không được phép đăng bài trên Reddit. Văn bản này chính xác là những gì sẽ được gửi đi, không chỉnh sửa.",
+      "badge": "Chưa gửi",
+      "more": "Hiển thị thêm thông tin về {n}"
+    },
     "subs": {
       "title": "Nơi nó trả lời"
     },
@@ -2622,5 +2644,12 @@
   "sucursalesHeading": "{origin} tại {location}: các chi nhánh và giờ mở cửa",
   "sucursalesHeadingAll": "{origin}: Chi nhánh và giờ mở cửa tại Uruguay",
   "sucursalesCountSource": "Các chi nhánh {count} theo sổ đăng ký của BCU",
-  "sucursalesBcuLink": "Hãy xem cơ sở này tại BCU."
+  "sucursalesBcuLink": "Hãy xem cơ sở này tại BCU.",
+  "converterLive": {
+    "hint": "Kết quả tự động cập nhật.",
+    "cta": "Hãy xem nó mang lại lợi ích ở đâu."
+  },
+  "frozenFilter": {
+    "label": "Ẩn giá đóng băng"
+  }
 }

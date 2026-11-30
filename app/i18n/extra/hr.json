@@ -262,7 +262,8 @@
     "updated": "Ažurira se svakih 10 minuta",
     "reviews": "Recenzije Trustpilota",
     "since": "Online od {year}",
-    "sinceAria": "Kopije stranice koje je Internet Archive spremio od {date}-a"
+    "sinceAria": "Kopije stranice koje je Internet Archive spremio od {date}-a",
+    "updatedAria": "Pogledajte kada je svaka kuća zadnji put ažurirana"
   },
   "a11y": {
     "swap": "Zamijenite valute",
@@ -492,33 +493,45 @@
     "cta": "Usporedite cijene"
   },
   "tour": {
-    "start": "Krenite na obilazak",
+    "start": "Kako to funkcionira? (30 sekundi)",
     "next": "Sljedeći",
     "prev": "Nazad",
     "done_btn": "Gotovo",
     "welcome": {
-      "title": "Dobrodošli u Cambio Uruguay",
-      "desc": "30-sekundni vodič o tome kako dobiti najbolji tečaj. Možete ga zatvoriti bilo kada."
-    },
-    "converter": {
-      "title": "Pretvarač uživo",
-      "desc": "Pretvorite dolar i 14+ valuta po današnjem stvarnom tečaju."
-    },
-    "recommend": {
-      "title": "Gdje se presvući?",
-      "desc": "Kažemo vam koja mjenjačnica najbolje plaća za vaš novac."
-    },
-    "promo": {
-      "title": "Pogledajte kako to funkcionira",
-      "desc": "Brzi pogled na to zašto se isplati uspoređivati prije promjene."
-    },
-    "theme": {
-      "title": "Svijetlo ili tamno",
-      "desc": "Ovdje promijenite temu po svojoj želji."
+      "title": "Kako pronaći najbolju cijenu",
+      "desc": "Pregled pretvarača za manje od minute. Zatvorite ga kad god želite."
     },
     "done": {
-      "title": "Spremni za spremanje!",
-      "desc": "Istražite usporednik, alate i kartu iz izbornika. Sretna razmjena!"
+      "title": "Gotovo!",
+      "desc": "Da biste ga ponovno vidjeli, gumb se nalazi iznad pretvarača. Sretna zamjena!"
+    },
+    "amount": {
+      "title": "Koliko mijenjate?",
+      "desc": "Upišite iznos ili dodirnite prečac. Rezultat se ažurira dok tipkate: nema ništa za pritisnuti."
+    },
+    "currencies": {
+      "title": "Koja valuta, u koju",
+      "desc": "Odaberite \"Od\" i \"Do\". Okrugli gumb između njih ih mijenja: od kupnje dolara do prodaje."
+    },
+    "house": {
+      "title": "Određena kuća?",
+      "desc": "Ostavite \"Najbolji\" da biste vidjeli najbolji tečaj na tržištu ili odaberite svoju banku ili mjenjačnicu da biste vidjeli njihov vlastiti."
+    },
+    "result": {
+      "title": "Rezultat",
+      "desc": "Što dobijete po toj stopi. Strelice u sredini obrću pitanje: koliko vam je potrebno da biste primili taj iznos."
+    },
+    "filters": {
+      "title": "Gdje možete zamijeniti",
+      "desc": "Online zahtijeva račun u toj banci ili fintech tvrtki; osobno je na šalteru, nije potreban račun. Odaberite svoj odjel da biste vidjeli samo ono što je u vašoj blizini."
+    },
+    "ranking": {
+      "title": "Gdje se isplati",
+      "desc": "Kuće koje plaćaju najviše i one koje se prodaju najjeftinije, s onim što platite ili dobijete za svaku od njih. Dodirnite jednu da biste vidjeli njezinu povijest."
+    },
+    "frozen": {
+      "title": "Zamrznute cijene",
+      "desc": "Žuta značka s danima označava kuću koja je toliko dugo objavljivala istu cijenu: cijena je možda zastarjela. Ovaj gumb ih uklanja s rangiranja."
     }
   },
   "howItWorks": "Kako to funkcionira?",
@@ -1404,15 +1417,15 @@
     "useCode": "ili link s kodom"
   },
   "dolarRecords": {
-    "title": "Urugvajski dolar: usponi, padovi i povijesni podaci",
-    "subtitle": "Zapisi i prosjeci službenog tečaja dolara.",
-    "max": "Najviša vrijednost svih vremena",
-    "min": "Najniža vrijednost svih vremena",
+    "title": "Najviši i najniži tečaj dolara u posljednjih 6 mjeseci",
+    "subtitle": "Tijekom posljednjih 6 mjeseci službenog tečaja gotovinskog dolara.",
+    "max": "Period maksimuma",
+    "min": "Najniža razina razdoblja",
     "yearAgo": "Prije 1 godine",
     "monthlyAvg": "Prosjek razdoblja",
-    "noData": "Još nema dostupnih povijesnih podataka.",
-    "metaTitle": "Urugvajski dolar: usponi, padovi i povijesni podaci",
-    "metaDescription": "Najviša i najniža vrijednost dolara u Urugvaju svih vremena, vrijednost od prije godinu dana i prosjek razdoblja, na temelju službenog tečaja BCU.",
+    "noData": "Još nema podataka za to razdoblje.",
+    "metaTitle": "Najviši i najniži tečaj dolara u posljednjih 6 mjeseci",
+    "metaDescription": "Najviša i najniža vrijednost dolara u posljednjih 6 mjeseci, svaki s datumom, plus prosjek razdoblja, prema tečaju gotovinskog dolara koji objavljuje BCU.",
     "seeMoreIntro": "Provjerite",
     "seeToday": "tečaj dolara danas",
     "seeMoreOr": "ili",
@@ -1429,8 +1442,11 @@
     "title": "Koliko uštedite usporedbom?",
     "amount": "Iznos u dolarima",
     "saving": "Uštedite",
-    "vsAvg": "odabir najbolje kuće u odnosu na prosjek tržišta",
-    "noData": "Učitavanje cijena…"
+    "noData": "Učitavanje cijena…",
+    "presets": "Brzi iznosi",
+    "pct": "{pct} % ispod prosjeka",
+    "bestLine": "Na {house}, {rate} po dolaru",
+    "avgLine": "U prosjeku kuća {count} ({rate})"
   },
   "dolarHoy": {
     "nav": "Dolar danas",
@@ -1828,8 +1844,8 @@
     "importarCategorias": "Uvoz po kategoriji (koliko se plaća za svaku stavku)",
     "impuestoTemu": "Temu porez (kupnje u inozemstvu)",
     "buscarConIa": "Pretražite najam, automobile ili proizvode pomoću umjetne inteligencije",
-    "mcpIneUruguay": "Statistika INE-a za vašu umjetnu inteligenciju (MCP)",
-    "odooTipoDeCambio": "Tečajevi u Odoou",
+    "mcpIneUruguay": "INE statistika za vaš AI (MCP)",
+    "odooTipoDeCambio": "Tečajevi u Odoo-u",
     "asistenteIa": "AI asistent (besplatno)",
     "franquiciaAduana": "Carinska naknada (plaćam li PDV?)",
     "recibirRegalos": "Primanje darova iz inozemstva",
@@ -2465,6 +2481,12 @@
       "openThread": "Otvori na Redditu",
       "none": "Još ništa nije odgovoreno."
     },
+    "drafts": {
+      "title": "Što bi to odgovorilo",
+      "subtitle": "Odgovori koje je bot sastavio, a koji su prošli svaku provjeru - podaci o izvoru, recenzent koji potvrđuje da stranica odgovara na pitanje, aktivna poveznica - ali nikada nisu poslani: račun ne smije objavljivati na Redditu. Tekst je upravo onakav kakav bi bio poslan, neuređen.",
+      "badge": "Nije poslano",
+      "more": "Prikaži više {n}-a"
+    },
     "subs": {
       "title": "Gdje odgovara"
     },
@@ -2622,5 +2644,12 @@
   "sucursalesHeading": "{origin} u {location}: poslovnice i radno vrijeme",
   "sucursalesHeadingAll": "{origin}: poslovnice i radno vrijeme u Urugvaju",
   "sucursalesCountSource": "{count} podružnice prema BCU registru",
-  "sucursalesBcuLink": "pogledajte instituciju na BCU-u"
+  "sucursalesBcuLink": "pogledajte instituciju na BCU-u",
+  "converterLive": {
+    "hint": "Rezultat se ažurira sam od sebe",
+    "cta": "Pogledajte gdje se isplati"
+  },
+  "frozenFilter": {
+    "label": "Sakrij zamrznute cijene"
+  }
 }

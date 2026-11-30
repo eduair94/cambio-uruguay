@@ -37,10 +37,17 @@ export const BCU_CONVERSIONS: Record<string, BcuConversion> = {
   "UNIDAD INDEXADA": { code: "UI", type: "" },
   "UNIDAD PREVISIONAL": { code: "UP", type: "" },
   "UNIDAD REAJUSTAB": { code: "UR", type: "" },
+  // Arbitrajes oficiales de monedas que la API ya tenía por las casas (desde el 29/11/2026, para
+  // GET /official-rates y el módulo de Odoo). Ninguna moneda nueva: los selectores del sitio salen
+  // de los códigos que hay, y el origen `bcu` no entra en los rankings (app/utils/rateSource.ts).
+  EURO: { code: "EUR", type: "" },
+  "LIBRA ESTERLINA": { code: "GBP", type: "" },
+  "FRANCO SUIZO": { code: "CHF", type: "" },
+  GUARANI: { code: "PYG", type: "" },
 };
 
 /** Numeric Moneda codes to request — the set covered by BCU_CONVERSIONS. */
-export const BCU_MONEDA_CODES: number[] = [2225, 2224, 2230, 501, 1001, 9700, 9800, 9900];
+export const BCU_MONEDA_CODES: number[] = [2225, 2224, 2230, 501, 1001, 9700, 9800, 9900, 1111, 2700, 5900, 4800];
 
 export interface BcuRawRow {
   Fecha: string | Date;

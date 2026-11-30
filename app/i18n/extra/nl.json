@@ -262,7 +262,8 @@
     "updated": "Wordt elke 10 minuten bijgewerkt.",
     "reviews": "Trustpilot-recensies",
     "since": "Online sinds {year}",
-    "sinceAria": "Kopieën van de site die sinds {date} door het Internet Archive zijn opgeslagen."
+    "sinceAria": "Kopieën van de site die sinds {date} door het Internet Archive zijn opgeslagen.",
+    "updatedAria": "Bekijk wanneer elk huis voor het laatst is bijgewerkt."
   },
   "a11y": {
     "swap": "Wissel valuta's",
@@ -492,33 +493,45 @@
     "cta": "Vergelijk tarieven"
   },
   "tour": {
-    "start": "Maak een rondleiding",
+    "start": "Hoe werkt het? (30 s)",
     "next": "Volgende",
     "prev": "Rug",
     "done_btn": "Klaar",
     "welcome": {
-      "title": "Welkom bij Cambio Uruguay",
-      "desc": "Een korte rondleiding van 30 seconden over hoe u de beste wisselkoers krijgt. U kunt de video op elk gewenst moment sluiten."
-    },
-    "converter": {
-      "title": "Live converter",
-      "desc": "Wissel de dollar en meer dan 14 andere valuta om tegen de actuele wisselkoers."
-    },
-    "recommend": {
-      "title": "Waar kan ik me omkleden?",
-      "desc": "Wij vertellen u welke wisselkantoor het beste betaalt voor uw geld."
-    },
-    "promo": {
-      "title": "Zie hoe het werkt",
-      "desc": "Een korte uitleg waarom vergelijken vóórdat je iets verandert, de moeite waard is."
-    },
-    "theme": {
-      "title": "Licht of donker",
-      "desc": "Wijzig hier het thema naar uw voorkeur."
+      "title": "Hoe vind je het beste tarief?",
+      "desc": "Een rondleiding door de converter, in minder dan een minuut. Sluit hem wanneer u maar wilt."
     },
     "done": {
-      "title": "Klaar om te besparen!",
-      "desc": "Verken de vergelijker, tools en kaart via het menu. Veel plezier met ruilen!"
+      "title": "Klaar!",
+      "desc": "Om het nogmaals te bekijken, klikt u op de knop boven de converter. Veel plezier met ruilen!"
+    },
+    "amount": {
+      "title": "Hoeveel wilt u ruilen?",
+      "desc": "Typ het bedrag in of tik op een sneltoets. Het resultaat wordt automatisch bijgewerkt terwijl u typt: u hoeft niets in te drukken."
+    },
+    "currencies": {
+      "title": "Welke valuta, in welke",
+      "desc": "Selecteer \"Van\" en \"Naar\". Met de ronde knop ertussen kunt u ze omwisselen: van dollars kopen naar dollars verkopen."
+    },
+    "house": {
+      "title": "Een bepaald huis?",
+      "desc": "Selecteer \"Het beste\" om het beste tarief op de markt te zien, of kies uw bank of wisselkantoor om hun eigen tarief te bekijken."
+    },
+    "result": {
+      "title": "Het resultaat",
+      "desc": "Wat je voor dat bedrag krijgt. De pijlen in het midden draaien de vraag om: hoeveel je moet hebben om dat bedrag te ontvangen."
+    },
+    "filters": {
+      "title": "Waar je kunt ruilen",
+      "desc": "Online winkelen vereist een rekening bij die bank of fintech-aanbieder; persoonlijk kunt u aan de balie terecht, daar is geen rekening nodig. Selecteer uw afdeling om alleen de vestigingen bij u in de buurt te bekijken."
+    },
+    "ranking": {
+      "title": "Waar het loont",
+      "desc": "De huizen die het meest opleveren en de huizen die het goedkoopst verkocht worden, met wat je ervoor betaalt of ervoor krijgt. Tik op een huis om de verkoopgeschiedenis te bekijken."
+    },
+    "frozen": {
+      "title": "Vastgevroren prijzen",
+      "desc": "Het gele icoontje met het aantal dagen geeft aan dat een huis al die tijd dezelfde prijs hanteert: deze prijs kan verouderd zijn. Met deze knop verwijder je ze uit de ranglijst."
     }
   },
   "howItWorks": "Hoe werkt het?",
@@ -1404,15 +1417,15 @@
     "useCode": "of link met een code"
   },
   "dolarRecords": {
-    "title": "De Uruguayaanse dollar: hoogtepunten, dieptepunten en historische gegevens.",
-    "subtitle": "Gegevens en gemiddelden van de officiële dollarwisselkoers.",
-    "max": "Hoogste ooit",
-    "min": "Laagste punt ooit",
+    "title": "Hoogste en laagste koers van de dollar in de afgelopen 6 maanden",
+    "subtitle": "De afgelopen 6 maanden is de officiële dollarwisselkoers gewijzigd.",
+    "max": "Hoogtepunt in deze periode",
+    "min": "Periode dieptepunt",
     "yearAgo": "1 jaar geleden",
     "monthlyAvg": "Periodegemiddelde",
-    "noData": "Er zijn nog geen historische gegevens beschikbaar.",
-    "metaTitle": "De Uruguayaanse dollar: hoogtepunten, dieptepunten en historische gegevens.",
-    "metaDescription": "Hoogste en laagste koers ooit van de Uruguayaanse dollar, de waarde van een jaar geleden en het gemiddelde over deze periode, gebaseerd op de officiële koers van de Uruguayaanse Centrale Bank (BCU).",
+    "noData": "Er zijn nog geen gegevens beschikbaar voor deze periode.",
+    "metaTitle": "Hoogste en laagste dollarwaarde over 6 maanden",
+    "metaDescription": "De hoogste en laagste koers van de dollar in de afgelopen 6 maanden, met vermelding van de datum, plus het gemiddelde over die periode, gebaseerd op de door BCU gepubliceerde dollarwisselkoers.",
     "seeMoreIntro": "Controleer de",
     "seeToday": "dollarwisselkoers vandaag",
     "seeMoreOr": "of de",
@@ -1429,8 +1442,11 @@
     "title": "Hoeveel bespaar je door te vergelijken?",
     "amount": "Bedrag in dollars",
     "saving": "Je bespaart",
-    "vsAvg": "De beste woning kiezen versus het marktgemiddelde.",
-    "noData": "Laadsnelheden…"
+    "noData": "Laadsnelheden…",
+    "presets": "Snelle hoeveelheden",
+    "pct": "{pct} % onder het gemiddelde",
+    "bestLine": "Bij {house}, {rate} per dollar",
+    "avgLine": "Gemiddeld genomen {count}-huizen ({rate})"
   },
   "dolarHoy": {
     "nav": "Dollar vandaag",
@@ -1828,7 +1844,7 @@
     "importarCategorias": "Importeren per categorie (wat elk artikel betaalt)",
     "impuestoTemu": "Temu-belasting (aankopen in het buitenland)",
     "buscarConIa": "Zoek naar huurwoningen, auto's of producten met behulp van AI.",
-    "mcpIneUruguay": "INE-statistieken voor je AI (MCP)",
+    "mcpIneUruguay": "INE-statistieken voor uw AI (MCP)",
     "odooTipoDeCambio": "Wisselkoersen in Odoo",
     "asistenteIa": "AI-assistent (gratis)",
     "franquiciaAduana": "Douanevrijstelling (moet ik btw betalen?)",
@@ -2465,6 +2481,12 @@
       "openThread": "Openen op Reddit",
       "none": "Nog geen antwoord."
     },
+    "drafts": {
+      "title": "Wat het antwoord zou hebben gegeven",
+      "subtitle": "De door de bot opgestelde antwoorden doorstonden alle controles — onderbouwde cijfers, een reviewer die bevestigde dat de pagina de vraag beantwoordde, een werkende link — maar werden nooit verzonden: het account heeft geen toestemming om op Reddit te posten. De tekst is exact zoals die verzonden zou zijn, zonder bewerkingen.",
+      "badge": "Niet verzonden",
+      "more": "Toon {n} meer"
+    },
     "subs": {
       "title": "Waar het antwoord geeft"
     },
@@ -2622,5 +2644,12 @@
   "sucursalesHeading": "{origin} in {location}: vestigingen en openingstijden",
   "sucursalesHeadingAll": "{origin}: vestigingen en openingstijden in Uruguay",
   "sucursalesCountSource": "{count}-filialen volgens het BCU-register",
-  "sucursalesBcuLink": "Bekijk de instelling bij de BCU."
+  "sucursalesBcuLink": "Bekijk de instelling bij de BCU.",
+  "converterLive": {
+    "hint": "De resultaten worden automatisch bijgewerkt.",
+    "cta": "Kijk waar het loont"
+  },
+  "frozenFilter": {
+    "label": "Verberg bevroren prijzen"
+  }
 }

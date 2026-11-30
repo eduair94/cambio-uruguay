@@ -30,11 +30,29 @@ describe('home spacing on a phone', () => {
     expect(home).toMatch(/best-rates-card pa-0 pa-sm-4/)
   })
 
-  it('keeps the section rhythm at 32 px on a phone', () => {
-    expect(home).toMatch(/--section-pad: clamp\(32px,/)
+  // 2026-11-30: one rhythm for every top-level block. 32 px a side with an 8vw ramp to 104 put
+  // 208 px between two bands on a desktop, and the sections that brought Vuetify's own `py-*` or
+  // sat in a `py-4` slot measured 46–112 px apart on a phone and 55–196 px on a desktop.
+  it('keeps one section rhythm: 48 px between sections on a phone, 80 on a desktop', () => {
+    expect(home).toMatch(/--section-pad: clamp\(24px, 3\.5vw, 40px\)/)
+    expect(home).toMatch(
+      /\.home-container > section:not\(\.hero-section\) \{\s*padding-block: var\(--section-pad\) !important;/
+    )
+    expect(home).toMatch(
+      /\.home-container > \.home-slot \{\s*padding-block: var\(--section-pad\) !important;/
+    )
+    // The container inside a section adds no vertical padding of its own.
+    expect(home).toMatch(
+      /\.home-container > section:not\(\.hero-section\) > :deep\(\.v-container[:)]/
+    )
+    expect(home).toMatch(/\.home-container > \.home-slot:empty \{\s*display: none;/)
     expect(home).not.toMatch(/class="section-head mb-8"/)
-    // A section padded by a bare `py-12` is 48 px on a phone again.
-    const bare = [...home.matchAll(/<section[^>]*>/g)].filter(m => / py-12[ "]/.test(m[0]))
-    expect(bare).toEqual([])
+    // No section of the page sets its own vertical padding: the rule above is the only one.
+    const own = [...home.matchAll(/<section[^>]*>/g)].filter(m =>
+      /\bpy-(?:sm-|md-)?\d+\b/.test(m[0])
+    )
+    expect(own.map(m => m[0])).toEqual([])
+    // The slots between sections pad like a section, not with a container utility.
+    expect(home).not.toMatch(/<VContainer class="py-[04]">/)
   })
 })

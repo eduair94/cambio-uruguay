@@ -262,7 +262,8 @@
     "updated": "Päivitetään 10 minuutin välein",
     "reviews": "Trustpilot-arvostelut",
     "since": "Verkossa {year}:sta lähtien",
-    "sinceAria": "Internet Archiven tallentamat kopiot sivustosta {date}:n jälkeen"
+    "sinceAria": "Internet Archiven tallentamat kopiot sivustosta {date}:n jälkeen",
+    "updatedAria": "Katso, milloin kutakin taloa viimeksi päivitettiin"
   },
   "a11y": {
     "swap": "Vaihda valuuttoja",
@@ -492,33 +493,45 @@
     "cta": "Vertaile hintoja"
   },
   "tour": {
-    "start": "Tee kierros",
+    "start": "Miten se toimii? (30 sekuntia)",
     "next": "Seuraava",
     "prev": "Takaisin",
     "done_btn": "Tehty",
     "welcome": {
-      "title": "Tervetuloa Cambio Uruguay:aan",
-      "desc": "30 sekunnin opas parhaan vaihtokurssin löytämiseen. Sulje se milloin tahansa."
-    },
-    "converter": {
-      "title": "Live-muunnin",
-      "desc": "Muunna dollari ja yli 14 valuuttaa tämän päivän reaalikurssilla."
-    },
-    "recommend": {
-      "title": "Minne kannattaa vaihtaa?",
-      "desc": "Kerromme sinulle, mikä vaihtopalvelu maksaa sinulle eniten."
-    },
-    "promo": {
-      "title": "Katso, miten se toimii",
-      "desc": "Lyhyt katsaus siihen, miksi vertailu ennen muutosta kannattaa."
-    },
-    "theme": {
-      "title": "Vaalea vai tumma",
-      "desc": "Vaihda teema mieleiseksesi tästä."
+      "title": "Näin löydät parhaan hinnan",
+      "desc": "Muuntimen läpikäynti alle minuutissa. Sulje se milloin haluat."
     },
     "done": {
-      "title": "Valmiina tallentamaan!",
-      "desc": "Tutustu vertailuun, työkaluihin ja karttaan valikosta. Hyviä vaihtohetkiä!"
+      "title": "Tehty!",
+      "desc": "Nähdäksesi sen uudelleen, painike on muuntimen yläpuolella. Onnea vaihtoon!"
+    },
+    "amount": {
+      "title": "Paljonko vaihdat?",
+      "desc": "Kirjoita summa tai napauta pikanäppäintä. Tulos päivittyy kirjoittaessasi: sinun ei tarvitse painaa mitään."
+    },
+    "currencies": {
+      "title": "Mikä valuutta, mihin",
+      "desc": "Valitse \"Lähettäjä\" ja \"Vastaanottaja\". Niiden välissä oleva pyöreä painike vaihtaa vaihtoehdot: dollareiden ostamisesta myymiseen."
+    },
+    "house": {
+      "title": "Joku tietty talo?",
+      "desc": "Jätä \"Paras\" nähdäksesi markkinoiden parhaan hinnan tai valitse pankkisi tai valuutanvaihtopisteesi nähdäksesi oman."
+    },
+    "result": {
+      "title": "Tulos",
+      "desc": "Mitä saat tuolla hinnalla. Keskellä olevat nuolet kääntävät kysymyksen: kuinka paljon tarvitset saadaksesi kyseisen summan."
+    },
+    "filters": {
+      "title": "Missä voit vaihtaa",
+      "desc": "Verkossa asiointi vaatii tilin kyseisessä pankissa tai fintech-yrityksessä; henkilökohtaisesti asioidessa tiskillä ei tiliä tarvita. Valitse osastosi nähdäksesi vain lähelläsi olevat palvelut."
+    },
+    "ranking": {
+      "title": "Missä se kannattaa",
+      "desc": "Eniten maksavat ja halvimmin myyvät talot sekä niiden hinta ja saatavuus. Napauta yhtä taloa nähdäksesi sen historian."
+    },
+    "frozen": {
+      "title": "Jäädytetyt hinnat",
+      "desc": "Keltainen merkki päivillä merkitsee talon, jonka hinta on ollut sama tietyn ajan: se voi olla vanhentunut. Tämä painike poistaa sen listalta."
     }
   },
   "howItWorks": "Miten se toimii?",
@@ -1404,15 +1417,15 @@
     "useCode": "tai linkitä koodilla"
   },
   "dolarRecords": {
-    "title": "Dollari Uruguayssa: nousut, laskut ja historialliset tiedot",
-    "subtitle": "Dollarin virallisen vaihtokurssin tiedot ja keskiarvot.",
-    "max": "Kaikkien aikojen ennätys",
-    "min": "Kaikkien aikojen pohjalukemat",
+    "title": "Dollarin nousu ja lasku viimeisen 6 kuukauden aikana",
+    "subtitle": "Viimeisen 6 kuukauden aikana virallinen käteisdollarin kurssi.",
+    "max": "Ajanjakson huippu",
+    "min": "Jakson pohja",
     "yearAgo": "1 year ago",
     "monthlyAvg": "Jakson keskiarvo",
-    "noData": "Historiatietoja ei ole vielä saatavilla.",
-    "metaTitle": "Dollari Uruguayssa: nousut, laskut ja historialliset tiedot",
-    "metaDescription": "Uruguayn dollarin kaikkien aikojen ylin ja alin kurssi, arvo vuoden takaiselta ja ajanjakson keskiarvo, perustuen viralliseen BCU-kurssiin.",
+    "noData": "Ei vielä tietoja kyseiseltä ajanjaksolta.",
+    "metaTitle": "Dollar high and low over 6 months",
+    "metaDescription": "Dollarin ylin ja alin kurssi viimeisen 6 kuukauden ajalta, kukin päivämäärän kera, sekä kauden keskiarvo BCU:n julkaiseman käteisdollarin kurssiin perustuen.",
     "seeMoreIntro": "Tarkista",
     "seeToday": "dollarin vaihtokurssi tänään",
     "seeMoreOr": "tai",
@@ -1429,8 +1442,11 @@
     "title": "Paljonko säästät vertailemalla?",
     "amount": "Summa dollareissa",
     "saving": "Säästät",
-    "vsAvg": "parhaan talon valitseminen verrattuna markkinoiden keskiarvoon",
-    "noData": "Ladataan hintoja…"
+    "noData": "Ladataan hintoja…",
+    "presets": "Nopeat määrät",
+    "pct": "{pct} % keskiarvon alapuolella",
+    "bestLine": "{house}-hintaan, {rate} dollaria kohden",
+    "avgLine": "{count}-talojen keskiarvolla ({rate})"
   },
   "dolarHoy": {
     "nav": "Dollari tänään",
@@ -1828,7 +1844,7 @@
     "importarCategorias": "Tuonti luokittain (mitä kukin tuote maksaa)",
     "impuestoTemu": "Temu-vero (ulkomaiset ostot)",
     "buscarConIa": "Hae vuokra-autoja, autoja tai tuotteita tekoälyn avulla",
-    "mcpIneUruguay": "INE:n tilastot tekoälyllesi (MCP)",
+    "mcpIneUruguay": "INE-tilastot tekoälyllesi (MCP)",
     "odooTipoDeCambio": "Valuuttakurssit Odoossa",
     "asistenteIa": "Tekoälyavustaja (ilmainen)",
     "franquiciaAduana": "Tullivähennys (maksanko arvonlisäveroa?)",
@@ -2465,6 +2481,12 @@
       "openThread": "Avaa Redditissä",
       "none": "Mitään ei ole vielä vastattu."
     },
+    "drafts": {
+      "title": "Mitä se olisi vastannut",
+      "subtitle": "Botin laatimat vastaukset, jotka läpäisivät kaikki tarkastukset – lähteistä saadut luvut, sivun vastauksen vahvistanut arvostelija, live-linkki – mutta joita ei koskaan lähetetty: tilillä ei ole oikeutta julkaista Redditissä. Teksti on juuri sitä, mikä olisi pitänyt julkaista muokkaamattomana.",
+      "badge": "Ei lähetetty",
+      "more": "Näytä lisää {n}:aa"
+    },
     "subs": {
       "title": "Missä se vastaa"
     },
@@ -2622,5 +2644,12 @@
   "sucursalesHeading": "{origin} {location}: konttorit ja aukioloajat",
   "sucursalesHeadingAll": "{origin}: konttorit ja aukioloajat Uruguayssa",
   "sucursalesCountSource": "{count}-haarat BCU-rekisterin mukaan",
-  "sucursalesBcuLink": "katso laitos BCU:ssa"
+  "sucursalesBcuLink": "katso laitos BCU:ssa",
+  "converterLive": {
+    "hint": "Tulos päivittyy itsestään",
+    "cta": "Katso, mistä se kannattaa"
+  },
+  "frozenFilter": {
+    "label": "Piilota jäädytetyt hinnat"
+  }
 }

@@ -553,7 +553,9 @@ icon tiles the home had accumulated, all of which this document already banned.
 - **The set** (`app/public/img/grabados/`): `rambla.webp` (the Rambla with the Palacio Salvo, 1534 ×
   400) and `rambla-800.webp` for phones; four step vignettes `paso-monedas`, `paso-monto`,
   `paso-pizarra`, `paso-casa`; `plano-ciudad-vieja.webp` (the peninsula's grid with a compass rose);
-  `farol.webp` (a lamp of the Ciudad Vieja and a lost coin, on the error page); `archivo.webp` (a
+  `farol.webp` (a lamp of the Ciudad Vieja and a lost coin, on the error page); `balanza.webp` (a
+  balance scale on an exchange counter, coins in both pans, beside the home's "¿Cuánto ahorrás
+  comparando?" card, as a mask at 0.7); `archivo.webp` (a
   library card-catalogue with one drawer of blank cards open and an hourglass on top, beside the
   heading of `/acerca#trayectoria`); and the round trip of `/conviene-pasar-dolares-a-pesos-uruguay`,
   one per station: `ida-vender.webp` (folded notes and a bell on an exchange counter),
@@ -566,6 +568,15 @@ icon tiles the home had accumulated, all of which this document already banned.
   quill drawing a curve; lazy `<img>` above their labels) and `guilloche.webp`, a banknote guilloche
   rosette used only as a watermark: behind a drawing or cut by a panel's corner, never behind a
   line of text, at 0.1–0.14 opacity.
+- **The one engraving that moves** (`app/public/videos/grabado-casas-de-cambio.mp4`, 6.25 s, no
+  audio, with its first frame as a lazy `.webp` poster): a street of the Ciudad Vieja with five
+  exchange houses, animated from a still made the same way. It is not ink-only, it keeps its paper
+  (`#f9ebdd`), so it is framed as a printed plate (a double Map Ink hairline at 4px radius) and, in
+  dark, printed in negative (`invert(1) hue-rotate(180deg)`). It plays once when it scrolls into
+  view and rests on its last frame, three people each at a different house; never a loop. A clip
+  only ships if no figure merges, appears or vanishes and no detail dissolves: the camera is locked
+  off because a moving one made the model invent what it uncovered
+  (`docs/superpowers/specs/2026-11-29-home-video-grabado-design.md`).
 - **Evidence is never drawn.** Where a page proves something with an image — the captures of the
   site's archived copies in `/acerca#trayectoria` (`public/img/trayectoria/`) — the image is a
   capture and only a capture, framed by a hairline. The engraving next to it is the ornament; no

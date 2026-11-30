@@ -262,7 +262,8 @@
     "updated": "Aktualizováno každých 10 minut",
     "reviews": "Recenze Trustpilotu",
     "since": "Online od {year}",
-    "sinceAria": "Kopie webu uložené Internetovým archivem od {date}"
+    "sinceAria": "Kopie webu uložené Internetovým archivem od {date}",
+    "updatedAria": "Podívejte se, kdy byl každý dům naposledy aktualizován"
   },
   "a11y": {
     "swap": "Swap měn",
@@ -492,33 +493,45 @@
     "cta": "Porovnat ceny"
   },
   "tour": {
-    "start": "Vydejte se na prohlídku",
+    "start": "Jak to funguje? (30 s)",
     "next": "Další",
     "prev": "Zadní",
     "done_btn": "Hotovo",
     "welcome": {
-      "title": "Vítejte na Cambio Uruguay",
-      "desc": "30sekundová ukázka toho, jak získat nejlepší směnný kurz. Můžete ji kdykoli zavřít."
-    },
-    "converter": {
-      "title": "Živý převodník",
-      "desc": "Převeďte dolar a více než 14 měn za dnešní reálný kurz."
-    },
-    "recommend": {
-      "title": "Kde se převléknout?",
-      "desc": "Řekneme vám, která směnárna vám za vaše peníze vyplatí nejlépe."
-    },
-    "promo": {
-      "title": "Podívejte se, jak to funguje",
-      "desc": "Rychlý pohled na to, proč se vyplatí porovnat před změnou."
-    },
-    "theme": {
-      "title": "Světlé nebo tmavé",
-      "desc": "Zde si můžete změnit téma podle svých představ."
+      "title": "Jak najít nejlepší kurz",
+      "desc": "Procházka převodníkem za méně než minutu. Zavřete ho, kdykoli budete chtít."
     },
     "done": {
-      "title": "Připraveni k uložení!",
-      "desc": "Prozkoumejte porovnávač, nástroje a mapu z nabídky. Přejeme vám příjemnou výměnu!"
+      "title": "Hotovo!",
+      "desc": "Chcete-li to vidět znovu, tlačítko je nad převodníkem. Přeji vám šťastnou výměnu!"
+    },
+    "amount": {
+      "title": "Kolik si vyměňujete?",
+      "desc": "Zadejte částku nebo klepněte na zkratku. Výsledek se aktualizuje během psaní: není třeba nic stisknout."
+    },
+    "currencies": {
+      "title": "Do jaké měny, do které",
+      "desc": "Vyberte „Od“ a „Do“. Kulaté tlačítko mezi nimi je přepíná: z nákupu dolarů na jejich prodej."
+    },
+    "house": {
+      "title": "Konkrétní dům?",
+      "desc": "Nechte možnost „Nejlepší“ a podívejte se na nejlepší kurz na trhu, nebo si vyberte svou banku či směnárnu a podívejte se na její vlastní."
+    },
+    "result": {
+      "title": "Výsledek",
+      "desc": "Kolik při této sazbě dostanete. Šipky uprostřed obracejí otázku: kolik potřebujete k obdržení dané částky."
+    },
+    "filters": {
+      "title": "Kde si můžete vyměnit",
+      "desc": "Online vyžaduje účet v dané bance nebo fintech firmě; osobně je to na přepážce, účet není potřeba. Vyberte si své oddělení a uvidíte pouze to, co je ve vaší blízkosti."
+    },
+    "ranking": {
+      "title": "Kde se to vyplatí",
+      "desc": "Domy, které platí nejvíce, a ty, které se prodávají nejlevněji, s ohledem na to, co u každého z nich zaplatíte nebo dostanete. Klepnutím na jeden z nich zobrazíte jeho historii."
+    },
+    "frozen": {
+      "title": "Zmrazené ceny",
+      "desc": "Žlutý odznak s počtem dnů označuje dům, který zveřejňuje stejnou cenu po tak dlouhou dobu: cena může být zastaralá. Toto tlačítko jej vyřadí z hodnocení."
     }
   },
   "howItWorks": "Jak to funguje?",
@@ -1404,15 +1417,15 @@
     "useCode": "nebo odkaz s kódem"
   },
   "dolarRecords": {
-    "title": "Dolar v Uruguayi: maxima, minima a historická data",
-    "subtitle": "Záznamy a průměry oficiálního směnného kurzu dolaru.",
-    "max": "Historické maximum",
-    "min": "Historické minimum",
+    "title": "Nejvyšší a nejnižší kurz dolaru za posledních 6 měsíců",
+    "subtitle": "Oficiální kurz hotovostního dolaru za posledních 6 měsíců.",
+    "max": "Období maxima",
+    "min": "Minimum období",
     "yearAgo": "Před 1 rokem",
     "monthlyAvg": "Průměr období",
-    "noData": "Zatím nejsou k dispozici žádná historická data.",
-    "metaTitle": "Dolar v Uruguayi: maxima, minima a historická data",
-    "metaDescription": "Historické maximum a minimum dolaru v Uruguayi, hodnota z doby před jedním rokem a průměr za dané období, na základě oficiálního kurzu BCU.",
+    "noData": "Za dané období zatím nejsou k dispozici žádná data.",
+    "metaTitle": "Nejvyšší a nejnižší kurz dolaru za 6 měsíců",
+    "metaDescription": "Nejvyšší a nejnižší kurz dolaru za posledních 6 měsíců, každý s datem, plus průměr za dané období, z kurzu hotovostního dolaru zveřejněného BCU.",
     "seeMoreIntro": "Zkontrolujte",
     "seeToday": "směnný kurz dolaru dnes",
     "seeMoreOr": "nebo",
@@ -1429,8 +1442,11 @@
     "title": "Kolik ušetříte porovnáním?",
     "amount": "Částka v dolarech",
     "saving": "Ušetříte",
-    "vsAvg": "výběr nejlepšího domu oproti průměru trhu",
-    "noData": "Načítání sazeb…"
+    "noData": "Načítání sazeb…",
+    "presets": "Rychlé částky",
+    "pct": "{pct} % pod průměrem",
+    "bestLine": "Za {house}, {rate} za dolar",
+    "avgLine": "V průměru domů {count} ({rate})"
   },
   "dolarHoy": {
     "nav": "Dolar dnes",
@@ -2465,6 +2481,12 @@
       "openThread": "Otevřít na Redditu",
       "none": "Zatím nic neodpověděli."
     },
+    "drafts": {
+      "title": "Co by to odpovědělo",
+      "subtitle": "Odpovědi, které bot sepsal a které prošly všemi kontrolami – údaje o zdrojích, recenzent potvrzující odpověď na otázku, aktivní odkaz – ale nikdy nebyly odeslány: účet nesmí zveřejňovat příspěvky na Redditu. Text je přesně takový, jaký by byl zveřejněn, jen neupravený.",
+      "badge": "Neodesláno",
+      "more": "Zobrazit více {n}"
+    },
     "subs": {
       "title": "Kde odpovídá"
     },
@@ -2622,5 +2644,12 @@
   "sucursalesHeading": "{origin} v {location}: pobočky a otevírací doba",
   "sucursalesHeadingAll": "{origin}: pobočky a otevírací doba v Uruguayi",
   "sucursalesCountSource": "Pobočky {count} podle registru BCU",
-  "sucursalesBcuLink": "podívejte se na instituci na BCU"
+  "sucursalesBcuLink": "podívejte se na instituci na BCU",
+  "converterLive": {
+    "hint": "Výsledek se aktualizuje sám",
+    "cta": "Podívejte se, kde se to vyplatí"
+  },
+  "frozenFilter": {
+    "label": "Skrýt zmrazené ceny"
+  }
 }

@@ -70,7 +70,7 @@
                     <VCol cols="12" lg="6" class="converter-col converter-col--form">
                       <!-- Amount Input -->
                       <VRow class="mb-0 mb-md-4">
-                        <VCol cols="12" md="6">
+                        <VCol cols="12" md="6" data-tour="amount">
                           <VTextField
                             :model-value="amountDisplay"
                             hide-details
@@ -100,7 +100,7 @@
                             </VChip>
                           </div>
                         </VCol>
-                        <VCol cols="12" md="6">
+                        <VCol cols="12" md="6" data-tour="house">
                           <VAutocomplete
                             v-model="selectedExchangeHouseInput"
                             hide-details
@@ -117,7 +117,7 @@
                       </VRow>
 
                       <!-- Currency Selection Row -->
-                      <VRow class="currency-row" align="center">
+                      <VRow class="currency-row" align="center" data-tour="currencies">
                         <VCol cols="12" md="5">
                           <div class="currency-section">
                             <VAutocomplete
@@ -135,20 +135,28 @@
                           </div>
                         </VCol>
 
-                        <VCol cols="12" md="2" class="text-center pa-0 pa-md-3">
-                          <div class="swap-btn_container">
-                            <VBtn
-                              icon
-                              variant="outlined"
-                              :size="mobile ? 'small' : 'large'"
-                              color="primary"
+                        <!-- One round control between the two currencies. It applies at once
+                             (the converter is live), turns half a turn per press so the reader
+                             sees that something swapped, and on a phone, where the two fields
+                             stack, it sits on a hairline between them with the arrows upright. -->
+                        <VCol cols="12" md="2" class="swap-col">
+                          <div class="swap-btn_container" data-tour="swap">
+                            <button
+                              type="button"
                               class="swap-btn"
                               data-testid="swap-btn"
                               :aria-label="t('a11y.swap')"
+                              :title="t('a11y.swap')"
                               @click="swapCurrencies"
                             >
-                              <VIcon>mdi-swap-horizontal</VIcon>
-                            </VBtn>
+                              <VIcon
+                                class="swap-btn__icon"
+                                :style="{ transform: `rotate(${swapTurns * 180}deg)` }"
+                                size="22"
+                              >
+                                mdi-swap-horizontal
+                              </VIcon>
+                            </button>
                           </div>
                         </VCol>
 
@@ -190,18 +198,30 @@
                         </VChip>
                       </div>
 
-                      <VCardActions class="d-flex justify-end pa-0 pt-md-3 pb-3">
+                      <!-- The result follows every keystroke, swap and pick (Clarity, 15-29/11/2026:
+                           17 of 28 recorded converters tapped "Encontrar mejor cotización" after
+                           each change, one of them 15 times in three minutes, because nothing
+                           moved until they did). So the button no longer computes: it takes the
+                           reader to the ranking, which is the question it was named after. -->
+                      <VCardActions class="convert-actions pa-0 pt-md-3 pb-3">
+                        <span class="live-hint" data-testid="live-hint">
+                          <VIcon
+                            size="16"
+                            class="live-hint__icon"
+                            icon="mdi-lightning-bolt-outline"
+                          />
+                          {{ t('converterLive.hint') }}
+                        </span>
                         <VBtn
                           color="primary"
                           variant="elevated"
                           size="large"
-                          :loading="loading"
-                          class="w-100 w-md-auto mt-2 mt-md-0 px-5 convert-btn"
+                          class="convert-btn px-5"
                           data-testid="convert-btn"
-                          @click.prevent="updateExchange"
+                          @click.prevent="goToRanking"
                         >
-                          <VIcon start>mdi-calculator</VIcon>
-                          {{ t('findBestRate') }}
+                          {{ t('converterLive.cta') }}
+                          <VIcon end>mdi-arrow-down</VIcon>
                         </VBtn>
                       </VCardActions>
                     </VCol>
@@ -376,7 +396,10 @@
                        grid, the top houses list, the house selector and the
                        converter's best rate — a price in a department you
                        cannot reach is noise, not an option. -->
-                  <div class="channel-filter d-flex flex-column align-center mt-6 mb-2">
+                  <div
+                    class="channel-filter d-flex flex-column align-center mt-6 mb-2"
+                    data-tour="filters"
+                  >
                     <div class="channel-filter__controls d-flex flex-wrap align-center ga-3">
                       <VBtnToggle
                         :model-value="channelFilter"
@@ -415,6 +438,30 @@
                         data-testid="home-department"
                         @update:model-value="onDepartmentChange"
                       />
+                      <!-- A board that has published the same price for days drifts to the end
+                           of the distribution as the market moves, so it is the one most likely
+                           to top a "cheapest" list. The chip on each card says so; this hides
+                           them for the reader who would rather not chase one. Off by default:
+                           a quiet board can be a real price. -->
+                      <VChip
+                        v-if="frozenInView > 0 || hideFrozen"
+                        :variant="hideFrozen ? 'flat' : 'outlined'"
+                        :color="hideFrozen ? 'warning' : undefined"
+                        class="frozen-filter"
+                        role="switch"
+                        :aria-checked="hideFrozen ? 'true' : 'false'"
+                        data-testid="home-hide-frozen"
+                        data-tour="frozen"
+                        @click="toggleHideFrozen"
+                      >
+                        <VIcon start size="18">
+                          {{ hideFrozen ? 'mdi-check' : 'mdi-snowflake-off' }}
+                        </VIcon>
+                        {{ t('frozenFilter.label') }}
+                        <span v-if="frozenInView > 0" class="frozen-filter__count">{{
+                          frozenInView
+                        }}</span>
+                      </VChip>
                     </div>
                     <p class="channel-filter__hint text-caption text-grey-lighten-1 mt-2 mb-0">
                       {{ t('channelFilter.hint') }}
@@ -468,7 +515,7 @@
                       :excluded-count="recommendationExcludedCount"
                       :selected-off-market="selectedQuoteOffMarket"
                     />
-                    <VRow class="best-rates-grid">
+                    <VRow id="donde-conviene" class="best-rates-grid" data-tour="ranking">
                       <VCol v-if="primaryRatesForSubject.length" cols="12" lg="6">
                         <!-- First card: current intent (sell or buy) -->
                         <VCard
@@ -698,6 +745,13 @@
                 <h3 class="house-name">{{ exchange.name }}</h3>
                 <div class="house-rate">{{ formatCurrency(exchange.rate) }}</div>
                 <div class="house-meta">1 {{ exchange.code }}</div>
+                <!-- The same warning as the converter's ranking: this list is sorted by price
+                     too, so a board that stopped moving climbs it for the same reason. -->
+                <StaleRateChip
+                  :entry="frozenFor(exchange.origin, exchange.code, exchange.boardType)"
+                  dense
+                  class="house-stale mt-2"
+                />
                 <div class="house-cta">
                   {{ t('historico') }}
                   <VIcon size="14">mdi-arrow-right</VIcon>
@@ -710,7 +764,7 @@
     </section>
 
     <!-- The homepage's single manual promotion follows the main rate lookup. -->
-    <VContainer class="py-4">
+    <VContainer class="home-slot">
       <!-- Labelled as advertising, so an ad-free account does not get it (utils/adFree.ts). -->
       <ConLaTuyaBanner v-if="viewerShowsAds(adFreeViewer)" />
       <!-- La fila patrocinada: un bloque APARTE del ranking de arriba, nunca dentro de
@@ -721,7 +775,7 @@
 
     <!-- Nearby Casa Finder Banner - flagship tourist tool, links to the
          dedicated smart nearby-finder page. -->
-    <section v-reveal class="nearby-finder-banner py-8 py-sm-10">
+    <section v-reveal class="nearby-finder-banner">
       <VContainer>
         <VCard class="nearby-finder-card pa-6 pa-md-10" elevation="0">
           <img
@@ -762,14 +816,14 @@
          sitio y casi nadie llega hasta el final. Va después de las cotizaciones, el ranking de
          casas y el buscador de casas cercanas —lo que la visita vino a resolver— y nunca entre el
          conversor y su resultado. Reserva su alto y se colapsa si AdSense no tiene qué servir. -->
-    <VContainer class="py-0">
+    <VContainer class="home-slot">
       <AdSlot placement="content-end" class="home-ad" />
     </VContainer>
 
-    <!-- Promo video: short branded clip, lazy + autoplay-in-view (muted), the
-         visitor can tap to unmute. Sits between the rates and the how-it-works
-         steps so it reinforces "compare before you change" organically. -->
-    <section v-reveal class="promo-section py-8 py-sm-12">
+    <!-- Promo video: the engraved street of exchange houses (PromoVideo.vue), plays once
+         when it scrolls into view and rests on its last frame. Sits between the rates and
+         the how-it-works steps so it reinforces "compare before you change" organically. -->
+    <section v-reveal class="promo-section">
       <VContainer>
         <VRow justify="center">
           <VCol cols="12" md="10" lg="9" class="text-center mb-6">
@@ -889,7 +943,7 @@
     <!-- FAQ Section - data-grounded FAQ + single FAQPage JSON-LD via FaqBlock -->
     <FaqBlock
       v-if="homeFaqItems.length"
-      class="faq-section section-band py-8 py-sm-12"
+      class="faq-section section-band"
       :items="homeFaqItems"
       :heading="t('faq.title')"
     />
@@ -900,7 +954,7 @@
          (`sitetoppages.guides`, ver docs/analytics/PAGE_RANKING.md), así que se actualiza sola.
          Sólo en español: las guías son páginas en español. En el HTML del servidor, para que los
          enlaces cuenten. -->
-    <section v-if="homeGuides.length" class="home-guides-section py-8 py-sm-12">
+    <section v-if="homeGuides.length" class="home-guides-section">
       <VContainer>
         <VRow>
           <VCol cols="12" class="section-head mb-4 mb-sm-8">
@@ -1017,7 +1071,7 @@
          inbound internal links. Rendered from the SSR rate rows, so these links
          are in the server HTML, and every origin comes from live localData, so
          none of them can 404. -->
-    <section v-if="hubCasas.length" v-reveal class="casa-hubs-section py-8 py-sm-12">
+    <section v-if="hubCasas.length" v-reveal class="casa-hubs-section">
       <VContainer>
         <VRow>
           <VCol cols="12" class="text-center mb-6">
@@ -1154,11 +1208,10 @@ import { prLabel } from '~/utils/pageRanking'
 import { viewerShowsAds } from '~/utils/adFree'
 import { topicOf, type TopPageRow, type TopPagesSnapshot } from '~/utils/topPages'
 import DirectionToggle from '@/components/DirectionToggle.vue'
-import { computed, onBeforeUnmount, onMounted, onServerPrefetch, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, onServerPrefetch, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { HOME_FAQ_IDS, type FaqItem } from '~/utils/faqAnswers'
 import { quotesForCurrency, rankUsableQuotes, type CurrencyCode } from '~/utils/currencyPages'
-import { useDisplay } from 'vuetify'
 import {
   convert as convertAmount,
   formatAmount,
@@ -1182,8 +1235,6 @@ import { formatUyuCurrency, keepCurrency } from '@/utils/homeConverter'
 // An ad-free account (/cuenta/sin-publicidad) does not get the promotion labelled as advertising.
 const adFreeViewer = useAdFreeViewer()
 const HOME_GUIDES = 6
-
-const { mobile } = useDisplay()
 
 // Scroll reveals use the app-wide `v-reveal` directive (plugins/reveal.ts, on Motion). Until
 // 2026-11-28 this page registered @vueuse/motion + popmotion (~30 KB) for itself, and its cards
@@ -1226,6 +1277,33 @@ interface Feature {
 const { t, locale } = useI18n()
 // Las pizarras que no se mueven, para poder advertirlo en la tarjeta que las publica como #1.
 const { frozenFor } = useFrozenQuotes()
+
+// "Ocultar pizarras congeladas": the reader's own choice, kept in this browser only. Off on the
+// server and on a first visit, so the shared HTML never depends on it.
+const HIDE_FROZEN_KEY = 'cu-hide-frozen'
+const hideFrozen = ref(false)
+onMounted(() => {
+  try {
+    hideFrozen.value = localStorage.getItem(HIDE_FROZEN_KEY) === '1'
+  } catch {
+    // Storage blocked: the filter still works for this visit.
+  }
+})
+const toggleHideFrozen = () => {
+  hideFrozen.value = !hideFrozen.value
+  try {
+    localStorage.setItem(HIDE_FROZEN_KEY, hideFrozen.value ? '1' : '0')
+  } catch {
+    // Storage blocked: nothing to remember.
+  }
+}
+/** The rows the reader still wants to see: all of them, unless frozen boards are hidden. */
+function withoutFrozen<T extends { origin?: string; code?: string; type?: string }>(
+  rows: T[]
+): T[] {
+  if (!hideFrozen.value) return rows
+  return rows.filter(row => !frozenFor(row.origin, row.code, row.type))
+}
 const localePath = useLocalePath()
 // Shared, deduped exchange-rates fetch (the home trend modules use the same
 // `useExchangeRates` cache key) — the calculator reads from it instead of
@@ -1512,7 +1590,6 @@ const round4 = (n: number) => {
   return rounded
 }
 
-const loading = ref<boolean>(false)
 const initialLoading = ref<boolean>(true)
 const realExchangeData = ref<any[]>([])
 const availableCurrencies = ref<string[]>(['USD', 'ARS', 'BRL', 'EUR', 'UYU'])
@@ -1733,11 +1810,13 @@ const topExchanges = computed(() => {
   // put the board frozen since July at 39,55 first while the converter above named another casa.
   // `type` is the house's side: what it pays (`buy`, the user sells) or charges (`sell`).
   const best = (code: string, type: 'buy' | 'sell') =>
-    crownable(
-      currencyData.filter(item => item.code === code),
-      marketFor.value(code),
-      code,
-      type
+    withoutFrozen(
+      crownable(
+        currencyData.filter(item => item.code === code),
+        marketFor.value(code),
+        code,
+        type
+      )
     ).map(item => ({
       source: item.localData?.name || item.origin,
       rate: item[type],
@@ -1746,6 +1825,9 @@ const topExchanges = computed(() => {
       name: item.localData.name,
       code: item.code,
       isRegulated: item.localData.bcu || false,
+      // The board's own variant (counter, eBROU…), which is what the frozen report keys on;
+      // `type` above is the side of the price.
+      boardType: item.type || '',
     }))
 
   let rates = []
@@ -2089,7 +2171,7 @@ const top4SellRatesForSubject = computed(() => {
   const items = filteredExchangeData.value.filter(
     item => item.code === code && item.localData?.name
   )
-  return crownable(items, marketFor.value(code), code, 'buy')
+  return withoutFrozen(crownable(items, marketFor.value(code), code, 'buy'))
     .slice(0, 4)
     .map(item => ({
       origin: item.origin,
@@ -2106,7 +2188,7 @@ const top4BuyRatesForSubject = computed(() => {
   const items = filteredExchangeData.value.filter(
     item => item.code === code && item.localData?.name
   )
-  return crownable(items, marketFor.value(code), code, 'sell')
+  return withoutFrozen(crownable(items, marketFor.value(code), code, 'sell'))
     .slice(0, 4)
     .map(item => ({
       origin: item.origin,
@@ -2114,6 +2196,23 @@ const top4BuyRatesForSubject = computed(() => {
       rate: item.sell,
       type: item.type || '',
     }))
+})
+
+// How many boards the two rankings would show that have not moved for days: the count on the
+// "hide" chip, and the reason the chip appears at all.
+const frozenInView = computed(() => {
+  const code = subjectCode.value
+  if (!code || !filteredExchangeData.value.length) return 0
+  const items = filteredExchangeData.value.filter(
+    item => item.code === code && item.localData?.name
+  )
+  const frozen = new Set<string>()
+  for (const side of ['buy', 'sell'] as const) {
+    for (const row of crownable(items, marketFor.value(code), code, side)) {
+      if (frozenFor(row.origin, row.code, row.type)) frozen.add(`${row.origin}|${row.type || ''}`)
+    }
+  }
+  return frozen.size
 })
 
 // Primary/secondary intent-ordered lists and titles
@@ -2134,11 +2233,13 @@ const secondaryTitle = computed(() =>
     : `${t('bestToSell')} ${subjectCode.value}`
 )
 
-// Swap currencies function
+// Swap currencies. The live watcher applies it; `swapTurns` turns the icon half a turn per press.
+const swapTurns = ref(0)
 const swapCurrencies = () => {
   const temp = selectedCurrencyInput.value
   selectedCurrencyInput.value = selectedTargetCurrencyInput.value
   selectedTargetCurrencyInput.value = temp
+  swapTurns.value++
 }
 
 // Methods
@@ -2210,6 +2311,7 @@ onServerPrefetch(async () => {
 
 // Add cleanup to prevent memory leaks
 onBeforeUnmount(() => {
+  clearTimeout(liveTimer)
   // Clear large data arrays to help garbage collection
   if (realExchangeData.value.length > 0) {
     realExchangeData.value = []
@@ -2252,8 +2354,11 @@ const applyForm = () => {
   }
 }
 
+// GA4 `convert` once the reader settles, not per keystroke: typing "25000" is one conversion.
+const CONVERT_TRACK_IDLE_MS = 1500
+let convertTrackTimer: ReturnType<typeof setTimeout> | undefined
+
 const updateExchange = () => {
-  loading.value = true
   applyForm()
   updateQueryParams()
   // GA4: the converter is the core feature — track usage (currencies + whether a
@@ -2265,17 +2370,48 @@ const updateExchange = () => {
     to: selectedTargetCurrency.value,
     house: selectedExchangeHouse.value || 'best',
   }
-  setTimeout(() => {
-    trackConvert('convert', converted)
-    saveFormData()
-  }, 0)
-  setTimeout(() => {
-    loading.value = false
-  }, 200)
+  setTimeout(() => saveFormData(), 0)
+  clearTimeout(convertTrackTimer)
+  convertTrackTimer = setTimeout(() => trackConvert('convert', converted), CONVERT_TRACK_IDLE_MS)
 }
 
-// Toggle display direction and update input to reflect reverse semantics
+// The converter is live: every change of amount, currency or house recomputes the result and the
+// ranking below it (Clarity 15-29/11/2026: readers typed, tapped the button, typed again; the swap
+// button changed the two fields and left the old result on screen). A short debounce keeps a
+// typed "25000" from rendering the page five times. Writes the page makes itself (restoring the
+// saved form, flipping direction) happen while `liveSuspended` is set and are not conversions.
+// It starts set and is lifted after the mount, once the saved form has been restored.
+let liveSuspended = true
+let liveTimer: ReturnType<typeof setTimeout> | undefined
+watch(
+  [amountInput, selectedCurrencyInput, selectedTargetCurrencyInput, selectedExchangeHouseInput],
+  () => {
+    if (liveSuspended) return
+    clearTimeout(liveTimer)
+    liveTimer = setTimeout(updateExchange, 150)
+  }
+)
+
+// The button under the form: apply what is typed now and go to the answer.
+const goToRanking = () => {
+  clearTimeout(liveTimer)
+  updateExchange()
+  void nextTick(() => {
+    const target = document.getElementById('donde-conviene')
+    if (!target) return
+    const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+    target.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' })
+  })
+}
+
+// Toggle display direction and update input to reflect reverse semantics. The amount it writes
+// back keeps the right-hand figure fixed; the live watcher must not recompute it from the rounded
+// left amount (a cent of drift per flip).
 const toggleDirection = () => {
+  liveSuspended = true
+  void nextTick(() => {
+    liveSuspended = false
+  })
   isForward.value = !isForward.value
   // Keep the right amount fixed; recompute left based on direction
   if (!isForward.value) {
@@ -2352,6 +2488,12 @@ const restoreStoredForm = () => {
   if (filteredExchangeData.value.length) dropSelectedHouseIfFilteredOut()
 }
 onMounted(restoreStoredForm)
+// After the restore above: its writes are flushed (and skipped by the live watcher) before this.
+onMounted(() => {
+  void nextTick(() => {
+    liveSuspended = false
+  })
+})
 
 // SEO Configuration - Comprehensive JSON-LD Schema Markup
 // The day of the server render, from `renderedAt` (payload). `/` is cached at the edge for an
@@ -2734,9 +2876,13 @@ useSeoMeta({
   --good: #2bd47d;
   --radius-lg: 16px;
   --radius-md: 12px;
-  /* 32 px on a phone: at 56 px two sections stood 112 px apart, more than a screen of a 390 px
-     phone spent on nothing every few sections. 8vw takes over from 400 px and caps at 104. */
-  --section-pad: clamp(32px, 8vw, 104px);
+  /* One section rhythm for the whole page: every block at its top level pads itself by this, so
+     two neighbours stand 2 × pad apart — 48 px on a phone, 80 px from 1143 px up. Until
+     2026-11-30 the page mixed three systems: this token at up to 104 px (208 px between two
+     bands), Vuetify's `py-8 py-sm-12` on the sections components bring, and `py-4` containers that
+     kept their 32 px when the promotion they hold rendered nothing; measured gaps ran 46–112 px
+     on a phone and 55–196 px on a desktop. */
+  --section-pad: clamp(24px, 3.5vw, 40px);
 
   background-color: rgb(var(--v-theme-background));
 }
@@ -3074,14 +3220,139 @@ useSeoMeta({
   .currency-section {
     position: relative;
   }
+}
 
-  .swap-btn {
-    transition: all 0.3s ease;
+/* The swap: a 48 px round control in the home's own ink, quiet at rest and blue when it can be
+   pressed. Its icon turns half a turn per press (state, not hover: a hover that spins says nothing
+   about what happened). Below md the two fields stack and the control sits on a hairline between
+   them with the arrows turned upright, instead of floating a filled blue disc over both fields. */
+.swap-col {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
 
-    &:hover {
-      transform: rotate(180deg);
+.swap-btn_container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+}
+
+.swap-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  border: 1px solid rgba(var(--v-theme-primary), 0.5);
+  background: var(--surface);
+  color: rgb(var(--v-theme-link));
+  cursor: pointer;
+  transition:
+    background-color 0.14s cubic-bezier(0.2, 0, 0, 1),
+    border-color 0.14s cubic-bezier(0.2, 0, 0, 1),
+    box-shadow 0.14s cubic-bezier(0.2, 0, 0, 1);
+
+  &:hover {
+    background: rgba(var(--v-theme-primary), 0.14);
+    border-color: rgb(var(--v-theme-primary));
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25);
+  }
+
+  &:focus-visible {
+    outline: 2px solid rgb(var(--v-theme-primary));
+    outline-offset: 2px;
+  }
+}
+
+.swap-btn__icon {
+  transition: transform 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@media (max-width: 959.98px) {
+  .swap-col {
+    padding-block: 0;
+  }
+
+  /* A hairline on each side of the control: the two stacked fields read as one pair. */
+  .swap-btn_container {
+    gap: 12px;
+
+    &::before,
+    &::after {
+      content: '';
+      flex: 1 1 auto;
+      height: 1px;
+      background: var(--hairline);
     }
   }
+
+  .swap-btn {
+    width: 40px;
+    height: 40px;
+  }
+
+  .swap-btn__icon {
+    rotate: 90deg;
+  }
+}
+
+/* The converter's foot: what the result does on its own, and where the button takes you. */
+.convert-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+}
+
+.live-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.8rem;
+  color: var(--ink-soft);
+}
+
+.live-hint__icon {
+  color: rgb(var(--v-theme-success));
+}
+
+/* The button scrolls here; the fixed app bar is 64 px (56 under 768). */
+.best-rates-grid {
+  scroll-margin-top: 80px;
+}
+
+@media (max-width: 599.98px) {
+  .convert-btn {
+    width: 100%;
+  }
+}
+
+.frozen-filter {
+  font-weight: 600;
+}
+
+/* The house card is a flex column that stretches its children; the chip keeps its own width. */
+.house-stale {
+  align-self: flex-start;
+}
+
+.frozen-filter__count {
+  display: inline-grid;
+  place-items: center;
+  min-width: 20px;
+  height: 20px;
+  margin-inline-start: 8px;
+  padding-inline: 4px;
+  border-radius: 999px;
+  background: rgba(var(--v-theme-warning), 0.9);
+  color: #1a1200;
+  font-size: 0.75rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
 }
 
 /* Conversion Result */
@@ -3302,12 +3573,50 @@ useSeoMeta({
 /* Action Button */
 .convert-btn {
   min-width: 180px;
+  margin-inline-start: auto;
   font-weight: 600;
   text-transform: none;
   letter-spacing: 0.5px;
 }
 
 /* ---- Section rhythm: one canvas, optional translucent bands ---- */
+/* Every section at the top level of the page, the ones child components render included (their
+   root carries this page's scope), takes the one padding. `!important` because those components
+   bring Vuetify's `py-8 py-sm-12`, which are !important utilities, and keep them on other pages. */
+.home-container > section:not(.hero-section) {
+  padding-block: var(--section-pad) !important;
+}
+
+/* ...and the section is the only thing that pads: Vuetify's VContainer adds 16 px above and below
+   its content, which put every gap at 2 × pad + 32 (81 px on a phone, 113 on a desktop, measured).
+   Its side padding stays: that is the page gutter. */
+.home-container > section:not(.hero-section) > :deep(.v-container:not(.donation-card)),
+.home-container > .home-slot {
+  padding-top: 0;
+  padding-bottom: 0;
+}
+
+/* Two blocks that brought 24 px of their own to the gap: the donation strip's margin (its
+   hairline and the 24 px under it stay; nothing sits below its text) and the pillar article's
+   closing list (`mb-6`, an !important utility). */
+.home-container > section > :deep(.donation-card) {
+  margin-block: 0;
+  padding-bottom: 0;
+}
+.pillar-article > :last-child,
+.pillar-article > :last-child > li:last-child {
+  margin-bottom: 0 !important;
+}
+.home-container > .home-slot {
+  padding-block: var(--section-pad) !important;
+}
+
+/* A promotion or ad slot that renders nothing leaves no gap behind (an ad-free account, no
+   paid row booked): its children are then only Vue's comment placeholders, which `:empty` ignores. */
+.home-container > .home-slot:empty {
+  display: none;
+}
+
 .top-exchanges-section,
 .how-it-works-section,
 .features-section,
@@ -3315,7 +3624,6 @@ useSeoMeta({
 .pillar-content-section,
 .cta-section {
   position: relative;
-  padding-block: var(--section-pad);
   background: transparent;
 }
 
@@ -3647,25 +3955,6 @@ useSeoMeta({
 }
 
 /* ---- Responsive ---- */
-@media (max-width: 768px) {
-  .swap-btn_container {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    z-index: 10;
-
-    .swap-btn {
-      background: rgb(var(--v-theme-primary));
-      border-color: transparent;
-      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
-
-      i {
-        color: white;
-      }
-    }
-  }
-}
 
 @media (max-width: 600px) {
   /* The converter card pads with `pa-3 pa-sm-6` (12 px on a phone). An 18px !important here
