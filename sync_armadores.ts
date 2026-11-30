@@ -23,8 +23,8 @@ import { googleEntry, readGooglePlaces } from "./classes/armadores/sources/googl
 import { mlEntry, readMlServices } from "./classes/armadores/sources/mercadolibre";
 import { FACEBOOK_DETAIL_REREAD_DAYS, loadArmadores, loadFacebookDetails, saveArmadores, saveFacebookDetails } from "./classes/armadores/store";
 import { ARMADORES_KEY, GOOGLE_EVERY_DAYS, type ArmadorEntry, type ArmadorSnapshot, type ArmadorSource } from "./classes/armadores/types";
-import { FB_ITEM_URL, FacebookSessionError, connectFacebookBrowser, facebookSessionOk, readFacebookPageTexts, sleep } from "./classes/facebook/browser";
-import { acquireFacebookProfile } from "./classes/facebook/lock";
+import { FB_ITEM_URL, FacebookSessionError, connectFacebookBrowser, readFacebookPageTexts, sleep } from "./classes/facebook/browser";
+import { acquireFacebookSeat, facebookAnySessionOk } from "./classes/facebook/instances";
 import { readMarketplaceSearches } from "./classes/facebook/search";
 import type { ArmadorFacebookDetailDocument } from "./classes/models/ArmadorFacebookDetail";
 import { areaLocator } from "./classes/propertyzones/geo";
@@ -113,12 +113,13 @@ async function readFacebookDetails(cards: FacebookCardLike[], day: string, dryRu
     return age > (row.found ? FACEBOOK_DETAIL_REREAD_DAYS : 3);
   };
   const targets = candidates.filter(card => stale(card.id)).slice(0, number("ARMADORES_FB_DETAIL_MAX", 30));
-  if (!targets.length || !(await facebookSessionOk())) return descriptions;
-  const release = await acquireFacebookProfile("currency-armadores-fichas", 10 * 60_000);
-  if (!release) return descriptions;
+  if (!targets.length || !(await facebookAnySessionOk())) return descriptions;
+  const seat = await acquireFacebookSeat("currency-armadores-fichas", 10 * 60_000);
+  if (!seat) return descriptions;
+  const release = seat.release;
   const rows: ArmadorFacebookDetailDocument[] = [];
   try {
-    const browser = await connectFacebookBrowser();
+    const browser = await connectFacebookBrowser(seat.instance?.cdpUrl);
     try {
       for (const card of targets) {
         const texts = await readFacebookPageTexts(browser, FB_ITEM_URL(card.id));

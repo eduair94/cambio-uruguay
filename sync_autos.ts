@@ -39,6 +39,7 @@ import type {
   CarDetail, CarHarvestResult, CarListing, CarModelVocabulary, CarSource, CarSourceResult, RawCarListing, StoredCar,
 } from "./classes/autos/types";
 import { fetchUsdUyuRate } from "./classes/rentals/rate";
+import { previousUsdUyu } from "./classes/autos/rateFallback";
 
 const argument = (name: string): string | undefined =>
   process.argv.find(arg => arg.startsWith(`--${name}=`))?.slice(name.length + 3);
@@ -85,7 +86,15 @@ async function main(): Promise<void> {
   const mlEnabled = sourceEnabled("mercadolibre");
   const now = new Date();
   const maxYear = now.getUTCFullYear() + 1;
-  const usdUyu = await fetchUsdUyuRate();
+  let usdUyu = await fetchUsdUyuRate();
+  if (!(usdUyu > 0) && appDbConfigured()) {
+    // The rates API is down: the last publication's rate, if it is recent (classes/autos/rateFallback.ts).
+    const previous = previousUsdUyu(await loadCatalogMeta().catch(() => null), now);
+    if (previous) {
+      console.warn(`[autos] sin cotización en vivo; se usa la de la última publicación: ${previous.rate} (${previous.at})`);
+      usdUyu = previous.rate;
+    }
+  }
   if (!(usdUyu > 0)) throw new Error("No current USD/UYU reference; keeping previous publication");
 
   // 1. Mercado Libre.

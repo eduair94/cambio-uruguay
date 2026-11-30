@@ -11,7 +11,8 @@
 // were first read more than 2 h after they were published.
 import type { Browser } from "puppeteer-core";
 import { FacebookSessionError, connectFacebookBrowser, readFacebookPageTexts, scrollFacebookList, sleep } from "../../facebook/browser";
-import { acquireFacebookProfile, type ReleaseFacebookProfile } from "../../facebook/lock";
+import { acquireFacebookSeat, type FacebookSeat } from "../../facebook/instances";
+import type { ReleaseFacebookProfile } from "../../facebook/lock";
 import { FACEBOOK_BUSY_NOTE, marketplaceListUrl, type MarketplaceSearch } from "../../facebook/search";
 import { FB_VEHICLES_CATEGORY, fbCardsFromText, fbItemFromTexts, type FbCard, type FbItem } from "./facebook";
 
@@ -142,12 +143,18 @@ export async function readFacebookVehicles(options: {
   const cards = new Map<string, FbCard>();
   const items: FbItem[] = [];
   const result: FacebookRead = { cards: [], items, missed: [], pages: 0, lists: 0, exhausted: 0, stalled: 0, skipped: 0, note: null, sessionLost: false, busy: false };
-  const release = await (options.lock ?? acquireFacebookProfile)("autos", options.lockWaitMs);
-  if (!release) {
+  // Whichever profile browser is free; autos starts on the backup session when it has one
+  // (classes/facebook/instances.ts). A test that injects its lock names no instance.
+  const injected = options.lock ? await options.lock("autos", options.lockWaitMs) : null;
+  const seat: FacebookSeat | null = options.lock
+    ? injected && { instance: null, release: injected }
+    : await acquireFacebookSeat("autos", options.lockWaitMs);
+  if (!seat) {
     result.busy = true;
     result.note = FACEBOOK_BUSY_NOTE;
     return result;
   }
+  const release = seat.release;
   const deadline = Date.now() + options.maxDurationMs;
   let browser: Browser | null = null;
   // Facebook throttles category feeds and text searches apart (classes/facebook/search.ts,
@@ -205,7 +212,7 @@ export async function readFacebookVehicles(options: {
   };
 
   try {
-    browser = await (options.connect ?? connectFacebookBrowser)();
+    browser = await (options.connect ?? (() => connectFacebookBrowser(seat.instance?.cdpUrl)))();
     await readList(FEED_URL, "category", options.feed);
     const lists = [
       ...(options.lists ?? []).map(list => ({

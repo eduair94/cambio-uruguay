@@ -19,7 +19,8 @@
 import "./sentry_job";
 import "dotenv/config";
 import { appConnection, appDbConfigured } from "./classes/appdb";
-import { FB_ITEM_URL, FacebookSessionError, connectFacebookBrowser, facebookSessionOk, readFacebookPageTexts, sleep } from "./classes/facebook/browser";
+import { FB_ITEM_URL, FacebookSessionError, connectFacebookBrowser, readFacebookPageTexts, sleep } from "./classes/facebook/browser";
+import { firstUsableFacebookInstance } from "./classes/facebook/instances";
 import type { RentalFacebookDetailDocument } from "./classes/models/RentalFacebookDetail";
 import { areaLocator } from "./classes/propertyzones/geo";
 import { INE_DISPLAY_NAMES } from "./classes/propertyzones/names";
@@ -51,7 +52,10 @@ async function main(): Promise<void> {
     return;
   }
 
-  if (!(await facebookSessionOk())) {
+  // La primera instancia con sesión, la principal si la tiene: este job abre fichas sueltas y no
+  // toma el candado de las listas, así que no le suma nada repartirse.
+  const instance = await firstUsableFacebookInstance();
+  if (!instance) {
     console.log("[rentals-detail] sesión de Facebook no disponible; nada que leer");
     return;
   }
@@ -68,7 +72,7 @@ async function main(): Promise<void> {
   const locate = areaLocator(zones.map(zone => ({ id: zone.officialCode, geometry: zone.geometry })));
 
   const rows: RentalFacebookDetailDocument[] = [];
-  const browser = await connectFacebookBrowser();
+  const browser = await connectFacebookBrowser(instance.cdpUrl);
   try {
     for (const target of targets) {
       if (Date.now() >= deadline) { summary.note = "presupuesto de tiempo agotado"; break; }
