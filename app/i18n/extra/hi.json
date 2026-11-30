@@ -2118,6 +2118,7 @@
     "ratingCount": "{count} राय",
     "noRating": "पर्याप्त समीक्षाएँ नहीं हैं",
     "ratingAria": "{count} की राय के आधार पर {stars} ने 5 में से स्टार रेटिंग दी है।",
+    "fewOpinions": "{count} के बारे में राय: स्कोर देने के लिए बहुत कम हैं।",
     "sourcesTitle": "ये कीमतें कहाँ से आती हैं?",
     "sourcesNote": "Prices are read daily from each store and marketplace. To compare them, prices published in dollars are converted to pesos with the reference rate of the day (US$ 1 = $ {rate}); the original price is always shown on the chair page.",
     "sourceName": "स्रोत",

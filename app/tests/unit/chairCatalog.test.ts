@@ -6,6 +6,7 @@ import {
   formatChairPrice,
   offersByPlatform,
   priceTrend,
+  shownStars,
   starIcons,
   type ChairCatalogOffer,
   type ChairCatalogProduct,
@@ -113,6 +114,32 @@ describe('offersByPlatform', () => {
     const groups = offersByPlatform(chair)
     expect(groups.map(group => group.source)).toEqual(['store', 'mercadolibre', 'facebook'])
     expect(groups[1]!.offers.map(entry => entry.id)).toEqual(['ml-a', 'ml-b'])
+  })
+})
+
+describe('shownStars', () => {
+  // American Mesh, 30/11/2026: 9 opinions on r/CharruaDevs, 8 for and none against, shrunk toward
+  // 3.5 and printed as "3.9 de 5" next to the 5/5 of its Google profile.
+  it('shows no grade below 10 opinions', () => {
+    expect(shownStars(product({ stars: 3.9, ratingCount: 9, confidence: 'low' }))).toBeNull()
+  })
+
+  it('shows the grade once the sample is big enough', () => {
+    expect(shownStars(product({ stars: 4.2, confidence: 'medium' }))).toBe(4.2)
+    expect(shownStars(product({ stars: 4.6, confidence: 'high' }))).toBe(4.6)
+  })
+
+  it('sorts a chair with few opinions below rated ones and keeps it out of a stars filter', () => {
+    const catalog = [
+      product({ slug: 'pocas', stars: 4.9, ratingCount: 4, confidence: 'low' }),
+      product({ slug: 'muchas', stars: 4.1, ratingCount: 300, confidence: 'high' }),
+    ]
+    expect(filterChairProducts(catalog, { ...emptyChairFilters(), sort: 'rating' })[0]!.slug).toBe(
+      'muchas'
+    )
+    expect(
+      filterChairProducts(catalog, { ...emptyChairFilters(), minStars: 4 }).map(item => item.slug)
+    ).toEqual(['muchas'])
   })
 })
 

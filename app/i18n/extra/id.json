@@ -2118,6 +2118,7 @@
     "ratingCount": "Pendapat {count}",
     "noRating": "Ulasan masih kurang",
     "ratingAria": "{stars} dari 5 bintang berdasarkan ulasan {count}",
+    "fewOpinions": "Pendapat tentang {count}: terlalu sedikit untuk diberi skor.",
     "sourcesTitle": "Dari mana harga-harga ini berasal?",
     "sourcesNote": "Harga dibaca setiap hari dari setiap toko dan pasar. Untuk membandingkannya, harga yang dipublikasikan dalam dolar dikonversi ke peso dengan kurs referensi harian (US$ 1 = $ {rate}); harga asli selalu ditampilkan di halaman kursi.",
     "sourceName": "Sumber",

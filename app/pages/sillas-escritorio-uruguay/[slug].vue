@@ -68,20 +68,25 @@ STORY: See what it costs where, why it scores what it scores, then read the peop
           <h1>{{ product.name }}</h1>
 
           <div class="detail-rating">
-            <span class="stars" role="img" :aria-label="ratingAria">
+            <!-- Con pocas opiniones no hay nota: se dice cuántas son y qué dicen (el detalle de la
+                 fuente: "9 opiniones en r/CharruaDevs (8 a favor, 0 en contra)"). -->
+            <span v-if="!fewOpinions" class="stars" role="img" :aria-label="ratingAria">
               <VIcon
-                v-for="(icon, index) in starIcons(product.stars)"
+                v-for="(icon, index) in starIcons(shownStars(product))"
                 :key="index"
                 :icon="icon"
                 size="20"
               />
             </span>
-            <strong v-if="product.stars !== null">{{ product.stars.toFixed(1) }}</strong>
+            <strong v-if="shownStars(product) !== null">{{ product.stars!.toFixed(1) }}</strong>
             <span class="rating-count">
               {{
-                product.ratingCount
-                  ? t('chairMarket.ratingCount', { count: product.ratingCount })
-                  : t('chairMarket.noRating')
+                fewOpinions
+                  ? (product.ratingSignals[0]?.detail ??
+                    t('chairMarket.fewOpinions', { count: product.ratingCount }))
+                  : product.ratingCount
+                    ? t('chairMarket.ratingCount', { count: product.ratingCount })
+                    : t('chairMarket.noRating')
               }}
             </span>
             <a
@@ -321,7 +326,7 @@ STORY: See what it costs where, why it scores what it scores, then read the peop
           >
             <div class="signal-head">
               <strong>{{ t(`chairDetail.signal.${signal.source}`) }}</strong>
-              <span>{{ signal.stars.toFixed(1) }} ★</span>
+              <span v-if="!fewOpinions">{{ signal.stars.toFixed(1) }} ★</span>
               <span class="signal-weight">{{ Math.round(signal.weight * 100) }}%</span>
             </div>
             <p>{{ signal.detail }}</p>
@@ -428,9 +433,9 @@ STORY: See what it costs where, why it scores what it scores, then read the peop
               </span>
               <span class="related-card__body">
                 <strong>{{ item.name }}</strong>
-                <span v-if="item.stars !== null" class="related-card__rating">
+                <span v-if="shownStars(item) !== null" class="related-card__rating">
                   <VIcon icon="mdi-star" size="14" />
-                  {{ item.stars.toFixed(1) }}
+                  {{ item.stars!.toFixed(1) }}
                   <span v-if="item.ratingCount">
                     {{ t('chairMarket.ratingCount', { count: item.ratingCount }) }}
                   </span>
@@ -465,6 +470,7 @@ import {
   formatChairPrice,
   offersByPlatform,
   priceTrend,
+  shownStars,
   starIcons,
   type ChairCatalogMeta,
   type ChairCatalogOffer,
@@ -530,13 +536,20 @@ const confidenceColor = computed(() =>
       : 'warning'
 )
 
+/** Rated, but on too few opinions to show the rating as a grade (`shownStars`). */
+const fewOpinions = computed(
+  () => !!product.value && product.value.stars !== null && shownStars(product.value) === null
+)
+
 const ratingAria = computed(() =>
   !product.value || product.value.stars === null
     ? t('chairMarket.noRating')
-    : t('chairMarket.ratingAria', {
-        stars: product.value.stars.toFixed(1),
-        count: product.value.ratingCount,
-      })
+    : fewOpinions.value
+      ? t('chairMarket.fewOpinions', { count: product.value.ratingCount })
+      : t('chairMarket.ratingAria', {
+          stars: product.value.stars.toFixed(1),
+          count: product.value.ratingCount,
+        })
 )
 
 // La nota de arriba es un compuesto de terceros: al lado van las fuentes que la arman, con enlace

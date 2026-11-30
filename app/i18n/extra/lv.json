@@ -2118,6 +2118,7 @@
     "ratingCount": "{count} viedokļi",
     "noRating": "Nav pietiekami daudz atsauksmju",
     "ratingAria": "{stars} no 5 zvaigznēm no {count} atsauksmēm",
+    "fewOpinions": "{count} viedokļi: pārāk maz, lai tam piešķirtu vērtējumu",
     "sourcesTitle": "No kurienes rodas šīs cenas",
     "sourcesNote": "Cenas tiek nolasītas katru dienu no katra veikala un tirgus. Lai tās salīdzinātu, dolāros publicētās cenas tiek konvertētas peso pēc dienas atsauces kursa (1 ASV dolārs = {rate} ASV dolārs); sākotnējā cena vienmēr tiek parādīta krēslu lapā.",
     "sourceName": "Avots",

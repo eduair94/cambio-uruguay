@@ -30,6 +30,11 @@ export function factualVerdict(product: ChairCatalogProduct): string {
   // marketplace reviews is rated — what it lacks is written opinion we can quote and attribute.
   if (product.stars === null) {
     parts.push("Todavía no hay reseñas suficientes para calificarla.");
+  } else if (product.confidence === "low") {
+    // The page shows no grade below 10 opinions (app `shownStars`); the verdict cannot print one.
+    parts.push(
+      `Tiene ${product.ratingCount} opinion${product.ratingCount === 1 ? "" : "es"}, todavía pocas para darle una nota.`
+    );
   } else {
     parts.push(
       `Calificada ${product.stars.toFixed(1)} sobre 5 con ${product.ratingCount.toLocaleString("es-UY")} opiniones, ` +

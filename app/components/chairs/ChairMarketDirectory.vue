@@ -177,24 +177,36 @@ STORY: Set a budget and a type, watch the count fall, open the chair that fits.
               </h3>
 
               <p class="card-rating">
-                <span class="stars" role="img" :aria-label="ratingAria(product)">
+                <!-- Con pocas opiniones no hay nota (`shownStars`): ni estrellas vacías, que leen
+                     como cero, ni el número achicado hacia 3,5. -->
+                <span
+                  v-if="!fewOpinions(product)"
+                  class="stars"
+                  role="img"
+                  :aria-label="ratingAria(product)"
+                >
                   <VIcon
-                    v-for="(icon, index) in starIcons(product.stars)"
+                    v-for="(icon, index) in starIcons(shownStars(product))"
                     :key="index"
                     :icon="icon"
                     size="15"
                   />
                 </span>
-                <span v-if="product.stars !== null" class="stars-value">
-                  {{ product.stars.toFixed(1) }}
+                <span v-if="shownStars(product) !== null" class="stars-value">
+                  {{ product.stars!.toFixed(1) }}
                 </span>
                 <!-- The full sentence lives in the row's aria-label. A 153px card shows the count
                      the way every product grid does, because "26457 opiniones" clipped mid-word. -->
-                <span class="stars-count">
+                <span
+                  class="stars-count"
+                  :aria-label="fewOpinions(product) ? ratingAria(product) : undefined"
+                >
                   {{
-                    product.ratingCount
-                      ? `(${product.ratingCount.toLocaleString(locale)})`
-                      : t('chairMarket.noRatingShort')
+                    fewOpinions(product)
+                      ? t('chairMarket.ratingCount', { count: product.ratingCount })
+                      : product.ratingCount
+                        ? `(${product.ratingCount.toLocaleString(locale)})`
+                        : t('chairMarket.noRatingShort')
                   }}
                 </span>
               </p>
@@ -342,6 +354,7 @@ import {
   filterChairProducts,
   formatChairPrice,
   platformSummary,
+  shownStars,
   starIcons,
   type ChairCatalogCard,
   type ChairCatalogMeta,
@@ -496,13 +509,19 @@ function bestPriceLabel(product: ChairCatalogCard): string {
   return t('chairMarket.fromPrice', { price: formatChairPrice(offer.priceUyu) })
 }
 
+/** Rated, but on too few opinions to show the rating as a grade. */
+const fewOpinions = (product: ChairCatalogCard): boolean =>
+  product.stars !== null && shownStars(product) === null
+
 const ratingAria = (product: ChairCatalogCard): string =>
-  product.stars === null
-    ? t('chairMarket.noRating')
-    : t('chairMarket.ratingAria', {
-        stars: product.stars.toFixed(1),
-        count: product.ratingCount,
-      })
+  fewOpinions(product)
+    ? t('chairMarket.fewOpinions', { count: product.ratingCount })
+    : product.stars === null
+      ? t('chairMarket.noRating')
+      : t('chairMarket.ratingAria', {
+          stars: product.stars.toFixed(1),
+          count: product.ratingCount,
+        })
 </script>
 
 <style scoped>

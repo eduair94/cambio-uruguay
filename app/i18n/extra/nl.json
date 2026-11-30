@@ -2118,6 +2118,7 @@
     "ratingCount": "{count} meningen",
     "noRating": "Onvoldoende recensies",
     "ratingAria": "{stars} van de 5 sterren gebaseerd op de beoordelingen van {count}",
+    "fewOpinions": "{count}-meningen: te weinig om een score te geven.",
     "sourcesTitle": "Waar komen deze prijzen vandaan?",
     "sourcesNote": "De prijzen worden dagelijks bij elke winkel en marktplaats afgelezen. Om ze te kunnen vergelijken, worden de in dollars gepubliceerde prijzen omgerekend naar peso's met de referentiekoers van de dag (US$ 1 = $ {rate}); de oorspronkelijke prijs wordt altijd weergegeven op de stoelpagina.",
     "sourceName": "Bron",

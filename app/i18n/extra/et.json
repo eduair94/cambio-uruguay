@@ -2118,6 +2118,7 @@
     "ratingCount": "{count} arvamused",
     "noRating": "Pole piisavalt arvustusi",
     "ratingAria": "{stars} 5 tärnist {count} arvamuste põhjal",
+    "fewOpinions": "{count} arvamused: liiga vähe, et sellele hinnangut anda",
     "sourcesTitle": "Kust need hinnad tulevad",
     "sourcesNote": "Hindu loetakse igast poest ja turuplatsilt iga päev. Nende võrdlemiseks konverteeritakse dollarites avaldatud hinnad peesodeks päeva võrdluskursi alusel (1 USA dollar = {rate} dollarit); algne hind on alati tooli lehel kuvatud.",
     "sourceName": "Allikas",

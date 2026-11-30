@@ -2118,6 +2118,7 @@
     "ratingCount": "{count} nuomonės",
     "noRating": "Nepakanka atsiliepimų",
     "ratingAria": "{stars} iš 5 žvaigždučių pagal {count} nuomones",
+    "fewOpinions": "{count} nuomonės: per mažai, kad būtų galima skirti balą",
     "sourcesTitle": "Iš kur atsiranda šios kainos",
     "sourcesNote": "Kainos kasdien skaitomos iš kiekvienos parduotuvės ir prekyvietės. Norint jas palyginti, doleriais paskelbtos kainos konvertuojamos į pesus pagal tos dienos referencinį kursą (1 JAV doleris = {rate} USD); pradinė kaina visada rodoma kėdžių puslapyje.",
     "sourceName": "Šaltinis",

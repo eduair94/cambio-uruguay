@@ -2118,6 +2118,7 @@
     "ratingCount": "Mišljenja {count}-a",
     "noRating": "Nema dovoljno recenzija",
     "ratingAria": "{stars} od 5 zvjezdica prema mišljenju {count}-a",
+    "fewOpinions": "Mišljenja o {count}-u: premalo za ocjenu",
     "sourcesTitle": "Odakle dolaze ove cijene",
     "sourcesNote": "Cijene se očitavaju svakodnevno iz svake trgovine i tržnice. Za usporedbu, cijene objavljene u dolarima preračunavaju se u pezose prema referentnom tečaju dana (1 USD = $ {rate}); izvorna cijena uvijek je prikazana na stranici stolice.",
     "sourceName": "Izvor",

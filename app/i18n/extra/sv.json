@@ -2118,6 +2118,7 @@
     "ratingCount": "{count} åsikter",
     "noRating": "Inte tillräckligt med recensioner",
     "ratingAria": "{stars} av 5 stjärnor från {count}-omdömen",
+    "fewOpinions": "{count}-omdömen: för få för att ge det ett betyg",
     "sourcesTitle": "Varifrån dessa priser kommer",
     "sourcesNote": "Priserna läses dagligen från varje butik och marknadsplats. För att jämföra dem omvandlas priserna som publiceras i dollar till pesos med dagens referenskurs (1 USD = {rate} USD); det ursprungliga priset visas alltid på stolsidan.",
     "sourceName": "Källa",

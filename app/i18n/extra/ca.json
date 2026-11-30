@@ -2118,6 +2118,7 @@
     "ratingCount": "Opinions de {count}",
     "noRating": "No hi ha prou ressenyes",
     "ratingAria": "{stars} de 5 estrelles segons les opinions de {count}",
+    "fewOpinions": "Opinions de {count}: massa poques per donar-li una puntuació",
     "sourcesTitle": "D'on provenen aquests preus",
     "sourcesNote": "Els preus es llegeixen diàriament de cada botiga i mercat. Per comparar-los, els preus publicats en dòlars es converteixen a pesos amb el tipus de canvi de referència del dia (1 dòlar EUA = $ {rate}); el preu original sempre es mostra a la pàgina de la cadira.",
     "sourceName": "Font",

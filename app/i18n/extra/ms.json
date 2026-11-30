@@ -2118,6 +2118,7 @@
     "ratingCount": "Pendapat {count}",
     "noRating": "Ulasan tidak mencukupi",
     "ratingAria": "{stars} daripada 5 bintang daripada pendapat {count}",
+    "fewOpinions": "Pendapat {count}: terlalu sedikit untuk memberikan skor",
     "sourcesTitle": "Dari mana datangnya harga-harga ini",
     "sourcesNote": "Harga dibaca setiap hari dari setiap kedai dan pasar. Untuk membandingkannya, harga yang diterbitkan dalam dolar ditukar kepada peso dengan kadar rujukan hari tersebut (US$ 1 = $ {rate}); harga asal sentiasa ditunjukkan pada halaman kerusi.",
     "sourceName": "Sumber",

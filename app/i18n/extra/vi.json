@@ -2118,6 +2118,7 @@
     "ratingCount": "Ý kiến của {count}",
     "noRating": "Chưa đủ đánh giá",
     "ratingAria": "{stars} trên 5 sao dựa trên đánh giá của {count}",
+    "fewOpinions": "Ý kiến về {count}: quá ít để chấm điểm.",
     "sourcesTitle": "Nguồn gốc của những mức giá này đến từ đâu?",
     "sourcesNote": "Giá cả được cập nhật hàng ngày từ mỗi cửa hàng và sàn thương mại điện tử. Để so sánh, giá niêm yết bằng đô la Mỹ được quy đổi sang peso theo tỷ giá tham chiếu trong ngày (1 USD = 1 {rate}); giá gốc luôn được hiển thị trên trang sản phẩm.",
     "sourceName": "Nguồn",
