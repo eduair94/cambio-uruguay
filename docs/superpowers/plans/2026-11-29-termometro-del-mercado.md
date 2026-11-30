@@ -76,7 +76,7 @@ Each line has its test in the owning task (marked **[RF n]**).
 export type TrendVertical = "alquiler" | "venta" | "autos" | "fx";
 export type TrendVerdict = "sube" | "baja" | "sin-tendencia";
 export interface DayValue { d: string; v: number; n: number }          // n = sample size that day (FX: 1)
-export interface WindowResult { days: number; points: number; verdict: TrendVerdict; ratePerMonth: number; p: number; q: number | null; method: "mk-hr" | "drift-nw"; eligible: boolean; reason?: "sample" | "short" }
+export interface WindowResult { days: number; points: number; verdict: TrendVerdict; ratePerMonth: number; p: number; q: number | null; method: "mk-ar1" | "drift-nw"; eligible: boolean; reason?: "sample" | "short" }
 export interface RegimeChange { d: string; rateBefore: number; rateAfter: number; verdictBefore: TrendVerdict; verdictAfter: TrendVerdict }
 export interface PublishedVerdict { verdict: TrendVerdict; since: string; pending: { verdict: TrendVerdict; count: number } | null }
 export const TREND_FDR = 0.05, TREND_HYSTERESIS_RUNS = 3, TREND_MATERIALITY_PER_MONTH = 0.005,
@@ -164,7 +164,7 @@ export const MARKET_TREND_WINDOWS = [30, 60, 90] as const; export const FX_TREND
 - Modify (whatever the coverage tests demand; at least): `app/utils/siteNav.ts`, `app/utils/llmsIndex.ts`, `app/utils/relatedPages.ts`, sitemap source (follow how `/evolucion-precio-alquileres-uruguay` is registered), `classes/revenueplan/value.ts` (new route in the matching list), `app/utils/linkedinPosts.ts` + `app/utils/xPosts.ts` (one post per published report, built from its headlines), `docs/seo/experiments.json` (append one row: `id: "termometro-del-mercado"`, `shippedOn` = merge day, `routes: ["/termometro-del-mercado-uruguay"]`, queries e.g. "suben los alquileres uruguay", "precio alquileres montevideo 2026", "evolucion precio autos usados uruguay", "va a subir el dolar uruguay")
 - Test: existing app coverage suites (`familiaNav`, `llmsIndex`, `temaIndex`, `siteNav` coverage, `experiments_routes`, `experiments_overlap`) + `app/tests/unit/termometroReport.test.ts` (month param validation `^\d{4}-\d{2}$`, unknown month → 404, report page title contains the month in Spanish).
 
-- Hub (`useSeoMeta` title ≤ 60 chars, e.g. "¿Suben o bajan los precios en Uruguay? Termómetro"): four market cards from the summary (counts + top movers with links via `trendLinkPath`), FX row (4 currencies, percentile), latest report link, "Cómo lo medimos" (MK/Hamed-Rao, deriva Newey-West, FDR, materialidad, histéresis, muestra ≥ 30, serie desde 18/9/2026 — plain Spanish), FAQ.
+- Hub (`useSeoMeta` title ≤ 60 chars, e.g. "¿Suben o bajan los precios en Uruguay? Termómetro"): four market cards from the summary (counts + top movers with links via `trendLinkPath`), FX row (4 currencies, percentile), latest report link, "Cómo lo medimos" (Mann-Kendall con corrección AR(1) — ver spec §5 —, deriva Newey-West con valores críticos fixed-b, FDR, materialidad, histéresis, muestra ≥ 30, serie desde 18/9/2026 — plain Spanish), FAQ.
 - Report page: headlines as a list linking to entities, counts, data date, "foto congelada" note; first report says it covers ~10 weeks.
 - Run `npm run seo_debt` from root first; a route in an open window → leave that page's block out of the experiments row and say so in the PR.
 - [ ] Steps: failing test → FAIL → implement → full `app` suite (`npm test`) + root suite → lint → commit `feat(termometro): portada, informe mensual e integración del sitio`.
