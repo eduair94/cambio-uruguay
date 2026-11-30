@@ -27,6 +27,12 @@ export async function requireAdmin(event: H3Event): Promise<AuthedUser> {
   if (!user.email || !allow.includes(user.email.toLowerCase())) {
     throw createError({ statusCode: 403, statusMessage: 'Forbidden' })
   }
+  // The allowlist names an ADDRESS, so the session has to prove it owns that address. Email and
+  // password sign-up is open: without this, registering an allowlisted address that has no account
+  // yet (unverified) was enough to pass. Google sessions are always verified.
+  if (user.anonymous || !user.emailVerified) {
+    throw createError({ statusCode: 403, statusMessage: 'Forbidden' })
+  }
   return user
 }
 
