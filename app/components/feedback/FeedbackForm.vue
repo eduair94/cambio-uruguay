@@ -438,7 +438,7 @@ function reset() {
   background: none;
   font: inherit;
   font-size: 0.9375rem;
-  text-decoration: underline;
+  text-decoration: var(--cu-link-line);
   cursor: pointer;
 }
 .sr-only {

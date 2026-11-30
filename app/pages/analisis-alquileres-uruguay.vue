@@ -964,8 +964,7 @@ useHead(() => ({
   padding: 0;
   cursor: pointer;
   text-align: left;
-  text-decoration: underline;
-  text-underline-offset: 3px;
+  text-decoration: var(--cu-link-line);
   color: rgb(var(--v-theme-link));
   min-height: 44px;
   font-size: 0.9rem;

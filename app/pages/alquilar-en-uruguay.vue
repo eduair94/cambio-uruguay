@@ -1173,14 +1173,14 @@ useHead(() => ({
 .inline-link {
   color: rgb(var(--v-theme-primary));
   font-weight: 700;
-  text-decoration: underline;
+  text-decoration: var(--cu-link-line);
 }
 .v-theme--light .inline-link {
   color: #0d47a1;
 }
 .inline-link.on-error {
   color: inherit;
-  text-decoration: underline;
+  text-decoration: var(--cu-link-line);
 }
 .risk-legend {
   align-items: center;

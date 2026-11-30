@@ -146,7 +146,7 @@ watch(() => [props.propertyKey, props.listingId], load)
 .rental-photo-facts__report {
   font-size: 0.8rem;
   color: rgb(var(--v-theme-primary));
-  text-decoration: underline;
+  text-decoration: var(--cu-link-line);
   background: none;
   border: 0;
   padding: 0;

@@ -1333,8 +1333,7 @@ function clearNeighborhoods() {
   background: none;
   font: inherit;
   color: rgb(var(--v-theme-link));
-  text-decoration: underline;
-  text-underline-offset: 2px;
+  text-decoration: var(--cu-link-line);
   cursor: pointer;
   min-height: 24px;
 }

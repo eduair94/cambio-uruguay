@@ -993,8 +993,7 @@ useHead(() => ({
   padding: 0;
   cursor: pointer;
   color: rgb(var(--v-theme-link));
-  text-decoration: underline;
-  text-underline-offset: 2px;
+  text-decoration: var(--cu-link-line);
   font: inherit;
   font-weight: 600;
 }

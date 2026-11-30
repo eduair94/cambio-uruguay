@@ -137,7 +137,7 @@ function dismiss() {
   color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
   font: inherit;
   font-size: 0.9375rem;
-  text-decoration: underline;
+  text-decoration: var(--cu-link-line);
   cursor: pointer;
 }
 .review-ask__quiet a {

@@ -137,7 +137,7 @@ onBeforeUnmount(() => observer?.disconnect())
 
 .sponsored-row__policy {
   color: #b3bdcc;
-  text-decoration: underline;
+  text-decoration: var(--cu-link-line);
 }
 
 .sponsored-row__action {

@@ -71,8 +71,7 @@ const items = computed(() => relatedInlineItems(route.path, route.query))
   color: rgb(var(--v-theme-link));
   font-weight: 600;
   line-height: 1.4;
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
+  text-decoration: var(--cu-link-line);
   overflow-wrap: anywhere;
 }
 

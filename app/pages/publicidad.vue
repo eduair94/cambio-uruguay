@@ -254,7 +254,7 @@ useHead({
 
 .publicidad-link {
   color: inherit;
-  text-decoration: underline;
+  text-decoration: var(--cu-link-line);
   font-weight: 600;
 }
 

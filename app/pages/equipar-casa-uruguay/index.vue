@@ -808,9 +808,7 @@ useHead(() => ({
    underline, so the card does not turn into a wall of blue. */
 .cat-name__link {
   color: inherit;
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 3px;
+  text-decoration: var(--cu-link-line);
 }
 .cat-name__link:hover {
   text-decoration-thickness: 2px;
