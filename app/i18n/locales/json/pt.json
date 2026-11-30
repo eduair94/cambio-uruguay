@@ -2100,6 +2100,7 @@
     "ratingCount": "{count} opiniões",
     "noRating": "Sem avaliações suficientes",
     "ratingAria": "{stars} de 5 estrelas segundo {count} opiniões",
+    "fewOpinions": "{count} opiniões: poucas para dar uma nota",
     "sourcesTitle": "De onde vêm estes preços",
     "sourcesNote": "Os preços são lidos todos os dias em cada loja e marketplace. Para poder compará-los, os publicados em dólares são convertidos a pesos com a cotação de referência do dia (US$ 1 = $ {rate}); o preço original sempre aparece na ficha.",
     "sourceName": "Fonte",

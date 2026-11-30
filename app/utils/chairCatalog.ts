@@ -210,6 +210,18 @@ export const chairSourceIcon = (source: ChairMarketSource): string =>
       ? 'mdi-facebook'
       : 'mdi-storefront-outline'
 
+/**
+ * The rating the site SHOWS. Below 10 opinions (`confidence: 'low'`) the number is pulled toward
+ * 3.5 so one review cannot crown a chair, and printed as "3.9 de 5" it read as a mediocre grade:
+ * American Mesh, 30/11/2026, had 9 opinions on r/CharruaDevs, 8 for and none against, and its
+ * customers saw "3.9" next to the 5/5 of its Google profile. With so few opinions the page shows
+ * how many there are and what they say, never a grade.
+ */
+export const shownStars = (product: {
+  stars: number | null
+  confidence?: ChairCatalogConfidence
+}): number | null => (product.confidence === 'low' ? null : product.stars)
+
 /** Full, half and empty stars for a 1-5 rating. */
 export function starIcons(stars: number | null): string[] {
   if (stars === null) return Array.from({ length: 5 }, () => 'mdi-star-outline')
@@ -323,7 +335,7 @@ export function filterChairProducts(
     if (!matchesText(product, filters.query)) return false
     if (filters.category !== 'all' && product.category !== filters.category) return false
     if (filters.brand !== 'all' && product.brand !== filters.brand) return false
-    if (filters.minStars > 0 && (product.stars ?? 0) < filters.minStars) return false
+    if (filters.minStars > 0 && (shownStars(product) ?? 0) < filters.minStars) return false
     if (filters.condition !== 'all') {
       // `hasNew`/`hasUsed` come from the API because a card only carries its cheapest offers.
       const wanted =
@@ -352,14 +364,14 @@ export function filterChairProducts(
       case 'price-desc':
         return byPrice(b) - byPrice(a)
       case 'rating':
-        return (b.stars ?? 0) - (a.stars ?? 0) || b.ratingCount - a.ratingCount
+        return (shownStars(b) ?? 0) - (shownStars(a) ?? 0) || b.ratingCount - a.ratingCount
       case 'sellers':
         return b.sellers - a.sellers || byPrice(a) - byPrice(b)
       default:
         // Relevance: rated chairs sold by several sellers first, then price.
         return (
-          (b.stars ?? 0) * Math.log10(b.ratingCount + 10) -
-            (a.stars ?? 0) * Math.log10(a.ratingCount + 10) ||
+          (shownStars(b) ?? 0) * Math.log10(b.ratingCount + 10) -
+            (shownStars(a) ?? 0) * Math.log10(a.ratingCount + 10) ||
           b.sellers - a.sellers ||
           byPrice(a) - byPrice(b)
         )

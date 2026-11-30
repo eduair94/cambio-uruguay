@@ -82,6 +82,8 @@ export default defineEventHandler(async (event): Promise<ChairDetailResponse> =>
             category: 1,
             stars: 1,
             ratingCount: 1,
+            // Without it the related card cannot tell a grade from a handful of opinions.
+            confidence: 1,
             price: 1,
             sellers: 1,
             'images.url': 1,

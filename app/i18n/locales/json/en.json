@@ -2107,6 +2107,7 @@
     "ratingCount": "{count} opinions",
     "noRating": "Not enough reviews",
     "ratingAria": "{stars} out of 5 stars from {count} opinions",
+    "fewOpinions": "{count} opinions: too few to give it a score",
     "sourcesTitle": "Where these prices come from",
     "sourcesNote": "Prices are read daily from each store and marketplace. To compare them, prices published in dollars are converted to pesos with the reference rate of the day (US$ 1 = $ {rate}); the original price is always shown on the chair page.",
     "sourceName": "Source",
