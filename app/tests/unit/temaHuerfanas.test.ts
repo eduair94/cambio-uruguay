@@ -448,12 +448,9 @@ describe('ninguna página de lectura queda fuera de todos los temas', () => {
 const GUIAS_SIN_TEMA = [
   'cajeros-automaticos-uruguay-turistas',
   'cambiar-monedas-poco-comunes-uruguay',
-  'criptomonedas-regulacion-impuestos-uruguay',
   'devolucion-iva-turistas-uruguay',
-  'dolar-cripto-usdt-uruguay',
   'dolares-deteriorados-billetes-rechazados-uruguay',
   'horarios-casas-de-cambio-uruguay',
-  'precio-del-oro-en-uruguay',
   'propinas-en-uruguay',
   'proyeccion-dolar-uruguay-se-puede-predecir',
   'tipo-de-cambio-fiscal-dgi-uruguay',
@@ -648,7 +645,63 @@ const GUIAS_SIN_TEMA = [
  *
  * Sólo puede bajar: subirlo es publicar una guía huérfana.
  */
-const DEUDA_MAXIMA_GUIAS = 11
+/**
+ * 11 → 8 el 2026-11-30: `precio-del-oro-en-uruguay`, `dolar-cripto-usdt-uruguay` y
+ * `criptomonedas-regulacion-impuestos-uruguay` entran a `ahorrar-e-invertir-uruguay`. Son TRES de
+ * las once, y de las DIEZ que `npm run seo_debt` da libres hoy en este pozo (la undécima,
+ * `propinas-en-uruguay`, sigue reservada hasta el 2026-12-25) son las tres que caen del mismo lado
+ * de la línea: no son el mostrador de la pizarra sino OTRO ACTIVO, que es lo que el sitio ya tenía
+ * escrito como motivo para no mandarlas al tema del dólar.
+ *
+ * Van las tres al MISMO hub y por eso declaran UNA fila del libro de cambios y no tres, igual que
+ * las tres guías de viaje del 2026-11-04: son un hueco del mismo tema y no tres cambios.
+ *
+ * Y ninguna inventa un padre, que es la regla que dejó a `propinas-en-uruguay` afuera tres veces.
+ * Acá no hay que argumentarlo con la afinidad del título, porque el hub ya nombra a las tres en el
+ * registro con el que se DIBUJA el bloque: sus `terms` llevan `moneda-refugio`, `oro`, `onza-troy`
+ * y `quilate` —las cuatro palabras que la guía del oro define y usa— y `criptomoneda`,
+ * `stablecoin` y `usdt`, que son el `related` escrito a mano de las dos de cripto. O sea que el
+ * glosario de este tema venía explicando desde siempre lo que estas tres guías calculan, y las
+ * guías no eran miembros.
+ *
+ * - `precio-del-oro-en-uruguay` entra detrás del par `conviene-ahorrar-en-dolares-uruguay` /
+ *   `ahorrar-en-dolares-o-pesos`, que es la decisión de en qué moneda ahorrar: el oro es el tercer
+ *   refugio que el sitio releva (`/cotizacion/oro`) y su propio cuerpo lo dice así («se lo considera
+ *   un activo de refugio»), con el término `moneda-refugio` ya adentro del hub. Sus tres `related`
+ *   son `/cotizacion/oro`, `/cotizacion/dolar` y `/guias/proteger-ahorros-de-la-inflacion`: los dos
+ *   primeros son las dos cotizaciones de las que sale su número y el tercero es del hub hermano
+ *   declarado (`relatedHubs: ['finanzas-personales-y-jubilacion-uruguay', 'economia-y-mercado-uruguay']`).
+ * - `dolar-cripto-usdt-uruguay` y `criptomonedas-regulacion-impuestos-uruguay` entran pegadas a
+ *   `comprar-criptomonedas-en-uruguay`, que ya era miembro y contesta CÓMO se compra. Le faltaban
+ *   las otras dos mitades: qué es lo que se compra cuando el precio dice «dólar» (que el USDT no es
+ *   billete ni depósito, y que su precio en pesos suma el spread y la comisión de la plataforma) y
+ *   bajo qué marco se opera y cómo tributa. La segunda es la más literal de las tres: su primer
+ *   `related` es `/impuestos-inversiones-uruguay`, que ya es uno de los `resources` de este hub, y
+ *   el hub lleva además `/herramientas/calculadora-impuestos-inversiones` y
+ *   `/inversiones-uruguay`, cuyo propio `description` dice textual «Bancos, brokers, renta fija y
+ *   cripto».
+ *
+ * El precedente de que el impuesto de una inversión vive en ESTE tema y no en el del sueldo ya
+ * estaba escrito en el propio hub, en el comentario de `impuesto-al-patrimonio-uruguay`.
+ *
+ * Las siete que quedan NO entran hoy. Tres —`horarios-casas-de-cambio-uruguay`,
+ * `dolares-deteriorados-billetes-rechazados-uruguay` y `cambiar-monedas-poco-comunes-uruguay`— son
+ * justamente el mostrador de la pizarra, o sea del otro tema, y ya están propuestas en un PR
+ * abierto: moverlas acá declararía una segunda fila del libro de cambios sobre las mismas rutas,
+ * que es lo que `experiments_overlap.test.ts` existe para evitar. Las otras cuatro, por el mismo
+ * motivo que las dejó afuera antes: `cajeros-automaticos-uruguay-turistas` y
+ * `devolucion-iva-turistas-uruguay` son el medio de pago y el trámite del turista, no un activo ni
+ * el mostrador; `tipo-de-cambio-fiscal-dgi-uruguay` es la cotización que la DGI manda usar para
+ * declarar, o sea un dato de liquidación de impuestos y no una decisión de dónde poner la plata, y
+ * elegirle el hub pide mirarla junto con las páginas de IRPF; y
+ * `proyeccion-dolar-uruguay-se-puede-predecir` es macro y su tema natural es
+ * `economia-y-mercado-uruguay` (su propio cuerpo manda a la Encuesta de Expectativas del BCU).
+ * `propinas-en-uruguay` es la octava y la única reservada, y además sigue sin un tema donde entre
+ * sin mentirle al lector, por lo que dice la nota larga de más arriba.
+ *
+ * Sólo puede bajar: subirlo es publicar una guía huérfana.
+ */
+const DEUDA_MAXIMA_GUIAS = 8
 
 describe('ninguna guía queda fuera de todos los temas', () => {
   const sinTema = guides
