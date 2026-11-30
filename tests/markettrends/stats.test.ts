@@ -10,7 +10,7 @@ import {
 } from "../../classes/markettrends/stats";
 import { gaussian, mulberry32 } from "./rng";
 
-const allFinite = (o: Record<string, number>): boolean => Object.values(o).every((v) => Number.isFinite(v));
+const allFinite = (o: object): boolean => Object.values(o).every((v) => typeof v === "number" && Number.isFinite(v));
 
 describe("normalCdf / twoSidedP", () => {
   it("matches reference values of the standard normal", () => {
