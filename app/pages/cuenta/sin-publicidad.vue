@@ -251,26 +251,24 @@
 
     <section v-if="summary?.donations.length" class="mt-10" aria-labelledby="sp-history">
       <h2 id="sp-history" class="text-h6 font-weight-bold mb-3">Tus aportes</h2>
-      <div class="sin-publicidad__table-wrap">
-        <VTable density="comfortable" class="sin-publicidad__table">
-          <thead>
-            <tr>
-              <th scope="col">Fecha</th>
-              <th scope="col">Monto</th>
-              <th scope="col">Medio</th>
-              <th scope="col">Estado</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="(d, i) in summary.donations" :key="i">
-              <td>{{ formatDay(d.approvedAt || d.createdAt) }}</td>
-              <td>{{ formatAdFreeAmount(d.amount, d.currency) }}</td>
-              <td>{{ PROVIDER_LABEL[d.provider].name }}</td>
-              <td>{{ STATUS_LABEL[d.status] }}</td>
-            </tr>
-          </tbody>
-        </VTable>
-      </div>
+      <VTable density="comfortable" class="cu-mobile-cards sin-publicidad__table">
+        <thead>
+          <tr>
+            <th scope="col">Fecha</th>
+            <th scope="col">Monto</th>
+            <th scope="col">Medio</th>
+            <th scope="col">Estado</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr v-for="(d, i) in summary.donations" :key="i">
+            <td data-label="">{{ formatDay(d.approvedAt || d.createdAt) }}</td>
+            <td data-label="Monto">{{ formatAdFreeAmount(d.amount, d.currency) }}</td>
+            <td data-label="Medio">{{ PROVIDER_LABEL[d.provider].name }}</td>
+            <td data-label="Estado">{{ STATUS_LABEL[d.status] }}</td>
+          </tr>
+        </tbody>
+      </VTable>
     </section>
 
     <section class="mt-10 sin-publicidad__faq" aria-labelledby="sp-faq">
@@ -736,10 +734,6 @@ watch(
 .sin-publicidad__list .v-icon {
   margin-top: 2px;
   flex: none;
-}
-
-.sin-publicidad__table-wrap {
-  overflow-x: auto;
 }
 
 .sin-publicidad__pill {

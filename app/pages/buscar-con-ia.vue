@@ -114,26 +114,24 @@
       La dirección de arriba trae las {{ toolCount }} herramientas. Si tu asistente se confunde con
       tantas, conectá sólo la parte que te sirve:
     </p>
-    <div class="table-wrap mb-6">
-      <VTable density="compact">
-        <thead>
-          <tr>
-            <th>Parte</th>
-            <th>Dirección</th>
-            <th class="text-right">Herramientas</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr v-for="set in AI_TOOLSETS" :key="set.id">
-            <td>{{ set.title }}</td>
-            <td>
-              <code>{{ set.url }}</code>
-            </td>
-            <td class="text-right">{{ set.tools.length }}</td>
-          </tr>
-        </tbody>
-      </VTable>
-    </div>
+    <VTable density="compact" class="cu-mobile-cards mb-6">
+      <thead>
+        <tr>
+          <th>Parte</th>
+          <th>Dirección</th>
+          <th class="text-right">Herramientas</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr v-for="set in AI_TOOLSETS" :key="set.id">
+          <td data-label="">{{ set.title }}</td>
+          <td data-label="Dirección" class="cu-cell-prose">
+            <code>{{ set.url }}</code>
+          </td>
+          <td data-label="Herramientas" class="text-right">{{ set.tools.length }}</td>
+        </tr>
+      </tbody>
+    </VTable>
     <p class="text-body-2 mb-6" style="max-width: 68ch">
       Las estadísticas oficiales del INE —inflación, salarios, desempleo, ingresos, pobreza— salen
       de un servidor de código abierto que se puede usar solo. Cómo funciona, qué datos tiene y una
@@ -362,9 +360,6 @@ useHead(() => ({
 .tools li,
 .limits li {
   margin-bottom: 4px;
-}
-.table-wrap {
-  overflow-x: auto;
 }
 .cu-link {
   color: rgb(var(--v-theme-link));

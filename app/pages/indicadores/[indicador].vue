@@ -197,38 +197,42 @@
           </v-card-title>
           <v-card-text>
             <p v-if="yearChangeText" class="text-body-2 mb-3">{{ yearChangeText }}</p>
-            <!-- En un teléfono la tabla se desborda: el desplazamiento vive en este div enfocable
-                 para que se pueda mover con el teclado (axe scrollable-region-focusable). -->
-            <div
-              class="indicador-scroll"
-              tabindex="0"
-              role="region"
-              :aria-label="`${indicator.abbr} mes a mes`"
+            <!-- En un teléfono cada mes es una tarjeta (cu-mobile-cards): no hay nada que deslizar
+                 de costado, así que no hace falta una región con foco para desplazarla. -->
+            <VTable
+              density="compact"
+              class="cu-mobile-cards indicador-table"
+              data-testid="indicador-history"
             >
-              <VTable density="compact" class="indicador-table" data-testid="indicador-history">
-                <thead>
-                  <tr>
-                    <th scope="col">Mes</th>
-                    <th scope="col" class="text-right">
-                      {{ indicator.code === 'UI' ? 'Valor al cierre' : 'Valor' }}
-                    </th>
-                    <th scope="col" class="text-right">Variación</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr v-for="(m, i) in historyRows" :key="m.month">
-                    <td>
-                      {{ capitalize(monthLabelEs(m.month)) }}
-                      <span v-if="i === 0 && indicator.code === 'UI'" class="text-grey">
-                        (en curso)</span
-                      >
-                    </td>
-                    <td class="text-right">{{ formatPesos(m.value, indicator.decimals) }}</td>
-                    <td class="text-right">{{ formatChange(m.changePct) }}</td>
-                  </tr>
-                </tbody>
-              </VTable>
-            </div>
+              <thead>
+                <tr>
+                  <th scope="col">Mes</th>
+                  <th scope="col" class="text-right">
+                    {{ indicator.code === 'UI' ? 'Valor al cierre' : 'Valor' }}
+                  </th>
+                  <th scope="col" class="text-right">Variación</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-for="(m, i) in historyRows" :key="m.month">
+                  <td data-label="">
+                    {{ capitalize(monthLabelEs(m.month)) }}
+                    <span v-if="i === 0 && indicator.code === 'UI'" class="text-grey">
+                      (en curso)</span
+                    >
+                  </td>
+                  <td
+                    :data-label="indicator.code === 'UI' ? 'Valor al cierre' : 'Valor'"
+                    class="text-right"
+                  >
+                    {{ formatPesos(m.value, indicator.decimals) }}
+                  </td>
+                  <td data-label="Variación" class="text-right">
+                    {{ formatChange(m.changePct) }}
+                  </td>
+                </tr>
+              </tbody>
+            </VTable>
             <p class="text-caption text-grey mt-2 mb-0">
               Serie del Banco Central del Uruguay. La variación compara con el mes anterior.
             </p>
@@ -715,12 +719,6 @@ useHead({
 }
 .indicador-table {
   font-variant-numeric: tabular-nums;
-}
-.indicador-scroll {
-  overflow-x: auto;
-}
-.indicador-scroll :deep(.v-table__wrapper) {
-  overflow: visible;
 }
 .indicador-note a {
   color: rgb(var(--v-theme-primary));

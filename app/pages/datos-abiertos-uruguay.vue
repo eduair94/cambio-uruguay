@@ -103,30 +103,28 @@
         de <code>{{ OPEN_DATA_ENDPOINTS[0]!.ejemplo }}</code
         >.
       </p>
-      <div v-if="sampleRows.length" class="table-wrap">
-        <VTable density="compact" class="sample-table">
-          <thead>
-            <tr>
-              <th scope="col">Barrio</th>
-              <th scope="col" class="text-right">Mediana</th>
-              <th scope="col" class="text-right">p25 – p75</th>
-              <th scope="col" class="text-right">Avisos</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="row in sampleRows" :key="row.clave">
-              <td>
-                <a :href="row.url">{{ row.barrio ?? row.etiqueta }}</a>
-              </td>
-              <td class="text-right">{{ money(row.ultimo.mediana) }}</td>
-              <td class="text-right text-medium-emphasis">
-                {{ money(row.ultimo.p25) }} – {{ money(row.ultimo.p75) }}
-              </td>
-              <td class="text-right">{{ row.ultimo.avisos }}</td>
-            </tr>
-          </tbody>
-        </VTable>
-      </div>
+      <VTable v-if="sampleRows.length" density="compact" class="cu-mobile-cards sample-table">
+        <thead>
+          <tr>
+            <th scope="col">Barrio</th>
+            <th scope="col" class="text-right">Mediana</th>
+            <th scope="col" class="text-right">p25 – p75</th>
+            <th scope="col" class="text-right">Avisos</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr v-for="row in sampleRows" :key="row.clave">
+            <td data-label="">
+              <a :href="row.url">{{ row.barrio ?? row.etiqueta }}</a>
+            </td>
+            <td data-label="Mediana" class="text-right">{{ money(row.ultimo.mediana) }}</td>
+            <td data-label="p25 – p75" class="text-right text-medium-emphasis">
+              {{ money(row.ultimo.p25) }} – {{ money(row.ultimo.p75) }}
+            </td>
+            <td data-label="Avisos" class="text-right">{{ row.ultimo.avisos }}</td>
+          </tr>
+        </tbody>
+      </VTable>
       <VAlert v-else type="info" variant="tonal" density="compact">
         La muestra no cargó ahora; la API responde igual en
         <code>{{ OPEN_DATA_ENDPOINTS[0]!.ejemplo }}</code
@@ -545,9 +543,6 @@ useHead(() => ({
   background: rgba(var(--v-theme-primary), 0.06);
   padding: 10px 14px;
   font-style: italic;
-}
-.table-wrap {
-  overflow-x: auto;
 }
 .sample-table {
   max-width: 640px;

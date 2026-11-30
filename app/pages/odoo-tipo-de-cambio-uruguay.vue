@@ -60,7 +60,7 @@
           <VBtn value="buy">Compra</VBtn>
         </VBtnToggle>
       </div>
-      <VTable density="comfortable" class="odoo-table">
+      <VTable density="comfortable" class="cu-mobile-cards odoo-table">
         <thead>
           <tr>
             <th>Moneda</th>
@@ -72,11 +72,16 @@
         </thead>
         <tbody>
           <tr v-for="row in previewRows" :key="row.code">
-            <td>{{ row.code }}</td>
-            <td class="text-right">
+            <td data-label="">{{ row.code }}</td>
+            <td
+              :data-label="
+                origin === 'bcu' ? 'Cotización oficial' : side === 'sell' ? 'Venta' : 'Compra'
+              "
+              class="text-right"
+            >
               {{ row.pesos === null ? '—' : `$ ${formatPesos(row.pesos)}` }}
             </td>
-            <td class="text-right odoo-mono">
+            <td data-label="Tasa en Odoo" class="text-right odoo-mono">
               {{ row.rate === null ? 'sin cotización' : formatRate(row.rate) }}
             </td>
           </tr>
@@ -116,33 +121,26 @@
         proveedor que lee la cotización oficial del Banco Central. Este módulo trae esa misma
         cotización a cualquier edición de Odoo, y además la de mercado.
       </p>
-      <!-- En pantallas chicas, una tarjeta por fila: la tabla de tres columnas dejaba la de este
-           módulo fuera de la pantalla a 390 px. -->
-      <dl class="odoo-compare-cards d-sm-none">
-        <div v-for="row in comparison" :key="row.label" class="odoo-compare-cards__row">
-          <dt>{{ row.label }}</dt>
-          <dd><span>Odoo Enterprise (BCU):</span> {{ row.enterprise }}</dd>
-          <dd><span>Este módulo:</span> {{ row.ours }}</dd>
-        </div>
-      </dl>
-      <div class="odoo-compare d-none d-sm-block">
-        <VTable density="comfortable" class="odoo-compare__table">
-          <thead>
-            <tr>
-              <th scope="col" />
-              <th scope="col">Odoo Enterprise (proveedor BCU)</th>
-              <th scope="col">Módulo de Cambio Uruguay</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="row in comparison" :key="row.label">
-              <th scope="row">{{ row.label }}</th>
-              <td>{{ row.enterprise }}</td>
-              <td>{{ row.ours }}</td>
-            </tr>
-          </tbody>
-        </VTable>
-      </div>
+      <!-- En pantallas chicas, una tarjeta por fila (cu-mobile-cards): la tabla de tres columnas
+           dejaba la de este módulo fuera de la pantalla a 390 px. Es la misma tabla, no una copia. -->
+      <VTable density="comfortable" class="cu-mobile-cards cu-roomy odoo-compare__table">
+        <thead>
+          <tr>
+            <th scope="col" />
+            <th scope="col">Odoo Enterprise (proveedor BCU)</th>
+            <th scope="col">Módulo de Cambio Uruguay</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr v-for="row in comparison" :key="row.label">
+            <td data-label="" class="odoo-compare__label">{{ row.label }}</td>
+            <td data-label="Odoo Enterprise (proveedor BCU)" class="cu-cell-prose">
+              {{ row.enterprise }}
+            </td>
+            <td data-label="Módulo de Cambio Uruguay" class="cu-cell-prose">{{ row.ours }}</td>
+          </tr>
+        </tbody>
+      </VTable>
       <p class="odoo-prose">
         <strong>Si ya tenés Enterprise</strong>, para la contabilidad usá su proveedor del BCU: ya
         está ahí. <strong>Si tenés Odoo Community</strong>, que de fábrica no trae actualización
@@ -567,41 +565,19 @@ useHead(() => ({
 .odoo-code code {
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 }
-.odoo-compare-cards {
-  margin-bottom: 16px;
-}
-.odoo-compare-cards__row {
-  padding: 10px 0;
-  border-bottom: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
-}
-.odoo-compare-cards__row dt {
-  font-weight: 600;
-  margin-bottom: 4px;
-}
-.odoo-compare-cards__row dd {
-  margin: 0 0 2px;
-  line-height: 1.5;
-}
-.odoo-compare-cards__row dd span {
-  font-weight: 600;
-  opacity: 0.8;
-}
-.odoo-compare {
-  overflow-x: auto;
-  margin-bottom: 16px;
-}
 .odoo-compare__table {
-  min-width: 560px;
-}
-.odoo-compare__table th[scope='row'] {
-  font-weight: 600;
-  white-space: nowrap;
-  vertical-align: top;
+  margin-bottom: 16px;
 }
 .odoo-compare__table td {
   vertical-align: top;
-  padding-top: 10px;
-  padding-bottom: 10px;
+}
+.odoo-compare__label {
+  font-weight: 600;
+}
+@media (min-width: 600px) {
+  .odoo-compare__label {
+    white-space: nowrap;
+  }
 }
 .odoo-steps {
   padding-left: 1.3rem;

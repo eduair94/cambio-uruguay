@@ -84,9 +84,10 @@
 
       <!-- ATM-network comparison table (right after the networks intro) -->
       <VCard v-if="section.id === 'redes'" class="withdraw-section mb-4 pa-4 pa-sm-5">
-        <!-- Desktop: table -->
+        <!-- Desktop: table. Sólo se ve desde 960 px (abajo van las tarjetas a mano); lleva igual el
+             contrato cu-mobile-cards, así que si alguna vez se muestra angosta se apila sola. -->
         <div class="d-none d-md-block">
-          <VTable density="comfortable" class="withdraw-table">
+          <VTable density="comfortable" class="cu-mobile-cards withdraw-table">
             <thead>
               <tr>
                 <th>{{ c.ui.tableNetwork }}</th>
@@ -98,11 +99,15 @@
             </thead>
             <tbody>
               <tr v-for="row in c.networkRows" :key="row.network">
-                <td class="font-weight-medium">{{ row.network }}</td>
-                <td class="text-grey-lighten-1">{{ row.reach }}</td>
-                <td class="text-right">{{ row.usdPerTxn }}</td>
-                <td class="text-right">{{ row.uyuPerTxn }}</td>
-                <td class="text-grey-lighten-1">{{ row.note }}</td>
+                <td data-label="" class="font-weight-medium">{{ row.network }}</td>
+                <td :data-label="c.ui.tableReach" class="cu-cell-prose text-grey-lighten-1">
+                  {{ row.reach }}
+                </td>
+                <td :data-label="c.ui.tableUsd" class="text-right">{{ row.usdPerTxn }}</td>
+                <td :data-label="c.ui.tableUyu" class="text-right">{{ row.uyuPerTxn }}</td>
+                <td :data-label="c.ui.tableNote" class="cu-cell-prose text-grey-lighten-1">
+                  {{ row.note }}
+                </td>
               </tr>
             </tbody>
           </VTable>

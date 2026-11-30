@@ -141,29 +141,22 @@ describe('image-redundant-alt', () => {
 })
 
 describe('scrollable-region-focusable', () => {
-  it('la tabla mes a mes de /indicadores se desplaza dentro de una región enfocable', () => {
+  // Hasta el 2026-11-30 la tabla se deslizaba de costado en el teléfono dentro de una región con
+  // foco. Desde ese día ninguna tabla se desliza en el teléfono: cada mes es una tarjeta, y una
+  // región enfocable que no tiene nada que desplazar sería una parada de teclado sin motivo.
+  it('la tabla mes a mes de /indicadores se apila en el teléfono y no deja una región que desplazar', () => {
     const els = templateElements('pages/indicadores/[indicador].vue')
-    const wrapper = els.find(
-      n =>
-        n.tag === 'div' &&
-        (n.children || []).some(
-          (c: any) => c.tag === 'VTable' && prop(c, 'data-testid')?.static === 'indicador-history'
-        )
+    const table = els.find(
+      n => n.tag === 'VTable' && prop(n, 'data-testid')?.static === 'indicador-history'
     )
-    expect(wrapper, 'la VTable del historial tiene que estar envuelta en un div').toBeTruthy()
-    expect(prop(wrapper, 'tabindex')?.static).toBe('0')
-    expect(prop(wrapper, 'role')?.static).toBe('region')
-    const label = prop(wrapper, 'aria-label')
-    expect(label?.static || label?.bound).toBeTruthy()
-    expect(prop(wrapper, 'class')?.static).toContain('indicador-scroll')
+    expect(table, 'falta la VTable del historial').toBeTruthy()
+    expect(prop(table, 'class')?.static?.split(/\s+/)).toContain('cu-mobile-cards')
+    expect(els.some(n => prop(n, 'class')?.static?.includes('indicador-scroll'))).toBe(false)
 
     const css = sfc('pages/indicadores/[indicador].vue')
       .styles.map(s => s.content)
       .join('\n')
-    expect(css).toMatch(/\.indicador-scroll\s*\{[^}]*overflow-x:\s*auto/)
-    expect(css).toMatch(
-      /\.indicador-scroll\s+:deep\(\.v-table__wrapper\)\s*\{[^}]*overflow:\s*visible/
-    )
+    expect(css).not.toMatch(/overflow-x:\s*auto/)
   })
 })
 

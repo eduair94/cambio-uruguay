@@ -41,29 +41,23 @@
     </VAlert>
     <VExpandTransition>
       <VCard v-if="showRun && meta" variant="outlined" class="pa-4 mb-4">
-        <table class="ro-run-table">
-          <caption class="text-caption text-medium-emphasis text-left mb-2">
-            Lo que se leyó de cada sub en la última actualización (hilos de los últimos 30 días).
-          </caption>
-          <thead>
-            <tr>
-              <th scope="col">Sub</th>
-              <th scope="col">Leídos</th>
-              <th scope="col">Con candidatas</th>
-              <th scope="col">Juzgados</th>
-              <th scope="col">Recomendados</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="s in meta.subs" :key="s.sub">
-              <th scope="row">r/{{ s.sub }}</th>
-              <td>{{ s.fetched }}</td>
-              <td>{{ s.candidates }}</td>
-              <td>{{ s.judged }}</td>
-              <td>{{ s.recommended }}</td>
-            </tr>
-          </tbody>
-        </table>
+        <p id="ro-run-caption" class="text-caption text-medium-emphasis mb-2">
+          Lo que se leyó de cada sub en la última actualización (hilos de los últimos 30 días).
+        </p>
+        <!-- Tabla de registros: en el teléfono cada sub es una fila apilada con sus rótulos. -->
+        <VDataTable
+          :headers="runHeaders"
+          :items="meta.subs"
+          item-value="sub"
+          :items-per-page="-1"
+          :mobile="smAndDown"
+          hide-default-footer
+          density="compact"
+          class="ro-run-table"
+          aria-labelledby="ro-run-caption"
+        >
+          <template #item.sub="{ item }">r/{{ item.sub }}</template>
+        </VDataTable>
         <ul v-if="meta.notes?.length" class="ro-notes mt-3">
           <li v-for="note in meta.notes" :key="note">{{ note }}</li>
         </ul>
@@ -230,7 +224,7 @@
 </template>
 
 <script setup lang="ts">
-import { VPagination } from 'vuetify/components'
+import { VDataTable, VPagination } from 'vuetify/components'
 import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
 import { useDisplay } from 'vuetify'
 import {
@@ -310,7 +304,17 @@ const { authFetch } = useAuthFetch()
 const auth = useAuthStore()
 const route = useRoute()
 const router = useRouter()
-const { mobile } = useDisplay()
+const { mobile, smAndDown } = useDisplay()
+
+const END = 'end' as const
+/** «Qué se leyó»: una fila por sub, ordenable por cualquiera de sus conteos. */
+const runHeaders = [
+  { title: 'Sub', key: 'sub' },
+  { title: 'Leídos', key: 'fetched', align: END },
+  { title: 'Con candidatas', key: 'candidates', align: END },
+  { title: 'Juzgados', key: 'judged', align: END },
+  { title: 'Recomendados', key: 'recommended', align: END },
+]
 
 const initial = parseOppsQuery(route.query as Record<string, unknown>)
 const search = ref(initial.q)
@@ -718,25 +722,7 @@ onBeforeUnmount(() => {
   color: rgba(var(--v-theme-on-surface), 0.78);
 }
 .ro-run-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 0.875rem;
   font-variant-numeric: tabular-nums;
-}
-.ro-run-table th,
-.ro-run-table td {
-  text-align: right;
-  padding: 4px 8px;
-  border-bottom: 1px solid rgba(var(--v-theme-on-surface), 0.1);
-}
-.ro-run-table th:first-child,
-.ro-run-table thead th:first-child {
-  text-align: left;
-}
-.ro-run-table thead th {
-  font-size: 0.75rem;
-  font-weight: 700;
-  color: rgba(var(--v-theme-on-surface), 0.72);
 }
 .ro-notes {
   font-size: 0.8rem;
