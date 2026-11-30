@@ -26,9 +26,14 @@
                any page. Kept as its own labelled action above the icon strip so
                it stays discoverable. -->
           <ShareButtons label variant="tonal" color="white" class="cu-footer__share" />
-          <!-- The way to browse without ads, from every page; hidden for a donor. -->
-          <AdFreeLink placement="footer" class="cu-footer__adfree" />
-          <ClientOnly><PwaInstallAction /></ClientOnly>
+          <!-- What else a visitor can do from any page, as one list with the rows below it:
+               install the site, browse without ads (hidden for a donor). Each comes from its own
+               component and all three draw the same row (`footer-row`, in the styles). -->
+          <div class="cu-footer__actions">
+            <AdFreeLink placement="footer" />
+            <!-- Last: it arrives on hydration, and nothing of this list should move when it does. -->
+            <ClientOnly><PwaInstallAction row /></ClientOnly>
+          </div>
 
           <!-- The suggestion box and the bug report, from every page. Plain links to the form on
                /contacto (works without JS, no modal); `?tipo=bug` preselects the report. -->
@@ -334,28 +339,16 @@ $teal: #4dd0e1;
 }
 
 .cu-footer__share {
-  margin-bottom: 14px;
+  margin-bottom: 8px;
 }
 
-.cu-footer__adfree {
-  display: block;
-  margin: -6px 0 8px;
-  color: rgba(255, 255, 255, 0.85);
-}
-
-// The suggestion box: a quiet two-link block under the share action. Same muted ink as the
-// tagline for the question, white links with the teal accent on the icon, 44px rows to tap.
-.cu-footer__feedback {
-  display: grid;
-  justify-items: start;
-  margin: 4px 0 14px;
-}
-.cu-footer__feedback-title {
-  margin: 0 0 2px;
-  color: $muted;
-  font-size: 0.82rem;
-}
-.cu-footer__feedback-link {
+// Every action of the rail under the share button is the same row: an 18px teal icon, 8px, the
+// label in white at 0.9rem/600, 44px tall to tap, starting on the rail's edge. Three components
+// draw it (the install action, the ad-free link, the feedback links) and until 2026-11-30 each
+// brought its own: the install action was a text button in capitals whose icon sat 16px in
+// from every other row, the ad-free link was lighter and tighter. One definition, so the
+// icons share a column and the labels share another.
+@mixin footer-row {
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -363,9 +356,12 @@ $teal: #4dd0e1;
   color: $ink;
   font-size: 0.9rem;
   font-weight: 600;
+  line-height: 1.35;
   text-decoration: none;
+  text-align: start;
 
   .v-icon {
+    flex: 0 0 auto;
     color: $teal;
   }
   &:hover {
@@ -375,6 +371,39 @@ $teal: #4dd0e1;
     outline: 2px solid $teal;
     outline-offset: 2px;
   }
+}
+
+.cu-footer__actions {
+  display: grid;
+  justify-items: start;
+
+  :deep(.pwa-install-action__row),
+  :deep(.ad-free-link__a) {
+    @include footer-row;
+  }
+
+  // The note the install action opens (how to add the site on iOS) is the tagline's voice.
+  :deep(.pwa-install-action p) {
+    margin: 0 0 8px;
+    max-width: 30ch;
+    color: $muted;
+    font-size: 0.82rem;
+  }
+}
+
+// The suggestion box: the same rows under a quiet question, in the tagline's muted ink.
+.cu-footer__feedback {
+  display: grid;
+  justify-items: start;
+  margin: 8px 0 12px;
+}
+.cu-footer__feedback-title {
+  margin: 0;
+  color: $muted;
+  font-size: 0.82rem;
+}
+.cu-footer__feedback-link {
+  @include footer-row;
 }
 
 .cu-footer__social {

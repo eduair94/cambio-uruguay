@@ -3,8 +3,25 @@
     v-if="installer?.available.value || installer?.busy.value || help || failed"
     class="pwa-install-action"
   >
+    <!-- In a list of links (the footer) it is one more row of that list: an icon, a gap, the
+         label in sentence case. A text button there carried its own padding, casing and icon
+         offset, and read as out of line with every row around it. -->
+    <button
+      v-if="row && (installer?.available.value || installer?.busy.value)"
+      type="button"
+      class="pwa-install-action__row"
+      :disabled="installer?.busy.value"
+      :aria-busy="installer?.busy.value"
+      data-testid="pwa-install-action"
+      :aria-expanded="help"
+      :aria-controls="help ? helpId : undefined"
+      @click="install"
+    >
+      <VIcon size="18" aria-hidden="true">mdi-cellphone-arrow-down</VIcon>
+      {{ t('action') }}
+    </button>
     <VBtn
-      v-if="installer?.available.value || installer?.busy.value"
+      v-else-if="installer?.available.value || installer?.busy.value"
       variant="text"
       class="cu-btn-flush"
       prepend-icon="mdi-cellphone-arrow-down"
@@ -21,6 +38,11 @@
 </template>
 
 <script setup lang="ts">
+defineProps<{
+  /** One row of a list of links (icon + label) instead of a text button. */
+  row?: boolean
+}>()
+
 const installer = useNuxtApp().$pwaInstall
 const help = ref(false)
 const failed = ref(false)
@@ -72,6 +94,26 @@ async function install() {
 }
 .pwa-install-action :deep(.v-btn__content) {
   white-space: normal;
+}
+.pwa-install-action__row {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.pwa-install-action__row:hover {
+  text-decoration: var(--cu-link-hover, underline);
+}
+.pwa-install-action__row:disabled {
+  cursor: progress;
+  opacity: 0.7;
 }
 .pwa-install-action p {
   margin: 8px 0 0;
