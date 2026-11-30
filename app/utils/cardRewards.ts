@@ -928,7 +928,10 @@ export const CARD_PROGRAMS: readonly CardProgram[] = Object.freeze([
       'Los costos están publicados en los términos y condiciones oficiales (vigencia setiembre 2026, mismo cuadro de cargos que la versión de agosto) y el "primer año gratis" NO es general: depende de la cartera que te asignen. Cargo anual: cartera 259 $ 1.308 + IVA ya desde el primer año; cartera 52 $ 3.468 + IVA; carteras 299 y 312 $ 5.148 + IVA; cartera 313 $ 0 el primer año y $ 1.308 + IVA después; cartera 201 $ 0 el primer año y $ 2.970 + IVA después. Adicional: entre $ 594 y $ 1.485 + IVA al año. Envío de estado de cuenta 10 UI + IVA por mes; denuncia y reposición 90 UI + IVA. Financiación, ahora publicada en los mismos términos: TEA máxima de financiación 63,56% + IVA, retiros de efectivo 63,56% + IVA y mora 73,82% + IVA; multa por impago el menor entre el 50% del impago y 50 UI + IVA, y gestión de cobranza 10 UI + IVA por aviso con tope de 50 UI + IVA por año. La comisión del 3% por compra internacional existe: lo que Pronto! ofrece es bonificarla, y solo en su lista de "servicios favoritos" (compras, reservas o suscripciones adheridas), no en todo consumo en el exterior.',
     pros: [
       'Red de descuentos muy fuerte y variada (comida rápida, cines, viajes)',
-      'Se solicita solo con cédula, sin recibo de sueldo ni cuenta bancaria',
+      // Hasta el 30/11/2026 decía "se solicita solo con cédula, sin recibo de sueldo". En la página
+      // de Pronto! el "solo con tu cédula" es de los PRÉSTAMOS; la tarjeta dice "sujeto a
+      // aprobación crediticia" y no lista requisitos (pronto.com.uy/solicita-tu-tarjeta).
+      'La solicitud online arranca sólo con la cédula y no pide cuenta bancaria (la aprobación es crediticia y Pronto! no publica qué ingresos exige)',
       'Tasa publicada y de las más densas del mercado: 1 punto cada $30, más 1.000 puntos de bienvenida',
       'Catálogo de canje público (electrodomésticos, tecnología, vales de Mercado Libre y recarga de celular)',
       'Bonificación del 3% de comisión internacional en los "servicios favoritos" adheridos',

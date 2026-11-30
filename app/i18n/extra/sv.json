@@ -1871,6 +1871,7 @@
     "tarjetasSocio": "Medlemsförmånskort",
     "tarjetas": "Kreditkort (nivålista)",
     "tarjetasDebito": "Betalkort (nivålista)",
+    "tarjetasSinRecibo": "Kort utan lönespecifikation",
     "limiteEfectivo": "Gräns för kontantbetalning (lag 19,210)",
     "cheques": "Checkar: deadlines och returer",
     "cuentaRemunerada": "Räntebärande konton (avkastning på tomgångssaldo)",

@@ -1871,6 +1871,7 @@
     "tarjetasSocio": "Kartice s pogodnostima članstva",
     "tarjetas": "Kreditne kartice (popis razina)",
     "tarjetasDebito": "Debitne kartice (popis razina)",
+    "tarjetasSinRecibo": "Kartice bez platne liste",
     "limiteEfectivo": "Ograničenje plaćanja gotovinom (Zakon 19.210)",
     "cheques": "Čekovi: rokovi i vraćanje",
     "cuentaRemunerada": "Računi s kamatama (prinos od neaktivnog stanja)",

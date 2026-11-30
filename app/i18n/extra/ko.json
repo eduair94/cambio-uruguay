@@ -1871,6 +1871,7 @@
     "tarjetasSocio": "멤버십 혜택 카드",
     "tarjetas": "신용카드 (등급별 목록)",
     "tarjetasDebito": "체크카드 (등급별 목록)",
+    "tarjetasSinRecibo": "급여명세서가 없는 카드",
     "limiteEfectivo": "현금 결제 한도 (법률 제19,210호)",
     "cheques": "수표: 기한 및 부도",
     "cuentaRemunerada": "이자 발생 계좌(유휴 잔액 수익률)",

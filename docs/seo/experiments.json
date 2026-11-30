@@ -4393,6 +4393,22 @@
         "aforo sucive valor de mercado"
       ],
       "hypothesis": "Pagina nueva, de lectura: los mismos doce autos y ocho motos pasados el 30/11/2026 por el tasador del sitio y por Usado Justo (sus paginas publicas por modelo y anio; no se le pidio nada a su /api/, que su robots.txt excluye), con cada numero fechado y enlazado a la pagina de donde salio. La apuesta no es el nombre ajeno sino lo que nadie mas explica: por que dos herramientas dan distinto (muestra, recta por modelo contra mediana del anio, que avisos se apartan, regla de veredicto) y, sobre todo, la patente: un caso publico con el valor imponible del SUCIVE en dos ejercicios prueba que al usado se le aplica 4,5 % sobre el valor ENTERO y solo al 0 km se le quita el IVA, y que cualquier estimacion hecha con avisos queda corta porque el aforo es de una tabla de setiembre del anio anterior. La pagina publica tambien la prueba de los dos metodos sobre 16.375 avisos (el nuestro 8,0 % de error y 67 % de alcance; el descrito por ellos, reimplementado, 8,2 % y 91 %) y lo que eso nos hizo cambiar el mismo dia en /cuanto-vale-mi-auto-uruguay (escalon de anios vecinos, que en una segunda tanda del mismo dia paso a sumar los avisos sueltos de los anios flacos: 67 % -> 91 % de alcance; veredicto que mira los km) y en /cuanto-vale-mi-moto-uruguay (los anios cercanos pesan mas), rutas que ya tienen su fila de este mismo dia y por eso no se declaran aca. Las consultas son las de marca ajena y las de la duda del IVA, que ninguna fila abierta reserva. Se mide en clics a la ruta; si en 28 dias no junta impresiones por esas consultas, la pagina igual cumple su otra funcion, que es la de ser el destino del enlace <<otro tasador te dio otro numero?>> de las tres herramientas."
+    },
+    {
+      "id": "tarjetas-sin-recibo-de-sueldo-pagina-nueva",
+      "shippedOn": "2026-11-30",
+      "routes": [
+        "/tarjetas-sin-recibo-de-sueldo-uruguay"
+      ],
+      "queries": [
+        "tarjeta sin recibo de sueldo",
+        "tarjeta de credito sin recibo de sueldo",
+        "tarjeta de credito sin recibo de sueldo uruguay",
+        "tarjeta con beneficios sin sueldo",
+        "tarjeta de credito para independientes uruguay",
+        "tarjeta para monotributistas"
+      ],
+      "hypothesis": "Pagina nueva. Quien no cobra sueldo en un banco (independiente, monotributista, freelancer que cobra del exterior, estudiante, trabajo informal, extranjero recien llegado) pregunta en r/uruguay una y otra vez si hay alguna tarjeta que le den sin recibo, y el SERP uruguayo son listas de afiliados de 2021 que mezclan prestamos con tarjetas. El sitio tenia el ranking de debito y el de credito pero ninguna pagina que cruzara los dos con la pregunta del recibo. El angulo propio son tres cosas leidas de la fuente el 30/11/2026: (1) el conteo VIVO, emisor por emisor, de cuantas marcas del catalogo de descuentos (Bankos, /api/bankos/analysis) dan el beneficio pagando con debito (Santander y OCA casi todas, Itau casi ninguna), que es lo que decide que debito conviene a quien no tiene credito; (2) la Ley 19.210 da la cuenta basica gratis tambien a honorarios, servicios personales y monotributo (arts. 12, 14, 26), con la trampa de que esa debito gratis suele quedar fuera de las promociones; (3) los sustitutos del recibo que cada emisor publica: Itau Volar validado online sin documentos, OCA con el numero de RUT o una factura de UTE/OSE/telefono a tu nombre, BBVA con deposito en garantia, BROU/PassCard/Nativa con certificado de contador. Tambien corrige un mito que repetia el propio sitio: el solo con tu cedula de Pronto es de los prestamos, no de la tarjeta. Recibe enlace desde /tarjetas-de-debito-uruguay (tier list y seguir leyendo), del tema de bancos y de relacionadas. Pagina nueva: el antes es cero; se mira si entra al indice, con que consultas y en que posicion a 28 dias."
     }
   ]
 }

@@ -66,6 +66,7 @@ export const RELATED_INLINE_ROUTES: readonly string[] = Object.freeze([
   '/que-pasa-si-no-pago-antel',
   '/renunciar-al-trabajo-uruguay',
   '/sala-vip-aeropuerto-uruguay',
+  '/tarjetas-sin-recibo-de-sueldo-uruguay',
   '/trabajo-para-menores-de-edad-uruguay',
   '/valor-catastral-uruguay',
 ])

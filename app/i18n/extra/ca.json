@@ -1871,6 +1871,7 @@
     "tarjetasSocio": "Targetes d'avantatges per a membres",
     "tarjetas": "Targetes de crèdit (llista de nivells)",
     "tarjetasDebito": "Targetes de dèbit (llista de nivells)",
+    "tarjetasSinRecibo": "Targetes sense nòmina",
     "limiteEfectivo": "Límit de pagament en efectiu (Llei 19.210)",
     "cheques": "Xecs: terminis i rebots",
     "cuentaRemunerada": "Comptes amb interessos (rendiment del saldo inactiu)",

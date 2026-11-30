@@ -1871,6 +1871,7 @@
     "tarjetasSocio": "Mitgliedskarten",
     "tarjetas": "Kreditkarten (Rangliste)",
     "tarjetasDebito": "Debitkarten (Stufenliste)",
+    "tarjetasSinRecibo": "Karten ohne Gehaltsabrechnung",
     "limiteEfectivo": "Höchstgrenze für Barzahlungen (Gesetz 19.210)",
     "cheques": "Schecks: Fristen und Rücklastschriften",
     "cuentaRemunerada": "Verzinsliche Konten (Rendite aus ungenutzten Guthaben)",

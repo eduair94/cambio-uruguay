@@ -192,6 +192,8 @@ describe('the navigation model has no dead links', () => {
       '/tarjetas-de-socio-uruguay',
       '/tarjetas-de-credito-uruguay',
       '/tarjetas-de-debito-uruguay',
+      // Quien no cobra sueldo: qué débito saca sin recibo y qué crédito con certificado o RUT.
+      '/tarjetas-sin-recibo-de-sueldo-uruguay',
       // El techo legal del OTRO medio de pago. Va acá y no en trámites porque la pregunta llega
       // eligiendo cómo pagar («¿lo pago en efectivo o transfiero?»), que es la misma decisión que
       // resuelven las dos entradas de arriba.

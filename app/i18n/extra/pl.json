@@ -1871,6 +1871,7 @@
     "tarjetasSocio": "Karty korzyści członkowskich",
     "tarjetas": "Karty kredytowe (lista poziomów)",
     "tarjetasDebito": "Karty debetowe (lista poziomów)",
+    "tarjetasSinRecibo": "Karty bez paska wypłaty",
     "limiteEfectivo": "Limit płatności gotówkowych (ustawa 19.210)",
     "cheques": "Czeki: terminy i zwroty",
     "cuentaRemunerada": "Rachunki oprocentowane (dochodowość z tytułu salda bezczynności)",
