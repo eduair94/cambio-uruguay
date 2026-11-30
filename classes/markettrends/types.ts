@@ -158,5 +158,10 @@ export const TREND_VERTICALS: readonly TrendVertical[] = ["alquiler", "venta", "
 export const TREND_HISTORY_MAX = 120;
 export const TREND_MOVERS_MAX = 10;
 export const TREND_REPORT_HEADLINES_MAX = 8;
+/**
+ * A market headline needs a median of this many listings a day within its window: the 30/day gate
+ * lets a beach town at n = 33 read −20 % a month, true of those 33 asking prices but not a headline.
+ */
+export const TREND_REPORT_MIN_N = 100;
 /** Ratio cap for a stored monthly rate (100 000 % a month): only absurd input gets there. */
 export const TREND_RATE_CAP = 1000;

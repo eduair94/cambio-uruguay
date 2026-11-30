@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  buildReportFor,
   montevideoDay,
   previousMonth,
   refreshMarketTrends,
@@ -9,6 +10,7 @@ import {
   truncateAt,
   type TrendRefreshDeps,
 } from "../../classes/markettrends/refresh";
+import { buildTrends } from "../../classes/markettrends/build";
 import type { MarketTrendDoc, MarketTrendReport, MarketTrendSummary, TrendCounts } from "../../classes/markettrends/types";
 import type { MarketSeriesDoc } from "../../classes/marketseries/types";
 import { housingDoc } from "./fixtures";
@@ -181,5 +183,40 @@ describe("refreshMarketTrends", () => {
     expect(calls.saved).toBe(0);
     await expect(refreshMarketTrends({ dryRun: false, reportMonth: "2026-12", now: new Date("2026-12-20T13:33:00Z") }, deps)).rejects.toThrow(/no terminó/);
     await expect(refreshMarketTrends({ dryRun: true, reportMonth: "2026-13" }, deps)).rejects.toThrow(/inválido/);
+  });
+});
+
+describe("buildReportFor: headline guards on real builds", () => {
+  /** ~3 % a month up, 0,3 % noise, `n` listings a day, `length` days ending 2026-11-30. */
+  function rising(token: string, type: "todas" | "apartamento", n: number, length: number, seed: number) {
+    const rng = mulberry32(seed);
+    const start = new Date(Date.parse("2026-11-30T00:00:00Z") - (length - 1) * 86_400_000).toISOString().slice(0, 10);
+    return housingDoc("venta", "USD", type, "2", token, (i) => ({ med: 100000 * Math.exp((0.03 / 30) * i) * (1 + 0.003 * gaussian(rng)), n }), {
+      length,
+      start,
+      labels: { department: "Montevideo", neighborhood: token },
+    });
+  }
+  const big = rising("b:montevideo:pocitos", "apartamento", 300, 73, 1);
+  const small = rising("b:montevideo:neptunia", "apartamento", 60, 73, 2);
+  const parent = rising("b:montevideo:tres-cruces", "todas", 150, 73, 3);
+  const child = { ...rising("b:montevideo:tres-cruces", "apartamento", 146, 73, 3) };
+  const young = rising("b:montevideo:centro", "apartamento", 400, 30, 4);
+  const docs = [big, small, parent, child, young];
+
+  it("each excluded series does read sube at month end (so the guard is what removes it)", () => {
+    const { docs: out } = buildTrends({ marketDocs: docs, fx: {}, previous: new Map(), asOf: "2026-11-30" });
+    const verdict = (k: string) => {
+      const d = out.find((x) => x.key === k)!;
+      return d.windows[String(d.primaryWindow)]!.verdict;
+    };
+    for (const d of docs) expect(verdict(d.key), d.key).toBe("sube");
+  });
+
+  it("only confirmed, ≥ 100 a day, non-duplicate series make headlines", () => {
+    const { report } = buildReportFor("2026-11", docs, {}, "g");
+    // big: kept. small: n 60 (b). child: duplicate of parent (c). young: no 30-day window the day before (a).
+    expect(report.headlines.map((h) => h.seriesKey)).toEqual([big.key, parent.key]);
+    expect(report.counts.venta.sube).toBe(5);
   });
 });

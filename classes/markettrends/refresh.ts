@@ -9,8 +9,9 @@
 // Las dependencias de red y Mongo entran por `deps` para que la lógica se pruebe sin base.
 import { CANONICAL_FX, fetchRecentSeries } from "../predictions/series";
 import { buildTrends } from "./build";
-import { buildMonthlyReport, monthEnd } from "./report";
-import { fxPoints } from "./series";
+import { buildMonthlyReport, monthEnd, primaryOf } from "./report";
+import { childrenOf, fxPoints, marketPoints } from "./series";
+import { windowSlice } from "./verdict";
 import {
   ensureTrendIndexes,
   latestReportMonth,
@@ -22,7 +23,14 @@ import {
   saveReportIfAbsent,
   saveTrends,
 } from "./store";
-import { TREND_VERTICALS, type DayValue, type MarketTrendDoc, type MarketTrendReport, type MarketTrendSummary } from "./types";
+import {
+  TREND_VERTICALS,
+  type DayValue,
+  type MarketTrendDoc,
+  type MarketTrendReport,
+  type MarketTrendSummary,
+  type TrendVerdict,
+} from "./types";
 import type { MarketSeriesDoc } from "../marketseries/types";
 
 /** A run with fewer than 60 % of the previous run's series with a verdict is an outage, not a market. */
@@ -142,7 +150,23 @@ export interface TrendRefreshResult {
   pruned: number;
 }
 
-/** Report of `month` from data truncated at its last day, with no previous run (no hysteresis). */
+/** The report's verdict is confirmed on this many days before the month end (spec §7). */
+export const TREND_REPORT_CONFIRM_DAYS = 2;
+
+const addDays = (d: string, k: number): string => new Date(Date.parse(`${d}T00:00:00Z`) + k * 86_400_000).toISOString().slice(0, 10);
+
+const median = (values: readonly number[]): number => {
+  const s = [...values].sort((a, b) => a - b);
+  const m = s.length >> 1;
+  return s.length % 2 ? s[m]! : (s[m - 1]! + s[m]!) / 2;
+};
+
+/**
+ * Report of `month` from data truncated at its last day, with no previous run (no hysteresis), and
+ * the headline guards: the same verdict as of the two days before (each its own truncated build),
+ * a median of TREND_REPORT_MIN_N listings a day in the window (the cohort's own n, which for an
+ * aggregate is all its listings) and no parent/child duplicate.
+ */
 export function buildReportFor(
   month: string,
   marketDocs: readonly MarketSeriesDoc[],
@@ -150,8 +174,49 @@ export function buildReportFor(
   generatedAt: string,
 ): { report: MarketTrendReport; withVerdict: number; series: number } {
   const day = monthEnd(month);
-  const { docs, summary } = buildTrends({ marketDocs: truncateAt(marketDocs, day), fx: truncateFx(fx, day), previous: new Map(), asOf: day, generatedAt });
-  return { report: buildMonthlyReport(month, docs, generatedAt), withVerdict: seriesWithVerdict(summary), series: docs.length };
+  const buildAt = (d: string) => {
+    const truncated = truncateAt(marketDocs, d);
+    return { truncated, ...buildTrends({ marketDocs: truncated, fx: truncateFx(fx, d), previous: new Map(), asOf: d, generatedAt }) };
+  };
+  const { truncated, docs, summary } = buildAt(day);
+
+  const confirmations: Array<Map<string, TrendVerdict>> = [];
+  for (let k = 1; k <= TREND_REPORT_CONFIRM_DAYS; k += 1) {
+    const verdicts = new Map<string, TrendVerdict>();
+    for (const doc of buildAt(addDays(day, -k)).docs) {
+      const w = primaryOf(doc);
+      if (w?.eligible) verdicts.set(doc.key, w.verdict);
+    }
+    confirmations.push(verdicts);
+  }
+
+  const byKey = new Map(truncated.map((d) => [d.key, d]));
+  const medianN = new Map<string, number>();
+  for (const doc of docs) {
+    const source = byKey.get(doc.key);
+    const w = primaryOf(doc);
+    if (!source || !w) continue;
+    const slice = windowSlice(marketPoints(source), w.days, day);
+    if (slice.length) medianN.set(doc.key, median(slice.map((p) => p.n)));
+  }
+
+  const childKeys = new Map<string, Set<string>>();
+  const childrenKeysOf = (key: string): Set<string> => {
+    let set = childKeys.get(key);
+    if (!set) {
+      const parent = byKey.get(key);
+      set = new Set(parent ? childrenOf(parent, byKey).map((c) => c.key) : []);
+      childKeys.set(key, set);
+    }
+    return set;
+  };
+
+  const report = buildMonthlyReport(month, docs, generatedAt, {
+    confirmations,
+    medianN,
+    isChildOf: (child, parent) => childrenKeysOf(parent).has(child),
+  });
+  return { report, withVerdict: seriesWithVerdict(summary), series: docs.length };
 }
 
 export async function refreshMarketTrends(

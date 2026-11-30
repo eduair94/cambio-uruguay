@@ -80,9 +80,17 @@ es noviembre de 2026: si en diciembre no hay ningún informe, se arma ese aunque
 - Ordenados por **avisos detrás** (no por tamaño del cambio: el más grande suele ser la cohorte más
   chica). Las cotizaciones van primero —son el dato central del sitio— pero **dos como máximo**, las de
   mayor movimiento. Hasta 8 titulares.
+- **Veredicto confirmado**: un titular exige el mismo `sube`/`baja` armando el informe al último día
+  del mes y a los dos días anteriores (tres armados, cada uno truncado y sin corrida previa); en el
+  dry-run del 29/11, "Autos usados", HB20 y Ecosport cambiaban de veredicto con correr la ventana un día.
+- **Muestra del titular**: un titular de mercado exige una mediana de **≥ 100 avisos por día** en su
+  ventana (`TREND_REPORT_MIN_N`); con el piso de 30 entraba Neptunia a −20 %/mes con 33 avisos.
+- **Sin duplicados**: si dos candidatos son padre e hija (`childrenOf`) y sus avisos difieren ≤ 5 %,
+  queda sólo el padre (el más amplio): "Viviendas…" y "Apartamentos… en Tres Cruces" decían lo mismo.
 - Un mes sin ningún hallazgo publica igual "Ningún mercado se movió de forma clara este mes".
 - Un informe armado con menos de 20 series con veredicto **no se congela** (lo más probable es una base
-  caída, y un informe no se puede corregir después).
+  caída, y un informe no se puede corregir después) — el job lo avisa con `console.warn`, que llega a
+  Sentry Logs.
 
 ## Guardas
 

@@ -186,6 +186,11 @@ publica ≤ 4 % de cambios falsos sobre ruido sin tendencia (≤ 2,5 % en cotiza
   misma que habría salido el 1/12) y la página dice la fecha de los datos.
 - Titulares por plantilla, uno por hallazgo que pasó §5, ordenados por cantidad de avisos detrás (no
   por tamaño del cambio: el cambio más grande suele ser la cohorte más chica). Máximo ~8.
+- **Medido en el dry-run del 29/11 (tarea 4), tres condiciones más por titular**: (a) el mismo
+  `sube`/`baja` armando el informe al último día del mes y a los dos anteriores (sin histéresis, un q
+  cerca de 0,05 cambiaba con correr la ventana un día); (b) en mercados, una mediana de ≥ 100 avisos
+  diarios en la ventana (`TREND_REPORT_MIN_N`; con 30 entraba Neptunia a −20 %/mes con 33 avisos); (c)
+  entre padre e hija (`childrenOf`) con avisos a ≤ 5 %, sólo el padre. Las cotizaciones, dos como máximo.
 - Cada titular enlaza a la página de su entidad (barrio, modelo, cotización).
 - Un mes sin ningún hallazgo publica igual, diciendo que el mercado no se movió de forma clara: eso
   también es dato.

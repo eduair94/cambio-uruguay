@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { buildMonthlyReport, EMPTY_MONTH_HEADLINE, headlineText, monthEnd } from "../../classes/markettrends/report";
+import { TREND_REPORT_MIN_N } from "../../classes/markettrends/types";
 import type { MarketTrendDoc, TrendLink, TrendVerdict, TrendVertical } from "../../classes/markettrends/types";
 
 function trendDoc(o: {
@@ -171,5 +172,42 @@ describe("buildMonthlyReport", () => {
       trendDoc({ key: "b", label: "B", vertical: "autos", verdict: "sube", rate: 0.01, n: 40, dataAsOf: "2026-11-30" }),
     ];
     expect(buildMonthlyReport("2026-11", docs, "2026-12-01T00:00:00.000Z").dataAsOf).toBe("2026-11-30");
+  });
+
+  describe("headline guards", () => {
+    const at = (key: string, verdict: TrendVerdict) => new Map<string, TrendVerdict>([[key, verdict]]);
+    const up = trendDoc({ key: "a", label: "A", vertical: "autos", verdict: "baja", rate: -0.02, n: 500 });
+    const usd = trendDoc({ key: "fx|USD", label: "Dólar", vertical: "fx", verdict: "sube", rate: 0.01, n: 1, days: 90 });
+
+    it("(a) the verdict must be the same as of monthEnd−1 and monthEnd−2", () => {
+      const ok = buildMonthlyReport("2026-11", [up, usd], "g", { confirmations: [at("a", "baja"), new Map([["a", "baja"], ["fx|USD", "sube"]])] });
+      // fx|USD missing from the first confirmation: no headline; "a" confirmed twice.
+      expect(ok.headlines.map((h) => h.seriesKey)).toEqual(["a"]);
+      const flip = buildMonthlyReport("2026-11", [up], "g", { confirmations: [at("a", "baja"), at("a", "sin-tendencia")] });
+      expect(flip.headlines[0]!.text).toBe(EMPTY_MONTH_HEADLINE);
+      // Counts are the month-end photo, guards or not.
+      expect(flip.counts.autos).toEqual({ sube: 0, baja: 1, sinTendencia: 0, eligible: 1 });
+    });
+
+    it("(b) a market headline needs a median of 100 listings a day in its window; FX does not", () => {
+      expect(TREND_REPORT_MIN_N).toBe(100);
+      const medianN = new Map([["a", 99]]);
+      const r = buildMonthlyReport("2026-11", [up, usd], "g", { medianN });
+      expect(r.headlines.map((h) => h.seriesKey)).toEqual(["fx|USD"]);
+      const r2 = buildMonthlyReport("2026-11", [up], "g", { medianN: new Map([["a", 100]]) });
+      expect(r2.headlines.map((h) => h.seriesKey)).toEqual(["a"]);
+    });
+
+    it("(c) a parent and its child with listings within 5 %: only the parent, wherever it ranks", () => {
+      const parent = trendDoc({ key: "p", label: "Viviendas de 2 dormitorios en venta en Tres Cruces", vertical: "venta", verdict: "sube", rate: 0.017, n: 198 });
+      const child = trendDoc({ key: "c", label: "Apartamentos de 2 dormitorios en venta en Tres Cruces", vertical: "venta", verdict: "sube", rate: 0.017, n: 207 });
+      const other = trendDoc({ key: "o", label: "Otro", vertical: "venta", verdict: "sube", rate: 0.017, n: 150 });
+      const isChildOf = (c: string, p: string) => c === "c" && p === "p";
+      const r = buildMonthlyReport("2026-11", [child, other, parent], "g", { isChildOf });
+      expect(r.headlines.map((h) => h.seriesKey)).toEqual(["p", "o"]);
+      // Listings more than 5 % apart: both stay (they say different things).
+      const big = trendDoc({ key: "p", label: "P", vertical: "venta", verdict: "sube", rate: 0.017, n: 400 });
+      expect(buildMonthlyReport("2026-11", [big, child], "g", { isChildOf }).headlines.map((h) => h.seriesKey)).toEqual(["p", "c"]);
+    });
   });
 });

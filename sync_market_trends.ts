@@ -74,6 +74,8 @@ async function main(): Promise<void> {
     for (const doc of samples(r.docs)) console.log(`${TAG}   ${sampleLine(doc)}`);
   }
   if (r.report) {
+    // A due report left unwritten (too few series) is a warning: it reaches Sentry Logs.
+    if (r.reportNote && !r.reportWritten) console.warn(`${TAG} informe ${r.reportBuilt} sin escribir: ${r.reportNote}`);
     console.log(`${TAG} informe ${r.reportBuilt} (datos al ${r.report.dataAsOf})${r.reportWritten ? " ESCRITO" : ""}${r.reportNote ? ` — ${r.reportNote}` : ""}:`);
     for (const h of r.report.headlines) console.log(`${TAG}   · ${h.text}${h.n > 1 ? ` (n=${h.n})` : ""}`);
   }
