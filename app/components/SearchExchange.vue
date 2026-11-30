@@ -52,6 +52,7 @@
       <div v-else>
         <VDataTable
           v-model:sort-by="sortBy"
+          density="default"
           :mobile-breakpoint="1100"
           :headers="getHeaders()"
           :items="d"

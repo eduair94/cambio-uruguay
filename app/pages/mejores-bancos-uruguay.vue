@@ -9,7 +9,7 @@
     </div>
 
     <!-- Hero -->
-    <VCard class="overflow-hidden mb-5 hero-card" elevation="8">
+    <VCard variant="elevated" class="overflow-hidden mb-5 hero-card" elevation="8">
       <div class="hero on-dark pa-4 pa-md-6">
         <p class="hero-eyebrow">Tier list · Actualizada en agosto de 2026</p>
         <h1 class="hero-title">
@@ -188,7 +188,7 @@
     </section>
 
     <!-- Methodology -->
-    <VExpansionPanels class="mb-6 method-panels">
+    <VExpansionPanels variant="default" class="mb-6 method-panels">
       <VExpansionPanel>
         <VExpansionPanelTitle>
           <VIcon start color="primary" size="small">mdi-scale-balance</VIcon>
@@ -234,7 +234,7 @@
       Ordenadas según los criterios activos. Tocá un banco arriba para saltar a su ficha.
     </p>
 
-    <VExpansionPanels v-model="openId" class="fichas">
+    <VExpansionPanels v-model="openId" variant="default" class="fichas">
       <VExpansionPanel
         v-for="r in rankedFichas"
         :key="r.entity.id"
@@ -493,7 +493,7 @@
 
             <!-- Reading-friendly detail dialog -->
             <VDialog v-model="newsDialog" max-width="580" scrollable>
-              <VCard v-if="activeNews" class="news-dialog">
+              <VCard v-if="activeNews" variant="elevated" class="news-dialog">
                 <div class="news-dialog-head pa-4 pa-sm-5">
                   <div class="d-flex align-center ga-3">
                     <span class="ficha-mono" :style="monoStyle(activeNews.id)">

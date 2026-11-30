@@ -8,7 +8,7 @@
     </div>
 
     <!-- Hero -->
-    <VCard class="overflow-hidden mb-5" elevation="8">
+    <VCard variant="elevated" class="overflow-hidden mb-5" elevation="8">
       <div class="hero pa-6 pa-md-8">
         <p class="hero-eyebrow">Radar en vivo · Reddit Uruguay</p>
         <h1 class="hero-title">De qué habla Uruguay sobre plata</h1>

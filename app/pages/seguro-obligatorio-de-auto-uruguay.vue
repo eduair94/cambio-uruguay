@@ -125,7 +125,7 @@
 
     <section class="mb-10">
       <h2 class="text-h5 font-weight-bold mb-2">Los dos plazos que corren</h2>
-      <VTable class="cu-mobile-cards soa-table">
+      <VTable density="default" class="cu-mobile-cards soa-table">
         <thead>
           <tr>
             <th>Qué</th>
@@ -193,7 +193,7 @@
         Los dos primeros tramos se siguen citando como si fueran el tope de hoy. La escalera del
         artículo 8 terminó: el único vigente es el último.
       </p>
-      <VTable class="cu-mobile-cards soa-table">
+      <VTable density="default" class="cu-mobile-cards soa-table">
         <thead>
           <tr>
             <th>Tramo</th>

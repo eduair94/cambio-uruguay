@@ -22,6 +22,7 @@
       <VRow data-testid="temas-list">
         <VCol v-for="hub in guideHubs" :key="hub.slug" cols="12" sm="6" md="4">
           <VCard
+            variant="elevated"
             class="tema-card h-100 d-flex flex-column"
             :to="localePath(`/temas/${hub.slug}`)"
             elevation="3"

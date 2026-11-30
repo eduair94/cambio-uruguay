@@ -9,7 +9,7 @@
     </div>
 
     <!-- Header -->
-    <VCard class="overflow-hidden mb-4" elevation="8">
+    <VCard variant="elevated" class="overflow-hidden mb-4" elevation="8">
       <div class="bg-gradient-withdraw pa-6 on-dark">
         <div class="d-flex align-center ga-4 flex-wrap">
           <VAvatar size="56" class="d-none d-md-flex bg-white">
@@ -83,7 +83,11 @@
       </VCard>
 
       <!-- ATM-network comparison table (right after the networks intro) -->
-      <VCard v-if="section.id === 'redes'" class="withdraw-section mb-4 pa-4 pa-sm-5">
+      <VCard
+        v-if="section.id === 'redes'"
+        variant="elevated"
+        class="withdraw-section mb-4 pa-4 pa-sm-5"
+      >
         <!-- Desktop: table. Sólo se ve desde 960 px (abajo van las tarjetas a mano); lleva igual el
              contrato cu-mobile-cards, así que si alguna vez se muestra angosta se apila sola. -->
         <div class="d-none d-md-block">
@@ -126,7 +130,7 @@
       </VCard>
 
       <!-- Tourist-zone directory (after the DCC section, before casas de cambio) -->
-      <VCard v-if="section.id === 'dcc'" class="withdraw-section mb-4 pa-5">
+      <VCard v-if="section.id === 'dcc'" variant="elevated" class="withdraw-section mb-4 pa-5">
         <h2 class="text-h6 font-weight-bold mb-2">{{ c.ui.zonesTitle }}</h2>
         <p class="text-caption text-grey-lighten-1 mb-4">{{ c.ui.zonesIntro }}</p>
         <VRow>

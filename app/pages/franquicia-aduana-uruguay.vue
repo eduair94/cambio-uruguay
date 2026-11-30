@@ -58,6 +58,7 @@
             <div class="text-overline text-medium-emphasis mb-2">¿Dónde compraste?</div>
             <VBtnToggle
               v-model="origin"
+              density="default"
               color="primary"
               mandatory
               divided
@@ -79,6 +80,7 @@
             <div class="text-overline text-medium-emphasis mb-2">¿Cómo llega el paquete?</div>
             <VBtnToggle
               v-model="channel"
+              density="default"
               color="primary"
               mandatory
               divided

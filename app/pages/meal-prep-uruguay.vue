@@ -18,7 +18,7 @@
     </header>
 
     <!-- ── Formulario ─────────────────────────────────────────────────── -->
-    <VCard class="pa-4 pa-sm-6 mb-6">
+    <VCard variant="elevated" class="pa-4 pa-sm-6 mb-6">
       <div class="mp-section-title">Tus datos</div>
       <VRow class="mb-1">
         <VCol cols="12" sm="6" md="3">
@@ -182,7 +182,7 @@
     </VCard>
 
     <!-- ── Tus números ───────────────────────────────────────────────── -->
-    <VCard class="pa-4 pa-sm-6 mb-6">
+    <VCard variant="elevated" class="pa-4 pa-sm-6 mb-6">
       <h2 class="text-h5 font-weight-bold mb-1">Tus números</h2>
       <p class="text-body-2 text-medium-emphasis mp-para">
         Mifflin–St Jeor para el metabolismo basal, factor de actividad para el gasto total, y el

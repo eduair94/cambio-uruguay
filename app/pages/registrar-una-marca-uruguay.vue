@@ -45,6 +45,7 @@
                 <VCol cols="12" sm="6">
                   <VSelect
                     v-model="kind"
+                    variant="filled"
                     :items="kindItems"
                     label="Tipo de marca"
                     density="comfortable"
@@ -54,6 +55,7 @@
                 <VCol cols="12" sm="6">
                   <VTextField
                     v-model="classesInput"
+                    variant="filled"
                     label="Clases de Niza que reivindicás"
                     type="number"
                     inputmode="numeric"

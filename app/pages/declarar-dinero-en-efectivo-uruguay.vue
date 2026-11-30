@@ -43,6 +43,7 @@
             <div class="text-overline text-medium-emphasis mb-2">¿Es la primera vez?</div>
             <VBtnToggle
               v-model="repeatOffence"
+              density="default"
               color="primary"
               mandatory
               divided

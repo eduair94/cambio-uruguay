@@ -8,7 +8,7 @@
     @after-enter="onOpened"
     @after-leave="onClosed"
   >
-    <VCard class="search-palette">
+    <VCard variant="elevated" class="search-palette">
       <div class="search-palette__input-row">
         <VIcon class="search-palette__leading">mdi-magnify</VIcon>
         <input

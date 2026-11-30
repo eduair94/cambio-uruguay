@@ -18,7 +18,7 @@
     </header>
 
     <!-- Entradas -->
-    <VCard class="pa-4 pa-sm-6 mb-6">
+    <VCard variant="elevated" class="pa-4 pa-sm-6 mb-6">
       <div class="cv-section-title">Tu situación</div>
       <VRow class="mb-1">
         <VCol cols="12" md="4">

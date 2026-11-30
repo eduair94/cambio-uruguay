@@ -16,7 +16,7 @@
 -->
 <template>
   <VContainer class="reddit-stats py-6">
-    <VCard class="overflow-hidden mb-5" elevation="4">
+    <VCard variant="elevated" class="overflow-hidden mb-5" elevation="4">
       <div class="reddit-stats__hero on-dark pa-6 pa-md-8">
         <div class="reddit-stats__hero-grid">
           <div>

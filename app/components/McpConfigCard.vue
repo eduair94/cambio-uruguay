@@ -38,6 +38,7 @@
       </VBtn>
     </div>
     <VTextarea
+      density="default"
       :model-value="mcpConfig"
       readonly
       variant="solo-filled"

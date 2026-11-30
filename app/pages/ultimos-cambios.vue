@@ -2,7 +2,7 @@
   <VContainer class="py-6 changes-page">
     <VRow justify="center">
       <VCol cols="12" lg="10">
-        <VCard class="overflow-hidden mb-5 changes-hero-card" elevation="4">
+        <VCard variant="elevated" class="overflow-hidden mb-5 changes-hero-card" elevation="4">
           <div class="changes-hero on-dark pa-6 pa-md-8">
             <div class="changes-hero__layout">
               <div class="d-flex align-center ga-4">

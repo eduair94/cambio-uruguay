@@ -66,6 +66,7 @@ FORM: Extension of the rental journey: searchable directory with progressively d
       </div>
       <VTextField
         v-if="shareFallback"
+        density="default"
         :model-value="shareFallback"
         :label="c.shareFallback"
         class="mt-3"

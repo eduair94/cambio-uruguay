@@ -7,7 +7,7 @@
     @after-enter="heading?.focus({ preventScroll: true })"
     @after-leave="restoreFocus"
   >
-    <VCard class="rental-alert-dialog">
+    <VCard variant="elevated" class="rental-alert-dialog">
       <header class="rental-alert-dialog__header">
         <h2 :id="headingId" ref="heading" tabindex="-1">
           {{ t(RENTAL_ALERT_KIND_TITLE[draft?.kind ?? 'rental-search']) }}

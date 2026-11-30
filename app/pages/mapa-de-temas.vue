@@ -9,7 +9,7 @@
     </div>
 
     <!-- Header -->
-    <VCard class="overflow-hidden mb-4" elevation="8">
+    <VCard variant="elevated" class="overflow-hidden mb-4" elevation="8">
       <div class="bg-gradient-mapa pa-6 on-dark">
         <span class="mapa-eyebrow">MAPA ANALÍTICO · ACTUALIZACIÓN TRIMESTRAL</span>
         <h1 class="text-h5 text-md-h4 font-weight-bold text-white mb-2 mt-1">

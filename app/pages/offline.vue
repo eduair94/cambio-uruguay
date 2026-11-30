@@ -3,7 +3,7 @@
     <VContainer class="fill-height">
       <VRow align="center" justify="center">
         <VCol cols="12" sm="8" md="6">
-          <VCard class="pa-8 text-center">
+          <VCard variant="elevated" class="pa-8 text-center">
             <VIcon size="80" color="warning" class="mb-4"> mdi-wifi-off </VIcon>
 
             <h1 class="text-h4 mb-4">

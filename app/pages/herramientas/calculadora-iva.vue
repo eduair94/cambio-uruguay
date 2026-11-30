@@ -8,10 +8,11 @@
     content-layout="below"
     hide-disclaimer
   >
-    <VCard class="pa-4 pa-sm-6">
+    <VCard variant="elevated" class="pa-4 pa-sm-6">
       <div class="text-overline text-grey mb-2">Operación</div>
       <VBtnToggle
         v-model="mode"
+        density="default"
         color="primary"
         mandatory
         divided

@@ -7,9 +7,15 @@
     :seo-description="snippet.description"
     content-layout="below"
   >
-    <VCard class="pa-4 pa-sm-6">
+    <VCard variant="elevated" class="pa-4 pa-sm-6">
       <!-- Mode -->
-      <VBtnToggle v-model="mode" mandatory density="comfortable" class="mb-5 mode-toggle">
+      <VBtnToggle
+        v-model="mode"
+        variant="elevated"
+        mandatory
+        density="comfortable"
+        class="mb-5 mode-toggle"
+      >
         <VBtn value="nominal" size="small">
           <VIcon start size="small">mdi-arrow-down</VIcon>
           Sé mi nominal
@@ -85,7 +91,7 @@
       </VRow>
 
       <!-- Advanced -->
-      <VExpansionPanels flat class="adv-panels mt-2">
+      <VExpansionPanels variant="default" flat class="adv-panels mt-2">
         <VExpansionPanel eager>
           <VExpansionPanelTitle class="px-0">
             <span class="text-body-2 font-weight-medium">
@@ -213,7 +219,7 @@
       </VAlert>
 
       <!-- IRPF detail -->
-      <VExpansionPanels flat class="adv-panels mt-4">
+      <VExpansionPanels variant="default" flat class="adv-panels mt-4">
         <VExpansionPanel eager>
           <VExpansionPanelTitle class="px-0">
             <span class="text-body-2 font-weight-medium">

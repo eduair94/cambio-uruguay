@@ -9,7 +9,7 @@
 <template>
   <VContainer class="loan-np py-6">
     <!-- Hero -->
-    <VCard class="overflow-hidden mb-5" elevation="4">
+    <VCard variant="elevated" class="overflow-hidden mb-5" elevation="4">
       <div class="loan-np__hero on-dark pa-6 pa-md-8">
         <p class="loan-np__eyebrow mb-3">Préstamos · Sin recibo de sueldo</p>
         <h1 class="text-h5 text-md-h4 font-weight-bold text-white mb-3">

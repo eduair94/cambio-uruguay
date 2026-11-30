@@ -9,7 +9,7 @@
     </div>
 
     <!-- Header -->
-    <VCard class="overflow-hidden mb-4" elevation="8">
+    <VCard variant="elevated" class="overflow-hidden mb-4" elevation="8">
       <div class="bg-gradient-inversiones pa-6 on-dark">
         <div class="d-flex align-center ga-4 flex-wrap">
           <VAvatar size="56" class="d-none d-md-flex bg-white">
@@ -87,7 +87,7 @@
       <h2 class="text-h6 font-weight-bold mb-3 inversiones-group-title">
         Cuánto paga hoy lo de bajo riesgo
       </h2>
-      <VCard class="inversiones-card pa-4 pa-sm-6">
+      <VCard variant="elevated" class="inversiones-card pa-4 pa-sm-6">
         <VTable density="comfortable" class="inversiones-table cu-mobile-cards cu-roomy">
           <thead>
             <tr>
@@ -169,7 +169,7 @@
         {{ group.label }}
       </h2>
 
-      <VCard class="inversiones-card pa-4 pa-sm-6">
+      <VCard variant="elevated" class="inversiones-card pa-4 pa-sm-6">
         <!-- Desktop: table -->
         <div class="d-none d-md-block">
           <VTable density="comfortable" class="inversiones-table cu-mobile-cards">

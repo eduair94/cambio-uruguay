@@ -246,6 +246,7 @@
           </p>
           <div class="embed-snippet">
             <VTextarea
+              density="default"
               :model-value="embedSnippet"
               readonly
               variant="solo-filled"

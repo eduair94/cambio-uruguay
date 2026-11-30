@@ -2,7 +2,7 @@
   <VContainer class="py-6">
     <VRow justify="center">
       <VCol cols="12" md="9" lg="8">
-        <VCard class="overflow-hidden mb-5" elevation="8">
+        <VCard variant="elevated" class="overflow-hidden mb-5" elevation="8">
           <div class="hero pa-6">
             <h1 class="text-h5 text-md-h4 font-weight-bold text-white mb-1">
               {{ $t('dolarHoy.title') }}
@@ -14,7 +14,7 @@
           </div>
         </VCard>
 
-        <VCard class="pa-5 mb-5">
+        <VCard variant="elevated" class="pa-5 mb-5">
           <div v-if="pending" class="py-4">
             <VSkeletonLoader type="heading, text" class="bg-transparent" />
           </div>

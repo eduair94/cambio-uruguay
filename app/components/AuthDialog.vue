@@ -1,6 +1,6 @@
 <template>
   <VDialog v-model="open" max-width="440" scrollable :aria-labelledby="titleId">
-    <VCard>
+    <VCard variant="elevated">
       <VCardTitle class="d-flex align-center justify-space-between">
         <span :id="titleId">{{ $t('auth.login') }}</span>
         <VBtn

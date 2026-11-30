@@ -2,7 +2,7 @@
   <VContainer class="py-6">
     <VRow justify="center">
       <VCol cols="12" md="10" lg="9">
-        <VCard class="overflow-hidden mb-5" elevation="8">
+        <VCard variant="elevated" class="overflow-hidden mb-5" elevation="8">
           <div class="hero pa-6 on-dark">
             <h1 class="text-h5 text-md-h4 font-weight-bold text-white mb-1">
               ¿Conviene cambiar dólares en el banco o en una casa de cambio?
@@ -38,7 +38,7 @@
           </VCardText>
         </VCard>
 
-        <VCard class="mb-5" elevation="2">
+        <VCard variant="elevated" class="mb-5" elevation="2">
           <VCardTitle class="text-subtitle-1 font-weight-bold py-4">
             Lo que publica hoy cada grupo
           </VCardTitle>
@@ -103,7 +103,7 @@
           </VCardText>
         </VCard>
 
-        <VCard class="mb-5" elevation="2">
+        <VCard variant="elevated" class="mb-5" elevation="2">
           <VCardTitle class="text-subtitle-1 font-weight-bold py-4">Cómo está medido</VCardTitle>
           <VCardText>
             <ul class="method-list text-body-2">
@@ -147,7 +147,7 @@
           </VCardText>
         </VCard>
 
-        <VCard elevation="2">
+        <VCard variant="elevated" elevation="2">
           <VCardTitle class="text-subtitle-1 font-weight-bold py-4">Seguí por acá</VCardTitle>
           <VCardText>
             <VList density="comfortable" class="bg-transparent">

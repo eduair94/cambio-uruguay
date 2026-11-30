@@ -16,7 +16,7 @@
 
       <!-- AI pulse: news summary + dollar trend (client-only, never blocks SSR) -->
       <ClientOnly>
-        <VCard v-if="aiPending || aiHtml" class="ai-pulse mb-8 pa-5">
+        <VCard v-if="aiPending || aiHtml" variant="elevated" class="ai-pulse mb-8 pa-5">
           <div class="d-flex align-center mb-3">
             <VIcon color="primary" class="mr-2">mdi-robot-outline</VIcon>
             <span class="text-subtitle-1 font-weight-bold">{{ t('noticias.aiTitle') }}</span>
@@ -44,6 +44,7 @@
       <VRow v-if="news && news.length">
         <VCol v-for="item in news" :key="item.link" cols="12" sm="6" md="4">
           <VCard
+            variant="elevated"
             class="news-card h-100 d-flex flex-column"
             :href="item.link"
             target="_blank"

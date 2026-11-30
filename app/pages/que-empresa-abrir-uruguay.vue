@@ -8,7 +8,7 @@
     </div>
 
     <!-- ══ HERO ══ -->
-    <VCard class="overflow-hidden mb-5" elevation="8">
+    <VCard variant="elevated" class="overflow-hidden mb-5" elevation="8">
       <div class="hero pa-6 pa-md-8">
         <p class="hero-eyebrow">Formalizar tu emprendimiento</p>
         <h1 class="hero-title">¿Qué tipo de empresa me conviene abrir en Uruguay?</h1>
@@ -39,6 +39,7 @@
         <VCol cols="12" sm="4" md="3">
           <VBtnToggle
             v-model="currency"
+            variant="elevated"
             mandatory
             density="comfortable"
             color="primary"
@@ -80,6 +81,7 @@
       <div class="q-title mt-5">2 · ¿Qué vendés?</div>
       <VBtnToggle
         v-model="sells"
+        variant="elevated"
         mandatory
         density="comfortable"
         color="primary"
@@ -99,6 +101,7 @@
       <div class="q-title mt-5">3 · ¿Quiénes te compran?</div>
       <VBtnToggle
         v-model="clients"
+        variant="elevated"
         mandatory
         density="comfortable"
         color="primary"
@@ -195,6 +198,7 @@
       <div class="q-title mt-5">4 · ¿Cuántos son?</div>
       <VBtnToggle
         v-model="people"
+        variant="elevated"
         mandatory
         density="comfortable"
         color="primary"
@@ -252,6 +256,7 @@
       <div class="q-title mt-5">5 · ¿Empleados?</div>
       <VBtnToggle
         v-model="employees"
+        variant="elevated"
         mandatory
         density="comfortable"
         color="primary"
@@ -273,7 +278,7 @@
       />
 
       <!-- ── Ajustes finos ── -->
-      <VExpansionPanels class="mt-5 fine-panels">
+      <VExpansionPanels variant="default" class="mt-5 fine-panels">
         <VExpansionPanel>
           <VExpansionPanelTitle>
             <VIcon start size="small" color="primary">mdi-tune-variant</VIcon>
@@ -1175,7 +1180,7 @@
     <AdSlot placement="in-article" class="mb-6" />
     <!-- ══ 11. FAQ ══ -->
     <h2 class="section-heading mb-3">Preguntas frecuentes</h2>
-    <VExpansionPanels class="mb-6 faq-panels">
+    <VExpansionPanels variant="default" class="mb-6 faq-panels">
       <VExpansionPanel v-for="(f, i) in faq" :key="i">
         <VExpansionPanelTitle>{{ f.q }}</VExpansionPanelTitle>
         <VExpansionPanelText>

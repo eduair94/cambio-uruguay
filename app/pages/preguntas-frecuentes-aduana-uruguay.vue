@@ -136,7 +136,7 @@
             >
           </div>
 
-          <VExpansionPanels multiple class="faq-panels">
+          <VExpansionPanels variant="default" multiple class="faq-panels">
             <VExpansionPanel
               v-for="faq in group.items"
               :id="`pregunta-${faq.id}`"

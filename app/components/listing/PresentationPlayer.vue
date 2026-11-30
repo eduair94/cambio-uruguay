@@ -699,6 +699,7 @@ onBeforeUnmount(() => {
 <template>
   <VCard
     ref="root"
+    variant="elevated"
     theme="dark"
     class="presentation"
     :class="`presentation--${format}`"

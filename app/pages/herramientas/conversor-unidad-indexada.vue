@@ -6,7 +6,7 @@
     :seo-title="seoTitle"
     :seo-description="seoDescription"
   >
-    <VCard class="pa-4 pa-sm-6">
+    <VCard variant="elevated" class="pa-4 pa-sm-6">
       <div class="ui-today cu-keep-together mb-5" data-testid="ui-today">
         <div class="text-overline text-grey">Valor de la UI hoy</div>
         <template v-if="live">
@@ -24,6 +24,7 @@
       <div class="text-overline text-grey mb-2">Sentido de la conversión</div>
       <VBtnToggle
         v-model="mode"
+        density="default"
         color="primary"
         mandatory
         divided
@@ -83,7 +84,7 @@
       </div>
     </VCard>
 
-    <VCard v-if="equivalences.length" class="pa-4 pa-sm-6 mt-4">
+    <VCard v-if="equivalences.length" variant="elevated" class="pa-4 pa-sm-6 mt-4">
       <h2 class="text-h6 font-weight-bold mb-1">Cuánto son las UI en pesos uruguayos hoy</h2>
       <p class="text-body-2 text-grey mb-3">
         Con la UI a {{ formatUYU(live!.value, 4)

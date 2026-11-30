@@ -208,6 +208,7 @@ FORM: Grounded structure 5, diagnosis-before-doctrine staging, surface seed aa73
         <div class="budget-controls">
           <VBtnToggle
             v-model="budgetCurrency"
+            variant="elevated"
             mandatory
             color="primary"
             density="comfortable"

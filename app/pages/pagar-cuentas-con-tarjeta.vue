@@ -9,7 +9,7 @@
     </div>
 
     <!-- Header -->
-    <VCard class="overflow-hidden mb-4" elevation="8">
+    <VCard variant="elevated" class="overflow-hidden mb-4" elevation="8">
       <div class="bg-gradient-pagar pa-6 on-dark">
         <div class="d-flex align-center ga-4 flex-wrap">
           <VAvatar size="56" class="d-none d-md-flex bg-white">
@@ -50,7 +50,7 @@
     </VAlert>
 
     <!-- Calculator: the signature element -->
-    <VCard class="calc-card mb-8 pa-5 pa-sm-6">
+    <VCard variant="elevated" class="calc-card mb-8 pa-5 pa-sm-6">
       <div class="d-flex align-center mb-4">
         <VIcon color="primary" class="mr-2">mdi-calculator-variant-outline</VIcon>
         <h2 class="text-h6 font-weight-bold mb-0">¿Te conviene? Calculalo</h2>

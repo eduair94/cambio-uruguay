@@ -107,6 +107,7 @@
           <VCol cols="12" sm="6">
             <VTextField
               v-model.number="searchForm.budget"
+              density="default"
               label="Presupuesto total mensual"
               prefix="$"
               type="number"
@@ -119,6 +120,7 @@
           <VCol cols="12" sm="6">
             <VTextField
               v-model="searchForm.zones"
+              density="default"
               label="Zonas posibles"
               placeholder="La Paz, Colón, Las Piedras…"
               variant="outlined"
@@ -127,6 +129,7 @@
           <VCol cols="12" sm="6">
             <VSelect
               v-model="searchForm.accommodation"
+              density="default"
               :items="accommodationOptions"
               label="Qué aceptarías"
               variant="outlined"
@@ -135,6 +138,7 @@
           <VCol cols="12" sm="6">
             <VTextField
               v-model="searchForm.moveDate"
+              density="default"
               label="Cuándo necesitás entrar"
               placeholder="Hoy / esta semana / 1 de agosto"
               variant="outlined"
@@ -143,6 +147,7 @@
           <VCol cols="12" sm="6">
             <VTextField
               v-model="searchForm.guarantee"
+              density="default"
               label="Ingresos o garantía"
               placeholder="Trabajo formal, seguro, depósito, sin garantía…"
               variant="outlined"
@@ -151,6 +156,7 @@
           <VCol cols="12" sm="6">
             <VTextField
               v-model="searchForm.household"
+              density="default"
               label="Quiénes vivirían"
               placeholder="1 adulto / pareja con un niño / mascota…"
               variant="outlined"

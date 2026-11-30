@@ -121,6 +121,7 @@
             </legend>
             <VTextarea
               v-model="comment"
+              density="default"
               label="Tu comentario"
               :counter="FEEDBACK_COMMENT_MAX"
               :maxlength="FEEDBACK_COMMENT_MAX"
@@ -131,6 +132,7 @@
             />
             <VTextField
               v-model="email"
+              density="default"
               type="email"
               label="Tu correo (opcional)"
               hint="Sólo si querés que te respondamos. No lo usamos para nada más."

@@ -213,6 +213,7 @@
         <VCol cols="12" sm="6">
           <VTextField
             v-model.number="amount"
+            density="default"
             label="Monto a invertir"
             prefix="$"
             type="number"
@@ -226,6 +227,7 @@
         <VCol cols="12" sm="6">
           <VSelect
             v-model="term"
+            density="default"
             :items="termItems"
             label="Plazo de la letra"
             variant="outlined"

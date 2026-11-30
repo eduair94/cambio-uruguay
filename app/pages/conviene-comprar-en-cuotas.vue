@@ -86,7 +86,7 @@
         Sirve para cualquier compra grande, no solo un celular: heladera, tele, moto, lo que sea.
       </p>
 
-      <VCard class="pa-4 pa-sm-6 calc-card">
+      <VCard variant="elevated" class="pa-4 pa-sm-6 calc-card">
         <VRow>
           <VCol cols="12" md="7">
             <div class="text-overline mb-3">La compra</div>
@@ -143,6 +143,7 @@
             <div class="text-overline mt-6 mb-2">Si pagaras al contado, ¿con qué?</div>
             <VBtnToggle
               v-model="form.contadoMedio"
+              variant="elevated"
               mandatory
               density="comfortable"
               color="primary"
@@ -160,6 +161,7 @@
             <div class="text-overline mb-2">Las cuotas, ¿dónde?</div>
             <VBtnToggle
               v-model="form.financiacion"
+              variant="elevated"
               mandatory
               density="comfortable"
               color="primary"
@@ -320,7 +322,7 @@
         y dejamos que, con probabilidad {{ mcOpts.probMora }}%, se te atrase una cuota.
       </p>
 
-      <VCard class="pa-4 pa-sm-6">
+      <VCard variant="elevated" class="pa-4 pa-sm-6">
         <VRow>
           <VCol cols="12" md="5">
             <div class="mc-headline" data-testid="mc-prob">{{ fmtPct(mc.probGanaCuotas) }}</div>

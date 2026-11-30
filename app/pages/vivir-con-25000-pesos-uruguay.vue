@@ -94,6 +94,7 @@
           <VCol cols="12" md="6">
             <VBtnToggle
               v-model="rama"
+              variant="elevated"
               mandatory
               divided
               density="comfortable"

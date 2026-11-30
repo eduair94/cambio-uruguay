@@ -15,7 +15,7 @@
     </VBtn>
     <p v-if="mismatched" class="selection-summary" role="alert">{{ t('mismatch') }}</p>
     <VDialog v-model="open" :fullscreen="fullscreen" max-width="1160" class="zone-picker-dialog">
-      <VCard class="picker-card" data-clarity-mask="true">
+      <VCard variant="elevated" class="picker-card" data-clarity-mask="true">
         <header class="picker-header">
           <h2>{{ t('choose') }}</h2>
           <VBtn icon="mdi-close" variant="text" :aria-label="t('cancel')" @click="open = false" />

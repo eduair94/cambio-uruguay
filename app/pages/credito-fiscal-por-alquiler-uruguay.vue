@@ -48,6 +48,7 @@
         <VCol cols="12" sm="6">
           <VTextField
             v-model="monthlyRentInput"
+            variant="filled"
             label="Alquiler por mes (en pesos)"
             type="number"
             min="0"
@@ -60,6 +61,7 @@
         <VCol cols="12" sm="6">
           <VTextField
             v-model="monthsInput"
+            variant="filled"
             label="Meses pagados en el año"
             type="number"
             min="1"

@@ -6,7 +6,7 @@
     aria-describedby="external-exit-description external-exit-timing"
     @update:model-value="value => !value && cancel()"
   >
-    <VCard v-if="destination" class="external-exit" rounded="lg">
+    <VCard v-if="destination" variant="elevated" class="external-exit" rounded="lg">
       <div class="external-exit__header">
         <h2 id="external-exit-title">{{ t('externalNavigation.title') }}</h2>
         <VBtn

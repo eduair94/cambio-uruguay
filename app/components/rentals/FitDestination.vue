@@ -12,6 +12,7 @@
     <div class="fit-fields">
       <VSelect
         v-model="model.kind"
+        density="default"
         :items="kinds"
         :label="t('kind')"
         variant="outlined"
@@ -49,6 +50,7 @@
       <div class="fit-fields">
         <VTextField
           v-model="model.label"
+          density="default"
           :label="t('placeName')"
           variant="outlined"
           hide-details
@@ -57,6 +59,7 @@
         />
         <VTextField
           v-model.number="model.days"
+          density="default"
           :label="t('days')"
           type="number"
           min="0"
@@ -67,6 +70,7 @@
         />
         <VSelect
           v-model="model.mode"
+          density="default"
           :items="modes"
           :label="t('mode')"
           variant="outlined"
@@ -74,6 +78,7 @@
         />
         <VTextField
           v-model.number="model.targetKm"
+          density="default"
           :label="t('target')"
           type="number"
           min="0.1"
@@ -86,7 +91,7 @@
       <p class="field-hint">{{ t('targetHint') }}</p>
     </details>
     <VDialog v-model="mapOpen" max-width="720" scrollable>
-      <VCard :title="t('map')" data-clarity-mask="true">
+      <VCard variant="elevated" :title="t('map')" data-clarity-mask="true">
         <VCardText>
           <RentalsFitPointMap v-if="mapOpen" @select="selectMap" />
         </VCardText>

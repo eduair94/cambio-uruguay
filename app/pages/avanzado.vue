@@ -227,6 +227,7 @@
     <!-- API Usage Alert -->
     <VAlert
       v-model="showApiAlert"
+      variant="flat"
       class="mt-3 mb-0 mb-md-3 bg-green-darken-4"
       type="success"
       density="compact"

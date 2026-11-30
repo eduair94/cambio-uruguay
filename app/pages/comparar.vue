@@ -191,14 +191,13 @@
               <v-icon start>mdi-table</v-icon>
               {{ $t('compare.summary') }}
             </v-card-title>
-            <!-- Keep the tabular layout on every breakpoint and let it scroll
-                 horizontally on mobile — far more legible than stacked cards
-                 when comparing several houses column-by-column. -->
-            <div class="table-scroll">
+            <!-- En el teléfono cada casa es una tarjeta con sus cuatro cifras rotuladas (el modo
+                 de teléfono que VDataTable trae por defecto en el sitio): la tabla no se desliza
+                 de costado. -->
+            <div>
               <VDataTable
                 :headers="headers"
                 :items="summaryRows"
-                :mobile="false"
                 hide-default-footer
                 :items-per-page="-1"
                 density="compact"
@@ -647,17 +646,6 @@ useHead(() => ({
 
 .range-group :deep(.v-slide-group__content) {
   padding-block: 4px;
-}
-
-/* Force the summary table to keep its columns and scroll sideways on mobile. */
-.table-scroll {
-  width: 100%;
-  overflow-x: auto;
-  -webkit-overflow-scrolling: touch;
-}
-
-.summary-table {
-  min-width: 520px;
 }
 
 @media (max-width: 600px) {

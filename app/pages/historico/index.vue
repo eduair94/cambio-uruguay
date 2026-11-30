@@ -85,6 +85,7 @@
           </v-card-text>
           <!-- Tabla de datos -->
           <VDataTable
+            density="default"
             :headers="headers"
             :items="filteredItems"
             :search="search"
