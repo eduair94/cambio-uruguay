@@ -1,5 +1,6 @@
 import type { Event, EventHint, StackFrame } from '@sentry/nuxt'
 import { LOCALE_PREFIX_RE } from './locales'
+import { SERVER_CHUNK_HASH } from './deploySkew'
 
 export interface SentryErrorConfig {
   dsn?: string
@@ -300,7 +301,10 @@ function safeFrame(frame: StackFrame): StackFrame {
       .split(/[?#]/)[0]
       .replace(/\\/g, '/')
       .split('/')
-      .pop() || ''
+      .pop()
+      // Server chunks carry a content hash that changes on every deploy that touches them
+      // (utils/deploySkew.ts). Without it, one bug stays one issue across releases.
+      ?.replace(SERVER_CHUNK_HASH, '') || ''
   return {
     ...(/^[\w.-]{1,160}\.(?:[cm]?js|tsx?|vue)$/.test(file) ? { filename: file } : {}),
     ...(Number.isInteger(frame.lineno) ? { lineno: frame.lineno } : {}),

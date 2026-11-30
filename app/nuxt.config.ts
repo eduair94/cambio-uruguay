@@ -10,6 +10,7 @@ import {
 } from './utils/sitemapFilters'
 import { extraMessagesVersion } from './i18n/extraMessagesVersion'
 import { I18N_MESSAGE_SOURCES, i18nMessagesVersion } from './i18n/messagesVersion'
+import { hashedChunkFileNames, letBuildAssetsFallThrough } from './utils/deploySkew'
 
 // The machine-translated messages, served as public JSON (i18n/locales/extra.ts explains why
 // they are not bundled). The hash goes in their URL so a deploy with new copy is a new URL.
@@ -980,6 +981,20 @@ export default defineNuxtConfig({
       // Nitro's development worker needs its own entry and IPC bridge for HMR.
       // Only production workers join PM2's shared socket after warming SSR.
       if (!config.dev) config.entry = fileURLToPath(new URL('./server/entry.ts', import.meta.url))
+      // Old tabs ask for client files a later deploy kept on disk but Nitro would 404 by itself;
+      // server/routes/_nuxt/[...path].ts serves them (utils/deploySkew.ts, half 1).
+      if (!config.dev && !letBuildAssetsFallThrough(config.publicAssets))
+        throw new Error('[deploy-skew] no public asset directory for /_nuxt/ to make fallthrough')
+    },
+    'nitro:init'(nitro) {
+      // A worker of the previous build must never load this build's server chunks under the same
+      // name (utils/deploySkew.ts, half 2): every chunk name carries its content hash.
+      nitro.hooks.hook('rollup:before', (_nitro, config) => {
+        const outputs = Array.isArray(config.output) ? config.output : [config.output]
+        for (const output of outputs) {
+          if (output) output.chunkFileNames = hashedChunkFileNames(output.chunkFileNames as never)
+        }
+      })
     },
   },
 
