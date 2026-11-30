@@ -32,6 +32,14 @@
         </VAlert>
       </header>
 
+      <!-- Sólo en un barrio indexable: con pocos datos la página ya avisa que no promete cifras. -->
+      <MarketTrendVerdict
+        v-if="data.indexable"
+        :doc="trendData?.trend"
+        :eyebrow="`Alquileres en ${data.neighborhood} · todas las viviendas`"
+        class="mb-8"
+      />
+
       <section v-for="group in tables" :key="group.type" class="mb-8">
         <h2 class="text-h6 mb-2">{{ group.title }}</h2>
         <div class="barrio-table">
@@ -217,6 +225,7 @@ import {
   rentalBarrioRankSentence,
   rentalBarrioTitle,
 } from '~/utils/rentalBarrioCopy'
+import type { MarketTrendPublicDoc } from '~/utils/marketTrends'
 import { rentalCatalogItemList } from '~/utils/rentalCatalogSeo'
 import { rentalMoney, rentalPropertyPath } from '~/utils/rentalPresentation'
 import type { RentalOfficialZone } from '~/utils/rentals'
@@ -258,6 +267,22 @@ const { data, error } = await useAsyncData<RentalBarrioResponse>(
     $fetch<RentalBarrioResponse>('/api/rentals/barrio', {
       query: { department: department.value, barrio: barrio.value },
     })
+)
+// The barrio's rent trend. The endpoint resolves the barrio from the same snapshot (its raw
+// spellings never reach the client) and answers null for a page that is not indexable.
+const { data: trendData } = await useAsyncData<{ trend: MarketTrendPublicDoc | null }>(
+  () => `market-trend-barrio-${department.value}-${barrio.value}`,
+  async () => {
+    if (!data.value?.indexable) return { trend: null }
+    try {
+      return await $fetch<{ trend: MarketTrendPublicDoc | null }>('/api/market-trends/barrio', {
+        query: { department: department.value, barrio: barrio.value },
+      })
+    } catch {
+      return { trend: null }
+    }
+  },
+  { default: () => ({ trend: null }) }
 )
 const failureCode = computed(() => {
   const failure = error.value as { statusCode?: number; data?: { statusCode?: number } } | null

@@ -92,6 +92,7 @@
             >evolución del precio de autos usados</NuxtLink
           >.
         </p>
+        <MarketTrendVerdict :doc="trend" :eyebrow="`${name} · todos los años`" class="mb-4" />
         <MarketSeriesExplorer vertical="autos" :fixed-model="slug" compact />
       </section>
 
@@ -151,6 +152,10 @@ const { data, error } = await useAsyncData<CarMarketResponse>(
     return $fetch<CarMarketResponse>(`/api/cars/market/${encodeURIComponent(slug.value)}`)
   }
 )
+// The page's slug IS the series' marketSlug (`autos|USD|m:<slug>`, classes/marketseries/cohorts.ts).
+const trendKey = computed(() => (carMarketSlugValid(slug.value) ? `autos|USD|m:${slug.value}` : ''))
+const trendOf = await useMarketTrends(() => (trendKey.value ? [trendKey.value] : []))
+const trend = computed(() => (data.value && trendKey.value ? trendOf(trendKey.value) : null))
 const failureCode = computed(() => {
   const failure = error.value as { statusCode?: number; data?: { statusCode?: number } } | null
   return failure?.statusCode === 404 || failure?.data?.statusCode === 404 ? 404 : 503

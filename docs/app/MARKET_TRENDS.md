@@ -102,6 +102,25 @@ es noviembre de 2026: si en diciembre no hay ningún informe, se arma ese aunque
 - `APP_MONGO_URI` obligatorio (el `MONGO_URI` de `app/.env` se mapea como en `sync_market_series.ts`);
   la base del backend se abre primero porque sin ella `fetchRecentSeries` devuelve `[]` en silencio.
 
+## En el sitio (app)
+
+- Contrato espejo en `app/utils/marketTrends.ts` (tipos, `marketSlug`, claves, textos), con paridad
+  leída como texto en `app/tests/unit/marketTrends.test.ts`. Modelos de sólo lectura en
+  `app/server/models/MarketTrends.ts`.
+- APIs (`public, max-age=600, s-maxage=600, stale-while-revalidate=86400`; Mongo caído → `no-store` y
+  vacío): `/api/market-trends` (el `summary`), `/api/market-trends/series?keys=` (hasta 20 claves, sin
+  `history`), `/api/market-trends/report/<AAAA-MM>` y `/api/market-trends/barrio?department=&barrio=`
+  (slugs de la página del barrio). La del barrio resuelve el barrio en el servidor con el mismo snapshot
+  que la página —las grafías crudas del nombre no salen al navegador—, prueba una clave
+  `alquiler|UYU|todas|any|b:<dep>:<grafía>` por grafía y devuelve la serie con más avisos; si la página
+  del barrio no es indexable devuelve null.
+- `MarketTrendVerdict.vue` muestra SÓLO el veredicto publicado, con el ritmo y la ventana de la ventana
+  principal; si la histéresis sostiene un veredicto que el ritmo de hoy ya no confirma, dice "desde el
+  <fecha>" en vez de un ritmo que lo contradiga. Un mercado con la ventana principal no elegible (pocos
+  avisos) no dibuja nada: su "sin tendencia" sería falta de datos. En cotizaciones el percentil del año
+  va siempre que exista. Está en el barrio (sólo indexable), la página de cada modelo de auto, las tres
+  páginas de evolución (serie nacional) y `/cotizacion/<moneda>` (dólar, euro, real, peso argentino).
+
 ## Medición real (29/11/2026, dry-run en el VPS)
 
 - 4.426 cohortes en `marketseries` (alquiler 1.777, venta 1.366, autos 1.283); 4.129 con documento (las

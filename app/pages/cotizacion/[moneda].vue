@@ -165,6 +165,13 @@
         </v-col>
       </v-row>
 
+      <!-- Termómetro del mercado: dólar, euro, real y peso argentino; las demás no tienen serie. -->
+      <v-row v-if="trendRenders(trend)" class="mt-2">
+        <v-col cols="12">
+          <MarketTrendVerdict :doc="trend" :eyebrow="`${currencyName} · tendencia`" />
+        </v-col>
+      </v-row>
+
       <!-- Per-currency context: unique SEO copy so each page is substantive -->
       <v-row v-if="context" class="mt-2">
         <v-col cols="12">
@@ -341,6 +348,7 @@ import { bestOf, pickDescription, pickTitle, seoRate } from '~/utils/liveRateSeo
 import { actionsHeaderLabel } from '~/utils/a11yLabels'
 import { currencyFaqIds, type FaqItem } from '~/utils/faqAnswers'
 import { fronteraRoutesForCode, type FronteraCode } from '~/utils/frontera'
+import { MARKET_TREND_FX_CODES, trendRenders } from '~/utils/marketTrends'
 
 // Validate the slug against the supported currency list BEFORE rendering. Running
 // in the route guard yields a real 404 status (on SSR and client navigation) and,
@@ -394,6 +402,14 @@ const { data, pending } = await useAsyncData<CurrencyQuote[] | null>(
 if (!data.value) {
   throw createError({ statusCode: 404, statusMessage: 'Moneda no encontrada' })
 }
+
+// The trend verdict and the year percentile (`fx|<CODE>`, currency-market-trends). Only the four
+// quotes the job follows have a document; for the rest no request is made.
+const trendKey = computed(() =>
+  (MARKET_TREND_FX_CODES as readonly string[]).includes(code.value) ? `fx|${code.value}` : ''
+)
+const trendOf = await useMarketTrends(() => (trendKey.value ? [trendKey.value] : []))
+const trend = computed(() => (trendKey.value ? trendOf(trendKey.value) : null))
 
 const quotes = computed<CurrencyQuote[]>(() => data.value ?? [])
 const bestBuy = computed<CurrencyQuote | null>(() => quotes.value.find(q => q.bestBuy) ?? null)

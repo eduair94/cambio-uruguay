@@ -1,0 +1,293 @@
+// Contrato público del termómetro del mercado (¿sube, baja o no hay tendencia clara?).
+// Espejo de classes/markettrends/types.ts — la app no importa la raíz; tests/unit/marketTrends.test.ts
+// compara las constantes leyendo esos archivos como texto. Escribe el job `currency-market-trends`
+// (docs/app/MARKET_TRENDS.md).
+import { carMarketPath } from './cars'
+import { currencySlug, type CurrencyCode } from './currencyPages'
+import {
+  isMarketSeriesKey,
+  marketDay,
+  marketPct,
+  type MarketCohortDims,
+  type MarketSeriesDoc,
+} from './marketSeries'
+import { rentalBarrioPath } from './rentalBarrio'
+
+export type TrendVertical = 'alquiler' | 'venta' | 'autos' | 'fx'
+export type TrendVerdict = 'sube' | 'baja' | 'sin-tendencia'
+/** "mk-ar1": Mann-Kendall with the AR(1) correction (markets); "drift-nw": Newey-West drift (FX). */
+export type TrendMethod = 'mk-ar1' | 'drift-nw'
+export type TrendBasis = 'median' | 'mix-adjusted'
+
+export interface WindowResult {
+  days: number
+  points: number
+  verdict: TrendVerdict
+  ratePerMonth: number
+  p: number
+  q: number | null
+  method: TrendMethod
+  eligible: boolean
+  reason?: 'sample' | 'short'
+}
+export interface RegimeChange {
+  d: string
+  rateBefore: number
+  rateAfter: number
+  verdictBefore: TrendVerdict
+  verdictAfter: TrendVerdict
+}
+export interface PublishedVerdict {
+  verdict: TrendVerdict
+  since: string
+  pending: { verdict: TrendVerdict; count: number } | null
+}
+export type TrendLink =
+  | { kind: 'barrio'; department: string; neighborhood: string }
+  | { kind: 'modelo'; slug: string }
+  | { kind: 'cotizacion'; code: string }
+  | { kind: 'evolucion'; vertical: 'alquiler' | 'venta' | 'autos' }
+
+export interface MarketTrendDoc {
+  key: string
+  vertical: TrendVertical
+  label: string
+  labels: MarketSeriesDoc['labels'] | null
+  dims: MarketCohortDims | null
+  currency: string
+  link: TrendLink
+  basis: TrendBasis
+  updatedAt: string
+  dataAsOf: string
+  latest: { v: number; n: number }
+  windows: Record<string, WindowResult>
+  primaryWindow: number
+  regime: RegimeChange | null
+  published: PublishedVerdict | null
+  history?: Array<{ d: string; verdict: TrendVerdict }>
+  fx?: { percentile1y: number; min1y: number; max1y: number }
+}
+/** What the APIs send: the doc without its verdict history. */
+export type MarketTrendPublicDoc = Omit<MarketTrendDoc, 'history'>
+
+export interface TrendCounts {
+  sube: number
+  baja: number
+  sinTendencia: number
+  eligible: number
+}
+export interface MarketTrendHeadline {
+  text: string
+  vertical: TrendVertical | null
+  seriesKey: string | null
+  n: number
+  ratePerMonth: number
+  windowDays: number
+  link: TrendLink | null
+}
+export interface MarketTrendReport {
+  key: string
+  month: string
+  dataAsOf: string
+  generatedAt: string
+  headlines: MarketTrendHeadline[]
+  counts: Record<TrendVertical, TrendCounts>
+}
+export interface MoverRow {
+  key: string
+  label: string
+  vertical: TrendVertical
+  verdict: TrendVerdict
+  ratePerMonth: number
+  windowDays: number
+  n: number
+  link: TrendLink
+}
+export interface MarketTrendSummary {
+  key: 'summary'
+  generatedAt: string
+  dataAsOf: string
+  markets: Record<TrendVertical, TrendCounts>
+  movers: { up: MoverRow[]; down: MoverRow[] }
+  fx: MoverRow[]
+  latestReport: string | null
+}
+
+export const MARKET_TREND_WINDOWS = [30, 60, 90] as const
+export const FX_TREND_WINDOWS = [30, 90, 365] as const
+export const TREND_HYSTERESIS_RUNS = 3
+export const TREND_MIN_DAILY_N = 30
+/** The four quotes the job follows (`FX_ORDER` in classes/markettrends/build.ts). */
+export const MARKET_TREND_FX_CODES = ['USD', 'EUR', 'BRL', 'ARS'] as const
+export const MARKET_TRENDS_PATH = '/termometro-del-mercado-uruguay'
+/** `/api/market-trends/series?keys=` takes at most this many keys. */
+export const MARKET_TRENDS_MAX_KEYS = 20
+/** "AAAA-MM", the key of a monthly report. */
+export const MARKET_TREND_MONTH_PATTERN = /^\d{4}-(?:0[1-9]|1[0-2])$/
+
+const FX_KEY_PATTERN = new RegExp(`^fx\\|(?:${MARKET_TREND_FX_CODES.join('|')})$`)
+
+/** A `markettrends` key: a `marketseries` key or `fx|<CODE>`; validated before touching Mongo. */
+export const isMarketTrendKey = (value: unknown): value is string =>
+  isMarketSeriesKey(value) || (typeof value === 'string' && FX_KEY_PATTERN.test(value))
+
+/**
+ * Mirror of `marketSlug` in classes/marketseries/cohorts.ts: accents, case and spacing are the only
+ * equivalences. The barrio endpoint builds the backend's `b:<dep>:<barrio>` keys with it.
+ */
+export const marketSlug = (value: string): string =>
+  value
+    .normalize('NFD')
+    .replace(/[\u0300-\u036F]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 80)
+    .replace(/-+$/, '')
+
+/** The national cohort each evolution page answers for. */
+export const MARKET_TREND_NATIONAL_KEYS = {
+  alquiler: 'alquiler|UYU|todas|any|uy',
+  venta: 'venta|USD|todas|any|uy',
+  autos: 'autos|USD|all',
+} as const
+
+/** Candidate keys of a barrio's "all homes" rent series, one per raw spelling of its name. */
+export function barrioTrendKeys(department: string, spellings: readonly string[]): string[] {
+  const dep = marketSlug(department)
+  if (!dep) return []
+  const out = new Set<string>()
+  for (const spelling of spellings) {
+    const barrio = marketSlug(spelling)
+    if (barrio) out.add(`alquiler|UYU|todas|any|b:${dep}:${barrio}`)
+  }
+  return [...out].filter(key => isMarketTrendKey(key))
+}
+
+/** The document with the most adverts behind its latest point (ties: the smallest key), or null. */
+export function pickLargestTrend<T extends Pick<MarketTrendPublicDoc, 'key' | 'latest'>>(
+  docs: readonly T[]
+): T | null {
+  let best: T | null = null
+  for (const doc of docs) {
+    const n = Number.isFinite(doc?.latest?.n) ? doc.latest.n : -1
+    const bestN = best ? best.latest.n : -Infinity
+    if (!best || n > bestN || (n === bestN && doc.key < best.key)) best = doc
+  }
+  return best
+}
+
+const EVOLUTION_PATH: Record<'alquiler' | 'venta' | 'autos', string> = {
+  alquiler: '/evolucion-precio-alquileres-uruguay',
+  venta: '/evolucion-precio-viviendas-uruguay',
+  autos: '/evolucion-precio-autos-usados-uruguay',
+}
+
+export function trendLinkPath(link: TrendLink): string {
+  switch (link.kind) {
+    case 'barrio':
+      return rentalBarrioPath(link.department, link.neighborhood)
+    case 'modelo':
+      return carMarketPath(link.slug)
+    case 'cotizacion':
+      return `/cotizacion/${currencySlug(link.code as CurrencyCode) ?? link.code.toLowerCase()}`
+    case 'evolucion':
+      return EVOLUTION_PATH[link.vertical]
+  }
+}
+
+/** The change over `days` of a monthly rate, es-UY, one decimal, no sign: (0.0123, 30) → "1,2 %". */
+export function formatRate(rate: number, days: number): string {
+  const v = Math.abs(((Number.isFinite(rate) ? rate : 0) * days) / 30) * 100
+  return `${v.toLocaleString('es-UY', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} %`
+}
+
+/** "12/10" ("12/10/2025" when the year is not `ref`'s). */
+function shortDay(day: string, ref: string): string {
+  const full = marketDay(day)
+  return day.slice(0, 4) === ref.slice(0, 4) ? full.replace(/\/\d{4}$/, '') : full
+}
+
+export function primaryWindowOf(doc: MarketTrendPublicDoc): WindowResult | null {
+  return doc.windows?.[String(doc.primaryWindow)] ?? null
+}
+
+export interface VerdictCopy {
+  title: string
+  detail: string
+  tone: 'up' | 'down' | 'flat'
+}
+
+const fxMoney = (value: number): string =>
+  `$ ${value.toLocaleString('es-UY', {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: Math.abs(value) < 1 ? 4 : 2,
+  })}`
+
+/**
+ * The block's headline, from the PUBLISHED verdict only (it moves after three runs in a row). Null
+ * when there is nothing honest to say: no published verdict, or a market whose primary window has
+ * too few adverts (its "sin tendencia" would be a lack of data, not a finding).
+ */
+export function verdictCopy(doc: MarketTrendPublicDoc | null | undefined): VerdictCopy | null {
+  const published = doc?.published
+  const w = doc ? primaryWindowOf(doc) : null
+  if (!doc || !published || !w) return null
+  const fx = doc.vertical === 'fx'
+  if (!fx && !w.eligible) return null
+  const window = `últimos ${w.days} días`
+  const detail = fx
+    ? `Último dato: ${fxMoney(doc.latest.v)} el ${marketDay(doc.dataAsOf)}.`
+    : `Mediana de los precios pedidos en ${doc.latest.n.toLocaleString('es-UY')} avisos, al ${marketDay(doc.dataAsOf)}.`
+  if (published.verdict === 'sin-tendencia')
+    return { title: `Sin tendencia clara en los ${window}`, detail, tone: 'flat' }
+  const up = published.verdict === 'sube'
+  const word = fx ? (up ? 'Sube' : 'Baja') : up ? 'Suben' : 'Bajan'
+  const agrees = up ? w.ratePerMonth > 0 : w.ratePerMonth < 0
+  if (agrees)
+    return {
+      title: `${word}: ${marketPct(w.ratePerMonth)} por mes (${window})`,
+      detail,
+      tone: up ? 'up' : 'down',
+    }
+  // The hysteresis still holds the old verdict while the window's rate already points elsewhere.
+  return {
+    title: `${word} desde el ${shortDay(published.since, doc.dataAsOf)}`,
+    detail: `${detail} El ritmo de los ${window} ya no lo confirma: el veredicto cambia si eso se repite ${TREND_HYSTERESIS_RUNS} días seguidos.`,
+    tone: up ? 'up' : 'down',
+  }
+}
+
+/** "Cambió de ritmo el 12/10: de +0,4 % a -1,1 % por mes." Null without a regime change. */
+export function regimeCopy(doc: MarketTrendPublicDoc | null | undefined): string | null {
+  const r = doc?.regime
+  if (!doc || !r) return null
+  return `Cambió de ritmo el ${shortDay(r.d, doc.dataAsOf)}: de ${marketPct(r.rateBefore)} a ${marketPct(r.rateAfter)} por mes.`
+}
+
+/** Where today's quote sits in the last year. Null without `fx`. */
+export function fxPositionCopy(doc: MarketTrendPublicDoc | null | undefined): string | null {
+  const fx = doc?.fx
+  if (!fx || !Number.isFinite(fx.percentile1y)) return null
+  return `Percentil ${fx.percentile1y} del último año: el ${fx.percentile1y} % de los días cotizó igual o más barato que hoy (mínimo ${fxMoney(fx.min1y)}, máximo ${fxMoney(fx.max1y)}).`
+}
+
+/** Whether MarketTrendVerdict draws anything for this doc (a page can skip its wrapper). */
+export function trendRenders(doc: MarketTrendPublicDoc | null | undefined): boolean {
+  return verdictCopy(doc) !== null || (doc?.vertical === 'fx' && fxPositionCopy(doc) !== null)
+}
+
+/** One line under the verdict: what was measured and how. */
+export function methodNote(doc: MarketTrendPublicDoc): string {
+  return doc.vertical === 'fx'
+    ? 'Cotización de referencia de cada día; tendencia por deriva con Newey-West. El veredicto cambia sólo si se repite tres días seguidos.'
+    : 'Son precios pedidos en avisos, no de contratos ni ventas cerradas. Tendencia por Mann-Kendall con corrección por autocorrelación; el veredicto cambia sólo si se repite tres días seguidos.'
+}
+
+/** "Misma oferta, 30 días: -0,4 % (120 avisos)" — each advert against its own price. */
+export function sameOfferCopy(
+  same: { chg: number | null; n: number } | null | undefined
+): string | null {
+  if (!same || typeof same.chg !== 'number' || !Number.isFinite(same.chg)) return null
+  return `Misma oferta, 30 días: ${marketPct(same.chg)} (${same.n.toLocaleString('es-UY')} avisos contra su propio precio)`
+}
