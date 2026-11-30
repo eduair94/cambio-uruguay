@@ -103,12 +103,19 @@ export function trendLabel(doc: MarketSeriesDoc): string {
   }
   const beds = BEDS_LABEL[dims.bedrooms ?? "any"] ?? "";
   const type = dims.propertyType ?? "todas";
+  // "Alquileres monoambiente" / "Viviendas monoambiente en venta" no se leen: sin tipo, el
+  // monoambiente ES el sujeto ("Alquileres de monoambientes", "Monoambientes en venta").
+  const studio = dims.bedrooms === "0" && type === "todas";
   const subject =
     dims.vertical === "alquiler"
-      ? type === "todas"
-        ? `Alquileres${beds}`
-        : `Alquileres de ${type === "apartamento" ? "apartamentos" : "casas"}${beds}`
-      : `${type === "todas" ? "Viviendas" : type === "apartamento" ? "Apartamentos" : "Casas"}${beds} en venta`;
+      ? studio
+        ? "Alquileres de monoambientes"
+        : type === "todas"
+          ? `Alquileres${beds}`
+          : `Alquileres de ${type === "apartamento" ? "apartamentos" : "casas"}${beds}`
+      : studio
+        ? "Monoambientes en venta"
+        : `${type === "todas" ? "Viviendas" : type === "apartamento" ? "Apartamentos" : "Casas"}${beds} en venta`;
   const department = labels.department ?? dims.departmentSlug ?? "";
   const place =
     dims.scope === "neighborhood"
@@ -126,7 +133,9 @@ function marketLink(doc: MarketSeriesDoc): TrendLink {
     if (dims.scope === "all" || !dims.marketSlug) return { kind: "evolucion", vertical: "autos" };
     return { kind: "modelo", slug: dims.marketSlug };
   }
-  if (dims.scope === "neighborhood")
+  // Sólo el alquiler tiene página de barrio (/alquiler/<dep>/<barrio>); una serie de venta de un
+  // barrio enlaza a la evolución de viviendas, que la filtra por zona.
+  if (dims.scope === "neighborhood" && dims.vertical === "alquiler")
     return {
       kind: "barrio",
       department: labels.department ?? dims.departmentSlug ?? "",
@@ -390,6 +399,8 @@ function moverRow(doc: MarketTrendDoc): MoverRow {
   };
 }
 
+const MOVER_VERTICALS: readonly TrendVertical[] = ["alquiler", "venta", "autos"];
+
 function buildSummary(docs: readonly MarketTrendDoc[], input: BuildTrendsInput): MarketTrendSummary {
   const markets = emptyCountsByVertical();
   const up: MarketTrendDoc[] = [];
@@ -414,14 +425,24 @@ function buildSummary(docs: readonly MarketTrendDoc[], input: BuildTrendsInput):
     else if (verdict === "baja") down.push(doc);
   }
   const byN = (a: MarketTrendDoc, b: MarketTrendDoc): number => b.latest.n - a.latest.n || (a.key < b.key ? -1 : a.key > b.key ? 1 : 0);
+  // Capped PER MARKET, not overall: with one cap across markets the hundreds of rental cohorts
+  // could fill all ten rows and leave the venta and autos cards empty while they had movers.
+  const perMarket = (list: MarketTrendDoc[]): MoverRow[] =>
+    MOVER_VERTICALS.flatMap((v) =>
+      list
+        .filter((d) => d.vertical === v)
+        .sort(byN)
+        .slice(0, TREND_MOVERS_MAX)
+        .map(moverRow),
+    );
   return {
     key: "summary",
     generatedAt: input.generatedAt ?? input.asOf,
     dataAsOf: dataAsOf || input.asOf,
     markets,
     movers: {
-      up: up.sort(byN).slice(0, TREND_MOVERS_MAX).map(moverRow),
-      down: down.sort(byN).slice(0, TREND_MOVERS_MAX).map(moverRow),
+      up: perMarket(up),
+      down: perMarket(down),
     },
     fx: docs.filter((d) => d.vertical === "fx").map(moverRow),
     latestReport: input.latestReport ?? null,

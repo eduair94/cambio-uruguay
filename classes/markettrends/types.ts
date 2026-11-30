@@ -149,6 +149,7 @@ export interface MarketTrendSummary {
   generatedAt: string;
   dataAsOf: string;
   markets: Record<TrendVertical, TrendCounts>;
+  /** Up to TREND_MOVERS_MAX per market, grouped by market, by listings within each. */
   movers: { up: MoverRow[]; down: MoverRow[] };
   fx: MoverRow[];
   latestReport: string | null;
@@ -156,6 +157,10 @@ export interface MarketTrendSummary {
 
 export const TREND_VERTICALS: readonly TrendVertical[] = ["alquiler", "venta", "autos", "fx"];
 export const TREND_HISTORY_MAX = 120;
+/**
+ * Movers kept per market (alquiler, venta, autos) and direction in `summary.movers`, the ones with
+ * the most listings behind them; the hub shows the first three of each.
+ */
 export const TREND_MOVERS_MAX = 10;
 export const TREND_REPORT_HEADLINES_MAX = 8;
 /**

@@ -254,6 +254,34 @@ describe("buildTrends: summary", () => {
     expect(summary.movers.down).toEqual([]);
   });
 
+  it("the movers are capped per market, so the rentals never crowd out venta and autos", () => {
+    const rentals = Array.from({ length: 12 }, (_, i) => {
+      const fn = rising(10 + i);
+      return housingDoc("alquiler", "UYU", "apartamento", "2", `b:montevideo:barrio-${i}`, (k) => ({ ...fn(k), n: 400 + i }), {
+        labels: { department: "Montevideo", neighborhood: `Barrio ${i}` },
+      });
+    });
+    const sales = Array.from({ length: 3 }, (_, i) => {
+      const fn = rising(40 + i);
+      return housingDoc("venta", "USD", "apartamento", "2", `b:montevideo:venta-${i}`, (k) => ({ ...fn(k), n: 40 + i }), {
+        labels: { department: "Montevideo", neighborhood: `Venta ${i}` },
+      });
+    });
+    const { summary } = run([...rentals, ...sales]);
+    const of = (v: string) => summary.movers.up.filter((r) => r.vertical === v);
+    expect(of("alquiler")).toHaveLength(10);
+    expect(of("venta")).toHaveLength(3);
+    expect(of("venta").map((r) => r.n)).toEqual([42, 41, 40]);
+  });
+
+  it("a venta series of a barrio links to the venta evolution page, never to the rental barrio page", () => {
+    const sale = housingDoc("venta", "USD", "apartamento", "2", "b:montevideo:pocitos", rising(5), { labels: POCITOS });
+    const rent = housingDoc("alquiler", "UYU", "apartamento", "2", "b:montevideo:pocitos", rising(6), { labels: POCITOS });
+    const docs = byKey(run([sale, rent]).docs);
+    expect(docs.get(sale.key)!.link).toEqual({ kind: "evolucion", vertical: "venta" });
+    expect(docs.get(rent.key)!.link).toEqual({ kind: "barrio", department: "Montevideo", neighborhood: "Pocitos" });
+  });
+
   it("a mover needs today's verdict to agree with the published one", () => {
     const up = housingDoc("alquiler", "UYU", "apartamento", "2", "b:montevideo:pocitos", rising(1), { labels: POCITOS });
     const first = byKey(run([up]).docs).get(up.key)!;
@@ -280,6 +308,11 @@ describe("trendLabel", () => {
       "Viviendas de 4 o más dormitorios en venta en Punta del Este, Maldonado",
     );
     expect(trendLabel(doc("apartamento", "any", "uy", "venta", "UYU"))).toBe("Apartamentos en venta en Uruguay (en pesos)");
+    // Without a property type the studio is the subject: never "Alquileres monoambiente".
+    expect(trendLabel(doc("todas", "0", "d:maldonado"))).toBe("Alquileres de monoambientes en Maldonado");
+    expect(trendLabel(doc("todas", "0", "uy", "venta", "USD"))).toBe("Monoambientes en venta en Uruguay");
+    expect(trendLabel(doc("apartamento", "0", "uy", "venta", "USD"))).toBe("Apartamentos monoambiente en venta en Uruguay");
+    expect(trendLabel(doc("apartamento", "0", "uy"))).toBe("Alquileres de apartamentos monoambiente en Uruguay");
     expect(trendLabel(carDoc("all", () => ({ med: 1, n: 1 })))).toBe("Autos usados");
     expect(trendLabel(carDoc("m:toyota-hilux|y:2018", () => ({ med: 1, n: 1 }), { brand: "Toyota", model: "Hilux" }))).toBe("Toyota Hilux 2018 usados");
   });
