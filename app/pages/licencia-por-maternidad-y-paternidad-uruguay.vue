@@ -610,7 +610,7 @@ useHead(() => ({
 }
 .formula-note :deep(a:hover),
 .formula-note a:hover {
-  text-decoration: underline;
+  text-decoration: var(--cu-link-hover, underline);
 }
 
 .sources-list {

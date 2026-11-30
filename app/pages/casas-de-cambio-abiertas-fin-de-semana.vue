@@ -365,7 +365,7 @@ useHead(() => ({
   font-size: 0.9rem;
 }
 .weekend-link:hover {
-  text-decoration: underline;
+  text-decoration: var(--cu-link-hover, underline);
 }
 
 .weekend-tile {

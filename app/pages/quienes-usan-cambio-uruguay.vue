@@ -279,7 +279,7 @@ useHead(() => ({
 
 .showcase__name:hover,
 .showcase__name:focus-visible {
-  text-decoration: underline;
+  text-decoration: var(--cu-link-hover, underline);
 }
 
 /* <figure> trae 40 px de margen por lado del navegador: la cita quedaba angosta y corrida. */

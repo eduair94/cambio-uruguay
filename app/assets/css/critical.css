@@ -94,6 +94,32 @@ ins.adsbygoogle {
   order: 99;
 }
 
+/* ------------------------------------------------------------------ */
+/* The stack reads from the left                                        */
+/* ------------------------------------------------------------------ */
+
+/* The closing piece of a wrapping row — the date of a card head, a count, a
+   status chip — goes to the right edge while it shares the line with the title,
+   and to the LEFT when it drops below it. `ml-auto` cannot do that: an auto
+   margin keeps pushing an item that is alone on its line, so on a phone the
+   date sat against the right edge one line under a title that starts on the
+   left (/acerca, /estafas-uruguay, /dolar-hoy, measured 2026-11-30).
+
+   `.cu-trail` on that last child, instead of `ml-auto`. The row gets an empty
+   spacer ordered just before it: with a zero basis the spacer always fits on
+   the line of the piece before, takes what is left of that line, and so pushes
+   the trailing piece only when the two share it. DESIGN.md, The Stack Reads
+   From The Left Rule; `node scripts/stacked-align-audit.mjs` measures it. */
+.cu-trail {
+  order: 2;
+}
+
+:has(> .cu-trail)::after {
+  content: '';
+  flex: 1 1 0;
+  order: 1;
+}
+
 /* Segunda capa, que no depende de cómo llame Google a su contenedor: el envoltorio
    cae POR ENCIMA del .v-container y arrastra a la página entera. Cada página vive
    dentro de un .v-container, así que declarar ahí la alineación corta cualquier
@@ -420,6 +446,80 @@ button:focus-visible,
   .hover-lift:hover {
     transform: translateY(-3px);
   }
+}
+
+/* ------------------------------------------------------------------ */
+/* Links: the line is inked in, it does not pop                        */
+/* ------------------------------------------------------------------ */
+
+/* A link that carries no line at rest answers the pointer with a hairline in its
+   own ink (DESIGN.md → Components → Links, "The Ink Line Rule"). Three pieces,
+   all of them here, so a page never styles the interaction itself:
+
+   1. `--cu-link-hover` is the value a page writes in its hover rule:
+      `text-decoration: var(--cu-link-hover, underline)`. It is `underline` where
+      a pointer can hover and `none` on a touch screen, where `:hover` sticks
+      after the tap and left the title of a card underlined under the finger.
+      198 rules wrote a bare `underline` before; tests/unit/linkHoverToken.test.ts
+      keeps a new one from coming back.
+   2. `cu-ink-in` draws the line: it starts low and transparent and settles one
+      pixel thick, in the text's own colour at 72 %. It is an animation, not a
+      transition, because the pages write the `text-decoration` shorthand, which
+      resets colour and thickness in both states: animated values sit above every
+      declaration, so this one rule styles the line of all of them. It also runs
+      on a link underlined at rest, which re-inks under the pointer. The rule
+      lives in Vuetify's lowest layer: whatever already animates inside a link (a
+      spinner in a button) declares its own `animation` and keeps it.
+   3. On touch the answer is the press: the browser's tap highlight, in Action
+      Blue instead of its stock grey. */
+:root {
+  --cu-link-hover: underline;
+  /* Every underline on the site clears the descenders; a rule that sets its own
+     offset still wins. */
+  text-underline-offset: 0.2em;
+}
+
+@media (hover: none) {
+  :root {
+    --cu-link-hover: none;
+  }
+}
+
+@keyframes cu-ink-in {
+  from {
+    text-decoration-color: transparent;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.5em;
+  }
+  to {
+    text-decoration-color: color-mix(in srgb, currentColor 72%, transparent);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.22em;
+  }
+}
+
+@layer vuetify-core.cu-links {
+  /* An anchor no rule dressed (a source inside a table cell, a link in injected
+     HTML) wore the browser's own: #0000ee under a heavy line, purple once
+     visited, and close to invisible on the dark canvas. It takes the theme's link
+     ink and a quiet hairline. In this layer every other rule on the site still
+     wins: a component, a utility, a page's own class. */
+  a:any-link {
+    color: rgb(var(--v-theme-link));
+    text-decoration-thickness: 1px;
+    text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
+  }
+
+  @media (hover: hover) {
+    :is(a, button, summary, [role='button'], [role='link']):is(:hover, :focus-visible),
+    :is(a, button, summary, [role='button'], [role='link']):is(:hover, :focus-visible) * {
+      animation: cu-ink-in 0.24s cubic-bezier(0.2, 0, 0, 1) both;
+    }
+  }
+}
+
+.v-application {
+  -webkit-tap-highlight-color: rgba(var(--v-theme-primary), 0.16);
 }
 
 /* Browser surfaces carry the palette too: the selection is Action Blue at low

@@ -246,7 +246,7 @@ h3 a {
   text-decoration: none;
 }
 h3 a:hover {
-  text-decoration: underline;
+  text-decoration: var(--cu-link-hover, underline);
 }
 .result-intro > p + p {
   margin-top: 8px;

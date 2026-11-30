@@ -1798,7 +1798,7 @@ useHead(() => ({
   text-decoration: none;
 }
 .cu-changes__all:hover {
-  text-decoration: underline;
+  text-decoration: var(--cu-link-hover, underline);
 }
 
 .cu-record dt {

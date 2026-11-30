@@ -1453,7 +1453,7 @@ function fmtDate(iso: string): string {
 }
 .src-link:hover {
   opacity: 1;
-  text-decoration: underline;
+  text-decoration: var(--cu-link-hover, underline);
 }
 .sources {
   padding-left: 1.1rem;

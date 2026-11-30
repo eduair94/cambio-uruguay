@@ -83,7 +83,7 @@ function formatDate(iso: string): string {
         <span class="font-weight-bold text-body-2">{{ m.author }}</span>
         <span v-if="m.handle" class="text-caption text-medium-emphasis">@{{ m.handle }}</span>
         <VChip size="x-small" variant="outlined">{{ m.authorNote }}</VChip>
-        <span class="text-caption text-medium-emphasis ml-auto">
+        <span class="text-caption text-medium-emphasis cu-trail">
           <time :datetime="m.date">{{ formatDate(m.date) }}</time>
         </span>
       </div>

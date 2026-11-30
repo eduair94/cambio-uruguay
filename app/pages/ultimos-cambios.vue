@@ -638,7 +638,7 @@ defineOgImageComponent('Cambio', {
 }
 
 .house-link:hover {
-  text-decoration: underline;
+  text-decoration: var(--cu-link-hover, underline);
 }
 
 .old-rate {

@@ -466,7 +466,7 @@ useHead(() => ({
   text-decoration: none;
 }
 .idcard-source-link:hover {
-  text-decoration: underline;
+  text-decoration: var(--cu-link-hover, underline);
 }
 
 .sources-list {
@@ -483,7 +483,7 @@ useHead(() => ({
   text-decoration: none;
 }
 .sources-list a:hover {
-  text-decoration: underline;
+  text-decoration: var(--cu-link-hover, underline);
 }
 
 .faq-panels {

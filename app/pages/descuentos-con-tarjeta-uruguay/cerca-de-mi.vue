@@ -365,6 +365,6 @@ const dayLabel = (days: number[] | null) => dayRestrictionLabel(days)
   text-decoration: none;
 }
 .cu-link:hover {
-  text-decoration: underline;
+  text-decoration: var(--cu-link-hover, underline);
 }
 </style>

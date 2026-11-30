@@ -320,7 +320,7 @@ const dateLabel = (iso: string) =>
 }
 .ro-sub:hover,
 .ro-sub:focus-visible {
-  text-decoration: underline;
+  text-decoration: var(--cu-link-hover, underline);
 }
 .ro-stat {
   display: inline-flex;
@@ -368,7 +368,7 @@ const dateLabel = (iso: string) =>
 }
 .ro-title a:hover,
 .ro-title a:focus-visible {
-  text-decoration: underline;
+  text-decoration: var(--cu-link-hover, underline);
 }
 .ro-excerpt {
   font-size: 0.875rem;
@@ -431,7 +431,7 @@ const dateLabel = (iso: string) =>
 }
 .ro-page:hover,
 .ro-page:focus-visible {
-  text-decoration: underline;
+  text-decoration: var(--cu-link-hover, underline);
 }
 .ro-path {
   font-size: 0.8rem;

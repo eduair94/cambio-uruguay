@@ -159,7 +159,7 @@ useHead({
   text-decoration: none;
 }
 .convert-intro :deep(a:hover) {
-  text-decoration: underline;
+  text-decoration: var(--cu-link-hover, underline);
 }
 .cta-convert {
   background: rgba(33, 150, 243, 0.1);

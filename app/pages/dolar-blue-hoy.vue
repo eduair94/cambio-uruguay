@@ -496,6 +496,6 @@ useHead({
   text-decoration: none;
 }
 .blue-page__link:hover {
-  text-decoration: underline;
+  text-decoration: var(--cu-link-hover, underline);
 }
 </style>

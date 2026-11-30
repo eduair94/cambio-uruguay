@@ -599,7 +599,7 @@ onUnmounted(() => clearTimeout(noResultTimer))
   text-decoration: none;
 
   &:hover {
-    text-decoration: underline;
+    text-decoration: var(--cu-link-hover, underline);
   }
 }
 
@@ -615,7 +615,7 @@ onUnmounted(() => clearTimeout(noResultTimer))
   overflow-wrap: anywhere;
 
   &:hover {
-    text-decoration: underline;
+    text-decoration: var(--cu-link-hover, underline);
   }
 }
 

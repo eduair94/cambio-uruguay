@@ -101,7 +101,7 @@ const specs = (entry: RentalPublicProperty) =>
   color: inherit;
 }
 .rental-similar-cards a:hover strong {
-  text-decoration: underline;
+  text-decoration: var(--cu-link-hover, underline);
 }
 .rental-similar-cards a:focus-visible {
   outline: 2px solid rgb(var(--v-theme-primary));

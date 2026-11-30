@@ -259,7 +259,7 @@ const valuationLines = computed(() => {
   text-decoration: none;
 }
 .pc-card__title a:hover {
-  text-decoration: underline;
+  text-decoration: var(--cu-link-hover, underline);
 }
 .pc-card__title a::after {
   content: '';

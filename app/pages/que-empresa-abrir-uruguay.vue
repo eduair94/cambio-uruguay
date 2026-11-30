@@ -2403,7 +2403,7 @@ useHead(() => ({
   text-decoration: none;
 }
 .norm-link:hover {
-  text-decoration: underline;
+  text-decoration: var(--cu-link-hover, underline);
 }
 .v-theme--light .norm-link {
   color: #0d47a1;

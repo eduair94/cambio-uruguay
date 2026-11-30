@@ -150,7 +150,7 @@ useHead({
   font-size: 0.9rem;
 }
 .branches-link:hover {
-  text-decoration: underline;
+  text-decoration: var(--cu-link-hover, underline);
 }
 
 .branch-tile {

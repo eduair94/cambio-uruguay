@@ -37,7 +37,7 @@
                 :color="chipColor"
                 variant="tonal"
                 :prepend-icon="chipIcon"
-                class="ms-auto"
+                class="cu-trail"
               >
                 {{ changeLabel }}
               </VChip>

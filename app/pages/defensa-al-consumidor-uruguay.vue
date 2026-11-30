@@ -389,7 +389,7 @@ useHead(() => ({
   text-decoration: none;
 }
 .def-link:hover {
-  text-decoration: underline;
+  text-decoration: var(--cu-link-hover, underline);
 }
 
 .def-page {

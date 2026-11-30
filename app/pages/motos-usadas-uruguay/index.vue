@@ -662,7 +662,7 @@ useHead(() => ({
   border-top: 0;
 }
 .market-row:hover span:first-child {
-  text-decoration: underline;
+  text-decoration: var(--cu-link-hover, underline);
 }
 .market-row:focus-visible {
   outline: 2px solid rgb(var(--v-theme-link));

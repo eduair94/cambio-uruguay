@@ -204,7 +204,7 @@ function onClick(creatorId: string, linkKind: 'video' | 'channel' | 'subscribe')
 
 .creator-videos__title a:hover,
 .creator-videos__title a:focus-visible {
-  text-decoration: underline;
+  text-decoration: var(--cu-link-hover, underline);
 }
 
 .creator-videos__meta,
@@ -242,7 +242,7 @@ function onClick(creatorId: string, linkKind: 'video' | 'channel' | 'subscribe')
 
 .creator-videos__channel-name:hover,
 .creator-videos__channel-name:focus-visible {
-  text-decoration: underline;
+  text-decoration: var(--cu-link-hover, underline);
 }
 
 /* Renglón propio: un handle es una sola palabra larga y, al lado del nombre, se cortaba en la

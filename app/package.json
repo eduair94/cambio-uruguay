@@ -18,6 +18,7 @@
     "audit:margins": "node scripts/ua-margin-audit.mjs",
     "audit:display": "node scripts/display-utility-audit.mjs",
     "audit:gutters": "node scripts/gutter-audit.mjs",
+    "audit:stacked": "node scripts/stacked-align-audit.mjs",
     "typecheck": "nuxt typecheck",
     "test": "vitest run",
     "test:unit": "vitest run",

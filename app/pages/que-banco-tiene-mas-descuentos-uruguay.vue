@@ -483,7 +483,7 @@ useHead(() => ({
   text-decoration: none;
 }
 .bank-link:hover {
-  text-decoration: underline;
+  text-decoration: var(--cu-link-hover, underline);
 }
 .bank-dot {
   display: inline-block;

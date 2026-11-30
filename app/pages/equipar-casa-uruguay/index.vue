@@ -634,7 +634,7 @@ useHead(() => ({
   color: #64b5f6;
 }
 .section-nav a:hover {
-  text-decoration: underline;
+  text-decoration: var(--cu-link-hover, underline);
 }
 .equipar-section {
   margin-top: 40px;

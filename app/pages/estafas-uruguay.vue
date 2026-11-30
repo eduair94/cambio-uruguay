@@ -150,7 +150,7 @@
                   >
                     {{ p.recent }} en los últimos 90 días
                   </VChip>
-                  <span class="text-caption text-medium-emphasis ml-auto">
+                  <span class="text-caption text-medium-emphasis cu-trail">
                     {{ p.reports }} reportes en total
                   </span>
                 </div>

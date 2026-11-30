@@ -1041,14 +1041,14 @@ useHead(() => ({
   text-decoration: none;
 }
 .src-link:hover {
-  text-decoration: underline;
+  text-decoration: var(--cu-link-hover, underline);
 }
 .in-link {
   color: rgb(var(--v-theme-link));
   text-decoration: none;
 }
 .in-link:hover {
-  text-decoration: underline;
+  text-decoration: var(--cu-link-hover, underline);
 }
 
 /* Línea de tiempo */
@@ -1116,7 +1116,7 @@ useHead(() => ({
   white-space: nowrap;
 }
 .tl-src:hover {
-  text-decoration: underline;
+  text-decoration: var(--cu-link-hover, underline);
 }
 
 /* Mintos */
@@ -1195,7 +1195,7 @@ useHead(() => ({
   text-decoration: none;
 }
 .src-list a:hover {
-  text-decoration: underline;
+  text-decoration: var(--cu-link-hover, underline);
 }
 .src-kind {
   text-transform: uppercase;

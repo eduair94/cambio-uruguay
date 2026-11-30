@@ -220,7 +220,7 @@ const place = computed(() =>
   text-decoration: none;
 }
 .car-card__title a:hover {
-  text-decoration: underline;
+  text-decoration: var(--cu-link-hover, underline);
 }
 /* El enlace del título cubre la fila entera: en mobile el blanco de la tarjeta es el
    objetivo más grande que hay y tocarlo tiene que llevar al aviso. */

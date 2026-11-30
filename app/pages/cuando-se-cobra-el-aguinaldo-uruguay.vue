@@ -633,7 +633,7 @@ useHead(() => ({
 }
 .formula-note :deep(a:hover),
 .formula-note a:hover {
-  text-decoration: underline;
+  text-decoration: var(--cu-link-hover, underline);
 }
 
 .base-table :deep(th) {
@@ -656,7 +656,7 @@ useHead(() => ({
   text-decoration: none;
 }
 .section-intro a:hover {
-  text-decoration: underline;
+  text-decoration: var(--cu-link-hover, underline);
 }
 
 .sources-list {

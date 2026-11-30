@@ -1528,7 +1528,7 @@ useHead(() => ({
 
 .imp-link:hover,
 .imp-sources a:hover {
-  text-decoration: underline;
+  text-decoration: var(--cu-link-hover, underline);
 }
 
 .cross-link {

@@ -804,7 +804,7 @@ useHead({
 }
 .smn-aviso__titulo:hover,
 .smn-aviso__titulo:focus-visible {
-  text-decoration: underline;
+  text-decoration: var(--cu-link-hover, underline);
 }
 .smn-aviso__precio {
   font-size: 1.25rem;

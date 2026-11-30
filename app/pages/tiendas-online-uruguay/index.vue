@@ -348,7 +348,7 @@ useHead(() => ({
   text-decoration: none;
 }
 .tiendas-link:hover {
-  text-decoration: underline;
+  text-decoration: var(--cu-link-hover, underline);
 }
 .empty-note {
   padding: 16px;

@@ -915,6 +915,6 @@ function fmtDate(iso: string): string {
   text-decoration: none;
 }
 .src-link:hover {
-  text-decoration: underline;
+  text-decoration: var(--cu-link-hover, underline);
 }
 </style>

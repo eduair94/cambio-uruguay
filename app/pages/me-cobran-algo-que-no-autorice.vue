@@ -469,7 +469,7 @@ useHead({
 }
 
 .sources-list a:hover {
-  text-decoration: underline;
+  text-decoration: var(--cu-link-hover, underline);
 }
 
 .source-kind {

@@ -736,11 +736,13 @@ defineOgImageComponent('Cambio', { title: t('title'), description: t('seoDescrip
   max-width: 230px;
   min-width: 160px;
 }
+/* No auto margin: `space-between` on the head already sends the controls to the right while
+   they share the line with the count, and when the head wraps (below 960px) they start on the
+   left, under it. An auto margin kept them against the right edge one line below the heading. */
 .sales-directory__result-actions {
   display: flex;
   align-items: center;
   gap: 8px;
-  margin-left: auto;
 }
 .sales-directory__grid {
   display: grid;

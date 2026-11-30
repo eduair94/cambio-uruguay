@@ -823,7 +823,7 @@ availability.watchChanges(async () => {
   text-decoration: none;
 }
 .budget-card h3 a:hover {
-  text-decoration: underline;
+  text-decoration: var(--cu-link-hover, underline);
 }
 .budget-card__zone {
   margin: 0;

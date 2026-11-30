@@ -200,6 +200,6 @@ useHead(() => ({
   font-weight: 600;
 }
 .legal-link:hover {
-  text-decoration: underline;
+  text-decoration: var(--cu-link-hover, underline);
 }
 </style>

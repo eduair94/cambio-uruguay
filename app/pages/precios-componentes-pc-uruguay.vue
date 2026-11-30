@@ -484,7 +484,7 @@ useHead(() => ({
   text-decoration: none;
 }
 .pc-jump a:hover {
-  text-decoration: underline;
+  text-decoration: var(--cu-link-hover, underline);
 }
 .pc-scroll {
   overflow-x: auto;

@@ -346,7 +346,7 @@ useHead(() => ({
 }
 
 .tool-aside :deep(a:hover) {
-  text-decoration: underline;
+  text-decoration: var(--cu-link-hover, underline);
 }
 
 .sources-list {
@@ -365,7 +365,7 @@ useHead(() => ({
 }
 
 .sources-list a:hover {
-  text-decoration: underline;
+  text-decoration: var(--cu-link-hover, underline);
 }
 
 .cta-tool {
@@ -471,7 +471,7 @@ useHead(() => ({
   text-decoration: none;
 }
 .tool-article :deep(a:hover) {
-  text-decoration: underline;
+  text-decoration: var(--cu-link-hover, underline);
 }
 
 .v-theme--light .tool-article :deep(p),
@@ -578,6 +578,6 @@ useHead(() => ({
   text-decoration: none;
 }
 .tool-page .tool-link:hover {
-  text-decoration: underline;
+  text-decoration: var(--cu-link-hover, underline);
 }
 </style>

@@ -1521,7 +1521,7 @@ useHead(() => ({
 
 .vc-link:hover,
 .vc-link:focus-visible {
-  text-decoration: underline;
+  text-decoration: var(--cu-link-hover, underline);
 }
 
 .vc-link .v-icon {

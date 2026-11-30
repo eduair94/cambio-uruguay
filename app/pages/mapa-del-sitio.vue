@@ -201,7 +201,7 @@ useHead({
 
   &:hover,
   &:focus-visible {
-    text-decoration: underline;
+    text-decoration: var(--cu-link-hover, underline);
   }
 }
 </style>

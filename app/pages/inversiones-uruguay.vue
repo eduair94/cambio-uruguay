@@ -1079,7 +1079,7 @@ useHead(() => ({
 .inversiones-link:hover,
 .inversiones-ext-link:hover,
 .inversiones-sources a:hover {
-  text-decoration: underline;
+  text-decoration: var(--cu-link-hover, underline);
 }
 
 .gletir-assessment,

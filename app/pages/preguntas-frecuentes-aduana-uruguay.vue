@@ -579,7 +579,7 @@ useHead(() => ({
 
 .related-link:hover,
 .source-link:hover {
-  text-decoration: underline;
+  text-decoration: var(--cu-link-hover, underline);
 }
 
 .related-link:focus-visible,
@@ -615,7 +615,7 @@ useHead(() => ({
 
 .source-index__list a:hover span {
   color: rgb(var(--v-theme-link));
-  text-decoration: underline;
+  text-decoration: var(--cu-link-hover, underline);
 }
 
 .source-index__list small {

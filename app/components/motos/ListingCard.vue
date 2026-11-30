@@ -190,7 +190,7 @@ const risk = computed(() => {
   text-decoration: none;
 }
 .moto-card__title a:hover {
-  text-decoration: underline;
+  text-decoration: var(--cu-link-hover, underline);
 }
 .moto-card__title a::after {
   content: '';

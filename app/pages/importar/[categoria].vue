@@ -617,7 +617,7 @@ useHead({
 
 .sources-list a:hover,
 .category-link:hover {
-  text-decoration: underline;
+  text-decoration: var(--cu-link-hover, underline);
 }
 
 .source-note {

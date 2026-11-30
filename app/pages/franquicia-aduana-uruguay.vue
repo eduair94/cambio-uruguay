@@ -1323,6 +1323,6 @@ useHead(() => ({
 }
 .faq-a :deep(a):hover,
 .faq-a a:hover {
-  text-decoration: underline;
+  text-decoration: var(--cu-link-hover, underline);
 }
 </style>

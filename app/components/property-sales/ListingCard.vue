@@ -254,7 +254,7 @@ button.sale-card__photo {
   text-decoration: none;
 }
 .sale-card h3 a:hover {
-  text-decoration: underline;
+  text-decoration: var(--cu-link-hover, underline);
 }
 .sale-card__conditions {
   display: flex;

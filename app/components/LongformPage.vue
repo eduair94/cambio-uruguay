@@ -94,7 +94,7 @@ const localePath = useLocalePath()
   font-weight: 600;
 }
 .longform-author:hover {
-  text-decoration: underline;
+  text-decoration: var(--cu-link-hover, underline);
 }
 
 .longform-cta {

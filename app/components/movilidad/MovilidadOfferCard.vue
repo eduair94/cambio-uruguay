@@ -208,7 +208,7 @@ const move = computed(() => {
 }
 .mv-card__title a:hover,
 .mv-card__title a:focus-visible {
-  text-decoration: underline;
+  text-decoration: var(--cu-link-hover, underline);
 }
 .mv-card__price {
   margin: 8px 0 0;

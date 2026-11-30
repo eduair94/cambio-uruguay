@@ -150,6 +150,6 @@ useHead({
   word-break: break-all;
 }
 .contact-email:hover {
-  text-decoration: underline;
+  text-decoration: var(--cu-link-hover, underline);
 }
 </style>

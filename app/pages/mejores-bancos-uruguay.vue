@@ -438,7 +438,7 @@
                 <VIcon color="primary">mdi-robot-outline</VIcon>
                 <span class="text-subtitle-1 font-weight-bold">Análisis del sector</span>
                 <VChip size="x-small" color="primary" variant="tonal">IA · Gemini</VChip>
-                <span v-if="newsAsOf" class="text-caption text-medium-emphasis ml-auto">
+                <span v-if="newsAsOf" class="text-caption text-medium-emphasis cu-trail">
                   Actualizado {{ newsAsOf }}
                 </span>
               </div>
@@ -1164,7 +1164,7 @@ useHead(() => ({
   flex-shrink: 0;
 }
 .hero-link:hover {
-  text-decoration: underline;
+  text-decoration: var(--cu-link-hover, underline);
   text-underline-offset: 2px;
 }
 .hero-spoiler {
@@ -1673,7 +1673,7 @@ useHead(() => ({
   padding: 3px 0;
 }
 .news-more:hover {
-  text-decoration: underline;
+  text-decoration: var(--cu-link-hover, underline);
 }
 
 /* Corrections */
