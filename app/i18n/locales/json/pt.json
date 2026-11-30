@@ -726,7 +726,7 @@
   "appStatus": "Status do App",
   "close": "Fechar",
   "historical": {
-    "currentQuotes": "Citações Atuais",
+    "currentQuotes": "Cotações Atuais",
     "historicalQuotes": "Citações Históricas",
     "updated": "Atualizado",
     "loadingQuotes": "Carregando citações...",
