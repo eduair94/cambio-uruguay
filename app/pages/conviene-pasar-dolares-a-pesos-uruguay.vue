@@ -385,7 +385,7 @@
 <script setup lang="ts">
 import { VSlider } from 'vuetify/components'
 import type { CurrencyQuote } from '~/utils/currencyPages'
-import { quotesForCurrency, rankUsableQuotes } from '~/utils/currencyPages'
+import { channelQuote, quotesForCurrency, rankUsableQuotes } from '~/utils/currencyPages'
 import { formatNumber, formatUSD, formatUYU } from '~/utils/format'
 import { rollPizarra } from '~/utils/pizarraRoll'
 import { computeCarry, tollSplit } from '~/utils/usdCarry'
@@ -399,7 +399,12 @@ const { realRows } = useExchangeRates(['USD'])
 const usdQuotes = computed<CurrencyQuote[]>(() =>
   rankUsableQuotes(quotesForCurrency(realRows.value, 'USD'), 'USD')
 )
-const byOrigin = (origin: string) => usdQuotes.value.find(q => q.origin === origin) ?? null
+// El BROU de la app (eBROU) no es una casa aparte: es la fila `type: 'EBROU'` de `origin: 'brou'`,
+// y la pizarra de `quotesForCurrency` no la trae.
+const byOrigin = (origin: string): { buy: number | null; sell: number | null } | null =>
+  origin === 'ebrou'
+    ? channelQuote(realRows.value, 'brou', 'EBROU', 'USD')
+    : (usdQuotes.value.find(q => q.origin === origin) ?? null)
 
 const quoteDate = computed(() => {
   const row = realRows.value.find(r => r.code === 'USD' && r.date)
