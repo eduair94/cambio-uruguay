@@ -58,7 +58,15 @@ export const VUETIFY_DEFAULTS = Object.freeze({
   VDataTableVirtual: DATA_TABLE,
   // Un solo chevron que gira al abrir (la animación vive en `assets/css/collapsibles.css`,
   // «Collapsibles»): con el par de fábrica Vuetify cambia un ícono por otro y no hay giro.
-  VExpansionPanels: Object.freeze({ variant: 'accordion', collapseIcon: '$expand' } as const),
+  // `rounded: true`: la prop es Boolean y, sin escribirla, Vue la vuelve `false` y Vuetify le
+  // pone `rounded-0` al acordeón (capa de utilidades, le gana a los 12 px del sitio). Con `true`
+  // emite `v-expansion-panels--rounded`, que no tiene CSS propio, y mandan los 12 px. Medido en
+  // producción el 30/11/2026: las esquinas salían cuadradas en todas las páginas.
+  VExpansionPanels: Object.freeze({
+    variant: 'accordion',
+    collapseIcon: '$expand',
+    rounded: true,
+  } as const),
 })
 
 /** El valor de fábrica de Vuetify para cada prop que este archivo cambia: lo que hay que escribir
@@ -78,5 +86,9 @@ export const VUETIFY_FACTORY_VALUES = Object.freeze({
   VDataTable: Object.freeze({ density: 'default' }),
   VDataTableServer: Object.freeze({ density: 'default' }),
   VDataTableVirtual: Object.freeze({ density: 'default' }),
-  VExpansionPanels: Object.freeze({ variant: 'default', collapseIcon: '$collapse' }),
+  VExpansionPanels: Object.freeze({
+    variant: 'default',
+    collapseIcon: '$collapse',
+    rounded: false,
+  }),
 })

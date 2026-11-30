@@ -83,6 +83,12 @@ describe('plegables de Vuetify', () => {
     expect(VUETIFY_DEFAULTS.VExpansionPanels.collapseIcon).toBe('$expand')
   })
 
+  // Sin escribirla, la prop `rounded` (Boolean) llega como `false` y Vuetify le pone `rounded-0`
+  // al acordeón: los 12 px del sitio no se veían en ninguna página (producción, 30/11/2026).
+  it('las esquinas de 12 px no las pisa un rounded-0 de Vuetify', () => {
+    expect(VUETIFY_DEFAULTS.VExpansionPanels.rounded).toBe(true)
+  })
+
   it('CollapsibleSection es un panel de Vuetify con el contenido en el HTML del servidor', () => {
     const source = readFileSync(join(APP, 'components/CollapsibleSection.vue'), 'utf8')
     expect(source).toMatch(/<VExpansionPanels\b/)

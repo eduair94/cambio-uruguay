@@ -18,7 +18,8 @@
  * The standard: a thin border and 12 px corners instead of a shadow (DESIGN.md,
  * Flat Until Needed), a semibold header that wraps at 1.5 with the same
  * height open and closed, and one chevron that turns 180° (VExpansionPanels
- * defaults `collapseIcon: '$expand'` in utils/vuetifyDefaults.ts). The height
+ * defaults `collapseIcon: '$expand'` in utils/vuetifyDefaults.ts, and `rounded:
+ * true` there too, or Vuetify stamps `rounded-0` on every accordion). The height
  * is animated by Vuetify's own expand transition.
  *
  * In `@layer vuetify-overrides.cu-panels`: it beats Vuetify's component CSS and
