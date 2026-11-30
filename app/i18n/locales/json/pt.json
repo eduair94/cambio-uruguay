@@ -2445,6 +2445,12 @@
       "openThread": "Ver no Reddit",
       "none": "Ainda não respondeu nenhum."
     },
+    "drafts": {
+      "title": "O que teria respondido",
+      "subtitle": "Respostas que o bot redigiu e que passaram por todos os controles —números com fonte, um revisor que confirma que a página responde à pergunta, link ativo— mas que não foram enviadas: a conta não está habilitada para publicar no Reddit. O texto é o que teria saído, sem edição.",
+      "badge": "Não enviada",
+      "more": "Ver mais {n}"
+    },
     "subs": {
       "title": "Onde responde"
     },
