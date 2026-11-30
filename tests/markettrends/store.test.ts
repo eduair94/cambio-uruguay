@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { reportUpsertOperation, trendWriteOperation, MARKET_TRENDS_COLLECTION, MARKET_TREND_REPORTS_COLLECTION, MARKET_TREND_METAS_COLLECTION } from "../../classes/markettrends/store";
+import { reportUpsertOperation, staleTrendFilter, trendWriteOperation, MARKET_TRENDS_COLLECTION, MARKET_TREND_REPORTS_COLLECTION, MARKET_TREND_METAS_COLLECTION } from "../../classes/markettrends/store";
 import type { MarketTrendReport } from "../../classes/markettrends/types";
 
 const report: MarketTrendReport = {
@@ -27,6 +27,10 @@ describe("store operations", () => {
     const op = reportUpsertOperation(report);
     expect(op).toEqual({ filter: { key: "2026-11" }, update: { $setOnInsert: report }, options: { upsert: true } });
     expect(Object.keys(op.update)).toEqual(["$setOnInsert"]);
+  });
+
+  it("stale documents: not rewritten in the 7 days before the run", () => {
+    expect(staleTrendFilter("2026-12-10")).toEqual({ updatedAt: { $lt: "2026-12-03" } });
   });
 
   it("a trend document is replaced whole by key", () => {

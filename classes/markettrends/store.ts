@@ -88,6 +88,21 @@ export async function saveTrends(docs: readonly MarketTrendDoc[], summary: Marke
   await appConnection().collection(MARKET_TREND_METAS_COLLECTION).replaceOne({ key: "summary" }, summary, { upsert: true });
 }
 
+/** A cohort that left `marketseries` stops being rewritten; after this many days its document goes. */
+export const TREND_STALE_DAYS = 7;
+
+/** Filter of the `markettrends` documents not rewritten in the last TREND_STALE_DAYS days before `asOf`. */
+export function staleTrendFilter(asOf: string): { updatedAt: { $lt: string } } {
+  const cutoff = new Date(Date.parse(`${asOf}T00:00:00Z`) - TREND_STALE_DAYS * 86_400_000).toISOString().slice(0, 10);
+  return { updatedAt: { $lt: cutoff } };
+}
+
+/** Deletes the stale documents (only after a successful daily write); returns how many. */
+export async function pruneStaleTrends(asOf: string): Promise<number> {
+  const result = await appConnection().collection(MARKET_TRENDS_COLLECTION).deleteMany(staleTrendFilter(asOf));
+  return result.deletedCount ?? 0;
+}
+
 /** Inserts the month's report if there is none; returns whether this call inserted it. */
 export async function saveReportIfAbsent(report: MarketTrendReport): Promise<boolean> {
   const op = reportUpsertOperation(report);

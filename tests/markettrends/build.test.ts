@@ -150,6 +150,23 @@ describe("buildTrends: hysteresis across runs", () => {
     ]);
   });
 
+  it("a run for an older day than the stored document keeps it untouched and reports it as kept", () => {
+    const first = byKey(run([up]).docs).get(up.key)!;
+    const newer: MarketTrendDoc = {
+      ...first,
+      updatedAt: addDays(AS_OF, 2),
+      published: { verdict: "baja", since: "2026-11-01", pending: { verdict: "sube", count: 2 } },
+      history: [
+        { d: addDays(AS_OF, 1), verdict: "sube" },
+        { d: addDays(AS_OF, 2), verdict: "sube" },
+      ],
+    };
+    const out = run([up], { previous: new Map([[up.key, newer]]) });
+    expect(out.kept).toEqual([up.key]);
+    expect(byKey(out.docs).get(up.key)).toBe(newer);
+    expect(run([up]).kept).toEqual([]);
+  });
+
   it("history keeps the last 120 runs", () => {
     const first = byKey(run([up]).docs).get(up.key)!;
     const history = Array.from({ length: 130 }, (_, i) => ({ d: addDays(AS_OF, -130 + i), verdict: "sube" as const }));
@@ -192,8 +209,26 @@ describe("buildTrends: FX", () => {
     const brl = byKey(docs).get("fx|BRL")!;
     expect(brl.label).toBe("Real");
     expect(Object.keys(brl.windows).sort((a, b) => Number(a) - Number(b))).toEqual(["30", "90"]);
-    expect(Number.isInteger(brl.fx!.percentile1y)).toBe(true);
+    // 120 days of quotes are not "the last year": no percentile.
+    expect(brl.fx).toBeUndefined();
     expect(summary.fx.map((r) => r.key).sort()).toEqual(["fx|BRL", "fx|USD"]);
+  });
+
+  it("the year percentile needs the series to start 330 days back", () => {
+    const at330 = fxSeries(331, 0.0002);
+    const at329 = at330.filter((p) => p.d > addDays(AS_OF, -330));
+    // fxSeries skips weekends; make sure the first quote of at330 is exactly 330 days back.
+    const first = addDays(AS_OF, -330);
+    const withFirst = [{ d: first, v: 39, n: 1 }, ...at330.filter((p) => p.d > first)];
+    expect(byKey(run([], { fx: { USD: withFirst } }).docs).get("fx|USD")!.fx).toBeDefined();
+    expect(byKey(run([], { fx: { USD: at329 } }).docs).get("fx|USD")!.fx).toBeUndefined();
+  });
+
+  it("quotes that all predate the last year: no percentile and no crash", () => {
+    const old = fxSeries(800, 0).filter((p) => p.d < addDays(AS_OF, -400));
+    expect(() => run([], { fx: { USD: old } })).not.toThrow();
+    const d = byKey(run([], { fx: { USD: old } }).docs).get("fx|USD");
+    if (d) expect(d.fx).toBeUndefined();
   });
 });
 
@@ -216,6 +251,18 @@ describe("buildTrends: summary", () => {
     expect(summary.movers.up).toHaveLength(10);
     expect(summary.movers.up.map((r) => r.n)).toEqual([51, 50, 49, 48, 47, 46, 45, 44, 43, 42]);
     expect(summary.movers.up[0]).toMatchObject({ vertical: "alquiler", verdict: "sube", windowDays: 60, label: "Alquileres de apartamentos de 2 dormitorios en Barrio 11" });
+    expect(summary.movers.down).toEqual([]);
+  });
+
+  it("a mover needs today's verdict to agree with the published one", () => {
+    const up = housingDoc("alquiler", "UYU", "apartamento", "2", "b:montevideo:pocitos", rising(1), { labels: POCITOS });
+    const first = byKey(run([up]).docs).get(up.key)!;
+    expect(first.windows["60"]!.verdict).toBe("sube");
+    // Published "baja" held by the hysteresis while today reads "sube": counted as baja, never a mover.
+    const prev: MarketTrendDoc = { ...first, updatedAt: addDays(AS_OF, -1), published: { verdict: "baja", since: "2026-11-01", pending: null } };
+    const { summary } = run([up], { previous: new Map([[up.key, prev]]) });
+    expect(summary.markets.alquiler).toEqual({ sube: 0, baja: 1, sinTendencia: 0, eligible: 1 });
+    expect(summary.movers.up).toEqual([]);
     expect(summary.movers.down).toEqual([]);
   });
 });

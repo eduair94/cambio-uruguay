@@ -1,7 +1,8 @@
 // Informe mensual del termómetro (spec §7): titulares por plantilla —nunca texto generado— con las
 // cifras de cada serie que pasó el veredicto, ordenados por cantidad de avisos detrás (no por tamaño
 // del cambio: el cambio más grande suele ser la cohorte más chica). Las cotizaciones no tienen
-// avisos detrás y van primero: son el dato central del sitio.
+// avisos detrás y van primero —son el dato central del sitio—, pero dos como máximo (las de mayor
+// movimiento): con cuatro monedas podían ocupar la mitad del informe.
 //
 // Los documentos de entrada salen de `buildTrends` con `asOf` = último día del mes y `previous`
 // vacío, así que el veredicto de la ventana principal es el de la foto a fin de mes, sin histéresis.
@@ -17,6 +18,8 @@ import {
 } from "./types";
 
 export const EMPTY_MONTH_HEADLINE = "Ningún mercado se movió de forma clara este mes";
+/** At most this many of the report's headlines are exchange rates. */
+export const TREND_REPORT_FX_HEADLINES_MAX = 2;
 
 const DAY_MS = 86_400_000;
 
@@ -73,13 +76,16 @@ export function buildMonthlyReport(month: string, docs: readonly MarketTrendDoc[
     const text = headlineText(doc);
     if (text) found.push({ doc, w, text });
   }
-  found.sort((a, b) => {
-    const fa = a.doc.vertical === "fx" ? 1 : 0;
-    const fb = b.doc.vertical === "fx" ? 1 : 0;
-    if (fa !== fb) return fb - fa;
-    return b.doc.latest.n - a.doc.latest.n || (a.doc.key < b.doc.key ? -1 : a.doc.key > b.doc.key ? 1 : 0);
-  });
-  const headlines: MarketTrendHeadline[] = found.slice(0, TREND_REPORT_HEADLINES_MAX).map(({ doc, w, text }) => ({
+  const byKey = (a: { doc: MarketTrendDoc }, b: { doc: MarketTrendDoc }): number => (a.doc.key < b.doc.key ? -1 : a.doc.key > b.doc.key ? 1 : 0);
+  const move = (x: { w: WindowResult }): number => Math.abs(x.w.ratePerMonth * x.w.days);
+  // FX first (no listings behind them, and the site's central figure), but at most
+  // TREND_REPORT_FX_HEADLINES_MAX of them — the biggest moves — so the markets keep the report.
+  const fx = found
+    .filter((x) => x.doc.vertical === "fx")
+    .sort((a, b) => move(b) - move(a) || byKey(a, b))
+    .slice(0, TREND_REPORT_FX_HEADLINES_MAX);
+  const markets = found.filter((x) => x.doc.vertical !== "fx").sort((a, b) => b.doc.latest.n - a.doc.latest.n || byKey(a, b));
+  const headlines: MarketTrendHeadline[] = [...fx, ...markets].slice(0, TREND_REPORT_HEADLINES_MAX).map(({ doc, w, text }) => ({
     text,
     vertical: doc.vertical,
     seriesKey: doc.key,

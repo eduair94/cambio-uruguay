@@ -55,6 +55,8 @@ export const FX_PRIMARY_WINDOW = 90;
 export const TREND_REGIME_LOOKBACK_DAYS = 365;
 /** An FX series "spans" a window if its first quote is at most this many days after the window start (weekends, holidays). */
 const FX_SPAN_SLACK_DAYS = 5;
+/** The year percentile of a quote needs the series to start at least this many days before `asOf`. */
+export const FX_YEAR_MIN_SPAN_DAYS = 330;
 
 const DAY_MS = 86_400_000;
 const addDays = (d: string, k: number): string => new Date(Date.parse(`${d}T00:00:00Z`) + k * DAY_MS).toISOString().slice(0, 10);
@@ -76,7 +78,7 @@ interface Draft {
   series: Record<string, { points: DayValue[]; basis: TrendBasis }>;
   fallback: DayValue;
   regime: RegimeChange | null;
-  fx?: MarketTrendDoc["fx"];
+  fx?: MarketTrendDoc["fx"] | null;
   primaryWindow: number;
 }
 
@@ -220,9 +222,16 @@ function marketDraft(doc: MarketSeriesDoc, all: ReadonlyMap<string, MarketSeries
 
 // ---------------------------------------------------------------- FX
 
-/** Percent (0–100, integer) of the last 365 days' quotes at or below today's; plus that year's range. */
-function yearPosition(points: readonly DayValue[], asOf: string): NonNullable<MarketTrendDoc["fx"]> {
+/**
+ * Percent (0–100, integer) of the last 365 days' quotes at or below today's; plus that year's range.
+ * Null when the series does not reach back FX_YEAR_MIN_SPAN_DAYS before `asOf` (a "percentile in the
+ * last year" over four months of quotes would be a different, flattering number) or when the last
+ * year holds no quote at all.
+ */
+export function yearPosition(points: readonly DayValue[], asOf: string): NonNullable<MarketTrendDoc["fx"]> | null {
+  if (!points.length || points[0]!.d > addDays(asOf, -FX_YEAR_MIN_SPAN_DAYS)) return null;
   const year = windowSlice(points, 365, asOf);
+  if (!year.length) return null;
   const today = year[year.length - 1]!.v;
   let below = 0;
   let min = Infinity;
@@ -270,7 +279,18 @@ function fxDraft(code: string, raw: readonly DayValue[], asOf: string): Draft | 
 
 // ---------------------------------------------------------------- assembly
 
-export function buildTrends(input: BuildTrendsInput): { docs: MarketTrendDoc[]; summary: MarketTrendSummary } {
+export interface BuildTrendsResult {
+  docs: MarketTrendDoc[];
+  summary: MarketTrendSummary;
+  /**
+   * Keys whose previous document is NEWER than `asOf` (a run for an older day): returned unchanged
+   * in `docs` so the summary still counts them, and never to be written — rewriting would drop the
+   * newer days of its history and step its hysteresis backwards.
+   */
+  kept: string[];
+}
+
+export function buildTrends(input: BuildTrendsInput): BuildTrendsResult {
   const { asOf } = input;
   const all = new Map(input.marketDocs.map((d) => [d.key, d]));
   const memo = new Map<string, DayValue[]>();
@@ -309,14 +329,20 @@ export function buildTrends(input: BuildTrendsInput): { docs: MarketTrendDoc[]; 
     });
   }
 
+  const kept: string[] = [];
   const docs: MarketTrendDoc[] = drafts.map((draft) => {
+    const newer = input.previous.get(draft.key);
+    if (newer && newer.updatedAt > asOf) {
+      kept.push(draft.key);
+      return newer;
+    }
     const windows = finalWindows.get(draft)!;
     const primary = String(draft.primaryWindow);
     const today = windows[primary]!.verdict;
     const s = draft.series[primary]!;
     const last = s.points[s.points.length - 1] ?? draft.fallback;
     const prev = input.previous.get(draft.key);
-    // A re-run for a day already counted (or an older one) never advances the hysteresis twice.
+    // A re-run for a day already counted never advances the hysteresis twice (older days are kept above).
     const rerun = prev?.published && prev.updatedAt >= asOf;
     const published = rerun ? prev!.published! : advancePublished(prev?.published ?? null, today, asOf);
     const history = [...(prev?.history ?? []).filter((h) => h.d < asOf), { d: asOf, verdict: today }].slice(-TREND_HISTORY_MAX);
@@ -342,7 +368,7 @@ export function buildTrends(input: BuildTrendsInput): { docs: MarketTrendDoc[]; 
     return doc;
   });
 
-  return { docs, summary: buildSummary(docs, input) };
+  return { docs, summary: buildSummary(docs, input), kept };
 }
 
 function fxRank(code: string): number {
@@ -380,6 +406,10 @@ function buildSummary(docs: readonly MarketTrendDoc[], input: BuildTrendsInput):
     else if (verdict === "baja") c.baja += 1;
     else c.sinTendencia += 1;
     if (doc.vertical === "fx") continue;
+    // A mover needs today's verdict to agree with the published one: while the hysteresis holds an
+    // old "sube" the window's rate may already point down, and the row would show a falling rate
+    // under "lo que más sube".
+    if (w.verdict !== verdict) continue;
     if (verdict === "sube") up.push(doc);
     else if (verdict === "baja") down.push(doc);
   }

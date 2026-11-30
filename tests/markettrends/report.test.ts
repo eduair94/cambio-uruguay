@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildMonthlyReport, EMPTY_MONTH_HEADLINE, monthEnd } from "../../classes/markettrends/report";
+import { buildMonthlyReport, EMPTY_MONTH_HEADLINE, headlineText, monthEnd } from "../../classes/markettrends/report";
 import type { MarketTrendDoc, TrendLink, TrendVerdict, TrendVertical } from "../../classes/markettrends/types";
 
 function trendDoc(o: {
@@ -139,7 +139,9 @@ describe("buildMonthlyReport", () => {
     const texts = r.headlines.map((h) => h.text);
     expect(texts).toContain("El dólar subió 3,0 % en 90 días y está en el 5 % más alto del último año");
     expect(texts).toContain("El peso argentino bajó 6,0 % en 90 días");
-    expect(texts).toContain("El euro bajó 1,5 % en 90 días y está en el 8 % más bajo del último año");
+    // Only the two biggest FX moves make the report (ARS 6 %, USD 3 %); the euro's text still reads so.
+    expect(texts).toHaveLength(2);
+    expect(headlineText(eur)).toBe("El euro bajó 1,5 % en 90 días y está en el 8 % más bajo del último año");
     expect(r.counts.fx).toEqual({ sube: 1, baja: 2, sinTendencia: 0, eligible: 3 });
   });
 
@@ -149,6 +151,18 @@ describe("buildMonthlyReport", () => {
     const r = buildMonthlyReport("2026-11", [market, usd], "2026-12-01T00:00:00.000Z");
     expect(r.headlines.map((h) => h.seriesKey)).toEqual(["fx|USD", "m"]);
     expect(r.headlines[1]!.text).toBe("Autos usados: bajaron 2,0 % en 60 días");
+  });
+
+  it("at most 2 FX headlines: the markets keep the rest of the report", () => {
+    const fx = ["USD", "EUR", "BRL", "ARS"].map((code, i) =>
+      trendDoc({ key: `fx|${code}`, label: code, vertical: "fx", verdict: "sube", rate: 0.01 * (i + 1), n: 1, days: 90 }),
+    );
+    const markets = Array.from({ length: 8 }, (_, i) => trendDoc({ key: `m${i}`, label: `M${i}`, vertical: "autos", verdict: "baja", rate: -0.01, n: 100 + i }));
+    const r = buildMonthlyReport("2026-11", [...fx, ...markets], "2026-12-01T00:00:00.000Z");
+    expect(r.headlines).toHaveLength(8);
+    expect(r.headlines.slice(0, 2).map((h) => h.seriesKey)).toEqual(["fx|ARS", "fx|BRL"]);
+    expect(r.headlines.slice(2).every((h) => h.vertical === "autos")).toBe(true);
+    expect(r.counts.fx.sube).toBe(4);
   });
 
   it("dataAsOf is the newest data day behind the report", () => {
