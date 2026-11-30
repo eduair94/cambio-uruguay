@@ -137,19 +137,18 @@
     />
     <!--
       Lo de arriba es con lo que se empieza (qué es, qué tiene adentro, cuánto sale). El resto vive
-      acá adentro, cerrado y sin montar, como en autos y motos: abre solo si ya hay alguno puesto,
-      así un filtro vigente nunca queda escondido.
+      acá adentro, sin montar hasta la primera vez que se abre (`:eager="false"`; después queda
+      montado, así el panel se cierra con su animación), como en autos y motos: abre solo si ya hay
+      alguno puesto, así un filtro vigente nunca queda escondido.
     -->
-    <details
-      class="pc-filters__group"
-      :open="moreOpen"
-      @toggle="moreOpen = ($event.target as HTMLDetailsElement).open"
-    >
-      <summary data-testid="pc-filters-more">
-        Más filtros
-        <span v-if="moreCount" class="pc-filters__count">({{ moreCount }})</span>
-      </summary>
-      <div v-if="moreOpen" class="pc-filters__group-fields">
+    <CollapsibleSection v-model:open="moreOpen" class="pc-filters__group" :eager="false">
+      <template #title>
+        <span data-testid="pc-filters-more">
+          Más filtros
+          <span v-if="moreCount" class="pc-filters__count">({{ moreCount }})</span>
+        </span>
+      </template>
+      <div class="pc-filters__group-fields">
         <VSelect
           v-model="draft.evidencia"
           :items="tierItems"
@@ -254,7 +253,7 @@
           por notebooks iguales.
         </p>
       </div>
-    </details>
+    </CollapsibleSection>
   </CarsFilterPanel>
 </template>
 
@@ -500,44 +499,7 @@ function clear() {
   gap: 8px;
 }
 .pc-filters__group {
-  border-top: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
   margin-top: 4px;
-}
-.pc-filters__group > summary {
-  min-height: 48px;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding-block: 12px;
-  cursor: pointer;
-  font-weight: 700;
-  font-size: 0.875rem;
-  list-style: none;
-}
-.pc-filters__group > summary::-webkit-details-marker {
-  display: none;
-}
-.pc-filters__group > summary::after {
-  content: '';
-  margin-left: auto;
-  width: 9px;
-  height: 9px;
-  border-right: 2px solid currentColor;
-  border-bottom: 2px solid currentColor;
-  transform: translateY(-2px) rotate(45deg);
-  transition: transform 150ms ease;
-}
-.pc-filters__group[open] > summary::after {
-  transform: translateY(2px) rotate(225deg);
-}
-@media (prefers-reduced-motion: reduce) {
-  .pc-filters__group > summary::after {
-    transition: none;
-  }
-}
-.pc-filters__group > summary:focus-visible {
-  outline: 2px solid rgb(var(--v-theme-link));
-  outline-offset: 2px;
 }
 .pc-filters__count {
   font-weight: 400;

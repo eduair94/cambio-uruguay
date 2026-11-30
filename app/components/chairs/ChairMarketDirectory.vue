@@ -269,8 +269,11 @@ STORY: Set a budget and a type, watch the count fall, open the chair that fits.
           </VBtn>
         </div>
 
-        <details v-if="meta?.sources?.length" class="market-sources">
-          <summary>{{ t('chairMarket.sourcesTitle') }}</summary>
+        <CollapsibleSection
+          v-if="meta?.sources?.length"
+          class="market-sources"
+          :title="t('chairMarket.sourcesTitle')"
+        >
           <p class="market-sources__note">
             {{ t('chairMarket.sourcesNote', { rate: meta.usdUyu.toFixed(2) }) }}
           </p>
@@ -303,7 +306,7 @@ STORY: Set a budget and a type, watch the count fall, open the chair that fits.
               </tr>
             </tbody>
           </table>
-        </details>
+        </CollapsibleSection>
       </div>
     </div>
 
@@ -835,20 +838,8 @@ const ratingAria = (product: ChairCatalogCard): string =>
   border-top: 1px solid rgba(var(--v-border-color), 0.14);
 }
 
-.market-sources {
-  border-top: 1px solid rgba(var(--v-border-color), 0.16);
-  padding-top: 14px;
-}
-
-.market-sources summary {
-  cursor: pointer;
-  font-size: 0.75rem;
-  font-weight: 700;
-  letter-spacing: 0.0333em;
-}
-
 .market-sources__note {
-  margin: 10px 0;
+  margin: 0 0 10px;
   font-size: 0.75rem;
   opacity: 0.85;
 }

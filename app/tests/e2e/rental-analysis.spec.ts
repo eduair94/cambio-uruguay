@@ -337,7 +337,9 @@ test('mobile estimator handles supported, insufficient, stale and failed respons
   await estimator.getByRole('button', { name: 'Comparar con avisos similares' }).click()
   await expect(result.locator('.rent-estimator__abstention')).toBeVisible()
   await expect(result.locator('.rent-estimator__range')).toHaveCount(0)
-  await expect(result.locator('.rent-estimator__selection')).toHaveAttribute('open', '')
+  await expect(result.locator('.rent-estimator__selection .v-expansion-panel')).toHaveClass(
+    /v-expansion-panel--active/
+  )
   await expect(result.locator('.rent-estimator__selection-steps li').nth(2)).toContainText('0')
   await estimator.locator('input[name="estimator-area"]').fill('50')
   await estimator.locator('input[name="estimator-asking"]').fill('31000')
@@ -376,7 +378,7 @@ test('detailed charts, household scenarios and three-area context use their own 
   await expect(details.locator('.market-details__plot circle')).toHaveCount(36)
   await details.locator('select[name="market-area-basis"]').selectOption('total')
   await expect(details.locator('.market-details__plot circle')).toHaveCount(12)
-  await details.locator('.market-details__points-table summary').click()
+  await details.locator('.market-details__points-table .v-expansion-panel-title').click()
   await expect(details.locator('.market-details__point-values tbody tr')).toHaveCount(12)
   await expect(details.locator('.market-details__point-values tbody tr').first()).toContainText(
     '68'
@@ -384,7 +386,7 @@ test('detailed charts, household scenarios and three-area context use their own 
   await details.locator('select[name="market-area-basis"]').selectOption('built')
   await expect(details.locator('.market-details__plot circle')).toHaveCount(36)
   await expect(details.locator('.market-details__point-values tbody tr')).toHaveCount(36)
-  await details.locator('.market-details__points-table summary').click()
+  await details.locator('.market-details__points-table .v-expansion-panel-title').click()
   await details.locator('#market-area-title').scrollIntoViewIfNeeded()
   await page.screenshot({ path: test.info().outputPath('rental-analysis-detailed-scatter.png') })
   const downloadPromise = page.waitForEvent('download')
@@ -442,7 +444,7 @@ test('detailed charts, household scenarios and three-area context use their own 
     'No hay datos territoriales compatibles'
   )
   const crime = comparison.locator('.rental-comparison__evidence').nth(1)
-  await crime.locator('summary').click()
+  await crime.locator('.v-expansion-panel-title').click()
   await expect(crime).toContainText('no permiten ordenar barrios por seguridad')
   await expect(crime).toContainText('Este total corresponde al departamento completo')
   await expect(crime).toContainText('2025')

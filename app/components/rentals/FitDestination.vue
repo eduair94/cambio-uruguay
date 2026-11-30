@@ -39,14 +39,16 @@
         t('map')
       }}</VBtn>
     </template>
-    <details class="destination-options">
-      <summary>
-        <span>{{ t('travelOptions') }}</span
-        ><small
-          >{{ t('visitsSummary', { n: model.days }) }} · {{ t(model.mode) }} ·
-          {{ t('targetSummary', { km: model.targetKm }) }}</small
-        >
-      </summary>
+    <CollapsibleSection class="destination-options">
+      <template #title>
+        <span class="destination-options__title">
+          <span>{{ t('travelOptions') }}</span
+          ><small
+            >{{ t('visitsSummary', { n: model.days }) }} · {{ t(model.mode) }} ·
+            {{ t('targetSummary', { km: model.targetKm }) }}</small
+          >
+        </span>
+      </template>
       <div class="fit-fields">
         <VTextField
           v-model="model.label"
@@ -89,7 +91,7 @@
         />
       </div>
       <p class="field-hint">{{ t('targetHint') }}</p>
-    </details>
+    </CollapsibleSection>
     <VDialog v-model="mapOpen" max-width="720" scrollable>
       <VCard variant="elevated" :title="t('map')" data-clarity-mask="true">
         <VCardText>
@@ -182,21 +184,16 @@ p {
 .destination-options {
   margin: 12px 0 0;
 }
-.destination-options summary {
-  min-height: 44px;
-  padding: 10px 0;
-  cursor: pointer;
-  font-weight: 600;
-}
-.destination-options summary small {
+.destination-options__title {
   display: block;
-  margin: 4px 0 0 16px;
+  min-width: 0;
+}
+.destination-options__title small {
+  display: block;
+  margin-top: 4px;
   font-size: 0.8rem;
   font-weight: 400;
   line-height: 1.5;
-}
-.destination-options[open] .fit-fields {
-  margin-top: 16px;
 }
 .field-hint {
   margin-top: 10px;

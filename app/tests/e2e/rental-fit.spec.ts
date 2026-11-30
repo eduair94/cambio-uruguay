@@ -231,10 +231,25 @@ async function setup(page: Page, dismissConsent = true) {
 }
 
 const visibleStep = (page: Page) => page.locator('.fit-step:visible')
+// A collapsible is a <details>, a CollapsibleSection (its root is the VExpansionPanels) or one
+// VExpansionPanel of a list.
 async function setDetails(details: Locator, open = true) {
-  const isOpen = (await details.getAttribute('open')) !== null
-  if (isOpen !== open) await details.locator(':scope > summary').click()
-  await expect.poll(async () => (await details.getAttribute('open')) !== null).toBe(open)
+  const isOpen = () =>
+    details.evaluate(element => {
+      if (element instanceof HTMLDetailsElement) return element.open
+      const panel = element.classList.contains('v-expansion-panel')
+        ? element
+        : element.querySelector(':scope > .v-expansion-panel')
+      return Boolean(panel?.classList.contains('v-expansion-panel--active'))
+    })
+  if ((await isOpen()) !== open)
+    await details
+      .locator(
+        ':scope > summary, :scope > .v-expansion-panel-title, :scope > .v-expansion-panel > .v-expansion-panel-title'
+      )
+      .first()
+      .click()
+  await expect.poll(isOpen).toBe(open)
 }
 async function select(page: Page, scope: Locator, label: string, option: string) {
   await scope
@@ -360,9 +375,13 @@ for (const width of [390, 1366]) {
       page.getByText('El presupuesto supera lo que queda', { exact: false })
     ).toBeHidden()
     await setDetails(page.locator('.household-details'), false)
-    await expect(page.locator('.household-details > summary')).toContainText('2 personas')
+    await expect(page.locator('.household-details > .v-expansion-panel-title')).toContainText(
+      '2 personas'
+    )
     await setDetails(page.locator('.expenses-details'), false)
-    await expect(page.locator('.expenses-details > summary')).toContainText('68.000')
+    await expect(page.locator('.expenses-details > .v-expansion-panel-title')).toContainText(
+      '68.000'
+    )
     await page.getByTestId('fit-next').click()
     const people = visibleStep(page).locator('.person-card')
     await setDetails(people.nth(0).locator('.remote-details'))
@@ -371,7 +390,9 @@ for (const width of [390, 1366]) {
     await people.nth(1).getByLabel('Días por semana desde casa', { exact: true }).fill('5')
     await setDetails(people.nth(0).locator('.remote-details'), false)
     await setDetails(people.nth(1).locator('.remote-details'), false)
-    await expect(people.nth(0).locator('.remote-details > summary')).toContainText('2')
+    await expect(people.nth(0).locator('.remote-details .v-expansion-panel-title')).toContainText(
+      '2'
+    )
     for (const [personIndex, kind, label, days] of [
       [0, 'Trabajo', 'OficinaQA', '3'],
       [0, 'Estudio', 'EstudioQA', '2'],
@@ -389,7 +410,9 @@ for (const width of [390, 1366]) {
       await place.getByLabel('Visitas por semana', { exact: true }).fill(days)
       await place.getByLabel('Cercanía deseada (km)', { exact: true }).fill('2.5')
       await setDetails(place.locator('.destination-options'), false)
-      await expect(place.locator('.destination-options > summary')).toContainText('2.5 km')
+      await expect(place.locator('.destination-options .v-expansion-panel-title')).toContainText(
+        '2.5 km'
+      )
     }
     await assertNoOverflow(page)
     await screenshot(page, info, `destinations-${width}`)
@@ -498,16 +521,17 @@ test('320px first visit shows the budget and one action while optional groups st
   await expect(page.getByTestId('fit-next')).toBeInViewport({ ratio: 1 })
   const toolbar = await page.locator('.fit-toolbar').boundingBox()
   expect(toolbar!.height).toBeLessThanOrEqual(65)
-  await expect(page.locator('.household-details')).not.toHaveAttribute('open', '')
-  await expect(page.locator('.expenses-details')).not.toHaveAttribute('open', '')
-  await expect(page.locator('.privacy-details')).not.toHaveAttribute('open', '')
+  const active = /v-expansion-panel--active/
+  await expect(page.locator('.household-details')).not.toHaveClass(active)
+  await expect(page.locator('.expenses-details')).not.toHaveClass(active)
+  await expect(page.locator('.privacy-details > .v-expansion-panel')).not.toHaveClass(active)
   await expect(page.getByRole('dialog')).toHaveCount(0)
   await assertNoOverflow(page)
   await screenshot(page, info, 'first-visit-budget-320')
-  const summary = page.locator('.household-details > summary')
+  const summary = page.locator('.household-details > .v-expansion-panel-title')
   await summary.focus()
   await page.keyboard.press('Enter')
-  await expect(page.locator('.household-details')).toHaveAttribute('open', '')
+  await expect(page.locator('.household-details')).toHaveClass(active)
   expect(state.requests).toHaveLength(0)
 })
 
@@ -519,18 +543,20 @@ test('collapsed housing choices remain visible in summaries and survive editing'
   await page.getByTestId('fit-next').click()
   await page.getByTestId('fit-next').click()
   const extra = visibleStep(page).locator('.housing-extra')
-  await expect(extra).not.toHaveAttribute('open', '')
+  const extraPanel = extra.locator(':scope > .v-expansion-panel')
+  const extraTitle = extraPanel.locator(':scope > .v-expansion-panel-title')
+  await expect(extraPanel).not.toHaveClass(/v-expansion-panel--active/)
   await setDetails(extra)
   await extra.getByLabel('Superficie mínima (m²)', { exact: true }).fill('45')
   await extra.getByRole('checkbox', { name: 'El aviso confirma mascotas', exact: true }).check()
   await extra.getByRole('checkbox', { name: 'El aviso confirma garaje', exact: true }).check()
   await setDetails(extra, false)
-  await expect(extra.locator('summary')).toContainText('45')
-  await expect(extra.locator('summary')).toContainText('Mascotas')
-  await expect(extra.locator('summary')).toContainText('Garaje')
+  await expect(extraTitle).toContainText('45')
+  await expect(extraTitle).toContainText('Mascotas')
+  await expect(extraTitle).toContainText('Garaje')
   await page.locator('.step-links button').nth(0).click()
   await page.locator('.step-links button').nth(2).click()
-  await expect(extra).not.toHaveAttribute('open', '')
+  await expect(extraPanel).not.toHaveClass(/v-expansion-panel--active/)
   await page.getByTestId('fit-next').click()
   await expect(page.locator('.fit-result')).toHaveCount(8)
   expect(state.requests[0]).toMatchObject({ minArea: 45, pets: true, parking: true })
@@ -560,7 +586,7 @@ test('an invalid optional income is revealed and focused from the final step wit
   await page.getByTestId('fit-next').click()
   await page.getByTestId('fit-next').click()
   await expect(page.locator('.step-links button').nth(0)).toHaveAttribute('aria-current', 'step')
-  await expect(household).toHaveAttribute('open', '')
+  await expect(household).toHaveClass(/v-expansion-panel--active/)
   await expect(income).toBeFocused()
   await expect(income).toBeInViewport()
   expect(state.requests).toHaveLength(0)
@@ -600,9 +626,11 @@ test('320px remote-only household remains usable and comparison scroll stays ins
   await expect(page.getByTestId('fit-result-0').locator('.price')).toBeInViewport({ ratio: 1 })
   await screenshot(page, info, 'results-320')
   const explanation = page.locator('.ranking-explanation')
-  await expect(explanation).not.toHaveAttribute('open', '')
-  await explanation.locator('summary').click()
-  await expect(explanation).toHaveAttribute('open', '')
+  const explanationPanel = explanation.locator(':scope > .v-expansion-panel')
+  const explanationTitle = explanationPanel.locator(':scope > .v-expansion-panel-title')
+  await expect(explanationPanel).not.toHaveClass(/v-expansion-panel--active/)
+  await explanationTitle.click()
+  await expect(explanationPanel).toHaveClass(/v-expansion-panel--active/)
   await expect(
     explanation.getByText('Revisamos 1980 viviendas vigentes del índice.', { exact: false })
   ).toBeVisible()
@@ -614,7 +642,7 @@ test('320px remote-only household remains usable and comparison scroll stays ins
   ).toBeVisible()
   await assertNoOverflow(page)
   await screenshot(page, info, 'results-explanation-320')
-  await explanation.locator('summary').click()
+  await explanationTitle.click()
   await comparison(page, info, 320)
   await assertPrivate(page)
   expect(state.errors).toEqual([])

@@ -50,8 +50,7 @@
         </span>
       </blockquote>
     </div>
-    <details class="risk-card__details">
-      <summary>Qué hay que revisar antes de señar</summary>
+    <CollapsibleSection class="risk-card__details" title="Qué hay que revisar antes de señar">
       <ul class="pl-5 mt-2">
         <li v-for="risk in item.risks" :key="risk.category" class="mb-2">
           <strong>{{ CAR_RISK_GUIDE[risk.category].label }}:</strong>
@@ -59,7 +58,7 @@
           {{ CAR_RISK_GUIDE[risk.category].check }}
         </li>
       </ul>
-    </details>
+    </CollapsibleSection>
     <p v-if="item.photoConfirms" class="text-body-2 mb-0">
       Las fotos del aviso muestran el daño que el aviso declara.
     </p>
@@ -146,10 +145,6 @@ const facts = computed(() => {
   display: flex;
   flex-direction: column;
   gap: 2px;
-}
-.risk-card__details summary {
-  cursor: pointer;
-  font-weight: 600;
 }
 @media (max-width: 599px) {
   .risk-card__main {

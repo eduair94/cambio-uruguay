@@ -31,10 +31,11 @@
       <!-- El resto del tema va plegado: en el HTML (lo lee un buscador y el vínculo sigue siendo
            recíproco), pero sin ocupar dos pantallas en un celular — con todas abiertas, una página
            en dos temas medía 1.629 px a 390 de ancho. -->
-      <details v-if="grupo.links.length > VISIBLE" class="tema-vecinos__more">
-        <summary class="tema-vecinos__summary">
-          {{ t('temaVecinos.verMas', { n: grupo.links.length - VISIBLE }) }}
-        </summary>
+      <CollapsibleSection
+        v-if="grupo.links.length > VISIBLE"
+        class="tema-vecinos__more"
+        :title="t('temaVecinos.verMas', { n: grupo.links.length - VISIBLE })"
+      >
         <ul class="tema-vecinos__list">
           <li v-for="link in grupo.links.slice(VISIBLE)" :key="link.to">
             <a :href="localePath(link.to)" class="tema-vecinos__link" @click="trackClick(link.to)">
@@ -42,7 +43,7 @@
             </a>
           </li>
         </ul>
-      </details>
+      </CollapsibleSection>
 
       <p v-if="grupo.terms.length" class="tema-vecinos__terms">
         <span class="tema-vecinos__terms-label">{{ t('temaVecinos.terminos') }}</span>
@@ -81,7 +82,7 @@ import { familiaNavRutas } from '~/utils/familiaNav'
 import { isExtraLocale } from '~/utils/locales'
 import { temaVecinosParaRuta } from '~/utils/temaVecinos'
 
-/** Páginas visibles por tema, en el orden del tema; las demás quedan en un desplegable. */
+/** Páginas visibles por tema, en el orden del tema; las demás quedan en un plegable (eager: van en el HTML). */
 const VISIBLE = 6
 
 const route = useRoute()
@@ -160,22 +161,6 @@ function trackClick(destination: string) {
 }
 .tema-vecinos__more {
   margin-top: 8px;
-}
-.tema-vecinos__summary {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  color: rgb(var(--v-theme-link));
-  font-size: 0.875rem;
-  font-weight: 600;
-  cursor: pointer;
-}
-.tema-vecinos__summary:focus-visible {
-  outline: 2px solid rgb(var(--v-theme-link));
-  outline-offset: 2px;
-}
-.tema-vecinos__more[open] .tema-vecinos__summary {
-  margin-bottom: 8px;
 }
 .tema-vecinos__terms {
   margin: 0.875rem 0 0 !important;

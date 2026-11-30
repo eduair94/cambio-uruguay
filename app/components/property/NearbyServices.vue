@@ -85,8 +85,11 @@ const distance = (value: number) =>
           <p v-else class="nearby-services__empty">{{ t('noneRecorded') }}</p>
         </li>
       </ul>
-      <details v-if="alternatives.length" class="nearby-services__alternatives">
-        <summary>{{ t('morePlaces') }}</summary>
+      <CollapsibleSection
+        v-if="alternatives.length"
+        class="nearby-services__alternatives"
+        :title="t('morePlaces')"
+      >
         <div v-for="category in alternatives" :key="category.id">
           <h3>{{ t(category.id) }}</h3>
           <ul>
@@ -99,12 +102,15 @@ const distance = (value: number) =>
             </li>
           </ul>
         </div>
-      </details>
+      </CollapsibleSection>
       <p class="nearby-services__note">{{ t('nearbyCaveat') }}</p>
-      <details class="nearby-services__attribution">
-        <summary>
-          © OpenStreetMap <span v-if="dataDate">· {{ t('nearbyData', { date: dataDate }) }}</span>
-        </summary>
+      <CollapsibleSection class="nearby-services__attribution">
+        <template #title>
+          <span>
+            © OpenStreetMap
+            <span v-if="dataDate">· {{ t('nearbyData', { date: dataDate }) }}</span>
+          </span>
+        </template>
         <p>{{ t('nearbyCoverage') }}</p>
         <p>{{ t('areaCenter') }}</p>
         <template v-if="recorded.length">
@@ -133,7 +139,7 @@ const distance = (value: number) =>
             >Geofabrik</a
           >
         </p>
-      </details>
+      </CollapsibleSection>
     </template>
   </section>
 </template>
@@ -195,8 +201,7 @@ const distance = (value: number) =>
   font-size: 0.85rem;
   font-variant-numeric: tabular-nums;
 }
-.nearby-services a,
-.nearby-services summary {
+.nearby-services a {
   color: rgb(var(--v-theme-link));
   min-height: 44px;
 }
@@ -209,11 +214,6 @@ const distance = (value: number) =>
 }
 .nearby-services__place > a {
   flex-shrink: 0;
-}
-.nearby-services summary {
-  padding-block: 12px;
-  cursor: pointer;
-  font-size: 0.85rem;
 }
 .nearby-services .nearby-services__empty {
   margin-top: 4px;
@@ -230,12 +230,13 @@ const distance = (value: number) =>
   margin-bottom: 8px;
   font-size: 0.85rem;
 }
+.nearby-services__alternatives,
 .nearby-services__attribution {
+  margin-top: 16px;
+}
+.nearby-services__attribution :is(p, li) {
   font-size: 0.8rem;
   line-height: 1.5;
-}
-.nearby-services__attribution summary {
-  color: rgba(var(--v-theme-on-surface), 0.78);
 }
 .nearby-services__attribution p + p {
   margin-top: 8px;
@@ -255,7 +256,7 @@ const distance = (value: number) =>
 .nearby-services__route {
   text-decoration: var(--cu-link-line);
 }
-.nearby-services :is(a, summary):focus-visible {
+.nearby-services a:focus-visible {
   outline: 2px solid rgb(var(--v-theme-primary));
   outline-offset: 3px;
 }

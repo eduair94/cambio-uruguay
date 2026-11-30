@@ -184,8 +184,7 @@
             <strong>{{ monthLabel(activeChartMonth.month) }}:</strong>
             {{ prNumber(activeChartMonth.total) }} visitas — {{ readoutParts(activeChartMonth) }}
           </p>
-          <details class="mt-2">
-            <summary class="text-body-2">Ver los números en una tabla</summary>
+          <CollapsibleSection class="mt-2" title="Ver los números en una tabla">
             <VTable density="compact" class="cu-mobile-cards traffic__table">
               <thead>
                 <tr>
@@ -213,7 +212,7 @@
                 </tr>
               </tbody>
             </VTable>
-          </details>
+          </CollapsibleSection>
         </div>
       </section>
 

@@ -64,15 +64,20 @@ async function clearConsentByChoice(page: Page) {
 // shows the value); open it if closed, as a person does. Directories without a group are a no-op.
 async function revealBudget(page: Page, dialog: Locator, label: string) {
   await expect(dialog).toBeVisible()
+  // A group is a VExpansionPanel (the rentals directory) or still a <details> elsewhere.
   const group = dialog
-    .locator('details')
+    .locator('details, .v-expansion-panel')
     .filter({ has: page.getByLabel(label, { exact: true }) })
     .first()
   if (
     (await group.count()) &&
-    !(await group.evaluate(element => (element as HTMLDetailsElement).open))
+    !(await group.evaluate(element =>
+      element instanceof HTMLDetailsElement
+        ? element.open
+        : element.classList.contains('v-expansion-panel--active')
+    ))
   )
-    await group.locator(':scope > summary').click()
+    await group.locator(':scope > summary, :scope > .v-expansion-panel-title').click()
 }
 
 async function expectReachable(button: Locator) {

@@ -359,9 +359,9 @@ async function select(page: Page, parent: Locator, label: string, option: string
 // is closed: the drawer can keep a group's state between openings, and a blind click would close it.
 async function openFilterGroup(drawer: Locator, toggle: string) {
   const group = drawer.getByTestId(toggle).locator('xpath=..')
-  if (!(await group.evaluate(element => (element as HTMLDetailsElement).open)))
+  if (!(await group.evaluate(element => element.classList.contains('v-expansion-panel--active'))))
     await drawer.getByTestId(toggle).click()
-  await expect(group).toHaveAttribute('open', '')
+  await expect(group).toHaveClass(/v-expansion-panel--active/)
 }
 async function closeReport(page: Page) {
   await reportDialog(page).getByRole('button', { name: 'Cerrar', exact: true }).last().click()

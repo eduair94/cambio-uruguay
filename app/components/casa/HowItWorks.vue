@@ -8,8 +8,9 @@
     desde su lado, y la cuenta con su monto), ¿cómo? (paso a paso y lo que dice la entidad) y
     ¿dónde? (las sucursales, con horario, teléfono y mapa).
 
-    Todo el texto sale en el HTML del servidor. Lo plegable usa <details>, que no necesita script.
-    Lo único que espera al navegador es «abierto ahora», porque depende de la hora del lector.
+    Todo el texto sale en el HTML del servidor. Lo plegable es un CollapsibleSection (eager: el
+    contenido va en el HTML aunque esté cerrado). Lo único que espera al navegador es «abierto
+    ahora», porque depende de la hora del lector.
   -->
   <section v-if="visible" class="chw" :aria-labelledby="headingId" data-testid="casa-how-it-works">
     <header class="chw__head">
@@ -276,8 +277,12 @@
           <p class="chw__note">{{ t('branches.note') }}</p>
         </div>
 
-        <details v-if="access && hasCosts" class="chw__details" open>
-          <summary class="chw__summary">{{ t('costsTitle') }}</summary>
+        <CollapsibleSection
+          v-if="access && hasCosts"
+          class="chw__details"
+          :title="t('costsTitle')"
+          open
+        >
           <dl class="chw__costs" data-testid="casa-how-costs">
             <div v-for="cost in access.costs" :key="cost.label" class="chw__cost">
               <dt>{{ cost.label }}</dt>
@@ -295,10 +300,13 @@
             </template>
             {{ t('checked', { date: isoDayToDmy(access.checkedOn) }) }}
           </p>
-        </details>
+        </CollapsibleSection>
 
-        <details v-if="hasReputation && profile" class="chw__details">
-          <summary class="chw__summary">{{ t('reputationTitle') }}</summary>
+        <CollapsibleSection
+          v-if="hasReputation && profile"
+          class="chw__details"
+          :title="t('reputationTitle')"
+        >
           <div class="chw__points">
             <div v-if="profile.strengths.length">
               <h4 class="chw__points-title">{{ t('pros') }}</h4>
@@ -321,7 +329,7 @@
               t('links.sources')
             }}</NuxtLink>
           </p>
-        </details>
+        </CollapsibleSection>
       </div>
     </div>
 
@@ -765,8 +773,7 @@ const otherCurrencies = computed(() =>
 .chw__col > :first-child {
   margin-top: 0;
 }
-.chw__subtitle,
-.chw__summary {
+.chw__subtitle {
   font-size: 1rem;
   font-weight: 700;
   line-height: 1.5;
@@ -1023,13 +1030,6 @@ const otherCurrencies = computed(() =>
   color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
 }
 
-.chw__summary {
-  cursor: pointer;
-  /* 12 + 24 de línea + 8 = 44px de alto para el dedo. El margen negativo devuelve los 12px de
-     arriba, así el texto queda a la misma altura que un subtítulo y sólo crece el área de toque. */
-  margin-top: -12px;
-  padding-block: 12px 8px;
-}
 .chw__points {
   display: grid;
   gap: 16px;

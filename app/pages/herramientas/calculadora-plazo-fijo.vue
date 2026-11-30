@@ -194,8 +194,7 @@
         verificar. El motivo de cada uno está en la letra chica.
       </p>
 
-      <details class="ref-details">
-        <summary>Letra chica de cada banco</summary>
+      <CollapsibleSection class="ref-details" title="Letra chica de cada banco">
         <ul class="ref-list">
           <li v-for="b in PLAZO_FIJO_BANCOS" :key="b.id">
             <a :href="b.sourceUrl" target="_blank" rel="noopener noreferrer" class="tool-link">
@@ -212,7 +211,7 @@
             >: {{ b.reason }}
           </li>
         </ul>
-      </details>
+      </CollapsibleSection>
 
       <!-- La media del BCU no se contrata: es el contexto para leer las pizarras de arriba. -->
       <div class="ref-box">
@@ -892,16 +891,6 @@ const faq = [
 
 .ref-details {
   margin-top: 8px;
-  font-size: 0.875rem;
-}
-
-/* 44px de alto: es un control táctil. */
-.ref-details summary {
-  min-height: 44px;
-  padding: 12px 0;
-  cursor: pointer;
-  font-weight: 600;
-  color: rgb(var(--v-theme-link));
 }
 
 .ref-box {

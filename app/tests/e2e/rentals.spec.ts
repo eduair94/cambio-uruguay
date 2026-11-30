@@ -325,16 +325,18 @@ async function openAdvanced(page: Page) {
   if ((page.viewportSize()?.width ?? 1440) < 960) await openMobileFilters(page)
   const group = page.locator('#rental-advanced')
   await expect(group).toBeVisible({ timeout: 90_000 })
-  if (!(await group.evaluate(element => (element as HTMLDetailsElement).open)))
-    await group.locator(':scope > summary').click()
-  await expect(group).toHaveAttribute('open', '')
+  if (!(await group.evaluate(element => element.classList.contains('v-expansion-panel--active'))))
+    await group.locator(':scope > .v-expansion-panel-title').click()
+  await expect(group).toHaveClass(/v-expansion-panel--active/)
 }
 
 async function revealFilterGroup(field: Locator) {
-  const group = field.locator('xpath=ancestor::details[1]')
+  const group = field.locator(
+    'xpath=ancestor::div[contains(concat(" ", normalize-space(@class), " "), " v-expansion-panel ")][1]'
+  )
   if (await group.count()) {
-    if (!(await group.evaluate(element => (element as HTMLDetailsElement).open)))
-      await group.locator(':scope > summary').click()
+    if (!(await group.evaluate(element => element.classList.contains('v-expansion-panel--active'))))
+      await group.locator(':scope > .v-expansion-panel-title').click()
   }
   await expect(field).toBeVisible()
 }
@@ -720,7 +722,7 @@ test.describe('rental directory', () => {
       /\/alquileres\/e2e-multiple$/
     )
     const planner = page.getByTestId('rental-budget')
-    await planner.locator('summary').click()
+    await planner.locator('.v-expansion-panel-title').click()
     await planner
       .getByRole('spinbutton', { name: 'Servicios y otros gastos por mes ($)', exact: true })
       .fill('3000')
@@ -765,7 +767,7 @@ test.describe('rental directory', () => {
     const detail = page.getByTestId('rental-property-page')
     await expect(detail.locator('.rental-page__monthly-total')).toContainText('No informado')
     const planner = page.getByTestId('rental-budget')
-    await planner.locator('summary').click()
+    await planner.locator('.v-expansion-panel-title').click()
     await planner
       .getByRole('spinbutton', { name: 'Tu estimación de gastos comunes ($)', exact: true })
       .fill('1000')
@@ -877,7 +879,7 @@ test.describe('rental directory', () => {
     await page.setViewportSize({ width: 320, height: 740 })
     await startFixtureSearch(page)
     const coverage = page.locator('#rental-coverage')
-    await coverage.locator('summary').click()
+    await coverage.locator('.v-expansion-panel-title').click()
     const summary = page.getByTestId('rental-coverage-summary')
     await expect(summary).toHaveText('3.500 resultados visibles en el índice')
     const expectedSources = [
@@ -921,7 +923,7 @@ test.describe('rental directory', () => {
     await expect(page.getByTestId('rental-mobile-filters-dialog')).not.toBeVisible()
     await expect(page.locator('.rental-card')).toHaveCount(2)
     await expect(page.locator('#rental-results h2')).toHaveText('2 propiedades')
-    await coverage.locator('summary').scrollIntoViewIfNeeded()
+    await coverage.locator('.v-expansion-panel-title').scrollIntoViewIfNeeded()
     await expect(summary).toHaveText('3.500 resultados visibles en el índice')
     await expect(coverage.locator('.rentals-coverage-sources')).toHaveText(before)
     await expect

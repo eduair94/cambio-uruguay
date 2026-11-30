@@ -46,8 +46,10 @@
         </p>
       </div>
     </div>
-    <details class="deal-card__details">
-      <summary>Ver los {{ item.comparables.length }} avisos comparables</summary>
+    <CollapsibleSection
+      class="deal-card__details"
+      :title="`Ver los ${item.comparables.length} avisos comparables`"
+    >
       <div class="deal-card__table">
         <VTable class="cu-mobile-cards" density="compact">
           <thead>
@@ -83,7 +85,7 @@
         {{ formatCarUsd(item.sample.p75) }}. Km mediano {{ formatCarKm(item.sample.kmMedian) }};
         este auto no tiene más km que tres de cada cuatro comparables.
       </p>
-    </details>
+    </CollapsibleSection>
     <div class="d-flex flex-wrap ga-2 mt-3">
       <VBtn
         size="small"
@@ -202,13 +204,8 @@ const facts = computed(() =>
     width: 100%;
   }
 }
-.deal-card__details summary {
-  cursor: pointer;
-  font-weight: 600;
+.deal-card__details {
   margin-top: 12px;
-  min-height: 44px;
-  display: flex;
-  align-items: center;
 }
 .deal-card__table {
   overflow-x: auto;

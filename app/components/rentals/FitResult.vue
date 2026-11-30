@@ -57,53 +57,66 @@
         t(warning)
       }}</span>
     </div>
-    <details class="match-details">
-      <summary>{{ t('matchDetails') }}</summary>
-      <div v-if="result.reasons.length" class="reasons">
-        <span v-for="reason in result.reasons" :key="reason" class="reason">{{ t(reason) }}</span>
-      </div>
-      <p class="small">
-        {{ t('updated', { date: rentalDate(result.offer.lastSeen, locale) || t('unknown') }) }}
-      </p>
-      <dl v-if="result.remainingUyu !== null || result.incomeShare !== null" class="result-balance">
-        <div v-if="result.remainingUyu !== null">
-          <dt>{{ t('remaining') }}</dt>
-          <dd :class="{ negative: result.remainingUyu < 0 }">{{ money(result.remainingUyu) }}</dd>
-        </div>
-        <div v-if="result.incomeShare !== null">
-          <dt>{{ t('share') }}</dt>
-          <dd>{{ Math.round(result.incomeShare * 100) }}%</dd>
-        </div>
-      </dl>
-    </details>
-    <details v-if="result.trips.length" class="trip-details">
-      <summary>{{ t('tripsTitle') }}</summary>
-      <ul>
-        <li v-for="trip in result.trips" :key="`${trip.personId}:${trip.destinationId}`">
-          <div>
-            <strong>{{ personName(trip.personId) }}</strong>
-            <p>{{ placeName(trip.personId, trip.destinationId) }}</p>
+    <VExpansionPanels multiple eager class="result-panels">
+      <VExpansionPanel class="match-details" value="match">
+        <VExpansionPanelTitle>{{ t('matchDetails') }}</VExpansionPanelTitle>
+        <VExpansionPanelText>
+          <div v-if="result.reasons.length" class="reasons">
+            <span v-for="reason in result.reasons" :key="reason" class="reason">{{
+              t(reason)
+            }}</span>
           </div>
-          <span>{{
-            trip.distanceKm === null
-              ? t('unknown')
-              : t('distance', { km: trip.distanceKm.toFixed(1) })
-          }}</span>
-          <VBtn
-            v-if="trip.distanceKm !== null && result.point"
-            variant="text"
-            size="small"
-            @click="openRoute(trip.personId, trip.destinationId)"
-            >{{ t('route') }}</VBtn
+          <p class="small">
+            {{ t('updated', { date: rentalDate(result.offer.lastSeen, locale) || t('unknown') }) }}
+          </p>
+          <dl
+            v-if="result.remainingUyu !== null || result.incomeShare !== null"
+            class="result-balance"
           >
-        </li>
-      </ul>
-      <p v-if="result.weeklyDistanceKm !== null" class="small">
-        {{ t('weekly', { km: result.weeklyDistanceKm.toFixed(1) }) }}
-      </p>
-      <p class="small">{{ t('distanceHint') }}</p>
-      <p class="small">{{ t('routePrivacy') }}</p>
-    </details>
+            <div v-if="result.remainingUyu !== null">
+              <dt>{{ t('remaining') }}</dt>
+              <dd :class="{ negative: result.remainingUyu < 0 }">
+                {{ money(result.remainingUyu) }}
+              </dd>
+            </div>
+            <div v-if="result.incomeShare !== null">
+              <dt>{{ t('share') }}</dt>
+              <dd>{{ Math.round(result.incomeShare * 100) }}%</dd>
+            </div>
+          </dl>
+        </VExpansionPanelText>
+      </VExpansionPanel>
+      <VExpansionPanel v-if="result.trips.length" class="trip-details" value="trips">
+        <VExpansionPanelTitle>{{ t('tripsTitle') }}</VExpansionPanelTitle>
+        <VExpansionPanelText>
+          <ul>
+            <li v-for="trip in result.trips" :key="`${trip.personId}:${trip.destinationId}`">
+              <div>
+                <strong>{{ personName(trip.personId) }}</strong>
+                <p>{{ placeName(trip.personId, trip.destinationId) }}</p>
+              </div>
+              <span>{{
+                trip.distanceKm === null
+                  ? t('unknown')
+                  : t('distance', { km: trip.distanceKm.toFixed(1) })
+              }}</span>
+              <VBtn
+                v-if="trip.distanceKm !== null && result.point"
+                variant="text"
+                size="small"
+                @click="openRoute(trip.personId, trip.destinationId)"
+                >{{ t('route') }}</VBtn
+              >
+            </li>
+          </ul>
+          <p v-if="result.weeklyDistanceKm !== null" class="small">
+            {{ t('weekly', { km: result.weeklyDistanceKm.toFixed(1) }) }}
+          </p>
+          <p class="small">{{ t('distanceHint') }}</p>
+          <p class="small">{{ t('routePrivacy') }}</p>
+        </VExpansionPanelText>
+      </VExpansionPanel>
+    </VExpansionPanels>
     <div class="result-actions">
       <VBtn
         :to="rentalPropertyPath(result.property.key)"
@@ -301,24 +314,14 @@ dd {
   font-weight: 700;
   margin-top: 4px;
 }
-.trip-details {
-  margin-top: 14px;
-}
-.match-details {
+.result-panels {
   margin-top: 12px;
 }
 .match-details .reasons {
   margin-top: 4px;
 }
-.match-details > p {
+.match-details .small {
   margin-top: 12px;
-}
-summary {
-  min-height: 44px;
-  cursor: pointer;
-  padding: 12px 0;
-  color: rgb(var(--v-theme-link));
-  font-weight: 600;
 }
 .trip-details ul {
   list-style: none;
@@ -341,7 +344,7 @@ summary {
 .trip-details li p {
   font-size: 0.85rem;
 }
-.trip-details > p {
+.trip-details .small {
   margin-top: 8px;
 }
 .result-actions {

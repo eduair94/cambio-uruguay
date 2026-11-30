@@ -195,8 +195,7 @@
       </div>
     </div>
 
-    <details class="asesor__rules">
-      <summary>Cómo elegimos</summary>
+    <CollapsibleSection class="asesor__rules" title="Cómo elegimos">
       <ul>
         <li>
           <strong>Autonomía real:</strong> contamos el
@@ -231,7 +230,7 @@
           Facebook, y nunca uno con precio dudoso. Confirmá los datos en el aviso antes de comprar.
         </li>
       </ul>
-    </details>
+    </CollapsibleSection>
   </div>
 </template>
 

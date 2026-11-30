@@ -92,23 +92,22 @@
       empujaban lo importante fuera de la primera pantalla. Se abre solo si ya hay alguno puesto,
       así un filtro vigente nunca queda escondido.
     -->
-    <details
-      class="car-filters__group"
-      :open="moreOpen"
-      @toggle="moreOpen = ($event.target as HTMLDetailsElement).open"
-    >
-      <summary data-testid="car-filters-more">
-        Más filtros
-        <span v-if="moreCount" class="car-filters__count">({{ moreCount }})</span>
-      </summary>
-      <!--
-        Cerrado no se monta: eran doce controles de Vuetify, cerca de la mitad de los ~470 nodos
-        que sumaba abrir el cajón, y nadie los veía. Los valores no viven en los controles sino en
-        `draft`, así que lo elegido acá o lo que trae la URL se sigue aplicando con el grupo
-        cerrado. En una página con el cuerpo traducido por máquina se monta siempre (ver
-        `translatedBody`).
-      -->
-      <div v-if="moreOpen || translatedBody" class="car-filters__group-fields">
+    <!--
+      No se monta hasta la primera vez que se abre (`:eager`, que sólo vale con el cuerpo
+      traducido): eran doce controles de Vuetify, cerca de la mitad de los ~470 nodos que sumaba
+      abrir el cajón, y nadie los veía. Abierto una vez queda montado, así el panel se cierra con
+      su animación. Los valores no viven en los controles sino en `draft`, así que lo elegido acá
+      o lo que trae la URL se sigue aplicando con el grupo cerrado. En una página con el cuerpo
+      traducido por máquina se monta siempre (ver `translatedBody`).
+    -->
+    <CollapsibleSection v-model:open="moreOpen" class="car-filters__group" :eager="translatedBody">
+      <template #title>
+        <span data-testid="car-filters-more">
+          Más filtros
+          <span v-if="moreCount" class="car-filters__count">({{ moreCount }})</span>
+        </span>
+      </template>
+      <div class="car-filters__group-fields">
         <VSelect
           v-model="draft.fuel"
           :items="fuelItems"
@@ -207,7 +206,7 @@
           menciona, no que el auto esté libre.
         </p>
       </div>
-    </details>
+    </CollapsibleSection>
   </CarsFilterPanel>
 </template>
 
@@ -412,45 +411,7 @@ function clear() {
   gap: 8px;
 }
 .car-filters__group {
-  border-top: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
   margin-top: 4px;
-}
-.car-filters__group > summary {
-  min-height: 48px;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding-block: 12px;
-  cursor: pointer;
-  font-weight: 700;
-  font-size: 0.875rem;
-  list-style: none;
-}
-.car-filters__group > summary::-webkit-details-marker {
-  display: none;
-}
-/* El signo de que esto abre y cierra. Gira cuando el grupo queda abierto. */
-.car-filters__group > summary::after {
-  content: '';
-  margin-left: auto;
-  width: 9px;
-  height: 9px;
-  border-right: 2px solid currentColor;
-  border-bottom: 2px solid currentColor;
-  transform: translateY(-2px) rotate(45deg);
-  transition: transform 150ms ease;
-}
-.car-filters__group[open] > summary::after {
-  transform: translateY(2px) rotate(225deg);
-}
-@media (prefers-reduced-motion: reduce) {
-  .car-filters__group > summary::after {
-    transition: none;
-  }
-}
-.car-filters__group > summary:focus-visible {
-  outline: 2px solid rgb(var(--v-theme-link));
-  outline-offset: 2px;
 }
 .car-filters__count {
   font-weight: 400;

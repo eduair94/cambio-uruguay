@@ -150,15 +150,15 @@ eea14b93, staged as a verdict followed by a public record.
             <div class="criterion-evidence" role="cell">
               <h3>{{ t(`platformComparison.criteria.${criterion.id}.title`) }}</h3>
               <p>{{ t(`platformComparison.criteria.${criterion.id}.note`) }}</p>
-              <details>
-                <summary>
-                  <VIcon size="15">mdi-link-variant</VIcon>
-                  {{
-                    t('platformComparison.sources', {
-                      count: sourcesForCriterion(criterion).length,
-                    })
-                  }}
-                </summary>
+              <CollapsibleSection
+                class="criterion-evidence__sources"
+                icon="mdi-link-variant"
+                :title="
+                  t('platformComparison.sources', {
+                    count: sourcesForCriterion(criterion).length,
+                  })
+                "
+              >
                 <div class="criterion-sources">
                   <a
                     v-for="source in sourcesForCriterion(criterion)"
@@ -171,7 +171,7 @@ eea14b93, staged as a verdict followed by a public record.
                     <VIcon size="14">mdi-open-in-new</VIcon>
                   </a>
                 </div>
-              </details>
+              </CollapsibleSection>
             </div>
 
             <div
@@ -746,24 +746,13 @@ useHead(() => ({
   line-height: 1.55;
 }
 
-.criterion-evidence details {
+.criterion-evidence__sources {
   margin-top: 10px;
-}
-
-.criterion-evidence summary {
-  display: inline-flex;
-  gap: 6px;
-  align-items: center;
-  color: rgb(var(--v-theme-primary));
-  cursor: pointer;
-  font-size: 0.75rem;
-  font-weight: 700;
 }
 
 .criterion-sources {
   display: grid;
   gap: 5px;
-  margin-top: 9px;
 }
 
 .criterion-sources a {

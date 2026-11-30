@@ -63,7 +63,7 @@ test.describe('moving directory progressive hydration', () => {
 
     const tariffs = page.locator('#depunta .provider-details')
     await tariffs.scrollIntoViewIfNeeded()
-    await tariffs.locator('summary').click()
+    await tariffs.locator('.v-expansion-panel-title').click()
     await expect(async () => {
       await tariffs
         .getByRole('textbox', { name: 'Buscar en estas tarifas', exact: true })
@@ -74,8 +74,8 @@ test.describe('moving directory progressive hydration', () => {
 
     const reviews = page.locator('#mudanzas-lugo .provider-reviews')
     await reviews.scrollIntoViewIfNeeded()
-    await reviews.locator('summary').focus()
-    await reviews.locator('summary').press('Enter')
+    await reviews.locator('.v-expansion-panel-title').focus()
+    await reviews.locator('.v-expansion-panel-title').press('Enter')
     await expect(
       reviews.getByText('Este perfil todavía no tiene opiniones publicadas.')
     ).toBeVisible()

@@ -204,8 +204,7 @@ planner is client state only and never persists.
         </VBtn>
       </div>
 
-      <details v-if="items.length" class="owned">
-        <summary>{{ c.calcOwnedTitle }}</summary>
+      <CollapsibleSection v-if="items.length" class="owned" :title="c.calcOwnedTitle">
         <p class="owned-hint">{{ c.calcOwnedHint }}</p>
         <ul class="owned-list">
           <li v-for="category in categories" :key="category.key">
@@ -215,7 +214,7 @@ planner is client state only and never persists.
             </label>
           </li>
         </ul>
-      </details>
+      </CollapsibleSection>
 
       <p v-if="!budget" class="empty-note">{{ c.calcEmpty }}</p>
 
@@ -285,15 +284,14 @@ planner is client state only and never persists.
       <h2 id="method-title">{{ c.methodTitle }}</h2>
       <p v-for="(paragraph, index) in c.method" :key="index" class="method-p">{{ paragraph }}</p>
 
-      <details v-if="runs.length" class="sources">
-        <summary>{{ c.sourcesLabel }}</summary>
+      <CollapsibleSection v-if="runs.length" class="sources" :title="c.sourcesLabel">
         <ul class="source-list">
           <li v-for="run in runs" :key="run.key" :class="{ failed: !run.ok }">
             <strong>{{ run.label }}</strong>
             <span>{{ run.listings }} · {{ run.note }}</span>
           </li>
         </ul>
-      </details>
+      </CollapsibleSection>
     </section>
 
     <FaqSection :items="faqItems" :heading="c.faqTitle" :expanded="true" />
@@ -946,12 +944,8 @@ useHead(() => ({
 .owned {
   margin-top: 18px;
 }
-.owned summary {
-  cursor: pointer;
-  font-weight: 600;
-  font-size: 0.95rem;
-}
 .owned-hint {
+  margin-top: 0;
   font-size: 0.875rem;
   opacity: 0.75;
 }
@@ -1065,13 +1059,8 @@ useHead(() => ({
 .sources {
   margin-top: 18px;
 }
-.sources summary {
-  cursor: pointer;
-  font-weight: 600;
-  font-size: 0.95rem;
-}
 .source-list {
-  margin: 10px 0 0;
+  margin: 0;
   padding: 0;
   list-style: none;
   font-size: 0.8rem;

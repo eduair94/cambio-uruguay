@@ -127,10 +127,11 @@
         >
       </div>
     </div>
-    <details class="opportunity-card__details" data-testid="opportunity-comparables">
-      <summary>
-        {{ t('showComparables') }}<VIcon icon="mdi-chevron-down" aria-hidden="true" />
-      </summary>
+    <CollapsibleSection
+      class="opportunity-card__details"
+      data-testid="opportunity-comparables"
+      :title="t('showComparables')"
+    >
       <div class="opportunity-card__expanded">
         <section>
           <h4>{{ t('reasons') }}</h4>
@@ -243,7 +244,7 @@
           </ol>
         </section>
       </div>
-    </details>
+    </CollapsibleSection>
   </article>
 </template>
 
@@ -574,29 +575,8 @@ html[data-theme='dark'] .opportunity-card__labels .opportunity-card__label--caut
   font-size: 0.78rem;
 }
 .opportunity-card__details {
-  border-top: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
-}
-.opportunity-card__details summary {
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  min-height: 52px;
-  padding: 12px 20px;
-  font-size: 0.88rem;
-  font-weight: 700;
-  color: rgb(var(--v-theme-link));
-  list-style: none;
-}
-.opportunity-card__details summary::-webkit-details-marker {
-  display: none;
-}
-.opportunity-card__details[open] summary :deep(.v-icon) {
-  transform: rotate(180deg);
-}
-.opportunity-card__expanded {
-  padding: 0 20px 20px;
+  width: auto;
+  margin: 0 20px 20px;
 }
 .opportunity-card__expanded section + section {
   margin-top: 24px;
@@ -653,7 +633,7 @@ html[data-theme='dark'] .opportunity-card__labels .opportunity-card__label--caut
   padding-top: 10px;
   white-space: nowrap;
 }
-.opportunity-card :is(a, summary):focus-visible {
+.opportunity-card a:focus-visible {
   outline: 3px solid rgb(var(--v-theme-primary));
   outline-offset: 3px;
 }
@@ -712,11 +692,8 @@ html[data-theme='dark'] .opportunity-card__labels .opportunity-card__label--caut
     -webkit-line-clamp: unset;
     overflow: visible;
   }
-  .opportunity-card__expanded {
-    padding-inline: 16px;
-  }
-  .opportunity-card__details summary {
-    padding-inline: 16px;
+  .opportunity-card__details {
+    margin-inline: 16px;
   }
   .opportunity-card__comparables li {
     grid-template-columns: minmax(0, 1fr);

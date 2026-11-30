@@ -168,19 +168,15 @@
   font-size: 0.875rem;
   opacity: 0.85;
 }
+/* «Cómo elegimos»: un CollapsibleSection; el borde, el encabezado y la flecha son los globales. */
 .asesor__rules {
   margin-top: 20px;
   max-width: 75ch;
-  font-size: 0.875rem;
-}
-.asesor__rules summary {
-  cursor: pointer;
-  font-weight: 700;
-  color: rgb(var(--v-theme-link));
 }
 .asesor__rules ul {
-  margin: 8px 0 0;
+  margin: 0;
   padding-left: 20px;
+  font-size: 0.875rem;
 }
 .asesor__rules li + li {
   margin-top: 6px;

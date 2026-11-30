@@ -101,84 +101,105 @@
         </button>
       </div>
       <template v-else-if="contextReady && rows.length">
-        <details class="rental-comparison__evidence" open>
-          <summary>{{ t('services') }}</summary>
-          <p>{{ t('serviceNote') }}</p>
-          <div class="rental-comparison__columns">
-            <article v-for="row in contextRows" :key="row.name">
-              <h4>{{ row.name }}</h4>
-              <template
-                v-if="row.context?.services && row.context.services.status !== 'unavailable'"
-              >
-                <p v-if="row.context.services.status === 'stale'" class="rental-comparison__notice">
-                  {{ t('stale') }}
-                </p>
-                <dl>
-                  <div v-for="category in services" :key="category">
-                    <dt>{{ t(category) }}</dt>
-                    <dd>{{ integer(row.context.services.counts[category]) }}</dd>
-                  </div>
-                </dl>
-                <p class="rental-comparison__meta">
-                  {{ t('date', { date: date(row.context.services.source.dataAsOf) }) }}
-                </p>
-                <a
-                  :href="row.context.services.source.url"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  <span>{{ t('source') }}: OpenStreetMap / Geofabrik ↗</span>
-                </a>
-              </template>
-              <p v-else class="rental-comparison__meta">{{ t('unavailable') }}</p>
-            </article>
-          </div>
-        </details>
-        <details class="rental-comparison__evidence">
-          <summary>{{ t('crime') }}</summary>
-          <p>{{ t('crimeNote') }}</p>
-          <div class="rental-comparison__columns">
-            <article v-for="row in contextRows" :key="row.name">
-              <h4>{{ row.name }}</h4>
-              <template v-if="row.context?.crime && row.context.crime.status !== 'unavailable'">
-                <p class="rental-comparison__meta">
-                  {{ t('geography', { name: row.context.crime.geographyName }) }}
-                </p>
-                <p
-                  v-if="row.context.crime.geography === 'department'"
-                  class="rental-comparison__notice"
-                >
-                  {{ t('departmentCrime') }}
-                </p>
-                <p class="rental-comparison__meta">
-                  {{
-                    t('period', {
-                      from: date(row.context.crime.periodFrom),
-                      to: date(row.context.crime.periodTo),
-                    })
-                  }}
-                </p>
-                <p v-if="row.context.crime.status === 'stale'" class="rental-comparison__notice">
-                  {{ t('stale') }}
-                </p>
-                <dl>
-                  <div>
-                    <dt>{{ t('crimeTotal') }}</dt>
-                    <dd>{{ integer(row.context.crime.total) }}</dd>
-                  </div>
-                  <div v-for="offense in offenses" :key="offense">
-                    <dt>{{ t(offense) }}</dt>
-                    <dd>{{ integer(row.context.crime.byOffense[offense]) }}</dd>
-                  </div>
-                </dl>
-                <a :href="row.context.crime.source.url" target="_blank" rel="noopener noreferrer">
-                  <span>{{ row.context.crime.source.name }} ↗</span>
-                </a>
-              </template>
-              <p v-else class="rental-comparison__meta">{{ t('unavailable') }}</p>
-            </article>
-          </div>
-        </details>
+        <VExpansionPanels
+          v-model="evidencePanels"
+          class="rental-comparison__evidence-list"
+          multiple
+          eager
+        >
+          <VExpansionPanel value="services" class="rental-comparison__evidence">
+            <VExpansionPanelTitle>{{ t('services') }}</VExpansionPanelTitle>
+            <VExpansionPanelText>
+              <p>{{ t('serviceNote') }}</p>
+              <div class="rental-comparison__columns">
+                <article v-for="row in contextRows" :key="row.name">
+                  <h4>{{ row.name }}</h4>
+                  <template
+                    v-if="row.context?.services && row.context.services.status !== 'unavailable'"
+                  >
+                    <p
+                      v-if="row.context.services.status === 'stale'"
+                      class="rental-comparison__notice"
+                    >
+                      {{ t('stale') }}
+                    </p>
+                    <dl>
+                      <div v-for="category in services" :key="category">
+                        <dt>{{ t(category) }}</dt>
+                        <dd>{{ integer(row.context.services.counts[category]) }}</dd>
+                      </div>
+                    </dl>
+                    <p class="rental-comparison__meta">
+                      {{ t('date', { date: date(row.context.services.source.dataAsOf) }) }}
+                    </p>
+                    <a
+                      :href="row.context.services.source.url"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      <span>{{ t('source') }}: OpenStreetMap / Geofabrik ↗</span>
+                    </a>
+                  </template>
+                  <p v-else class="rental-comparison__meta">{{ t('unavailable') }}</p>
+                </article>
+              </div>
+            </VExpansionPanelText>
+          </VExpansionPanel>
+          <VExpansionPanel value="crime" class="rental-comparison__evidence">
+            <VExpansionPanelTitle>{{ t('crime') }}</VExpansionPanelTitle>
+            <VExpansionPanelText>
+              <p>{{ t('crimeNote') }}</p>
+              <div class="rental-comparison__columns">
+                <article v-for="row in contextRows" :key="row.name">
+                  <h4>{{ row.name }}</h4>
+                  <template v-if="row.context?.crime && row.context.crime.status !== 'unavailable'">
+                    <p class="rental-comparison__meta">
+                      {{ t('geography', { name: row.context.crime.geographyName }) }}
+                    </p>
+                    <p
+                      v-if="row.context.crime.geography === 'department'"
+                      class="rental-comparison__notice"
+                    >
+                      {{ t('departmentCrime') }}
+                    </p>
+                    <p class="rental-comparison__meta">
+                      {{
+                        t('period', {
+                          from: date(row.context.crime.periodFrom),
+                          to: date(row.context.crime.periodTo),
+                        })
+                      }}
+                    </p>
+                    <p
+                      v-if="row.context.crime.status === 'stale'"
+                      class="rental-comparison__notice"
+                    >
+                      {{ t('stale') }}
+                    </p>
+                    <dl>
+                      <div>
+                        <dt>{{ t('crimeTotal') }}</dt>
+                        <dd>{{ integer(row.context.crime.total) }}</dd>
+                      </div>
+                      <div v-for="offense in offenses" :key="offense">
+                        <dt>{{ t(offense) }}</dt>
+                        <dd>{{ integer(row.context.crime.byOffense[offense]) }}</dd>
+                      </div>
+                    </dl>
+                    <a
+                      :href="row.context.crime.source.url"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      <span>{{ row.context.crime.source.name }} ↗</span>
+                    </a>
+                  </template>
+                  <p v-else class="rental-comparison__meta">{{ t('unavailable') }}</p>
+                </article>
+              </div>
+            </VExpansionPanelText>
+          </VExpansionPanel>
+        </VExpansionPanels>
       </template>
       <NuxtLink :to="localePath('/barrios-alquileres-uruguay')">{{ t('map') }}</NuxtLink>
     </template>
@@ -204,6 +225,8 @@ defineEmits<{ explore: [name: string] }>()
 const { t, locale } = useI18n({ useScope: 'local', messages: rentalComparisonMessages })
 const localePath = useLocalePath()
 const selected = ref<string[]>(['', '', ''])
+// Servicios arranca abierto y denuncias cerrado; los dos pueden quedar abiertos a la vez.
+const evidencePanels = ref<string[]>(['services'])
 const choices = computed(() =>
   [...props.analysis.neighborhoods].sort((a, b) => a.name.localeCompare(b.name, locale.value))
 )
@@ -414,21 +437,12 @@ const date = (value: string | null) =>
   min-height: 44px;
   cursor: pointer;
 }
-.rental-comparison :is(a, button, select, summary):focus-visible {
+.rental-comparison :is(a, button, select):focus-visible {
   outline: 3px solid rgb(var(--v-theme-primary));
   outline-offset: 3px;
 }
-.rental-comparison__evidence {
-  padding: 18px 0;
+.rental-comparison__evidence-list {
   margin-top: 20px;
-  border-block: 1px solid rgba(var(--v-theme-on-surface), 0.18);
-}
-.rental-comparison summary {
-  cursor: pointer;
-  min-height: 44px;
-  align-content: center;
-  font-weight: 600;
-  line-height: 1.5;
 }
 @media (max-width: 700px) {
   .rental-comparison__selectors,
