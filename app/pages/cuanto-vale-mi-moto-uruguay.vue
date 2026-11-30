@@ -314,6 +314,10 @@
         <NuxtLink :to="localePath(CAR_VALUATION_PATH)">Tasador de autos usados</NuxtLink>
         · <NuxtLink :to="localePath(PATENTE_CALCULATOR_PATH)">Calculadora de patente</NuxtLink> ·
         <NuxtLink :to="localePath(MOTOS_COMPARADOR_PATH)">¿Conviene auto, moto u ómnibus?</NuxtLink>
+        ·
+        <NuxtLink :to="localePath(VALUATION_COMPARISON_PATH)"
+          >Comparativa con otro tasador</NuxtLink
+        >
       </p>
     </section>
 
@@ -350,6 +354,7 @@ import {
   type MotoValuationRow,
 } from '~/utils/motoValuation'
 import { PATENTE_CALCULATOR_PATH } from '~/utils/patenteCalculator'
+import { VALUATION_COMPARISON_PATH } from '~/utils/valuationComparison'
 import {
   motoCostItems,
   VEHICLE_COST_DEFAULT_KM,

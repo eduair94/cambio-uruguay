@@ -1,4 +1,4 @@
-// Lo que sirve /api/combustibles cuando el backend no responde: las mismas 24 vigencias que
+// Lo que sirve /api/combustibles cuando el backend no responde: las mismas 26 vigencias que
 // classes/combustibles/baseline.ts (tests/combustibles/baseline_parity.test.ts las compara).
 //
 // Existe para que la página nunca se renderice sin números: es SSR, así que un backend caído no
@@ -33,6 +33,8 @@ const ROWS: FuelRow[] = [
   { from: '2026-07-01', super95: 88.67, premium97: 91.19, gasoil50s: 58.68, gasoil10s: 67.33, queroseno: 67.19, supergas: 93.56 },
   { from: '2026-08-01', super95: 88.67, premium97: 91.19, gasoil50s: 58.68, gasoil10s: 67.33, queroseno: 67.5, supergas: 93.56 },
   { from: '2026-09-01', super95: 88.67, premium97: 91.19, gasoil50s: 58.68, gasoil10s: 67.33, queroseno: 67.5, supergas: 93.56 },
+  { from: '2026-10-01', super95: 90.45, premium97: 93.01, gasoil50s: 62.79, gasoil10s: 72.05, queroseno: 72.23, supergas: 93.56 },
+  { from: '2026-11-01', super95: 90.45, premium97: 93.01, gasoil50s: 62.79, gasoil10s: 72.05, queroseno: 72.23, supergas: 93.56 },
 ]
 
 export const FUEL_FALLBACK: FuelResponse = {

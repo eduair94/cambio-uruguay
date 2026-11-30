@@ -832,6 +832,10 @@
           "label": "Calculadora de patente"
         },
         {
+          "to": "/comparativa-tasadores-de-autos-uruguay",
+          "label": "Comparativa de tasadores"
+        },
+        {
           "to": "/cuanto-vale-mi-moto-uruguay",
           "label": "¿Cuánto vale mi moto?"
         },

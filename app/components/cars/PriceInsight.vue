@@ -89,11 +89,13 @@
 
     <p v-if="insight.km" class="text-body-1 mb-2" data-testid="car-insight-km">
       <strong>Corregido por kilómetros:</strong> con {{ formatCarKm(car.km) }} (la mediana de
-      {{ insight.km.basis === 'version' ? 'su versión' : 'su año' }} es
-      {{ formatCarKm(insight.km.kmMedian) }}), el mercado pide entre
-      {{ formatCarUsd(insight.km.low) }} y {{ formatCarUsd(insight.km.high) }}, unos
+      {{ KM_BASIS_LABELS[insight.km.basis] }} es {{ formatCarKm(insight.km.kmMedian) }}), el mercado
+      pide entre {{ formatCarUsd(insight.km.low) }} y {{ formatCarUsd(insight.km.high) }}, unos
       <strong>{{ formatCarUsd(insight.km.expected) }}</strong
-      >. {{ offer ? 'Lo que te piden' : 'Este aviso' }} está {{ gapText(insight.km.gap) }} eso.
+      >. {{ offer ? 'Lo que te piden' : 'Este aviso' }} está
+      {{ gapText(insight.km.gap) }} eso<template v-if="position?.verdictBasis === 'km'"
+        >, y es contra ese número que va el veredicto de arriba</template
+      >.
       <template v-if="insight.km.perTenThousandUsd">
         Con lo que descuenta el mercado por kilómetro, en un {{ car.model }} de este año cada 10.000
         km de más son unos {{ formatCarUsd(insight.km.perTenThousandUsd) }} menos.
@@ -206,12 +208,20 @@ const position = computed(() => props.insight.position)
 const asks = computed(() => (props.offer ? 'Te piden' : 'Este aviso pide'))
 const declares = computed(() => props.car.risks.length > 0 || props.car.flags.length > 0)
 
+const KM_BASIS_LABELS: Record<NonNullable<CarInsight['km']>['basis'], string> = {
+  version: 'su versión',
+  year: 'su año',
+  years: 'los años vecinos',
+}
+
 const cohortLabel = computed(() => {
   const value = position.value
   if (!value) return ''
-  if (value.basis === 'version') return `contra la versión ${value.trim} ${props.car.year}`
-  if (value.basis === 'year') return `contra los ${props.car.model} ${props.car.year}`
-  return `contra los ${props.car.model} ${value.yearFrom}–${value.yearTo}`
+  // Con los km a la vista, el veredicto ya no es contra la mediana pelada: se dice.
+  const km = value.verdictBasis === 'km' ? ', para sus kilómetros' : ''
+  if (value.basis === 'version') return `contra la versión ${value.trim} ${props.car.year}${km}`
+  if (value.basis === 'year') return `contra los ${props.car.model} ${props.car.year}${km}`
+  return `contra los ${props.car.model} ${value.yearFrom}–${value.yearTo}${km}`
 })
 
 /** El dominio de la barra incluye al aviso aunque pida más (o menos) que todos. */

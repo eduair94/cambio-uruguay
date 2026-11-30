@@ -13,6 +13,8 @@ import {
   motoValuationOptions,
   motoValuationPosition,
   motoValuationTrustedKm,
+  motoValuationYearWeight,
+  motoWeightedQuantile,
   normalizeMotoAppraisalQuery,
   type MotoValuationCoefficients,
   type MotoValuationRow,
@@ -269,6 +271,68 @@ describe('llevar cada comparable al año y los km pedidos', () => {
       '2019/20000',
       '2018/20000',
     ])
+  })
+})
+
+describe('los comparables de años cercanos pesan más', () => {
+  const flat = (values: number[]) => values.map(value => ({ value, weight: 1 }))
+
+  it('con pesos iguales es el cuantil de siempre', () => {
+    const values = [1_000, 1_200, 1_500, 1_900, 2_600]
+    expect(motoWeightedQuantile(flat(values), 0.5)).toBe(1_500)
+    expect(motoWeightedQuantile(flat(values), 0.25)).toBe(1_200)
+    expect(motoWeightedQuantile(flat(values), 0.75)).toBe(1_900)
+    expect(motoWeightedQuantile(flat([1_000, 2_000]), 0.5)).toBe(1_500)
+    expect(motoWeightedQuantile(flat(values), 0)).toBe(1_000)
+    expect(motoWeightedQuantile(flat(values), 1)).toBe(2_600)
+  })
+
+  it('un valor con más peso tira del cuantil hacia sí', () => {
+    const heavyLow = [
+      { value: 1_000, weight: 4 },
+      { value: 2_000, weight: 1 },
+      { value: 3_000, weight: 1 },
+    ]
+    expect(motoWeightedQuantile(heavyLow, 0.5)).toBeLessThan(2_000)
+    expect(motoWeightedQuantile(heavyLow, 0.5)).toBeGreaterThanOrEqual(1_000)
+    // Nunca sale del rango de los valores, ni con un solo dato ni sin ninguno.
+    expect(motoWeightedQuantile([{ value: 1_800, weight: 0.2 }], 0.5)).toBe(1_800)
+    expect(motoWeightedQuantile([], 0.5)).toBe(0)
+    expect(motoWeightedQuantile([{ value: 900, weight: 0 }], 0.5)).toBe(0)
+  })
+
+  it('el peso cae con los años de diferencia, igual hacia adelante que hacia atrás', () => {
+    expect(motoValuationYearWeight(2014, 2014)).toBe(1)
+    expect(motoValuationYearWeight(2015, 2014)).toBe(0.5)
+    expect(motoValuationYearWeight(2013, 2014)).toBe(0.5)
+    expect(motoValuationYearWeight(2026, 2014)).toBeCloseTo(1 / 13)
+  })
+
+  it('dos avisos del año pedido no quedan tapados por seis de otra generación', () => {
+    // El caso medido: una Yamaha FZ 2014 con dos avisos de su año y seis de 2018 a 2026.
+    const model = { model: 'FZ', modelSlug: 'fz', marketSlug: 'yamaha-fz', displacement: 150 }
+    const rows = [
+      row({ ...model, year: 2014, priceUsd: 1_750, km: 50_000 }),
+      row({ ...model, year: 2014, priceUsd: 2_100, km: 24_000 }),
+      row({ ...model, year: 2018, priceUsd: 2_300, km: 7_500 }),
+      row({ ...model, year: 2020, priceUsd: 3_300, km: 37_200 }),
+      row({ ...model, year: 2024, priceUsd: 4_790, km: null }),
+      row({ ...model, year: 2024, priceUsd: 3_885, km: 8_000 }),
+      row({ ...model, year: 2024, priceUsd: 3_800, km: 8_000 }),
+      row({ ...model, year: 2026, priceUsd: 4_300, km: 227 }),
+    ]
+    const { estimate } = estimateMotoValue(
+      rows,
+      request({ modelSlug: 'fz', year: 2014, km: null }),
+      FLAT,
+      { nowYear: NOW }
+    )
+    expect(estimate).toMatchObject({ basis: 'modelo', yearWindow: null, n: 8 })
+    // Sin pesos la mediana de los ocho es 3.550; con pesos queda del lado de los dos de 2014.
+    expect(estimate!.mid).toBeLessThan(2_400)
+    expect(estimate!.mid).toBeGreaterThanOrEqual(1_750)
+    // El mínimo y el máximo siguen siendo los del grupo: los pesos no esconden avisos.
+    expect(estimate).toMatchObject({ min: 1_750, max: 4_790 })
   })
 })
 

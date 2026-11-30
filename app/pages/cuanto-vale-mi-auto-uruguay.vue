@@ -151,7 +151,14 @@
             </div>
 
             <ul class="text-body-2 pl-5 mt-4 mb-0">
-              <li>
+              <li v-if="estimate.basis === 'years'" data-testid="valuation-neighbours">
+                No hay cinco avisos de {{ query.year }}: sale de
+                <strong>{{ estimate.row.n }} avisos de {{ neighbourYears }}</strong
+                >, llevados a {{ query.year }} con lo que el mercado paga por cada año de diferencia
+                ({{ carReportPercent(CAR_VALUATION_YEAR_STEP, 1) }}), con
+                {{ formatCarKm(estimate.row.kmMedian) }} de mediana.
+              </li>
+              <li v-else>
                 Sale de <strong>{{ estimate.row.n }} avisos</strong> de
                 {{ estimate.row.sellers }} vendedores
                 {{
@@ -159,6 +166,16 @@
                     ? 'de la misma versión, motor y caja'
                     : 'del mismo modelo y año, de todas las versiones'
                 }}, con {{ formatCarKm(estimate.row.kmMedian) }} de mediana.
+              </li>
+              <li data-testid="valuation-margin">
+                Margen medido: tasando cada aviso del directorio con todos los demás, este cálculo
+                queda a <strong>{{ carReportPercent(measuredError, 0) }}</strong> de lo que el aviso
+                pide (mediana){{
+                  estimate.basis === 'years'
+                    ? '; con el año propio es ' +
+                      carReportPercent(CAR_VALUATION_MEASURED_ERROR.year, 0)
+                    : ''
+                }}. Tomá el número como un centro, no como un precio exacto.
               </li>
               <li v-if="query.km !== null && estimate.kmFactor !== 1">
                 Tus kilómetros {{ estimate.kmFactor < 1 ? 'restan' : 'suman' }}
@@ -194,9 +211,9 @@
         </template>
 
         <VAlert v-else-if="market && query.year" type="warning" variant="outlined">
-          Hay menos de {{ CAR_VALUATION_MIN_SAMPLE }} avisos de {{ market.brand }}
-          {{ market.model }} {{ query.year }} en este momento, y con menos que eso cualquier número
-          sería una anécdota. Probá un año vecino o mirá
+          No hay {{ CAR_VALUATION_MIN_SAMPLE }} avisos de {{ market.brand }} {{ market.model }}
+          {{ query.year }} ni de ningún año a tres o menos de distancia, y con menos que eso
+          cualquier número sería una anécdota. Mirá
           <NuxtLink :to="localePath(carMarketPath(query.model))"
             >todos los años de este modelo</NuxtLink
           >.
@@ -204,8 +221,8 @@
 
         <section v-else class="valuation-empty">
           <p class="text-body-1 mb-2">
-            Elegí el auto a la izquierda. Para cada modelo mostramos sólo los años que tienen avisos
-            suficientes para dar un número.
+            Elegí el auto a la izquierda. Si el año no junta avisos suficientes, lo calculamos con
+            los años vecinos y te lo decimos: en la lista aparecen marcados.
           </p>
           <p v-if="deepestModels" class="text-body-2 text-medium-emphasis mb-0">
             Los modelos con más avisos hoy son {{ deepestModels }}: para esos el rango es más fino.
@@ -292,8 +309,15 @@
           terminan en 900, 500 o 990.
         </li>
         <li>
-          Si hay menos de {{ CAR_VALUATION_MIN_SAMPLE }} avisos del auto, no damos número. Un precio
-          inventado es peor que ninguno.
+          Si el año pedido tiene menos de {{ CAR_VALUATION_MIN_SAMPLE }} avisos, se usan los años
+          vecinos —a uno, dos o hasta tres de distancia, lo primero que alcance— y cada uno se lleva
+          al año pedido con lo que el mercado paga por un año de diferencia a igualdad de kilómetros
+          ({{ carReportPercent(CAR_VALUATION_YEAR_STEP, 1) }}). Es menos fino y la página lo dice:
+          medido sobre los avisos del directorio, el cálculo con el año propio queda a
+          {{ carReportPercent(CAR_VALUATION_MEASURED_ERROR.year, 0) }} de lo que el aviso pide; con
+          un año de distancia, a {{ carReportPercent(CAR_VALUATION_MEASURED_ERROR[1], 0) }}; con
+          tres, a {{ carReportPercent(CAR_VALUATION_MEASURED_ERROR[3], 0) }}. Más lejos que tres
+          años no damos número: un precio inventado es peor que ninguno.
         </li>
         <li>
           Un mismo auto publicado en varias fuentes cuenta una vez, y quedan afuera los avisos con
@@ -303,8 +327,16 @@
           <strong>Si ponés el precio que te piden</strong>, se lo compara con los avisos de la misma
           versión y año —o del mismo año, o de un año de diferencia, lo primero que junte cinco— que
           no declaran deuda ni choque. Es el mismo análisis que muestra la ficha de cada aviso del
-          <NuxtLink :to="localePath(CARS_PATH)">directorio de autos usados</NuxtLink>: hasta 5 % de
-          la mediana es «en precio», y más de 15 % es «muy por encima» o «muy por debajo».
+          <NuxtLink :to="localePath(CARS_PATH)">directorio de autos usados</NuxtLink>: hasta 5 % es
+          «en precio», y más de 15 % es «muy por encima» o «muy por debajo». Si pusiste los
+          kilómetros, el veredicto va contra el precio esperable para esos kilómetros y no contra la
+          mediana pelada: un auto con muchos más km que sus pares no es una ganga por pedir menos.
+        </li>
+        <li>
+          ¿Otro tasador te dio otro número?
+          <NuxtLink :to="localePath(VALUATION_COMPARISON_PATH)"
+            >Comparamos el nuestro con Usado Justo</NuxtLink
+          >, con los mismos autos, y explicamos de dónde sale cada diferencia.
         </li>
         <li>
           <strong>Lo que cuesta tenerlo</strong> suma el combustible (con el consumo del modelo y el
@@ -340,16 +372,20 @@ import {
 import { carReportPercent, type CarReportResponse } from '~/utils/carsReport'
 import {
   CAR_SELL_PATH,
+  CAR_VALUATION_MEASURED_ERROR,
   CAR_VALUATION_MIN_SAMPLE,
   CAR_VALUATION_PATH,
+  CAR_VALUATION_YEAR_STEP,
+  carValuationMeasuredError,
   carValuationRowKey,
   carValuationVersions,
   carValuationYearlyLoss,
-  carValuationYears,
+  carValuationYearOptions,
   estimateCarValue,
 } from '~/utils/carsValuation'
 import { MOTO_VALUATION_PATH } from '~/utils/motoValuation'
 import { PATENTE_CALCULATOR_PATH } from '~/utils/patenteCalculator'
+import { VALUATION_COMPARISON_PATH } from '~/utils/valuationComparison'
 import {
   carCostItems,
   VEHICLE_COST_DEFAULT_KM,
@@ -435,7 +471,15 @@ const modelItems = computed(() =>
     value: model.slug,
   }))
 )
-const yearItems = computed(() => (market.value ? carValuationYears(market.value) : []))
+// Los años con muestra propia y, marcados, los que se calculan con los vecinos.
+const yearItems = computed(() =>
+  market.value
+    ? carValuationYearOptions(market.value).map(option => ({
+        title: option.direct ? String(option.year) : `${option.year} · por años vecinos`,
+        value: option.year,
+      }))
+    : []
+)
 const fuelItems = CAR_FUELS.map(fuel => ({ title: CAR_FUEL_LABELS[fuel], value: fuel }))
 const versionItems = computed(() => {
   if (!market.value || !draft.year) return []
@@ -481,6 +525,17 @@ const estimate = computed(() => {
     km: query.value.km,
     rowKey: query.value.version || null,
   })
+})
+
+const measuredError = computed(() =>
+  estimate.value ? carValuationMeasuredError(estimate.value) : null
+)
+const neighbourYears = computed(() => {
+  const value = estimate.value
+  if (!value) return ''
+  return value.yearFrom === value.yearTo
+    ? String(value.yearFrom)
+    : `${value.yearFrom} a ${value.yearTo}`
 })
 
 const modelDrop = computed(

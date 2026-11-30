@@ -1,8 +1,10 @@
 // classes/combustibles/baseline.ts
 //
 // Lo que sirve GET /combustibles si Mongo está vacío. Copia de la tabla de ANCAP leída el
-// 2026-09-15; app/server/utils/combustiblesFallback.ts lleva la misma lista y
-// tests/combustibles/baseline_parity.test.ts impide que se separen.
+// 2026-09-15, con las vigencias de octubre y noviembre de 2026 agregadas el 2026-11-30 (el respaldo
+// llevaba dos ajustes de atraso y, cuando el API no contestaba, el costo de tener un auto se
+// calculaba con la nafta de setiembre); app/server/utils/combustiblesFallback.ts lleva la misma
+// lista y tests/combustibles/baseline_parity.test.ts impide que se separen.
 import type { FuelRow } from "./parse";
 
 export const BASELINE_FUEL_SOURCE_URL = "https://www.ancap.com.uy/10564/5/historico-precios-combustibles.html";
@@ -32,4 +34,6 @@ export const BASELINE_FUEL_ROWS: readonly FuelRow[] = [
   { from: "2026-07-01", super95: 88.67, premium97: 91.19, gasoil50s: 58.68, gasoil10s: 67.33, queroseno: 67.19, supergas: 93.56 },
   { from: "2026-08-01", super95: 88.67, premium97: 91.19, gasoil50s: 58.68, gasoil10s: 67.33, queroseno: 67.5, supergas: 93.56 },
   { from: "2026-09-01", super95: 88.67, premium97: 91.19, gasoil50s: 58.68, gasoil10s: 67.33, queroseno: 67.5, supergas: 93.56 },
+  { from: "2026-10-01", super95: 90.45, premium97: 93.01, gasoil50s: 62.79, gasoil10s: 72.05, queroseno: 72.23, supergas: 93.56 },
+  { from: "2026-11-01", super95: 90.45, premium97: 93.01, gasoil50s: 62.79, gasoil10s: 72.05, queroseno: 72.23, supergas: 93.56 },
 ];

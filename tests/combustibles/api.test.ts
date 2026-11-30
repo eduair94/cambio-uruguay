@@ -7,8 +7,8 @@ describe("buildFuelResponse", () => {
     const r = buildFuelResponse([...BASELINE_FUEL_ROWS], null);
     expect(r.asOf).toBeNull();
     expect(r.sourceUrl).toBe(BASELINE_FUEL_SOURCE_URL);
-    expect(r.latest.from).toBe("2026-09-01");
-    expect(r.previous?.from).toBe("2026-08-01");
+    expect(r.latest.from).toBe("2026-11-01");
+    expect(r.previous?.from).toBe("2026-10-01");
     expect(r.rows[0].from < r.rows[r.rows.length - 1].from).toBe(true);
   });
   it("lleva el asOf de la meta cuando hay lectura viva", () => {

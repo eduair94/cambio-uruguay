@@ -294,6 +294,9 @@ export const CONTENIDO_PATHS = new Set([
   // calculadora es una sección de esa lectura (calcula sin pedir nada; lo único vivo es la tabla
   // de modelos, que usa las medianas del informe de autos).
   "/calculadora-de-patente-uruguay",
+  // 2026-11-30: la comparativa de tasadores es lectura de punta a punta: tablas fechadas, la
+  // explicación de cada diferencia y las preguntas. No tiene formulario ni dato vivo.
+  "/comparativa-tasadores-de-autos-uruguay",
   // 2026-10-08: la alerta nombró a /que-pasa-si-no-pago-antel; las otras nueve son páginas de
   // problema con clics o ingreso medido en la misma ventana que seguían valiendo 1×.
   "/que-pasa-si-no-pago-antel",

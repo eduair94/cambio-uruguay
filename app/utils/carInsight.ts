@@ -5,7 +5,7 @@
 // del mismo modelo, autos de otros modelos en la misma plata y los snapshots que ya existen) y la
 // llama una vez por pedido. Nada de esto es una tasación: son precios PEDIDOS.
 //
-// CUATRO REGLAS QUE LA PÁGINA TIENE QUE PODER EXPLICAR:
+// CINCO REGLAS QUE LA PÁGINA TIENE QUE PODER EXPLICAR:
 //  * Se compara contra avisos LIMPIOS: sin deuda, choque o recupero declarados, sin marcas y con la
 //    moneda leída, no deducida. Es la misma cohorte de referencia que usa la página de autos con
 //    deuda; un chocado a mitad de precio no es "el mercado".
@@ -15,6 +15,11 @@
 //    errores y los chocados.
 //  * Todo número dice de dónde sale: año o versión, caída del modelo o del mercado, consumo del aviso
 //    o del modelo.
+//  * El veredicto mira los KILÓMETROS cuando se pueden mirar. Hasta el 2026-11-30 comparaba el precio
+//    contra la mediana de su año y nada más: un auto con 80.000 km más que sus pares salía «por
+//    debajo del mercado» pidiendo lo que el mercado pide por esos km. Medido ese día sobre 11.112
+//    avisos, tasando cada uno con los demás: en los que se apartan más de 50.000 km del kilometraje
+//    típico de su año, la mediana cruda erra 13 % y la corregida por km 10 %.
 import {
   carAdvisorFuelFallback,
   carOwnershipCosts,
@@ -71,10 +76,17 @@ export interface CarInsightPosition {
   /** precio / mediana − 1. */
   gap: number
   verdict: CarInsightVerdict
+  /**
+   * Contra qué se dio el veredicto: `km` = contra el precio esperable para los kilómetros del auto
+   * (el de `CarInsight.km`); `median` = contra la mediana sin corregir, porque los km no se saben,
+   * no son creíbles o el año no tiene con qué corregirlos.
+   */
+  verdictBasis: 'median' | 'km'
 }
 
 export interface CarInsightKm {
-  basis: 'version' | 'year'
+  /** `years`: el año no junta avisos y se usaron los años vecinos (ver `estimateCarValue`). */
+  basis: 'version' | 'year' | 'years'
   expected: number
   low: number
   high: number
@@ -292,7 +304,23 @@ function positionOf(car: PublicCarListing, peers: PublicCarListing[]): CarInsigh
     cheaperShare: prices.filter(price => price < car.priceUsd).length / prices.length,
     gap,
     verdict: carInsightVerdict(gap),
+    verdictBasis: 'median',
   }
+}
+
+/**
+ * El veredicto pasa a mirar los kilómetros cuando hay con qué: el mismo precio esperable que la
+ * página muestra bajo «Corregido por kilómetros», para que la etiqueta y el párrafo digan lo mismo.
+ * Si la posición es de una versión y la corrección por km sólo existe para el año entero, no se
+ * mezclan: comparar un tope de gama contra todas las versiones lo daría siempre por caro.
+ */
+function kmAwarePosition(
+  position: CarInsightPosition | null,
+  km: CarInsightKm | null
+): CarInsightPosition | null {
+  if (!position || !km) return position
+  if (position.basis === 'version' && km.basis !== 'version') return position
+  return { ...position, verdict: carInsightVerdict(km.gap), verdictBasis: 'km' }
 }
 
 function kmOf(
@@ -431,11 +459,11 @@ export function buildCarInsight(input: CarInsightInput): CarInsight {
   const nowYear = (input.now ?? new Date()).getUTCFullYear()
   const trusted = (item: PublicCarListing) => carInsightTrustedKm(item, nowYear)
   const peers = input.peers.filter(peer => peer.key !== car.key && carInsightClean(peer))
-  const position = positionOf(car, peers)
   // Los km del propio aviso pasan por la misma guarda: con "12345 km" en un 1988, el precio
   // "corregido por km" saldría inflado al tope y el aviso, primero en el orden.
   const ownKm = trusted(car)
   const km = kmOf(car, ownKm, market, report)
+  const position = kmAwarePosition(positionOf(car, peers), km)
   const perTenThousand = report?.data?.valuation?.km.value ?? null
 
   // Las elecciones, en el orden en que la página las muestra. Un mismo aviso no aparece dos veces.

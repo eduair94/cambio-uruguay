@@ -1,10 +1,15 @@
 import { describe, expect, it } from 'vitest'
 import type { PublicCarMarketSnapshot, PublicCarValuation } from '../../utils/carsPublic'
 import {
+  CAR_VALUATION_MEASURED_ERROR,
+  CAR_VALUATION_NEIGHBOUR_SPREAD,
+  CAR_VALUATION_YEAR_STEP,
   carMarketPrice,
+  carValuationMeasuredError,
   carValuationRowKey,
   carValuationVersions,
   carValuationYearlyLoss,
+  carValuationYearOptions,
   carValuationYears,
   estimateCarValue,
 } from '../../utils/carsValuation'
@@ -129,13 +134,79 @@ describe('estimateCarValue', () => {
       estimateCarValue(market, coefficients, { year: 2020, km: null, rowKey: joy })!.basis
     ).toBe('year')
   })
-  it('abstains instead of guessing when the year has too few adverts', () => {
+  it('carries the neighbouring year to the one asked for when that year has too few adverts', () => {
+    // 2019 tiene 3 avisos: no alcanza. El 2020 (56 avisos) se lleva un año atrás y a 90.000 km.
+    const estimate = estimateCarValue(market, coefficients, {
+      year: 2019,
+      km: 90_000,
+      rowKey: null,
+    })!
+    const carry = 1 / (1 + CAR_VALUATION_YEAR_STEP)
+    const km = 1 - 0.016
+    expect(estimate.basis).toBe('years')
+    expect(estimate).toMatchObject({ window: 1, yearFrom: 2020, yearTo: 2020 })
+    expect(estimate.mid).toBe(Math.round(13_490 * carry * km))
+    // La fila armada dice de cuántos avisos sale y a qué precio quedaron ANTES de los km.
+    expect(estimate.row).toMatchObject({ year: 2019, n: 56, sellers: 40, kmMedian: 80_000 })
+    expect(estimate.row.median).toBe(Math.round(13_490 * carry))
+    expect(estimate.kmFactor).toBeCloseTo(km, 6)
+    // El rango se ensancha: promediar cuartiles de otros años lo deja más angosto de lo que es.
+    const edge = (value: number) =>
+      Math.round(
+        estimate.mid + (value * carry * km - 13_490 * carry * km) * CAR_VALUATION_NEIGHBOUR_SPREAD
+      )
+    expect(Math.abs(estimate.low - edge(12_000))).toBeLessThanOrEqual(1)
+    expect(Math.abs(estimate.high - edge(14_500))).toBeLessThanOrEqual(1)
+  })
+  it('never uses a thin year as a neighbour: three adverts are not a price', () => {
+    // Para 2018 el único vecino a un año es 2019 (3 avisos): se saltea y se abre a ±2 hasta 2020.
+    const estimate = estimateCarValue(market, coefficients, { year: 2018, km: null, rowKey: null })!
+    expect(estimate).toMatchObject({ basis: 'years', window: 2, yearFrom: 2020, yearTo: 2020 })
+    expect(estimate.mid).toBe(Math.round(13_490 / (1 + CAR_VALUATION_YEAR_STEP) ** 2))
+  })
+  it('weights neighbours by adverts and by closeness', () => {
+    const two: PublicCarMarketSnapshot = {
+      ...market,
+      years: [
+        { ...market.years[0]!, year: 2021, n: 10, median: 15_000, p25: 14_000, p75: 16_000 },
+        { ...market.years[0]!, year: 2017, n: 30, median: 10_000, p25: 9_000, p75: 11_000 },
+      ],
+    }
+    // Para 2020: el 2021 queda a un año (peso 10 / 2) y el 2017 a tres (peso 30 / 4). ±1 alcanza
+    // con el 2021 solo: la ventana más chica que tiene muestra es la que manda.
+    const near = estimateCarValue(two, null, { year: 2020, km: null, rowKey: null })!
+    expect(near).toMatchObject({ window: 1, yearFrom: 2021, yearTo: 2021 })
+    expect(near.row.n).toBe(10)
+    // Para 2019 hay que abrir a ±2 (2021) y el 2017 entra también: los dos pesan.
+    const both = estimateCarValue(two, null, { year: 2019, km: null, rowKey: null })!
+    expect(both).toMatchObject({ window: 2, yearFrom: 2017, yearTo: 2021 })
+    expect(both.row.n).toBe(40)
+    const older = 10_000 * (1 + CAR_VALUATION_YEAR_STEP) ** 2
+    const newer = 15_000 / (1 + CAR_VALUATION_YEAR_STEP) ** 2
+    const weights = [30 / 3, 10 / 3]
+    expect(both.mid).toBe(
+      Math.round((older * weights[0]! + newer * weights[1]!) / (weights[0]! + weights[1]!))
+    )
+  })
+  it('abstains when no year with adverts is within three years', () => {
     expect(
-      estimateCarValue(market, coefficients, { year: 2019, km: 90_000, rowKey: null })
+      estimateCarValue(market, coefficients, { year: 2016, km: 90_000, rowKey: null })
     ).toBeNull()
     expect(
       estimateCarValue(market, coefficients, { year: 2008, km: 90_000, rowKey: null })
     ).toBeNull()
+  })
+  it('says how far off each step has measured to be', () => {
+    const own = estimateCarValue(market, coefficients, { year: 2020, km: null, rowKey: null })!
+    const near = estimateCarValue(market, coefficients, { year: 2019, km: null, rowKey: null })!
+    const far = estimateCarValue(market, coefficients, { year: 2023, km: null, rowKey: null })!
+    expect(carValuationMeasuredError(own)).toBe(CAR_VALUATION_MEASURED_ERROR.year)
+    expect(carValuationMeasuredError(near)).toBe(CAR_VALUATION_MEASURED_ERROR[1])
+    expect(carValuationMeasuredError(far)).toBe(CAR_VALUATION_MEASURED_ERROR[3])
+    // Cuanto más lejos el año, más margen: si no, el escalón no estaría ordenado.
+    expect(CAR_VALUATION_MEASURED_ERROR.year).toBeLessThan(CAR_VALUATION_MEASURED_ERROR[1])
+    expect(CAR_VALUATION_MEASURED_ERROR[1]).toBeLessThan(CAR_VALUATION_MEASURED_ERROR[2])
+    expect(CAR_VALUATION_MEASURED_ERROR[2]).toBeLessThan(CAR_VALUATION_MEASURED_ERROR[3])
   })
   it('works without coefficients, just without the km correction', () => {
     const estimate = estimateCarValue(market, null, { year: 2020, km: 200_000, rowKey: null })!
@@ -156,6 +227,32 @@ describe('the selectors', () => {
   it('only offer years and versions that can carry a number', () => {
     expect(carValuationYears(market)).toEqual([2020])
     expect(carValuationVersions(market, 2020).map(row => row.trim)).toEqual(['Premier'])
+  })
+  it('offers every year the ladder can answer, and says which ones lean on their neighbours', () => {
+    // Sólo 2020 tiene muestra propia: se puede pedir de 2017 a 2023, y nunca más allá de `maxYear`.
+    expect(carValuationYearOptions(market, 2027)).toEqual([
+      { year: 2023, direct: false },
+      { year: 2022, direct: false },
+      { year: 2021, direct: false },
+      { year: 2020, direct: true },
+      { year: 2019, direct: false },
+      { year: 2018, direct: false },
+      { year: 2017, direct: false },
+    ])
+    expect(carValuationYearOptions(market, 2021).map(option => option.year)).toEqual([
+      2021, 2020, 2019, 2018, 2017,
+    ])
+    // Todo año que se ofrece tiene respuesta: si no, el selector prometería lo que el tasador no da.
+    for (const option of carValuationYearOptions(market, 2027)) {
+      const estimate = estimateCarValue(market, coefficients, {
+        year: option.year,
+        km: null,
+        rowKey: null,
+      })
+      expect(estimate, String(option.year)).not.toBeNull()
+      expect(estimate!.basis === 'years').toBe(!option.direct)
+    }
+    expect(carValuationYearOptions({ ...market, years: [] }, 2027)).toEqual([])
   })
   it('turns the yearly drop into dollars', () => {
     expect(carValuationYearlyLoss(13_490, 0.05)).toBe(675)
