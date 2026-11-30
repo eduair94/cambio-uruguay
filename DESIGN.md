@@ -350,8 +350,11 @@ single evenly-spaced list no matter how correct each label is.
 
 Desktop can support side rails, sticky markers, wide
 comparison regions, and dense controls; mobile reorders the same evidence into one readable column
-with 44px-or-larger interactive targets. Wide tables either use Vuetify's native `:mobile` mode or
-the `cu-mobile-cards` contract: put the class on the table, give every `<td>` a `data-label`, and
+with 44px-or-larger interactive targets. No table ever scrolls sideways on a phone — an owner rule
+since 2026-11-30, guarded by `tests/unit/tablesMobileContract.test.ts`: a table that slides hides
+columns and reads as broken. Wide tables use, in order of preference, a `VDataTable` with Vuetify's
+native `:mobile` mode (records: each row stacks with its column label, and the server already
+renders it stacked) or the `cu-mobile-cards` contract (small or explanatory tables, CSS only): put the class on the table, give every `<td>` a `data-label`, and
 below 600px each row stacks into a labelled card. A table whose cells run past one line adds
 `cu-roomy` alongside it, which owns the ≥600px rhythm the card mode never covered.
 

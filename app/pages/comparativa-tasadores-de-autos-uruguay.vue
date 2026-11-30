@@ -67,36 +67,29 @@
         tasador el mismo auto con esos mismos kilómetros. Elegimos los modelos antes de mirar los
         resultados. Van ordenados del que menos se diferencia al que más.
       </p>
-      <div class="comparison__scroll">
-        <VTable density="comfortable" data-testid="comparison-cars">
-          <thead>
-            <tr>
-              <th scope="col">Auto</th>
-              <th scope="col" class="text-end">Kilómetros</th>
-              <th scope="col" class="text-end">{{ VALUATION_REFERENCE.name }}</th>
-              <th scope="col" class="text-end">Cambio Uruguay</th>
-              <th scope="col" class="text-end">Diferencia</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="row in carRows" :key="row.id">
-              <th scope="row" class="font-weight-regular">{{ row.name }} {{ row.year }}</th>
-              <td class="text-end">{{ grouped(row.km) }}</td>
-              <td class="text-end">
-                <a :href="row.reference.url" v-bind="NEW_TAB">{{ row.referenceRange }}</a>
-                <span class="comparison__sub">{{ row.reference.adverts }} avisos</span>
-              </td>
-              <td class="text-end">
-                <NuxtLink :to="row.oursTo">{{ row.oursRange }}</NuxtLink>
-                <span class="comparison__sub">
-                  centro {{ usd(row.ours.mid) }} · {{ row.ours.adverts }} avisos del año
-                </span>
-              </td>
-              <td class="text-end">{{ signed(row.gap, 1) }}</td>
-            </tr>
-          </tbody>
-        </VTable>
-      </div>
+      <VDataTable
+        :headers="carHeaders"
+        :items="carRows"
+        :items-per-page="-1"
+        :mobile="smAndDown"
+        hide-default-footer
+        density="comfortable"
+        class="comparison__data"
+        data-testid="comparison-cars"
+      >
+        <template #item.km="{ item }">{{ grouped(item.km) }}</template>
+        <template #item.referenceCentre="{ item }">
+          <a :href="item.reference.url" v-bind="NEW_TAB">{{ item.referenceRange }}</a>
+          <span class="comparison__sub">{{ item.reference.adverts }} avisos</span>
+        </template>
+        <template #item.oursMid="{ item }">
+          <NuxtLink :to="item.oursTo">{{ item.oursRange }}</NuxtLink>
+          <span class="comparison__sub">
+            centro {{ usd(item.ours.mid) }} · {{ item.ours.adverts }} avisos del año
+          </span>
+        </template>
+        <template #item.gap="{ item }">{{ signed(item.gap, 1) }}</template>
+      </VDataTable>
       <p class="text-body-2 text-medium-emphasis mt-2 mb-0">
         «Diferencia» es nuestro centro contra el centro de su rango (su página publica el rango, no
         el número del medio). Los avisos no son lo mismo en cada columna: los suyos son los del
@@ -151,40 +144,26 @@
         <strong>reimplementación nuestra</strong> de lo que describe su página, corrida sobre
         nuestros avisos. No es su código ni su muestra: su herramienta real puede dar distinto.
       </VAlert>
-      <div class="comparison__scroll">
-        <VTable density="comfortable" data-testid="comparison-backtest">
-          <thead>
-            <tr>
-              <th scope="col">Método</th>
-              <th scope="col" class="text-end">Avisos que alcanza</th>
-              <th scope="col" class="text-end">Error mediano</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <th scope="row" class="font-weight-regular">
-                Mismo modelo y año, corregido por km (el nuestro)
-              </th>
-              <td class="text-end">{{ signless(VALUATION_BACKTEST.cohort.coverage, 0) }}</td>
-              <td class="text-end">{{ signless(VALUATION_BACKTEST.cohort.error, 1) }}</td>
-            </tr>
-            <tr>
-              <th scope="row" class="font-weight-regular">
-                Recta por modelo con los años vecinos (el que describe su página)
-              </th>
-              <td class="text-end">{{ signless(VALUATION_BACKTEST.regression.coverage, 0) }}</td>
-              <td class="text-end">{{ signless(VALUATION_BACKTEST.regression.error, 1) }}</td>
-            </tr>
-            <tr>
-              <th scope="row" class="font-weight-regular">
-                El nuestro, con el escalón de años vecinos que agregamos
-              </th>
-              <td class="text-end">{{ signless(VALUATION_BACKTEST.ladder.coverage, 0) }}</td>
-              <td class="text-end">{{ ladderErrors }}</td>
-            </tr>
-          </tbody>
-        </VTable>
-      </div>
+      <VTable
+        class="cu-mobile-cards cu-roomy"
+        density="comfortable"
+        data-testid="comparison-backtest"
+      >
+        <thead>
+          <tr>
+            <th scope="col">Método</th>
+            <th scope="col" class="text-end">Avisos que alcanza</th>
+            <th scope="col" class="text-end">Error mediano</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr v-for="row in backtestRows" :key="row.label">
+            <td data-label="">{{ row.label }}</td>
+            <td data-label="Avisos que alcanza" class="text-end">{{ row.coverage }}</td>
+            <td data-label="Error mediano" class="text-end">{{ row.error }}</td>
+          </tr>
+        </tbody>
+      </VTable>
       <p class="text-body-2 text-medium-emphasis mt-2 mb-3">
         El error de las dos primeras filas está medido sobre los mismos
         {{ grouped(VALUATION_BACKTEST.common) }} avisos, los que alcanzan los dos métodos. En los
@@ -241,36 +220,25 @@
         precio esperable para ese año y esos kilómetros: hasta 5 % es «en precio», hasta 15 % «por
         encima» o «por debajo», y más que eso, «muy».
       </p>
-      <div class="comparison__scroll">
-        <VTable density="comfortable">
-          <thead>
-            <tr>
-              <th scope="col">De cada 100 avisos reales…</th>
-              <th scope="col" class="text-end">Cambio Uruguay</th>
-              <th scope="col" class="text-end">Regla de {{ VALUATION_REFERENCE.name }}</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <th scope="row" class="font-weight-regular">quedan «en precio» o «justo»</th>
-              <td class="text-end">{{ per100(VALUATION_BACKTEST.verdicts.ours.fair) }}</td>
-              <td class="text-end">{{ per100(VALUATION_BACKTEST.verdicts.reference.fair) }}</td>
-            </tr>
-            <tr>
-              <th scope="row" class="font-weight-regular">quedan un escalón afuera</th>
-              <td class="text-end">{{ per100(VALUATION_BACKTEST.verdicts.ours.mild) }}</td>
-              <td class="text-end" rowspan="2">
-                {{ per100(VALUATION_BACKTEST.verdicts.reference.outside) }}
-                <span class="comparison__sub">«caro» u «oportunidad»</span>
-              </td>
-            </tr>
-            <tr>
-              <th scope="row" class="font-weight-regular">quedan «muy» por encima o por debajo</th>
-              <td class="text-end">{{ per100(VALUATION_BACKTEST.verdicts.ours.far) }}</td>
-            </tr>
-          </tbody>
-        </VTable>
-      </div>
+      <VTable class="cu-mobile-cards cu-roomy" density="comfortable">
+        <thead>
+          <tr>
+            <th scope="col">De cada 100 avisos reales…</th>
+            <th scope="col" class="text-end">Cambio Uruguay</th>
+            <th scope="col" class="text-end">Regla de {{ VALUATION_REFERENCE.name }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr v-for="row in verdictRows" :key="row.label">
+            <td data-label="">{{ row.label }}</td>
+            <td data-label="Cambio Uruguay" class="text-end">{{ row.ours }}</td>
+            <td :data-label="`Regla de ${VALUATION_REFERENCE.name}`" class="text-end">
+              {{ row.reference }}
+              <span v-if="row.note" class="text-caption text-medium-emphasis">{{ row.note }}</span>
+            </td>
+          </tr>
+        </tbody>
+      </VTable>
       <p class="text-body-1 mt-3 mb-0">
         Un Onix 2019 con 90.000 km a US$ 11.800 es «justo» para ellos (su rango llega a 12.200) y
         «por encima del mercado» para nosotros (8 % sobre los US$ 10.953 esperables). Los dos dicen
@@ -299,36 +267,46 @@
         el <a :href="VALUATION_PATENTE_PROOF.sourceUrl" v-bind="NEW_TAB">{{ proofSource }}</a
         >.
       </p>
-      <div class="comparison__scroll">
-        <VTable density="comfortable" data-testid="comparison-patente-proof">
-          <thead>
-            <tr>
-              <th scope="col">Año</th>
-              <th scope="col" class="text-end">Valor imponible</th>
-              <th scope="col" class="text-end">Patente sin bonificar</th>
-              <th scope="col">La cuenta que cierra</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <th scope="row" class="font-weight-regular">
-                {{ VALUATION_PATENTE_PROOF.asNew.exercise }}, como 0 km
-              </th>
-              <td class="text-end">{{ uyu(VALUATION_PATENTE_PROOF.asNew.taxableUyu) }}</td>
-              <td class="text-end">{{ uyu(VALUATION_PATENTE_PROOF.asNew.patenteUyu) }}</td>
-              <td>5 % del valor <strong>sin IVA</strong> (dividido 1,22)</td>
-            </tr>
-            <tr>
-              <th scope="row" class="font-weight-regular">
-                {{ VALUATION_PATENTE_PROOF.asUsed.exercise }}, ya usado
-              </th>
-              <td class="text-end">{{ uyu(VALUATION_PATENTE_PROOF.asUsed.taxableUyu) }}</td>
-              <td class="text-end">{{ uyu(VALUATION_PATENTE_PROOF.asUsed.patenteUyu) }}</td>
-              <td>4,5 % del valor <strong>entero</strong></td>
-            </tr>
-          </tbody>
-        </VTable>
-      </div>
+      <VTable
+        class="cu-mobile-cards cu-roomy"
+        density="comfortable"
+        data-testid="comparison-patente-proof"
+      >
+        <thead>
+          <tr>
+            <th scope="col">Año</th>
+            <th scope="col" class="text-end">Valor imponible</th>
+            <th scope="col" class="text-end">Patente sin bonificar</th>
+            <th scope="col">La cuenta que cierra</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td data-label="">{{ VALUATION_PATENTE_PROOF.asNew.exercise }}, como 0 km</td>
+            <td data-label="Valor imponible" class="text-end">
+              {{ uyu(VALUATION_PATENTE_PROOF.asNew.taxableUyu) }}
+            </td>
+            <td data-label="Patente sin bonificar" class="text-end">
+              {{ uyu(VALUATION_PATENTE_PROOF.asNew.patenteUyu) }}
+            </td>
+            <td data-label="La cuenta que cierra" class="cu-cell-prose">
+              5 % del valor <strong>sin IVA</strong> (dividido 1,22)
+            </td>
+          </tr>
+          <tr>
+            <td data-label="">{{ VALUATION_PATENTE_PROOF.asUsed.exercise }}, ya usado</td>
+            <td data-label="Valor imponible" class="text-end">
+              {{ uyu(VALUATION_PATENTE_PROOF.asUsed.taxableUyu) }}
+            </td>
+            <td data-label="Patente sin bonificar" class="text-end">
+              {{ uyu(VALUATION_PATENTE_PROOF.asUsed.patenteUyu) }}
+            </td>
+            <td data-label="La cuenta que cierra" class="cu-cell-prose">
+              4,5 % del valor <strong>entero</strong>
+            </td>
+          </tr>
+        </tbody>
+      </VTable>
       <p class="text-body-1 mt-3 mb-3">
         Si al usado se le sacara el IVA, en 2026 habría pagado
         {{ uyu(proofWithoutVat) }} y no {{ uyu(VALUATION_PATENTE_PROOF.asUsed.patenteUyu) }}. Ese
@@ -346,38 +324,44 @@
         avisos). El aforo sale de una tabla de valores de setiembre del año anterior, y los precios
         de los usados bajaron desde entonces.
       </p>
-      <div class="comparison__scroll">
-        <VTable density="comfortable">
-          <thead>
-            <tr>
-              <th scope="col">Patente 2026 del Celerio</th>
-              <th scope="col" class="text-end">Del año</th>
-              <th scope="col" class="text-end">Contra lo que cobró el SUCIVE</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <th scope="row" class="font-weight-regular">Lo que cobró el SUCIVE</th>
-              <td class="text-end">{{ uyu(VALUATION_PATENTE_PROOF.asUsed.patenteUyu) }}</td>
-              <td class="text-end">—</td>
-            </tr>
-            <tr>
-              <th scope="row" class="font-weight-regular">
-                Nuestra calculadora, con la mediana de los avisos
-              </th>
-              <td class="text-end">{{ uyu(VALUATION_PATENTE_PROOF.ours.patenteUyu) }}</td>
-              <td class="text-end">{{ signed(proofOursGap, 0) }}</td>
-            </tr>
-            <tr>
-              <th scope="row" class="font-weight-regular">
-                <a v-bind="PROOF_REFERENCE_LINK">{{ proofReferenceLabel }}</a>
-              </th>
-              <td class="text-end">{{ uyu(VALUATION_PATENTE_PROOF.reference.patenteUyu) }}</td>
-              <td class="text-end">{{ signed(proofReferenceGap, 0) }}</td>
-            </tr>
-          </tbody>
-        </VTable>
-      </div>
+      <VTable class="cu-mobile-cards cu-roomy" density="comfortable">
+        <thead>
+          <tr>
+            <th scope="col">Patente 2026 del Celerio</th>
+            <th scope="col" class="text-end">Del año</th>
+            <th scope="col" class="text-end">Contra lo que cobró el SUCIVE</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td data-label="">Lo que cobró el SUCIVE</td>
+            <td data-label="Del año" class="text-end">
+              {{ uyu(VALUATION_PATENTE_PROOF.asUsed.patenteUyu) }}
+            </td>
+            <td data-label="Contra lo que cobró el SUCIVE" class="text-end">—</td>
+          </tr>
+          <tr>
+            <td data-label="">Nuestra calculadora, con la mediana de los avisos</td>
+            <td data-label="Del año" class="text-end">
+              {{ uyu(VALUATION_PATENTE_PROOF.ours.patenteUyu) }}
+            </td>
+            <td data-label="Contra lo que cobró el SUCIVE" class="text-end">
+              {{ signed(proofOursGap, 0) }}
+            </td>
+          </tr>
+          <tr>
+            <td data-label="">
+              <a v-bind="PROOF_REFERENCE_LINK">{{ proofReferenceLabel }}</a>
+            </td>
+            <td data-label="Del año" class="text-end">
+              {{ uyu(VALUATION_PATENTE_PROOF.reference.patenteUyu) }}
+            </td>
+            <td data-label="Contra lo que cobró el SUCIVE" class="text-end">
+              {{ signed(proofReferenceGap, 0) }}
+            </td>
+          </tr>
+        </tbody>
+      </VTable>
       <p class="text-body-2 text-medium-emphasis mt-2 mb-3">
         Su página muestra {{ uyu(VALUATION_PATENTE_PROOF.reference.upfrontUyu) }} pagando el año en
         enero; el importe del año es ese número sin el 20 % de bonificación. En
@@ -399,26 +383,22 @@
       </p>
 
       <h3 class="text-subtitle-1 font-weight-bold mb-2">Los doce autos, pagando el año en enero</h3>
-      <div class="comparison__scroll">
-        <VTable density="comfortable" data-testid="comparison-patente">
-          <thead>
-            <tr>
-              <th scope="col">Auto</th>
-              <th scope="col" class="text-end">{{ VALUATION_REFERENCE.name }}</th>
-              <th scope="col" class="text-end">Cambio Uruguay</th>
-              <th scope="col" class="text-end">Diferencia</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="row in carRows" :key="row.id">
-              <th scope="row" class="font-weight-regular">{{ row.name }} {{ row.year }}</th>
-              <td class="text-end">{{ uyu(row.reference.patenteUpfrontUyu) }}</td>
-              <td class="text-end">{{ uyu(row.patenteUpfront) }}</td>
-              <td class="text-end">{{ signed(row.patenteGap, 0) }}</td>
-            </tr>
-          </tbody>
-        </VTable>
-      </div>
+      <VDataTable
+        :headers="patenteHeaders"
+        :items="carRows"
+        :items-per-page="-1"
+        :mobile="smAndDown"
+        hide-default-footer
+        density="comfortable"
+        class="comparison__data"
+        data-testid="comparison-patente"
+      >
+        <template #item.referencePatente="{ item }">
+          {{ uyu(item.referencePatente) }}
+        </template>
+        <template #item.patenteUpfront="{ item }">{{ uyu(item.patenteUpfront) }}</template>
+        <template #item.patenteGap="{ item }">{{ signed(item.patenteGap, 0) }}</template>
+      </VDataTable>
       <p class="text-body-2 text-medium-emphasis mt-2 mb-0">
         La diferencia no es siempre el 22 % del IVA porque cada una parte de su propio valor del
         auto y de su propio dólar: ellos usan el del día ({{
@@ -437,34 +417,38 @@
         voluntario y la pérdida de valor; el nuestro separa lo que sale del bolsillo de lo que se
         pierde al vender. Chevrolet Onix 2019, 1.000 km por mes, en pesos por mes:
       </p>
-      <div class="comparison__scroll">
-        <VTable density="comfortable" data-testid="comparison-costs">
-          <thead>
-            <tr>
-              <th scope="col">Renglón</th>
-              <th scope="col" class="text-end">{{ VALUATION_REFERENCE.name }}</th>
-              <th scope="col" class="text-end">Cambio Uruguay</th>
-              <th scope="col">Por qué</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="line in VALUATION_COST_LINES" :key="line.label">
-              <th scope="row" class="font-weight-regular">{{ line.label }}</th>
-              <td class="text-end">{{ uyu(line.referenceUyu) }}</td>
-              <td class="text-end">{{ uyu(line.oursUyu) }}</td>
-              <td class="comparison__why">{{ line.note }}</td>
-            </tr>
-            <tr class="font-weight-bold">
-              <th scope="row">Total por mes</th>
-              <td class="text-end">{{ uyu(VALUATION_COST_TOTALS.referenceUyu) }}</td>
-              <td class="text-end">{{ uyu(VALUATION_COST_TOTALS.oursUyu) }}</td>
-              <td class="comparison__why font-weight-regular">
-                De los nuestros, {{ uyu(VALUATION_COST_TOTALS.oursCashUyu) }} salen del bolsillo.
-              </td>
-            </tr>
-          </tbody>
-        </VTable>
-      </div>
+      <VTable class="cu-mobile-cards cu-roomy" density="comfortable" data-testid="comparison-costs">
+        <thead>
+          <tr>
+            <th scope="col">Renglón</th>
+            <th scope="col" class="text-end">{{ VALUATION_REFERENCE.name }}</th>
+            <th scope="col" class="text-end">Cambio Uruguay</th>
+            <th scope="col">Por qué</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr v-for="line in VALUATION_COST_LINES" :key="line.label">
+            <td data-label="">{{ line.label }}</td>
+            <td :data-label="VALUATION_REFERENCE.name" class="text-end">
+              {{ uyu(line.referenceUyu) }}
+            </td>
+            <td data-label="Cambio Uruguay" class="text-end">{{ uyu(line.oursUyu) }}</td>
+            <td data-label="Por qué" class="cu-cell-prose comparison__why">{{ line.note }}</td>
+          </tr>
+          <tr class="font-weight-bold">
+            <td data-label="">Total por mes</td>
+            <td :data-label="VALUATION_REFERENCE.name" class="text-end">
+              {{ uyu(VALUATION_COST_TOTALS.referenceUyu) }}
+            </td>
+            <td data-label="Cambio Uruguay" class="text-end">
+              {{ uyu(VALUATION_COST_TOTALS.oursUyu) }}
+            </td>
+            <td data-label="Por qué" class="cu-cell-prose comparison__why font-weight-regular">
+              De los nuestros, {{ uyu(VALUATION_COST_TOTALS.oursCashUyu) }} salen del bolsillo.
+            </td>
+          </tr>
+        </tbody>
+      </VTable>
       <p class="text-body-1 mt-3 mb-0">
         El combustible da igual al peso: las dos usan el mismo consumo de referencia y el precio de
         ANCAP. Todo lo demás son supuestos, y en las dos se pueden cambiar por los tuyos.
@@ -481,37 +465,30 @@
         del modelo, los lleva al pedido y, si ni así llega a cinco, usa las motos de la misma marca
         y cilindrada.
       </p>
-      <div class="comparison__scroll">
-        <VTable density="comfortable" data-testid="comparison-motos">
-          <thead>
-            <tr>
-              <th scope="col">Moto</th>
-              <th scope="col" class="text-end">Kilómetros</th>
-              <th scope="col" class="text-end">{{ VALUATION_REFERENCE.name }}</th>
-              <th scope="col" class="text-end">Cambio Uruguay</th>
-              <th scope="col" class="text-end">Diferencia</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="row in motoRows" :key="row.id">
-              <th scope="row" class="font-weight-regular">{{ row.name }} {{ row.year }}</th>
-              <td class="text-end">{{ grouped(row.km) }}</td>
-              <td class="text-end">
-                <a :href="row.reference.url" v-bind="NEW_TAB">{{ usd(row.reference.median) }}</a>
-                <span class="comparison__sub">{{ row.reference.adverts }} avisos del año</span>
-              </td>
-              <td class="text-end">
-                <NuxtLink :to="row.oursTo">{{ usd(row.ours.mid) }}</NuxtLink>
-                <span class="comparison__sub">
-                  {{ row.ours.adverts }} avisos,
-                  {{ row.ours.step === 'modelo' ? 'del modelo' : 'de la marca y cilindrada' }}
-                </span>
-              </td>
-              <td class="text-end">{{ signed(row.gap, 0) }}</td>
-            </tr>
-          </tbody>
-        </VTable>
-      </div>
+      <VDataTable
+        :headers="motoHeaders"
+        :items="motoRows"
+        :items-per-page="-1"
+        :mobile="smAndDown"
+        hide-default-footer
+        density="comfortable"
+        class="comparison__data"
+        data-testid="comparison-motos"
+      >
+        <template #item.km="{ item }">{{ grouped(item.km) }}</template>
+        <template #item.referenceMedian="{ item }">
+          <a :href="item.reference.url" v-bind="NEW_TAB">{{ usd(item.reference.median) }}</a>
+          <span class="comparison__sub">{{ item.reference.adverts }} avisos del año</span>
+        </template>
+        <template #item.oursMid="{ item }">
+          <NuxtLink :to="item.oursTo">{{ usd(item.ours.mid) }}</NuxtLink>
+          <span class="comparison__sub">
+            {{ item.ours.adverts }} avisos,
+            {{ item.ours.step === 'modelo' ? 'del modelo' : 'de la marca y cilindrada' }}
+          </span>
+        </template>
+        <template #item.gap="{ item }">{{ signed(item.gap, 0) }}</template>
+      </VDataTable>
       <p class="text-body-1 mt-3 mb-3">
         En cinco de las ocho la diferencia ronda el 5 % o menos, y en dos más el 10 %: para tres o
         cuatro avisos por año, eso es coincidir. La que no cierra es la {{ fz.name }} {{ fz.year }},
@@ -622,6 +599,8 @@
 </template>
 
 <script setup lang="ts">
+import { useDisplay } from 'vuetify'
+import { VDataTable } from 'vuetify/components'
 import { PATENTE_2026 } from '~/utils/carAdvisorFigures'
 import { CARS_PATH } from '~/utils/cars'
 import { CAR_VALUATION_PATH } from '~/utils/carsValuation'
@@ -656,6 +635,9 @@ import {
 } from '~/utils/valuationComparison'
 
 const localePath = useLocalePath()
+// En el teléfono ninguna tabla se desliza de costado: las de registros (autos, patente, motos)
+// son VDataTable y apilan cada fila con su rótulo; las chicas llevan `cu-mobile-cards`.
+const { smAndDown } = useDisplay()
 
 /** Los enlaces a la otra herramienta y a las fuentes abren en otra pestaña. */
 const NEW_TAB = { target: '_blank', rel: 'noopener noreferrer' }
@@ -685,9 +667,36 @@ const capturedOn = new Date(`${VALUATION_COMPARISON_DATE}T12:00:00Z`).toLocaleDa
 
 const summary = valuationComparisonSummary()
 
+const END = 'end' as const
+const carHeaders = [
+  { title: 'Auto', key: 'label' },
+  { title: 'Kilómetros', key: 'km', align: END },
+  { title: VALUATION_REFERENCE.name, key: 'referenceCentre', align: END },
+  { title: 'Cambio Uruguay', key: 'oursMid', align: END },
+  { title: 'Diferencia', key: 'gap', align: END },
+]
+const patenteHeaders = [
+  { title: 'Auto', key: 'label' },
+  { title: VALUATION_REFERENCE.name, key: 'referencePatente', align: END },
+  { title: 'Cambio Uruguay', key: 'patenteUpfront', align: END },
+  { title: 'Diferencia', key: 'patenteGap', align: END },
+]
+const motoHeaders = [
+  { title: 'Moto', key: 'label' },
+  { title: 'Kilómetros', key: 'km', align: END },
+  { title: VALUATION_REFERENCE.name, key: 'referenceMedian', align: END },
+  { title: 'Cambio Uruguay', key: 'oursMid', align: END },
+  { title: 'Diferencia', key: 'gap', align: END },
+]
+
+// Cada columna ordenable lleva su número en la fila: la tabla ordena por el valor, no por el texto.
 const carRows = VALUATION_COMPARISON_CARS.map(row => ({
   ...row,
   id: `${row.slug}-${row.year}`,
+  label: `${row.name} ${row.year}`,
+  referenceCentre: (row.reference.low + row.reference.high) / 2,
+  oursMid: row.ours.mid,
+  referencePatente: row.reference.patenteUpfrontUyu,
   referenceRange: `${usd(row.reference.low)} a ${grouped(row.reference.high)}`,
   oursRange: `${usd(row.ours.low)} a ${grouped(row.ours.high)}`,
   oursTo: localePath({ path: CAR_VALUATION_PATH, query: valuationCarQuery(row) }),
@@ -699,6 +708,9 @@ const carRows = VALUATION_COMPARISON_CARS.map(row => ({
 const motoRows = VALUATION_COMPARISON_MOTOS.map(row => ({
   ...row,
   id: `${row.brand}-${row.model}-${row.year}`,
+  label: `${row.name} ${row.year}`,
+  referenceMedian: row.reference.median,
+  oursMid: row.ours.mid,
   oursTo: localePath({ path: MOTO_VALUATION_PATH, query: valuationMotoQuery(row) }),
   gap: valuationMotoGap(row),
 }))
@@ -708,6 +720,46 @@ const fz = VALUATION_COMPARISON_MOTOS.find(row => row.ours.midBefore !== null)!
 const ladderErrors = VALUATION_BACKTEST.ladder.steps
   .map(step => signless(step.error, 0))
   .join(' · ')
+
+const backtestRows = [
+  {
+    label: 'Mismo modelo y año, corregido por km (el nuestro)',
+    coverage: signless(VALUATION_BACKTEST.cohort.coverage, 0),
+    error: signless(VALUATION_BACKTEST.cohort.error, 1),
+  },
+  {
+    label: 'Recta por modelo con los años vecinos (el que describe su página)',
+    coverage: signless(VALUATION_BACKTEST.regression.coverage, 0),
+    error: signless(VALUATION_BACKTEST.regression.error, 1),
+  },
+  {
+    label: 'El nuestro, con el escalón de años vecinos que agregamos',
+    coverage: signless(VALUATION_BACKTEST.ladder.coverage, 0),
+    error: ladderErrors,
+  },
+]
+
+// Sin celdas combinadas: una fila que ocupa dos renglones no se puede apilar en el teléfono.
+const verdictRows = [
+  {
+    label: 'quedan «en precio» o «justo»',
+    ours: per100(VALUATION_BACKTEST.verdicts.ours.fair),
+    reference: per100(VALUATION_BACKTEST.verdicts.reference.fair),
+    note: '',
+  },
+  {
+    label: 'quedan un escalón afuera',
+    ours: per100(VALUATION_BACKTEST.verdicts.ours.mild),
+    reference: per100(VALUATION_BACKTEST.verdicts.reference.outside),
+    note: '«caro» u «oportunidad», sin grados',
+  },
+  {
+    label: 'quedan «muy» por encima o por debajo',
+    ours: per100(VALUATION_BACKTEST.verdicts.ours.far),
+    reference: '—',
+    note: 'su regla no tiene este escalón',
+  },
+]
 
 const proofSource = VALUATION_PATENTE_PROOF.sourceLabel
 // Enlace y texto armados acá: en la plantilla, prettier y `vue/max-attributes-per-line` no se
@@ -798,28 +850,18 @@ useHead({
   border-radius: 12px;
   padding: 16px;
 }
-.comparison__scroll {
-  overflow-x: auto;
-}
-.comparison__scroll td,
-.comparison__scroll th {
+/* Ninguna tabla de la página se desliza de costado: en el teléfono cada fila se apila. Por eso acá
+   no hay `overflow-x`, `white-space: nowrap` ni anchos mínimos en las celdas. */
+.comparison :deep(td),
+.comparison :deep(th) {
   font-variant-numeric: tabular-nums;
-}
-.comparison__scroll th[scope='row'] {
-  text-align: start;
-}
-/* Un rango partido en tres renglones no se lee: en el teléfono la tabla se desliza. */
-.comparison__scroll td a {
-  white-space: nowrap;
 }
 .comparison__sub {
   display: block;
   font-size: 0.75rem;
   color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
-  white-space: nowrap;
 }
 .comparison__why {
-  min-width: 260px;
   font-size: 0.875rem;
 }
 .comparison__diffs {
