@@ -421,6 +421,28 @@ export interface CasaRate {
 }
 
 /**
+ * La cotización de un canal puntual de una casa (p. ej. la app del BROU: `origin: 'brou'`,
+ * `type: 'EBROU'`). `quotesForCurrency` sólo deja la pizarra (`''`/`BILLETE`), así que un canal
+ * condicional nunca aparece ahí: buscarlo por un `origin` inventado (`'ebrou'`) da siempre vacío.
+ *
+ * @returns compra y venta de la primera fila que coincide; `null` si no hay ninguna con las dos.
+ */
+export function channelQuote(
+  rows: readonly ExchangeRate[],
+  origin: string,
+  type: ExchangeType,
+  code: string
+): { buy: number; sell: number } | null {
+  for (const row of rows) {
+    if (row.origin !== origin || row.type !== type || row.code !== code) continue
+    if (typeof row.buy !== 'number' || typeof row.sell !== 'number') continue
+    if (!(row.buy > 0) || !(row.sell > 0)) continue
+    return { buy: row.buy, sell: row.sell }
+  }
+  return null
+}
+
+/**
  * Collect the preferred quotes for a single casa (`origin`), one row per
  * currency code, sorted with the major currencies (USD, EUR, BRL, ARS) first
  * and the rest alphabetically.

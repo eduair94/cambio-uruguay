@@ -3,6 +3,7 @@ import type { ExchangeRate } from '../../types/api'
 import {
   CURRENCY_GROUPS,
   TROY_OUNCE_GRAMS,
+  channelQuote,
   currencyContext,
   currencyDisplayName,
   currencyFromSlug,
@@ -469,5 +470,30 @@ describe('rankUsableQuotes', () => {
     const original = [quote('a', 40, 41)]
     rankUsableQuotes(original, 'USD')
     expect(original[0]!.bestSell).toBe(false)
+  })
+})
+
+describe('channelQuote', () => {
+  const rows = [
+    { code: 'USD', origin: 'prex', type: '', buy: 40.65, sell: 41.05 },
+    { code: 'USD', origin: 'brou', type: 'EBROU', buy: 40.15, sell: 41.55 },
+    { code: 'USD', origin: 'brou', type: '', buy: 39.65, sell: 42.05 },
+    { code: 'EUR', origin: 'brou', type: 'EBROU', buy: 46, sell: 48 },
+  ] as unknown as ExchangeRate[]
+
+  it('encuentra la fila eBROU del BROU, no la pizarra', () => {
+    expect(channelQuote(rows, 'brou', 'EBROU', 'USD')).toEqual({ buy: 40.15, sell: 41.55 })
+  })
+
+  it('la pizarra no trae eBROU: por eso hace falta buscar el canal aparte', () => {
+    expect(quotesForCurrency(rows, 'USD').find(q => q.origin === 'brou')?.buy).toBe(39.65)
+  })
+
+  it('null sin fila o sin una de las dos puntas', () => {
+    expect(channelQuote(rows, 'ebrou', 'EBROU', 'USD')).toBeNull()
+    const half = [
+      { code: 'USD', origin: 'brou', type: 'EBROU', buy: 40, sell: null },
+    ] as unknown as ExchangeRate[]
+    expect(channelQuote(half, 'brou', 'EBROU', 'USD')).toBeNull()
   })
 })
