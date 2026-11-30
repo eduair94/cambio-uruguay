@@ -1,6 +1,6 @@
-// Salario real del INE (pm2 `currency-salario-real`, diario 12:27 UTC) para /salario-real-uruguay.
-// El INE publica el índice una vez por mes en una fecha que no anuncia; leerlo todos los días cuesta
-// dos planillas y deja la página al día el mismo día que sale. No usa ningún modelo de lenguaje.
+// Salario real del INE (pm2 `currency-salario-real`, 12:27 y 21:27 UTC) para /salario-real-uruguay.
+// El INE publica el índice una vez por mes en una fecha que no anuncia, a media tarde; leerlo dos
+// veces por día cuesta dos planillas y deja la página al día el mismo día que sale. No usa ningún modelo de lenguaje.
 // Nunca pisa lo guardado con una lectura que no pasó la validación. `--dry-run` no escribe.
 import "./sentry_job";
 import "dotenv/config";
