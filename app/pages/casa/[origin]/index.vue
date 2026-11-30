@@ -105,8 +105,23 @@
     </v-row>
 
     <template v-else>
-      <!-- Rates table -->
+      <!-- Cómo se cambia en esta casa, ANTES de la tabla: el mismo bloque que la página de marca
+           y la de cada moneda (utils/casaHowItWorks.ts). -->
       <v-row class="mt-2">
+        <v-col cols="12">
+          <CasaHowItWorks
+            :origin="origin"
+            :casa="casaName"
+            :rows="data.howRows"
+            :has-branches="departments.length > 0"
+            history-anchor="cotizaciones"
+            :history-label="$t('casaPage.tableTitle', { casa: casaName })"
+          />
+        </v-col>
+      </v-row>
+
+      <!-- Rates table -->
+      <v-row id="cotizaciones" class="mt-2 casa-rates-row">
         <v-col cols="12">
           <v-card>
             <v-card-title class="d-flex align-center py-3">
@@ -329,6 +344,7 @@ import { ratesForOrigin, type CasaRate } from '~/utils/currencyPages'
 import { pickOriginRate } from '~/utils/rateSource'
 import { mirrorOf, mirrorSourcePath } from '~/utils/rateMirrors'
 import { casaHubPath } from '~/utils/casaBrandPage'
+import type { HowItWorksRow } from '~/utils/casaHowItWorks'
 import { hreflangLinksFor } from '~/utils/historyCanonical'
 import { computePageRecords } from '~/utils/rateStats'
 import type { BranchPage } from '~/utils/branches'
@@ -399,6 +415,12 @@ interface CasaPageData {
   usdToday: { buy: number; sell: number } | null
   /** Only available destination slugs cross into the hydration payload. */
   navigationIntents: CasaNavigationIntent[]
+  /**
+   * The casa's own dollar rows WITH their rate type, for the "Cómo cambiar" block. `rates` keeps
+   * one row per currency and drops the type, and the type is what says how a price is taken
+   * (counter, eBROU, transfer). Four scalars per row, a handful of rows.
+   */
+  howRows: HowItWorksRow[]
 }
 
 // Title-case an UPPERCASE department name for display (e.g. "CERRO LARGO" ->
@@ -460,6 +482,9 @@ const { data, pending } = await useAsyncData<CasaPageData | null>(
       departments,
       usdToday: usd ? { buy: usd.buy, sell: usd.sell } : null,
       navigationIntents,
+      howRows: rows
+        .filter(row => row.origin === casaOrigin && row.code === 'USD')
+        .map(row => ({ code: row.code, type: row.type, buy: row.buy, sell: row.sell })),
     }
   }
 )
@@ -690,6 +715,11 @@ useHead({
 
 .casa-details-nav {
   margin-block: 0.5rem 1rem;
+}
+
+/* Destino del salto del bloque «Cómo cambiar»: queda debajo de la barra fija. */
+.casa-rates-row {
+  scroll-margin-top: 80px;
 }
 
 .casa-details-link {

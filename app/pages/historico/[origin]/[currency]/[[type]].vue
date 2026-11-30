@@ -111,11 +111,76 @@
               </time>
             </p>
 
+            <p v-if="isBcu" class="text-body-2 text-medium-emphasis mt-2 mb-0">{{ bcuScope }}</p>
+
+            <!-- Espejo de otra pizarra: en vez de repetir los récords de la fuente, se publica
+                 por qué no los hay. Texto único de esta URL, y el dato que el lector vino a
+                 buscar cuando compara cuatro casas con el mismo precio. -->
+            <VAlert
+              v-if="mirror"
+              type="info"
+              variant="tonal"
+              density="comfortable"
+              class="mt-4 mb-0"
+            >
+              <div class="font-weight-medium mb-1">
+                {{ $t('mirror.title', { source: mirror.sourceName }) }}
+              </div>
+              <p class="mb-2 text-body-2">
+                {{ $t('mirror.body', { casa: exchangeHouseName, source: mirror.sourceName }) }}
+              </p>
+              <VBtn
+                :to="localePath(mirrorSourcePath(mirror))"
+                size="small"
+                variant="tonal"
+                density="comfortable"
+              >
+                {{ $t('mirror.cta', { source: mirror.sourceName }) }}
+              </VBtn>
+            </VAlert>
+          </v-card-text>
+
+          <v-card-text v-if="isBcu" class="pa-4">
+            <p class="text-body-2 mb-2">{{ bcuExplanation }}</p>
+            <NuxtLink :to="localePath('/cotizacion-del-bcu')">{{
+              bcuText.methodologyLink
+            }}</NuxtLink>
+            <p v-if="!answerFacts" class="text-body-2 mt-3 mb-0">{{ bcuText.empty }}</p>
+          </v-card-text>
+        </v-card>
+      </v-col>
+    </v-row>
+
+    <!-- Cómo se toma este precio, ANTES del histórico. Las tarjetas de la portada («#1 Prex
+         $ 40,95») traen acá, y quien hace clic en el nombre de una casa pregunta cómo se accede a
+         ese precio —si hace falta cuenta, dónde se opera, qué cuesta alrededor— antes que cómo se
+         movió. El BCU no es una casa donde se cambie: ahí no se dibuja. -->
+    <v-row v-if="!isBcu && evolutionData?.localData">
+      <v-col cols="12">
+        <CasaHowItWorks
+          :origin="String(route.params.origin)"
+          :casa="exchangeHouseName"
+          :code="currencyName"
+          :rows="howItWorksRows"
+          :type="route.params.type ? String(route.params.type) : null"
+          :fresh="quoteIsFromToday"
+          :as-of-label="asOfDate"
+          :has-branches="(evolutionData.localData.departments ?? []).length > 0"
+          history-anchor="historico"
+        />
+      </v-col>
+    </v-row>
+
+    <!-- El histórico: récords, últimos cambios y, más abajo, el período y los gráficos. -->
+    <v-row v-if="evolutionData?.localData" id="historico" class="cu-history">
+      <v-col cols="12">
+        <v-card>
+          <v-card-text class="cu-answer pa-4">
+            <h2 class="cu-history__title">{{ $t('historicoCotizaciones') }}</h2>
             <!-- Records for THIS casa and THIS currency: facts no single-rate
                  competitor can publish, and unique text per URL, which is what
                  the near-identical templates lacked. -->
-            <p v-if="isBcu" class="text-body-2 text-medium-emphasis mt-2 mb-0">{{ bcuScope }}</p>
-            <dl v-if="periodRecords" class="cu-records mt-4 mb-0">
+            <dl v-if="periodRecords" class="cu-records">
               <div class="cu-record">
                 <dt>{{ $t('records.max') }}</dt>
                 <dd>
@@ -159,32 +224,6 @@
             <p v-if="streakSentence" class="text-body-2 text-medium-emphasis mt-2 mb-0">
               {{ streakSentence }}
             </p>
-
-            <!-- Espejo de otra pizarra: en vez de repetir los récords de la fuente, se publica
-                 por qué no los hay. Texto único de esta URL, y el dato que el lector vino a
-                 buscar cuando compara cuatro casas con el mismo precio. -->
-            <VAlert
-              v-if="mirror"
-              type="info"
-              variant="tonal"
-              density="comfortable"
-              class="mt-4 mb-0"
-            >
-              <div class="font-weight-medium mb-1">
-                {{ $t('mirror.title', { source: mirror.sourceName }) }}
-              </div>
-              <p class="mb-2 text-body-2">
-                {{ $t('mirror.body', { casa: exchangeHouseName, source: mirror.sourceName }) }}
-              </p>
-              <VBtn
-                :to="localePath(mirrorSourcePath(mirror))"
-                size="small"
-                variant="tonal"
-                density="comfortable"
-              >
-                {{ $t('mirror.cta', { source: mirror.sourceName }) }}
-              </VBtn>
-            </VAlert>
           </v-card-text>
 
           <!-- Últimos cambios fechados de ESTA casa en ESTA moneda, en texto servido por el
@@ -192,7 +231,7 @@
                cotización no puede publicar, y que hasta ahora sólo existía agregado para todo
                el mercado en /ultimos-cambios. Se oculta entero sin datos: una lista vacía no
                es una lista. -->
-          <v-card-text v-if="recentChangeRows.length" class="cu-changes pa-4 pt-0">
+          <v-card-text v-if="recentChangeRows.length" class="cu-changes pa-4">
             <h2 class="text-subtitle-1 font-weight-bold mb-1">
               {{
                 $t('historical.recentChangesTitle', {
@@ -223,14 +262,6 @@
             <NuxtLink :to="localePath('/ultimos-cambios')" class="cu-changes__all">
               {{ $t('historical.recentChangesAll') }}
             </NuxtLink>
-          </v-card-text>
-
-          <v-card-text v-if="isBcu" class="pa-4">
-            <p class="text-body-2 mb-2">{{ bcuExplanation }}</p>
-            <NuxtLink :to="localePath('/cotizacion-del-bcu')">{{
-              bcuText.methodologyLink
-            }}</NuxtLink>
-            <p v-if="!answerFacts" class="text-body-2 mt-3 mb-0">{{ bcuText.empty }}</p>
           </v-card-text>
 
           <!-- Additional Info Bar -->
@@ -615,6 +646,7 @@ import {
 } from '~/utils/bcuHistory'
 import { mirrorOf, mirrorSourcePath } from '~/utils/rateMirrors'
 import { casaBrandPath, casaHubPath } from '~/utils/casaBrandPage'
+import { latestRowsByType } from '~/utils/casaHowItWorks'
 import { computePageRecords, sanitizeSeries } from '~/utils/rateStats'
 import { currencyDisplayName, currencyFromSlug, type CurrencyLang } from '~/utils/currencyPages'
 import {
@@ -1054,6 +1086,17 @@ const chartRows = computed(() =>
 
 /** The most recent date in the series, as `DD/MM/AAAA` in Montevideo. */
 const asOfDate = computed(() => (answerFacts.value ? formatDay(answerFacts.value.asOf) : ''))
+
+// Lo que el bloque «Cómo cambiar en <casa>» necesita de esta página: la última fila de cada tipo
+// de la serie (eBROU y pizarra son dos precios que se toman distinto) y si esa cotización es de
+// hoy, con la misma regla de frescura que `brandHubPath`. Si no lo es, el bloque dice «último
+// precio publicado» y la fecha, en vez de presentar como de hoy un precio de la semana pasada.
+const howItWorksRows = computed(() =>
+  latestRowsByType((evolutionData.value as EvolutionData | null)?.evolution)
+)
+const quoteIsFromToday = computed(
+  () => (answerFacts.value?.ageDays ?? Number.POSITIVE_INFINITY) < 1
+)
 
 // Últimos cambios de ESTA casa en ESTA moneda, con fecha — la lista que el
 // competidor nuevo (dolaruruguay.uy) publica por banco y que acá sólo existía
@@ -1750,6 +1793,18 @@ useHead(() => ({
 
 .cu-answer time {
   white-space: nowrap;
+}
+
+/* El histórico es el destino del salto «Ir al histórico» del bloque de arriba: el margen de scroll
+   lo deja debajo de la barra fija. El título es de tarjeta (Title, 1.25rem / 500). */
+.cu-history {
+  scroll-margin-top: 80px;
+}
+.cu-history__title {
+  margin: 0 0 16px;
+  font-size: 1.25rem;
+  font-weight: 500;
+  line-height: 1.6;
 }
 
 /* Records grid. Colours inherit so both themes stay AA without a re-skin — the

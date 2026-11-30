@@ -88,6 +88,30 @@
               </NuxtLink>
             </nav>
           </v-card-text>
+        </v-card>
+
+        <!-- Cómo se cambia en esta casa, ANTES de la tabla: qué clase de entidad es, a qué precio
+             opera hoy el dólar, cómo se toma ese precio y qué cuesta alrededor. Quien llega con el
+             nombre de la casa pregunta eso antes que el resto de las monedas. El BCU no es una casa
+             donde se cambie y el componente no se dibuja ahí. -->
+        <CasaHowItWorks
+          v-if="!isBcu"
+          class="mt-4"
+          :origin="String(route.params.origin)"
+          :casa="originName"
+          :rows="items"
+          history-anchor="cotizaciones"
+          :history-label="$t('historical.currentQuotes')"
+        />
+
+        <!-- La tabla de todas las monedas: cada una enlaza a su histórico. Es el destino del
+             salto del bloque de arriba. -->
+        <v-card id="cotizaciones" class="brand-quotes mt-4">
+          <v-card-title v-if="!isBcu" class="py-4">
+            <h2 class="brand-quotes__title text-wrap">
+              {{ $t('historical.currentQuotes') }}
+            </h2>
+          </v-card-title>
           <!-- Filtros -->
           <v-card-text>
             <v-row>
@@ -821,6 +845,18 @@ useHead(() => ({
 
 .brand-page-links {
   column-gap: 1.5rem;
+}
+
+/* La tabla es el destino del salto del bloque «Cómo cambiar»: el margen de scroll la deja debajo
+   de la barra fija. El título es de tarjeta (Title, 1.25rem / 500). */
+.brand-quotes {
+  scroll-margin-top: 80px;
+}
+.brand-quotes__title {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 500;
+  line-height: 1.6;
 }
 .casa-hub-link {
   min-height: 44px;

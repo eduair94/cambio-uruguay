@@ -18,6 +18,7 @@ import * as canonical from '../../utils/historyCanonical'
 import * as answer from '../../utils/rateAnswer'
 import * as mirrors from '../../utils/rateMirrors'
 import * as brandPage from '../../utils/casaBrandPage'
+import * as howItWorks from '../../utils/casaHowItWorks'
 import * as stats from '../../utils/rateStats'
 
 const filename = resolve(__dirname, '../../pages/historico/[origin]/[currency]/[[type]].vue')
@@ -120,6 +121,7 @@ function setupHistory(
     '~/utils/historyCanonical': canonical,
     '~/utils/rateMirrors': mirrors,
     '~/utils/casaBrandPage': brandPage,
+    '~/utils/casaHowItWorks': howItWorks,
     '~/utils/rateStats': stats,
     '~/utils/currencyPages': currencies,
     '~/utils/rateAnswer': answer,
