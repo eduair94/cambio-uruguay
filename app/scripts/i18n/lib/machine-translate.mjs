@@ -36,6 +36,124 @@ const SPELLED_NUMBERS = [
   [/\b(?:ten|diez)\b/i, '10'],
 ]
 
+// Spanish words that Japanese, Korean, Chinese and Vietnamese write with digits, past ten
+// (2026-11-30): "mayores de dieciocho" → "18歳以上", "{1} de junio" → "6月{1}日", "Tercera
+// referencia" → "3番目". With only one to ten known, 5.489 Japanese and 5.361 Korean segments
+// had been refused as "a figure invented" and stayed in Spanish. Words, accents stripped.
+const SPANISH_WORDS = {
+  cero: 0,
+  once: 11,
+  doce: 12,
+  trece: 13,
+  catorce: 14,
+  quince: 15,
+  dieciseis: 16,
+  diecisiete: 17,
+  dieciocho: 18,
+  diecinueve: 19,
+  veinte: 20,
+  veintiun: 21,
+  veintiuno: 21,
+  veintiuna: 21,
+  veintidos: 22,
+  veintitres: 23,
+  veinticuatro: 24,
+  veinticinco: 25,
+  veintiseis: 26,
+  veintisiete: 27,
+  veintiocho: 28,
+  veintinueve: 29,
+  cien: 100,
+  ciento: 100,
+  mil: 1000,
+  // Ordinals and multiples.
+  primer: 1,
+  primero: 1,
+  primera: 1,
+  segundo: 2,
+  segunda: 2,
+  tercer: 3,
+  tercero: 3,
+  tercera: 3,
+  cuarto: 4,
+  cuarta: 4,
+  quinto: 5,
+  quinta: 5,
+  sexto: 6,
+  sexta: 6,
+  septimo: 7,
+  septima: 7,
+  octavo: 8,
+  octava: 8,
+  noveno: 9,
+  novena: 9,
+  decimo: 10,
+  decima: 10,
+  doble: 2,
+  triple: 3,
+  docena: 12,
+  quincena: 15,
+  mediodia: 12,
+  // Months: written as "6月", "6월", "tháng 6".
+  enero: 1,
+  febrero: 2,
+  marzo: 3,
+  abril: 4,
+  mayo: 5,
+  junio: 6,
+  julio: 7,
+  agosto: 8,
+  septiembre: 9,
+  setiembre: 9,
+  octubre: 10,
+  noviembre: 11,
+  diciembre: 12,
+}
+const SPANISH_UNITS = {
+  un: 1,
+  uno: 1,
+  una: 1,
+  dos: 2,
+  tres: 3,
+  cuatro: 4,
+  cinco: 5,
+  seis: 6,
+  siete: 7,
+  ocho: 8,
+  nueve: 9,
+}
+const SPANISH_TENS = {
+  treinta: 30,
+  cuarenta: 40,
+  cincuenta: 50,
+  sesenta: 60,
+  setenta: 70,
+  ochenta: 80,
+  noventa: 90,
+}
+
+/** The figures a text spells out in words (Spanish, plus the short English list above). */
+export function spelledFigures(source) {
+  const out = new Set()
+  for (const [word, digit] of SPELLED_NUMBERS) if (word.test(source)) out.add(digit)
+  const words = source
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/\p{Diacritic}/gu, '')
+    .split(/[^a-z]+/)
+  for (const [index, word] of words.entries()) {
+    if (word in SPANISH_WORDS) out.add(String(SPANISH_WORDS[word]))
+    if (word in SPANISH_TENS) {
+      const tens = SPANISH_TENS[word]
+      out.add(String(tens))
+      // "treinta y cinco" → 35
+      if (words[index + 1] === 'y' && words[index + 2] in SPANISH_UNITS)
+        out.add(String(tens + SPANISH_UNITS[words[index + 2]]))
+    }
+  }
+  return out
+}
+
 /**
  * Token styles for the parts Google must not touch (placeholders, brand names), in the order
  * they are tried. None uses braces, so tr-file's own `{x}` → `__PLACEHOLDER_0__` shielding
@@ -53,6 +171,14 @@ export const TOKEN_STYLES = [i => `ZQ${i}Z`, i => `X${i}X`, i => `[${i}]`]
  * 2026-11-06). Shielded like the brand, they come back as written.
  */
 export const PROTECTED_ACRONYMS = ['BCU', 'BROU', 'BPS', 'DGI', 'ANCAP']
+
+/**
+ * Currency signs, kept exactly as written. In Uruguay a bare "$" is the peso, and Google reads it
+ * as the US dollar: "$ {1} por mes" came back as "US$ {1}" in Portuguese and "{1} đô la Mỹ" in
+ * Vietnamese (audit of 2026-11-30) — a rent in pesos published as a rent in dollars. Shielded,
+ * the sign stays the one the page wrote. Longest first, so "US$" is not read as "US" + "$".
+ */
+export const CURRENCY_SIGNS = ['US$', 'U$S', '$U', '$']
 
 const escapeRegExp = text => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 
@@ -77,12 +203,12 @@ export function bracketsKept(text, source) {
 export function figuresKept(text, source, style) {
   const before = numbersOf(source)
   const after = numbersOf(text)
+  const spelled = spelledFigures(source)
   for (const figure of before) if (!after.has(figure)) return false
   for (const figure of after) {
     if (before.has(figure)) continue
     if (TOKEN_STYLES[style](0).startsWith('[')) return false
-    if (!SPELLED_NUMBERS.some(([word, digit]) => digit === figure && word.test(source)))
-      return false
+    if (!spelled.has(figure)) return false
   }
   return true
 }
@@ -139,15 +265,32 @@ export const numbersIn = text => text.match(SOURCE_NUMBER) ?? []
  * A translation of a text WITH its real figures turned back into a template: each figure of
  * the source, found in the output by its digits, becomes {i} (the memory stores templates; the
  * page puts its live numbers back). Null when a figure is missing, or when the output has a
- * figure the source did not (other than a small spelled-out one: "a gram" → "1 g").
+ * figure the source did not (other than a small spelled-out one: "a gram" → "1 g", or one that
+ * `source` spells out: "6 de junio" → "6月6日").
+ *
+ * Null too when a real figure cannot be told apart from a spelled one with the same digits:
+ * in "6月6日" for "el 6 de junio" only the order says which 6 is the day, and guessing wrong
+ * stores "{0}月6日" — the month frozen in place of the day, wrong every other day.
  */
-export function templatize(translated, numbers) {
+export function templatize(translated, numbers, source = '') {
   const spans = [...translated.matchAll(OUTPUT_NUMBER)].map(match => ({
     start: match.index,
     end: match.index + match[0].length,
     digits: digitsOf(match[0]),
     index: -1,
   }))
+  const allowed = spelledFigures(source)
+  const count = (list, digits) => list.filter(value => value === digits).length
+  const real = numbers.map(digitsOf)
+  for (const digits of new Set(real)) {
+    if (
+      count(
+        spans.map(span => span.digits),
+        digits
+      ) > count(real, digits)
+    )
+      return null
+  }
   for (const [index, number] of numbers.entries()) {
     const span = spans.find(
       candidate => candidate.index === -1 && candidate.digits === digitsOf(number)
@@ -159,7 +302,7 @@ export function templatize(translated, numbers) {
   let cursor = 0
   for (const span of spans) {
     if (span.index === -1) {
-      if (!/^(?:[1-9]|10)$/.test(span.digits)) return null
+      if (!/^(?:[1-9]|10)$/.test(span.digits) && !allowed.has(span.digits)) return null
       continue
     }
     out += translated.slice(cursor, span.start) + `{${span.index}}`
@@ -292,7 +435,9 @@ export function createTranslator({ protectedTerms, clean = cleanPlainText, verbo
     const keepExamples = result => {
       for (const item of items) {
         const translated = item.example ? result.get(item.id) : undefined
-        const template = translated ? templatize(translated, numbersIn(item.example)) : null
+        const template = translated
+          ? templatize(translated, numbersIn(item.example), item.example)
+          : null
         if (template !== null) out.set(item.id, template)
       }
     }
