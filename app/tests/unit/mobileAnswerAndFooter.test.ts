@@ -106,6 +106,25 @@ describe('la misma página, en español', () => {
     expect(ask('fr', ['es-419'])).toBe(true)
   })
 
+  it('no ofrece "la versión en español" de una página cuyo cuerpo sigue en español', () => {
+    expect(
+      shouldSuggestSpanish({
+        locale: 'pt',
+        languages: ['es-UY'],
+        dismissed: false,
+        bodyInLocale: false,
+      })
+    ).toBe(false)
+    expect(
+      shouldSuggestSpanish({
+        locale: 'pt',
+        languages: ['es-UY'],
+        dismissed: false,
+        bodyInLocale: true,
+      })
+    ).toBe(true)
+  })
+
   it('nunca en la versión en español', () => {
     expect(ask('es', ['es-UY'])).toBe(false)
   })

@@ -547,6 +547,9 @@ export function untranslatedRedirect(
   state: PageTranslationState
 ): string | null {
   if (!EXTRA_LOCALE_CODES.includes(locale)) return null
+  // Translated but reserved by the change log: rendered, translated, with the canonical to the
+  // Spanish page (`canonicalTarget`) and out of hreflang and sitemap until the window closes.
+  if (state.translated.includes(locale)) return null
   return canonicalTarget(locale, path, state) === 'spanish' ? path : null
 }
 

@@ -228,8 +228,15 @@ describe('auto-translate: what a translated page may claim', () => {
     expect(untranslatedRedirect('fr', '/guias/una', { translated: ['fr'], embargoed: false })).toBe(
       null
     )
+    // Reserved by the change log but translated: rendered (canonical to Spanish), not redirected.
     expect(untranslatedRedirect('fr', '/guias/una', { translated: ['fr'], embargoed: true })).toBe(
+      null
+    )
+    expect(untranslatedRedirect('fr', '/guias/una', { translated: [], embargoed: true })).toBe(
       '/guias/una'
+    )
+    expect(canonicalTarget('fr', '/guias/una', { translated: ['fr'], embargoed: true })).toBe(
+      'spanish'
     )
     // vue-i18n pages are whole in every locale; English and Portuguese always answered.
     expect(untranslatedRedirect('fr', '/pizarra', none)).toBe(null)

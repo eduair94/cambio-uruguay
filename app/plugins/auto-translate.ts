@@ -92,10 +92,10 @@ const OG_IMAGE_META = new Set([
 ])
 
 function applyHead(ctx: { tags: Tag[] }, state: AutoTranslateState) {
+  // A page reserved by the change log is translated too: only its canonical and hreflang stay
+  // as they were (`canonicalTarget`, `hreflangLocales`), which is all the measurement looks at.
   const translate = (text: string) =>
-    isAutoTranslateLocale(state.locale) && !state.embargoed
-      ? translateSegment(normalizeText(text), state.map)
-      : null
+    isAutoTranslateLocale(state.locale) ? translateSegment(normalizeText(text), state.map) : null
   const target = canonicalTarget(state.locale, state.path, state)
   const canonical =
     target === 'self'
@@ -151,8 +151,12 @@ export default defineNuxtPlugin({
         embargoed: context.embargoed,
         map: {},
       }
-      // A page reserved by the change log renders exactly as before: no translated body either.
-      if (!isAutoTranslateLocale(context.locale) || context.embargoed) return
+      // A page reserved by the change log is translated like any other (2026-11-30): until then it
+      // rendered its Spanish body under /pt/, /en/… for the 28 days of its window — a new page
+      // was Spanish in every locale exactly when it was newest, with the language hint on top
+      // offering "the Spanish version" of a page that already was. Its canonical and hreflang
+      // still keep what they had (applyHead), so no open window sees its head change.
+      if (!isAutoTranslateLocale(context.locale)) return
       // Hydration rewrites the translated text nodes on purpose (see above).
       useHead({ bodyAttrs: { 'data-allow-mismatch': '' } })
       nuxtApp.hooks.hook('app:rendered', async ({ renderResult }) => {
@@ -182,8 +186,7 @@ export default defineNuxtPlugin({
     if (!state.value) return
     const map = new Map<string, string>(Object.entries(state.value.map))
     const asked = new Set<string>(map.keys())
-    const active = () =>
-      !!state.value && isAutoTranslateLocale(state.value.locale) && !state.value.embargoed
+    const active = () => !!state.value && isAutoTranslateLocale(state.value.locale)
     let applying = false
 
     function skipped(node: Node): boolean {
