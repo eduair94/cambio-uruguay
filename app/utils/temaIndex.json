@@ -828,6 +828,14 @@
           "label": "¿Cuánto vale mi auto?"
         },
         {
+          "to": "/calculadora-de-patente-uruguay",
+          "label": "Calculadora de patente"
+        },
+        {
+          "to": "/cuanto-vale-mi-moto-uruguay",
+          "label": "¿Cuánto vale mi moto?"
+        },
+        {
           "to": "/latin-ncap-uruguay",
           "label": "Latin NCAP: los ensayos"
         },

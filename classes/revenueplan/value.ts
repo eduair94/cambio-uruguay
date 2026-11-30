@@ -195,6 +195,9 @@ export const DIRECTORIO_PATHS = new Set([
   "/comparar-autos-usados-uruguay",
   "/autos-chocados-y-con-deuda-uruguay",
   "/motos-usadas-uruguay",
+  // 2026-11-30: el tasador de motos lee los avisos del directorio de arriba y es una herramienta
+  // de ese directorio, como el comparador de autos: nace en su tramo y no en `otro`.
+  "/cuanto-vale-mi-moto-uruguay",
   "/celulares-uruguay",
   "/equipar-casa-uruguay",
   "/armadores-de-muebles-montevideo",
@@ -286,6 +289,11 @@ export const CONTENIDO_PATHS = new Set([
   "/sala-vip-aeropuerto-uruguay",
   "/comprar-auto-con-deuda-uruguay",
   "/multas-de-transito-y-patente-uruguay",
+  // 2026-11-30: la calculadora de patente es la vecina de la de arriba y tiene su forma: el
+  // cuerpo es la explicación de la fórmula del SUCIVE, las tablas y las preguntas, y la
+  // calculadora es una sección de esa lectura (calcula sin pedir nada; lo único vivo es la tabla
+  // de modelos, que usa las medianas del informe de autos).
+  "/calculadora-de-patente-uruguay",
   // 2026-10-08: la alerta nombró a /que-pasa-si-no-pago-antel; las otras nueve son páginas de
   // problema con clics o ingreso medido en la misma ventana que seguían valiendo 1×.
   "/que-pasa-si-no-pago-antel",

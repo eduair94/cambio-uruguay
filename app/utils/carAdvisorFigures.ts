@@ -32,7 +32,11 @@ const SITE_URL = 'https://cambio-uruguay.com/que-auto-comprar-uruguay'
 
 export const PATENTE_2026 = {
   usedRate: 0.045,
+  /** 0 km: 5 % del valor de mercado sin IVA (la calculadora de patente; el asesor sólo ve usados). */
+  newRate: 0.05,
   electricUsedRate: 0.0225,
+  /** Eléctricos 0 km: 3 % del valor de mercado sin IVA. */
+  electricNewRate: 0.03,
   ivaRate: 0.22,
   floorUyu: 8_770.1,
   usdUyu: 41.826,

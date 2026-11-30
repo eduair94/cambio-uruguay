@@ -201,6 +201,12 @@
         </p>
         <p class="mb-3 text-medium-emphasis">{{ PATENTE_DEUDA_QUE_NECESITAS }}</p>
         <p class="mb-3 text-medium-emphasis">{{ PATENTE_2027_STATUS }}</p>
+        <p class="mb-3">
+          <NuxtLink :to="localePath('/calculadora-de-patente-uruguay')"
+            >Calculadora de patente</NuxtLink
+          >: el importe del año, cada cuota y cuánto se ahorra pagando contado, con el valor de tu
+          vehículo o estimándolo con el mercado.
+        </p>
         <div class="d-flex flex-wrap ga-2">
           <VBtn
             :href="PATENTE_CONSULTA_URL"

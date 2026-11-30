@@ -4294,6 +4294,31 @@ export const NAV_SECTIONS: readonly NavSection[] = Object.freeze([
           'tasacion auto uruguay',
           'precio de mi auto usado',
           'valor de mi auto',
+          'tasador de autos',
+          'esta caro este auto',
+          'cuanto cuesta mantener un auto',
+        ],
+      },
+      {
+        // La patente del año con la fórmula del Texto Ordenado del SUCIVE: importe, cuotas y
+        // ahorro por pago contado, con el aforo que la persona sabe o el precio de mercado del
+        // modelo. Ver docs/app/TASADOR.md.
+        to: '/calculadora-de-patente-uruguay',
+        labelKey: 'nav.patenteCalculator',
+        icon: 'mdi-card-account-details-outline',
+        priority: 0.8,
+        changefreq: 'monthly',
+        fresh: true,
+        keywords: [
+          'calculadora de patente',
+          'calcular patente uruguay',
+          'patente 2027',
+          'cuanto pago de patente',
+          'patente de rodados',
+          'calculadora sucive',
+          'patente de mi auto',
+          'patente moto',
+          'descuento patente contado',
         ],
       },
       {
@@ -4830,6 +4855,25 @@ export const NAV_SECTIONS: readonly NavSection[] = Object.freeze([
           'motos baratas montevideo',
           'comprar moto usada uruguay',
           'precio motos por modelo uruguay',
+        ],
+      },
+      {
+        // El tasador de motos: cuánto se pide por una moto como la tuya (modelo, o marca y
+        // cilindrada), si lo que te piden está caro y lo que cuesta tenerla. Ver docs/app/TASADOR.md.
+        to: '/cuanto-vale-mi-moto-uruguay',
+        labelKey: 'nav.motoValuation',
+        icon: 'mdi-calculator-variant-outline',
+        priority: 0.8,
+        changefreq: 'daily',
+        fresh: true,
+        keywords: [
+          'cuanto vale mi moto',
+          'tasar moto usada',
+          'tasador de motos',
+          'valor de mi moto',
+          'precio de mi moto usada',
+          'esta cara esta moto',
+          'cuanto cuesta mantener una moto',
         ],
       },
       {

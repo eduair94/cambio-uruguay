@@ -4329,6 +4329,54 @@
       "tendencia del dolar uruguay"
     ],
     "hypothesis": "Pagina nueva. La pregunta que la gente escribe es si los precios suben o bajan, y hasta ahora el sitio contestaba con series (las tres paginas de evolucion) que el lector tenia que leer solo. El termometro dice de cada serie (alquileres por barrio, viviendas en venta, autos por modelo y el dolar, el euro, el real y el peso argentino) si sube, baja o no tiene tendencia clara, con el metodo escrito en la pagina: Mann-Kendall con correccion por autocorrelacion en los mercados, deriva con Newey-West en las cotizaciones, correccion por comparaciones multiples, un cambio minimo de 0,5 % por mes y un veredicto que cambia solo si se sostiene tres dias. Son precios pedidos y las series arrancan el 18/9/2026, y la pagina lo dice. La apuesta es que un veredicto con fecha y metodo gana el clic que una tabla no gana en consultas de tendencia, y que el informe mensual congelado (una URL por mes) da algo citable. No se declaran el bloque de veredicto en las paginas de barrio, de modelo, de evolucion y de cotizacion: es un cambio de familia entera, sin control. Se mide por cuota de clics del sitio con 28 dias archivados despues del deploy; la ruta no existia, asi que se mide contra cero."
-  }
+  },
+    {
+      "id": "tasador-autos-precio-pedido-y-costo-de-tenerlo",
+      "shippedOn": "2026-11-30",
+      "routes": [
+        "/cuanto-vale-mi-auto-uruguay"
+      ],
+      "queries": [
+        "cuanto vale mi auto",
+        "cuanto vale mi auto uruguay",
+        "tasar auto usado uruguay",
+        "tasador de autos uruguay",
+        "tasacion de autos usados uruguay",
+        "cuanto cuesta mantener un auto en uruguay"
+      ],
+      "hypothesis": "El tasador contestaba una sola pregunta, la del que vende (cuanto pedir por el mio), y la del que compra no tenia donde hacerse salvo que el auto ya estuviera publicado en el directorio: el analisis <<Vale lo que piden?>> existia solo en la ficha de cada aviso. Ahora el formulario acepta el precio que te piden por un auto que te ofrecen en cualquier lado y le corre ESE MISMO analisis (un aviso sintetico pasado a buildCarInsight: mismo veredicto, mismos pares sin deuda ni choque declarados), suma lo que cuesta tenerlo por mes con los kilometros y el consumo de la persona (carOwnershipCosts, la funcion del asesor y de la ficha, escalada en el navegador) visto por mes, bimestre, anio o km, y lista los avisos mas parecidos con enlace a su ficha. Cambian tambien la descripcion y dos parrafos de la cabecera. La ruta no tenia ninguna ventana abierta. Se mide en clics a la ruta por las consultas de tasacion; una mejora en <<cuanto cuesta mantener un auto>> seria nueva, porque hasta hoy ninguna pagina con formulario la contestaba."
+    },
+    {
+      "id": "tasador-motos-pagina-nueva",
+      "shippedOn": "2026-11-30",
+      "routes": [
+        "/cuanto-vale-mi-moto-uruguay"
+      ],
+      "queries": [
+        "cuanto vale mi moto",
+        "cuanto vale mi moto uruguay",
+        "tasar moto usada uruguay",
+        "tasador de motos uruguay",
+        "valor de mi moto usada"
+      ],
+      "hypothesis": "Pagina nueva: el sitio tenia el directorio de motos usadas y ninguna herramienta que contestara cuanto vale UNA moto. No se pudo copiar el tasador de autos: medido el 30/11/2026 sobre 1.185 avisos limpios, solo 42 modelos tienen cinco avisos o mas y juntos son la cuarta parte del catalogo. Se probo cada metodo tasando cada aviso con todos los demas: por modelo el error mediano es 12 % y alcanza al 18 % de los avisos; por marca y cilindrada a +-10 %, 16 % y alcanza al 54 % mas; por cilindrada y tipo de cualquier marca, 28 %, y ese escalon no se publica. La pagina dice en que escalon cayo cada resultado, publica el margen medido al lado del metodo y se abstiene cuando no junta cinco comparables. El veredicto del precio pedido mira el rango y no la mediana, por ese mismo margen. Lo que cuesta tenerla usa las cifras fechadas del comparador de transporte y NO inventa la patente de las motos de menos de 500 cc, que no tiene formula. Las consultas son las de tasacion, distintas de las de compra que mide la fila del directorio del 23/11."
+    },
+    {
+      "id": "calculadora-de-patente-pagina-nueva",
+      "shippedOn": "2026-11-30",
+      "routes": [
+        "/calculadora-de-patente-uruguay"
+      ],
+      "queries": [
+        "calculadora de patente uruguay",
+        "calcular patente uruguay",
+        "patente 2027",
+        "patente 2027 uruguay",
+        "valor patente 2027",
+        "cuanto pago de patente",
+        "calculadora patente sucive"
+      ],
+      "hypothesis": "Pagina nueva. El sitio explicaba la patente (/multas-de-transito-y-patente-uruguay, la guia de como pagarla) y estimaba la de cada modelo dentro del asesor de compra, pero no habia donde poner un valor y leer el importe, las seis cuotas y el ahorro del contado. Sale el 30/11 porque el Congreso de Intendentes resolvio la patente 2027 el 15/11/2026 (combustion igual que 2026, electricos 0 km por franjas) y enero es el mes en que se busca. La apuesta es la exactitud: la formula es la del Texto Ordenado leido del PDF -4,5 % del valor ENTERO para un usado a combustion, el <<sin IVA>> solo para 0 km y electricos, el dolar del articulo 8 y no el de hoy, el piso y las bandas fijas por anio-, que es justo donde una cuenta rapida se equivoca. Tiene dos entradas y dice cual se uso: el valor que la persona sabe (formula exacta) o la mediana de lo que se pide hoy por el modelo (estimacion, rotulada). Para las motos de menos de 500 cc no calcula: publica la regla y la tabla de Montevideo con su anio. Las consultas no repiten las siete de vencimientos que reserva la fila de la guia del 20/11. De paso corrige el estado de 2027 que /multas-de-transito-y-patente-uruguay publicaba con fecha de setiembre."
+    }
   ]
 }

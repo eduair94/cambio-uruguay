@@ -1,0 +1,834 @@
+<template>
+  <VContainer class="py-6 py-md-10">
+    <VBreadcrumbs
+      :items="[
+        { title: 'Autos usados', to: localePath(CARS_PATH) },
+        { title: 'Calculadora de patente' },
+      ]"
+      class="px-0 mb-2"
+    />
+
+    <header class="mb-6">
+      <h1 class="text-h4 font-weight-bold mb-2">Calculadora de patente 2027: autos y motos</h1>
+      <p class="text-body-1 mb-3">
+        En 2027 los autos, camionetas y motos a nafta o gasoil pagan
+        <strong>lo mismo que en 2026</strong>: el Congreso de Intendentes mantuvo los valores, sin
+        ajustes. Poné el tipo de vehículo y su valor y te decimos la patente del año, cada una de
+        las seis cuotas y cuánto ahorrás pagando contado, con la fórmula del Texto Ordenado del
+        SUCIVE.
+      </p>
+      <VAlert type="info" variant="outlined" density="comfortable">
+        La fórmula es pública; el valor sobre el que se aplica, no. El <strong>aforo</strong> de
+        cada vehículo lo fija el SUCIVE y sólo se ve con la matrícula y el padrón. Si no lo sabés,
+        lo estimamos con lo que se pide hoy por ese modelo, y el resultado es una estimación.
+      </VAlert>
+    </header>
+
+    <VRow>
+      <VCol cols="12" md="5">
+        <form class="patente__form" @submit.prevent>
+          <VSelect
+            v-model="choiceId"
+            :items="choiceItems"
+            label="Tipo de vehículo"
+            density="comfortable"
+            variant="outlined"
+            hide-details
+            data-testid="patente-kind"
+          />
+
+          <VBtnToggle
+            v-if="canEstimate"
+            v-model="mode"
+            mandatory
+            divided
+            density="comfortable"
+            variant="outlined"
+            color="primary"
+            class="patente__mode"
+            aria-label="De dónde sale el valor"
+          >
+            <VBtn value="valor">Sé el valor</VBtn>
+            <VBtn value="mercado" data-testid="patente-mode-market">Estimarlo</VBtn>
+          </VBtnToggle>
+
+          <template v-if="mode === 'valor' || !canEstimate">
+            <div class="patente__value">
+              <VTextField
+                v-model="amountText"
+                :label="rule.zeroKm ? 'Precio de lista (con IVA)' : 'Valor de mercado (aforo)'"
+                inputmode="numeric"
+                density="comfortable"
+                variant="outlined"
+                hide-details
+                data-testid="patente-value"
+              />
+              <VSelect
+                v-model="currency"
+                :items="CURRENCY_ITEMS"
+                label="Moneda"
+                density="comfortable"
+                variant="outlined"
+                hide-details
+                class="patente__currency"
+              />
+            </div>
+          </template>
+          <template v-else>
+            <VAutocomplete
+              v-model="marketBrand"
+              :items="brandItems"
+              label="Marca"
+              density="comfortable"
+              variant="outlined"
+              hide-details
+              auto-select-first
+            />
+            <VAutocomplete
+              v-model="marketModel"
+              :items="modelItems"
+              :disabled="!marketBrand || !modelItems.length"
+              label="Modelo"
+              density="comfortable"
+              variant="outlined"
+              hide-details
+              auto-select-first
+            />
+            <VSelect
+              v-model="marketYear"
+              :items="yearItems"
+              :disabled="!yearItems.length"
+              label="Año"
+              density="comfortable"
+              variant="outlined"
+              hide-details
+            />
+          </template>
+
+          <VTextField
+            v-if="mode === 'valor' || !canEstimate"
+            v-model="yearText"
+            label="Año del modelo"
+            inputmode="numeric"
+            placeholder="Ej. 2018"
+            density="comfortable"
+            variant="outlined"
+            :hint="rule.moto ? '' : 'Los modelos de 1991 o anteriores pagan un monto fijo.'"
+            :persistent-hint="!rule.moto"
+            :hide-details="rule.moto"
+          />
+          <VTextField
+            v-if="rule.moto"
+            v-model="ccText"
+            label="Cilindrada (cc)"
+            inputmode="numeric"
+            placeholder="Ej. 650"
+            density="comfortable"
+            variant="outlined"
+            hide-details
+            data-testid="patente-cc"
+          />
+        </form>
+      </VCol>
+
+      <VCol cols="12" md="7">
+        <section v-if="result" class="patente__panel" data-testid="patente-result">
+          <p class="text-body-2 text-medium-emphasis mb-1">{{ resultLabel }}</p>
+          <p class="text-h4 font-weight-bold mb-1" data-testid="patente-annual">
+            {{ uyu(result.annualUyu) }}
+            <span class="text-body-1 font-weight-regular">por año</span>
+          </p>
+          <p class="text-body-1 mb-4">{{ basisText }}</p>
+
+          <div class="patente__options">
+            <div class="patente__option">
+              <p class="text-caption text-medium-emphasis mb-1">Seis cuotas, pagadas en fecha</p>
+              <p class="text-h6 font-weight-bold mb-0">
+                {{ uyu(result.instalmentOnTimeUyu) }} <span class="text-body-2">cada una</span>
+              </p>
+              <p class="text-caption mb-0">
+                10 % menos que la cuota de {{ uyu(result.instalmentUyu) }}. En el año:
+                {{ uyu(result.yearOnTimeUyu) }}.
+              </p>
+            </div>
+            <div class="patente__option patente__option--main">
+              <p class="text-caption text-medium-emphasis mb-1">Contado, con la primera cuota</p>
+              <p class="text-h6 font-weight-bold mb-0">
+                {{ uyu(result.yearUpfrontUyu) }} <span class="text-body-2">el año</span>
+              </p>
+              <p class="text-caption mb-0">
+                20 % menos. Ahorrás {{ uyu(result.upfrontSavingUyu) }} contra las cuotas en fecha.
+              </p>
+            </div>
+          </div>
+
+          <ul class="text-body-2 pl-5 mt-4 mb-0">
+            <li v-if="estimated" data-testid="patente-estimated">
+              <strong>Es una estimación:</strong> usamos la mediana de lo que se pide hoy por
+              {{ estimatedLabel }} ({{ usd(valueUsd) }}, {{ marketRow?.n }} avisos). El aforo
+              oficial puede ser distinto; para 2027 quedó congelado en los valores de 2026, que se
+              fijaron con precios de setiembre de 2025.
+            </li>
+            <li v-if="exerciseNote">{{ exerciseNote }}</li>
+            <li v-if="rule.zeroKm && !rule.moto">
+              Un 0 km no puede pagar menos que los de su misma marca y modelo empadronados el año
+              anterior: si tu resultado da menos, manda ese piso.
+            </li>
+            <li>
+              El número exacto, con la matrícula y el padrón, sale de la
+              <a :href="PATENTE_CONSULTA_URL" v-bind="NEW_TAB">consulta del SUCIVE</a>.
+            </li>
+          </ul>
+        </section>
+
+        <VAlert v-else-if="miss && miss !== 'sin-valor'" type="warning" variant="outlined">
+          {{ PATENTE_MISS_TEXT[miss] }}
+          <a :href="PATENTE_CONSULTA_URL" v-bind="NEW_TAB">Consultala en el SUCIVE</a>.
+        </VAlert>
+
+        <section v-else class="patente__panel">
+          <p class="text-body-1 mb-0">
+            {{
+              mode === 'mercado' && canEstimate
+                ? 'Elegí marca, modelo y año: usamos la mediana de los avisos de hoy como valor.'
+                : 'Poné el valor del vehículo para ver la patente.'
+            }}
+          </p>
+        </section>
+      </VCol>
+    </VRow>
+
+    <section id="patente-2027" class="mt-10">
+      <h2 class="text-h5 mb-3">Qué se resolvió para 2027</h2>
+      <ul class="text-body-1 pl-5">
+        <li>
+          <strong>Vehículos a nafta o gasoil:</strong> «se mantiene el valor de la patente 2026 para
+          todas las categorías, sin ajustes». No se actualizó la tabla de aforos ni se aplicó
+          inflación: lo que pagaste en 2026 es lo que vas a pagar en 2027.
+        </li>
+        <li>
+          <strong>Eléctricos 0 km:</strong> dejan de tener una sola alícuota.
+          {{ percent(PATENTE_2027.electricNew.lowRate) }} si el valor de mercado sin IVA es menor a
+          {{ usd(PATENTE_2027.electricNew.lowBelowUsd) }},
+          {{ percent(PATENTE_2027.electricNew.midRate) }} hasta
+          {{ usd(PATENTE_2027.electricNew.midUpToUsd) }} y
+          {{ percent(PATENTE_2027.electricNew.highRate) }} por encima, como transición hacia 2028.
+        </li>
+        <li>
+          <strong>Lo que todavía no se publicó</strong> (al 30 de noviembre de 2026): el texto
+          ordenado de 2027, el dólar del ejercicio, el calendario de vencimientos y qué pasa con los
+          eléctricos usados. La calculadora usa lo que rige en 2026 para todo lo que el comunicado
+          no cambia.
+        </li>
+      </ul>
+      <p class="text-body-2 mb-0">
+        Fuente:
+        <a :href="PATENTE_2027.sourceUrl" target="_blank" rel="noopener noreferrer">{{
+          PATENTE_2027.source
+        }}</a
+        >, 15 de noviembre de 2026.
+      </p>
+    </section>
+
+    <section class="mt-10">
+      <h2 class="text-h5 mb-3">Cómo se calcula, paso a paso</h2>
+      <ol class="text-body-1 pl-5">
+        <li>
+          Se parte del <strong>valor de mercado</strong> del vehículo. El SUCIVE usa su aforo, un
+          promedio de valores de comercialización que el Congreso de Intendentes aprueba una vez por
+          año para cada marca, modelo y año.
+        </li>
+        <li>
+          Si el valor está en dólares, se pasa a pesos con el dólar que fija el propio texto
+          ordenado —<strong>{{ uyuDecimals(PATENTE_2026.usdUyu) }}</strong
+          >, el promedio interbancario de octubre de 2024 a setiembre de 2025—, no con el de hoy.
+          {{ usd(EXAMPLE_USD) }} son {{ uyu(example.valueUyu) }}.
+        </li>
+        <li>
+          Se aplica la alícuota. A un usado a nafta o gasoil,
+          {{ percent(PATENTE_2026.usedRate) }} sobre ese valor <strong>entero</strong>:
+          {{ uyu(example.result.annualUyu) }} por año. El «sin IVA» es sólo para los 0 km y los
+          eléctricos.
+        </li>
+        <li>
+          Se divide en seis cuotas bimestrales de {{ uyu(example.result.instalmentUyu) }}. Pagando
+          cada una en fecha tiene 10 % de bonificación:
+          {{ uyu(example.result.instalmentOnTimeUyu) }}.
+        </li>
+        <li>
+          O se paga el año entero con la primera cuota, con 20 %:
+          {{ uyu(example.result.yearUpfrontUyu) }}. Las dos bonificaciones no se suman, y el pago
+          contado tiene que hacerse en un solo acto.
+        </li>
+      </ol>
+    </section>
+
+    <section class="mt-10">
+      <h2 class="text-h5 mb-3">Alícuotas de la patente</h2>
+      <div class="patente__scroll">
+        <VTable density="comfortable">
+          <thead>
+            <tr>
+              <th scope="col">Vehículo</th>
+              <th scope="col" class="text-end">Alícuota</th>
+              <th scope="col">Sobre qué</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="row in rateRows" :key="row.label">
+              <td>{{ row.label }}</td>
+              <td class="text-end">{{ row.rate }}</td>
+              <td>{{ row.base }}</td>
+            </tr>
+          </tbody>
+        </VTable>
+      </div>
+      <p class="text-body-2 text-medium-emphasis mt-2 mb-0">
+        Piso: ningún modelo 1992 o posterior paga menos de
+        {{ uyuDecimals(PATENTE_2026.floorUyu) }} por año. Los modelos de 1991 o anteriores pagan un
+        monto fijo: {{ fixedBands }}.
+      </p>
+    </section>
+
+    <section class="mt-10">
+      <h2 class="text-h5 mb-3">Patente según el valor del auto</h2>
+      <p class="text-body-2 text-medium-emphasis mb-3">
+        Auto o camioneta usado a nafta o gasoil. Vale para 2026 y para 2027.
+      </p>
+      <div class="patente__scroll">
+        <VTable density="comfortable" data-testid="patente-value-table">
+          <thead>
+            <tr>
+              <th scope="col">Valor de mercado</th>
+              <th scope="col" class="text-end">Por año</th>
+              <th scope="col" class="text-end">Cuota en fecha</th>
+              <th scope="col" class="text-end">Contado</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="row in valueRows" :key="row.valueUsd">
+              <td>{{ usd(row.valueUsd) }}</td>
+              <td class="text-end">{{ uyu(row.annualUyu) }}</td>
+              <td class="text-end">{{ uyu(row.instalmentOnTimeUyu) }}</td>
+              <td class="text-end">{{ uyu(row.yearUpfrontUyu) }}</td>
+            </tr>
+          </tbody>
+        </VTable>
+      </div>
+    </section>
+
+    <section v-if="modelRows.length" class="mt-10">
+      <h2 class="text-h5 mb-3">Patente estimada de los autos más publicados</h2>
+      <p class="text-body-2 text-medium-emphasis mb-3">
+        Con el precio mediano que se pide hoy por cada modelo en su año más común. Es una
+        estimación: el aforo oficial puede ser distinto.
+      </p>
+      <div class="patente__scroll">
+        <VTable density="comfortable" data-testid="patente-model-table">
+          <thead>
+            <tr>
+              <th scope="col">Modelo</th>
+              <th scope="col" class="text-end">Precio típico</th>
+              <th scope="col" class="text-end">Por año</th>
+              <th scope="col" class="text-end">Cuota en fecha</th>
+              <th scope="col" class="text-end">Contado</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="row in modelRows" :key="row.slug">
+              <td>
+                <NuxtLink :to="localePath(carMarketPath(row.slug))">{{ row.name }}</NuxtLink>
+                <span class="text-caption text-medium-emphasis ml-1">{{ row.year }}</span>
+              </td>
+              <td class="text-end">{{ usd(row.priceUsd) }}</td>
+              <td class="text-end">{{ uyu(row.annualUyu) }}</td>
+              <td class="text-end">{{ uyu(row.instalmentOnTimeUyu) }}</td>
+              <td class="text-end">{{ uyu(row.yearUpfrontUyu) }}</td>
+            </tr>
+          </tbody>
+        </VTable>
+      </div>
+      <p class="text-body-2 mt-3 mb-0">
+        Para un auto en particular, con sus kilómetros y lo que cuesta tenerlo por mes:
+        <NuxtLink :to="localePath(CAR_VALUATION_PATH)">tasador de autos usados</NuxtLink>.
+      </p>
+    </section>
+
+    <section class="mt-10">
+      <h2 class="text-h5 mb-3">Cuándo vence cada cuota</h2>
+      <p class="text-body-1 mb-2">
+        Las cuotas vencen el día 20 de los meses impares. Si el 20 cae sábado, domingo o feriado, no
+        hay multas ni recargos hasta pasado el primer día hábil. En 2026 fueron:
+        {{ dueDates }}.
+      </p>
+      <p class="text-body-2 text-medium-emphasis mb-0">
+        El calendario de 2027 todavía no estaba publicado al 30 de noviembre de 2026. Qué pasa si no
+        pagás, cómo consultar la deuda y por dónde se paga, en
+        <NuxtLink :to="localePath('/multas-de-transito-y-patente-uruguay')"
+          >multas de tránsito y patente</NuxtLink
+        >.
+      </p>
+    </section>
+
+    <section id="motos" class="mt-10">
+      <h2 class="text-h5 mb-3">La patente de las motos</h2>
+      <p class="text-body-1 mb-3">{{ MOTO_CILINDRADA_RULE }}</p>
+      <p class="text-body-2 text-medium-emphasis mb-2">
+        Como referencia, lo que fijó Montevideo para las motos de hasta 500 cc empadronadas 0 km
+        desde 2024, con los valores de {{ PATENTE_MOTO_MONTEVIDEO.year }} (la norma los actualiza
+        cada año por IPC más 5 %, y la tabla actualizada no está publicada):
+      </p>
+      <div class="patente__scroll">
+        <VTable density="compact" class="patente__moto-table">
+          <thead>
+            <tr>
+              <th scope="col">Cilindrada</th>
+              <th scope="col" class="text-end">Por año ({{ PATENTE_MOTO_MONTEVIDEO.year }})</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="row in PATENTE_MOTO_MONTEVIDEO.rows" :key="row.cc">
+              <td>{{ row.cc }}</td>
+              <td class="text-end">{{ uyu(row.amount) }}</td>
+            </tr>
+          </tbody>
+        </VTable>
+      </div>
+      <p class="text-body-2 mt-2 mb-0">
+        Fuente:
+        <a :href="PATENTE_MOTO_MONTEVIDEO.sourceUrl" target="_blank" rel="noopener noreferrer">{{
+          PATENTE_MOTO_MONTEVIDEO.source
+        }}</a
+        >. ¿Cuánto vale la moto?
+        <NuxtLink :to="localePath(MOTO_VALUATION_PATH)">Tasador de motos usadas</NuxtLink>.
+      </p>
+    </section>
+
+    <FaqSection
+      :items="[...PATENTE_CALCULATOR_FAQ]"
+      heading="Preguntas frecuentes"
+      :expanded="true"
+      class="mt-10"
+    />
+
+    <section class="mt-10">
+      <h2 class="text-h6 mb-2">Fuentes</h2>
+      <ul class="text-body-2 pl-5 mb-0">
+        <li v-for="source in SOURCES" :key="source.href">
+          <a :href="source.href" v-bind="NEW_TAB">{{ source.label }}</a
+          >{{ source.note }}
+        </li>
+        <li>
+          Precios de los modelos: avisos vigentes del
+          <NuxtLink :to="localePath(CARS_PATH)">directorio de autos usados</NuxtLink>.
+        </li>
+      </ul>
+    </section>
+  </VContainer>
+</template>
+
+<script setup lang="ts">
+import { VAutocomplete } from 'vuetify/components'
+import { PATENTE_2026 } from '~/utils/carAdvisorFigures'
+import { CARS_PATH, carMarketPath } from '~/utils/cars'
+import type { PublicCarMarketSnapshot } from '~/utils/carsPublic'
+import type { CarReportResponse } from '~/utils/carsReport'
+import { CAR_VALUATION_PATH, carValuationYears } from '~/utils/carsValuation'
+import { MOTO_VALUATION_PATH } from '~/utils/motoValuation'
+import {
+  calculatePatente,
+  PATENTE_2027,
+  PATENTE_CALCULATOR_FAQ,
+  PATENTE_CALCULATOR_PATH,
+  PATENTE_CHOICES,
+  PATENTE_MISS_TEXT,
+  PATENTE_MOTO_MONTEVIDEO,
+  PATENTE_TABLE_VALUES_USD,
+  patenteKindRule,
+  patenteValueFromUsd,
+} from '~/utils/patenteCalculator'
+import { MOTO_CILINDRADA_RULE, PATENTE_CONSULTA_URL, PATENTE_DUE_DATES } from '~/utils/trafficFines'
+
+interface CarFacet {
+  slug: string
+  name: string
+  count: number
+}
+interface CarsFacetsResponse {
+  facets: { brands: CarFacet[]; models: CarFacet[] }
+}
+
+const localePath = useLocalePath()
+
+/** Los enlaces a las fuentes oficiales abren en otra pestaña. */
+const NEW_TAB = { target: '_blank', rel: 'noopener noreferrer' }
+const SOURCES = [
+  {
+    href: PATENTE_2026.figure.sourceUrl,
+    label: 'Texto Ordenado del SUCIVE 2026',
+    note: ', artículos 2.1 (alícuotas, piso y bandas), 2.3 (motos), 8 (dólar) y 31 (bonificaciones). Aprobado por el Congreso de Intendentes el 14 de noviembre de 2025.',
+  },
+  {
+    href: PATENTE_2027.sourceUrl,
+    label: 'Comunicado del Congreso de Intendentes sobre la patente 2027',
+    note: ', 15 de noviembre de 2026.',
+  },
+]
+
+/** El ejemplo del «paso a paso» y el valor con que abre la calculadora. */
+const EXAMPLE_USD = 15_000
+const CURRENCY_ITEMS = [
+  { title: 'US$', value: 'USD' },
+  { title: '$ (pesos)', value: 'UYU' },
+]
+
+const choiceId = ref(PATENTE_CHOICES[0]!.id)
+const mode = ref<'valor' | 'mercado'>('valor')
+const amountText = ref(String(EXAMPLE_USD))
+const currency = ref<'USD' | 'UYU'>('USD')
+const yearText = ref('')
+const ccText = ref('')
+const marketBrand = ref('')
+const marketModel = ref('')
+const marketYear = ref<number | null>(null)
+
+const choice = computed(
+  () => PATENTE_CHOICES.find(item => item.id === choiceId.value) ?? PATENTE_CHOICES[0]!
+)
+const rule = computed(() => patenteKindRule(choice.value.kind))
+const choiceItems = PATENTE_CHOICES.map(item => ({ title: item.label, value: item.id }))
+/** Sólo un usado tiene avisos de usados con que estimar su valor. */
+const canEstimate = computed(() => choice.value.kind === 'auto-usado')
+
+const digits = (value: string): number => Number(String(value).replace(/\D/g, '')) || 0
+
+// Los datos del mercado se piden recién cuando la persona elige «Estimarlo»: la calculadora abre
+// sin ningún pedido extra.
+const { data: brandsData } = await useLazyAsyncData(
+  'patente-brands',
+  () =>
+    mode.value === 'mercado'
+      ? $fetch<CarsFacetsResponse>('/api/cars', { query: { perPage: 1 } })
+      : Promise.resolve(null),
+  { watch: [mode] }
+)
+const { data: modelsData } = await useLazyAsyncData(
+  'patente-models',
+  () =>
+    marketBrand.value
+      ? $fetch<CarsFacetsResponse>('/api/cars', { query: { brand: marketBrand.value, perPage: 1 } })
+      : Promise.resolve(null),
+  { watch: [marketBrand] }
+)
+const { data: marketData } = await useLazyAsyncData(
+  'patente-market',
+  () =>
+    marketModel.value
+      ? $fetch<{ market: PublicCarMarketSnapshot }>(`/api/cars/market/${marketModel.value}`).catch(
+          () => null
+        )
+      : Promise.resolve(null),
+  { watch: [marketModel] }
+)
+const { data: reportData } = await useAsyncData('car-report', () =>
+  $fetch<CarReportResponse>('/api/car-report').catch(() => null)
+)
+
+const brandItems = computed(() =>
+  (brandsData.value?.facets.brands ?? []).map(item => ({
+    title: `${item.name} (${item.count})`,
+    value: item.slug,
+  }))
+)
+const modelItems = computed(() =>
+  (modelsData.value?.facets.models ?? []).map(item => ({
+    title: `${item.name} (${item.count})`,
+    value: item.slug,
+  }))
+)
+const market = computed(() => marketData.value?.market ?? null)
+const yearItems = computed(() => (market.value ? carValuationYears(market.value) : []))
+const marketRow = computed(
+  () => market.value?.years.find(row => row.year === marketYear.value) ?? null
+)
+watch(marketBrand, () => {
+  marketModel.value = ''
+  marketYear.value = null
+})
+watch(marketModel, () => {
+  marketYear.value = null
+})
+
+const estimated = computed(() => canEstimate.value && mode.value === 'mercado')
+const estimatedLabel = computed(() =>
+  market.value && marketYear.value
+    ? `un ${market.value.brand} ${market.value.model} ${marketYear.value}`
+    : ''
+)
+/** El valor en dólares cuando se conoce en dólares (para decirlo y para la franja de eléctricos). */
+const valueUsd = computed(() => {
+  if (estimated.value) return marketRow.value?.median ?? 0
+  return currency.value === 'USD' ? digits(amountText.value) : 0
+})
+const valueUyu = computed(() => {
+  if (estimated.value) return patenteValueFromUsd(marketRow.value?.median ?? 0)
+  const amount = digits(amountText.value)
+  return currency.value === 'USD' ? patenteValueFromUsd(amount) : amount
+})
+const modelYear = computed(() => {
+  if (estimated.value) return marketYear.value
+  const year = digits(yearText.value)
+  return year >= 1900 && year <= new Date().getFullYear() + 1 ? year : null
+})
+
+const outcome = computed(() =>
+  calculatePatente({
+    kind: choice.value.kind,
+    exercise: choice.value.exercise,
+    valueUyu: valueUyu.value,
+    modelYear: modelYear.value,
+    displacement: rule.value.moto ? digits(ccText.value) || null : null,
+  })
+)
+const result = computed(() => outcome.value.result)
+const miss = computed(() => outcome.value.miss)
+
+const uyu = (value: number): string => `$ ${Math.round(value).toLocaleString('es-UY')}`
+const uyuDecimals = (value: number): string =>
+  `$ ${value.toLocaleString('es-UY', { minimumFractionDigits: 2, maximumFractionDigits: 3 })}`
+const usd = (value: number): string => `US$ ${Math.round(value).toLocaleString('es-UY')}`
+const percent = (value: number): string =>
+  `${(Math.round(value * 10_000) / 100).toLocaleString('es-UY')} %`
+
+const combustion = computed(() => !choice.value.kind.startsWith('electrico'))
+const resultLabel = computed(() =>
+  combustion.value
+    ? 'Patente 2027 (la misma que en 2026)'
+    : choice.value.kind === 'electrico-0km'
+      ? `Patente ${choice.value.exercise}`
+      : 'Patente con la alícuota de 2026'
+)
+const basisText = computed(() => {
+  const value = result.value
+  if (!value) return ''
+  if (value.basis === 'banda')
+    return `Es el monto fijo de los modelos de ${modelYear.value}: no depende del valor del vehículo.`
+  if (value.basis === 'piso')
+    return `Es el piso del sistema: el ${percent(value.rate)} de ${uyu(value.taxableUyu)} da menos de ${uyuDecimals(value.floorUyu)}, y ningún modelo 1992 o posterior paga menos que eso.`
+  return `Es el ${percent(value.rate)} de ${uyu(value.taxableUyu)}${value.withoutIva ? ', el valor sin IVA' : ''}.`
+})
+const exerciseNote = computed(() => {
+  if (choice.value.kind === 'electrico-usado')
+    return 'El comunicado de 2027 no dice nada de los eléctricos usados: se aplica el 2,25 % sin IVA de 2026 hasta que se publique el texto ordenado.'
+  if (choice.value.id === 'electrico-0km-2027')
+    return 'La franja se decide con el valor sin IVA en dólares. El dólar de 2027 todavía no está publicado: se usa el de 2026 ($ 41,826), así que el importe puede moverse.'
+  return ''
+})
+
+const example = computed(() => {
+  const exampleValue = patenteValueFromUsd(EXAMPLE_USD)
+  return {
+    valueUyu: exampleValue,
+    result: calculatePatente({ kind: 'auto-usado', valueUyu: exampleValue, modelYear: null })
+      .result!,
+  }
+})
+
+const rateRows = computed(() => [
+  {
+    label: 'Auto o camioneta usado',
+    rate: percent(PATENTE_2026.usedRate),
+    base: 'Valor de mercado',
+  },
+  {
+    label: 'Auto o camioneta 0 km',
+    rate: percent(PATENTE_2026.newRate),
+    base: 'Valor de mercado sin IVA',
+  },
+  {
+    label: 'Eléctrico usado',
+    rate: percent(PATENTE_2026.electricUsedRate),
+    base: 'Valor de mercado sin IVA',
+  },
+  {
+    label: 'Eléctrico 0 km empadronado en 2026',
+    rate: percent(PATENTE_2026.electricNewRate),
+    base: 'Valor de mercado sin IVA',
+  },
+  {
+    label: 'Eléctrico 0 km empadronado en 2027',
+    rate: `${percent(PATENTE_2027.electricNew.lowRate)}, ${percent(PATENTE_2027.electricNew.midRate)} o ${percent(PATENTE_2027.electricNew.highRate)}`,
+    base: `Valor sin IVA: menos de ${usd(PATENTE_2027.electricNew.lowBelowUsd)}, hasta ${usd(PATENTE_2027.electricNew.midUpToUsd)} o más`,
+  },
+  {
+    label: 'Moto usada desde 500 cc, empadronada en los dos últimos años',
+    rate: percent(PATENTE_2026.usedRate),
+    base: 'Valor de mercado',
+  },
+  {
+    label: 'Moto 0 km desde 500 cc',
+    rate: percent(PATENTE_2026.newRate),
+    base: 'Valor de mercado sin IVA',
+  },
+  {
+    label: 'Moto hasta 499 cc',
+    rate: 'Sin alícuota',
+    base: 'La fija la intendencia o arrastra del año anterior',
+  },
+])
+
+const fixedBands = PATENTE_2026.bands
+  .map((band, index) => {
+    const from = index === 0 ? null : PATENTE_2026.bands[index - 1]!.to + 1
+    const years = from === null ? `hasta ${band.to}` : `${from} a ${band.to}`
+    return `${years}, ${band.amount === 0 ? 'no pagan' : uyuDecimals(band.amount)}`
+  })
+  .join('; ')
+
+const valueRows = computed(() =>
+  PATENTE_TABLE_VALUES_USD.map(valueUsdRow => ({
+    valueUsd: valueUsdRow,
+    ...calculatePatente({
+      kind: 'auto-usado',
+      valueUyu: patenteValueFromUsd(valueUsdRow),
+      modelYear: null,
+    }).result!,
+  }))
+)
+
+const modelRows = computed(() =>
+  (reportData.value?.data.models ?? [])
+    .slice(0, 20)
+    .map(model => {
+      const outcomeRow = calculatePatente({
+        kind: 'auto-usado',
+        valueUyu: patenteValueFromUsd(model.price.median),
+        modelYear: model.medianYear,
+      }).result
+      return outcomeRow
+        ? {
+            slug: model.marketSlug,
+            name: `${model.brand} ${model.model}`,
+            year: model.medianYear,
+            priceUsd: model.price.median,
+            ...outcomeRow,
+          }
+        : null
+    })
+    .filter((row): row is NonNullable<typeof row> => row !== null)
+)
+
+const dueDates = computed(() => {
+  const list = [...PATENTE_DUE_DATES]
+  return `${list.slice(0, -1).join(', ')} y ${list[list.length - 1]}`
+})
+
+const canonical = `https://cambio-uruguay.com${PATENTE_CALCULATOR_PATH}`
+const title = 'Calculadora de patente 2027: autos y motos'
+const description =
+  'Calculá la patente 2027 con la fórmula del SUCIVE: importe del año, cada cuota y el ahorro por pago contado. Sin el aforo, lo estimamos con el mercado.'
+
+useSeoMeta({
+  title: `${title} | Cambio Uruguay`,
+  description,
+  ogTitle: title,
+  ogDescription: description,
+  ogUrl: canonical,
+  ogType: 'website',
+  twitterCard: 'summary_large_image',
+  robots: 'index, follow',
+})
+
+useHead({
+  link: [{ rel: 'canonical', href: canonical }],
+  script: [
+    {
+      type: 'application/ld+json',
+      innerHTML: JSON.stringify({
+        '@context': 'https://schema.org',
+        '@graph': [
+          {
+            '@type': 'WebApplication',
+            name: title,
+            description,
+            url: canonical,
+            applicationCategory: 'FinanceApplication',
+            operatingSystem: 'Any',
+            offers: { '@type': 'Offer', price: '0', priceCurrency: 'UYU' },
+          },
+          {
+            '@type': 'BreadcrumbList',
+            itemListElement: [
+              {
+                '@type': 'ListItem',
+                position: 1,
+                name: 'Autos usados',
+                item: `https://cambio-uruguay.com${CARS_PATH}`,
+              },
+              {
+                '@type': 'ListItem',
+                position: 2,
+                name: 'Calculadora de patente',
+                item: canonical,
+              },
+            ],
+          },
+        ],
+      }),
+    },
+  ],
+})
+</script>
+
+<style scoped>
+.patente__form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.patente__mode {
+  width: 100%;
+}
+.patente__mode .v-btn {
+  flex: 1;
+}
+.patente__value {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 132px;
+  gap: 12px;
+}
+.patente__panel {
+  border: 1px solid rgba(var(--v-border-color), 0.2);
+  border-radius: 12px;
+  padding: 20px;
+}
+.patente__options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.patente__option {
+  border: 1px solid rgba(var(--v-border-color), 0.2);
+  border-radius: 12px;
+  padding: 12px;
+}
+.patente__option--main {
+  border-color: rgb(var(--v-theme-primary));
+  border-width: 2px;
+}
+.patente__scroll {
+  overflow-x: auto;
+}
+.patente__scroll td,
+.patente__scroll th {
+  font-variant-numeric: tabular-nums;
+}
+.patente__moto-table {
+  max-width: 420px;
+}
+@media (max-width: 599px) {
+  .patente__options {
+    grid-template-columns: 1fr;
+  }
+}
+</style>

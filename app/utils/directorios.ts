@@ -147,6 +147,7 @@ export const DIRECTORIOS: readonly DirectorioEntry[] = Object.freeze([
       '/evolucion-precio-autos-usados-uruguay',
       '/autos-chocados-y-con-deuda-uruguay',
       '/cuanto-vale-mi-auto-uruguay',
+      '/calculadora-de-patente-uruguay',
       '/que-auto-comprar-uruguay',
       '/comparar-autos-usados-uruguay',
       '/vender-mi-auto-uruguay',
@@ -162,6 +163,8 @@ export const DIRECTORIOS: readonly DirectorioEntry[] = Object.freeze([
     icon: 'mdi-motorbike',
     unidad: 'avisos',
     fuente: 'relevado',
+    // El tasador lee los mismos avisos: cuánto se pide por una moto como la tuya y si está cara.
+    analisis: Object.freeze(['/cuanto-vale-mi-moto-uruguay']),
   },
   {
     id: 'movilidad',

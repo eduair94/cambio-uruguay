@@ -529,12 +529,16 @@ describe('patente: consulta de deuda, medios de pago y motos (cola de demanda)',
     expect(PATENTE_DEUDA_VERIFIED_AT).toMatch(/^\d{4}-\d{2}-\d{2}$/)
   })
 
-  // El patrón (2026 se aprobó en noviembre de 2025) es la única base para decir "todavía no": se
-  // publica como estado a una fecha, no como un hecho permanente.
+  // Estado a una fecha, no un hecho permanente: el 15/11/2026 se resolvieron los valores, y lo que
+  // «todavía no» está publicado es el texto ordenado del ejercicio (dólar, calendario).
   it('publica el estado de 2027 fechado, no como hecho definitivo', () => {
     expect(PATENTE_2027_STATUS).toMatch(/2027/)
     expect(PATENTE_2027_STATUS).toMatch(/todavía no estaban publicados/i)
-    expect(PATENTE_2027_STATUS).toMatch(/16 de setiembre de 2026/)
+    expect(PATENTE_2027_STATUS).toMatch(/30 de noviembre de 2026/)
+    // Lo resuelto el 15/11/2026: combustión igual que 2026, eléctricos 0 km por franjas.
+    expect(PATENTE_2027_STATUS).toMatch(/15 de noviembre de 2026/)
+    expect(PATENTE_2027_STATUS).toMatch(/mantienen el valor de la patente 2026/)
+    expect(PATENTE_2027_STATUS).toMatch(/US\$ 19\.000 sin IVA/)
   })
 
   it('trae los cuatro canales de pago confirmados', () => {

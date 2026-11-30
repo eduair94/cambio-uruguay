@@ -16,6 +16,12 @@
         vigentes de Mercado Libre, Facebook Marketplace y ocho webs de automotoras y clasificados,
         que leemos todos los días.
       </p>
+      <p class="text-body-1 mb-3">
+        ¿Te lo están ofreciendo? Poné también <strong>el precio que te piden</strong> y te decimos
+        si está caro contra los avisos iguales, qué más hay por esa plata y
+        <strong>cuánto cuesta tenerlo</strong> por mes: nafta, patente, seguro obligatorio y
+        mantenimiento.
+      </p>
       <VAlert type="info" variant="outlined" density="comfortable">
         Es lo que se <strong>pide</strong>, no lo que se paga. Si vendés a una automotora que te lo
         toma, la oferta va a ser menor que estos números: ellos también lo tienen que vender.
@@ -67,6 +73,26 @@
             label="Versión (opcional)"
             density="comfortable"
             variant="outlined"
+            hide-details
+          />
+          <VTextField
+            v-model="draft.price"
+            label="Precio que te piden (US$, opcional)"
+            inputmode="numeric"
+            placeholder="Ej. 11500"
+            density="comfortable"
+            variant="outlined"
+            hint="Si lo estás por comprar: te decimos si está caro."
+            persistent-hint
+            data-testid="valuation-price"
+          />
+          <VSelect
+            v-model="draft.fuel"
+            :items="fuelItems"
+            label="Combustible (opcional)"
+            density="comfortable"
+            variant="outlined"
+            clearable
             hide-details
           />
           <VBtn type="submit" color="primary" block :disabled="!draft.model || !draft.year">
@@ -185,6 +211,65 @@
             Los modelos con más avisos hoy son {{ deepestModels }}: para esos el rango es más fino.
           </p>
         </section>
+
+        <template v-if="appraisal">
+          <CarsPriceInsight
+            v-if="appraisal.insight && appraisal.priceFrom === 'pedido'"
+            :insight="appraisal.insight"
+            :car="appraisal.subject"
+            :cohort="appraisal.cohort"
+            offer
+            class="valuation-panel mt-6"
+          />
+          <p
+            v-else-if="appraisal.priceFrom === 'estimado'"
+            class="text-body-2 text-medium-emphasis mt-4 mb-0"
+            data-testid="valuation-price-prompt"
+          >
+            ¿Te lo están ofreciendo? Poné a la izquierda el precio que te piden y te decimos si está
+            caro, y qué otros autos hay por esa plata.
+          </p>
+
+          <VehiclesCostBreakdown
+            v-if="appraisal.insight?.costs"
+            :key="costKey"
+            vehicle="auto"
+            :build="buildCosts"
+            :default-km-year="VEHICLE_COST_DEFAULT_KM.auto"
+            :price-label="
+              appraisal.priceFrom === 'pedido' ? 'el precio que te piden' : 'el precio de mercado'
+            "
+            :price-text="formatCarUsd(appraisal.subject.priceUsd)"
+            :energy-unit="appraisal.insight.costs.fuel === 'electrico' ? 'kWh' : 'L'"
+            class="valuation-panel mt-6"
+          />
+
+          <CarsOwnershipInsight
+            v-if="ownership"
+            :insight="ownership"
+            :car="appraisal.subject"
+            class="valuation-panel mt-6"
+          />
+
+          <section v-if="appraisal.comparables.length" class="mt-8" data-testid="valuation-similar">
+            <h2 class="text-h6 mb-1">
+              {{ appraisal.market.brand }} {{ appraisal.market.model }} parecidos a la venta
+            </h2>
+            <p class="text-body-2 text-medium-emphasis mb-3">
+              Los más cercanos en año y kilómetros, sin deuda ni choque declarados. Cada uno abre su
+              ficha con su propio análisis de precio.
+            </p>
+            <div class="valuation-similar">
+              <CarsListingCard v-for="item in appraisal.comparables" :key="item.key" :car="item" />
+            </div>
+            <p class="text-body-2 mt-3 mb-0">
+              <NuxtLink :to="localePath(similarPath)">
+                Ver todos los {{ appraisal.market.brand }} {{ appraisal.market.model }}
+                {{ query.year }} del directorio
+              </NuxtLink>
+            </p>
+          </section>
+        </template>
       </VCol>
     </VRow>
 
@@ -214,14 +299,44 @@
           Un mismo auto publicado en varias fuentes cuenta una vez, y quedan afuera los avisos con
           kilómetros de relleno (111.111), en pesos o de chocados declarados.
         </li>
+        <li>
+          <strong>Si ponés el precio que te piden</strong>, se lo compara con los avisos de la misma
+          versión y año —o del mismo año, o de un año de diferencia, lo primero que junte cinco— que
+          no declaran deuda ni choque. Es el mismo análisis que muestra la ficha de cada aviso del
+          <NuxtLink :to="localePath(CARS_PATH)">directorio de autos usados</NuxtLink>: hasta 5 % de
+          la mediana es «en precio», y más de 15 % es «muy por encima» o «muy por debajo».
+        </li>
+        <li>
+          <strong>Lo que cuesta tenerlo</strong> suma el combustible (con el consumo del modelo y el
+          precio de ANCAP de hoy), la patente estimada con el Texto Ordenado del SUCIVE, el seguro
+          obligatorio y el mantenimiento. La pérdida de valor va aparte: no sale del bolsillo todos
+          los meses, pero es plata. El detalle de la patente, en la
+          <NuxtLink :to="localePath(PATENTE_CALCULATOR_PATH)">calculadora de patente</NuxtLink>.
+        </li>
       </ul>
+      <p class="text-body-2 mb-0">
+        ¿Es una moto?
+        <NuxtLink :to="localePath(MOTO_VALUATION_PATH)">Tasador de motos usadas</NuxtLink>.
+      </p>
     </section>
   </VContainer>
 </template>
 
 <script setup lang="ts">
+import {
+  carAppraisalQueryParams,
+  normalizeCarAppraisalQuery,
+  type CarAppraisalResponse,
+} from '~/utils/carAppraisal'
 import type { PublicCarMarketSnapshot } from '~/utils/carsPublic'
-import { CARS_PATH, carMarketPath, formatCarKm, formatCarUsd } from '~/utils/cars'
+import {
+  CAR_FUEL_LABELS,
+  CAR_FUELS,
+  CARS_PATH,
+  carMarketPath,
+  formatCarKm,
+  formatCarUsd,
+} from '~/utils/cars'
 import { carReportPercent, type CarReportResponse } from '~/utils/carsReport'
 import {
   CAR_SELL_PATH,
@@ -233,6 +348,13 @@ import {
   carValuationYears,
   estimateCarValue,
 } from '~/utils/carsValuation'
+import { MOTO_VALUATION_PATH } from '~/utils/motoValuation'
+import { PATENTE_CALCULATOR_PATH } from '~/utils/patenteCalculator'
+import {
+  carCostItems,
+  VEHICLE_COST_DEFAULT_KM,
+  type VehicleCostOptions,
+} from '~/utils/vehicleCosts'
 
 interface CarFacet {
   slug: string
@@ -247,25 +369,9 @@ const route = useRoute()
 const router = useRouter()
 const localePath = useLocalePath()
 
-const text = (value: unknown): string => (typeof value === 'string' ? value : '')
-const slug = (value: unknown): string =>
-  text(value)
-    .toLowerCase()
-    .replace(/[^a-z0-9-]/g, '')
-    .slice(0, 60)
-const whole = (value: unknown, min: number, max: number): number | null => {
-  const parsed = Number(text(value).replace(/\D/g, ''))
-  return text(value) && Number.isFinite(parsed) && parsed >= min && parsed <= max ? parsed : null
-}
-
 // La elección vive en la URL: un resultado se comparte y se abre ya calculado desde el servidor.
-const query = computed(() => ({
-  brand: slug(route.query.marca),
-  model: slug(route.query.modelo),
-  year: whole(route.query.anio, 1970, 2030),
-  km: whole(route.query.km, 0, 1_500_000),
-  version: text(route.query.version).slice(0, 80),
-}))
+// La misma función valida del lado del endpoint: lo que la página acepta, el análisis lo recibe.
+const query = computed(() => normalizeCarAppraisalQuery(route.query))
 
 const { data: brandsData } = await useAsyncData('valuation-brands', () =>
   $fetch<CarsFacetsResponse>('/api/cars', { query: { perPage: 1 } })
@@ -280,6 +386,8 @@ const draft = reactive({
   year: query.value.year,
   km: query.value.km === null ? '' : String(query.value.km),
   version: query.value.version,
+  price: query.value.priceUsd === null ? '' : String(query.value.priceUsd),
+  fuel: query.value.fuel,
 })
 
 const { data: modelsData } = await useAsyncData(
@@ -299,6 +407,19 @@ const { data: marketData, error: marketError } = await useAsyncData(
   { watch: [() => draft.model] }
 )
 
+// El análisis del auto pedido: el mismo de la ficha de un aviso, sobre un aviso armado con lo que
+// se escribió. Si falla o no hay con qué (ni precio ni cohorte), la página sigue con el rango.
+const { data: appraisal } = await useAsyncData(
+  'valuation-appraisal',
+  () =>
+    query.value.model && query.value.year
+      ? $fetch<CarAppraisalResponse>('/api/cars/tasar', {
+          query: carAppraisalQueryParams(query.value),
+        }).catch(() => null)
+      : Promise.resolve(null),
+  { watch: [() => route.fullPath] }
+)
+
 const market = computed(() => marketData.value?.market ?? null)
 const coefficients = computed(() => reportData.value?.data.valuation ?? null)
 
@@ -315,6 +436,7 @@ const modelItems = computed(() =>
   }))
 )
 const yearItems = computed(() => (market.value ? carValuationYears(market.value) : []))
+const fuelItems = CAR_FUELS.map(fuel => ({ title: CAR_FUEL_LABELS[fuel], value: fuel }))
 const versionItems = computed(() => {
   if (!market.value || !draft.year) return []
   const versions = carValuationVersions(market.value, draft.year).map(row => ({
@@ -376,10 +498,37 @@ const automaticNote = computed(() => {
   return `El rango mezcla cajas. En el mismo modelo, año y versión, la automática se pide ${carReportPercent(premium, 1)} más que la manual: si el tuyo es automático, estás en la mitad de arriba.`
 })
 
-const kmParam = (value: string): string | undefined => {
-  const km = whole(value, 0, 1_500_000)
-  return km === null ? undefined : String(km)
-}
+// Los costos se rearman en el navegador cuando la persona mueve sus kilómetros: no vuelve al
+// servidor. La `key` reinicia el bloque cuando cambia el auto, no cuando cambian los km.
+const buildCosts = (options: VehicleCostOptions) =>
+  appraisal.value?.insight?.costs ? carCostItems(appraisal.value.insight.costs, options) : []
+const costKey = computed(() =>
+  appraisal.value
+    ? [
+        appraisal.value.market.slug,
+        appraisal.value.subject.year,
+        appraisal.value.subject.priceUsd,
+      ].join('|')
+    : ''
+)
+// «Lo que el precio no dice» sin su tabla de costos, que acá es el bloque de arriba.
+const ownership = computed(() => {
+  const insight = appraisal.value?.insight
+  if (!insight) return null
+  const rest = { ...insight, costs: null }
+  return rest.depreciation || rest.parts || rest.safety.ncap.length || rest.negotiation
+    ? rest
+    : null
+})
+const similarPath = computed(() => ({
+  path: CARS_PATH,
+  query: {
+    model: query.value.model,
+    ...(query.value.year
+      ? { yearMin: String(query.value.year), yearMax: String(query.value.year) }
+      : {}),
+  },
+}))
 
 // Sale del informe, no de un texto fijo: los modelos con más oferta cambian.
 const deepestModels = computed(() => {
@@ -390,21 +539,26 @@ const deepestModels = computed(() => {
 })
 
 function apply() {
+  // Pasa por la misma validación que la lectura de la URL: un precio fuera de rango no viaja.
   router.replace({
-    query: {
-      marca: draft.brand || undefined,
-      modelo: draft.model || undefined,
-      anio: draft.year ? String(draft.year) : undefined,
-      km: kmParam(draft.km),
-      version: draft.version || undefined,
-    },
+    query: carAppraisalQueryParams(
+      normalizeCarAppraisalQuery({
+        marca: draft.brand,
+        modelo: draft.model,
+        anio: draft.year ? String(draft.year) : '',
+        km: draft.km,
+        version: draft.version,
+        precio: draft.price,
+        combustible: draft.fuel ?? '',
+      })
+    ),
   })
 }
 
 const canonical = `https://cambio-uruguay.com${CAR_VALUATION_PATH}`
 const title = '¿Cuánto vale mi auto usado en Uruguay?'
 const description =
-  'Marca, modelo, año y kilómetros contra los avisos vigentes de Mercado Libre, Facebook y ocho webs de automotoras, corregido por kilometraje.'
+  'Tasá un auto usado con los avisos de hoy: cuánto se pide por modelo, año y km, si el precio que te piden está caro y cuánto cuesta tenerlo por mes.'
 
 useSeoMeta({
   title: `${title} | Cambio Uruguay`,
@@ -470,6 +624,16 @@ useHead({
   border: 1px solid rgba(var(--v-border-color), 0.2);
   border-radius: 12px;
   padding: 20px;
+}
+.valuation-panel {
+  border: 1px solid rgba(var(--v-border-color), 0.2);
+  border-radius: 12px;
+  padding: 20px;
+}
+.valuation-similar {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 16px;
 }
 .valuation-prices {
   display: grid;
