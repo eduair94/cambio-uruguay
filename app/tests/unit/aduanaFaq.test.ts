@@ -10,6 +10,7 @@ import {
   ADUANA_FAQ_LAST_REVIEWED,
   ADUANA_FAQ_POSTAL_VERIFIED_AT,
   ADUANA_FAQ_REGLAS_OCTUBRE_VERIFIED_AT,
+  ADUANA_FAQ_REGISTRO_EMISOR_VERIFIED_AT,
   ADUANA_FAQ_SOURCES,
   ADUANA_FAQS,
   aduanaFaqGroups,
@@ -125,6 +126,7 @@ describe('aduana FAQ catalogue', () => {
     expect(modified >= ADUANA_FAQ_CARGOS_OPERADOR_VERIFIED_AT).toBe(true)
     expect(modified >= ADUANA_FAQ_HECHOS_IMPORTACION_VERIFIED_AT).toBe(true)
     expect(modified >= ADUANA_FAQ_REGLAS_OCTUBRE_VERIFIED_AT).toBe(true)
+    expect(modified >= ADUANA_FAQ_REGISTRO_EMISOR_VERIFIED_AT).toBe(true)
     expect(modified).toBe(
       [
         ADUANA_FAQ_LAST_REVIEWED,
@@ -133,6 +135,7 @@ describe('aduana FAQ catalogue', () => {
         ADUANA_FAQ_CARGOS_OPERADOR_VERIFIED_AT,
         ADUANA_FAQ_HECHOS_IMPORTACION_VERIFIED_AT,
         ADUANA_FAQ_REGLAS_OCTUBRE_VERIFIED_AT,
+        ADUANA_FAQ_REGISTRO_EMISOR_VERIFIED_AT,
       ]
         .sort()
         .at(-1)
@@ -239,9 +242,8 @@ describe('aduana FAQ catalogue', () => {
     expect(ml.sourceIds).toContain('ml-paquete-cancelado')
     // Amazon's checkout takes a deposit; here the operator liquidates and pays before delivery.
     expect(ml.answer).toContain('hasta haber acreditado dicho pago')
-    // Absent from the DNA registry, with the reason — the registry only gates the US IVA relief.
-    expect(ml.answer).toMatch(/no figura en la nómina de vendedores extranjeros registrados/)
-    expect(ml.answer).toContain('desde China')
+    // The USA-specific registry only gates the US IVA relief.
+    expect(ml.answer).toContain('no se aplica a los envíos desde China')
     // The 5-unit cap is the platform's, and the answer must not launder it into the norm — the
     // catalogue elsewhere states there is no official number.
     expect(ml.answer).toContain('es una regla de la plataforma, no de la norma')
@@ -409,13 +411,32 @@ describe('aduana FAQ catalogue', () => {
       for (const id of ['vendedor-registrado', 'registrar-vendedor-extranjero']) {
         expect(faq(id).sourceIds, id).toContain('rg-dna-26-2026')
       }
-      // "Empieza a exigirse el 1.º de octubre" era futuro hasta el 30/9.
-      expect(faq('vendedor-registrado').answer).not.toMatch(/empieza a exigirse/)
-      expect(faq('vendedor-registrado').answer).toContain('3 de noviembre')
-      // El comprador sigue sin poder registrar a nadie, pero el operador postal sí puede pedirlo.
       expect(faq('registrar-vendedor-extranjero').answer).toContain('operador postal')
-      // La factura sola no alcanza: cuenta el emisor registrado.
-      expect(faq('origen-estados-unidos').shortAnswer).toContain('registro')
+    })
+
+    it('usa la fecha vigente y el emisor de la factura en lugar de una lista cerrada', () => {
+      expect(faq('vendedor-registrado').shortAnswer).toContain('1.º de febrero de 2027')
+      expect(faq('origen-estados-unidos').shortAnswer).toContain('1.º de febrero de 2027')
+      for (const id of [
+        'vendedor-registrado',
+        'origen-estados-unidos',
+        'tiendamia',
+        'mercado-libre-internacional',
+      ]) {
+        const entry = faq(id)
+        expect(entry.answer, id).toContain('1.º de febrero de 2027')
+        expect(entry.answer, id).toContain('US$ 200')
+        expect(entry.answer, id).not.toMatch(/ya se exige|3 de noviembre|United States Xpress/)
+        expect(entry.sourceIds, id).toContain('dna-franquicia')
+      }
+      expect(faq('vendedor-registrado').answer).toContain('la plataforma no alcanza')
+      const guide = readFileSync(
+        new URL('../../pages/franquicia-aduana-uruguay.vue', import.meta.url),
+        'utf8'
+      )
+      expect(guide).toContain(ADUANA_FAQ_SOURCES['dna-franquicia']!.url)
+      expect(guide.replace(/\s+/g, ' ')).toContain('no alcanza con que figure la plataforma')
+      expect(guide).not.toMatch(/Xipron|no está entre ellas/)
     })
   })
 })
