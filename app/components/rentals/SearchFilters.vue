@@ -196,373 +196,387 @@
           <p v-if="draft.term" class="rental-search__hint">{{ t('termHint') }}</p>
           <p v-if="furnitureChoice" class="rental-search__hint">{{ t('furnitureHint') }}</p>
         </fieldset>
-        <details
-          class="rental-search__group"
-          :open="costsOpen"
-          @toggle="costsOpen = ($event.target as HTMLDetailsElement).open"
-        >
-          <summary data-testid="rental-costs-toggle">
-            {{ t('totalAndExpenses') }}
-            <span v-if="costSummary" class="rental-search__selected">{{ costSummary }}</span>
-          </summary>
-          <div class="rental-search__fields">
-            <VTextField
-              v-model="draft.monthlyMax"
-              :label="t('monthlyMax')"
-              type="number"
-              min="0"
-              inputmode="numeric"
-              clearable
-              v-bind="numberField('monthlyMax')"
-              data-testid="rental-filter-monthlyMax"
-              class="rental-search__wide"
-            />
-            <VTextField
-              v-model="draft.expensesMax"
-              :label="t('expensesMax')"
-              type="number"
-              min="0"
-              inputmode="numeric"
-              clearable
-              v-bind="numberField('expensesMax')"
-              data-testid="rental-filter-expensesMax"
-              class="rental-search__wide"
-            />
-          </div>
-          <p class="rental-search__hint">{{ t('monthlyHint') }}</p>
-          <VCheckbox
-            v-model="noExpenses"
-            :label="t('noExpenses')"
-            hide-details
-            density="compact"
-            color="primary"
-          />
-          <VCheckbox
-            v-model="draft.withExpenses"
-            :label="t('expensesKnown')"
-            hide-details
-            density="compact"
-            color="primary"
-          />
-          <VCheckbox
-            v-model="draft.hideStayPrices"
-            :label="t('hideStayPrices')"
-            hide-details
-            density="compact"
-            color="primary"
-            data-testid="rental-filter-hideStayPrices"
-          />
-          <p v-if="draft.hideStayPrices" class="rental-search__hint">
-            {{ t('hideStayPricesHint') }}
-          </p>
-        </details>
-        <details
-          id="rental-advanced"
-          class="rental-search__group"
-          :open="advancedOpen"
-          @toggle="advancedOpen = ($event.target as HTMLDetailsElement).open"
-        >
-          <summary data-testid="rental-advanced-toggle">
-            {{ t('features') }}
-            <span v-if="featureSummary" class="rental-search__selected">{{ featureSummary }}</span>
-          </summary>
-          <div class="rental-search__fields">
-            <VSelect
-              v-model="draft.bathrooms"
-              :items="bathroomItems"
-              :label="t('bathrooms')"
-              v-bind="field"
-              class="rental-search__wide"
-            />
-            <VTextField
-              v-model="draft.areaMin"
-              :label="t('areaMin')"
-              type="number"
-              min="0"
-              inputmode="numeric"
-              clearable
-              v-bind="numberField('areaMin')"
-              data-testid="rental-filter-areaMin"
-            />
-            <VTextField
-              v-model="draft.areaMax"
-              :label="t('areaMax')"
-              type="number"
-              min="0"
-              inputmode="numeric"
-              clearable
-              v-bind="numberField('areaMax')"
-              data-testid="rental-filter-areaMax"
-            />
-            <VTextField
-              v-model="draft.q"
-              :label="t('text')"
-              maxlength="80"
-              clearable
-              v-bind="field"
-              class="rental-search__wide"
-            />
-            <VTextField
-              v-model="excludeWordsText"
-              :label="t('excludeWords')"
-              maxlength="400"
-              clearable
-              v-bind="field"
-              class="rental-search__wide"
-              data-testid="rental-filter-excludeWords"
-            />
-          </div>
-          <p class="rental-search__hint">{{ t('excludeWordsHint') }}</p>
-          <div class="rental-search__checks">
-            <VCheckbox
-              v-model="draft.pets"
-              :label="t('pets')"
-              hide-details
-              density="compact"
-              color="primary"
-            />
-            <VCheckbox
-              v-model="draft.parking"
-              :label="t('parking')"
-              hide-details
-              density="compact"
-              color="primary"
-            />
-          </div>
-          <!-- Sólo el 7,9 % de los avisos declara mascotas (8/11/2026): marcarlo deja afuera al resto
-               sin que la página lo dijera. La línea nombra el filtro: en la misma fila está también
-               "Con garaje", y un "lo" suelto se leía como si fuera ése. -->
-          <p class="rental-search__hint" data-testid="rental-filter-declared-hint">
-            {{ t('petsDeclaredHint') }}
-          </p>
-          <VSelect
-            v-model="draft.amenities"
-            :items="amenityItems"
-            :label="t('amenities')"
-            v-bind="field"
-            multiple
-            chips
-            closable-chips
-            clearable
-            class="mt-2"
-            data-testid="rental-filter-amenities"
-          />
-          <p class="rental-search__hint">{{ t('amenitiesHint') }}</p>
-        </details>
-        <details
-          class="rental-search__group"
-          :open="conditionsOpen"
-          @toggle="conditionsOpen = ($event.target as HTMLDetailsElement).open"
-        >
-          <summary data-testid="rental-conditions-toggle">
-            {{ t('conditions') }}
-            <span v-if="conditionSummary" class="rental-search__selected">{{
-              conditionSummary
-            }}</span>
-          </summary>
-          <VCheckbox
-            v-model="draft.owner"
-            :label="t('owner')"
-            hide-details
-            density="compact"
-            color="primary"
-          />
-          <VSelect
-            v-model="draft.guarantees"
-            :items="guaranteeItems"
-            :label="t('guarantee')"
-            v-bind="field"
-            multiple
-            chips
-            closable-chips
-            clearable
-          />
-          <p class="rental-search__hint" data-testid="rental-filter-conditions-hint">
-            {{ t('conditionsDeclaredHint') }} {{ t('guaranteeHint') }}
-          </p>
-        </details>
-        <details
-          class="rental-search__group"
-          :open="servicesOpen"
-          @toggle="servicesOpen = ($event.target as HTMLDetailsElement).open"
-        >
-          <summary data-testid="rental-services-toggle">
-            {{ t('neighborhoodServices') }}
-            <span v-if="serviceSummary" class="rental-search__selected">{{ serviceSummary }}</span>
-          </summary>
-          <p class="rental-search__hint rental-search__hint--lead">{{ t('servicesHint') }}</p>
-          <ul class="rental-search__services" data-testid="rental-filter-services">
-            <li
-              v-for="option in serviceOptions"
-              :key="option.attribute"
-              class="rental-search__service"
-              :class="{ 'rental-search__service--off': !serviceRange(option) }"
-              :data-testid="`rental-service-${option.attribute}`"
-            >
-              <div class="rental-search__service-head">
-                <span
-                  :id="`rental-service-${option.attribute}-name`"
-                  class="rental-search__service-name"
-                  >{{ t(`service-${option.attribute}`) }}</span
-                >
-                <span
-                  class="rental-search__service-limit"
-                  :data-testid="`rental-service-${option.attribute}-limit`"
-                  >{{ serviceLimit(option) }}</span
-                >
+        <!-- Los seis grupos plegables: un VExpansionPanels `multiple` (cada uno se abre aparte) y
+             `eager` (los campos están en el DOM aunque el grupo esté cerrado: la validación nativa
+             y `revealInvalidField` los encuentran). -->
+        <VExpansionPanels v-model="openGroups" multiple eager class="rental-search__groups">
+          <VExpansionPanel value="costs" data-filter-group="costs">
+            <VExpansionPanelTitle data-testid="rental-costs-toggle">
+              <span class="rental-search__title">
+                {{ t('totalAndExpenses') }}
+                <span v-if="costSummary" class="rental-search__selected">{{ costSummary }}</span>
+              </span>
+            </VExpansionPanelTitle>
+            <VExpansionPanelText>
+              <div class="rental-search__fields">
+                <VTextField
+                  v-model="draft.monthlyMax"
+                  :label="t('monthlyMax')"
+                  type="number"
+                  min="0"
+                  inputmode="numeric"
+                  clearable
+                  v-bind="numberField('monthlyMax')"
+                  data-testid="rental-filter-monthlyMax"
+                  class="rental-search__wide"
+                />
+                <VTextField
+                  v-model="draft.expensesMax"
+                  :label="t('expensesMax')"
+                  type="number"
+                  min="0"
+                  inputmode="numeric"
+                  clearable
+                  v-bind="numberField('expensesMax')"
+                  data-testid="rental-filter-expensesMax"
+                  class="rental-search__wide"
+                />
               </div>
-              <template v-if="serviceRange(option)">
-                <VSlider
-                  :model-value="serviceValue(option)"
-                  :min="serviceRange(option)!.min"
-                  :max="serviceRange(option)!.max"
-                  :step="1"
-                  :ticks="serviceTicks(option)"
-                  show-ticks="always"
-                  tick-size="3"
-                  track-size="3"
-                  thumb-size="16"
+              <p class="rental-search__hint">{{ t('monthlyHint') }}</p>
+              <VCheckbox
+                v-model="noExpenses"
+                :label="t('noExpenses')"
+                hide-details
+                density="compact"
+                color="primary"
+              />
+              <VCheckbox
+                v-model="draft.withExpenses"
+                :label="t('expensesKnown')"
+                hide-details
+                density="compact"
+                color="primary"
+              />
+              <VCheckbox
+                v-model="draft.hideStayPrices"
+                :label="t('hideStayPrices')"
+                hide-details
+                density="compact"
+                color="primary"
+                data-testid="rental-filter-hideStayPrices"
+              />
+              <p v-if="draft.hideStayPrices" class="rental-search__hint">
+                {{ t('hideStayPricesHint') }}
+              </p>
+            </VExpansionPanelText>
+          </VExpansionPanel>
+          <VExpansionPanel id="rental-advanced" value="advanced" data-filter-group="advanced">
+            <VExpansionPanelTitle data-testid="rental-advanced-toggle">
+              <span class="rental-search__title">
+                {{ t('features') }}
+                <span v-if="featureSummary" class="rental-search__selected">{{
+                  featureSummary
+                }}</span>
+              </span>
+            </VExpansionPanelTitle>
+            <VExpansionPanelText>
+              <div class="rental-search__fields">
+                <VSelect
+                  v-model="draft.bathrooms"
+                  :items="bathroomItems"
+                  :label="t('bathrooms')"
+                  v-bind="field"
+                  class="rental-search__wide"
+                />
+                <VTextField
+                  v-model="draft.areaMin"
+                  :label="t('areaMin')"
+                  type="number"
+                  min="0"
+                  inputmode="numeric"
+                  clearable
+                  v-bind="numberField('areaMin')"
+                  data-testid="rental-filter-areaMin"
+                />
+                <VTextField
+                  v-model="draft.areaMax"
+                  :label="t('areaMax')"
+                  type="number"
+                  min="0"
+                  inputmode="numeric"
+                  clearable
+                  v-bind="numberField('areaMax')"
+                  data-testid="rental-filter-areaMax"
+                />
+                <VTextField
+                  v-model="draft.q"
+                  :label="t('text')"
+                  maxlength="80"
+                  clearable
+                  v-bind="field"
+                  class="rental-search__wide"
+                />
+                <VTextField
+                  v-model="excludeWordsText"
+                  :label="t('excludeWords')"
+                  maxlength="400"
+                  clearable
+                  v-bind="field"
+                  class="rental-search__wide"
+                  data-testid="rental-filter-excludeWords"
+                />
+              </div>
+              <p class="rental-search__hint">{{ t('excludeWordsHint') }}</p>
+              <div class="rental-search__checks">
+                <VCheckbox
+                  v-model="draft.pets"
+                  :label="t('pets')"
                   hide-details
                   density="compact"
                   color="primary"
-                  class="rental-search__service-slider"
-                  :aria-labelledby="`rental-service-${option.attribute}-name`"
-                  :data-testid="`rental-service-${option.attribute}-slider`"
-                  @update:model-value="setServiceMax(option, $event)"
                 />
-                <p class="rental-search__service-note">
-                  <span :data-testid="`rental-service-${option.attribute}-keeps`">{{
-                    serviceKeeps(option)
-                  }}</span>
-                  <button
-                    v-if="option.low !== null"
-                    type="button"
-                    class="rental-search__service-third"
-                    :data-testid="`rental-service-${option.attribute}-third`"
-                    @click="setServiceMax(option, Math.floor(option.low))"
-                  >
-                    {{ t('serviceThird', { n: serviceNumber(Math.floor(option.low)) }) }}
-                  </button>
-                </p>
-                <p
-                  v-if="serviceFootnote(option)"
-                  class="rental-search__service-note rental-search__service-note--foot"
-                  :data-testid="`rental-service-${option.attribute}-foot`"
+                <VCheckbox
+                  v-model="draft.parking"
+                  :label="t('parking')"
+                  hide-details
+                  density="compact"
+                  color="primary"
+                />
+              </div>
+              <!-- Sólo el 7,9 % de los avisos declara mascotas (8/11/2026): marcarlo deja afuera al resto
+               sin que la página lo dijera. La línea nombra el filtro: en la misma fila está también
+               "Con garaje", y un "lo" suelto se leía como si fuera ése. -->
+              <p class="rental-search__hint" data-testid="rental-filter-declared-hint">
+                {{ t('petsDeclaredHint') }}
+              </p>
+              <VSelect
+                v-model="draft.amenities"
+                :items="amenityItems"
+                :label="t('amenities')"
+                v-bind="field"
+                multiple
+                chips
+                closable-chips
+                clearable
+                class="mt-2"
+                data-testid="rental-filter-amenities"
+              />
+              <p class="rental-search__hint">{{ t('amenitiesHint') }}</p>
+            </VExpansionPanelText>
+          </VExpansionPanel>
+          <VExpansionPanel value="conditions" data-filter-group="conditions">
+            <VExpansionPanelTitle data-testid="rental-conditions-toggle">
+              <span class="rental-search__title">
+                {{ t('conditions') }}
+                <span v-if="conditionSummary" class="rental-search__selected">{{
+                  conditionSummary
+                }}</span>
+              </span>
+            </VExpansionPanelTitle>
+            <VExpansionPanelText>
+              <VCheckbox
+                v-model="draft.owner"
+                :label="t('owner')"
+                hide-details
+                density="compact"
+                color="primary"
+              />
+              <VSelect
+                v-model="draft.guarantees"
+                :items="guaranteeItems"
+                :label="t('guarantee')"
+                v-bind="field"
+                multiple
+                chips
+                closable-chips
+                clearable
+              />
+              <p class="rental-search__hint" data-testid="rental-filter-conditions-hint">
+                {{ t('conditionsDeclaredHint') }} {{ t('guaranteeHint') }}
+              </p>
+            </VExpansionPanelText>
+          </VExpansionPanel>
+          <VExpansionPanel value="services" data-filter-group="services">
+            <VExpansionPanelTitle data-testid="rental-services-toggle">
+              <span class="rental-search__title">
+                {{ t('neighborhoodServices') }}
+                <span v-if="serviceSummary" class="rental-search__selected">{{
+                  serviceSummary
+                }}</span>
+              </span>
+            </VExpansionPanelTitle>
+            <VExpansionPanelText>
+              <p class="rental-search__hint rental-search__hint--lead">{{ t('servicesHint') }}</p>
+              <ul class="rental-search__services" data-testid="rental-filter-services">
+                <li
+                  v-for="option in serviceOptions"
+                  :key="option.attribute"
+                  class="rental-search__service"
+                  :class="{ 'rental-search__service--off': !serviceRange(option) }"
+                  :data-testid="`rental-service-${option.attribute}`"
                 >
-                  {{ serviceFootnote(option) }}
-                </p>
-              </template>
-            </li>
-          </ul>
-          <p v-if="servicesMounted && serviceFilters.error.value" class="rental-search__hint">
-            {{ t('servicesUnavailable') }}
-          </p>
-          <NuxtLink :to="localePath('/barrios-alquileres-uruguay')" class="rental-search__link">{{
-            t('servicesMap')
-          }}</NuxtLink>
-        </details>
-        <details
-          class="rental-search__group"
-          :open="sourceOpen"
-          @toggle="sourceOpen = ($event.target as HTMLDetailsElement).open"
-        >
-          <summary data-testid="rental-source-toggle">
-            {{ t('sourceAndAvailability') }}
-            <span v-if="sourceSummary" class="rental-search__selected">{{ sourceSummary }}</span>
-          </summary>
-          <PropertyAgencyFilter v-model="draft.agency" />
-          <div class="rental-search__fields">
-            <VSelect
-              v-model="draft.source"
-              :items="sourceItems"
-              :label="t('source')"
-              v-bind="field"
-              class="rental-search__wide"
-            />
-            <VSelect
-              v-if="!draft.source"
-              v-model="draft.excludeSources"
-              :items="excludeSourceItems"
-              :label="t('excludeSources')"
-              multiple
-              chips
-              closable-chips
-              clearable
-              v-bind="field"
-              class="rental-search__wide"
-              data-testid="rental-filter-excludeSources"
-            />
-            <VSelect
-              v-model="draft.currency"
-              :items="currencyItems"
-              :label="t('currency')"
-              v-bind="field"
-              class="rental-search__wide"
-            />
-            <VSelect
-              v-model="draft.availability"
-              :items="availabilityItems"
-              :label="availabilityCopy.filter"
-              v-bind="field"
-              class="rental-search__wide"
-            />
-          </div>
-          <p v-if="!draft.source && draft.excludeSources.length" class="rental-search__hint">
-            {{ t('excludeSourcesHint') }}
-          </p>
-          <p class="rental-search__hint">{{ availabilityCopy.filterHint }}</p>
-          <VCheckbox
-            v-model="draft.multi"
-            :label="t('multi')"
-            hide-details
-            density="compact"
-            color="primary"
-          />
-        </details>
-        <details
-          class="rental-search__group"
-          :open="nearbyOpen"
-          @toggle="nearbyOpen = ($event.target as HTMLDetailsElement).open"
-        >
-          <summary data-testid="rental-nearby-toggle">
-            {{ t('nearby') }}
-            <span v-if="nearbySummary" class="rental-search__selected">{{ nearbySummary }}</span>
-          </summary>
-          <div class="rental-search__fields">
-            <VSelect
-              v-model="institution"
-              :items="mutualistaItems"
-              :label="t('institution')"
-              clearable
-              v-bind="field"
-              class="rental-search__wide"
-              @update:model-value="draft.sedes = []"
-            />
-            <VSelect
-              v-model="draft.sedes"
-              :items="sedeItems"
-              :label="t('branches')"
-              v-bind="field"
-              :disabled="!institution"
-              multiple
-              chips
-              closable-chips
-              clearable
-              class="rental-search__wide"
-            />
-          </div>
-          <VSlider
-            v-model="draft.radioKm"
-            :label="t('radius', { n: draft.radioKm })"
-            :min="0.3"
-            :max="5"
-            :step="0.1"
-            :disabled="!draft.sedes.length"
-            hide-details
-            class="mt-4"
-          />
-          <p class="rental-search__hint">{{ t('nearbyHint') }}</p>
-        </details>
+                  <div class="rental-search__service-head">
+                    <span
+                      :id="`rental-service-${option.attribute}-name`"
+                      class="rental-search__service-name"
+                      >{{ t(`service-${option.attribute}`) }}</span
+                    >
+                    <span
+                      class="rental-search__service-limit"
+                      :data-testid="`rental-service-${option.attribute}-limit`"
+                      >{{ serviceLimit(option) }}</span
+                    >
+                  </div>
+                  <template v-if="serviceRange(option)">
+                    <VSlider
+                      :model-value="serviceValue(option)"
+                      :min="serviceRange(option)!.min"
+                      :max="serviceRange(option)!.max"
+                      :step="1"
+                      :ticks="serviceTicks(option)"
+                      show-ticks="always"
+                      tick-size="3"
+                      track-size="3"
+                      thumb-size="16"
+                      hide-details
+                      density="compact"
+                      color="primary"
+                      class="rental-search__service-slider"
+                      :aria-labelledby="`rental-service-${option.attribute}-name`"
+                      :data-testid="`rental-service-${option.attribute}-slider`"
+                      @update:model-value="setServiceMax(option, $event)"
+                    />
+                    <p class="rental-search__service-note">
+                      <span :data-testid="`rental-service-${option.attribute}-keeps`">{{
+                        serviceKeeps(option)
+                      }}</span>
+                      <button
+                        v-if="option.low !== null"
+                        type="button"
+                        class="rental-search__service-third"
+                        :data-testid="`rental-service-${option.attribute}-third`"
+                        @click="setServiceMax(option, Math.floor(option.low))"
+                      >
+                        {{ t('serviceThird', { n: serviceNumber(Math.floor(option.low)) }) }}
+                      </button>
+                    </p>
+                    <p
+                      v-if="serviceFootnote(option)"
+                      class="rental-search__service-note rental-search__service-note--foot"
+                      :data-testid="`rental-service-${option.attribute}-foot`"
+                    >
+                      {{ serviceFootnote(option) }}
+                    </p>
+                  </template>
+                </li>
+              </ul>
+              <p v-if="servicesMounted && serviceFilters.error.value" class="rental-search__hint">
+                {{ t('servicesUnavailable') }}
+              </p>
+              <NuxtLink
+                :to="localePath('/barrios-alquileres-uruguay')"
+                class="rental-search__link"
+                >{{ t('servicesMap') }}</NuxtLink
+              >
+            </VExpansionPanelText>
+          </VExpansionPanel>
+          <VExpansionPanel value="source" data-filter-group="source">
+            <VExpansionPanelTitle data-testid="rental-source-toggle">
+              <span class="rental-search__title">
+                {{ t('sourceAndAvailability') }}
+                <span v-if="sourceSummary" class="rental-search__selected">{{
+                  sourceSummary
+                }}</span>
+              </span>
+            </VExpansionPanelTitle>
+            <VExpansionPanelText>
+              <PropertyAgencyFilter v-model="draft.agency" />
+              <div class="rental-search__fields">
+                <VSelect
+                  v-model="draft.source"
+                  :items="sourceItems"
+                  :label="t('source')"
+                  v-bind="field"
+                  class="rental-search__wide"
+                />
+                <VSelect
+                  v-if="!draft.source"
+                  v-model="draft.excludeSources"
+                  :items="excludeSourceItems"
+                  :label="t('excludeSources')"
+                  multiple
+                  chips
+                  closable-chips
+                  clearable
+                  v-bind="field"
+                  class="rental-search__wide"
+                  data-testid="rental-filter-excludeSources"
+                />
+                <VSelect
+                  v-model="draft.currency"
+                  :items="currencyItems"
+                  :label="t('currency')"
+                  v-bind="field"
+                  class="rental-search__wide"
+                />
+                <VSelect
+                  v-model="draft.availability"
+                  :items="availabilityItems"
+                  :label="availabilityCopy.filter"
+                  v-bind="field"
+                  class="rental-search__wide"
+                />
+              </div>
+              <p v-if="!draft.source && draft.excludeSources.length" class="rental-search__hint">
+                {{ t('excludeSourcesHint') }}
+              </p>
+              <p class="rental-search__hint">{{ availabilityCopy.filterHint }}</p>
+              <VCheckbox
+                v-model="draft.multi"
+                :label="t('multi')"
+                hide-details
+                density="compact"
+                color="primary"
+              />
+            </VExpansionPanelText>
+          </VExpansionPanel>
+          <VExpansionPanel value="nearby" data-filter-group="nearby">
+            <VExpansionPanelTitle data-testid="rental-nearby-toggle">
+              <span class="rental-search__title">
+                {{ t('nearby') }}
+                <span v-if="nearbySummary" class="rental-search__selected">{{
+                  nearbySummary
+                }}</span>
+              </span>
+            </VExpansionPanelTitle>
+            <VExpansionPanelText>
+              <div class="rental-search__fields">
+                <VSelect
+                  v-model="institution"
+                  :items="mutualistaItems"
+                  :label="t('institution')"
+                  clearable
+                  v-bind="field"
+                  class="rental-search__wide"
+                  @update:model-value="draft.sedes = []"
+                />
+                <VSelect
+                  v-model="draft.sedes"
+                  :items="sedeItems"
+                  :label="t('branches')"
+                  v-bind="field"
+                  :disabled="!institution"
+                  multiple
+                  chips
+                  closable-chips
+                  clearable
+                  class="rental-search__wide"
+                />
+              </div>
+              <VSlider
+                v-model="draft.radioKm"
+                :label="t('radius', { n: draft.radioKm })"
+                :min="0.3"
+                :max="5"
+                :step="0.1"
+                :disabled="!draft.sedes.length"
+                hide-details
+                class="mt-4"
+              />
+              <p class="rental-search__hint">{{ t('nearbyHint') }}</p>
+            </VExpansionPanelText>
+          </VExpansionPanel>
+        </VExpansionPanels>
         <p class="rental-search__hint">{{ t('knownHint') }}</p>
       </div>
       <footer class="rental-search__footer">
@@ -633,42 +647,45 @@ const availabilityItems = computed(() =>
   }))
 )
 const dialogHeading = ref<HTMLElement | null>(null)
-const advancedOpen = ref(
-  !props.mobile &&
-    Boolean(
-      props.query.q ||
-      props.query.bathrooms !== null ||
-      props.query.areaMin !== null ||
-      props.query.areaMax !== null ||
-      props.query.parking ||
-      props.query.pets ||
-      props.query.amenities.length ||
-      props.query.excludeWords?.length
-    )
+// The six collapsible groups. On desktop a group starts open when the query already uses it; on
+// mobile every group starts closed and its title shows what is active.
+type FilterGroup = 'costs' | 'advanced' | 'conditions' | 'services' | 'source' | 'nearby'
+const initialGroups: Record<FilterGroup, boolean> = {
+  advanced: Boolean(
+    props.query.q ||
+    props.query.bathrooms !== null ||
+    props.query.areaMin !== null ||
+    props.query.areaMax !== null ||
+    props.query.parking ||
+    props.query.pets ||
+    props.query.amenities.length ||
+    props.query.excludeWords?.length
+  ),
+  costs:
+    props.query.monthlyMax !== null ||
+    props.query.expensesMax !== null ||
+    props.query.withExpenses ||
+    Boolean(props.query.hideStayPrices),
+  conditions: Boolean(props.query.guarantees.length || props.query.owner),
+  source: Boolean(
+    props.query.source ||
+    props.query.excludeSources?.length ||
+    props.query.agency ||
+    props.query.currency ||
+    props.query.availability !== 'all' ||
+    props.query.multi
+  ),
+  nearby: Boolean(props.query.sedes.length),
+  services: Boolean(props.query.servicios?.length),
+}
+const openGroups = ref<FilterGroup[]>(
+  props.mobile
+    ? []
+    : (Object.keys(initialGroups) as FilterGroup[]).filter(group => initialGroups[group])
 )
-const costsOpen = ref(
-  !props.mobile &&
-    (props.query.monthlyMax !== null ||
-      props.query.expensesMax !== null ||
-      props.query.withExpenses ||
-      Boolean(props.query.hideStayPrices))
-)
-const conditionsOpen = ref(
-  !props.mobile && Boolean(props.query.guarantees.length || props.query.owner)
-)
-const sourceOpen = ref(
-  !props.mobile &&
-    Boolean(
-      props.query.source ||
-      props.query.excludeSources?.length ||
-      props.query.agency ||
-      props.query.currency ||
-      props.query.availability !== 'all' ||
-      props.query.multi
-    )
-)
-const nearbyOpen = ref(!props.mobile && Boolean(props.query.sedes.length))
-const servicesOpen = ref(!props.mobile && Boolean(props.query.servicios?.length))
+function openGroup(group: FilterGroup) {
+  if (!openGroups.value.includes(group)) openGroups.value = [...openGroups.value, group]
+}
 const localePath = useLocalePath()
 // Which neighbourhood-service filters exist right now; loaded on the client, never blocks the form.
 const serviceFilters = useFetch<{
@@ -923,7 +940,7 @@ watch(
     stopViewport()
     if (!open) return
     draft.value = copy(props.query)
-    // Keep the user's disclosure state. Active criteria remain visible in each summary.
+    // Keep the user's open/closed groups. Active criteria remain visible in each group's title.
     institution.value =
       MUTUALISTA_SEDES.find(s => s.osmId === props.query.sedes[0])?.mutualista || ''
     syncViewport()
@@ -1156,22 +1173,27 @@ const nearbySummary = computed(() =>
     ? `${t('branches')}: ${draft.value.sedes.length} · ${t('radius', { n: draft.value.radioKm })}`
     : ''
 )
+let invalidPending: HTMLInputElement | null = null
 function revealInvalidField(event: Event) {
-  // Native number validation runs before submit. Open synchronously so the browser
-  // can focus a negative or incomplete numeric value even in a collapsed group.
+  // Native number validation runs before submit and fires `invalid` on every bad field, in order.
+  // A closed panel hides its fields (display: none) and the browser cannot focus them: open the
+  // first bad field's group and focus it once Vue has rendered the panel open.
+  if (invalidPending) return
   const input = event.target as HTMLInputElement
-  const group = input.closest<HTMLDetailsElement>('details')
-  if (!group) return
-  if (group.id === 'rental-advanced') advancedOpen.value = true
-  else costsOpen.value = true
-  group.open = true
+  invalidPending = input
+  const group = input.closest<HTMLElement>('[data-filter-group]')?.dataset.filterGroup
+  if (group) openGroup(group as FilterGroup)
+  nextTick(() => {
+    invalidPending?.focus()
+    invalidPending = null
+  })
 }
 async function submit() {
   if (hasErrors.value) {
     const first = numericKeys.find(key => errors.value[key])
     // A collapsed invalid field must become reachable before moving focus to it.
-    if (first === 'monthlyMax' || first === 'expensesMax') costsOpen.value = true
-    if (first === 'areaMin' || first === 'areaMax') advancedOpen.value = true
+    if (first === 'monthlyMax' || first === 'expensesMax') openGroup('costs')
+    if (first === 'areaMin' || first === 'areaMax') openGroup('advanced')
     await nextTick()
     document
       .querySelector<HTMLInputElement>(`[data-testid="rental-filter-${first}"] input`)
@@ -1187,13 +1209,7 @@ function reset() {
   draft.value = copy(normalizeRentalQuery())
   excludeWordsText.value = ''
   institution.value = ''
-  advancedOpen.value =
-    costsOpen.value =
-    conditionsOpen.value =
-    servicesOpen.value =
-    sourceOpen.value =
-    nearbyOpen.value =
-      false
+  openGroups.value = []
   if (!props.mobile) emit('clear')
 }
 function clearNeighborhoods() {
@@ -1210,15 +1226,12 @@ function clearNeighborhoods() {
 .rental-search .rental-search__primary {
   border-top: 0;
 }
-.rental-search__group {
-  border-top: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
+.rental-search__groups {
   margin-top: 16px;
 }
-.rental-search__group > summary {
-  min-height: 48px;
-  padding-block: 12px;
-  cursor: pointer;
-  font-weight: 700;
+.rental-search__title {
+  display: block;
+  min-width: 0;
 }
 .rental-search__selected {
   display: block;
@@ -1228,16 +1241,6 @@ function clearNeighborhoods() {
   line-height: 1.5;
   overflow-wrap: anywhere;
   color: rgba(var(--v-theme-on-surface), 0.8);
-}
-.rental-search__group > summary:focus-visible {
-  outline: 2px solid rgb(var(--v-theme-link));
-  outline-offset: 2px;
-}
-.rental-search__group[open] {
-  padding-bottom: 8px;
-}
-.rental-search__group[open] > summary {
-  margin-bottom: 8px;
 }
 .rental-search {
   display: flex;

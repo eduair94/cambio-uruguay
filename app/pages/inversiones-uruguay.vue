@@ -346,16 +346,13 @@
         <li v-for="item in GLETIR_SAFETY_ANALYSIS.checklist" :key="item">{{ item }}</li>
       </ol>
 
-      <details class="gletir-sources">
-        <summary class="text-body-2 font-weight-bold">
-          Ver fuentes primarias de este análisis
-        </summary>
-        <ul class="inversiones-sources mt-2">
+      <CollapsibleSection class="gletir-sources" title="Ver fuentes primarias de este análisis">
+        <ul class="inversiones-sources">
           <li v-for="source in GLETIR_SAFETY_ANALYSIS.sources" :key="source.url">
             <a :href="source.url" target="_blank" rel="noopener noreferrer">{{ source.label }}</a>
           </li>
         </ul>
-      </details>
+      </CollapsibleSection>
     </VCard>
 
     <!-- Custodia e insolvencia del intermediario -->
@@ -453,16 +450,13 @@
         <li v-for="item in CUSTODY_INSOLVENCY.checklist" :key="item">{{ item }}</li>
       </ol>
 
-      <details class="gletir-sources">
-        <summary class="text-body-2 font-weight-bold">
-          Ver fuentes primarias de esta sección
-        </summary>
-        <ul class="inversiones-sources mt-2">
+      <CollapsibleSection class="gletir-sources" title="Ver fuentes primarias de esta sección">
+        <ul class="inversiones-sources">
           <li v-for="source in CUSTODY_INSOLVENCY.sources" :key="source.url">
             <a :href="source.url" target="_blank" rel="noopener noreferrer">{{ source.label }}</a>
           </li>
         </ul>
-      </details>
+      </CollapsibleSection>
     </VCard>
 
     <!-- AFAP editorial section -->
@@ -1116,11 +1110,6 @@ useHead(() => ({
 
 .gletir-list li + li {
   margin-top: 0.55rem;
-}
-
-.gletir-sources summary {
-  color: rgb(var(--v-theme-link));
-  cursor: pointer;
 }
 
 .v-theme--light .gletir-detail,

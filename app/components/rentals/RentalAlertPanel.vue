@@ -62,10 +62,9 @@
         <VAlert v-if="item.filtersOutdated" type="warning" variant="tonal" density="compact">{{
           t('filtersOutdated')
         }}</VAlert>
-        <details v-else>
-          <summary>{{ t('summary') }}</summary>
+        <CollapsibleSection v-else class="rental-alert-panel__summary" :title="t('summary')">
           <RentalAlertSummary :kind="item.kind" :filters="item.filters" />
-        </details>
+        </CollapsibleSection>
         <p class="rental-alert-panel__hint">
           {{
             item.lastNotifiedAt
@@ -257,13 +256,8 @@ watch(
   color: rgb(var(--v-theme-primary));
   font-weight: 700;
 }
-.rental-alert-panel details {
+.rental-alert-panel__summary {
   margin-top: 16px;
-}
-.rental-alert-panel summary {
-  cursor: pointer;
-  min-height: 44px;
-  padding-block: 10px;
 }
 .rental-alert-panel__actions {
   display: flex;
@@ -279,9 +273,5 @@ watch(
 .rental-alert-panel :deep(.v-btn__content) {
   white-space: normal;
   text-align: center;
-}
-.rental-alert-panel summary:focus-visible {
-  outline: 2px solid rgb(var(--v-theme-primary));
-  outline-offset: 3px;
 }
 </style>

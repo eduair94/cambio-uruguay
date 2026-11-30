@@ -118,19 +118,18 @@
     />
     <!--
       Lo de arriba es con lo que se empieza (qué moto, de qué cilindrada, de qué año, a qué precio).
-      El resto vive acá adentro, cerrado y sin montar, como en autos: abre solo si ya hay alguno
-      puesto, así un filtro vigente nunca queda escondido.
+      El resto vive en este plegable, cerrado y sin montar hasta la primera vez que se abre
+      (`:eager="false"`), como en autos: abre solo si ya hay alguno puesto, así un filtro vigente
+      nunca queda escondido.
     -->
-    <details
-      class="moto-filters__group"
-      :open="moreOpen"
-      @toggle="moreOpen = ($event.target as HTMLDetailsElement).open"
-    >
-      <summary data-testid="moto-filters-more">
-        Más filtros
-        <span v-if="moreCount" class="moto-filters__count">({{ moreCount }})</span>
-      </summary>
-      <div v-if="moreOpen" class="moto-filters__group-fields">
+    <CollapsibleSection v-model:open="moreOpen" class="moto-filters__group" :eager="false">
+      <template #title>
+        <span data-testid="moto-filters-more">
+          Más filtros
+          <span v-if="moreCount" class="moto-filters__count">({{ moreCount }})</span>
+        </span>
+      </template>
+      <div class="moto-filters__group-fields">
         <VSelect
           v-model="draft.departamento"
           :items="departmentItems"
@@ -194,7 +193,7 @@
           menciona, no que la moto esté libre.
         </p>
       </div>
-    </details>
+    </CollapsibleSection>
   </CarsFilterPanel>
 </template>
 
@@ -359,44 +358,7 @@ function clear() {
   gap: 8px;
 }
 .moto-filters__group {
-  border-top: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
   margin-top: 4px;
-}
-.moto-filters__group > summary {
-  min-height: 48px;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding-block: 12px;
-  cursor: pointer;
-  font-weight: 700;
-  font-size: 0.875rem;
-  list-style: none;
-}
-.moto-filters__group > summary::-webkit-details-marker {
-  display: none;
-}
-.moto-filters__group > summary::after {
-  content: '';
-  margin-left: auto;
-  width: 9px;
-  height: 9px;
-  border-right: 2px solid currentColor;
-  border-bottom: 2px solid currentColor;
-  transform: translateY(-2px) rotate(45deg);
-  transition: transform 150ms ease;
-}
-.moto-filters__group[open] > summary::after {
-  transform: translateY(2px) rotate(225deg);
-}
-@media (prefers-reduced-motion: reduce) {
-  .moto-filters__group > summary::after {
-    transition: none;
-  }
-}
-.moto-filters__group > summary:focus-visible {
-  outline: 2px solid rgb(var(--v-theme-link));
-  outline-offset: 2px;
 }
 .moto-filters__count {
   font-weight: 400;

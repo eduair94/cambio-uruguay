@@ -284,12 +284,14 @@ FORM: Inline estimator within the rental analysis page, with a responsive compar
         <h4>{{ t(result.status === 'dispersed' ? 'dispersed' : 'insufficient') }}</h4>
         <p v-if="result.reason">{{ t(result.reason) }}</p>
       </div>
-      <details
+      <!-- Abierto cuando no hay estimación: ahí la selección ES la explicación. Un resultado nuevo
+           vuelve a decidir; mientras no cambie, queda como lo dejó el lector. -->
+      <CollapsibleSection
         v-if="result.diagnostics"
         class="rent-estimator__selection"
+        :title="t('selectionTitle')"
         :open="result.status !== 'supported'"
       >
-        <summary>{{ t('selectionTitle') }}</summary>
         <p>{{ t('selectionIntro') }}</p>
         <ol class="rent-estimator__selection-steps">
           <li v-for="step in selectionSteps" :key="step.key">
@@ -305,7 +307,7 @@ FORM: Inline estimator within the rental analysis page, with a responsive compar
             })
           }}
         </p>
-      </details>
+      </CollapsibleSection>
       <p class="rent-estimator__method">
         {{
           t('criteria', {
@@ -986,18 +988,6 @@ onBeforeUnmount(() => {
 .rent-estimator__selection {
   margin-top: 24px;
   max-width: 820px;
-  border-top: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
-  border-bottom: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
-  padding: 0 0 12px;
-}
-.rent-estimator__selection:not([open]) {
-  padding-bottom: 0;
-}
-.rent-estimator__selection summary {
-  padding: 14px 0;
-  cursor: pointer;
-  font-weight: 600;
-  font-size: 0.9375rem;
 }
 .rent-estimator__selection p {
   margin-top: 0;
@@ -1090,7 +1080,7 @@ onBeforeUnmount(() => {
   padding: 6px 0;
   text-align: left;
 }
-.rent-estimator :is(input, select, button, a, summary):focus-visible {
+.rent-estimator :is(input, select, button, a):focus-visible {
   outline: 2px solid rgb(var(--v-theme-link));
   outline-offset: 3px;
 }

@@ -264,10 +264,14 @@ surface seed 98df6264. Read mode, phone at a viewing or signing; respect the use
 
     <section id="preguntas" class="guide-section" aria-labelledby="faq-title">
       <h2 id="faq-title">{{ c.faqTitle }}</h2>
-      <details v-for="faq in c.faq" :key="faq.q" class="rental-faq">
-        <summary>{{ faq.q }}</summary>
-        <p>{{ faq.a }}</p>
-      </details>
+      <VExpansionPanels multiple eager class="rental-faq">
+        <VExpansionPanel v-for="faq in c.faq" :key="faq.q" :value="faq.q">
+          <VExpansionPanelTitle>{{ faq.q }}</VExpansionPanelTitle>
+          <VExpansionPanelText>
+            <p>{{ faq.a }}</p>
+          </VExpansionPanelText>
+        </VExpansionPanel>
+      </VExpansionPanels>
     </section>
 
     <section class="guide-section" aria-labelledby="related-title">
@@ -695,19 +699,10 @@ useHead(() => ({
   font-size: 0.875rem;
 }
 .rental-faq {
-  border-bottom: 1px solid rgba(var(--v-theme-on-surface), 0.16);
-}
-.rental-faq:first-of-type {
   margin-top: 16px;
 }
-.rental-faq summary {
-  padding: 20px 8px;
-  cursor: pointer;
-  font-weight: 700;
-  line-height: 1.5;
-}
 .rental-faq p {
-  margin: 0 8px 24px;
+  margin: 0;
   max-width: 75ch;
 }
 .related-links,

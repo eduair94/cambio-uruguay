@@ -744,6 +744,23 @@ it sits above every declaration a page could write.
   are forced to `rgba(0, 0, 0, 0.6)` at full opacity so Vuetify's emphasis multiplier cannot wash
   them below AA.
 
+### Collapsibles
+
+- **Always Vuetify:** everything that folds is a `VExpansionPanel`. A single block is
+  `<CollapsibleSection>` (`app/components/CollapsibleSection.vue`: `title`/`#title`, `icon`,
+  `v-model:open`); a list (FAQ, method notes, several optional sections) is one `VExpansionPanels`
+  with a panel per item, `multiple` when several may stay open. No hand-made `<details>`: the only
+  ones left are three dropdown menus (`app/tests/unit/collapsiblesVuetify.test.ts`, `KEEP`).
+- **Look (global, `app/assets/css/collapsibles.css`):** thin low-contrast border,
+  12px corners, no shadow; semibold title at line-height 1.5, 52px tall open and closed; 20px side
+  padding (16px on phones). The accordion is one bordered box with dividers; separated variants
+  border each card. Pages do not restyle panels.
+- **Motion:** Vuetify's expand transition for the height and one chevron (`collapseIcon: '$expand'`)
+  that turns 180° in 250ms; none under `prefers-reduced-motion`.
+- **Content in the HTML:** `eager` (the `CollapsibleSection` default) so a closed panel's text still
+  ships in the server render. Accepted cost against `<details>`: no opening before hydration, and
+  the browser's find-in-page does not expand a closed panel.
+
 ### Navigation
 
 Medium-weight Open Sans, rounded active regions, short tonal transitions. Desktop exposes broad

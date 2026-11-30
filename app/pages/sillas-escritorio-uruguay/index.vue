@@ -580,11 +580,11 @@ FORM: Grounded structure 5, diagnosis-before-doctrine staging, surface seed aa73
               </div>
             </section>
 
-            <details v-if="chair.evidence.length" class="evidence-details">
-              <summary>
-                <span>{{ t('chairTiers.openAllEvidence', { count: chair.evidence.length }) }}</span>
-                <VIcon icon="mdi-chevron-down" />
-              </summary>
+            <CollapsibleSection
+              v-if="chair.evidence.length"
+              class="evidence-details"
+              :title="t('chairTiers.openAllEvidence', { count: chair.evidence.length })"
+            >
               <div class="evidence-counts">
                 <VChip size="x-small" variant="tonal">
                   {{ t('chairTiers.sourceCount.posts', { count: chair.posts ?? 0 }) }}
@@ -647,7 +647,7 @@ FORM: Grounded structure 5, diagnosis-before-doctrine staging, surface seed aa73
                   </footer>
                 </article>
               </div>
-            </details>
+            </CollapsibleSection>
           </article>
         </TransitionGroup>
       </div>
@@ -2038,30 +2038,6 @@ h1 {
   margin-top: 20px;
 }
 
-.evidence-details summary {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  min-height: 44px;
-  padding: 0 4px;
-  color: rgb(var(--v-theme-link));
-  font-weight: 700;
-  cursor: pointer;
-  list-style: none;
-}
-
-.evidence-details summary::-webkit-details-marker {
-  display: none;
-}
-
-.evidence-details[open] summary .v-icon {
-  transform: rotate(180deg);
-}
-
-.evidence-details summary .v-icon {
-  transition: transform 180ms ease;
-}
-
 .quote-list {
   display: grid;
   min-width: 0;
@@ -2626,8 +2602,7 @@ h1 {
   }
 
   .chair-result,
-  .chair-move-move,
-  .evidence-details summary .v-icon {
+  .chair-move-move {
     transition: none;
   }
 

@@ -100,9 +100,13 @@
                   </VChip>
                 </div>
               </section>
-              <!-- Native disclosure keeps the first answer visible and works before hydration. -->
-              <details v-if="i === 0 && contents.length > 1" class="guide-contents mb-6">
-                <summary>{{ readingT('guideReading.contents') }}</summary>
+              <!-- Collapsed contents keep the first answer visible; the list still ships in the
+                   server HTML (CollapsibleSection is eager) so the anchors are crawlable. -->
+              <CollapsibleSection
+                v-if="i === 0 && contents.length > 1"
+                class="guide-contents mb-6"
+                :title="readingT('guideReading.contents')"
+              >
                 <nav
                   :aria-label="readingT('guideReading.contents')"
                   data-link-area="guide_contents"
@@ -115,7 +119,7 @@
                     </li>
                   </ul>
                 </nav>
-              </details>
+              </CollapsibleSection>
               <!-- La unidad editorial, DESPUÉS de la primera sección: la respuesta de la guía va
                    primero y el anuncio se ve antes de que el lector que ya tiene lo suyo se vaya.
                    Es una por guía (más el cierre del layout = el tope de `maxAdSlots('normal')`),
@@ -557,17 +561,6 @@ useHead({
   scroll-margin-top: 88px;
 }
 
-.guide-contents {
-  padding-block: 8px;
-  border-block: 1px solid rgba(var(--v-theme-on-surface), 0.16);
-}
-
-.guide-contents summary {
-  padding-block: 12px;
-  font-weight: 600;
-  cursor: pointer;
-}
-
 .guide-contents ul,
 .guide-next-list {
   margin: 0;
@@ -588,7 +581,6 @@ useHead({
 }
 
 .guide-contents a:focus-visible,
-.guide-contents summary:focus-visible,
 .guide-next a:focus-visible {
   outline: 2px solid rgb(var(--v-theme-link));
   outline-offset: 4px;

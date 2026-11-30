@@ -173,17 +173,18 @@
                   </li>
                   <li><i class="no-data-swatch" aria-hidden="true" />{{ t('noData') }}</li>
                 </ul>
-                <details class="map-methodology">
-                  <summary>{{ t('mapMethodology') }}</summary>
+                <CollapsibleSection class="map-methodology" :title="t('mapMethodology')">
                   <p class="hint">{{ t('mapScale') }}</p>
                   <p class="hint">{{ t('mapCoverage') }}</p>
-                </details>
+                </CollapsibleSection>
               </div>
             </template>
-            <details :open="view === 'list'" class="list-wrapper">
-              <summary>
+            <!-- `:open` sin v-model: el panel sigue a la vista (abierto en la lista, cerrado
+                 en el mapa) y entre cambios de vista la persona lo abre y cierra a mano. -->
+            <CollapsibleSection :open="view === 'list'" class="list-wrapper">
+              <template #title>
                 {{ t('listCount', { n: filteredZones.length }) }} · {{ metricLabel }}
-              </summary>
+              </template>
               <p v-if="data.rentalDataAsOf" class="list-date">
                 {{ date(data.rentalDataAsOf) }}
               </p>
@@ -242,7 +243,7 @@
                 @click="visibleCount += 50"
                 >{{ t('showMore') }}</VBtn
               >
-            </details>
+            </CollapsibleSection>
           </div>
           <ZoneDetail
             v-if="selectedZone && !inlineDetail"
@@ -252,8 +253,12 @@
           />
         </div>
       </template>
-      <details v-if="selectionCount" class="selected-zones" open>
-        <summary>{{ t('selected', { n: selectionCount }) }}</summary>
+      <CollapsibleSection
+        v-if="selectionCount"
+        class="selected-zones"
+        :title="t('selected', { n: selectionCount })"
+        open
+      >
         <VRadioGroup
           v-if="!directory && draft.include.length"
           v-model="draft.mode"
@@ -282,11 +287,10 @@
           </ul>
         </div>
         <VBtn variant="text" @click="clearSelection">{{ t('reset') }}</VBtn>
-      </details>
+      </CollapsibleSection>
       <p v-if="selectionCount >= 20" class="notice" role="status">{{ t('selectionLimit') }}</p>
       <p v-if="mismatched" class="notice" role="alert">{{ t('mismatch') }}</p>
-      <details class="comparison-methodology">
-        <summary>{{ t('methodology') }}</summary>
+      <CollapsibleSection class="comparison-methodology" :title="t('methodology')">
         <p class="hint">{{ t('cohortHint') }}</p>
         <p v-if="directory" class="hint">{{ t('directoryHint') }}</p>
         <p class="hint">{{ t('publishedZones') }}</p>
@@ -296,7 +300,7 @@
           <p v-for="period in crimePeriods" :key="period" class="meta">{{ period }}</p>
         </template>
         <p class="hint">{{ t('publicOnly') }}</p>
-      </details>
+      </CollapsibleSection>
     </div>
     <footer v-if="!standalone || selectionCount" class="explorer-footer">
       <VBtn variant="text" @click="emit('cancel')">{{ t('cancel') }}</VBtn>
@@ -909,20 +913,6 @@ onBeforeUnmount(() => boundaryRequest?.abort())
   width: 44px;
   height: 44px;
 }
-summary {
-  min-height: 44px;
-  display: flex;
-  align-items: center;
-  cursor: pointer;
-  font-weight: 600;
-}
-summary::before {
-  content: '▸';
-  margin-right: 8px;
-}
-details[open] > summary::before {
-  content: '▾';
-}
 .map-caption,
 .list-date {
   font-size: 0.8rem;
@@ -936,10 +926,9 @@ details[open] > summary::before {
 }
 .comparison-methodology {
   margin-top: 16px;
-  font-size: 0.8rem;
 }
-.map-methodology summary {
-  font-weight: 400;
+.map-methodology {
+  margin-top: 12px;
 }
 .legend {
   margin-block: 12px;
@@ -968,7 +957,6 @@ details[open] > summary::before {
 }
 .selected-zones {
   margin-top: 24px;
-  border-top: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
 }
 .selected-group ul {
   list-style: none;

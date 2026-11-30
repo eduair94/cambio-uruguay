@@ -1086,14 +1086,13 @@ useHead(() => ({
               </dl>
               <PropertyAdvertiserContact :publisher="offer" />
               <p class="rental-page__offer-seen">{{ t('seen', { date: date(offer.lastSeen) }) }}</p>
-              <details class="rental-page__offer-more">
-                <summary>{{ t('advertData') }}</summary>
+              <CollapsibleSection class="rental-page__offer-more" :title="t('advertData')">
                 <p>{{ t('originalTitle', { title: offer.title }) }}</p>
                 <p>{{ t('advertReference', { source: source(offer), id: offer.listingId }) }}</p>
                 <p v-if="offer.publishedAt">
                   {{ t('publishedDate', { date: date(offer.publishedAt) }) }}
                 </p>
-              </details>
+              </CollapsibleSection>
               <div class="rental-page__offer-actions">
                 <VBtn
                   v-if="offers.length > 1"
@@ -1441,7 +1440,6 @@ useHead(() => ({
 }
 .rental-page a:focus-visible,
 .rental-page button:focus-visible,
-.rental-page summary:focus-visible,
 .rental-page input:focus-visible {
   outline: 2px solid rgb(var(--v-theme-primary));
   outline-offset: 3px;
@@ -1806,21 +1804,13 @@ useHead(() => ({
   color: rgba(var(--v-theme-on-surface), 0.72);
 }
 .rental-page__offer-more {
-  margin-top: 4px;
-  font-size: 0.8rem;
-  color: rgba(var(--v-theme-on-surface), 0.72);
-}
-.rental-page__offer-more summary {
-  display: inline-flex;
-  align-items: center;
-  min-height: 36px;
-  cursor: pointer;
-  color: rgb(var(--v-theme-link));
-  font-weight: 600;
+  margin-top: 8px;
 }
 /* "Referencia en InfoCasas: infocasas:194222908" es una sola palabra de 30 caracteres. */
 .rental-page__offer-more p {
   overflow-wrap: anywhere;
+  font-size: 0.8rem;
+  color: rgba(var(--v-theme-on-surface), 0.72);
 }
 .rental-page__offer-more p + p {
   margin-top: 4px;

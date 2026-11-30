@@ -128,7 +128,7 @@ test('shared filters, history, grouped prices and live review states', async ({
   await expect(page.locator('.provider')).toHaveCount(1)
   expect(reviewRequests).toBe(0)
   const reviews = page.locator('#furniture-home .provider-reviews')
-  await reviews.locator('summary').click()
+  await reviews.locator('.v-expansion-panel-title').click()
   await expect(reviews.locator('.review-score')).toHaveCount(2)
   expect(reviewRequests).toBe(2)
   await expect(reviews.locator('.review-score').first()).toContainText('12 opiniones')
@@ -143,9 +143,9 @@ test('shared filters, history, grouped prices and live review states', async ({
   reviewMode = 'rate_limited'
   await reviews.getByRole('button', { name: 'Actualizar puntuación', exact: true }).first().click()
   await expect(reviews.getByText(/Esperá un minuto/)).toBeVisible()
-  await reviews.locator('summary').click()
+  await reviews.locator('.v-expansion-panel-title').click()
   reviewMode = 'ok'
-  await reviews.locator('summary').click()
+  await reviews.locator('.v-expansion-panel-title').click()
   await expect(reviews.locator('.review-score')).toHaveCount(2)
   expect(reviewRequests).toBe(6)
 

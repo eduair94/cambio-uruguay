@@ -323,7 +323,10 @@ for (const width of [320, 390, 1440]) {
     })
     await expect(directions).toHaveAttribute('href', /travelmode=walking/)
     expect((await directions.boundingBox())!.height).toBeGreaterThanOrEqual(44)
-    await nearby.locator('summary').filter({ hasText: 'Ver otros lugares cercanos' }).click()
+    await nearby
+      .locator('.v-expansion-panel-title')
+      .filter({ hasText: 'Ver otros lugares cercanos' })
+      .click()
     await expect(nearby.getByText('Supermercado de prueba 2', { exact: true })).toBeVisible()
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(
       true

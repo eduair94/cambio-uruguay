@@ -740,8 +740,7 @@ MOBILE: Results first; persistent filters open a right-side drawer with fixed ac
       <h2>{{ t('methodology') }}</h2>
       <p>{{ t('methodText') }}</p>
       <p>{{ t('scopeText') }} {{ t('freshnessText') }}</p>
-      <details>
-        <summary>{{ t('coverage') }}</summary>
+      <CollapsibleSection class="rentals-coverage" :title="t('coverage')">
         <p>{{ t('coverageText') }}</p>
         <template v-if="coverage">
           <p data-testid="rental-coverage-summary">
@@ -793,7 +792,7 @@ MOBILE: Results first; persistent filters open a right-side drawer with fixed ac
             >{{ portal.name }} ↗</a
           >
         </div>
-      </details>
+      </CollapsibleSection>
     </section>
     <VSnackbar v-model="snackbar" :timeout="4500" role="status">{{ feedback }}</VSnackbar>
     <RentalAlertDialogHost />
@@ -2366,14 +2365,8 @@ useSchemaOrg([
   color: rgba(var(--v-theme-on-surface), 0.8);
   line-height: 1.65;
 }
-.rentals-notes details {
+.rentals-coverage {
   margin-top: 24px;
-}
-.rentals-notes summary {
-  cursor: pointer;
-  font-weight: 700;
-  min-height: 44px;
-  display: list-item;
 }
 .rentals-notes h3 {
   margin: 24px 0 8px;
@@ -2417,8 +2410,7 @@ useSchemaOrg([
   flex-wrap: wrap;
   gap: 16px;
 }
-.rentals :deep(a:focus-visible),
-.rentals summary:focus-visible {
+.rentals :deep(a:focus-visible) {
   outline: 3px solid rgb(var(--v-theme-primary));
   outline-offset: 4px;
 }

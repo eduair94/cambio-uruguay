@@ -371,7 +371,7 @@ describe('la unidad editorial de las guías', () => {
     // the SECOND section, so the unit still sits between the first section and the second.
     expect(siblings.map(sibling => sibling.tag)).toEqual([
       'section',
-      'details',
+      'CollapsibleSection',
       'ClientOnly',
       'nav',
     ])

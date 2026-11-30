@@ -28,9 +28,10 @@ import { describe, expect, it } from 'vitest'
  *   - `KEEP`: lo que se queda nativo A PROPÓSITO, con el motivo escrito al lado. El motivo es la
  *     entrada: «todavía no se hizo» no es un motivo y va en `DEBT`.
  *
- * No mide `<details>`: abre antes de hidratar, el buscador del navegador lo despliega solo y su
- * texto viaja en el HTML; un VExpansionPanel no hace ninguna de las tres sin trabajo extra. Queda
- * como está hasta que alguien decida lo contrario con esos tres costos a la vista.
+ * No mide `<details>`: eso lo decidió el dueño el 2026-11-30 (todo plegable es un VExpansionPanel,
+ * con el contenido en el HTML por `eager`) y lo vigila `collapsiblesVuetify.test.ts`, con los tres
+ * menús desplegables que siguen siendo `<details>` y por qué. Lo que se resignó a sabiendas: abrir
+ * antes de hidratar y que el buscador del navegador despliegue un panel cerrado.
  *
  * Para regenerar las listas después de un barrido: contar con el mismo criterio que `audit()`.
  */

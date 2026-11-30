@@ -102,74 +102,85 @@
       <p v-if="!impact.attributes.some(item => item.attribute === 'luz')" class="meta">
         {{ t('powerPending') }}
       </p>
-      <details class="block">
-        <summary>{{ t('summary') }}</summary>
-        <table class="table cu-mobile-cards">
-          <thead>
-            <tr>
-              <th scope="col">{{ t('attribute') }}</th>
-              <th scope="col">{{ t('effect') }}</th>
-              <th scope="col">{{ t('verdict') }}</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="item in impact.attributes" :key="item.attribute">
-              <td data-label="" class="table__name">{{ t(`name_${item.attribute}`) }}</td>
-              <td :data-label="t('effect')">
-                {{ signed(item.pct) }} % ({{
-                  t('range', { low: signed(item.pctLow), high: signed(item.pctHigh) })
-                }})
-              </td>
-              <td :data-label="t('verdict')">{{ verdictLabel(item.verdict) }}</td>
-            </tr>
-          </tbody>
-        </table>
-      </details>
-      <details v-if="impact.joint" class="block">
-        <summary>{{ t('jointTitle') }}</summary>
-        <p class="meta">
-          {{
-            t('jointHint', { r2: decimal(impact.joint.r2, 2), zones: number(impact.joint.zones) })
-          }}
-        </p>
-        <table class="table cu-mobile-cards">
-          <thead>
-            <tr>
-              <th scope="col">{{ t('attribute') }}</th>
-              <th scope="col">{{ t('perSd') }}</th>
-              <th scope="col">{{ t('interval') }}</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="item in impact.joint.coefficients" :key="item.attribute">
-              <td data-label="" class="table__name">{{ t(`name_${item.attribute}`) }}</td>
-              <td :data-label="t('perSd')">{{ signed(item.pctPerSd) }} %</td>
-              <td :data-label="t('interval')">
-                {{ t('range', { low: signed(item.low), high: signed(item.high) }) }}
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </details>
-      <details class="block">
-        <summary>{{ t('tableTitle') }}</summary>
-        <!-- Una fila por barrio: tabla de registros. En el teléfono cada barrio se apila con sus
+      <VExpansionPanels class="blocks" multiple eager>
+        <VExpansionPanel value="summary">
+          <VExpansionPanelTitle>{{ t('summary') }}</VExpansionPanelTitle>
+          <VExpansionPanelText>
+            <table class="table cu-mobile-cards">
+              <thead>
+                <tr>
+                  <th scope="col">{{ t('attribute') }}</th>
+                  <th scope="col">{{ t('effect') }}</th>
+                  <th scope="col">{{ t('verdict') }}</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-for="item in impact.attributes" :key="item.attribute">
+                  <td data-label="" class="table__name">{{ t(`name_${item.attribute}`) }}</td>
+                  <td :data-label="t('effect')">
+                    {{ signed(item.pct) }} % ({{
+                      t('range', { low: signed(item.pctLow), high: signed(item.pctHigh) })
+                    }})
+                  </td>
+                  <td :data-label="t('verdict')">{{ verdictLabel(item.verdict) }}</td>
+                </tr>
+              </tbody>
+            </table>
+          </VExpansionPanelText>
+        </VExpansionPanel>
+        <VExpansionPanel v-if="impact.joint" value="joint">
+          <VExpansionPanelTitle>{{ t('jointTitle') }}</VExpansionPanelTitle>
+          <VExpansionPanelText>
+            <p class="meta">
+              {{
+                t('jointHint', {
+                  r2: decimal(impact.joint.r2, 2),
+                  zones: number(impact.joint.zones),
+                })
+              }}
+            </p>
+            <table class="table cu-mobile-cards">
+              <thead>
+                <tr>
+                  <th scope="col">{{ t('attribute') }}</th>
+                  <th scope="col">{{ t('perSd') }}</th>
+                  <th scope="col">{{ t('interval') }}</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-for="item in impact.joint.coefficients" :key="item.attribute">
+                  <td data-label="" class="table__name">{{ t(`name_${item.attribute}`) }}</td>
+                  <td :data-label="t('perSd')">{{ signed(item.pctPerSd) }} %</td>
+                  <td :data-label="t('interval')">
+                    {{ t('range', { low: signed(item.low), high: signed(item.high) }) }}
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </VExpansionPanelText>
+        </VExpansionPanel>
+        <VExpansionPanel value="zones">
+          <VExpansionPanelTitle>{{ t('tableTitle') }}</VExpansionPanelTitle>
+          <VExpansionPanelText>
+            <!-- Una fila por barrio: tabla de registros. En el teléfono cada barrio se apila con sus
              rótulos, y en pantallas anchas se ordena por cualquier columna. -->
-        <VDataTable
-          :headers="zoneHeaders"
-          :items="sortedPoints"
-          item-value="zone"
-          :items-per-page="-1"
-          :mobile="smAndDown"
-          hide-default-footer
-          density="compact"
-          class="zones-table"
-        >
-          <template #item.x="{ item }">{{ decimal(item.x, 1) }}</template>
-          <template #item.y="{ item }">$ {{ number(item.y) }}</template>
-          <template #item.n="{ item }">{{ number(item.n) }}</template>
-        </VDataTable>
-      </details>
+            <VDataTable
+              :headers="zoneHeaders"
+              :items="sortedPoints"
+              item-value="zone"
+              :items-per-page="-1"
+              :mobile="smAndDown"
+              hide-default-footer
+              density="compact"
+              class="zones-table"
+            >
+              <template #item.x="{ item }">{{ decimal(item.x, 1) }}</template>
+              <template #item.y="{ item }">$ {{ number(item.y) }}</template>
+              <template #item.n="{ item }">{{ number(item.n) }}</template>
+            </VDataTable>
+          </VExpansionPanelText>
+        </VExpansionPanel>
+      </VExpansionPanels>
       <p class="meta">{{ t('updated', { date: date(impact.generatedAt) }) }}</p>
     </template>
   </section>
@@ -429,16 +440,8 @@ svg {
   fill: rgb(var(--v-theme-on-surface));
   font-size: 12px;
 }
-.block {
+.blocks {
   margin-top: 12px;
-  border-top: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
-}
-.block summary {
-  cursor: pointer;
-  min-height: 44px;
-  display: flex;
-  align-items: center;
-  font-weight: 600;
 }
 .table {
   width: 100%;

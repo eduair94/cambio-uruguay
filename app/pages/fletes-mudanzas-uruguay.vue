@@ -156,15 +156,14 @@ FORM: Extension of the rental journey: searchable directory with progressively d
       <p>{{ c.methodology }}</p>
       <p>{{ c.coverageMethod }}</p>
       <p>{{ c.priceMethod }}</p>
-      <details class="source-index">
-        <summary>{{ c.sourceMore }} ({{ sourceIndex.length }})</summary>
+      <CollapsibleSection class="source-index" :title="`${c.sourceMore} (${sourceIndex.length})`">
         <ul>
           <li v-for="source in sourceIndex" :key="source.url">
             <a :href="source.url" target="_blank" rel="noopener noreferrer">{{ source.title }}</a> ·
             {{ source.accessedAt }}
           </li>
         </ul>
-      </details>
+      </CollapsibleSection>
     </section>
   </VContainer>
 </template>
@@ -490,8 +489,7 @@ useHead(() => ({
   color: rgb(var(--v-theme-link));
   text-underline-offset: 3px;
 }
-.moving-page a:focus-visible,
-summary:focus-visible {
+.moving-page a:focus-visible {
   outline: 2px solid rgb(var(--v-theme-primary));
   outline-offset: 4px;
 }
@@ -616,16 +614,11 @@ summary:focus-visible {
 }
 .source-index {
   margin-top: 24px;
-  font-size: 0.875rem;
-}
-.source-index summary {
-  padding: 12px 0;
-  font-weight: 600;
-  cursor: pointer;
 }
 .source-index ul {
   padding-left: 20px;
-  margin-top: 8px;
+  margin: 0;
+  font-size: 0.875rem;
 }
 .source-index li {
   margin: 8px 0;

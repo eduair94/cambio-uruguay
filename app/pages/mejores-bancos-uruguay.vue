@@ -169,8 +169,7 @@
           </NuxtLink>
         </div>
       </div>
-      <details class="bank-decision-sources">
-        <summary>{{ decisionCopy.sources }}</summary>
+      <CollapsibleSection class="bank-decision-sources" :title="decisionCopy.sources">
         <ul>
           <li v-for="source in bankDecisionSources" :key="source.id">
             <a
@@ -184,7 +183,7 @@
           </li>
         </ul>
         <p class="text-caption text-medium-emphasis">{{ decisionCopy.reviewed }}</p>
-      </details>
+      </CollapsibleSection>
     </section>
 
     <!-- Methodology -->
@@ -1053,8 +1052,7 @@ useHead(() => ({
   text-decoration: var(--cu-link-line);
 }
 .bank-shortlist button:focus-visible,
-.bank-inline-link:focus-visible,
-.bank-decision summary:focus-visible {
+.bank-inline-link:focus-visible {
   outline: 2px solid rgb(var(--v-theme-link));
   outline-offset: 4px;
 }
@@ -1082,12 +1080,6 @@ useHead(() => ({
 }
 .bank-decision-sources {
   margin-top: 1rem;
-}
-.bank-decision-sources summary {
-  cursor: pointer;
-  min-height: 44px;
-  padding-block: 0.75rem;
-  font-weight: 600;
 }
 .bank-decision-sources ul {
   padding-left: 1.5rem;

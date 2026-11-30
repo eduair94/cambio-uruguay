@@ -25,7 +25,6 @@ afterEach(() => {
 
 async function settle() {
   await vue.nextTick()
-  // Native details.toggle is queued as a browser task, after the open attribute changes.
   await new Promise(resolve => setTimeout(resolve, 0))
   await vue.nextTick()
 }
@@ -36,7 +35,7 @@ interface PendingReview {
   resolve: (result: MovingReviewsResult) => void
 }
 
-async function renderReviews(openBeforeHydration = false) {
+async function renderReviews() {
   const requests: PendingReview[] = []
   const fetch = vi.fn(
     (_url: string, options: { signal: AbortSignal; query: { profileKey: string } }) =>
@@ -44,8 +43,8 @@ async function renderReviews(openBeforeHydration = false) {
         requests.push({ signal: options.signal, key: options.query.profileKey, resolve })
       )
   )
-  // Compile the shipped SFC. Only framework auto-imports, transport and the visual button
-  // shell are supplied by this harness; the component's lifecycle and template stay intact.
+  // Compile the shipped SFC. Only framework auto-imports, transport and the visual button and
+  // panel shells are supplied by this harness; the component's lifecycle and template stay intact.
   const context = {
     ...vue,
     exports: {} as { default?: vue.Component },
@@ -71,22 +70,44 @@ async function renderReviews(openBeforeHydration = false) {
         () =>
           vue.h('button', slots.default?.()),
     })
+    // The CollapsibleSection contract the component relies on: `v-model:open`, a header that
+    // toggles it, and an eager body (rendered while closed, like the real panel).
+    app.component('CollapsibleSection', {
+      props: { open: Boolean, title: String },
+      emits: ['update:open'],
+      setup:
+        (props: { open: boolean; title?: string }, { slots, emit }) =>
+        () =>
+          vue.h('section', { 'data-open': String(props.open) }, [
+            vue.h(
+              'button',
+              { class: 'panel-toggle', onClick: () => emit('update:open', !props.open) },
+              props.title
+            ),
+            vue.h('div', { class: 'panel-body' }, slots.default?.()),
+          ]),
+    })
     return app
   }
   const container = document.createElement('div')
   container.innerHTML = await renderToString(createApp())
   document.body.append(container)
-  const details = container.querySelector('details')!
-  if (openBeforeHydration) {
-    details.open = true
-    await settle()
-  }
   expect(fetch).not.toHaveBeenCalled()
   const app = createApp()
   app.mount(container)
   apps.push(app)
   await settle()
-  return { container, details, requests, fetch }
+  expect(fetch).not.toHaveBeenCalled()
+  const panel = {
+    get open() {
+      return container.querySelector('section')!.dataset.open === 'true'
+    },
+    async toggle() {
+      container.querySelector<HTMLButtonElement>('.panel-toggle')!.click()
+      await settle()
+    },
+  }
+  return { container, panel, requests, fetch }
 }
 
 function resolveReview(request: PendingReview) {
@@ -105,18 +126,15 @@ function resolveReview(request: PendingReview) {
 }
 
 describe('moving reviews hydration and request lifecycle', () => {
-  it('honors a native opening before hydration and displays its response without reopening', async () => {
-    const { container, details, requests, fetch } = await renderReviews(true)
-    expect(details.open).toBe(true)
-    expect(fetch).toHaveBeenCalledTimes(1)
-    // A queued toggle for the same state must not duplicate the onMounted lookup.
-    details.dispatchEvent(new Event('toggle'))
-    await settle()
+  it('looks up once when the panel opens and displays its response; the button refreshes it', async () => {
+    const { container, panel, requests, fetch } = await renderReviews()
+    await panel.toggle()
+    expect(panel.open).toBe(true)
     expect(fetch).toHaveBeenCalledTimes(1)
     resolveReview(requests[0])
     await settle()
     expect(container.textContent).toContain(movingReviewsCopy('es').noReviews)
-    container.querySelector('button')!.click()
+    container.querySelector<HTMLButtonElement>('.review-links button')!.click()
     await settle()
     expect(fetch).toHaveBeenCalledTimes(2)
     resolveReview(requests[1])
@@ -124,22 +142,25 @@ describe('moving reviews hydration and request lifecycle', () => {
     expect(container.textContent).toContain(movingReviewsCopy('es').noReviews)
   })
 
+  it('does not look up from the refresh button while the panel is closed', async () => {
+    const { container, fetch } = await renderReviews()
+    container.querySelector<HTMLButtonElement>('.review-links button')!.click()
+    await settle()
+    expect(fetch).not.toHaveBeenCalled()
+  })
+
   it('keeps reopened requests abortable when an older request finishes after reopening', async () => {
-    const { container, details, requests, fetch } = await renderReviews()
-    details.open = true
-    await settle()
+    const { container, panel, requests, fetch } = await renderReviews()
+    await panel.toggle()
     expect(fetch).toHaveBeenCalledTimes(1)
-    details.open = false
-    await settle()
+    await panel.toggle()
     expect(requests[0].signal.aborted).toBe(true)
-    details.open = true
-    await settle()
+    await panel.toggle()
     expect(fetch).toHaveBeenCalledTimes(2)
     resolveReview(requests[0])
     await settle()
     expect(container.textContent).not.toContain(movingReviewsCopy('es').noReviews)
-    details.open = false
-    await settle()
+    await panel.toggle()
     expect(requests[1].signal.aborted).toBe(true)
     resolveReview(requests[1])
     await settle()

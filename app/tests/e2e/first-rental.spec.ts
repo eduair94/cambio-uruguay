@@ -29,7 +29,9 @@ test.describe('first rental guide', () => {
     await page.getByRole('button', { name: 'Desmarcar la lista' }).click()
     await expect(page.locator('#check-contract')).not.toBeChecked()
     await page.getByText('¿Pagar OSE incluye el saneamiento?', { exact: true }).click()
-    await expect(page.locator('details[open]')).toContainText('cuentas distintas')
+    await expect(page.locator('.rental-faq .v-expansion-panel--active')).toContainText(
+      'cuentas distintas'
+    )
   })
 
   for (const theme of ['dark', 'light']) {

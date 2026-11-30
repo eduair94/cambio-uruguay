@@ -138,8 +138,10 @@
             {{ t('chartArea') }}
           </p>
         </figure>
-        <details class="market-details__points-table">
-          <summary>{{ t('viewPoints', { n: points.length }) }}</summary>
+        <CollapsibleSection
+          class="market-details__points-table"
+          :title="t('viewPoints', { n: points.length })"
+        >
           <table class="market-details__table market-details__point-values">
             <caption class="sr-only">
               {{
@@ -159,7 +161,7 @@
               </tr>
             </tbody>
           </table>
-        </details>
+        </CollapsibleSection>
         <table class="market-details__table cu-mobile-cards">
           <caption>
             {{
@@ -666,7 +668,7 @@ function downloadCsv() {
   appearance: auto;
   font: inherit;
 }
-.market-details :is(select, summary):focus-visible {
+.market-details select:focus-visible {
   outline: 3px solid rgb(var(--v-theme-link));
   outline-offset: 3px;
 }
@@ -731,18 +733,6 @@ function downloadCsv() {
 }
 .market-details__points-table {
   margin-top: 18px;
-}
-.market-details__points-table summary {
-  width: fit-content;
-  min-height: 44px;
-  padding: 10px 0;
-  cursor: pointer;
-  color: rgb(var(--v-theme-link));
-  font-size: 0.85rem;
-  text-decoration: var(--cu-link-line);
-}
-.market-details__points-table summary:hover {
-  text-decoration-thickness: 2px;
 }
 .market-details__point-values {
   max-width: 480px;

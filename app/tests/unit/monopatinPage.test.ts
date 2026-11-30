@@ -55,7 +55,7 @@ describe('el asesor', () => {
   it('pide la lista sólo en el navegador y publica sus reglas', () => {
     expect(asesor).toContain("'/api/movilidad/monopatin-asesor'")
     expect(asesor).toContain('server: false')
-    expect(asesor).toContain('<summary>Cómo elegimos</summary>')
+    expect(asesor).toContain('<CollapsibleSection class="asesor__rules" title="Cómo elegimos">')
     expect(asesor).toContain('aria-live="polite"')
   })
 })

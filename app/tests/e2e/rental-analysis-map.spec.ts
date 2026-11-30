@@ -206,7 +206,7 @@ test('map loads on request and switches same-currency mean, median, services and
   await map.scrollIntoViewIfNeeded()
   await page.screenshot({ path: test.info().outputPath('analysis-map-desktop-crime.png') })
   await map.getByRole('button', { name: 'Precio de alquiler', exact: true }).click()
-  await map.locator('.analysis-map__list summary').click()
+  await map.locator('.analysis-map__list .v-expansion-panel-title').click()
   await expect(map.locator('tbody tr')).toHaveCount(3)
   await detail.getByRole('button', { name: 'Analizar los alquileres de este barrio' }).click()
   await expect(page).toHaveURL(/neighborhood=Cord/)
@@ -262,7 +262,7 @@ for (const [locale, title, services] of [
     await expect(map.getByRole('heading', { name: title })).toBeVisible()
     await expect(map.locator('path[data-zone-id]')).toHaveCount(3)
     await map.getByRole('button', { name: services, exact: true }).click()
-    await map.locator('.analysis-map__list summary').click()
+    await map.locator('.analysis-map__list .v-expansion-panel-title').click()
     await map.locator('tbody').getByRole('button', { name: 'Cordón', exact: true }).click()
     await expect(
       page.getByTestId('analysis-map-detail').locator('.analysis-map__value')

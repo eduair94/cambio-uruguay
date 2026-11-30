@@ -163,11 +163,11 @@
         </div>
         <h3 class="text-subtitle-1 font-weight-bold mb-1">{{ endpoint.titulo }}</h3>
         <p class="text-body-2 mb-3">{{ endpoint.descripcion }}</p>
-        <details class="params mb-3">
-          <summary class="text-body-2 font-weight-medium">
-            Parámetros ({{ endpoint.parametros.length }})
-          </summary>
-          <ul class="tight-list text-body-2 mt-2">
+        <CollapsibleSection
+          class="params mb-3"
+          :title="`Parámetros (${endpoint.parametros.length})`"
+        >
+          <ul class="tight-list text-body-2">
             <li v-for="param in endpoint.parametros" :key="param.nombre">
               <code>{{ param.nombre }}</code> — {{ param.descripcion
               }}<template v-if="param.valores">: {{ param.valores.join(', ') }}</template
@@ -177,7 +177,7 @@
               >
             </li>
           </ul>
-        </details>
+        </CollapsibleSection>
         <pre class="codeblock"><code>curl "{{ SITE }}{{ endpoint.ejemplo }}"</code></pre>
         <div class="d-flex flex-wrap ga-2 mt-2">
           <VBtn
@@ -556,15 +556,6 @@ li code,
 .endpoint-path {
   font-size: 0.95rem;
   word-break: break-all;
-}
-.params summary {
-  cursor: pointer;
-}
-/* El desplegable medía 20 px de alto: con el dedo, la fila entera tiene que poder tocarse. */
-@media (pointer: coarse) {
-  .params summary {
-    padding-block: 12px;
-  }
 }
 .tight-list {
   margin-top: 0;

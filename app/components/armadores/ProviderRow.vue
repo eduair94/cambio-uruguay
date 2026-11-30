@@ -344,17 +344,18 @@ async function loadContact() {
           <span class="ar-row__amount">{{ armadorPriceText(price) }}</span>
         </li>
       </ul>
-      <details v-if="morePrices.length" class="ar-row__more">
-        <summary>
-          {{ morePrices.length }} {{ morePrices.length === 1 ? 'precio más' : 'precios más' }}
-        </summary>
+      <CollapsibleSection
+        v-if="morePrices.length"
+        class="ar-row__more"
+        :title="`${morePrices.length} ${morePrices.length === 1 ? 'precio más' : 'precios más'}`"
+      >
         <ul class="ar-row__prices">
           <li v-for="(price, index) in morePrices" :key="index">
             <span>{{ price.label }}</span>
             <span class="ar-row__amount">{{ armadorPriceText(price) }}</span>
           </li>
         </ul>
-      </details>
+      </CollapsibleSection>
 
       <span class="ar-row__date">
         <template v-if="entry.source === 'editorial'">
@@ -532,15 +533,9 @@ async function loadContact() {
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
-.ar-row__more summary {
-  min-height: 44px;
-  padding-top: 12px;
-  color: rgb(var(--v-theme-link));
-  font-size: 0.875rem;
-  font-weight: 600;
-  cursor: pointer;
+.ar-row__more {
+  margin-top: 12px;
 }
-.ar-row__more summary:focus-visible,
 .ar-row__link:focus-visible {
   outline: 2px solid rgb(var(--v-theme-primary));
   outline-offset: 2px;

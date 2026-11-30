@@ -22,7 +22,8 @@ import { VUETIFY_DEFAULTS, VUETIFY_FACTORY_VALUES } from '../../utils/vuetifyDef
  */
 const APP = join(__dirname, '..', '..')
 
-const LOOK_PROPS = new Set(['variant', 'density', 'color', 'mobileBreakpoint'])
+// `collapseIcon`: el plegable del sitio muestra UN chevron que gira, no dos íconos que se turnan.
+const LOOK_PROPS = new Set(['variant', 'density', 'color', 'mobileBreakpoint', 'collapseIcon'])
 
 function vueFiles(dir: string): string[] {
   return readdirSync(dir, { withFileTypes: true }).flatMap(entry => {
@@ -58,7 +59,7 @@ describe('valores por defecto de Vuetify', () => {
       VDataTable: dataTable,
       VDataTableServer: dataTable,
       VDataTableVirtual: dataTable,
-      VExpansionPanels: { variant: 'accordion' },
+      VExpansionPanels: { variant: 'accordion', collapseIcon: '$expand' },
     })
   })
 

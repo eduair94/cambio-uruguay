@@ -94,8 +94,10 @@
 
     <MovingProviderReviews :provider-id="provider.id" />
 
-    <details class="provider-details">
-      <summary :lang="locale">{{ c.details }}</summary>
+    <CollapsibleSection class="provider-details">
+      <template #title>
+        <span :lang="locale">{{ c.details }}</span>
+      </template>
       <p v-if="provider.coverage.length > 6" class="provider-area">
         <strong>{{ c.coverage }}:</strong> {{ provider.coverage.join(' · ') }}
       </p>
@@ -177,7 +179,7 @@
           <p v-if="source.notes" class="provider-meta">{{ source.notes }}</p>
         </li>
       </ul>
-    </details>
+    </CollapsibleSection>
   </article>
 </template>
 
@@ -316,19 +318,12 @@ function formatPrice(price: MovingPrice): string {
   text-underline-offset: 3px;
   overflow-wrap: anywhere;
 }
-.provider a:focus-visible,
-summary:focus-visible {
+.provider a:focus-visible {
   outline: 2px solid rgb(var(--v-theme-primary));
   outline-offset: 4px;
 }
 .provider-details {
   margin-top: 8px;
-}
-summary {
-  padding: 12px 0;
-  cursor: pointer;
-  font-weight: 600;
-  font-size: 0.875rem;
 }
 .service-list {
   margin: 8px 0 16px;

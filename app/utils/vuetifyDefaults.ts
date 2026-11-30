@@ -56,7 +56,9 @@ export const VUETIFY_DEFAULTS = Object.freeze({
   VDataTable: DATA_TABLE,
   VDataTableServer: DATA_TABLE,
   VDataTableVirtual: DATA_TABLE,
-  VExpansionPanels: Object.freeze({ variant: 'accordion' } as const),
+  // Un solo chevron que gira al abrir (la animación vive en `assets/css/collapsibles.css`,
+  // «Collapsibles»): con el par de fábrica Vuetify cambia un ícono por otro y no hay giro.
+  VExpansionPanels: Object.freeze({ variant: 'accordion', collapseIcon: '$expand' } as const),
 })
 
 /** El valor de fábrica de Vuetify para cada prop que este archivo cambia: lo que hay que escribir
@@ -76,5 +78,5 @@ export const VUETIFY_FACTORY_VALUES = Object.freeze({
   VDataTable: Object.freeze({ density: 'default' }),
   VDataTableServer: Object.freeze({ density: 'default' }),
   VDataTableVirtual: Object.freeze({ density: 'default' }),
-  VExpansionPanels: Object.freeze({ variant: 'default' }),
+  VExpansionPanels: Object.freeze({ variant: 'default', collapseIcon: '$collapse' }),
 })

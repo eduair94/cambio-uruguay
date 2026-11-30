@@ -901,12 +901,15 @@ onBeforeUnmount(() => {
       </div>
     </div>
 
-    <details v-if="transcript.length" class="presentation__transcript">
-      <summary>Transcripción</summary>
+    <CollapsibleSection
+      v-if="transcript.length"
+      class="presentation__transcript"
+      title="Transcripción"
+    >
       <ol>
         <li v-for="(line, index) in transcript" :key="index">{{ line }}</li>
       </ol>
-    </details>
+    </CollapsibleSection>
   </VCard>
 </template>
 
@@ -1036,16 +1039,13 @@ onBeforeUnmount(() => {
   font-size: 0.875rem;
 }
 .presentation__transcript {
-  padding: 0 16px 16px;
-  font-size: 0.875rem;
-}
-.presentation__transcript summary {
-  cursor: pointer;
-  opacity: 0.85;
+  margin: 0 16px 16px;
+  width: auto;
 }
 .presentation__transcript ol {
-  margin: 8px 0 0;
+  margin: 0;
   padding-left: 20px;
+  font-size: 0.875rem;
   opacity: 0.88;
 }
 </style>

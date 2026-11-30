@@ -200,8 +200,7 @@
       <span>{{ t('exploreShort') }}</span>
       <VIcon size="18">mdi-arrow-right</VIcon>
     </NuxtLink>
-    <details class="evidence">
-      <summary>{{ t('moreDetails') }}</summary>
+    <CollapsibleSection class="evidence" :title="t('moreDetails')">
       <template v-if="layer === 'prices'">
         <dl class="facts">
           <div>
@@ -280,7 +279,7 @@
           <span v-if="source.dataAsOf"> · {{ date(source.dataAsOf) }}</span>
         </li>
       </ul>
-    </details>
+    </CollapsibleSection>
   </section>
 </template>
 
@@ -506,23 +505,8 @@ small {
   font-weight: 600;
   font-size: 0.8rem;
 }
-summary {
-  cursor: pointer;
-  min-height: 44px;
-  display: flex;
-  align-items: center;
-  font-weight: 600;
-}
-summary::before {
-  content: '▸';
-  margin-right: 8px;
-}
-details[open] > summary::before {
-  content: '▾';
-}
-details {
+.evidence {
   margin-top: 12px;
-  border-top: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
 }
 .evidence ul {
   padding-left: 20px;

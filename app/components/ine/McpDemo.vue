@@ -192,8 +192,10 @@
           :points="result.points"
           :format="(v: number) => formatValue(v, result!.unit, result!.digits)"
         />
-        <details class="ine-result__table">
-          <summary>Ver los {{ result.points.length }} datos</summary>
+        <CollapsibleSection
+          class="ine-result__table"
+          :title="`Ver los ${result.points.length} datos`"
+        >
           <div class="ine-result__table-wrap">
             <table>
               <thead>
@@ -210,7 +212,7 @@
               </tbody>
             </table>
           </div>
-        </details>
+        </CollapsibleSection>
       </div>
     </div>
   </section>
@@ -813,18 +815,12 @@ onMounted(() => {
 
 .ine-result__table {
   margin-top: 16px;
-  font-size: 0.875rem;
-}
-
-.ine-result__table summary {
-  cursor: pointer;
-  color: rgb(var(--v-theme-link));
 }
 
 .ine-result__table-wrap {
   max-height: 240px;
   overflow: auto;
-  margin-top: 8px;
+  font-size: 0.875rem;
 }
 
 .ine-result__table table {
