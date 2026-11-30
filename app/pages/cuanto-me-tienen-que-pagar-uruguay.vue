@@ -145,6 +145,9 @@
         >
           Calculadora de sueldo líquido
         </VBtn>
+        <VBtn :to="localePath('/salario-real-uruguay')" variant="tonal" size="small">
+          ¿Los sueldos le ganan a la inflación?
+        </VBtn>
         <VBtn :to="localePath('/contractor-en-uruguay')" variant="tonal" size="small">
           Contractor o empleado
         </VBtn>

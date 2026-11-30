@@ -1764,6 +1764,26 @@ export const NAV_SECTIONS: readonly NavSection[] = Object.freeze([
         ],
       },
       {
+        // ¿Los sueldos le ganan a la inflación? Índice de salario real del INE (general, privado y
+        // público), leído todos los días por el job `currency-salario-real`.
+        to: '/salario-real-uruguay',
+        labelKey: 'nav.salarioReal',
+        icon: 'mdi-scale-balance',
+        priority: 0.8,
+        changefreq: 'weekly',
+        fresh: true,
+        keywords: [
+          'salario real uruguay',
+          'salario real',
+          'poder de compra uruguay',
+          'los sueldos le ganan a la inflacion',
+          'salarios e inflacion uruguay',
+          'indice medio de salarios',
+          'ims ine uruguay',
+          'cuanto subieron los salarios',
+        ],
+      },
+      {
         to: '/contractor-en-uruguay',
         labelKey: 'nav.contractorUy',
         icon: 'mdi-laptop-account',

@@ -4409,6 +4409,22 @@
         "tarjeta para monotributistas"
       ],
       "hypothesis": "Pagina nueva. Quien no cobra sueldo en un banco (independiente, monotributista, freelancer que cobra del exterior, estudiante, trabajo informal, extranjero recien llegado) pregunta en r/uruguay una y otra vez si hay alguna tarjeta que le den sin recibo, y el SERP uruguayo son listas de afiliados de 2021 que mezclan prestamos con tarjetas. El sitio tenia el ranking de debito y el de credito pero ninguna pagina que cruzara los dos con la pregunta del recibo. El angulo propio son tres cosas leidas de la fuente el 30/11/2026: (1) el conteo VIVO, emisor por emisor, de cuantas marcas del catalogo de descuentos (Bankos, /api/bankos/analysis) dan el beneficio pagando con debito (Santander y OCA casi todas, Itau casi ninguna), que es lo que decide que debito conviene a quien no tiene credito; (2) la Ley 19.210 da la cuenta basica gratis tambien a honorarios, servicios personales y monotributo (arts. 12, 14, 26), con la trampa de que esa debito gratis suele quedar fuera de las promociones; (3) los sustitutos del recibo que cada emisor publica: Itau Volar validado online sin documentos, OCA con el numero de RUT o una factura de UTE/OSE/telefono a tu nombre, BBVA con deposito en garantia, BROU/PassCard/Nativa con certificado de contador. Tambien corrige un mito que repetia el propio sitio: el solo con tu cedula de Pronto es de los prestamos, no de la tarjeta. Recibe enlace desde /tarjetas-de-debito-uruguay (tier list y seguir leyendo), del tema de bancos y de relacionadas. Pagina nueva: el antes es cero; se mira si entra al indice, con que consultas y en que posicion a 28 dias."
+    },
+    {
+      "id": "salario-real-pagina-nueva",
+      "shippedOn": "2026-11-30",
+      "routes": [
+        "/salario-real-uruguay"
+      ],
+      "queries": [
+        "salario real uruguay",
+        "salario real",
+        "poder de compra uruguay",
+        "salarios e inflacion uruguay",
+        "indice medio de salarios",
+        "los sueldos le ganan a la inflacion"
+      ],
+      "hypothesis": "Pagina nueva. La pregunta <<los sueldos le ganan a la inflacion?>> no tenia pagina en el sitio: la encontro la tarea de respuestas en X, que descarto una nota de El Pais sobre la caida del poder de compra porque no habia a donde mandar al lector. Responde con el Indice de Salario Real del INE (general, privado y publico, base julio 2008 = 100) y el nominal, leidos de sus planillas todos los dias por el job currency-salario-real: la variacion de doce meses con la inflacion implicita de los mismos meses, de modo que las tres cifras cierran entre si; el maximo desde 1996, el promedio contra 2019 y la tabla anio por anio. El titulo y la descripcion llevan la cifra viva. La apuesta es que el INE publica el indice como planilla y los medios lo citan un dia al mes: nadie mantiene la serie legible con privado y publico al lado. Se mide en clics a la ruta por las consultas declaradas; el enlace entrante nace en /cuanto-me-tienen-que-pagar-uruguay (boton de seguir leyendo), que no se declara porque no se toco su titulo, descripcion ni cuerpo."
     }
   ]
 }

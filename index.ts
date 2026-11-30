@@ -26,6 +26,7 @@ import { loadBcuRates } from "./classes/bcurates/store";
 import { BASELINE_FIGURES } from "./classes/figures/bands";
 import { loadFigures } from "./classes/figures/store";
 import { buildFuelResponse } from "./classes/combustibles/api";
+import { loadSalarioReal } from "./classes/salarioreal/store";
 import { BASELINE_FUEL_ROWS } from "./classes/combustibles/baseline";
 import { loadFuelMeta, loadFuelRows } from "./classes/combustibles/store";
 import { loadLoanRates } from "./classes/loans/store";
@@ -2876,6 +2877,22 @@ const main = async () => {
       },
       1800
     );
+  });
+
+  /**
+   * @openapi
+   * /salario-real:
+   *   get:
+   *     tags:
+   *       - Indicators
+   *     summary: Salario real de Uruguay (INE, base julio 2008 = 100)
+   *     description: Índice de salario real general, privado y público, variación interanual, variación nominal e inflación implícita de los mismos doce meses, máximo histórico, promedio contra 2019, serie mensual desde 2015 y promedios anuales desde 2009. Leído de las planillas del INE por el job `currency-salario-real`. `null` si todavía no hay foto guardada.
+   *     responses:
+   *       200:
+   *         description: La foto calculada o null
+   */
+  server.getJson("salario-real", async (): Promise<any> => {
+    return await redisCache.getOrSet("salario-real", async () => (await loadSalarioReal()) ?? null, 1800);
   });
 
   /**

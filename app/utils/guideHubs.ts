@@ -1213,6 +1213,11 @@ export const guideHubs: readonly GuideHub[] = [
         to: '/cuanto-me-tienen-que-pagar-uruguay',
       },
       {
+        label: 'Salario real',
+        description: '¿Los sueldos le ganan a la inflación? El índice del INE, privado y público.',
+        to: '/salario-real-uruguay',
+      },
+      {
         label: 'Calculadora de sueldo líquido',
         description: 'Del nominal al líquido, con aportes.',
         to: '/herramientas/calculadora-sueldo-liquido',

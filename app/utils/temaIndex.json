@@ -1060,6 +1060,10 @@
           "label": "Cuánto me tienen que pagar"
         },
         {
+          "to": "/salario-real-uruguay",
+          "label": "Salario real"
+        },
+        {
           "to": "/herramientas/calculadora-sueldo-liquido",
           "label": "Calculadora de sueldo líquido"
         },
