@@ -1492,9 +1492,22 @@ export const guideHubs: readonly GuideHub[] = [
       // La de al lado contesta "¿conviene?" y ésta "¿en qué moneda, según en qué vas a gastar?":
       // dos preguntas distintas sobre la misma plata, y por eso las etiquetas no se repiten.
       'ahorrar-en-dolares-o-pesos',
+      // El tercer activo de refugio del sitio, detrás del par de arriba: el oro. Entra acá porque
+      // `moneda-refugio`, `oro`, `onza-troy` y `quilate` ya son cuatro de los `terms` de este tema
+      // —o sea que el glosario del hub ya explicaba lo que esta guía calcula— y su propio `related`
+      // apunta a `/cotizacion/oro` y `/cotizacion/dolar`, que son las dos cotizaciones de las que
+      // sale su número.
+      'precio-del-oro-en-uruguay',
       'interes-compuesto-explicado-uruguay',
       'errores-y-estafas-al-invertir-uruguay',
       'comprar-criptomonedas-en-uruguay',
+      // Las dos que le faltaban al lado de la de arriba, que contesta CÓMO se compra: qué es lo que
+      // se está comprando cuando dice «dólar» (`usdt` y `stablecoin` ya son `terms` de este tema, y
+      // los dos son el `related` escrito a mano de esa guía) y bajo qué marco se opera y cómo
+      // tributa, que es la pregunta que este hub ya recibe por `/impuestos-inversiones-uruguay` y
+      // `/herramientas/calculadora-impuestos-inversiones`, sus dos recursos de impuestos.
+      'dolar-cripto-usdt-uruguay',
+      'criptomonedas-regulacion-impuestos-uruguay',
       // El impuesto de TENER va en este tema y no en el del sueldo: este hub ya lleva como recurso
       // `/impuestos-inversiones-uruguay`, que es el impuesto de lo que RINDE, así que acá el par
       // queda completo. Y el lector que cruza los $ 6.653.000 llegó ahí ahorrando o comprando, que
