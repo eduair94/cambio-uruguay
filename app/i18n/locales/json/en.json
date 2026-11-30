@@ -1607,7 +1607,8 @@
       "antesDeSenar": "Does the car carry debts?",
       "bancoOCasa": "Is the bank cheaper?",
       "giro": "Where do you pick up a transfer?",
-      "queConviene": "Which one pays off?"
+      "queConviene": "Which one pays off?",
+      "subenOBajan": "Are prices going up or down?"
     },
     "enlaces": {
       "oportunidadesCompra": "Homes for sale below comparables"
@@ -1766,6 +1767,7 @@
     "tiendasOnline": "Online stores in Uruguay",
     "ciberlunes": "CyberMonday and Black Friday in Uruguay",
     "cambiosDePrecio": "Price changes",
+    "termometroMercado": "Market thermometer",
     "dolarBlue": "Blue dollar today",
     "cotizacionesRegion": "Regional exchange rates",
     "brasilRuta": "Dollars or reais for Brazil?",

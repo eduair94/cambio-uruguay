@@ -19,6 +19,9 @@ FORM: página de lectura con un explorador; el estado vive en la URL.
       </p>
     </header>
 
+    <!-- El veredicto de la serie nacional (termómetro del mercado); el explorador de abajo no cambia. -->
+    <MarketTrendVerdict :doc="trend" eyebrow="Autos usados · todos los modelos" class="mb-8" />
+
     <section class="page-section" aria-labelledby="serie-title">
       <h2 id="serie-title" class="section-heading mb-3">La serie, por modelo y año</h2>
       <MarketSeriesExplorer vertical="autos" />
@@ -82,8 +85,12 @@ import {
   MARKET_SAMPLE_MINIMUM,
   type MarketSeriesIndex,
 } from '~/utils/marketSeries'
+import { MARKET_TREND_NATIONAL_KEYS } from '~/utils/marketTrends'
 
 const localePath = useLocalePath()
+
+const trendOf = await useMarketTrends(() => [MARKET_TREND_NATIONAL_KEYS.autos])
+const trend = computed(() => trendOf(MARKET_TREND_NATIONAL_KEYS.autos))
 
 // Misma clave que el explorador: una sola petición, compartida.
 const { data } = await useFetch<{ index: MarketSeriesIndex | null }>('/api/market-series', {

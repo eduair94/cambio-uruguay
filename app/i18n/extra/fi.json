@@ -1618,7 +1618,8 @@
       "antesDeSenar": "Onko autolla velkaa?",
       "bancoOCasa": "Onko pankki halvempi?",
       "giro": "Mistä noudat kuljetuksen?",
-      "queConviene": "Kumpi kannattaa?"
+      "queConviene": "Kumpi kannattaa?",
+      "subenOBajan": "Nousevatko vai laskevatko hinnat?"
     },
     "enlaces": {
       "oportunidadesCompra": "Vertailuhintaa alhaisemmat myynnissä olevat kodit"
@@ -1777,6 +1778,7 @@
     "tiendasOnline": "Verkkokaupat Uruguayssa",
     "ciberlunes": "CyberMonday ja Black Friday Uruguayssa",
     "cambiosDePrecio": "Hintamuutokset",
+    "termometroMercado": "Markkinalämpömittari",
     "dolarBlue": "Sininen dollari tänään",
     "cotizacionesRegion": "Alueelliset valuuttakurssit",
     "brasilRuta": "Dollareita vai realeja Brasilialle?",

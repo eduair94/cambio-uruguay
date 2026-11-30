@@ -1618,7 +1618,8 @@
       "antesDeSenar": "El cotxe té deutes?",
       "bancoOCasa": "És més barat el banc?",
       "giro": "On reculls un trasllat?",
-      "queConviene": "Quin dels dos val la pena?"
+      "queConviene": "Quin dels dos val la pena?",
+      "subenOBajan": "Els preus pugen o baixen?"
     },
     "enlaces": {
       "oportunidadesCompra": "Cases en venda per sota de comparables"
@@ -1777,6 +1778,7 @@
     "tiendasOnline": "Botigues en línia a l'Uruguai",
     "ciberlunes": "CyberMonday i Black Friday a l'Uruguai",
     "cambiosDePrecio": "Canvis de preus",
+    "termometroMercado": "Termòmetre de mercat",
     "dolarBlue": "Dòlar blau avui",
     "cotizacionesRegion": "Tipus de canvi regionals",
     "brasilRuta": "Dòlars o reals per al Brasil?",

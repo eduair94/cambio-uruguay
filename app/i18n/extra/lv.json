@@ -1618,7 +1618,8 @@
       "antesDeSenar": "Vai automašīnai ir parādi?",
       "bancoOCasa": "Vai banka ir lētāka?",
       "giro": "Kur jūs saņemat pārskaitījumu?",
-      "queConviene": "Kurš no tiem atmaksājas?"
+      "queConviene": "Kurš no tiem atmaksājas?",
+      "subenOBajan": "Vai cenas pieaug vai samazinās?"
     },
     "enlaces": {
       "oportunidadesCompra": "Pārdošanā esošās mājas par zemākām cenām"
@@ -1777,6 +1778,7 @@
     "tiendasOnline": "Tiešsaistes veikali Urugvajā",
     "ciberlunes": "CyberMonday un Melnā piektdiena Urugvajā",
     "cambiosDePrecio": "Cenu izmaiņas",
+    "termometroMercado": "Tirgus termometrs",
     "dolarBlue": "Zilais dolārs šodien",
     "cotizacionesRegion": "Reģionālie valūtas kursi",
     "brasilRuta": "Dolāri vai reāli Brazīlijai?",

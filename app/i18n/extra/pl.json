@@ -1618,7 +1618,8 @@
       "antesDeSenar": "Czy samochód jest obciążony długami?",
       "bancoOCasa": "Czy bank jest tańszy?",
       "giro": "Gdzie odbieram przelew?",
-      "queConviene": "Która opcja się opłaca?"
+      "queConviene": "Która opcja się opłaca?",
+      "subenOBajan": "Czy ceny rosną czy spadają?"
     },
     "enlaces": {
       "oportunidadesCompra": "Domy na sprzedaż poniżej porównywalnych"
@@ -1777,6 +1778,7 @@
     "tiendasOnline": "Sklepy internetowe w Urugwaju",
     "ciberlunes": "Cyberponiedziałek i Czarny Piątek w Urugwaju",
     "cambiosDePrecio": "Zmiany cen",
+    "termometroMercado": "Termometr rynkowy",
     "dolarBlue": "Niebieski dolar dzisiaj",
     "cotizacionesRegion": "Regionalne kursy walut",
     "brasilRuta": "Dolary czy reale dla Brazylii?",

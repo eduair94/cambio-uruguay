@@ -49,6 +49,8 @@ import { StoreProfileModel } from '../../models/StoreProfile'
 import { PhoneModelModel } from '../../models/PhoneModel'
 import { MotoMarketSnapshotModel } from '../../models/MotoMarketSnapshot'
 import { MOTO_REPORT_ID } from '../../../utils/motos'
+import { MarketTrendReportModel } from '../../models/MarketTrends'
+import { isReportMonth, reportPath } from '../../../utils/marketTrends'
 import { phoneFreshFloor, phonePublishable, type PhoneModelDoc } from '../../../utils/phones'
 import { listPosts } from '../../utils/blog'
 import { listIssueDates } from '../../utils/newsletterArchive'
@@ -502,6 +504,30 @@ export async function buildSitemapUrls(): Promise<{ urls: SitemapUrl[]; complete
   } catch (carError) {
     complete = false
     console.warn('Failed to add used-car model pages to sitemap:', carError)
+  } finally {
+    await disconnectDbAfterPrerender()
+  }
+
+  // --- Termómetro del mercado: one frozen report per month ----------------------------------
+  // Spanish only, like the newsletter archive. `lastmod` is the report's data day: a frozen report
+  // is never rewritten (saveReportIfAbsent), so the page does not change after it.
+  try {
+    await connectDb()
+    const reports = await MarketTrendReportModel.find({})
+      .select({ _id: 0, key: 1, dataAsOf: 1 })
+      .lean<Array<{ key?: unknown; dataAsOf?: unknown }>>()
+    reports.forEach(({ key, dataAsOf }) => {
+      if (!isReportMonth(key)) return
+      urls.push({
+        loc: reportPath(key),
+        lastmod: typeof dataAsOf === 'string' && isSitemapDay(dataAsOf) ? dataAsOf : undefined,
+        changefreq: 'yearly',
+        priority: 0.6,
+      })
+    })
+  } catch (trendError) {
+    complete = false
+    console.warn('Failed to add market trend reports to sitemap:', trendError)
   } finally {
     await disconnectDbAfterPrerender()
   }

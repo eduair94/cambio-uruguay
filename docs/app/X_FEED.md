@@ -18,6 +18,7 @@ base de datos, sin modelo de lenguaje.
 | Lunes a viernes, 17:00 | el cierre: cuánto subió o bajó el dólar del BROU en el día (`GET /intraday`) y la casa más barata a esa hora. **Sólo si se movió 10 centésimos o más** (`X_CLOSE_MIN_MOVE`): medido sobre 131 días hábiles hasta el 28/11/2026, pasa el 44 % de los días, unos 9 tuits por mes |
 | Sábado, 10:00 | el real: la venta más baja en las casas uruguayas y el BROU, con enlace a `/llevar-dolares-o-reales-a-brasil` (para el que viaja a Brasil o compra en la frontera; las casas abren el sábado a la mañana) |
 | Domingo, 11:00 | la semana del dólar: el último día hábil contra el de la semana anterior (`GET /evolution/brou/USD`, pizarra común, sin fines de semana) y, con 100 días de historia, si es el más caro o el más barato de los seis meses. Enlace a `/historico/brou/usd` |
+| Cuando sale un informe | el informe mensual del termómetro del mercado (`termometroXItem`): los titulares que entren en 280, con enlace a `/termometro-del-mercado-uruguay/<AAAA-MM>`. Queda en el feed 7 días desde que el job lo escribió (`X_TERMOMETRO_DAYS`), `guid` `cambio-uruguay-termometro-<AAAA-MM>`: uno por mes |
 | Cuando sale | los videos nuevos de canales uruguayos (ver "Videos nuevos" más abajo): desde el 29/11/2026 salen por este feed |
 
 - **Sin dólar ni cierre los cinco feriados pagos** (1/1, 1/5, 18/7, 25/8, 25/12): las casas no abren.

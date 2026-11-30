@@ -1618,7 +1618,8 @@
       "antesDeSenar": "Aracın borcu var mı?",
       "bancoOCasa": "Banka daha mı ucuz?",
       "giro": "Aktarma işlemini nereden yapıyorsunuz?",
-      "queConviene": "Hangisi daha karlı?"
+      "queConviene": "Hangisi daha karlı?",
+      "subenOBajan": "Fiyatlar yükseliyor mu, düşüyor mu?"
     },
     "enlaces": {
       "oportunidadesCompra": "Benzerlerine göre daha düşük fiyatlarla satılık evler"
@@ -1777,6 +1778,7 @@
     "tiendasOnline": "Uruguay'daki çevrimiçi mağazalar",
     "ciberlunes": "Uruguay'da Siber Pazartesi ve Kara Cuma",
     "cambiosDePrecio": "Fiyat değişiklikleri",
+    "termometroMercado": "Piyasa termometresi",
     "dolarBlue": "Bugünkü mavi dolar",
     "cotizacionesRegion": "Bölgesel döviz kurları",
     "brasilRuta": "Brezilya için dolar mı, yoksa real mi?",

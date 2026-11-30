@@ -1618,7 +1618,8 @@
       "antesDeSenar": "Tartozik-e az autó?",
       "bancoOCasa": "Olcsóbb a bank?",
       "giro": "Hol lehet átvenni az átutalást?",
-      "queConviene": "Melyik térül meg?"
+      "queConviene": "Melyik térül meg?",
+      "subenOBajan": "Felfelé vagy lefelé mennek az árak?"
     },
     "enlaces": {
       "oportunidadesCompra": "Összehasonlítható ár alatt eladó házak"
@@ -1777,6 +1778,7 @@
     "tiendasOnline": "Online áruházak Uruguayban",
     "ciberlunes": "CyberMonday és Black Friday Uruguayban",
     "cambiosDePrecio": "Árváltozások",
+    "termometroMercado": "Piaci hőmérő",
     "dolarBlue": "Kék dollár ma",
     "cotizacionesRegion": "Regionális árfolyamok",
     "brasilRuta": "Dollárban vagy realban Brazíliában?",

@@ -1618,7 +1618,8 @@
       "antesDeSenar": "La voiture est-elle grevée de dettes ?",
       "bancoOCasa": "La banque est-elle moins chère ?",
       "giro": "Où récupère-t-on un transfert ?",
-      "queConviene": "Lequel est le plus rentable ?"
+      "queConviene": "Lequel est le plus rentable ?",
+      "subenOBajan": "Les prix augmentent-ils ou diminuent-ils ?"
     },
     "enlaces": {
       "oportunidadesCompra": "Maisons à vendre en dessous des comparables"
@@ -1777,6 +1778,7 @@
     "tiendasOnline": "Boutiques en ligne en Uruguay",
     "ciberlunes": "Cyber Monday et Black Friday en Uruguay",
     "cambiosDePrecio": "Changements de prix",
+    "termometroMercado": "Thermomètre du marché",
     "dolarBlue": "Dollar bleu aujourd'hui",
     "cotizacionesRegion": "Taux de change régionaux",
     "brasilRuta": "Dollars ou reais pour le Brésil ?",

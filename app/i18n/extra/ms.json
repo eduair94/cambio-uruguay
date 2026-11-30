@@ -1618,7 +1618,8 @@
       "antesDeSenar": "Adakah kereta itu membawa hutang?",
       "bancoOCasa": "Adakah bank lebih murah?",
       "giro": "Di mana anda mengambil pemindahan?",
-      "queConviene": "Yang mana satu yang berbaloi?"
+      "queConviene": "Yang mana satu yang berbaloi?",
+      "subenOBajan": "Adakah harga sedang naik atau turun?"
     },
     "enlaces": {
       "oportunidadesCompra": "Rumah untuk dijual di bawah harga setanding"
@@ -1777,6 +1778,7 @@
     "tiendasOnline": "Kedai dalam talian di Uruguay",
     "ciberlunes": "CyberMonday dan Jumaat Hitam di Uruguay",
     "cambiosDePrecio": "Perubahan harga",
+    "termometroMercado": "Termometer pasaran",
     "dolarBlue": "Dolar biru hari ini",
     "cotizacionesRegion": "Kadar pertukaran serantau",
     "brasilRuta": "Dolar atau reais untuk Brazil?",

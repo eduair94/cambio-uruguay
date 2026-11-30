@@ -1618,7 +1618,8 @@
       "antesDeSenar": "Kas autol on võlad?",
       "bancoOCasa": "Kas pank on odavam?",
       "giro": "Kust te ülekande kätte saate?",
-      "queConviene": "Kumb neist tasub end ära?"
+      "queConviene": "Kumb neist tasub end ära?",
+      "subenOBajan": "Kas hinnad tõusevad või langevad?"
     },
     "enlaces": {
       "oportunidadesCompra": "Võrreldavatest hindadest madalama hinnaga müüdavad kodud"
@@ -1777,6 +1778,7 @@
     "tiendasOnline": "Veebipoed Uruguays",
     "ciberlunes": "CyberMonday ja Black Friday Uruguays",
     "cambiosDePrecio": "Hinnamuutused",
+    "termometroMercado": "Turu termomeeter",
     "dolarBlue": "Sinine dollar täna",
     "cotizacionesRegion": "Piirkondlikud vahetuskursid",
     "brasilRuta": "Brasiilia eest dollareid või reaale?",

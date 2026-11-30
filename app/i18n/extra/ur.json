@@ -1618,7 +1618,8 @@
       "antesDeSenar": "کیا کار پر قرض ہے؟",
       "bancoOCasa": "کیا بینک سستا ہے؟",
       "giro": "آپ ٹرانسفر کہاں سے لیتے ہیں؟",
-      "queConviene": "کون سا ادا کرتا ہے؟"
+      "queConviene": "کون سا ادا کرتا ہے؟",
+      "subenOBajan": "کیا قیمتیں اوپر جا رہی ہیں یا نیچے؟"
     },
     "enlaces": {
       "oportunidadesCompra": "موازنہ کے نیچے فروخت کے لیے گھر"
@@ -1777,6 +1778,7 @@
     "tiendasOnline": "یوراگوئے میں آن لائن اسٹورز",
     "ciberlunes": "یوراگوئے میں سائبر منڈے اور بلیک فرائیڈے",
     "cambiosDePrecio": "قیمت میں تبدیلی",
+    "termometroMercado": "مارکیٹ تھرمامیٹر",
     "dolarBlue": "آج کا نیلا ڈالر",
     "cotizacionesRegion": "علاقائی زر مبادلہ کی شرح",
     "brasilRuta": "برازیل کے لیے ڈالر یا ریئس؟",
