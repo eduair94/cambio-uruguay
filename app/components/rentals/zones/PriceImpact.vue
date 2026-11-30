@@ -104,7 +104,7 @@
       </p>
       <details class="block">
         <summary>{{ t('summary') }}</summary>
-        <table class="table">
+        <table class="table cu-mobile-cards">
           <thead>
             <tr>
               <th scope="col">{{ t('attribute') }}</th>
@@ -114,13 +114,13 @@
           </thead>
           <tbody>
             <tr v-for="item in impact.attributes" :key="item.attribute">
-              <th scope="row">{{ t(`name_${item.attribute}`) }}</th>
-              <td>
+              <td data-label="" class="table__name">{{ t(`name_${item.attribute}`) }}</td>
+              <td :data-label="t('effect')">
                 {{ signed(item.pct) }} % ({{
                   t('range', { low: signed(item.pctLow), high: signed(item.pctHigh) })
                 }})
               </td>
-              <td>{{ verdictLabel(item.verdict) }}</td>
+              <td :data-label="t('verdict')">{{ verdictLabel(item.verdict) }}</td>
             </tr>
           </tbody>
         </table>
@@ -132,7 +132,7 @@
             t('jointHint', { r2: decimal(impact.joint.r2, 2), zones: number(impact.joint.zones) })
           }}
         </p>
-        <table class="table">
+        <table class="table cu-mobile-cards">
           <thead>
             <tr>
               <th scope="col">{{ t('attribute') }}</th>
@@ -142,33 +142,33 @@
           </thead>
           <tbody>
             <tr v-for="item in impact.joint.coefficients" :key="item.attribute">
-              <th scope="row">{{ t(`name_${item.attribute}`) }}</th>
-              <td>{{ signed(item.pctPerSd) }} %</td>
-              <td>{{ t('range', { low: signed(item.low), high: signed(item.high) }) }}</td>
+              <td data-label="" class="table__name">{{ t(`name_${item.attribute}`) }}</td>
+              <td :data-label="t('perSd')">{{ signed(item.pctPerSd) }} %</td>
+              <td :data-label="t('interval')">
+                {{ t('range', { low: signed(item.low), high: signed(item.high) }) }}
+              </td>
             </tr>
           </tbody>
         </table>
       </details>
       <details class="block">
         <summary>{{ t('tableTitle') }}</summary>
-        <table class="table">
-          <thead>
-            <tr>
-              <th scope="col">{{ t('zone') }}</th>
-              <th scope="col">{{ t(`name_${current.attribute}`) }}</th>
-              <th scope="col">{{ t('rentM2') }}</th>
-              <th scope="col">{{ t('listings') }}</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="point in sortedPoints" :key="point.zone">
-              <th scope="row">{{ point.name }}</th>
-              <td>{{ decimal(point.x, 1) }}</td>
-              <td>$ {{ number(point.y) }}</td>
-              <td>{{ number(point.n) }}</td>
-            </tr>
-          </tbody>
-        </table>
+        <!-- Una fila por barrio: tabla de registros. En el teléfono cada barrio se apila con sus
+             rótulos, y en pantallas anchas se ordena por cualquier columna. -->
+        <VDataTable
+          :headers="zoneHeaders"
+          :items="sortedPoints"
+          item-value="zone"
+          :items-per-page="-1"
+          :mobile="smAndDown"
+          hide-default-footer
+          density="compact"
+          class="zones-table"
+        >
+          <template #item.x="{ item }">{{ decimal(item.x, 1) }}</template>
+          <template #item.y="{ item }">$ {{ number(item.y) }}</template>
+          <template #item.n="{ item }">{{ number(item.n) }}</template>
+        </VDataTable>
       </details>
       <p class="meta">{{ t('updated', { date: date(impact.generatedAt) }) }}</p>
     </template>
@@ -176,6 +176,8 @@
 </template>
 
 <script setup lang="ts">
+import { useDisplay } from 'vuetify'
+import { VDataTable } from 'vuetify/components'
 import type { RentalImpactAttribute, RentalZoneImpact } from '~/utils/rentalZoneTypes'
 import { rentalZoneImpactMessages } from '~/utils/rentalZoneImpactMessages'
 
@@ -219,6 +221,14 @@ const points = computed<Point[]>(() =>
   }))
 )
 const sortedPoints = computed(() => [...points.value].sort((a, b) => b.y - a.y))
+const { smAndDown } = useDisplay()
+/** La tabla de barrios: las columnas llevan el número crudo, así que ordenan como números. */
+const zoneHeaders = computed(() => [
+  { title: t('zone'), key: 'name' },
+  { title: current.value ? t(`name_${current.value.attribute}`) : '', key: 'x' },
+  { title: t('rentM2'), key: 'y' },
+  { title: t('listings'), key: 'n' },
+])
 
 const W = 640,
   H = 360
@@ -447,7 +457,11 @@ svg {
 .table thead th {
   font-weight: 600;
 }
-.table tbody th {
+.table__name {
   font-weight: 500;
+}
+.zones-table {
+  max-width: 760px;
+  font-variant-numeric: tabular-nums;
 }
 </style>

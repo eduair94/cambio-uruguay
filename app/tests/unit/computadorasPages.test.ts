@@ -189,9 +189,15 @@ describe('components/computadoras: la tarjeta, los filtros y el desglose', () =>
     expect(componentsSrc).toContain(':id="computerPartAnchor(part.slug)"')
   })
 
-  it('las tablas anchas scrollean dentro de su propio contenedor', () => {
-    expect(breakdownSrc).toMatch(/\.pc-parts__scroll\s*\{[^}]*overflow-x:\s*auto/)
-    expect(componentsSrc).toMatch(/\.pc-scroll\s*\{[^}]*overflow-x:\s*auto/)
+  // Hasta el 2026-11-30 estas tablas se deslizaban de costado dentro de su contenedor. Desde ese
+  // día ninguna tabla se desliza en el teléfono (tablesMobileContract.test.ts): se apilan.
+  it('las tablas anchas se apilan en el teléfono en vez de deslizarse', () => {
+    expect(breakdownSrc).toContain('class="pc-parts__table cu-mobile-cards"')
+    expect(componentsSrc).toContain('class="pc-table cu-mobile-cards"')
+    // El marco sólo se desplaza desde 600 px, donde vuelve a ser tabla (lo mira celda por celda
+    // tablesMobileContract.test.ts); la tabla ya no trae un ancho mínimo que la saque de la pantalla.
+    expect(breakdownSrc).not.toMatch(/\.pc-parts__table\s*\{[^}]*min-width/)
+    expect(componentsSrc).not.toMatch(/\.pc-table\s*\{[^}]*min-width/)
   })
 })
 
@@ -363,9 +369,11 @@ describe('precios-notebooks-usadas-uruguay.vue', () => {
     expect(notebooksSrc).toContain('no dice el procesador')
   })
 
-  it('las tablas scrollean dentro de su propio contenedor', () => {
-    expect(reportTableSrc).toMatch(/\.nb-table-scroll\s*\{[^}]*overflow-x:\s*auto/)
-    expect(notebooksSrc).toMatch(/\.pc-scroll\s*\{[^}]*overflow-x:\s*auto/)
+  it('las tablas se apilan en el teléfono en vez de deslizarse', () => {
+    expect(reportTableSrc).toContain('class="nb-table cu-mobile-cards"')
+    expect(notebooksSrc.match(/class="pc-table cu-mobile-cards"/g)).toHaveLength(2)
+    expect(reportTableSrc).not.toMatch(/\.nb-table\s*\{[^}]*min-width/)
+    expect(notebooksSrc).not.toMatch(/\.pc-table\s*\{[^}]*min-width/)
   })
 })
 

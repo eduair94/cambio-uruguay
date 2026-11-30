@@ -8,7 +8,7 @@
     <VAlert v-if="error" type="error" variant="tonal" class="mb-4">{{ error }}</VAlert>
     <template v-if="data">
       <h3 class="text-subtitle-1 font-weight-bold mb-2">Claves ({{ data.keys.length }})</h3>
-      <VTable density="compact" class="mb-8">
+      <VTable density="compact" class="cu-mobile-cards cu-roomy mb-8">
         <thead>
           <tr>
             <th>Clave</th>
@@ -24,7 +24,7 @@
         </thead>
         <tbody>
           <tr v-for="k in data.keys" :key="k.id">
-            <td>
+            <td data-label="">
               <div class="font-weight-bold">{{ k.label }}</div>
               <code>{{ k.prefix }}…</code>
               <div class="text-caption">
@@ -32,7 +32,7 @@
                 {{ k.status === 'active' ? 'activa' : 'revocada' }}
               </div>
             </td>
-            <td class="api-admin-panel__use">
+            <td data-label="Empresa y uso" class="cu-cell-prose api-admin-panel__use">
               <div>{{ k.company }}</div>
               <div class="text-caption">{{ k.useCase }}</div>
               <a
@@ -45,7 +45,7 @@
                 {{ k.website }}
               </a>
             </td>
-            <td>
+            <td data-label="Plan" class="cu-cell-prose">
               <VSelect
                 v-if="edits[k.id]"
                 v-model="edits[k.id].plan"
@@ -56,13 +56,19 @@
                 class="api-admin-panel__plan"
               />
             </td>
-            <td class="text-end">{{ formatCount(keyUsage(data.usage, k.id)?.last7 ?? 0) }}</td>
-            <td class="text-end">{{ formatCount(keyUsage(data.usage, k.id)?.total ?? 0) }}</td>
-            <td class="text-caption api-admin-panel__daily">
+            <td data-label="7 días" class="text-end">
+              {{ formatCount(keyUsage(data.usage, k.id)?.last7 ?? 0) }}
+            </td>
+            <td data-label="30 días" class="text-end">
+              {{ formatCount(keyUsage(data.usage, k.id)?.total ?? 0) }}
+            </td>
+            <td data-label="Por día" class="cu-cell-prose text-caption api-admin-panel__daily">
               {{ dailyText(keyUsage(data.usage, k.id), data.usage.to) }}
             </td>
-            <td class="text-caption">{{ routesText(keyUsage(data.usage, k.id)?.routes) }}</td>
-            <td>
+            <td data-label="Rutas" class="cu-cell-prose text-caption">
+              {{ routesText(keyUsage(data.usage, k.id)?.routes) }}
+            </td>
+            <td data-label="Notas" class="cu-cell-prose">
               <VTextField
                 v-if="edits[k.id]"
                 v-model="edits[k.id].notes"
@@ -71,7 +77,7 @@
                 hide-details
               />
             </td>
-            <td>
+            <td data-label="">
               <VBtn
                 size="small"
                 variant="tonal"
@@ -92,31 +98,31 @@
         son los candidatos a un plan. Lectores del sitio en 30 días:
         {{ formatCount(data.usage.site?.total ?? 0) }} pedidos.
       </p>
-      <VTable density="compact">
-        <thead>
-          <tr>
-            <th>User-Agent</th>
-            <th class="text-end">7 días</th>
-            <th class="text-end">30 días</th>
-            <th>Rutas</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr v-for="lead in data.usage.anonymous ?? []" :key="lead.userAgent">
-            <td class="api-admin-panel__ua">{{ lead.userAgent }}</td>
-            <td class="text-end">{{ formatCount(lead.last7) }}</td>
-            <td class="text-end">{{ formatCount(lead.total) }}</td>
-            <td class="text-caption">{{ routesText(lead.routes) }}</td>
-          </tr>
-          <tr v-if="!(data.usage.anonymous ?? []).length">
-            <td colspan="4" class="text-caption">Todavía no hay uso anónimo medido.</td>
-          </tr>
-        </tbody>
-      </VTable>
+      <!-- Tabla de registros: se ordena por pedidos, y en el teléfono cada programa es una fila
+           apilada con sus rótulos. -->
+      <VDataTable
+        :headers="leadHeaders"
+        :items="data.usage.anonymous ?? []"
+        item-value="userAgent"
+        :items-per-page="-1"
+        :mobile="smAndDown"
+        hide-default-footer
+        density="compact"
+        no-data-text="Todavía no hay uso anónimo medido."
+      >
+        <template #item.userAgent="{ item }">
+          <span class="api-admin-panel__ua">{{ item.userAgent }}</span>
+        </template>
+        <template #item.last7="{ item }">{{ formatCount(item.last7) }}</template>
+        <template #item.total="{ item }">{{ formatCount(item.total) }}</template>
+        <template #item.routes="{ item }">
+          <span class="text-caption">{{ routesText(item.routes) }}</span>
+        </template>
+      </VDataTable>
       <h3 class="text-subtitle-1 font-weight-bold mt-8 mb-2">
         Monitores de competencia ({{ monitors.length }})
       </h3>
-      <VTable density="compact">
+      <VTable v-if="monitors.length" density="compact" class="cu-mobile-cards cu-roomy">
         <thead>
           <tr>
             <th>Cuenta</th>
@@ -128,25 +134,29 @@
         </thead>
         <tbody>
           <tr v-for="m in monitors" :key="m.uid">
-            <td>
+            <td data-label="">
               <div>{{ m.email || m.uid }}</div>
               <div class="text-caption">{{ m.active ? 'activo' : 'pausado' }}</div>
             </td>
-            <td class="text-caption">{{ m.ownOrigin || '—' }} · {{ m.competitors.join(', ') }}</td>
-            <td class="text-caption">{{ m.currencies.join(', ') }}</td>
-            <td class="text-caption">{{ accessText(m.access) }}</td>
-            <td class="text-caption">{{ m.lastSentAt ? formatDateTime(m.lastSentAt) : '—' }}</td>
-          </tr>
-          <tr v-if="!monitors.length">
-            <td colspan="5" class="text-caption">Todavía nadie armó un monitor.</td>
+            <td data-label="Casa y grupo" class="cu-cell-prose text-caption">
+              {{ m.ownOrigin || '—' }} · {{ m.competitors.join(', ') }}
+            </td>
+            <td data-label="Monedas" class="text-caption">{{ m.currencies.join(', ') }}</td>
+            <td data-label="Acceso" class="text-caption">{{ accessText(m.access) }}</td>
+            <td data-label="Último aviso" class="text-caption">
+              {{ m.lastSentAt ? formatDateTime(m.lastSentAt) : '—' }}
+            </td>
           </tr>
         </tbody>
       </VTable>
+      <p v-else class="text-caption">Todavía nadie armó un monitor.</p>
     </template>
   </section>
 </template>
 
 <script setup lang="ts">
+import { useDisplay } from 'vuetify'
+import { VDataTable } from 'vuetify/components'
 import {
   API_PLAN_LABELS,
   ASSIGNABLE_PLANS,
@@ -171,6 +181,16 @@ interface AdminMonitor {
   lastSentAt: string | null
 }
 const monitors = ref<AdminMonitor[]>([])
+
+const { smAndDown } = useDisplay()
+const END = 'end' as const
+/** «Sin clave»: una fila por programa. Los conteos van crudos para que la tabla ordene números. */
+const leadHeaders = [
+  { title: 'User-Agent', key: 'userAgent' },
+  { title: '7 días', key: 'last7', align: END },
+  { title: '30 días', key: 'total', align: END },
+  { title: 'Rutas', key: 'routes', sortable: false },
+]
 
 function accessText(access: MonitorAccess): string {
   if (access.status === 'trial') return `prueba, ${access.daysLeft} d`
@@ -253,16 +273,21 @@ onMounted(load)
 </script>
 
 <style scoped>
-.api-admin-panel__plan {
-  min-width: 130px;
-}
-.api-admin-panel__use {
-  max-width: 280px;
-}
-.api-admin-panel__daily {
-  min-width: 220px;
+/* Los anchos de columna sólo valen cuando la tabla es tabla: en el teléfono cada fila es una
+   tarjeta y un mínimo la sacaría de la pantalla. */
+@media (min-width: 600px) {
+  .api-admin-panel__plan {
+    min-width: 130px;
+  }
+  .api-admin-panel__use {
+    max-width: 280px;
+  }
+  .api-admin-panel__daily {
+    min-width: 220px;
+  }
 }
 .api-admin-panel__ua {
+  display: inline-block;
   max-width: 420px;
   word-break: break-all;
   font-size: 0.8rem;

@@ -99,7 +99,7 @@
             <span class="pz-count">{{ group.rows.length }}</span>
           </h3>
           <div class="pz-table-wrap">
-            <table class="pz-table" :data-testid="`pizarra-table-${group.code}`">
+            <table class="pz-table cu-mobile-cards" :data-testid="`pizarra-table-${group.code}`">
               <thead>
                 <tr>
                   <th scope="col">{{ t('pizarra.house') }}</th>
@@ -114,16 +114,26 @@
                   :key="`${r.origin}-${r.type}`"
                   data-testid="pizarra-quote"
                 >
-                  <td>
+                  <td data-label="" class="pz-cell-name">
                     <NuxtLink :to="localePath(`/casa/${r.origin}`)" class="pz-link">{{
                       r.name
                     }}</NuxtLink>
                   </td>
-                  <td class="pz-r" :class="{ 'pz-best': r.bestBuy }">{{ money(scale(r.buy)) }}</td>
-                  <td class="pz-r" :class="{ 'pz-best': r.bestSell }">
+                  <td
+                    :data-label="t('pizarra.buy')"
+                    class="pz-r pz-cell-buy"
+                    :class="{ 'pz-best': r.bestBuy }"
+                  >
+                    {{ money(scale(r.buy)) }}
+                  </td>
+                  <td
+                    :data-label="t('pizarra.sell')"
+                    class="pz-r pz-cell-sell"
+                    :class="{ 'pz-best': r.bestSell }"
+                  >
                     {{ money(scale(r.sell)) }}
                   </td>
-                  <td>
+                  <td data-label="" class="pz-cell-kind">
                     <span class="pz-tag" :class="`pz-tag--${r.kind}`">{{ kindLabel(r.kind) }}</span>
                     <span v-if="r.type" class="pz-type">{{ r.type }}</span>
                   </td>
@@ -529,7 +539,6 @@ useHead(() => ({
 }
 
 .pz-table-wrap {
-  overflow-x: auto;
   border: 1px solid var(--pz-line);
   border-radius: 12px;
 }
@@ -544,8 +553,22 @@ useHead(() => ({
 .pz-table td {
   padding: 8px 16px;
   border-bottom: 1px solid var(--pz-line);
-  white-space: nowrap;
   text-align: left;
+}
+
+/* Sólo las cifras y la etiqueta quedan en un renglón; el nombre de la casa parte donde haga
+   falta, así la tabla entra en la pantalla. */
+.pz-table .pz-r,
+.pz-tag {
+  white-space: nowrap;
+}
+
+/* Desde 600 px vuelve a ser una tabla. Si en una pantalla intermedia no entra, se desplaza
+   dentro de su marco en vez de ensanchar la página; en el teléfono no hay nada que desplazar. */
+@media (min-width: 600px) {
+  .pz-table-wrap {
+    overflow-x: auto;
+  }
 }
 
 .pz-table th {
@@ -632,6 +655,56 @@ useHead(() => ({
   gap: 16px;
   margin-top: 8px;
   font-size: 1rem;
+}
+
+/* Teléfono: ninguna tabla se desliza de costado. Cada casa es una tarjeta de dos renglones
+   (cu-mobile-cards): el nombre con su tipo, y debajo la compra y la venta con su rótulo. A 360 px
+   las cuatro columnas medían 596 px en una pantalla de 326. */
+@media (max-width: 599.98px) {
+  .pz-table-wrap {
+    border: 0;
+    border-radius: 0;
+  }
+
+  .pz-table.cu-mobile-cards tbody tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas:
+      'name kind'
+      'buy sell';
+    column-gap: 16px;
+    align-items: baseline;
+    margin-bottom: 8px;
+    padding: 4px 12px;
+    border-color: var(--pz-line);
+  }
+
+  .pz-table.cu-mobile-cards tbody td {
+    border-bottom: 0 !important;
+    text-align: start;
+  }
+
+  .pz-table .pz-cell-name {
+    grid-area: name;
+  }
+
+  .pz-table.cu-mobile-cards .pz-cell-kind {
+    grid-area: kind;
+    font-size: 0.75rem;
+    font-weight: 400;
+  }
+
+  .pz-table .pz-cell-buy {
+    grid-area: buy;
+  }
+
+  .pz-table .pz-cell-sell {
+    grid-area: sell;
+  }
+
+  .pz-type {
+    margin-left: 4px;
+  }
 }
 
 @media (max-width: 480px) {

@@ -186,30 +186,33 @@
           </p>
           <details class="mt-2">
             <summary class="text-body-2">Ver los números en una tabla</summary>
-            <div class="traffic__overflow">
-              <VTable density="compact" class="traffic__table">
-                <thead>
-                  <tr>
-                    <th>Mes</th>
-                    <th v-for="series in CHART_SERIES" :key="series.id" class="text-right">
-                      {{ series.label }}
-                    </th>
-                    <th class="text-right">Total</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr v-for="m in chartMonths" :key="m.month">
-                    <td class="text-no-wrap">{{ monthLabel(m.month) }}</td>
-                    <td v-for="(v, s) in m.values" :key="s" class="text-right text-no-wrap">
-                      {{ prNumber(v) }}
-                    </td>
-                    <td class="text-right text-no-wrap font-weight-bold">
-                      {{ prNumber(m.total) }}
-                    </td>
-                  </tr>
-                </tbody>
-              </VTable>
-            </div>
+            <VTable density="compact" class="cu-mobile-cards traffic__table">
+              <thead>
+                <tr>
+                  <th>Mes</th>
+                  <th v-for="series in CHART_SERIES" :key="series.id" class="text-right">
+                    {{ series.label }}
+                  </th>
+                  <th class="text-right">Total</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-for="m in chartMonths" :key="m.month">
+                  <td data-label="">{{ monthLabel(m.month) }}</td>
+                  <td
+                    v-for="(v, s) in m.values"
+                    :key="s"
+                    :data-label="CHART_SERIES[s]?.label"
+                    class="text-right"
+                  >
+                    {{ prNumber(v) }}
+                  </td>
+                  <td data-label="Total" class="text-right font-weight-bold">
+                    {{ prNumber(m.total) }}
+                  </td>
+                </tr>
+              </tbody>
+            </VTable>
           </details>
         </div>
       </section>
@@ -653,9 +656,6 @@ useHead(() => ({
 .traffic__landing,
 .traffic__url {
   overflow-wrap: anywhere;
-}
-.traffic__overflow {
-  overflow-x: auto;
 }
 .traffic__bars {
   display: inline-flex;

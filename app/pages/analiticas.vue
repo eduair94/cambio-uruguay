@@ -358,7 +358,7 @@
           </div>
 
           <div class="series-reference__table-wrap">
-            <table class="series-reference__table">
+            <table class="series-reference__table cu-mobile-cards">
               <thead>
                 <tr>
                   <th :aria-label="t('rateAnalytics.color')" />
@@ -391,14 +391,14 @@
                   :key="row.origin"
                   :class="{ 'series-reference__row--hidden': !row.visible }"
                 >
-                  <td>
+                  <td data-label="">
                     <span
                       class="series-swatch"
                       :style="{ backgroundColor: row.color }"
                       aria-hidden="true"
                     />
                   </td>
-                  <td>
+                  <td data-label="" class="series-reference__name">
                     <span
                       class="series-swatch series-swatch--mobile"
                       :style="{ backgroundColor: row.color }"
@@ -416,16 +416,28 @@
                       {{ row.anomalies.length }}
                     </span>
                   </td>
-                  <td class="text-end series-reference__optional">
+                  <td
+                    :data-label="t('rateAnalytics.currentValue')"
+                    class="text-end series-reference__optional"
+                  >
                     {{ formatUYU(row.current) }}
                   </td>
-                  <td class="text-end series-reference__optional">
+                  <td
+                    :data-label="t('rateAnalytics.dataPoints')"
+                    class="text-end series-reference__optional"
+                  >
                     {{ row.availableCount }}
                   </td>
-                  <td class="text-end series-reference__optional">
+                  <td
+                    :data-label="t('rateAnalytics.missingPoints')"
+                    class="text-end series-reference__optional"
+                  >
                     {{ row.gapCount }}
                   </td>
-                  <td class="text-end series-reference__anomalies-column">
+                  <td
+                    :data-label="t('rateAnalytics.anomalies')"
+                    class="text-end series-reference__anomalies-column"
+                  >
                     <VChip
                       v-if="row.anomalies.length"
                       color="warning"
@@ -436,7 +448,7 @@
                     </VChip>
                     <span v-else>—</span>
                   </td>
-                  <td class="text-end">
+                  <td data-label="" class="text-end series-reference__actions-cell">
                     <div class="series-reference__actions">
                       <VBtn
                         icon
@@ -1688,6 +1700,42 @@ defineOgImageComponent('Cambio', {
     color: rgb(var(--v-theme-warning));
     font-size: 0.65rem;
     font-weight: 800;
+  }
+}
+
+/* Teléfono: cada casa es una tarjeta de una línea (cu-mobile-cards) — el nombre, que parte en dos
+   renglones si hace falta, y a la derecha los dos botones de su serie. Las columnas de números
+   siguen fuera, como antes: acá la lista es el control del gráfico. Nada se desliza de costado. */
+@media (max-width: 599.98px) {
+  .series-reference__table-wrap {
+    overflow-x: hidden;
+    border: 0;
+    border-radius: 0;
+  }
+
+  .series-reference__table tbody tr {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 6px;
+    padding: 2px 10px;
+  }
+
+  /* Nombre y botones van en el mismo renglón: la raya que separa las celdas de una tarjeta
+     quedaría subrayando sólo el nombre. */
+  .series-reference__table.cu-mobile-cards tbody td {
+    border-bottom: 0 !important;
+  }
+
+  .series-reference__table tbody .series-reference__name {
+    flex: 1 1 auto;
+    min-width: 0;
+    font-size: 0.82rem;
+  }
+
+  .series-reference__table tbody .series-reference__actions-cell {
+    flex: 0 0 auto;
   }
 }
 

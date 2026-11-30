@@ -1,12 +1,13 @@
 <template>
   <!--
     El desglose pieza por pieza de una valuación: qué sale hoy cada pieza nueva y usada, y los dos
-    totales SÓLO si existen enteros. La tabla vive en su propio contenedor con scroll horizontal:
-    en 390 px cuatro columnas de montos no entran, y la página nunca puede scrollear de costado.
+    totales SÓLO si existen enteros. En 390 px cuatro columnas de montos no entran, y ninguna tabla
+    se desliza de costado en el teléfono: cada pieza es una tarjeta (cu-mobile-cards) y los dos
+    totales, otras dos al pie.
   -->
   <div class="pc-parts" data-testid="pc-parts">
-    <div class="pc-parts__scroll">
-      <table class="pc-parts__table">
+    <div class="pc-parts__frame">
+      <table class="pc-parts__table cu-mobile-cards">
         <caption class="pc-parts__caption">
           {{
             caption
@@ -22,7 +23,7 @@
         </thead>
         <tbody>
           <tr v-for="(part, index) in valuation.parts" :key="`${part.role}-${part.slug ?? index}`">
-            <th scope="row">
+            <td data-label="" class="pc-parts__piece">
               <span class="pc-parts__role">{{ COMPUTER_ROLE_LABEL[part.role] ?? part.role }}</span>
               <NuxtLink v-if="part.slug" :to="localePath(computerPartLink(part.slug))">
                 {{ part.label }}
@@ -34,8 +35,8 @@
               <span v-else-if="!part.slug" class="pc-parts__estimated">
                 sin modelo exacto: no se le pone precio
               </span>
-            </th>
-            <td class="num">
+            </td>
+            <td data-label="Nueva hoy" class="num">
               <template v-if="part.newUsd != null">
                 {{ computerUsd(part.newUsd) }}
                 <a
@@ -43,22 +44,24 @@
                   :href="cheapest(part.slug)!.url"
                   target="_blank"
                   rel="nofollow noopener"
-                  class="pc-parts__cheapest"
+                  class="pc-parts__cheapest cu-cell-note"
                 >
                   la más barata: {{ computerUsd(cheapest(part.slug)!.priceUsd) }}
                 </a>
               </template>
               <span v-else class="pc-parts__none">sin precio</span>
             </td>
-            <td class="num">
+            <td data-label="Usada hoy" class="num">
               <template v-if="part.usedUsd != null && part.usedFromNew">
                 ≈ {{ computerUsd(part.usedUsd) }}
-                <span class="pc-parts__estimated">(nueva más barata)</span>
+                <span class="pc-parts__estimated cu-cell-note">(nueva más barata)</span>
               </template>
               <template v-else-if="part.usedUsd != null">{{ computerUsd(part.usedUsd) }}</template>
               <span v-else class="pc-parts__none">sin precio</span>
             </td>
-            <td class="num pc-parts__n">{{ part.newN }} nuevas · {{ part.usedN }} usadas</td>
+            <td data-label="Ofertas" class="num pc-parts__n">
+              {{ part.newN }} nuevas · {{ part.usedN }} usadas
+            </td>
           </tr>
         </tbody>
         <tfoot v-if="totals">
@@ -147,14 +150,12 @@ function cheapest(slug: string | null) {
 </script>
 
 <style scoped>
-.pc-parts__scroll {
-  overflow-x: auto;
+.pc-parts__frame {
   border: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
   border-radius: 12px;
 }
 .pc-parts__table {
   width: 100%;
-  min-width: 560px;
   border-collapse: collapse;
   font-size: 0.875rem;
 }
@@ -175,13 +176,54 @@ function cheapest(slug: string | null) {
   font-weight: 600;
   color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
 }
-.pc-parts__table tbody th {
+.pc-parts__piece {
   font-weight: 500;
 }
 .pc-parts__table .num {
   text-align: right;
   font-variant-numeric: tabular-nums;
-  white-space: nowrap;
+}
+/* Desde 600 px vuelve a ser una tabla. Si en una pantalla intermedia no entra, se desplaza
+   dentro de su marco en vez de ensanchar la página; en el teléfono no hay nada que desplazar. */
+@media (min-width: 600px) {
+  .pc-parts__frame {
+    overflow-x: auto;
+  }
+  .pc-parts__table .num {
+    white-space: nowrap;
+  }
+}
+/* Teléfono: cada pieza es una tarjeta, y los dos totales del pie también (el contrato
+   cu-mobile-cards sólo apila el cuerpo). El marco se va: cada tarjeta trae el suyo. */
+@media (max-width: 599.98px) {
+  .pc-parts__frame {
+    border: 0;
+    border-radius: 0;
+  }
+  .pc-parts__caption {
+    padding: 0 0 8px;
+  }
+  .pc-parts__table .num {
+    text-align: start;
+  }
+  .pc-parts__table .pc-parts__piece {
+    font-weight: 500;
+  }
+  .pc-parts__table tfoot tr {
+    display: block;
+    margin-bottom: 0.75rem;
+    padding: 0.5rem 0.85rem;
+    border: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
+    border-radius: 12px;
+    background: rgba(var(--v-theme-on-surface), 0.04);
+  }
+  .pc-parts__table tfoot th,
+  .pc-parts__table tfoot td {
+    display: block;
+    padding: 2px 0;
+    border: 0;
+    background: none;
+  }
 }
 .pc-parts__table tfoot th,
 .pc-parts__table tfoot td {

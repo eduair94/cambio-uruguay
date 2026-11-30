@@ -500,8 +500,8 @@
         Precios verificados el 12 de julio de 2026. Las promos en Uruguay rotan todas las semanas:
         verificá antes de comprar.
       </p>
-      <div class="table-scroll">
-        <table class="market-table">
+      <div class="table-frame">
+        <table class="market-table cu-mobile-cards">
           <thead>
             <tr>
               <th>Dónde</th>
@@ -513,18 +513,18 @@
           </thead>
           <tbody>
             <tr v-for="c in CASOS" :key="c.id" :class="{ 'is-featured': c.destacado }">
-              <td>
+              <td data-label="">
                 <strong>{{ c.vendedor }}</strong>
                 <div class="text-caption text-medium-emphasis">{{ c.producto }}</div>
               </td>
-              <td class="num">{{ money(c.precioContado) }}</td>
-              <td class="num">{{ c.cuotas }} × {{ money(c.cuota) }}</td>
-              <td class="num">
+              <td data-label="Contado" class="num">{{ money(c.precioContado) }}</td>
+              <td data-label="Plan" class="num">{{ c.cuotas }} × {{ money(c.cuota) }}</td>
+              <td data-label="Tasa implícita" class="num">
                 <span class="rate-pill" :class="ratePillClass(casoTea(c))">
                   {{ casoTea(c).toFixed(2).replace('.', ',') }}%
                 </span>
               </td>
-              <td class="text-caption">{{ c.nota }}</td>
+              <td data-label="Qué significa" class="cu-cell-prose text-caption">{{ c.nota }}</td>
             </tr>
           </tbody>
         </table>
@@ -559,8 +559,8 @@
           Cuanto más caro el plan, más "barato" el celular. Pero el celular más barato viene con el
           plan más caro, y a 24 meses lo pagás con creces. Mirá el total real:
         </p>
-        <div class="table-scroll">
-          <table class="plan-table">
+        <div class="table-frame">
+          <table class="plan-table cu-mobile-cards">
             <thead>
               <tr>
                 <th>Plan</th>
@@ -578,10 +578,10 @@
                   'is-worst': p.total === peorPlanTotal,
                 }"
               >
-                <td>{{ p.plan }}</td>
-                <td class="num">{{ money(p.equipo) }}</td>
-                <td class="num">{{ money(p.mensual * 24) }}</td>
-                <td class="num">
+                <td data-label="">{{ p.plan }}</td>
+                <td data-label="Celular" class="num">{{ money(p.equipo) }}</td>
+                <td data-label="Plan × 24" class="num">{{ money(p.mensual * 24) }}</td>
+                <td data-label="Total 24 meses" class="num">
                   <strong>{{ money(p.total) }}</strong>
                 </td>
               </tr>
@@ -605,8 +605,8 @@
       <p class="text-medium-emphasis mb-5">
         Rendimientos para ~$50.000 a 24 meses. El "neto" ya descuenta comisión e IRPF.
       </p>
-      <div class="table-scroll">
-        <table class="inv-table">
+      <div class="table-frame">
+        <table class="inv-table cu-mobile-cards">
           <thead>
             <tr>
               <th>Instrumento</th>
@@ -618,16 +618,16 @@
           </thead>
           <tbody>
             <tr v-for="i in rates.instrumentos" :key="i.id">
-              <td>
+              <td data-label="">
                 <strong>{{ i.nombre }}</strong>
                 <div v-if="i.nota" class="text-caption text-medium-emphasis">{{ i.nota }}</div>
               </td>
-              <td class="num">{{ i.bruto.toFixed(2).replace('.', ',') }}%</td>
-              <td class="num">{{ i.irpf }}%</td>
-              <td class="num">
+              <td data-label="Bruto" class="num">{{ i.bruto.toFixed(2).replace('.', ',') }}%</td>
+              <td data-label="IRPF" class="num">{{ i.irpf }}%</td>
+              <td data-label="Neto" class="num">
                 <strong>{{ i.neto.toFixed(2).replace('.', ',') }}%</strong>
               </td>
-              <td class="text-caption">{{ i.liquidez }}</td>
+              <td data-label="Liquidez" class="cu-cell-prose text-caption">{{ i.liquidez }}</td>
             </tr>
           </tbody>
         </table>
@@ -1230,17 +1230,13 @@ useHead(() => ({
   margin-bottom: 0.5rem;
 }
 
-/* Tables */
-.table-scroll {
-  overflow-x: auto;
-}
+/* Tables. En el teléfono cada fila es una tarjeta (cu-mobile-cards): nada se desliza de costado. */
 .market-table,
 .plan-table,
 .inv-table {
   width: 100%;
   border-collapse: collapse;
   font-size: 0.9rem;
-  min-width: 620px;
 }
 .market-table th,
 .plan-table th,
@@ -1272,8 +1268,26 @@ useHead(() => ({
 }
 .num {
   text-align: right;
-  white-space: nowrap;
   font-variant-numeric: tabular-nums;
+}
+/* Como tabla, una cifra no se parte en dos renglones. Si en una pantalla intermedia la tabla no
+   entra, se desplaza dentro de su marco en vez de ensanchar la página; en el teléfono no hay nada
+   que desplazar. */
+@media (min-width: 600px) {
+  .table-frame {
+    overflow-x: auto;
+  }
+  .num {
+    white-space: nowrap;
+  }
+}
+/* Apilada, la cifra que no entra al lado de su rótulo cae debajo y arranca donde arranca el rótulo. */
+@media (max-width: 599.98px) {
+  .market-table .num,
+  .plan-table .num,
+  .inv-table .num {
+    text-align: start;
+  }
 }
 .market-table tr.is-featured {
   background: rgba(var(--v-theme-primary), 0.06);

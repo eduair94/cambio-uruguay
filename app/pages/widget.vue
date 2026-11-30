@@ -404,6 +404,23 @@ useSeoMeta({
   color: #fff;
 }
 
+/* El generador deja pegar el recuadro desde 240 px de ancho. Con el aire de 320 px las tres
+   columnas medían 265: debajo de eso se ajusta el aire, no se corta la venta. */
+@media (max-width: 290px) {
+  .widget-table th,
+  .widget-table td {
+    padding: 6px 4px;
+  }
+
+  .widget-table td {
+    font-size: 0.9rem;
+  }
+
+  .widget-table .widget-table__name {
+    font-size: 0.8rem;
+  }
+}
+
 .widget-source {
   display: block;
   font-size: 0.66rem;

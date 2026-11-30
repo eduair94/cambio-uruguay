@@ -174,31 +174,33 @@
             Cada fecha es la del anuncio del propio fabricante, enlazado. Leídas contra su página
             oficial el {{ releasesVerifiedLabel }}.
           </div>
-          <div class="table-wrap">
-            <VTable density="comfortable" class="cu-mobile-cards releases-table">
-              <thead>
-                <tr>
-                  <th scope="col">Fecha</th>
-                  <th scope="col">Qué salió</th>
-                  <th scope="col">Quién</th>
-                  <th scope="col">Menciones de IA por mil, antes → después</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr v-for="r in releaseRows" :key="`${r.date}-${r.label}`">
-                  <td data-label="Fecha" class="text-no-wrap">{{ r.dateLabel }}</td>
-                  <td data-label="Qué salió" class="cu-cell-prose">
-                    <a :href="r.url" target="_blank" rel="noopener">{{ r.label }}</a>
-                    <span class="why">{{ r.why }}</span>
-                  </td>
-                  <td data-label="Quién">{{ r.vendor }}</td>
-                  <td data-label="Menciones de IA por mil, antes → después" class="text-no-wrap">
-                    {{ r.baLabel }}
-                  </td>
-                </tr>
-              </tbody>
-            </VTable>
-          </div>
+          <VTable density="comfortable" class="cu-mobile-cards releases-table">
+            <thead>
+              <tr>
+                <th scope="col">Fecha</th>
+                <th scope="col">Qué salió</th>
+                <th scope="col">Quién</th>
+                <th scope="col">Menciones de IA por mil, antes → después</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="r in releaseRows" :key="`${r.date}-${r.label}`">
+                <td data-label="Fecha" class="text-no-wrap">{{ r.dateLabel }}</td>
+                <td data-label="Qué salió" class="cu-cell-prose">
+                  <a :href="r.url" target="_blank" rel="noopener">{{ r.label }}</a>
+                  <span class="why">{{ r.why }}</span>
+                </td>
+                <td data-label="Quién">{{ r.vendor }}</td>
+                <!-- El rótulo solo mide más que la tarjeta a 360 px: va en su propio renglón. -->
+                <td
+                  data-label="Menciones de IA por mil, antes → después"
+                  class="cu-cell-prose text-no-wrap"
+                >
+                  {{ r.baLabel }}
+                </td>
+              </tr>
+            </tbody>
+          </VTable>
         </VCard>
         <p class="small mt-4">
           Esto no prueba causa. Los lanzamientos vienen en racimo —abril, mayo y junio de 2025 traen
@@ -421,24 +423,22 @@
           <VCard variant="outlined" class="pa-4">
             <div class="fig-title">¿Cuánto coincide el modelo con una lectura humana?</div>
             <div class="fig-sub">Muestra ciega del {{ snap.validation.date }}.</div>
-            <div class="table-wrap">
-              <VTable density="compact">
-                <thead>
-                  <tr>
-                    <th />
-                    <th class="text-right">Posts</th>
-                    <th class="text-right">Comentarios</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr v-for="r in validationRows" :key="r.label">
-                    <td>{{ r.label }}</td>
-                    <td class="text-right">{{ r.posts }}</td>
-                    <td class="text-right">{{ r.comments }}</td>
-                  </tr>
-                </tbody>
-              </VTable>
-            </div>
+            <VTable density="compact" class="cu-mobile-cards">
+              <thead>
+                <tr>
+                  <th />
+                  <th class="text-right">Posts</th>
+                  <th class="text-right">Comentarios</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-for="r in validationRows" :key="r.label">
+                  <td data-label="">{{ r.label }}</td>
+                  <td data-label="Posts" class="text-right">{{ r.posts }}</td>
+                  <td data-label="Comentarios" class="text-right">{{ r.comments }}</td>
+                </tr>
+              </tbody>
+            </VTable>
           </VCard>
           <VCard variant="outlined" class="pa-4 mt-4">
             <div class="fig-title">Control sin IA: frases de alarma</div>
@@ -1635,9 +1635,6 @@ useHead(() => ({
 .small {
   font-size: 0.8rem;
   color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
-}
-.table-wrap {
-  overflow-x: auto;
 }
 .releases-table .why {
   display: block;

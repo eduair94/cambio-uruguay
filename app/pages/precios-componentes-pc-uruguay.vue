@@ -104,8 +104,8 @@ FAMILY: Sólo español, como el directorio de computadoras: el canonical es lite
       :aria-labelledby="table.id"
     >
       <h2 :id="table.id" class="pc-anchor">{{ table.title }}</h2>
-      <div class="pc-scroll">
-        <table class="pc-table">
+      <div class="pc-frame">
+        <table class="pc-table cu-mobile-cards">
           <thead>
             <tr>
               <th scope="col">Pieza</th>
@@ -122,23 +122,23 @@ FAMILY: Sólo español, como el directorio de computadoras: el canonical es lite
               :key="part.slug"
               class="pc-anchor"
             >
-              <th scope="row">
+              <td data-label="" class="pc-table__name">
                 {{ part.label }}
                 <span v-if="computerPartFacts(part)" class="pc-table__detail">
                   {{ computerPartFacts(part) }}
                 </span>
-              </th>
-              <td class="num">
+              </td>
+              <td data-label="Nueva hoy" class="num">
                 <template v-if="part.new">
                   <strong>{{ computerUsd(part.new.medianUsd) }}</strong>
-                  <span class="pc-table__detail">
+                  <span class="pc-table__detail cu-cell-note">
                     {{ part.new.n }} ofertas · {{ part.new.sellers }}
                     {{ part.new.sellers === 1 ? 'vendedor' : 'vendedores' }}
                   </span>
                 </template>
                 <span v-else class="pc-none">sin precio</span>
               </td>
-              <td class="pc-cheapest">
+              <td data-label="La más barata nueva" class="cu-cell-prose pc-cheapest">
                 <a
                   v-if="part.new?.cheapest && computerSafeOfferUrl(part.new.cheapest.url)"
                   :href="computerSafeOfferUrl(part.new.cheapest.url)"
@@ -155,14 +155,14 @@ FAMILY: Sólo español, como el directorio de computadoras: el canonical es lite
                 </a>
                 <span v-else class="pc-none">—</span>
               </td>
-              <td class="num">
+              <td data-label="Usada hoy" class="num">
                 <template v-if="part.used">
                   <strong>{{ computerUsd(part.used.medianUsd) }}</strong>
-                  <span class="pc-table__detail">{{ part.used.n }} avisos</span>
+                  <span class="pc-table__detail cu-cell-note">{{ part.used.n }} avisos</span>
                 </template>
                 <span v-else class="pc-none">sin precio</span>
               </td>
-              <td class="num">
+              <td data-label="En el directorio" class="num">
                 <NuxtLink
                   v-if="part.inCatalog > 0 && computerDirectoryLinkForPart(part)"
                   :to="localePath(computerDirectoryLinkForPart(part)!)"
@@ -486,14 +486,12 @@ useHead(() => ({
 .pc-jump a:hover {
   text-decoration: var(--cu-link-hover, underline);
 }
-.pc-scroll {
-  overflow-x: auto;
+.pc-frame {
   border: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
   border-radius: 12px;
 }
 .pc-table {
   width: 100%;
-  min-width: 720px;
   border-collapse: collapse;
   font-size: 0.875rem;
 }
@@ -510,14 +508,31 @@ useHead(() => ({
   font-weight: 600;
   color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
 }
-.pc-table tbody th {
+.pc-table__name {
   font-weight: 600;
-  min-width: 180px;
 }
 .pc-table .num {
   text-align: right;
   font-variant-numeric: tabular-nums;
-  white-space: nowrap;
+}
+/* Como tabla, la pieza se queda con un cuarto del ancho (su nombre no se parte en cuatro
+   renglones) y las cifras no se parten. Es un ancho de columna, no un mínimo: nada empuja. Si en
+   una pantalla intermedia igual no entra, se desplaza dentro de su marco en vez de ensanchar la
+   página; en el teléfono no hay nada que desplazar. */
+@media (min-width: 600px) {
+  .pc-frame {
+    overflow-x: auto;
+  }
+  .pc-table__name {
+    width: 26%;
+  }
+  .pc-table .num {
+    white-space: nowrap;
+  }
+  /* La cifra no se parte; su aclaración («16 ofertas · 10 vendedores») sí puede. */
+  .pc-table .num .pc-table__detail {
+    white-space: normal;
+  }
 }
 .pc-table tbody tr:target {
   background: rgba(var(--v-theme-primary), 0.08);
@@ -530,6 +545,20 @@ useHead(() => ({
 }
 .pc-cheapest {
   max-width: 260px;
+}
+/* Teléfono: cada pieza es una tarjeta (cu-mobile-cards) con su propio marco; el del contenedor
+   se va y ninguna celda conserva un ancho de columna. */
+@media (max-width: 599.98px) {
+  .pc-frame {
+    border: 0;
+    border-radius: 0;
+  }
+  .pc-table .num {
+    text-align: start;
+  }
+  .pc-table .pc-cheapest {
+    max-width: none;
+  }
 }
 .pc-cheapest .pc-table__detail {
   display: -webkit-box;

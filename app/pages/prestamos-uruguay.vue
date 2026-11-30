@@ -76,9 +76,10 @@
       </h2>
 
       <VCard class="prestamos-card pa-4 pa-sm-6">
-        <!-- Desktop: table -->
+        <!-- Desktop: table. Sólo se ve desde 960 px (abajo van las tarjetas a mano); lleva igual el
+             contrato cu-mobile-cards, así que si alguna vez se muestra angosta se apila sola. -->
         <div class="d-none d-md-block">
-          <VTable density="comfortable" class="prestamos-table">
+          <VTable density="comfortable" class="cu-mobile-cards prestamos-table">
             <thead>
               <tr>
                 <th>Entidad</th>
@@ -92,11 +93,11 @@
             </thead>
             <tbody>
               <tr v-for="l in group.items" :key="l.id">
-                <td class="font-weight-medium">{{ l.name }}</td>
-                <td>{{ teaLabel(l.teaPct) }}</td>
-                <td class="text-right">{{ amountLabel(l) }}</td>
-                <td>{{ termLabel(l.maxTermMonths) }}</td>
-                <td>
+                <td data-label="" class="font-weight-medium">{{ l.name }}</td>
+                <td data-label="TEA (ref.)">{{ teaLabel(l.teaPct) }}</td>
+                <td data-label="Monto máx." class="text-right">{{ amountLabel(l) }}</td>
+                <td data-label="Plazo máx.">{{ termLabel(l.maxTermMonths) }}</td>
+                <td data-label="Requisitos" class="cu-cell-prose">
                   <span
                     v-for="(req, i) in l.requirements.slice(0, 3)"
                     :key="i"
@@ -107,7 +108,7 @@
                     +{{ l.requirements.length - 3 }} más
                   </span>
                 </td>
-                <td>
+                <td data-label="Reputación">
                   <template v-if="l.rating != null">
                     <span class="lender-stars" :aria-label="`${l.rating} de 5 según reseñas`">
                       <VIcon
@@ -133,7 +134,7 @@
                   </template>
                   <template v-else>—</template>
                 </td>
-                <td>
+                <td data-label="Sitio">
                   <a
                     :href="l.source"
                     target="_blank"

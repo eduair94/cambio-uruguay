@@ -82,8 +82,8 @@ FAMILY: Sólo español, como el directorio: el canonical es literal.
 
       <section v-if="report.priceBands.length" class="pc-section" aria-labelledby="nb-franjas">
         <h2 id="nb-franjas">Cuántas hay en cada franja de precio</h2>
-        <div class="pc-scroll">
-          <table class="pc-table">
+        <div class="pc-frame">
+          <table class="pc-table cu-mobile-cards">
             <thead>
               <tr>
                 <th scope="col">Franja</th>
@@ -94,14 +94,16 @@ FAMILY: Sólo español, como el directorio: el canonical es literal.
             </thead>
             <tbody>
               <tr v-for="band in report.priceBands" :key="band.id">
-                <th scope="row">
+                <td data-label="" class="pc-table__name">
                   <NuxtLink :to="localePath(bandLink(band.minUsd, band.maxUsd))">
                     {{ band.label || computerBandLabel(band.minUsd, band.maxUsd) }}
                   </NuxtLink>
-                </th>
-                <td class="num">{{ band.n.toLocaleString('es-UY') }}</td>
-                <td class="num">{{ computerPercent(band.n / report.total) }}</td>
-                <td class="nb-bar-col">
+                </td>
+                <td data-label="Avisos" class="num">{{ band.n.toLocaleString('es-UY') }}</td>
+                <td data-label="Parte" class="num pc-table__last">
+                  {{ computerPercent(band.n / report.total) }}
+                </td>
+                <td data-label="Proporción" class="nb-bar-col">
                   <span class="nb-bar" :style="{ width: `${(band.n / maxBand) * 100}%` }" />
                 </td>
               </tr>
@@ -207,8 +209,8 @@ FAMILY: Sólo español, como el directorio: el canonical es literal.
           La misma notebook (mismo procesador) usada y nueva en Mercado Libre. Cuanto más cerca del
           100 %, menos conviene la usada: la nueva trae garantía y batería sin uso.
         </p>
-        <div class="pc-scroll">
-          <table class="pc-table">
+        <div class="pc-frame">
+          <table class="pc-table cu-mobile-cards">
             <thead>
               <tr>
                 <th scope="col">Procesador</th>
@@ -219,16 +221,16 @@ FAMILY: Sólo español, como el directorio: el canonical es literal.
             </thead>
             <tbody>
               <tr v-for="row in report.usedVsNew" :key="row.id">
-                <th scope="row">{{ row.label }}</th>
-                <td class="num">
+                <td data-label="" class="pc-table__name">{{ row.label }}</td>
+                <td data-label="Usada" class="num">
                   {{ computerUsd(row.usedUsd) }}
-                  <span class="pc-table__detail">{{ row.usedN }} avisos</span>
+                  <span class="pc-table__detail cu-cell-note">{{ row.usedN }} avisos</span>
                 </td>
-                <td class="num">
+                <td data-label="Nueva" class="num">
                   {{ computerUsd(row.newUsd) }}
-                  <span class="pc-table__detail">{{ row.newN }} ofertas</span>
+                  <span class="pc-table__detail cu-cell-note">{{ row.newN }} ofertas</span>
                 </td>
-                <td>el {{ computerPercent(row.share) }} de la nueva</td>
+                <td data-label="La usada pide">el {{ computerPercent(row.share) }} de la nueva</td>
               </tr>
             </tbody>
           </table>
@@ -579,17 +581,15 @@ useHead(() => ({
 .nb-findings li {
   margin-top: 8px;
 }
-.pc-scroll {
+.pc-frame {
   /* El texto para lectores de pantalla va en posición absoluta: sin este ancla se ubica contra
-     la página entera, se escapa del scroll y la ensancha (medido: 461 px en un celular de 400). */
+     la página entera y la ensancha (medido: 461 px en un celular de 400). */
   position: relative;
-  overflow-x: auto;
   border: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
   border-radius: 12px;
 }
 .pc-table {
   width: 100%;
-  min-width: 480px;
   border-collapse: collapse;
   font-size: 0.875rem;
 }
@@ -606,13 +606,39 @@ useHead(() => ({
   font-weight: 600;
   color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
 }
-.pc-table tbody th {
+.pc-table__name {
   font-weight: 600;
 }
 .pc-table .num {
   text-align: right;
   font-variant-numeric: tabular-nums;
-  white-space: nowrap;
+}
+/* Desde 600 px vuelve a ser una tabla. Si en una pantalla intermedia no entra, se desplaza
+   dentro de su marco en vez de ensanchar la página; en el teléfono no hay nada que desplazar. */
+@media (min-width: 600px) {
+  .pc-frame {
+    overflow-x: auto;
+  }
+  .pc-table .num {
+    white-space: nowrap;
+  }
+}
+/* Teléfono: cada fila es una tarjeta (cu-mobile-cards) con su propio marco; el del contenedor se
+   va, y la barra de proporción, que repite la columna «Parte», no se dibuja. */
+@media (max-width: 599.98px) {
+  .pc-frame {
+    border: 0;
+    border-radius: 0;
+  }
+  .pc-table .num {
+    text-align: start;
+  }
+  .pc-table .nb-bar-col {
+    display: none;
+  }
+  .pc-table .pc-table__last {
+    border-bottom: 0 !important;
+  }
 }
 .pc-table__detail {
   display: block;
