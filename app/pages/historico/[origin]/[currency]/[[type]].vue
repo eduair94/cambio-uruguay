@@ -165,7 +165,6 @@
           :type="route.params.type ? String(route.params.type) : null"
           :fresh="quoteIsFromToday"
           :as-of-label="asOfDate"
-          :has-branches="(evolutionData.localData.departments ?? []).length > 0"
           history-anchor="historico"
         />
       </v-col>

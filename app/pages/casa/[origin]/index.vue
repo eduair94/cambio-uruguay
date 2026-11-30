@@ -113,7 +113,6 @@
             :origin="origin"
             :casa="casaName"
             :rows="data.howRows"
-            :has-branches="departments.length > 0"
             history-anchor="cotizaciones"
             :history-label="$t('casaPage.tableTitle', { casa: casaName })"
           />

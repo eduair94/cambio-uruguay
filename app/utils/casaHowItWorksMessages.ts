@@ -2,11 +2,16 @@
 // escritos a mano. Mensajes locales del componente, como `casaOwnerCtaMessages`: el bloque sale en
 // tres plantillas y no vale una versión nueva de los mensajes globales del sitio.
 //
-// Los pasos son DE LA CLASE de canal y no de una entidad: tienen que ser ciertos en las cuarenta
-// casas de cambio, en los cinco bancos y en las dos fintech. Lo que es de una entidad concreta
-// (comisiones, límites, cómo se carga saldo) no va acá: va en `casaProfile.ts`, con su fuente.
+// Los pasos y las respuestas de «de un vistazo» son DE LA CLASE de canal y no de una entidad:
+// tienen que ser ciertos en las cuarenta casas de cambio, en los cinco bancos y en las dos fintech.
+// Lo que es de una entidad concreta (cómo se pide por la web, comisiones, límites) no va acá: va en
+// `casaAccessData.ts`, con su fuente.
 //
-// OJO con «|»: vue-i18n lo lee como separador de plurales y corta la frase.
+// El precio se dice desde el lado del LECTOR («te vende a», «te compra a») y no con «compra» y
+// «venta» a secas: son las dos palabras que más se leen al revés en una pizarra.
+//
+// OJO con «|»: vue-i18n lo lee como separador de plurales y corta la frase. Y un monto no se parte
+// entre el signo y la cifra: por eso los `\u00A0`.
 
 const es = {
   title: 'Cómo cambiar en {casa}',
@@ -20,14 +25,44 @@ const es = {
       '{casa} no tiene mostrador de cambio: cotiza para sus propios usuarios y la operación se hace desde la app, con el saldo de tu cuenta.',
   },
   since: 'Desde {year}',
-  bcu: 'Ficha en el BCU',
-  website: 'Sitio oficial',
-  pricesToday: 'El precio de hoy y cómo se toma',
-  pricesLast: 'El último precio publicado y cómo se toma',
+  glance: {
+    account: {
+      q: '¿Necesitás cuenta?',
+      no: 'No. Vas al mostrador con efectivo, sin ser cliente.',
+      yesApp: 'Sí. El precio es sólo para usuarios de {casa}.',
+      yesBank: 'Sí. El precio es sólo para clientes del banco.',
+      depends: 'Depende: «{open}» se toma sin cuenta y «{closed}» es sólo para clientes.',
+    },
+    where: {
+      q: '¿Dónde?',
+      many: '{n} sucursales en {m} departamentos.',
+      sameDept: '{n} sucursales en {dept}.',
+      one: 'Una sucursal, en {place}.',
+      app: 'Desde la app, sin ir a ningún lado.',
+      digital: 'Desde la banca web o la app del banco.',
+      unknown: 'En sus sucursales.',
+    },
+    when: {
+      q: '¿Cuándo?',
+      weekday: 'De lunes a viernes de {opens} a {closes}.',
+      weekdaySome: 'De lunes a viernes de {opens} a {closes} en {k} de sus {n} sucursales.',
+    },
+    bring: {
+      q: '¿Qué llevar?',
+      counter: 'Cédula o pasaporte, y el efectivo.',
+      account: 'Tu usuario del banco y saldo en la cuenta.',
+      app: 'Saldo cargado en tu cuenta.',
+    },
+  },
+  pricesToday: 'El precio de hoy',
+  pricesLast: 'El último precio publicado',
   asOf: 'Publicado el {date}.',
-  noPrice:
-    '{casa} no tiene hoy un precio publicado para esta moneda. Los pasos de abajo valen igual.',
-  col: { channel: 'Canal', buy: 'Compra', sell: 'Venta', how: 'Cómo se toma' },
+  noPrice: '{casa} no tiene hoy un precio publicado para esta moneda. Lo demás vale igual.',
+  sellsAt: 'Te vende a',
+  buysAt: 'Te compra a',
+  priceHint:
+    '«Te vende» es lo que pagás por cada {code} que comprás. «Te compra» es lo que te pagan por cada {code} que vendés.',
+  pickChannel: 'Tiene más de un precio. Elegí uno para ver su cuenta y sus pasos.',
   channel: {
     counter: 'Mostrador',
     bankCounter: 'Pizarra',
@@ -42,14 +77,21 @@ const es = {
     bankApp: 'Desde eBROU o la app del banco, entre tus cuentas. Sólo clientes.',
     transfer: 'Entre tus cuentas del banco, por la banca digital. Sólo clientes.',
   },
-  meaningTitle: 'Qué significan compra y venta',
-  meaning:
-    'Los dos precios se leen desde el lado de {casa}: la venta es lo que pagás por cada {code} que comprás, y la compra es lo que te pagan por cada {code} que vendés.',
-  example:
-    'Con este precio, comprar {amount}\u00A0{code} te cuesta $\u00A0{cost} y vender {amount}\u00A0{code} te deja $\u00A0{proceeds}.',
-  exampleChannel:
-    'Con el precio de «{channel}», comprar {amount}\u00A0{code} te cuesta $\u00A0{cost} y vender {amount}\u00A0{code} te deja $\u00A0{proceeds}.',
-  loss: 'Si comprás y vendés en el mismo momento perdés {pct}\u00A0%: esa diferencia entre las dos puntas es el margen de {casa}.',
+  calc: {
+    title: 'Hacé la cuenta',
+    amount: 'Monto',
+    unitLabel: 'El monto está',
+    unitForeign: 'en {code}',
+    unitPesos: 'en pesos',
+    buyForeign: 'Comprar {amount}\u00A0{code} te cuesta',
+    sellForeign: 'Vender {amount}\u00A0{code} te deja',
+    buyPesos: 'Con $\u00A0{amount} comprás',
+    sellPesos: 'Para recibir $\u00A0{amount} vendés',
+    withChannel: 'Con el precio de «{channel}».',
+    loss: 'Entre comprar y vender en el mismo momento hay {pct}\u00A0% de diferencia: es el margen de {casa}.',
+    disclaimer:
+      'Cuenta orientativa con el precio publicado. El que vale es el del momento en que operás.',
+  },
   stepsTitle: 'Paso a paso',
   stepsFor: 'Paso a paso: {channel}',
   steps: {
@@ -72,8 +114,30 @@ const es = {
       s4: 'La moneda queda en tu cuenta. Gastarla, transferirla o retirarla en efectivo puede tener su propio costo.',
     },
   },
-  alsoOnline:
-    'Si sos cliente, mirá también el precio de «{channel}»: se toma sin ir a la sucursal.',
+  branches: {
+    title: 'Dónde ir',
+    count: '{shown} de {total} sucursales',
+    open: 'Abierto ahora',
+    closed: 'Cerrado ahora',
+    directions: 'Cómo llegar',
+    all: 'Ver las {n} sucursales',
+    nearest: 'Buscar la más cercana a vos',
+    note: 'Horarios habituales, según el registro del BCU y de cada entidad. En feriados pueden cambiar.',
+  },
+  facts: { title: 'Según {casa}' },
+  topic: {
+    canales: 'Cómo se opera',
+    requisitos: 'Requisitos',
+    clientes: 'Clientes y no clientes',
+    canal_digital: 'Canal digital',
+    horario: 'Horario',
+    medios_de_pago: 'Medios de pago',
+    limites: 'Límites',
+    comisiones: 'Comisiones',
+    monedas: 'Monedas',
+    contacto: 'Contacto para operar',
+    otros: 'A saber',
+  },
   costsTitle: 'Costos y límites',
   sourceLabel: 'Fuente',
   checked: 'Consultado el {date}.',
@@ -81,8 +145,10 @@ const es = {
   pros: 'A favor',
   cons: 'A tener en cuenta',
   researched: 'Relevado con fuentes públicas el {date}.',
+  currencies: 'También cotiza hoy',
   links: {
-    branches: 'Sucursales de {casa}',
+    website: 'Sitio oficial',
+    bcu: 'Ficha en el BCU',
     documents: 'Qué documentos llevar para cambiar',
     compare: 'Comparar este precio con el resto del mercado',
     sources: 'Fuentes y comparación con las demás casas',
@@ -101,14 +167,44 @@ const en: typeof es = {
       '{casa} has no exchange counter: it quotes for its own users and the trade happens in the app, with the balance in your account.',
   },
   since: 'Since {year}',
-  bcu: 'Central Bank (BCU) record',
-  website: 'Official site',
-  pricesToday: "Today's rate and how to get it",
-  pricesLast: 'The latest published rate and how to get it',
+  glance: {
+    account: {
+      q: 'Do you need an account?',
+      no: 'No. You go to the counter with cash, no account needed.',
+      yesApp: 'Yes. The rate is only for {casa} users.',
+      yesBank: "Yes. The rate is only for the bank's customers.",
+      depends: 'It depends: "{open}" needs no account and "{closed}" is for customers only.',
+    },
+    where: {
+      q: 'Where?',
+      many: '{n} branches in {m} departments.',
+      sameDept: '{n} branches in {dept}.',
+      one: 'One branch, in {place}.',
+      app: 'In the app, without going anywhere.',
+      digital: "In the bank's online banking or app.",
+      unknown: 'At its branches.',
+    },
+    when: {
+      q: 'When?',
+      weekday: 'Monday to Friday, {opens} to {closes}.',
+      weekdaySome: 'Monday to Friday, {opens} to {closes}, at {k} of its {n} branches.',
+    },
+    bring: {
+      q: 'What to bring?',
+      counter: 'ID card or passport, and the cash.',
+      account: 'Your bank login and a balance in your account.',
+      app: 'A balance loaded in your account.',
+    },
+  },
+  pricesToday: "Today's rate",
+  pricesLast: 'The latest published rate',
   asOf: 'Published on {date}.',
-  noPrice:
-    '{casa} has no published rate for this currency today. The steps below apply all the same.',
-  col: { channel: 'Channel', buy: 'Buy', sell: 'Sell', how: 'How to get it' },
+  noPrice: '{casa} has no published rate for this currency today. Everything else still applies.',
+  sellsAt: 'Sells to you at',
+  buysAt: 'Buys from you at',
+  priceHint:
+    '"Sells to you" is what you pay for each {code} you buy. "Buys from you" is what you are paid for each {code} you sell.',
+  pickChannel: 'It has more than one rate. Pick one to see its numbers and its steps.',
   channel: {
     counter: 'Counter',
     bankCounter: 'Board',
@@ -123,14 +219,21 @@ const en: typeof es = {
     bankApp: "Through eBROU or the bank's app, between your own accounts. Customers only.",
     transfer: 'Between your accounts at the bank, through online banking. Customers only.',
   },
-  meaningTitle: 'What buy and sell mean',
-  meaning:
-    "Both prices are read from {casa}'s side: sell is what you pay for each {code} you buy, and buy is what you are paid for each {code} you sell.",
-  example:
-    'At this rate, buying {amount}\u00A0{code} costs you $\u00A0{cost} and selling {amount}\u00A0{code} gets you $\u00A0{proceeds}.',
-  exampleChannel:
-    'At the "{channel}" rate, buying {amount}\u00A0{code} costs you $\u00A0{cost} and selling {amount}\u00A0{code} gets you $\u00A0{proceeds}.',
-  loss: "If you buy and sell at the same moment you lose {pct}\u00A0%: that gap between the two prices is {casa}'s margin.",
+  calc: {
+    title: 'Do the maths',
+    amount: 'Amount',
+    unitLabel: 'The amount is',
+    unitForeign: 'in {code}',
+    unitPesos: 'in pesos',
+    buyForeign: 'Buying {amount}\u00A0{code} costs you',
+    sellForeign: 'Selling {amount}\u00A0{code} gets you',
+    buyPesos: 'With $\u00A0{amount} you buy',
+    sellPesos: 'To receive $\u00A0{amount} you sell',
+    withChannel: 'At the "{channel}" rate.',
+    loss: "Between buying and selling at the same moment there is a {pct}\u00A0% gap: that is {casa}'s margin.",
+    disclaimer:
+      'An estimate at the published rate. The one that counts is the rate at the moment you trade.',
+  },
   stepsTitle: 'Step by step',
   stepsFor: 'Step by step: {channel}',
   steps: {
@@ -153,8 +256,30 @@ const en: typeof es = {
       s4: 'The currency stays in your account. Spending it, transferring it or withdrawing it in cash may each have its own cost.',
     },
   },
-  alsoOnline:
-    'If you are a customer, check the "{channel}" rate too: you can get it without going to a branch.',
+  branches: {
+    title: 'Where to go',
+    count: '{shown} of {total} branches',
+    open: 'Open now',
+    closed: 'Closed now',
+    directions: 'Get directions',
+    all: 'See all {n} branches',
+    nearest: 'Find the one nearest to you',
+    note: "Usual opening hours, from the Central Bank's register and each entity. They may change on public holidays.",
+  },
+  facts: { title: 'According to {casa}' },
+  topic: {
+    canales: 'How to trade',
+    requisitos: 'Requirements',
+    clientes: 'Customers and non-customers',
+    canal_digital: 'Digital channel',
+    horario: 'Hours',
+    medios_de_pago: 'Payment methods',
+    limites: 'Limits',
+    comisiones: 'Fees',
+    monedas: 'Currencies',
+    contacto: 'Contact to trade',
+    otros: 'Good to know',
+  },
   costsTitle: 'Costs and limits',
   sourceLabel: 'Source',
   checked: 'Checked on {date}.',
@@ -162,8 +287,10 @@ const en: typeof es = {
   pros: 'Pros',
   cons: 'Keep in mind',
   researched: 'Researched from public sources on {date}.',
+  currencies: 'It also quotes today',
   links: {
-    branches: '{casa} branches',
+    website: 'Official site',
+    bcu: 'Central Bank (BCU) record',
     documents: 'Which documents to bring to exchange money',
     compare: 'Compare this rate with the rest of the market',
     sources: 'Sources and comparison with the other houses',
@@ -182,14 +309,44 @@ const pt: typeof es = {
       '{casa} não tem balcão de câmbio: cota para os próprios usuários e a operação é feita no app, com o saldo da sua conta.',
   },
   since: 'Desde {year}',
-  bcu: 'Registro no BCU',
-  website: 'Site oficial',
-  pricesToday: 'O preço de hoje e como obtê-lo',
-  pricesLast: 'O último preço publicado e como obtê-lo',
+  glance: {
+    account: {
+      q: 'Precisa de conta?',
+      no: 'Não. Você vai ao balcão com dinheiro, sem ser cliente.',
+      yesApp: 'Sim. O preço é só para usuários da {casa}.',
+      yesBank: 'Sim. O preço é só para clientes do banco.',
+      depends: 'Depende: «{open}» não exige conta e «{closed}» é só para clientes.',
+    },
+    where: {
+      q: 'Onde?',
+      many: '{n} agências em {m} departamentos.',
+      sameDept: '{n} agências em {dept}.',
+      one: 'Uma agência, em {place}.',
+      app: 'Pelo app, sem sair de casa.',
+      digital: 'Pelo internet banking ou pelo app do banco.',
+      unknown: 'Nas suas agências.',
+    },
+    when: {
+      q: 'Quando?',
+      weekday: 'De segunda a sexta, das {opens} às {closes}.',
+      weekdaySome: 'De segunda a sexta, das {opens} às {closes}, em {k} das suas {n} agências.',
+    },
+    bring: {
+      q: 'O que levar?',
+      counter: 'Documento de identidade ou passaporte, e o dinheiro.',
+      account: 'Seu acesso ao banco e saldo na conta.',
+      app: 'Saldo carregado na sua conta.',
+    },
+  },
+  pricesToday: 'O preço de hoje',
+  pricesLast: 'O último preço publicado',
   asOf: 'Publicado em {date}.',
-  noPrice:
-    '{casa} não tem hoje um preço publicado para esta moeda. Os passos abaixo valem do mesmo jeito.',
-  col: { channel: 'Canal', buy: 'Compra', sell: 'Venda', how: 'Como obter' },
+  noPrice: '{casa} não tem hoje um preço publicado para esta moeda. O resto vale do mesmo jeito.',
+  sellsAt: 'Vende para você a',
+  buysAt: 'Compra de você a',
+  priceHint:
+    '«Vende para você» é o que você paga por cada {code} que compra. «Compra de você» é o que pagam por cada {code} que você vende.',
+  pickChannel: 'Tem mais de um preço. Escolha um para ver a conta e os passos.',
   channel: {
     counter: 'Balcão',
     bankCounter: 'Quadro',
@@ -204,14 +361,21 @@ const pt: typeof es = {
     bankApp: 'Pelo eBROU ou pelo app do banco, entre as suas contas. Só clientes.',
     transfer: 'Entre as suas contas no banco, pelo internet banking. Só clientes.',
   },
-  meaningTitle: 'O que significam compra e venda',
-  meaning:
-    'Os dois preços são lidos do lado da {casa}: a venda é o que você paga por cada {code} que compra, e a compra é o que pagam a você por cada {code} que vende.',
-  example:
-    'Com este preço, comprar {amount}\u00A0{code} custa $\u00A0{cost} e vender {amount}\u00A0{code} rende $\u00A0{proceeds}.',
-  exampleChannel:
-    'Com o preço de «{channel}», comprar {amount}\u00A0{code} custa $\u00A0{cost} e vender {amount}\u00A0{code} rende $\u00A0{proceeds}.',
-  loss: 'Se você compra e vende no mesmo momento perde {pct}\u00A0%: essa diferença entre as duas pontas é a margem da {casa}.',
+  calc: {
+    title: 'Faça a conta',
+    amount: 'Valor',
+    unitLabel: 'O valor está',
+    unitForeign: 'em {code}',
+    unitPesos: 'em pesos',
+    buyForeign: 'Comprar {amount}\u00A0{code} custa',
+    sellForeign: 'Vender {amount}\u00A0{code} rende',
+    buyPesos: 'Com $\u00A0{amount} você compra',
+    sellPesos: 'Para receber $\u00A0{amount} você vende',
+    withChannel: 'Com o preço de «{channel}».',
+    loss: 'Entre comprar e vender no mesmo momento há {pct}\u00A0% de diferença: é a margem da {casa}.',
+    disclaimer:
+      'Conta estimada com o preço publicado. O que vale é o do momento em que você opera.',
+  },
   stepsTitle: 'Passo a passo',
   stepsFor: 'Passo a passo: {channel}',
   steps: {
@@ -234,8 +398,30 @@ const pt: typeof es = {
       s4: 'A moeda fica na sua conta. Gastar, transferir ou sacar em espécie pode ter um custo próprio.',
     },
   },
-  alsoOnline:
-    'Se você é cliente, veja também o preço de «{channel}»: dá para obter sem ir à agência.',
+  branches: {
+    title: 'Onde ir',
+    count: '{shown} de {total} agências',
+    open: 'Aberto agora',
+    closed: 'Fechado agora',
+    directions: 'Como chegar',
+    all: 'Ver as {n} agências',
+    nearest: 'Buscar a mais próxima de você',
+    note: 'Horários habituais, segundo o registro do BCU e de cada entidade. Em feriados podem mudar.',
+  },
+  facts: { title: 'Segundo a {casa}' },
+  topic: {
+    canales: 'Como operar',
+    requisitos: 'Requisitos',
+    clientes: 'Clientes e não clientes',
+    canal_digital: 'Canal digital',
+    horario: 'Horário',
+    medios_de_pago: 'Meios de pagamento',
+    limites: 'Limites',
+    comisiones: 'Tarifas',
+    monedas: 'Moedas',
+    contacto: 'Contato para operar',
+    otros: 'Vale saber',
+  },
   costsTitle: 'Custos e limites',
   sourceLabel: 'Fonte',
   checked: 'Consultado em {date}.',
@@ -243,8 +429,10 @@ const pt: typeof es = {
   pros: 'A favor',
   cons: 'Pontos de atenção',
   researched: 'Levantado com fontes públicas em {date}.',
+  currencies: 'Também cota hoje',
   links: {
-    branches: 'Agências da {casa}',
+    website: 'Site oficial',
+    bcu: 'Registro no BCU',
     documents: 'Que documentos levar para trocar',
     compare: 'Comparar este preço com o resto do mercado',
     sources: 'Fontes e comparação com as demais casas',

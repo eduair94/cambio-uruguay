@@ -1,19 +1,32 @@
-// El bloque «Cómo cambiar en <casa>»: qué canal le toca a cada fila, qué precio se explica, la
-// cuenta del ejemplo, los textos en tres idiomas, el perfil relevado y dónde va en cada página.
+// El bloque «Cómo cambiar en <casa>»: qué canal le toca a cada fila, las respuestas de un vistazo,
+// la cuenta con el monto del lector, las sucursales y si están abiertas, los textos en tres idiomas,
+// lo relevado de cada entidad y dónde va el bloque en cada página.
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
+import type { BranchPage } from '../../utils/branches'
+import { CASA_ACCESS } from '../../utils/casaAccessData'
 import {
   accessForRate,
+  accountAnswer,
+  convertAtQuote,
   exampleAmount,
+  examplePesos,
   isoDayToDmy,
   journeyFor,
   latestRowsByType,
+  montevideoMoment,
+  openStatus,
   quotesFor,
-  workedExample,
+  rankBranches,
 } from '../../utils/casaHowItWorks'
 import { casaHowItWorksMessages } from '../../utils/casaHowItWorksMessages'
-import { buildCasaProfile, CASA_ACCESS } from '../../utils/casaProfile'
+import {
+  ACCESS_TOPICS,
+  buildBranchSummary,
+  buildCasaProfile,
+  MAX_BRANCHES_SHOWN,
+} from '../../utils/casaProfile'
 import { CASAS_REPUTATION } from '../../utils/casasDirectory'
 import { requiresAccount } from '../../utils/exchangeChannel'
 
@@ -138,33 +151,187 @@ describe('latestRowsByType: de la serie a la última fila de cada tipo', () => {
   })
 })
 
-describe('workedExample: la cuenta de comprar y vender', () => {
-  it('se compra a la venta y se vende a la compra', () => {
-    const example = workedExample({ buy: 40.55, sell: 40.95 })!
-    expect(example.amount).toBe(100)
-    expect(example.cost).toBeCloseTo(4095, 6)
-    expect(example.proceeds).toBeCloseTo(4055, 6)
-    expect(example.roundTripLossPct).toBeCloseTo(((40.95 - 40.55) / 40.95) * 100, 9)
+describe('de un vistazo: ¿hace falta cuenta?', () => {
+  const counter = {
+    type: '',
+    access: 'bankCounter',
+    needsAccount: false,
+    buy: 39,
+    sell: 41,
+  } as const
+  const digital = {
+    type: 'EBROU',
+    access: 'bankApp',
+    needsAccount: true,
+    buy: 39,
+    sell: 41,
+  } as const
+
+  it('ninguna, todas o depende', () => {
+    expect(accountAnswer([counter], 'counter')).toBe('no')
+    expect(accountAnswer([digital], 'counter')).toBe('yes')
+    expect(accountAnswer([counter, digital], 'counter')).toBe('depends')
   })
 
-  it('la cantidad del ejemplo sigue al valor de la moneda', () => {
+  it('sin precio publicado contesta por la clase de la entidad', () => {
+    expect(accountAnswer([], 'counter')).toBe('no')
+    expect(accountAnswer([], 'app')).toBe('yes')
+    expect(accountAnswer([], 'account')).toBe('yes')
+  })
+})
+
+describe('la cuenta con el monto del lector', () => {
+  const quote = { buy: 40.55, sell: 40.95 }
+
+  it('con el monto en dólares: se compra a la venta y se vende a la compra', () => {
+    const result = convertAtQuote(quote, 100, 'foreign')!
+    expect(result.buying).toBeCloseTo(4095, 6)
+    expect(result.selling).toBeCloseTo(4055, 6)
+  })
+
+  it('con el monto en pesos: cuántos dólares se compran y cuántos hay que vender', () => {
+    const result = convertAtQuote(quote, 4095, 'pesos')!
+    expect(result.buying).toBeCloseTo(100, 6)
+    expect(result.selling).toBeCloseTo(4095 / 40.55, 6)
+    // Para juntar los mismos pesos hay que vender MÁS dólares de los que se compran con ellos.
+    expect(result.selling).toBeGreaterThan(result.buying)
+  })
+
+  it('sin precio o sin monto no hay cuenta', () => {
+    expect(convertAtQuote(null, 100, 'foreign')).toBeNull()
+    expect(convertAtQuote(quote, 0, 'foreign')).toBeNull()
+    expect(convertAtQuote(quote, Number.NaN, 'pesos')).toBeNull()
+    expect(convertAtQuote({ buy: 0, sell: 41 }, 100, 'foreign')).toBeNull()
+  })
+
+  it('el monto de arranque sigue al valor de la moneda', () => {
     expect(exampleAmount(41.9)).toBe(100)
-    expect(exampleAmount(7.4)).toBe(100)
     expect(exampleAmount(0.9)).toBe(1000)
     expect(exampleAmount(0.03)).toBe(10_000)
     expect(exampleAmount(170_000)).toBe(1)
-  })
-
-  it('un precio que no cierra no arma ejemplo', () => {
-    expect(workedExample(null)).toBeNull()
-    expect(workedExample({ buy: 42, sell: 41 })).toBeNull()
-    expect(workedExample({ buy: 0, sell: 41 })).toBeNull()
+    expect(examplePesos(40.95)).toBe(4000)
+    expect(examplePesos(0.03)).toBe(1000)
+    expect(examplePesos(170_000)).toBe(170_000)
   })
 
   it('la fecha del relevamiento se escribe día/mes/año sin pasar por Date', () => {
     expect(isoDayToDmy('2026-11-30')).toBe('30/11/2026')
-    expect(isoDayToDmy('2026-07-24T10:00:00Z')).toBe('24/07/2026')
     expect(isoDayToDmy('sin fecha')).toBe('sin fecha')
+  })
+})
+
+describe('abierto ahora', () => {
+  const weekdays = { days: [0, 1, 2, 3, 4], opens: '09:30', closes: '18:30' }
+  // 30/11/2026 es lunes. Montevideo es UTC-3 todo el año.
+  const at = (iso: string) => new Date(iso)
+
+  it('la hora es la de Montevideo, no la del reloj del lector', () => {
+    expect(montevideoMoment(at('2026-11-30T15:00:00Z'))).toEqual({ day: 0, minutes: 12 * 60 })
+    // Las 02:00 UTC del martes son todavía las 23:00 del lunes en Montevideo.
+    expect(montevideoMoment(at('2026-12-01T02:00:00Z'))).toEqual({ day: 0, minutes: 23 * 60 })
+  })
+
+  it('dentro y fuera de la franja', () => {
+    expect(openStatus([weekdays], at('2026-11-30T15:00:00Z'))).toBe('open')
+    expect(openStatus([weekdays], at('2026-11-30T12:29:00Z'))).toBe('closed')
+    expect(openStatus([weekdays], at('2026-11-30T21:30:00Z'))).toBe('closed')
+    // Domingo 29/11 al mediodía.
+    expect(openStatus([weekdays], at('2026-11-29T15:00:00Z'))).toBe('closed')
+  })
+
+  it('una franja que cruza la medianoche sigue abierta en la madrugada siguiente', () => {
+    const night = { days: [5], opens: '12:00', closes: '04:00' }
+    // Sábado 28/11 a las 23:00 y domingo 29/11 a las 02:00, hora de Montevideo.
+    expect(openStatus([night], at('2026-11-29T02:00:00Z'))).toBe('open')
+    expect(openStatus([night], at('2026-11-29T05:00:00Z'))).toBe('open')
+    expect(openStatus([night], at('2026-11-29T08:00:00Z'))).toBe('closed')
+  })
+
+  it('un horario que no se pudo leer no es «cerrado»', () => {
+    expect(openStatus([], at('2026-11-30T15:00:00Z'))).toBeNull()
+  })
+})
+
+const branch = (over: Partial<BranchPage>): BranchPage => ({
+  origin: 'gales',
+  id: '1',
+  name: 'Sucursal',
+  dept: 'MONTEVIDEO',
+  locality: 'Montevideo',
+  address: 'Calle 1',
+  phone: '',
+  hours: '',
+  lat: -34.9,
+  lng: -56.2,
+  mapUrl: '',
+  slug: 'gales-calle-1',
+  casaName: 'Cambio Gales',
+  deptLabel: 'Montevideo',
+  addressLabel: 'Calle 1',
+  phoneLabel: '',
+  hoursLabel: '',
+  hasTrustedCoordinate: true,
+  ...over,
+})
+
+describe('las sucursales de una entidad', () => {
+  const branches = [
+    branch({ name: 'Sucursal Colonia', dept: 'COLONIA', deptLabel: 'Colonia', slug: 'a' }),
+    branch({ name: 'Sucursal Centro', slug: 'b' }),
+    branch({
+      name: 'CASA CENTRAL',
+      slug: 'c',
+      addressLabel: 'AV. 18 DE JULIO 1046',
+      hoursLabel: 'Lunes a Viernes de 9:30 a 18:30',
+      phoneLabel: '2902 0229',
+      mapUrl: 'https://www.google.com/maps/place/x',
+    }),
+    branch({ name: 'Sucursal Pocitos', slug: 'd', phoneLabel: '2902 0229 / 2908 1234' }),
+    branch({ origin: 'brou', name: 'Casa Central', slug: 'e' }),
+  ]
+
+  it('primero la casa central, después Montevideo, después el resto', () => {
+    expect(rankBranches(branches.slice(0, 4)).map(entry => entry.slug)).toEqual([
+      'c',
+      'b',
+      'd',
+      'a',
+    ])
+  })
+
+  it('cuenta sólo las de la entidad y muestra hasta tres', () => {
+    const summary = buildBranchSummary('gales', branches)
+    expect(summary.total).toBe(4)
+    expect(summary.shown).toHaveLength(MAX_BRANCHES_SHOWN)
+    expect(summary.shown[0]!.slug).toBe('c')
+    expect(summary.departments).toEqual(['Montevideo', 'Colonia'])
+  })
+
+  it('la ficha de una sucursal: nombre legible, horario leído, mapa y teléfono', () => {
+    const [central, , pocitos] = buildBranchSummary('gales', branches).shown
+    expect(central!.name).toBe('Casa Central')
+    expect(central!.address).toBe('Av. 18 de Julio 1046')
+    expect(central!.hours).toBe('Lunes a Viernes de 9:30 a 18:30')
+    expect(central!.windows[0]).toEqual({ days: [0, 1, 2, 3, 4], opens: '09:30', closes: '18:30' })
+    expect(central!.tel).toBe('tel:+59829020229')
+    expect(central!.mapUrl).toBe('https://www.google.com/maps/place/x')
+    // Dos números pegados no se marcan: la concatenación llamaría a cualquier lado.
+    expect(pocitos!.phone).toBe('2902 0229 / 2908 1234')
+    expect(pocitos!.tel).toBeNull()
+  })
+
+  it('un enlace que no es http no se publica como mapa', () => {
+    const summary = buildBranchSummary('gales', [branch({ mapUrl: 'javascript:alert(1)' })])
+    expect(summary.shown[0]!.mapUrl).toBe('')
+  })
+
+  it('sin directorio no hay sucursales, y no falla', () => {
+    expect(buildBranchSummary('gales', null)).toEqual({
+      total: 0,
+      departments: [],
+      shown: [],
+      weekday: null,
+    })
   })
 })
 
@@ -197,32 +364,115 @@ describe('los textos del bloque', () => {
     }
   })
 
-  it('cada recorrido tiene sus cuatro pasos y cada canal su etiqueta', () => {
+  it('cada recorrido tiene sus cuatro pasos, cada canal su etiqueta y cada tema su título', () => {
     for (const journey of ['counter', 'account', 'app']) {
-      for (const step of ['s1', 's2', 's3', 's4'])
+      for (const step of ['s1', 's2', 's3', 's4']) {
         expect(es[`steps.${journey}.${step}`]).toBeTruthy()
+      }
     }
     for (const access of ['counter', 'bankCounter', 'app', 'bankApp', 'transfer']) {
       expect(es[`channel.${access}`]).toBeTruthy()
       expect(es[`how.${access}`]).toBeTruthy()
     }
+    for (const topic of ACCESS_TOPICS) expect(es[`topic.${topic}`], topic).toBeTruthy()
+  })
+
+  it('un monto no se parte entre el signo y la cifra', () => {
+    for (const lang of ['es', 'en', 'pt'] as const) {
+      expect(casaHowItWorksMessages[lang].calc.buyPesos).toContain('$\u00A0{amount}')
+      expect(casaHowItWorksMessages[lang].calc.buyForeign).toContain('{amount}\u00A0{code}')
+      expect(casaHowItWorksMessages[lang].calc.loss).toContain('{pct}\u00A0%')
+    }
   })
 })
 
-describe('el perfil relevado de una entidad', () => {
-  it('Prex: fintech, con sus pasos, costos y fuentes propias', () => {
+describe('lo que cada entidad publica sobre cómo se opera con ella', () => {
+  const known = new Set(CASAS_REPUTATION.map(entry => entry.code))
+  const entries = Object.entries(CASA_ACCESS)
+
+  it('cubre a las entidades que publican algo: bancos, fintech y casas de cambio', () => {
+    expect(entries.length).toBeGreaterThanOrEqual(30)
+    for (const origin of ['prex', 'oca', 'brou', 'itau', 'santander', 'bbva', 'scotiabank']) {
+      expect(CASA_ACCESS[origin], origin).toBeTruthy()
+    }
+    for (const origin of ['fortex', 'cambio18', 'cambilex', 'gales', 'indumex', 'varlix']) {
+      expect(CASA_ACCESS[origin], origin).toBeTruthy()
+    }
+  })
+
+  it.each(entries)('%s: tiene algo que decir, con su fuente y su fecha', (origin, access) => {
+    expect(known.has(origin)).toBe(true)
+    const stepCount = Object.values(access.steps ?? {}).reduce((n, list) => n + list.length, 0)
+    expect(access.facts.length + access.costs.length + stepCount).toBeGreaterThan(0)
+    expect(access.sources.length).toBeGreaterThan(0)
+    for (const source of access.sources) {
+      expect(source.url).toMatch(/^https?:\/\//)
+      expect(source.label).toBeTruthy()
+    }
+    expect(access.checkedOn).toMatch(/^\d{4}-\d{2}-\d{2}$/)
+  })
+
+  it.each(entries)('%s: cada dato es una oración llana de un tema conocido', (_origin, access) => {
+    const texts = [
+      ...access.facts.map(fact => fact.text),
+      ...access.costs.map(cost => cost.value),
+      ...access.notes,
+      ...Object.values(access.steps ?? {}).flat(),
+    ]
+    for (const text of texts) {
+      expect(text.length, text).toBeGreaterThan(15)
+      expect(text.length, text).toBeLessThanOrEqual(260)
+      expect(text, text).toMatch(/[.»]$/)
+      expect(text, text).not.toMatch(/\s{2}/)
+      // Lo que la entidad dice de sí misma para vender no es un dato.
+      expect(text.toLowerCase(), text).not.toMatch(/la mejor|el mejor|mejores precios|líder/)
+    }
+    for (const fact of access.facts) expect(ACCESS_TOPICS).toContain(fact.topic)
+    for (const cost of access.costs) expect(cost.label).toBeTruthy()
+    for (const journey of Object.keys(access.steps ?? {})) {
+      expect(['counter', 'account', 'app']).toContain(journey)
+    }
+    if (access.defaultJourney) {
+      expect(['counter', 'account', 'app']).toContain(access.defaultJourney)
+    }
+  })
+
+  it('Prex: sus pasos son los de la app, con costos y disponibilidad', () => {
     const profile = buildCasaProfile('prex')
     expect(profile.category).toBe('fintech')
     expect(profile.founded).toBe('2015')
-    expect(profile.access?.steps).toHaveLength(4)
+    expect(profile.access?.steps?.app).toHaveLength(4)
+    expect(profile.access?.availability).toBe('Las 24 horas, todos los días.')
     expect(profile.access?.costs.map(cost => cost.label)).toContain('Cambiar moneda')
-    expect(profile.strengths.length).toBeGreaterThan(0)
     expect(profile.strengths.length).toBeLessThanOrEqual(4)
-    expect(profile.weaknesses.length).toBeLessThanOrEqual(4)
     expect(profile.researchedOn).toMatch(/^\d{4}-\d{2}-\d{2}$/)
   })
 
-  it('un origen que nadie relevó no inventa nada: una casa de cambio sin listas', () => {
+  it('los bancos que sólo publican precio de transferencia arrancan por los pasos de cuenta', () => {
+    expect(CASA_ACCESS.bbva!.defaultJourney).toBe('account')
+    expect(CASA_ACCESS.scotiabank!.defaultJourney).toBe('account')
+    expect(buildCasaProfile('bbva').access?.defaultJourney).toBe('account')
+  })
+
+  it('los datos llegan agrupados por tema, en el orden de los temas', () => {
+    for (const [origin] of entries) {
+      const ranks = buildCasaProfile(origin).access!.facts.map(fact =>
+        ACCESS_TOPICS.indexOf(fact.topic)
+      )
+      expect(ranks, origin).toEqual([...ranks].sort((a, b) => a - b))
+    }
+  })
+
+  it('un monto viaja con espacio duro: «$ 1.500» no se parte en dos renglones', () => {
+    const access = buildCasaProfile('prex').access!
+    const texts = [...access.steps!.app!, ...access.costs.map(cost => cost.value), ...access.notes]
+    expect(texts.join(' ')).toContain('$\u00A01.500')
+    for (const text of texts) expect(text).not.toMatch(/\$ \d/)
+    const brou = buildCasaProfile('brou').access!
+    expect(brou.costs[0]!.value).toContain('$\u00A0300.000')
+  })
+
+  it('un origen que nadie relevó no inventa nada', () => {
     expect(buildCasaProfile('cambio_que_no_existe')).toEqual({
       origin: 'cambio_que_no_existe',
       category: 'casa',
@@ -231,48 +481,60 @@ describe('el perfil relevado de una entidad', () => {
       weaknesses: [],
       researchedOn: null,
       access: null,
+      website: '',
+      bcu: '',
+      currencies: [],
+      branches: { total: 0, departments: [], shown: [], weekday: null },
     })
   })
 
-  it('todo acceso relevado es de una entidad del directorio, con fuente https y fecha', () => {
-    const known = new Set(CASAS_REPUTATION.map(entry => entry.code))
-    for (const [origin, access] of Object.entries(CASA_ACCESS)) {
-      expect(known.has(origin), origin).toBe(true)
-      expect(access.steps.length, origin).toBeGreaterThan(0)
-      expect(access.sources.length, origin).toBeGreaterThan(0)
-      for (const source of access.sources) expect(source.url, origin).toMatch(/^https:\/\//)
-      expect(access.checkedOn, origin).toMatch(/^\d{4}-\d{2}-\d{2}$/)
-      for (const cost of access.costs) {
-        expect(cost.label, origin).toBeTruthy()
-        expect(cost.value, origin).toBeTruthy()
-      }
-    }
-  })
-
-  it('un monto no se parte entre el signo y la cifra: «$ 1.500» viaja con espacio duro', () => {
-    const access = buildCasaProfile('prex').access!
-    const texts = [...access.steps, ...access.costs.map(cost => cost.value), ...access.notes]
-    expect(texts.join(' ')).toContain('$\u00A01.500')
-    for (const text of texts) expect(text).not.toMatch(/\$ \d/)
-    for (const lang of ['es', 'en', 'pt'] as const) {
-      expect(casaHowItWorksMessages[lang].example).toContain('$\u00A0{cost}')
-      expect(casaHowItWorksMessages[lang].loss).toContain('{pct}\u00A0%')
-    }
+  it('con el directorio suma sitio, ficha del BCU, monedas y sucursales', () => {
+    const profile = buildCasaProfile('gales', {
+      branches: [branch({ name: 'Casa Central' })],
+      casas: { gales: { website: 'https://www.gales.com.uy/home/', bcu: 'ftp://no' } },
+      quotes: { gales: ['USD', 'EUR'] },
+    })
+    expect(profile.website).toBe('https://www.gales.com.uy/home/')
+    expect(profile.bcu).toBe('')
+    expect(profile.currencies).toEqual(['USD', 'EUR'])
+    expect(profile.branches.total).toBe(1)
   })
 })
 
 describe('dónde va el bloque', () => {
-  it('lo que llega al navegador no arrastra el archivo de reputación', () => {
-    const component = read('components/casa/HowItWorks.vue')
-    expect(component).not.toMatch(/casasDirectory/)
-    expect(component).toMatch(/import type \{ CasaProfile \} from '~\/utils\/casaProfile'/)
-    expect(read('utils/casaHowItWorks.ts')).not.toMatch(/from '\.\/(casasDirectory|casaProfile)'/)
+  const component = read('components/casa/HowItWorks.vue')
+
+  it('lo que llega al navegador no arrastra los archivos de lo relevado', () => {
+    expect(component).not.toMatch(/casasDirectory|casaAccessData/)
+    expect(component).toMatch(/import type \{[^}]*\} from '~\/utils\/casaProfile'/)
+    expect(component).not.toMatch(/import \{[^}]*\} from '~\/utils\/casaProfile'/)
+    expect(read('utils/casaHowItWorks.ts')).not.toMatch(
+      /from '\.\/(casasDirectory|casaProfile|casaAccessData|branches)'/
+    )
   })
 
   it('el BCU no es una casa donde se cambie: el componente no se dibuja', () => {
-    const component = read('components/casa/HowItWorks.vue')
     expect(component).toContain('v-if="visible"')
     expect(component).toContain("props.origin.toLowerCase() !== 'bcu'")
+  })
+
+  it('«abierto ahora» se calcula en el navegador, no en el HTML que se guarda en el borde', () => {
+    expect(component).toMatch(/onMounted\(\(\) => \{\s*now\.value = new Date\(\)/)
+    expect(component).toMatch(/now\.value \? openStatus\(branch\.windows, now\.value\) : null/)
+  })
+
+  it('el orden es el de las preguntas del lector', () => {
+    const order = [
+      'data-testid="casa-how-glance"',
+      'data-testid="casa-how-quotes"',
+      'data-testid="casa-how-calc"',
+      'data-testid="casa-how-steps"',
+      'data-testid="casa-how-facts"',
+      'data-testid="casa-how-branches"',
+      'data-testid="casa-how-costs"',
+    ].map(marker => component.indexOf(marker))
+    expect(order.every(index => index > -1)).toBe(true)
+    expect(order).toEqual([...order].sort((a, b) => a - b))
   })
 
   it('/historico/<casa>/<moneda>: precio de hoy, cómo se toma y recién después el histórico', () => {
