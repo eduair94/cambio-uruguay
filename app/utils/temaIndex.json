@@ -1118,6 +1118,10 @@
           "label": "Denunciar trabajo en negro"
         },
         {
+          "to": "/trabajo-zafral-uruguay",
+          "label": "Trabajo zafral o de temporada"
+        },
+        {
           "to": "/que-empresa-abrir-uruguay",
           "label": "Qué empresa abrir"
         },

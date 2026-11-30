@@ -1939,7 +1939,8 @@
     "paginasMasVisitadas": "Cele mai vizitate pagini",
     "origenDelTrafico": "De unde provin vizitatorii",
     "fondoDeSolidaridad": "Fondo de Solidaridad (taxa pentru absolvenți)",
-    "iass": "IASS (impozit pe venitul din pensii)"
+    "iass": "IASS (impozit pe venitul din pensii)",
+    "trabajoZafral": "Muncă sezonieră (zafral)"
   },
   "sitemapPage": {
     "h1": "Harta site-ului Cambio Uruguay",
@@ -2490,7 +2491,7 @@
     },
     "drafts": {
       "title": "Ce ar fi răspuns",
-      "subtitle": "Răspunsuri redactate de bot care au trecut toate verificările — cifre furnizate, un recenzent care confirmă că pagina răspunde la întrebare, un link activ — dar care nu au fost niciodată trimise: contul nu are voie să posteze pe Reddit. Textul este exact ceea ce ar fi trebuit să fie trimis, needitat.",
+      "subtitle": "Răspunsuri elaborate de bot care au trecut toate verificările — cifre furnizate, un recenzent care confirmă că pagina răspunde la întrebare, un link activ — dar care nu au fost niciodată trimise: contul nu are voie să posteze pe Reddit. Textul este exact ceea ce ar fi trebuit să fie trimis, needitat.",
       "badge": "Netrimis",
       "more": "Arată mai mult {n}"
     },

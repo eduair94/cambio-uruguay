@@ -2473,6 +2473,28 @@ export const NAV_SECTIONS: readonly NavSection[] = Object.freeze([
         ],
       },
       {
+        // Va pegada a trabajo en negro y a accidente de trabajo porque es la otra mitad de lo que
+        // pregunta quien entra por una temporada: no cómo reclamar que no lo declaren, sino qué se
+        // le liquida cuando el contrato se termina en la fecha prevista.
+        to: '/trabajo-zafral-uruguay',
+        labelKey: 'nav.trabajoZafral',
+        icon: 'mdi-calendar-clock-outline',
+        priority: 0.8,
+        changefreq: 'monthly',
+        fresh: true,
+        keywords: [
+          'trabajo zafral',
+          'trabajo zafral uruguay',
+          'contrato zafral',
+          'trabajo de temporada uruguay',
+          'zafral cobra aguinaldo',
+          'zafral indemnizacion por despido',
+          'seguro de paro zafral',
+          'cuantos dias de licencia genera una temporada',
+          'trabajo por temporada en balneario',
+        ],
+      },
+      {
         to: '/denunciar-trabajo-en-negro-uruguay',
         labelKey: 'nav.trabajoEnNegro',
         icon: 'mdi-account-alert-outline',

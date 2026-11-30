@@ -233,6 +233,28 @@
       </VRow>
     </section>
 
+    <!-- Los contratos que quedan fuera de todo lo anterior. Va acá, en flujo y a mitad de página,
+         y no en «Seguir por acá»: lo que esta sección acaba de graduar no existe para un zafral, y
+         el pie está a once mil píxeles (docs/app/INTERCONEXIONES.md). -->
+    <section class="mb-12">
+      <VCard variant="flat" class="regla-card pa-5 pa-md-6">
+        <h2 class="text-h6 font-weight-bold mb-2">
+          Los contratos a los que nada de esto se aplica
+        </h2>
+        <p class="text-body-2 mb-0">
+          Toda la cuenta de arriba gradúa la indemnización de quien tiene derecho a cobrarla, y hay
+          contratos que no lo tienen. La propia página de despido del régimen común del MTSS abre su
+          lista de excluidos con «los trabajadores zafrales», seguidos de los contratados para
+          tareas transitorias y los contratados a término: el contrato termina en la fecha prevista
+          y eso no es un despido. Lo que sí se liquida en esos casos —aguinaldo, licencia generada y
+          no gozada y su salario vacacional— está en
+          <NuxtLink :to="localePath('/trabajo-zafral-uruguay')">
+            trabajo zafral o de temporada </NuxtLink
+          >.
+        </p>
+      </VCard>
+    </section>
+
     <!-- La unidad intermedia, antes de las preguntas: mismo corte que FaqSection (ver
          docs/seo/adsense-growth-loop.md, 31/10/2026). Sólo dibuja en densidad normal. -->
     <AdSlot placement="in-article" class="mb-6" />

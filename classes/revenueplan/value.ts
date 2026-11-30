@@ -631,6 +631,13 @@ export const CONTENIDO_PATHS = new Set([
   "/envio-directo-o-casillero-uruguay",
   "/franquicia-aduana-uruguay",
   "/importar-a-uruguay-siendo-extranjero",
+  // 2026-11-30: `/trabajo-zafral-uruguay`, pagina nueva, clasificada en el mismo commit que la
+  // publica. Es la UNICA linea de esa corrida fuera de `app/`, y la pide
+  // `app/tests/unit/contenidoTramoParity.test.ts`: `ads.ts` le da `normal` (dos unidades en flujo,
+  // o sea lectura larga) y sin esta linea `bucketOf` la deja en `otro`, valuada 1x en vez de 8x, y
+  // la cola de trabajo la ordena ocho veces por debajo de sus vecinas del hub
+  // `sueldo-trabajo-e-impuestos-uruguay`, al que entra en el mismo commit.
+  "/trabajo-zafral-uruguay",
 ]);
 
 export function tierOf(bucket: string): Tier {
