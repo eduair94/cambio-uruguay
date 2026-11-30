@@ -3,7 +3,7 @@
     <!-- Header -->
     <v-row>
       <v-col cols="12">
-        <v-card class="overflow-hidden" elevation="8">
+        <v-card variant="elevated" class="overflow-hidden" elevation="8">
           <div class="bg-gradient-compare pa-4 on-dark">
             <div class="d-flex align-center ga-3 flex-wrap">
               <v-avatar size="56" class="d-none d-md-flex bg-white">
@@ -125,7 +125,7 @@
       <!-- Chart -->
       <v-row v-if="evolutions.series.length" class="mt-2">
         <v-col cols="12">
-          <v-card>
+          <v-card variant="elevated">
             <v-card-title class="d-flex align-center flex-wrap ga-2 py-3">
               <v-icon start>mdi-chart-line</v-icon>
               {{ $t('compare.chartTitle', { currency: selectedCurrency }) }}
@@ -186,7 +186,7 @@
       <!-- Summary table -->
       <v-row v-if="evolutions.series.length" class="mt-2">
         <v-col cols="12">
-          <v-card>
+          <v-card variant="elevated">
             <v-card-title class="py-3">
               <v-icon start>mdi-table</v-icon>
               {{ $t('compare.summary') }}

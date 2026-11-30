@@ -1,5 +1,5 @@
 <template>
-  <v-card class="price-prediction-card" elevation="4">
+  <v-card variant="elevated" class="price-prediction-card" elevation="4">
     <v-card-title class="d-flex align-center ga-2">
       <v-icon color="primary">mdi-creation</v-icon>
       {{ t('historical.prediction.title') }}

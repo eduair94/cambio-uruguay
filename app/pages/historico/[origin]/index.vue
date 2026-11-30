@@ -18,7 +18,7 @@
           </v-breadcrumbs-item>
         </v-breadcrumbs>
 
-        <v-card>
+        <v-card variant="elevated">
           <v-card-title class="d-flex align-center flex-wrap ga-3 py-4">
             <v-icon class="mr-2" color="primary">mdi-bank</v-icon>
             <!-- Encabezado real, no un span: esta plantilla servía 72.951 impresiones sin
@@ -106,7 +106,7 @@
 
         <!-- La tabla de todas las monedas: cada una enlaza a su histórico. Es el destino del
              salto del bloque de arriba. -->
-        <v-card id="cotizaciones" class="brand-quotes mt-4">
+        <v-card id="cotizaciones" variant="elevated" class="brand-quotes mt-4">
           <v-card-title v-if="!isBcu" class="py-4">
             <h2 class="brand-quotes__title text-wrap">
               {{ $t('historical.currentQuotes') }}

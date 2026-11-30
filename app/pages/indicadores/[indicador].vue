@@ -3,7 +3,7 @@
     <!-- Header with the headline value -->
     <v-row>
       <v-col cols="12">
-        <v-card class="overflow-hidden" elevation="8">
+        <v-card variant="elevated" class="overflow-hidden" elevation="8">
           <div class="bg-gradient-indicador pa-6 on-dark">
             <div class="d-flex align-center ga-4 flex-wrap">
               <v-avatar size="56" class="d-none d-md-flex bg-white">
@@ -59,7 +59,7 @@
     <!-- Two-way converter -->
     <v-row class="mt-2">
       <v-col cols="12">
-        <v-card>
+        <v-card variant="elevated">
           <v-card-title class="d-flex align-center py-3">
             <v-icon start>mdi-calculator-variant</v-icon>
             Conversor de {{ indicator.abbr }} a pesos
@@ -109,7 +109,7 @@
     <!-- Equivalence table + month-by-month series -->
     <v-row v-if="equivalences.length || hasHistory" class="mt-2">
       <v-col v-if="equivalences.length" cols="12" :md="hasHistory ? 6 : 12">
-        <v-card class="h-100">
+        <v-card variant="elevated" class="h-100">
           <v-card-title tag="h2" class="d-flex align-center py-3 text-h6">
             <v-icon start>mdi-table</v-icon>
             Cuánto son las {{ indicator.abbr }} en pesos
@@ -190,7 +190,7 @@
         </v-card>
       </v-col>
       <v-col v-if="hasHistory" cols="12" :md="equivalences.length ? 6 : 12">
-        <v-card class="h-100">
+        <v-card variant="elevated" class="h-100">
           <v-card-title tag="h2" class="d-flex align-center py-3 text-h6">
             <v-icon start>mdi-chart-timeline-variant</v-icon>
             {{ indicator.abbr }} mes a mes
@@ -244,7 +244,7 @@
     <!-- What it is -->
     <v-row class="mt-2">
       <v-col cols="12" md="7">
-        <v-card class="h-100">
+        <v-card variant="elevated" class="h-100">
           <v-card-title class="d-flex align-center py-3">
             <v-icon start>mdi-information-outline</v-icon>
             ¿Qué es la {{ indicator.name }}?
@@ -286,7 +286,7 @@
         </v-card>
       </v-col>
       <v-col cols="12" md="5">
-        <v-card class="h-100">
+        <v-card variant="elevated" class="h-100">
           <v-card-title class="d-flex align-center py-3">
             <v-icon start>mdi-update</v-icon>
             {{ indicator.legal ? '¿Desde cuándo rige?' : '¿Cómo se actualiza?' }}
@@ -326,7 +326,7 @@
     <!-- FAQ -->
     <v-row class="mt-2">
       <v-col cols="12">
-        <v-card>
+        <v-card variant="elevated">
           <v-card-title class="d-flex align-center py-3">
             <v-icon start>mdi-frequently-asked-questions</v-icon>
             Preguntas frecuentes sobre la {{ indicator.abbr }}
@@ -348,7 +348,7 @@
     <!-- Related links -->
     <v-row class="mt-2">
       <v-col cols="12">
-        <v-card>
+        <v-card variant="elevated">
           <v-card-title class="d-flex align-center py-3">
             <v-icon start>mdi-link-variant</v-icon>
             Seguí explorando

@@ -3,7 +3,7 @@
     <!-- Header Section -->
     <v-row>
       <v-col cols="12">
-        <v-card class="overflow-hidden" elevation="8">
+        <v-card variant="elevated" class="overflow-hidden" elevation="8">
           <div class="bg-gradient-to-r from-blue-600 to-purple-600 pa-6 on-dark">
             <v-row align="center" no-gutters>
               <v-col cols="12" md="8">
@@ -108,7 +108,7 @@
     <!-- Error State -->
     <v-row v-else-if="error">
       <v-col cols="12">
-        <v-alert type="error" prominent class="ma-4">
+        <v-alert variant="flat" type="error" prominent class="ma-4">
           <h3>{{ $t('errorCargarDatos') }}</h3>
           <p>{{ error.message || error }}</p>
         </v-alert>
@@ -185,6 +185,7 @@
               lg="3"
             >
               <v-card
+                variant="elevated"
                 class="exchange-house-card"
                 elevation="4"
                 hover

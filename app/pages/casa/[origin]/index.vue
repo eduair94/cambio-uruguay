@@ -6,7 +6,7 @@
     <!-- Header -->
     <v-row>
       <v-col cols="12">
-        <v-card class="overflow-hidden" elevation="8">
+        <v-card variant="elevated" class="overflow-hidden" elevation="8">
           <div class="bg-gradient-casa pa-6 on-dark">
             <div class="d-flex align-center ga-4 flex-wrap">
               <v-avatar size="56" class="d-none d-md-flex bg-white">
@@ -122,7 +122,7 @@
       <!-- Rates table -->
       <v-row id="cotizaciones" class="mt-2 casa-rates-row">
         <v-col cols="12">
-          <v-card>
+          <v-card variant="elevated">
             <v-card-title class="d-flex align-center py-3">
               <v-icon start>mdi-table</v-icon>
               {{ $t('casaPage.tableTitle', { casa: casaName }) }}
@@ -194,7 +194,7 @@
       <!-- Departments where the casa operates -->
       <v-row v-if="departments.length" class="mt-2">
         <v-col cols="12">
-          <v-card>
+          <v-card variant="elevated">
             <v-card-title class="d-flex align-center py-3">
               <v-icon start>mdi-map-marker-multiple</v-icon>
               {{ $t('casaPage.departmentsTitle', { casa: casaName }) }}

@@ -11,7 +11,7 @@
         >{{ t('buscarSucursal') }}</a
       >
     </template>
-    <v-card>
+    <v-card variant="elevated">
       <v-toolbar color="primary" theme="dark">
         <v-toolbar-title>
           <div class="d-flex align-center">

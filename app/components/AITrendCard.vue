@@ -1,6 +1,6 @@
 <!-- eslint-disable vue/no-v-html -->
 <template>
-  <v-card class="ai-trend-card" elevation="4">
+  <v-card variant="elevated" class="ai-trend-card" elevation="4">
     <v-card-title class="d-flex align-center ga-2">
       <v-icon color="primary">mdi-creation</v-icon>
       {{ t('ai.trendAnalysis') }}

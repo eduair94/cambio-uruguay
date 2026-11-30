@@ -6,7 +6,7 @@
     <!-- Header -->
     <v-row>
       <v-col cols="12">
-        <v-card class="overflow-hidden" elevation="8">
+        <v-card variant="elevated" class="overflow-hidden" elevation="8">
           <div class="bg-gradient-cotizacion pa-6 on-dark">
             <div class="d-flex align-center ga-4 flex-wrap">
               <v-avatar size="56" class="d-none d-md-flex bg-white">
@@ -76,7 +76,7 @@
     <template v-else>
       <v-row class="mt-2">
         <v-col cols="12">
-          <v-card>
+          <v-card variant="elevated">
             <v-card-title class="d-flex align-center py-3">
               <v-icon start>mdi-table</v-icon>
               {{ $t('cotizacion.tableTitle', { currency: currencyName, prep }) }}
@@ -175,7 +175,7 @@
       <!-- Per-currency context: unique SEO copy so each page is substantive -->
       <v-row v-if="context" class="mt-2">
         <v-col cols="12">
-          <v-card>
+          <v-card variant="elevated">
             <v-card-title class="d-flex align-center py-3">
               <v-icon start>mdi-information-outline</v-icon>
               {{ $t('cotizacion.aboutTitle', { currency: currencyName, prep }) }}
@@ -190,7 +190,7 @@
       <!-- Live, data-grounded FAQ (majors only) with FAQPage schema -->
       <v-row v-if="currencyFaqs.length" class="mt-2">
         <v-col cols="12">
-          <v-card>
+          <v-card variant="elevated">
             <v-card-title class="d-flex align-center py-3">
               <v-icon start>mdi-frequently-asked-questions</v-icon>
               {{ $t('cotizacion.faqTitle') }}
@@ -212,7 +212,7 @@
       <!-- Gold only: price per gram by karat, derived from the per-ounce quote -->
       <v-row v-if="goldGrams.length" class="mt-2">
         <v-col cols="12">
-          <v-card>
+          <v-card variant="elevated">
             <v-card-title class="d-flex align-center py-3">
               <v-icon start>mdi-gold</v-icon>
               Precio del oro por gramo en Uruguay
@@ -272,7 +272,7 @@
       <!-- Internal linking: border departments where this currency is traded -->
       <v-row v-if="fronteraLinks.length" class="mt-2">
         <v-col cols="12">
-          <v-card>
+          <v-card variant="elevated">
             <v-card-title class="d-flex align-center py-3">
               <v-icon start>mdi-bridge</v-icon>
               {{ $t('frontera.currencyLinksTitle', { currency: currencyName }) }}
@@ -298,7 +298,7 @@
       <!-- Internal linking: other currencies -->
       <v-row v-if="relatedCurrencies.length" class="mt-2">
         <v-col cols="12">
-          <v-card>
+          <v-card variant="elevated">
             <v-card-title class="d-flex align-center py-3">
               <v-icon start>mdi-cash-multiple</v-icon>
               {{ $t('cotizacion.otherCurrencies') }}

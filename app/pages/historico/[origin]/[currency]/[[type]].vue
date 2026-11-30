@@ -3,7 +3,7 @@
     <!-- Exchange House Information Section -->
     <v-row v-if="evolutionData?.localData">
       <v-col cols="12">
-        <v-card class="overflow-hidden" elevation="8">
+        <v-card variant="elevated" class="overflow-hidden" elevation="8">
           <div class="bg-gradient-to-r from-blue-600 to-purple-600 pa-3 on-dark">
             <v-row align="center" no-gutters>
               <v-col cols="12" md="8">
@@ -173,7 +173,7 @@
     <!-- El histórico: récords, últimos cambios y, más abajo, el período y los gráficos. -->
     <v-row v-if="evolutionData?.localData" id="historico" class="cu-history">
       <v-col cols="12">
-        <v-card>
+        <v-card variant="elevated">
           <v-card-text class="cu-answer pa-4">
             <h2 class="cu-history__title">{{ $t('historicoCotizaciones') }}</h2>
             <!-- Records for THIS casa and THIS currency: facts no single-rate
@@ -291,7 +291,7 @@
     <!-- Period Selection -->
     <v-row class="mb-4">
       <v-col cols="12" md="6" offset-md="3">
-        <v-card>
+        <v-card variant="elevated">
           <v-card-text>
             <v-row align="center">
               <v-col cols="12" sm="6">
@@ -333,7 +333,7 @@
     <!-- Error State -->
     <v-row v-else-if="error">
       <v-col cols="12">
-        <v-alert type="error" prominent class="ma-4">
+        <v-alert variant="flat" type="error" prominent class="ma-4">
           <h3>{{ $t('errorCargarDatos') }}</h3>
           <p>{{ error.message || error }}</p>
           <v-btn color="error" variant="text" @click="refresh">
@@ -348,7 +348,7 @@
       <!-- BCU cards use the same single type as the chart, never aggregate API statistics. -->
       <v-row v-if="isBcu && answerFacts" class="mb-6">
         <v-col cols="12" md="6">
-          <v-card>
+          <v-card variant="elevated">
             <v-card-text>
               <p class="text-body-2 mb-2">{{ bcuText.latest }} · {{ bcuSeriesLabel }}</p>
               <p class="text-h5 font-weight-bold mb-2">
@@ -359,7 +359,7 @@
           </v-card>
         </v-col>
         <v-col cols="12" md="6">
-          <v-card>
+          <v-card variant="elevated">
             <v-card-text>
               <p class="text-body-2 mb-2">{{ bcuText.observations }}</p>
               <p class="text-h5 font-weight-bold mb-2">{{ bcuRows.length }}</p>
@@ -371,7 +371,7 @@
       <!-- Statistics Cards -->
       <v-row v-if="!isBcu" class="mb-6">
         <v-col cols="12" md="3" sm="6">
-          <v-card class="text-center bg-green-darken-4">
+          <v-card variant="elevated" class="text-center bg-green-darken-4">
             <v-card-title class="justify-center text-white">
               <v-icon start color="white">mdi-trending-up</v-icon>
               {{ $t('compraActual') }}
@@ -389,7 +389,7 @@
         </v-col>
 
         <v-col cols="12" md="3" sm="6">
-          <v-card class="text-center bg-red-darken-4">
+          <v-card variant="elevated" class="text-center bg-red-darken-4">
             <v-card-title class="justify-center text-white">
               <v-icon start color="white">mdi-trending-down</v-icon>
               {{ $t('ventaActual') }}
@@ -407,7 +407,7 @@
         </v-col>
 
         <v-col cols="12" md="3" sm="6">
-          <v-card class="text-center bg-blue-darken-4">
+          <v-card variant="elevated" class="text-center bg-blue-darken-4">
             <v-card-title class="justify-center text-white">
               <v-icon start color="white">mdi-chart-line</v-icon>
               {{ $t('promedioCompra') }}
@@ -427,7 +427,7 @@
         </v-col>
 
         <v-col cols="12" md="3" sm="6">
-          <v-card class="text-center bg-blue-darken-4">
+          <v-card variant="elevated" class="text-center bg-blue-darken-4">
             <v-card-title class="justify-center text-white">
               <v-icon start color="white">mdi-database</v-icon>
               {{ $t('datosTotales') }}
@@ -459,12 +459,12 @@
       <!-- Chart Section -->
       <v-row class="mb-6">
         <v-col cols="12">
-          <v-card>
+          <v-card variant="elevated">
             <v-card-title class="d-flex align-center flex-wrap ga-3 py-3">
               <v-icon start>mdi-chart-line</v-icon>
               <span class="text-wrap">{{ chartLabel }}</span>
               <v-spacer />
-              <v-btn-toggle v-model="chartType" mandatory density="compact">
+              <v-btn-toggle v-model="chartType" variant="elevated" mandatory density="compact">
                 <v-btn
                   variant="outlined"
                   size="small"
@@ -505,13 +505,14 @@
       <!-- Data Table -->
       <v-row>
         <v-col cols="12">
-          <v-card>
+          <v-card variant="elevated">
             <v-card-title>
               <v-icon start>mdi-table</v-icon>
               {{ $t('datosDetallados') }}
               <v-spacer />
               <v-text-field
                 v-model="search"
+                variant="filled"
                 append-inner-icon="mdi-magnify"
                 :label="$t('buscarPorFecha')"
                 single-line

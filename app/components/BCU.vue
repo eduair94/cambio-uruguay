@@ -12,7 +12,7 @@
         @click="get_data"
       />
     </template>
-    <v-card>
+    <v-card variant="elevated">
       <v-toolbar dark color="primary">
         <v-toolbar-title>{{ $t('bcu_regul') }}</v-toolbar-title>
         <v-spacer />
