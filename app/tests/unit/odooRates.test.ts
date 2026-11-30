@@ -61,6 +61,27 @@ describe('módulo y script de integrations/odoo', () => {
     }
   })
 
+  it('multiempresa: cada compañía en pesos recibe su tasa y nada más se toca', () => {
+    // Medido el 29/11/2026 con tres compañías (dos en UYU, una en USD) y una tasa global: la primera
+    // versión del script buscaba la tasa sin compañía y creaba en la compañía ACTIVA del usuario de
+    // la API, así que con la activa en dólares escribía 1/41,9 como tasa del USD de una compañía en
+    // USD y no tocaba las dos en pesos.
+    expect(currency).toContain(
+      'self.env["res.company"].sudo().search([("currency_id.name", "=", "UYU")])'
+    )
+    expect(currency).toContain('("company_id", "=", company.id)')
+    expect(script).toContain('["currency_id.name", "=", "UYU"]')
+    expect(script).toContain('["company_id", "=", company["id"]]')
+    expect(script).toContain('company_id=company["id"]')
+    expect(script).toContain('"allowed_company_ids"')
+  })
+
+  it('la tasa queda fechada en Uruguay, no en UTC', () => {
+    // El usuario del cron no suele tener zona: después de las 21:00 la fecha de UTC es mañana.
+    expect(currency).toContain('tz="America/Montevideo"')
+    expect(script).toContain('timedelta(hours=-3)')
+  })
+
   it('el cron queda diario y sin límite de llamadas en Odoo 16/17', () => {
     // Hasta la 17 un ir.cron nuevo nace con numbercall = 1 y se apaga tras la primera corrida
     // (medido el 29/11/2026); en la 18 el campo no existe, así que no puede ir en el XML.
