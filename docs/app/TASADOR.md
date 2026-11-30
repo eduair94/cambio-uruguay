@@ -42,23 +42,34 @@ midió cuánto costaba esa abstención y se agregó el escalón de **años vecin
 | Escalón | Avisos que alcanza | Error mediano |
 |---|---|---|
 | Versión elegida (motor y caja), si junta 5 | — | 7,6 % |
-| Mismo modelo y año | 67,9 % | 8,0 % |
-| Años vecinos, a uno | +10,1 % | 10,4 % |
-| Años vecinos, a dos | +3,4 % | 11,9 % |
-| Años vecinos, a tres | +1,5 % | 12,7 % |
-| (ninguno a tres años o menos) | 17,3 % sin número | — |
+| Mismo modelo y año | 67,3 % | 8,0 % |
+| Años vecinos, a uno | +17,3 % | 9,8 % |
+| Años vecinos, a dos | +4,0 % | 10,9 % |
+| Años vecinos, a tres | +2,0 % | 11,5 % |
+| (ni a tres años se juntan cinco) | 9,5 % sin número | — |
 
-Medido tasando cada uno de 16.375 avisos limpios con todos los demás, con la función real.
+Medido tasando cada uno de 16.316 avisos limpios con todos los demás, con la función real y el
+snapshot armado como lo arma el backend. El escalón entero queda a 10,1 % en los avisos donde antes
+no había respuesta; la regresión por modelo del otro tasador, reimplementada, a 11,1 % en los mismos.
 
 - Cada fila vecina se lleva al año pedido con `CAR_VALUATION_YEAR_STEP` (4,7 % por año, medido
   dentro de cada modelo con los km en la misma cuenta) y a los km pedidos contra SU kilometraje
   típico. Usar la caída anual cruda del informe contaría los km dos veces.
 - Se promedian pesando por avisos y por cercanía (`n / (1 + años de diferencia)`).
-- El rango se ensancha por `CAR_VALUATION_NEIGHBOUR_SPREAD` (1,4): promediar cuartiles de otros
-  años lo deja angosto (35 % de los avisos reales adentro, contra 46 % del año propio).
-- Sólo se usan las filas del snapshot, que trae años con cinco avisos o más. Con los avisos sueltos
-  el alcance llegaría al 91 %, pero el tasador se calcula también en el navegador y las dos mitades
-  tienen que dar lo mismo: para eso el snapshot tendría que publicar los años flacos.
+- El rango se ensancha por `CAR_VALUATION_NEIGHBOUR_SPREAD` (1,8): promediar cuartiles de otros
+  años lo deja angosto, y un año con un solo aviso no tiene cuartiles (sin ensanchar, 38 % de los
+  avisos reales adentro, contra 46 % del año propio; con 1,8, 47 %).
+- **Entran los años flacos** (`thinYears`, tercera tanda del 2026-11-30). La primera versión del
+  escalón usaba sólo los años vecinos con cinco avisos, que era lo único que traía el snapshot, y
+  contestaba el 83 %. Lo que quedaba afuera no era falta de avisos sino la regla: un modelo con
+  doce avisos repartidos en ocho años no tiene ninguna fila de cinco (8,8 % de los avisos vigentes).
+  `buildMarketSnapshots` publica ahora esos años aparte —NO en `years`, que todo el sitio lee como
+  «años con muestra»— y `neighbourPool` los suma: ventana más chica que junte cinco avisos en
+  total. Los del propio año pedido, aunque sean dos, entran con el peso más alto. Alcance 91 %,
+  igual que la regresión del otro tasador, y menos error que con filas solas (9,8 / 10,9 / 11,5 %
+  contra 10,5 / 12,1 / 13,1 %).
+- Un snapshot anterior al cambio no trae `thinYears`: el tasador se comporta como la primera
+  versión hasta la corrida siguiente de `currency-autos` (cada hora).
 - La página marca en el selector los años que se calculan así, dice qué años usó y publica el
   margen del escalón (`CAR_VALUATION_MEASURED_ERROR`).
 
@@ -69,7 +80,7 @@ los km, aunque el párrafo de abajo ya mostraba el precio esperable para esos km
 (en `carInsight.ts`) hace que la etiqueta use ese mismo número cuando hay con qué
 (`position.verdictBasis: 'km'`), en la ficha de cada aviso y en el tasador. No lo hace si la
 posición es de una versión y la corrección por km sólo existe para el año entero. Medido: en los
-1.864 avisos a más de 50.000 km del kilometraje típico de su año, la mediana cruda erra 13 % y la
+1.836 avisos a más de 50.000 km del kilometraje típico de su año, la mediana cruda erra 13 % y la
 corregida 10 %.
 
 La validación de la URL es una sola función (`normalizeCarAppraisalQuery`) para la página y el
@@ -173,6 +184,15 @@ otras), que mandarían avisos reales. Lo que se hizo: un túnel de sólo lectura
 colecciones de autos y motos a una base local aislada (`cu-tasador-test`) y levantar `nuxt dev`
 contra esa.
 
+### Por qué queda un 9 % sin respuesta (revisado el 2026-11-30)
+
+No es el lector. De Mercado Libre entran 16.283 avisos de los 16.825 que informa, sin páginas
+falladas, y aflojar los filtros del snapshot (precios en pesos, sin km) suma menos de un punto.
+Sobre los 19.142 avisos vigentes, lo que no se puede tasar es: modelos con menos de cinco avisos en
+total (982 avisos en 541 modelos; sólo 103 parecen el mismo modelo partido en dos nombres, como
+«S10 2.8td Wt Mt 4wd» o «Gol G3»), y modelos donde ni a tres años se juntan cinco. Ahí abstenerse
+es lo correcto.
+
 ## La patente estimada queda corta
 
 Lo que se aprendió comparando (casos y fuentes en `TASADOR_COMPARATIVA.md`): el SUCIVE cobra el
@@ -189,6 +209,4 @@ un porcentaje de corrección: dos casos no alcanzan para fijarlo.
 - Tasar celulares, computadoras o bicicletas con el mismo formulario: esos directorios ya publican
   bandas por modelo; el escalón de «te lo ofrecen a tanto» sería otra página.
 - Herramientas del MCP (`mcp/`) para tasar desde el asistente.
-- Publicar en el snapshot de mercado los años con menos de cinco avisos, para que el escalón de
-  años vecinos use los avisos sueltos (91 % de alcance en vez de 83 %).
 - Una página por modelo y año, como tiene el otro tasador: hoy hay que llenar el formulario.

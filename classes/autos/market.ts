@@ -1,5 +1,10 @@
 // Descriptive asking-price bands per model — what the model pages publish. Not a valuation: same
 // quality gates as the opportunity engine, and a row needs five adverts.
+//
+// `thinYears` (desde el 2026-11-30) son los años que NO juntan cinco: no son una banda y por eso no
+// van en `years`. Existen porque el tasador se quedaba sin respuesta para 1 de cada 11 avisos cuyo
+// modelo tiene avisos de sobra pero repartidos entre años (doce avisos en ocho años no dan ninguna
+// fila). Con ellos puede sumar los avisos de los años vecinos. Ver docs/app/TASADOR.md.
 import { quantile } from "./stats";
 import { EXCLUDING_FLAGS } from "./analyze";
 import { guideYearsFor, type CarGuideEntry } from "./catalog/guide";
@@ -43,10 +48,13 @@ export function buildMarketSnapshots(
     if (group.length < MIN_ROW) continue;
     const clean = group.filter(listing => !listing.priceConverted && !listing.currencyInferred && listing.priceUsd >= 1_000 && listing.priceUsd <= 500_000 &&
       listing.kmQuality === "ok" && !listing.flags.some(flag => EXCLUDING_FLAGS.has(flag)));
-    const years = [...groupBy(clean, listing => String(listing.year))]
-      .filter(([, items]) => items.length >= MIN_ROW)
+    const byYear = [...groupBy(clean, listing => String(listing.year))];
+    const yearRows = (keep: (count: number) => boolean): PublicCarMarketRow[] => byYear
+      .filter(([, items]) => keep(items.length))
       .map(([, items]) => row(items, { year: items[0]!.year, trim: null, engine: null, transmission: null }))
       .sort((a, b) => b.year - a.year);
+    const years = yearRows(count => count >= MIN_ROW);
+    const thinYears = yearRows(count => count < MIN_ROW);
     const rows = [...groupBy(clean.filter(listing => listing.trim && listing.engine && listing.transmission),
       listing => [listing.year, listing.trim, listing.engine, listing.transmission].join("|"))]
       .filter(([, items]) => items.length >= MIN_ROW)
@@ -60,7 +68,7 @@ export function buildMarketSnapshots(
     const newest = [...group].sort((a, b) => b.lastSeen.localeCompare(a.lastSeen))[0]!;
     snapshots.push({
       version: 1, slug, brand: newest.brand, model: newest.model, brandSlug: newest.brandSlug, modelSlug: newest.modelSlug,
-      generatedAt: options.generatedAt, listings: group.length, years, rows,
+      generatedAt: options.generatedAt, listings: group.length, years, thinYears, rows,
       ...guideYearsFor(newest.brandSlug, newest.modelSlug, options.guide ?? new Map()),
     });
   }

@@ -391,6 +391,8 @@ export async function loadCarMarket(slug: string): Promise<PublicCarMarketSnapsh
         ...raw,
         guide: Array.isArray(raw.guide) ? raw.guide : [],
         guideUpdatedAt: raw.guideUpdatedAt ?? null,
+        // Los años flacos existen desde el 2026-11-30: un snapshot anterior no los trae.
+        thinYears: Array.isArray(raw.thinYears) ? raw.thinYears : [],
       }
     : null
   if (marketCache.size > 500) marketCache.clear()

@@ -17,9 +17,9 @@
 //    o del modelo.
 //  * El veredicto mira los KILÓMETROS cuando se pueden mirar. Hasta el 2026-11-30 comparaba el precio
 //    contra la mediana de su año y nada más: un auto con 80.000 km más que sus pares salía «por
-//    debajo del mercado» pidiendo lo que el mercado pide por esos km. Medido ese día sobre 11.112
-//    avisos, tasando cada uno con los demás: en los que se apartan más de 50.000 km del kilometraje
-//    típico de su año, la mediana cruda erra 13 % y la corregida por km 10 %.
+//    debajo del mercado» pidiendo lo que el mercado pide por esos km. Medido ese día sobre 10.983
+//    avisos, tasando cada uno con los demás: en los 1.836 que se apartan más de 50.000 km del
+//    kilometraje típico de su año, la mediana cruda erra 13 % y la corregida por km 10 %.
 import {
   carAdvisorFuelFallback,
   carOwnershipCosts,

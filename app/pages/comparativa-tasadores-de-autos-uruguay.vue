@@ -188,8 +188,9 @@
       <p class="text-body-2 text-medium-emphasis mt-2 mb-3">
         El error de las dos primeras filas está medido sobre los mismos
         {{ grouped(VALUATION_BACKTEST.common) }} avisos, los que alcanzan los dos métodos. En los
-        que el nuestro no alcanzaba, la recta quedaba a
-        {{ signless(VALUATION_BACKTEST.regression.errorWhereCohortAbstains, 1) }}.
+        que el nuestro no alcanzaba, la recta queda a
+        {{ signless(VALUATION_BACKTEST.regression.errorWhereCohortAbstains, 1) }} y el escalón nuevo
+        a {{ signless(VALUATION_BACKTEST.ladder.errorWhereCohortAbstained, 1) }}.
       </p>
       <ul class="text-body-1 pl-5 mb-0">
         <li>
@@ -203,6 +204,17 @@
           {{ signless(VALUATION_BACKTEST.regression.coverage, 0) }} de los avisos; pedir cinco del
           mismo año nos dejaba en {{ signless(VALUATION_BACKTEST.cohort.coverage, 0) }}. Uno de cada
           tres autos se quedaba sin número.
+        </li>
+        <li>
+          <strong>No era por falta de avisos.</strong> Revisamos la lectura antes de tocar la
+          cuenta: de Mercado Libre entran
+          {{ grouped(VALUATION_BACKTEST.unanswered.mercadoLibre.read) }} de los
+          {{ grouped(VALUATION_BACKTEST.unanswered.mercadoLibre.reported) }} que informa. Lo que
+          faltaba era sumar: un modelo con doce avisos repartidos en ocho años no junta cinco en
+          ninguno. Sumando los de los años vecinos, nuestro tasador llega al mismo
+          {{ signless(VALUATION_BACKTEST.ladder.coverage, 0) }}. Lo que sigue sin respuesta son,
+          sobre todo, {{ grouped(VALUATION_BACKTEST.unanswered.tinyModels.models) }} modelos con
+          menos de cinco avisos en total: ahí ningún método tiene con qué.
         </li>
         <li>
           <strong>La recta se rompe con pocos datos.</strong> En
