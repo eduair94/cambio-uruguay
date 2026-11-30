@@ -1602,7 +1602,8 @@
       "antesDeSenar": "האם הרכב נושא חובות?",
       "bancoOCasa": "האם הבנק זול יותר?",
       "giro": "איפה אוסף העברה?",
-      "queConviene": "איזה מהם משתלם?"
+      "queConviene": "איזה מהם משתלם?",
+      "subenOBajan": "האם המחירים עולים או יורדים?"
     },
     "enlaces": {
       "oportunidadesCompra": "בתים למכירה מתחת למחירים דומים"
@@ -1761,6 +1762,7 @@
     "tiendasOnline": "חנויות מקוונות באורוגוואי",
     "ciberlunes": "סייבר מאנדיי ובלאק פריידי באורוגוואי",
     "cambiosDePrecio": "שינויי מחירים",
+    "termometroMercado": "מדחום שוק",
     "dolarBlue": "דולר כחול היום",
     "cotizacionesRegion": "שערי חליפין אזוריים",
     "brasilRuta": "דולרים או ריאלים לברזיל?",

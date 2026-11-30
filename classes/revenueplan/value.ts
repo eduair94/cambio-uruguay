@@ -216,6 +216,10 @@ export const DIRECTORIO_PATHS = new Set([
   "/sillas-escritorio-uruguay",
   "/precios-de-supermercado-uruguay",
   "/ciberlunes-y-black-friday-uruguay",
+  // El termómetro del mercado (2026-11-30): veredictos calculados sobre las series de los directorios
+  // de alquileres, viviendas y autos, más las cotizaciones. Es una página de datos relevados por un
+  // job, como el informe del mercado de autos y CyberLunes, no texto: va con los directorios.
+  "/termometro-del-mercado-uruguay",
   "/directorios-uruguay",
   "/alquileres",
   // Medida por GA4 el 2026-09-16 (0,18× el promedio del sitio, ver `docs/analytics/REVENUE_PLAN.md`)

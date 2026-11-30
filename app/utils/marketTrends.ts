@@ -124,6 +124,14 @@ export const MARKET_TRENDS_PATH = '/termometro-del-mercado-uruguay'
 export const MARKET_TRENDS_MAX_KEYS = 20
 /** "AAAA-MM", the key of a monthly report. */
 export const MARKET_TREND_MONTH_PATTERN = /^\d{4}-(?:0[1-9]|1[0-2])$/
+/** A month's change below this (per month) is never a verdict, however significant. */
+export const TREND_MATERIALITY_PER_MONTH = 0.005
+/** A report headline needs at least this median of adverts per day (`TREND_REPORT_MIN_N`). */
+export const TREND_REPORT_MIN_N = 100
+/** The first monthly report (`FIRST_REPORT_MONTH` in classes/markettrends/refresh.ts). */
+export const MARKET_TRENDS_FIRST_REPORT = '2026-11'
+/** First day of the daily series the job reads (`currency-market-series` arrancó ese día). */
+export const MARKET_TRENDS_SERIES_SINCE = '2026-09-18'
 
 const FX_KEY_PATTERN = new RegExp(`^fx\\|(?:${MARKET_TREND_FX_CODES.join('|')})$`)
 
@@ -303,3 +311,65 @@ export function sameOfferCopy(
   if (!same || typeof same.chg !== 'number' || !Number.isFinite(same.chg)) return null
   return `Misma oferta, 30 días: ${marketPct(same.chg)} (${same.n.toLocaleString('es-UY')} avisos contra su propio precio)`
 }
+
+// ---- the hub and the monthly report pages -------------------------------------------------------
+
+const MONTHS_ES = [
+  'enero',
+  'febrero',
+  'marzo',
+  'abril',
+  'mayo',
+  'junio',
+  'julio',
+  'agosto',
+  'septiembre',
+  'octubre',
+  'noviembre',
+  'diciembre',
+] as const
+
+/** A valid report key ("2026-11"); the page validates its param with it before any request. */
+export const isReportMonth = (value: unknown): value is string =>
+  typeof value === 'string' && MARKET_TREND_MONTH_PATTERN.test(value)
+
+/** "2026-11" → "noviembre de 2026". */
+export function reportMonthLabel(month: string): string {
+  const [year, m] = month.split('-')
+  return `${MONTHS_ES[Number(m) - 1] ?? month} de ${year}`
+}
+
+/** "/termometro-del-mercado-uruguay/2026-11". */
+export const reportPath = (month: string): string => `${MARKET_TRENDS_PATH}/${month}`
+
+/** The report page's title, without the brand (≤ 43 characters, so the brand fits in 60). */
+export const reportTitle = (month: string): string => `Termómetro de ${reportMonthLabel(month)}`
+
+/** The report covers everything since the series began: the first one, about ten weeks. */
+export function reportCoverageNote(month: string): string | null {
+  if (month !== MARKET_TRENDS_FIRST_REPORT) return null
+  return `Es el primer informe: cubre unas 10 semanas, desde el ${marketDay(MARKET_TRENDS_SERIES_SINCE)}, el día en que empezaron las series.`
+}
+
+export const TREND_VERTICAL_LABEL: Readonly<Record<TrendVertical, string>> = Object.freeze({
+  alquiler: 'Alquileres',
+  venta: 'Viviendas en venta',
+  autos: 'Autos usados',
+  fx: 'Cotizaciones',
+})
+
+/** A mover's rate, in the convention `verdictCopy` uses: "+1,2 % por mes (últimos 60 días)". */
+export function moverRateCopy(row: Pick<MoverRow, 'ratePerMonth' | 'windowDays'>): string {
+  return `${marketPct(row.ratePerMonth)} por mes (últimos ${row.windowDays} días)`
+}
+
+/** "3 suben, 1 baja y 12 sin tendencia clara, de 16 con datos suficientes." Null without data. */
+export function countsCopy(c: TrendCounts | null | undefined): string | null {
+  if (!c || !Number.isFinite(c.eligible) || c.eligible <= 0) return null
+  const verb = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`
+  return `${verb(c.sube, 'sube', 'suben')}, ${verb(c.baja, 'baja', 'bajan')} y ${c.sinTendencia} sin tendencia clara, de ${c.eligible} con datos suficientes.`
+}
+
+/** The page a report headline links to, or null for "ningún mercado se movió". */
+export const headlineLinkPath = (h: Pick<MarketTrendHeadline, 'link'>): string | null =>
+  h.link ? trendLinkPath(h.link) : null

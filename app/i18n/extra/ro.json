@@ -1602,7 +1602,8 @@
       "antesDeSenar": "Mașina are datorii?",
       "bancoOCasa": "Este banca mai ieftină?",
       "giro": "De unde ridici un transfer?",
-      "queConviene": "Care dintre ele se dă roade?"
+      "queConviene": "Care dintre ele se dă roade?",
+      "subenOBajan": "Prețurile cresc sau scad?"
     },
     "enlaces": {
       "oportunidadesCompra": "Case de vânzare sub prețuri comparabile"
@@ -1761,6 +1762,7 @@
     "tiendasOnline": "Magazine online în Uruguay",
     "ciberlunes": "CyberMonday și Black Friday în Uruguay",
     "cambiosDePrecio": "Modificări de preț",
+    "termometroMercado": "Termometru de piață",
     "dolarBlue": "Dolarul albastru astăzi",
     "cotizacionesRegion": "Cursuri de schimb regionale",
     "brasilRuta": "Dolari sau reali pentru Brazilia?",

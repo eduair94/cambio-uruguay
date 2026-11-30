@@ -1602,7 +1602,8 @@
       "antesDeSenar": "Ali ima avto dolgove?",
       "bancoOCasa": "Je banka cenejša?",
       "giro": "Kje prevzamete nakazilo?",
-      "queConviene": "Kateri se splača?"
+      "queConviene": "Kateri se splača?",
+      "subenOBajan": "Ali cene rastejo ali padajo?"
     },
     "enlaces": {
       "oportunidadesCompra": "Nepremičnine za prodajo pod primerljivimi cenami"
@@ -1761,6 +1762,7 @@
     "tiendasOnline": "Spletne trgovine v Urugvaju",
     "ciberlunes": "Kibernetski ponedeljek in črni petek v Urugvaju",
     "cambiosDePrecio": "Spremembe cen",
+    "termometroMercado": "Tržni termometer",
     "dolarBlue": "Modri dolar danes",
     "cotizacionesRegion": "Regionalni menjalni tečaji",
     "brasilRuta": "Dolarji ali reali za Brazilijo?",

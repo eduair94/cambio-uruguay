@@ -1602,7 +1602,8 @@
       "antesDeSenar": "Ima li automobil dugove?",
       "bancoOCasa": "Je li banka jeftinija?",
       "giro": "Gdje preuzimate transfer?",
-      "queConviene": "Koji se isplati?"
+      "queConviene": "Koji se isplati?",
+      "subenOBajan": "Idu li cijene gore ili dolje?"
     },
     "enlaces": {
       "oportunidadesCompra": "Kuće na prodaju ispod usporedivih cijena"
@@ -1761,6 +1762,7 @@
     "tiendasOnline": "Internetske trgovine u Urugvaju",
     "ciberlunes": "Cyberponedjeljak i Crni petak u Urugvaju",
     "cambiosDePrecio": "Promjene cijena",
+    "termometroMercado": "Tržišni termometar",
     "dolarBlue": "Plavi dolar danas",
     "cotizacionesRegion": "Regionalni tečajevi",
     "brasilRuta": "Dolari ili reali za Brazil?",

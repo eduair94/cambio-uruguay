@@ -1602,7 +1602,8 @@
       "antesDeSenar": "その車にはローンが残っていますか？",
       "bancoOCasa": "銀行の方が安いですか？",
       "giro": "乗り換え券はどこで受け取れますか？",
-      "queConviene": "どちらが得策なのか？"
+      "queConviene": "どちらが得策なのか？",
+      "subenOBajan": "価格は上昇傾向にあるのか、それとも下降傾向にあるのか？"
     },
     "enlaces": {
       "oportunidadesCompra": "類似物件より低価格で販売中の住宅"
@@ -1761,6 +1762,7 @@
     "tiendasOnline": "ウルグアイのオンラインストア",
     "ciberlunes": "ウルグアイのサイバーマンデーとブラックフライデー",
     "cambiosDePrecio": "価格変更",
+    "termometroMercado": "市場温度計",
     "dolarBlue": "今日のブルーダラー",
     "cotizacionesRegion": "地域別為替レート",
     "brasilRuta": "ブラジルではドルとレアルのどちらが良いですか？",

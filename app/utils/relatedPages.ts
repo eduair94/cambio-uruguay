@@ -539,6 +539,15 @@ export const CURATED: Readonly<Record<string, readonly string[]>> = Object.freez
     '/primer-alquiler-uruguay',
     '/alquilar-sin-recibo-de-sueldo',
   ],
+  // El termómetro (y su informe mensual, que cuelga de la misma clave): la serie entera de cada
+  // mercado y el aviso por aviso, que es lo que el veredicto resume.
+  '/termometro-del-mercado-uruguay': [
+    '/evolucion-precio-alquileres-uruguay',
+    '/evolucion-precio-autos-usados-uruguay',
+    '/evolucion-precio-viviendas-uruguay',
+    '/cambios-de-precio-uruguay',
+    '/historico',
+  ],
   // Search and preparation are two parts of the same housing journey. Keep
   // both directions explicit instead of letting generic price keywords choose.
   '/alquileres-uruguay': [

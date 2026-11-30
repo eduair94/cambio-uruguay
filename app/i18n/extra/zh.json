@@ -1602,7 +1602,8 @@
       "antesDeSenar": "这辆车有债务吗？",
       "bancoOCasa": "这家银行收费更便宜吗？",
       "giro": "在哪里领取转机卡？",
-      "queConviene": "哪种方法更划算？"
+      "queConviene": "哪种方法更划算？",
+      "subenOBajan": "价格是上涨还是下跌？"
     },
     "enlaces": {
       "oportunidadesCompra": "售价低于同类房屋的房源"
@@ -1761,6 +1762,7 @@
     "tiendasOnline": "乌拉圭的在线商店",
     "ciberlunes": "乌拉圭的“网络星期一”和“黑色星期五”",
     "cambiosDePrecio": "价格变动",
+    "termometroMercado": "市场温度计",
     "dolarBlue": "今天蓝美元",
     "cotizacionesRegion": "区域汇率",
     "brasilRuta": "对巴西来说，美元还是雷亚尔？",

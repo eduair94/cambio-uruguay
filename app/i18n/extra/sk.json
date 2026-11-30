@@ -1602,7 +1602,8 @@
       "antesDeSenar": "Má auto dlhy?",
       "bancoOCasa": "Je banka lacnejšia?",
       "giro": "Kde si vyzdvihnete prevod?",
-      "queConviene": "Ktorý sa oplatí?"
+      "queConviene": "Ktorý sa oplatí?",
+      "subenOBajan": "Idú ceny hore alebo dole?"
     },
     "enlaces": {
       "oportunidadesCompra": "Domy na predaj pod porovnateľnými cenami"
@@ -1761,6 +1762,7 @@
     "tiendasOnline": "Internetové obchody v Uruguaji",
     "ciberlunes": "Kybernetický pondelok a Čierny piatok v Uruguaji",
     "cambiosDePrecio": "Zmeny cien",
+    "termometroMercado": "Teplomer na trhu",
     "dolarBlue": "Modrý dolár dnes",
     "cotizacionesRegion": "Regionálne výmenné kurzy",
     "brasilRuta": "Doláre alebo realy pre Brazíliu?",

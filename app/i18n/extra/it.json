@@ -1602,7 +1602,8 @@
       "antesDeSenar": "L'auto è gravata da debiti?",
       "bancoOCasa": "La banca è più economica?",
       "giro": "Dove si ritira il biglietto di trasferimento?",
-      "queConviene": "Quale conviene?"
+      "queConviene": "Quale conviene?",
+      "subenOBajan": "I prezzi aumenteranno o diminuiranno?"
     },
     "enlaces": {
       "oportunidadesCompra": "Case in vendita a prezzi inferiori rispetto a immobili simili"
@@ -1761,6 +1762,7 @@
     "tiendasOnline": "Negozi online in Uruguay",
     "ciberlunes": "Cyber Monday e Black Friday in Uruguay",
     "cambiosDePrecio": "Variazioni di prezzo",
+    "termometroMercado": "Termometro di mercato",
     "dolarBlue": "Dollaro blu oggi",
     "cotizacionesRegion": "Tassi di cambio regionali",
     "brasilRuta": "Dollari o reais per il Brasile?",

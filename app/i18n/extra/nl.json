@@ -1602,7 +1602,8 @@
       "antesDeSenar": "Rust er nog een lening op de auto?",
       "bancoOCasa": "Is de bank goedkoper?",
       "giro": "Waar haal je een transfer op?",
-      "queConviene": "Welke van de twee levert de meeste winst op?"
+      "queConviene": "Welke van de twee levert de meeste winst op?",
+      "subenOBajan": "Gaan de prijzen omhoog of omlaag?"
     },
     "enlaces": {
       "oportunidadesCompra": "Huizen te koop onder een lagere prijs dan vergelijkbare woningen"
@@ -1761,6 +1762,7 @@
     "tiendasOnline": "Online winkels in Uruguay",
     "ciberlunes": "Cyber Monday en Black Friday in Uruguay",
     "cambiosDePrecio": "Prijsveranderingen",
+    "termometroMercado": "Marktthermometer",
     "dolarBlue": "Blauwe dollar vandaag",
     "cotizacionesRegion": "Regionale wisselkoersen",
     "brasilRuta": "Dollars of reais voor Brazilië?",

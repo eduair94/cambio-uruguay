@@ -1602,7 +1602,8 @@
       "antesDeSenar": "Apakah mobil tersebut memiliki hutang?",
       "bancoOCasa": "Apakah bank lebih murah?",
       "giro": "Di mana Anda mengambil tiket transfer?",
-      "queConviene": "Mana yang lebih menguntungkan?"
+      "queConviene": "Mana yang lebih menguntungkan?",
+      "subenOBajan": "Apakah harga akan naik atau turun?"
     },
     "enlaces": {
       "oportunidadesCompra": "Rumah dijual di bawah harga pasar setempat."
@@ -1761,6 +1762,7 @@
     "tiendasOnline": "Toko online di Uruguay",
     "ciberlunes": "CyberMonday dan Black Friday di Uruguay",
     "cambiosDePrecio": "Perubahan harga",
+    "termometroMercado": "Termometer pasar",
     "dolarBlue": "Dolar biru hari ini",
     "cotizacionesRegion": "Nilai tukar regional",
     "brasilRuta": "Dolar atau real Brasil untuk Brasil?",

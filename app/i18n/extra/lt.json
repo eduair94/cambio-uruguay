@@ -1602,7 +1602,8 @@
       "antesDeSenar": "Ar automobilis turi skolų?",
       "bancoOCasa": "Ar bankas pigesnis?",
       "giro": "Kur atsiimti pervedimą?",
-      "queConviene": "Kuris iš jų apsimoka?"
+      "queConviene": "Kuris iš jų apsimoka?",
+      "subenOBajan": "Ar kainos kyla, ar krenta?"
     },
     "enlaces": {
       "oportunidadesCompra": "Namai parduodami už mažesnę kainą nei palyginamų kainų"
@@ -1761,6 +1762,7 @@
     "tiendasOnline": "Internetinės parduotuvės Urugvajuje",
     "ciberlunes": "„CyberMonday“ ir „Juodasis penktadienis“ Urugvajuje",
     "cambiosDePrecio": "Kainų pokyčiai",
+    "termometroMercado": "Rinkos termometras",
     "dolarBlue": "Mėlynasis doleris šiandien",
     "cotizacionesRegion": "Regioniniai valiutų kursai",
     "brasilRuta": "Doleriai ar realai Brazilijai?",

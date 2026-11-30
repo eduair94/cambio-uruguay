@@ -12,6 +12,7 @@ un feed RSS que sirve el app. Sin job de pm2, sin base de datos y sin modelo de 
 | Día | Post |
 |---|---|
 | Fecha de temporada (`LINKEDIN_SEASONAL`, `MM-DD`) | ese post (hoy: aguinaldo de junio y de diciembre) |
+| El día siguiente al que el job escribe un informe del termómetro del mercado | ese informe (`termometroPost`): hasta cinco titulares tal como los escribió el job, con enlace a `/termometro-del-mercado-uruguay/<AAAA-MM>`. Una vez por mes; sus cifras son las del informe congelado, que no se reescribe |
 | Lunes | el dólar con números de esa mañana: venta más baja, mejor compra, BROU y la diferencia sobre US$ 1.000. Tres redacciones que rotan por semana |
 | Cualquier otro día, o un lunes sin datos confiables | el siguiente de `LINKEDIN_POSTS` (47 posts, casi siete semanas sin repetir) |
 

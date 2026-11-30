@@ -1602,7 +1602,8 @@
       "antesDeSenar": "Chiếc xe này có đang nợ nần gì không?",
       "bancoOCasa": "Ngân hàng này có chi phí thấp hơn không?",
       "giro": "Bạn có thể nhận xe đưa đón ở đâu?",
-      "queConviene": "Cái nào sẽ mang lại lợi ích hơn?"
+      "queConviene": "Cái nào sẽ mang lại lợi ích hơn?",
+      "subenOBajan": "Giá cả đang tăng hay giảm?"
     },
     "enlaces": {
       "oportunidadesCompra": "Nhà bán với giá thấp hơn so với nhà cùng loại."
@@ -1761,6 +1762,7 @@
     "tiendasOnline": "Các cửa hàng trực tuyến tại Uruguay",
     "ciberlunes": "Ngày Cyber Monday và Black Friday ở Uruguay",
     "cambiosDePrecio": "Thay đổi giá cả",
+    "termometroMercado": "Nhiệt kế thị trường",
     "dolarBlue": "Đô la xanh hôm nay",
     "cotizacionesRegion": "Tỷ giá hối đoái khu vực",
     "brasilRuta": "Đô la hay real Brazil?",

@@ -372,6 +372,11 @@ export const guideHubs: readonly GuideHub[] = [
     ],
     resources: [
       {
+        label: 'Termómetro del mercado',
+        description: 'Si suben, bajan o no tienen tendencia clara los precios, serie por serie.',
+        to: '/termometro-del-mercado-uruguay',
+      },
+      {
         label: 'Evolución del alquiler',
         description: 'Cómo cambia lo que se pide por alquilar, por zona y dormitorios.',
         to: '/evolucion-precio-alquileres-uruguay',

@@ -20,9 +20,12 @@ import {
   escapeXml,
   formatPesos,
   formatRate,
+  termometroCard,
+  termometroHeadlines,
   type LinkedinRateRow,
   type UsdSnapshot,
 } from './linkedinPosts'
+import { reportMonthLabel, reportPath, type MarketTrendReport } from './marketTrends'
 import { cardNames, contentCard, dataBackground, usdCard, type SocialCard } from './socialCards'
 
 export interface XPost {
@@ -692,6 +695,53 @@ export function slotItem(slot: XSlot, post: XPost): XFeedItem {
     at: slot.at,
     message: xMessage(post),
     card: post.card ?? contentCard(`x-guia:${post.id}`, post.text, 'Guía'),
+  }
+}
+
+/** El tuit del informe queda en el feed esta cantidad de días desde que el job lo escribió. */
+export const X_TERMOMETRO_DAYS = 7
+
+/**
+ * El tuit del informe mensual del termómetro: los titulares que entren en 280, tal como los
+ * escribió el job (son los del informe congelado que enlaza).
+ */
+export function termometroTweet(report: MarketTrendReport): XPost {
+  const month = reportMonthLabel(report.month)
+  const path = reportPath(report.month)
+  const headlines = termometroHeadlines(report)
+  const card = termometroCard(report)
+  const id = `termometro-${report.month}`
+  if (!headlines.length)
+    return {
+      id,
+      path,
+      text: `En ${month} ningún mercado que seguimos se movió de forma clara: ni los alquileres, ni las viviendas, ni los autos usados, ni las cotizaciones.`,
+      card,
+    }
+  const head = `Qué subió y qué bajó en ${month} en Uruguay, sobre precios pedidos:`
+  const lines: string[] = []
+  for (const h of headlines) {
+    const candidate = [...lines, `• ${h.text}`]
+    const text = `${head}\n\n${candidate.join('\n')}`
+    if (lines.length && tweetLength(xMessage({ id, path, text })) > TWEET_LIMIT) break
+    lines.push(`• ${h.text}`)
+  }
+  return { id, path, text: `${head}\n\n${lines.join('\n')}`, card }
+}
+
+/** El ítem del informe, desde que el job lo escribió y por `X_TERMOMETRO_DAYS` días; si no, null. */
+export function termometroXItem(report: MarketTrendReport | null, now: Date): XFeedItem | null {
+  const at = Date.parse(report?.generatedAt ?? '')
+  if (!report || !Number.isFinite(at)) return null
+  if (now.getTime() < at || now.getTime() - at > X_TERMOMETRO_DAYS * DAY_MS) return null
+  const post = termometroTweet(report)
+  return {
+    guid: `cambio-uruguay-termometro-${report.month}`,
+    title: post.text.trim().split('\n')[0]!.slice(0, 140),
+    link: urlFor(post.path),
+    at: new Date(at),
+    message: xMessage(post),
+    card: post.card!,
   }
 }
 

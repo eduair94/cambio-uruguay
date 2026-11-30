@@ -1602,7 +1602,8 @@
       "antesDeSenar": "Ist das Auto mit Schulden belastet?",
       "bancoOCasa": "Ist die Bank günstiger?",
       "giro": "Wo kann man einen Transfer abholen?",
-      "queConviene": "Welche Option lohnt sich?"
+      "queConviene": "Welche Option lohnt sich?",
+      "subenOBajan": "Steigen oder fallen die Preise?"
     },
     "enlaces": {
       "oportunidadesCompra": "Häuser zum Verkauf unterhalb vergleichbarer Angebote"
@@ -1761,6 +1762,7 @@
     "tiendasOnline": "Online-Shops in Uruguay",
     "ciberlunes": "Cyber Monday und Black Friday in Uruguay",
     "cambiosDePrecio": "Preisänderungen",
+    "termometroMercado": "Marktthermometer",
     "dolarBlue": "Blauer Dollar heute",
     "cotizacionesRegion": "Regionale Wechselkurse",
     "brasilRuta": "Dollar oder Reais für Brasilien?",
