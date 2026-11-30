@@ -262,7 +262,8 @@
     "updated": "Aktualisierung alle 10 Minuten",
     "reviews": "Trustpilot-Bewertungen",
     "since": "Online seit {year}",
-    "sinceAria": "Kopien der Website wurden seit {date} vom Internet Archive gespeichert."
+    "sinceAria": "Kopien der Website wurden seit {date} vom Internet Archive gespeichert.",
+    "updatedAria": "Sehen Sie, wann die einzelnen Häuser zuletzt aktualisiert wurden."
   },
   "a11y": {
     "swap": "Währungen tauschen",
@@ -492,33 +493,45 @@
     "cta": "Preise vergleichen"
   },
   "tour": {
-    "start": "Machen Sie eine Tour",
+    "start": "Wie funktioniert es? (30 Sekunden)",
     "next": "Nächste",
     "prev": "Zurück",
     "done_btn": "Erledigt",
     "welcome": {
-      "title": "Willkommen bei Cambio Uruguay",
-      "desc": "Eine 30-sekündige Tour, die Ihnen zeigt, wie Sie den besten Wechselkurs erhalten. Sie können das Video jederzeit schließen."
-    },
-    "converter": {
-      "title": "Live-Konverter",
-      "desc": "Rechnen Sie den Dollar und über 14 weitere Währungen zum heutigen Realkurs um."
-    },
-    "recommend": {
-      "title": "Wo kann ich mich umziehen?",
-      "desc": "Wir verraten Ihnen, welche Wechselstube den besten Preis für Ihr Geld zahlt."
-    },
-    "promo": {
-      "title": "Sehen Sie, wie es funktioniert",
-      "desc": "Ein kurzer Blick darauf, warum sich ein Vergleich vor einer Änderung lohnt."
-    },
-    "theme": {
-      "title": "Hell oder dunkel",
-      "desc": "Hier können Sie das Design nach Ihren Wünschen ändern."
+      "title": "Wie man den besten Tarif findet",
+      "desc": "Eine kurze Erklärung des Konverters in weniger als einer Minute. Schließen Sie ihn, wann immer Sie möchten."
     },
     "done": {
-      "title": "Bereit zum Sparen!",
-      "desc": "Entdecken Sie den Vergleichstool, die Werkzeuge und die Karte im Menü. Viel Spaß beim Tauschen!"
+      "title": "Erledigt!",
+      "desc": "Um es erneut anzuzeigen, befindet sich die Schaltfläche über dem Konverter. Viel Spaß beim Umtauschen!"
+    },
+    "amount": {
+      "title": "Wie viel tauschen Sie um?",
+      "desc": "Geben Sie den Betrag ein oder tippen Sie auf eine Tastenkombination. Das Ergebnis wird während der Eingabe aktualisiert: Sie müssen nichts drücken."
+    },
+    "currencies": {
+      "title": "In welche Währung, in welche",
+      "desc": "Wählen Sie „Von“ und „Bis“. Der runde Knopf dazwischen tauscht die Optionen: vom Kauf von Dollar zum Verkauf."
+    },
+    "house": {
+      "title": "Ein bestimmtes Haus?",
+      "desc": "Lassen Sie „Das Beste“ ausgewählt, um den besten Kurs auf dem Markt zu sehen, oder wählen Sie Ihre Bank oder Wechselstube, um deren eigenen Kurs zu sehen."
+    },
+    "result": {
+      "title": "Das Ergebnis",
+      "desc": "Was Sie zu diesem Preis erhalten. Die Pfeile in der Mitte stellen die Frage umgekehrt: Wie viel Sie benötigen, um diesen Betrag zu erhalten."
+    },
+    "filters": {
+      "title": "Wo Sie umtauschen können",
+      "desc": "Online benötigen Sie ein Konto bei der jeweiligen Bank oder dem Fintech-Unternehmen; persönlich erfolgt die Transaktion am Schalter, ein Konto ist nicht erforderlich. Wählen Sie Ihre Abteilung, um nur die Standorte in Ihrer Nähe anzuzeigen."
+    },
+    "ranking": {
+      "title": "Wo es sich lohnt",
+      "desc": "Die Häuser, die am meisten einbringen, und die, die am günstigsten verkauft werden, inklusive der jeweiligen Preise. Tippen Sie auf ein Haus, um dessen Historie anzuzeigen."
+    },
+    "frozen": {
+      "title": "Gefrorene Preise",
+      "desc": "Das gelbe Symbol mit der Tageangabe kennzeichnet ein Haus, das seit dieser Zeit denselben Preis veröffentlicht hat: Die Angaben könnten veraltet sein. Mit diesem Button kann das Haus aus der Rangliste entfernt werden."
     }
   },
   "howItWorks": "Wie funktioniert es?",
@@ -1404,15 +1417,15 @@
     "useCode": "oder mit einem Code verknüpfen"
   },
   "dolarRecords": {
-    "title": "Dollar in Uruguay: Höchststände, Tiefststände und historische Daten",
-    "subtitle": "Aufzeichnungen und Durchschnittswerte des offiziellen Dollar-Wechselkurses.",
-    "max": "Allzeithoch",
-    "min": "Allzeittief",
+    "title": "Höchst- und Tiefststände des Dollars in den letzten 6 Monaten",
+    "subtitle": "Im Verlauf der letzten 6 Monate des offiziellen Bargeldkurses für Dollar.",
+    "max": "Periode hoch",
+    "min": "Periode niedrig",
     "yearAgo": "vor 1 Jahr",
     "monthlyAvg": "Periodendurchschnitt",
-    "noData": "Es sind noch keine historischen Daten verfügbar.",
-    "metaTitle": "Dollar in Uruguay: Höchststände, Tiefststände und historische Daten",
-    "metaDescription": "Allzeithoch und -tief des Dollars in Uruguay, Wert vor einem Jahr und Periodendurchschnitt, basierend auf dem offiziellen BCU-Kurs.",
+    "noData": "Für diesen Zeitraum liegen noch keine Daten vor.",
+    "metaTitle": "Höchst- und Tiefststände des Dollars über 6 Monate",
+    "metaDescription": "Höchst- und Tiefststände des Dollars der letzten 6 Monate, jeweils mit Datum und dem Durchschnitt des Zeitraums, basierend auf dem von der BCU veröffentlichten Kassakurs für den Dollar.",
     "seeMoreIntro": "Überprüfen Sie die",
     "seeToday": "Dollar-Wechselkurs heute",
     "seeMoreOr": "oder die",
@@ -1429,8 +1442,11 @@
     "title": "Wie viel spart man durch einen Vergleich?",
     "amount": "Betrag in Dollar",
     "saving": "Sie sparen",
-    "vsAvg": "Die Wahl des besten Hauses im Vergleich zum Marktdurchschnitt",
-    "noData": "Laderaten…"
+    "noData": "Laderaten…",
+    "presets": "Schnelle Beträge",
+    "pct": "{pct} % unter dem Durchschnitt",
+    "bestLine": "Bei {house}, {rate} pro Dollar",
+    "avgLine": "Im Durchschnitt der {count}-Häuser ({rate})"
   },
   "dolarHoy": {
     "nav": "Dollar heute",
@@ -2620,5 +2636,12 @@
   "sucursalesHeading": "{origin} in {location}: Filialen und Öffnungszeiten",
   "sucursalesHeadingAll": "{origin}: Filialen und Öffnungszeiten in Uruguay",
   "sucursalesCountSource": "{count}-Zweige laut BCU-Register",
-  "sucursalesBcuLink": "Besuchen Sie die Einrichtung an der BCU."
+  "sucursalesBcuLink": "Besuchen Sie die Einrichtung an der BCU.",
+  "converterLive": {
+    "hint": "Das Ergebnis aktualisiert sich automatisch.",
+    "cta": "Sehen Sie, wo es sich lohnt."
+  },
+  "frozenFilter": {
+    "label": "Ausblenden der eingefrorenen Preise"
+  }
 }

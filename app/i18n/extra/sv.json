@@ -262,7 +262,8 @@
     "updated": "Uppdateras var 10:e minut",
     "reviews": "Trustpilot-recensioner",
     "since": "Online sedan {year}",
-    "sinceAria": "Kopior av webbplatsen som sparats av Internetarkivet sedan {date}"
+    "sinceAria": "Kopior av webbplatsen som sparats av Internetarkivet sedan {date}",
+    "updatedAria": "Se när varje hus senast uppdaterades"
   },
   "a11y": {
     "swap": "Växla valutor",
@@ -492,33 +493,45 @@
     "cta": "Jämför priser"
   },
   "tour": {
-    "start": "Ta en rundtur",
+    "start": "Hur fungerar det? (30 sekunder)",
     "next": "Nästa",
     "prev": "Tillbaka",
     "done_btn": "Gjort",
     "welcome": {
-      "title": "Välkommen till Cambio Uruguay",
-      "desc": "En 30-sekunders genomgång av hur man får bästa möjliga växelkurs. Stäng när som helst."
-    },
-    "converter": {
-      "title": "Live-konverterare",
-      "desc": "Konvertera dollarn och 14+ valutor till dagens reala kurs."
-    },
-    "recommend": {
-      "title": "Var ska man byta?",
-      "desc": "Vi berättar vilket växlingshus som ger dig bäst valuta för pengarna."
-    },
-    "promo": {
-      "title": "Se hur det fungerar",
-      "desc": "En snabb titt på varför det lönar sig att jämföra innan du byter."
-    },
-    "theme": {
-      "title": "Ljus eller mörk",
-      "desc": "Ändra temat efter eget tycke här."
+      "title": "Hur man hittar den bästa räntan",
+      "desc": "En genomgång av konverteraren på under en minut. Stäng den när du vill."
     },
     "done": {
-      "title": "Klar att spara!",
-      "desc": "Utforska jämföraren, verktygen och kartan från menyn. Lycka till med bytet!"
+      "title": "Gjort!",
+      "desc": "För att se den igen, finns knappen ovanför konverteraren. Lycka till med bytet!"
+    },
+    "amount": {
+      "title": "Hur mycket byter du?",
+      "desc": "Skriv in beloppet eller tryck på en genväg. Resultatet uppdateras medan du skriver: det finns inget att trycka på."
+    },
+    "currencies": {
+      "title": "Vilken valuta, till vilken",
+      "desc": "Välj \"Från\" och \"Till\". Den runda knappen mellan dem byter plats: från att köpa dollar till att sälja dem."
+    },
+    "house": {
+      "title": "Ett särskilt hus?",
+      "desc": "Lämna \"Bäst\" för att se den bästa kursen på marknaden, eller välj din bank eller växlingsbyrå för att se sin egen."
+    },
+    "result": {
+      "title": "Resultatet",
+      "desc": "Vad du får med den takten. Pilarna i mitten vänder på frågan: hur mycket du behöver för att få det beloppet."
+    },
+    "filters": {
+      "title": "Var du kan byta",
+      "desc": "Online kräver ett konto hos den banken eller fintech-tjänsten; personligen är det vid disken, inget konto behövs. Välj din avdelning för att bara se vad som finns nära dig."
+    },
+    "ranking": {
+      "title": "Där det lönar sig",
+      "desc": "De hus som betalar mest och de som säljer billigast, med vad du betalar eller får för varje. Tryck på ett för att se dess historik."
+    },
+    "frozen": {
+      "title": "Frysta priser",
+      "desc": "Den gula märket med dagar markerar ett hus som har publicerat samma pris under så lång tid: det kan vara föråldrat. Den här knappen tar bort dem från rankningen."
     }
   },
   "howItWorks": "Hur fungerar det?",
@@ -1404,15 +1417,15 @@
     "useCode": "eller länka med en kod"
   },
   "dolarRecords": {
-    "title": "Dollarn i Uruguay: toppar, dalar och historiska data",
-    "subtitle": "Statistik och medelvärden för den officiella dollarkursen.",
-    "max": "Rekordhögt",
-    "min": "All-time low",
+    "title": "Dollarns högsta och lägsta värde under de senaste 6 månaderna",
+    "subtitle": "Under de senaste 6 månaderna av den officiella kontantdollarkursen.",
+    "max": "Periodens högsta",
+    "min": "Period låg",
     "yearAgo": "1 år sedan",
     "monthlyAvg": "Periodgenomsnitt",
-    "noData": "Inga historiska data tillgängliga ännu.",
-    "metaTitle": "Dollarn i Uruguay: toppar, dalar och historiska data",
-    "metaDescription": "Dollarns högsta och lägsta värde någonsin i Uruguay, värde från ett år sedan och genomsnitt per period, baserat på den officiella BCU-kursen.",
+    "noData": "Inga data för perioden ännu.",
+    "metaTitle": "Dollarns högsta och lägsta värde under 6 månader",
+    "metaDescription": "Dollarns högsta och lägsta kurs under de senaste 6 månaderna, var och en med sitt datum, plus periodens genomsnitt, från den kontanta dollarkursen som publiceras av BCU.",
     "seeMoreIntro": "Kontrollera",
     "seeToday": "dollarkursen idag",
     "seeMoreOr": "eller den",
@@ -1429,8 +1442,11 @@
     "title": "Hur mycket sparar du genom att jämföra?",
     "amount": "Belopp i dollar",
     "saving": "Du sparar",
-    "vsAvg": "att välja det bästa huset jämfört med marknadsgenomsnittet",
-    "noData": "Laddar priser…"
+    "noData": "Laddar priser…",
+    "presets": "Snabba belopp",
+    "pct": "{pct} % under genomsnittet",
+    "bestLine": "Vid {house}, {rate} per dollar",
+    "avgLine": "Vid genomsnittet av {count}-hus ({rate})"
   },
   "dolarHoy": {
     "nav": "Dollarn idag",
@@ -1827,7 +1843,7 @@
     "impuestoTemu": "Temu-skatt (utländska inköp)",
     "buscarConIa": "Sök hyrbilar, bilar eller produkter med AI",
     "mcpIneUruguay": "INE-statistik för din AI (MCP)",
-    "odooTipoDeCambio": "Valutakurser i Odoo",
+    "odooTipoDeCambio": "Växelkurser i Odoo",
     "asistenteIa": "AI-assistent (gratis)",
     "franquiciaAduana": "Tulltillägg (betalar jag moms?)",
     "recibirRegalos": "Att ta emot gåvor från utlandet",
@@ -2620,5 +2636,12 @@
   "sucursalesHeading": "{origin} i {location}: filialer och öppettider",
   "sucursalesHeadingAll": "{origin}: filialer och öppettider i Uruguay",
   "sucursalesCountSource": "{count}-grenar enligt BCU-registret",
-  "sucursalesBcuLink": "se institutionen vid BCU"
+  "sucursalesBcuLink": "se institutionen vid BCU",
+  "converterLive": {
+    "hint": "Resultatet uppdateras av sig självt",
+    "cta": "Se var det lönar sig"
+  },
+  "frozenFilter": {
+    "label": "Dölj frysta priser"
+  }
 }

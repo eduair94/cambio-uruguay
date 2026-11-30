@@ -553,7 +553,9 @@ icon tiles the home had accumulated, all of which this document already banned.
 - **The set** (`app/public/img/grabados/`): `rambla.webp` (the Rambla with the Palacio Salvo, 1534 ×
   400) and `rambla-800.webp` for phones; four step vignettes `paso-monedas`, `paso-monto`,
   `paso-pizarra`, `paso-casa`; `plano-ciudad-vieja.webp` (the peninsula's grid with a compass rose);
-  `farol.webp` (a lamp of the Ciudad Vieja and a lost coin, on the error page); `archivo.webp` (a
+  `farol.webp` (a lamp of the Ciudad Vieja and a lost coin, on the error page); `balanza.webp` (a
+  balance scale on an exchange counter, coins in both pans, beside the home's "¿Cuánto ahorrás
+  comparando?" card, as a mask at 0.7); `archivo.webp` (a
   library card-catalogue with one drawer of blank cards open and an hourglass on top, beside the
   heading of `/acerca#trayectoria`); and the round trip of `/conviene-pasar-dolares-a-pesos-uruguay`,
   one per station: `ida-vender.webp` (folded notes and a bell on an exchange counter),

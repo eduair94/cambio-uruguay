@@ -262,7 +262,8 @@
     "updated": "Mise à jour toutes les 10 minutes",
     "reviews": "Avis Trustpilot",
     "since": "En ligne depuis {year}",
-    "sinceAria": "Copies du site conservées par Internet Archive depuis {date}"
+    "sinceAria": "Copies du site conservées par Internet Archive depuis {date}",
+    "updatedAria": "Consultez la date de dernière mise à jour de chaque maison."
   },
   "a11y": {
     "swap": "Échanger des devises",
@@ -492,33 +493,45 @@
     "cta": "Comparer les tarifs"
   },
   "tour": {
-    "start": "Faites une visite guidée",
+    "start": "Comment ça marche ? (30 s)",
     "next": "Suivant",
     "prev": "Dos",
     "done_btn": "Fait",
     "welcome": {
-      "title": "Bienvenue sur Cambio Uruguay",
-      "desc": "Un tutoriel de 30 secondes pour obtenir le meilleur taux de change. Fermez-le à tout moment."
-    },
-    "converter": {
-      "title": "Convertisseur en direct",
-      "desc": "Convertissez le dollar et plus de 14 autres devises au taux de change réel d'aujourd'hui."
-    },
-    "recommend": {
-      "title": "Où changer ?",
-      "desc": "Nous vous indiquons quel bureau de change vous offre le meilleur taux de change."
-    },
-    "promo": {
-      "title": "Voyez comment ça fonctionne",
-      "desc": "Un aperçu rapide des avantages de comparer avant de changer."
-    },
-    "theme": {
-      "title": "Lumière ou obscurité",
-      "desc": "Changez le thème à votre convenance ici."
+      "title": "Comment trouver le meilleur tarif",
+      "desc": "Présentation du convertisseur en moins d'une minute. Fermez-le quand vous le souhaitez."
     },
     "done": {
-      "title": "Prêt à économiser !",
-      "desc": "Explorez le comparateur, les outils et la carte depuis le menu. Bonnes transactions !"
+      "title": "Fait!",
+      "desc": "Pour le revoir, le bouton se trouve au-dessus du convertisseur. Bonnes transactions !"
+    },
+    "amount": {
+      "title": "Quel montant échangez-vous ?",
+      "desc": "Saisissez le montant ou appuyez sur un raccourci. Le résultat s'affiche en temps réel : aucune pression n'est nécessaire."
+    },
+    "currencies": {
+      "title": "Quelle devise, dans laquelle",
+      "desc": "Sélectionnez « De » et « À ». Le bouton rond situé entre les deux permet de les inverser : de l’achat à la vente de dollars."
+    },
+    "house": {
+      "title": "Une maison en particulier ?",
+      "desc": "Laissez l'option « Le meilleur » sur votre répondeur pour afficher le meilleur taux du marché, ou sélectionnez votre banque ou votre bureau de change pour voir son propre taux."
+    },
+    "result": {
+      "title": "Le résultat",
+      "desc": "Ce que vous obtenez à ce taux. Les flèches au milieu inversent la question : de combien avez-vous besoin pour recevoir ce montant ?"
+    },
+    "filters": {
+      "title": "Où vous pouvez échanger",
+      "desc": "En ligne, un compte bancaire ou financier est requis ; en personne, au guichet, aucun compte n’est nécessaire. Sélectionnez votre service pour afficher uniquement les services à proximité."
+    },
+    "ranking": {
+      "title": "Là où ça rapporte",
+      "desc": "Les maisons qui rapportent le plus et celles qui se vendent le moins cher, avec les détails de chaque achat. Cliquez sur une maison pour consulter son historique."
+    },
+    "frozen": {
+      "title": "Prix gelés",
+      "desc": "Le badge jaune indiquant le nombre de jours signale une maison qui affiche le même prix depuis une période prolongée : il est peut-être obsolète. Ce bouton permet de la retirer du classement."
     }
   },
   "howItWorks": "Comment ça marche ?",
@@ -1404,15 +1417,15 @@
     "useCode": "ou un lien avec un code"
   },
   "dolarRecords": {
-    "title": "Dollar en Uruguay : cours les plus hauts, les plus bas et données historiques",
-    "subtitle": "Historique et moyennes du taux de change officiel du dollar.",
-    "max": "Record absolu",
-    "min": "Niveau le plus bas jamais atteint",
+    "title": "Cours du dollar : valeurs hautes et basses au cours des 6 derniers mois",
+    "subtitle": "Au cours des 6 derniers mois, le taux de change officiel du dollar a évolué.",
+    "max": "Période haute",
+    "min": "Période basse",
     "yearAgo": "1 year ago",
     "monthlyAvg": "Moyenne de la période",
-    "noData": "Aucune donnée historique n'est disponible pour le moment.",
-    "metaTitle": "Dollar en Uruguay : cours les plus hauts, les plus bas et données historiques",
-    "metaDescription": "Cours le plus haut et le plus bas historiques du dollar en Uruguay, valeur d'il y a un an et moyenne de la période, sur la base du taux officiel de la BCU.",
+    "noData": "Aucune donnée disponible pour cette période.",
+    "metaTitle": "Fluctuations du dollar sur 6 mois",
+    "metaDescription": "Cours le plus haut et le plus bas du dollar au cours des 6 derniers mois, chacun avec sa date, plus la moyenne de la période, à partir du taux de change du dollar au comptant publié par le BCU.",
     "seeMoreIntro": "Vérifiez le",
     "seeToday": "taux de change du dollar aujourd'hui",
     "seeMoreOr": "ou le",
@@ -1429,8 +1442,11 @@
     "title": "Combien économisez-vous en comparant ?",
     "amount": "Montant en dollars",
     "saving": "Vous économisez",
-    "vsAvg": "Choisir la meilleure maison par rapport à la moyenne du marché",
-    "noData": "Vitesses de chargement…"
+    "noData": "Vitesses de chargement…",
+    "presets": "Montants rapides",
+    "pct": "{pct} % en dessous de la moyenne",
+    "bestLine": "À {house}, {rate} par dollar",
+    "avgLine": "En moyenne, les maisons {count} ({rate})"
   },
   "dolarHoy": {
     "nav": "Dollar aujourd'hui",
@@ -1826,7 +1842,7 @@
     "importarCategorias": "Importation par catégorie (prix de chaque article)",
     "impuestoTemu": "Taxe Temu (achats à l'étranger)",
     "buscarConIa": "Recherchez des locations, des voitures ou des produits grâce à l'IA",
-    "mcpIneUruguay": "Statistiques de l'INE pour votre IA (MCP)",
+    "mcpIneUruguay": "Statistiques INE pour votre IA (MCP)",
     "odooTipoDeCambio": "Taux de change dans Odoo",
     "asistenteIa": "Assistant IA (gratuit)",
     "franquiciaAduana": "Franchise douanière (dois-je payer la TVA ?)",
@@ -2620,5 +2636,12 @@
   "sucursalesHeading": "{origin} à {location} : succursales et horaires d’ouverture",
   "sucursalesHeadingAll": "{origin} : succursales et horaires d’ouverture en Uruguay",
   "sucursalesCountSource": "Les branches {count} selon le registre BCU",
-  "sucursalesBcuLink": "voir l'institution à la BCU"
+  "sucursalesBcuLink": "voir l'institution à la BCU",
+  "converterLive": {
+    "hint": "Le résultat se met à jour automatiquement.",
+    "cta": "Voyez où cela rapporte"
+  },
+  "frozenFilter": {
+    "label": "Masquer les prix gelés"
+  }
 }

@@ -262,7 +262,8 @@
     "updated": "Actualizat la fiecare 10 minute",
     "reviews": "Recenzii Trustpilot",
     "since": "Online din {year}",
-    "sinceAria": "Copii ale site-ului salvate de Internet Archive de la {date} încoace"
+    "sinceAria": "Copii ale site-ului salvate de Internet Archive de la {date} încoace",
+    "updatedAria": "Vedeți când a fost actualizată ultima dată fiecare casă"
   },
   "a11y": {
     "swap": "Schimbați valutele",
@@ -492,33 +493,45 @@
     "cta": "Comparați tarifele"
   },
   "tour": {
-    "start": "Faceți un tur",
+    "start": "Cum funcționează? (30 secunde)",
     "next": "Următorul",
     "prev": "Spate",
     "done_btn": "Făcut",
     "welcome": {
-      "title": "Bun venit la Cambio Uruguay",
-      "desc": "Un tur de 30 de secunde despre cum să obții cel mai bun curs de schimb. Închide-l oricând."
-    },
-    "converter": {
-      "title": "Convertor live",
-      "desc": "Convertește dolarul și peste 14 valute la cursul real de astăzi."
-    },
-    "recommend": {
-      "title": "Unde să mă schimb?",
-      "desc": "Îți spunem care casă de schimb valutar plătește cel mai bine pentru banii tăi."
-    },
-    "promo": {
-      "title": "Vezi cum funcționează",
-      "desc": "O scurtă privire asupra motivului pentru care compararea înainte de a schimba merită."
-    },
-    "theme": {
-      "title": "Luminos sau întunecat",
-      "desc": "Schimbă tema după preferințe aici."
+      "title": "Cum să găsești cea mai bună rată",
+      "desc": "O prezentare generală a convertorului, în mai puțin de un minut. Închideți-l oricând doriți."
     },
     "done": {
-      "title": "Gata de salvare!",
-      "desc": "Explorează comparatorul, instrumentele și harta din meniu. Schimb plăcut!"
+      "title": "Făcut!",
+      "desc": "Pentru a-l vedea din nou, butonul este deasupra convertorului. Schimb plăcut!"
+    },
+    "amount": {
+      "title": "Cât schimbi?",
+      "desc": "Tastați suma sau atingeți o comandă rapidă. Rezultatul se actualizează pe măsură ce tastați: nu este nimic de apăsat."
+    },
+    "currencies": {
+      "title": "Ce monedă, în ce",
+      "desc": "Alegeți „De la” și „La”. Butonul rotund dintre ele le schimbă: de la cumpărarea de dolari la vânzarea lor."
+    },
+    "house": {
+      "title": "O anumită casă?",
+      "desc": "Lăsați „Cel mai bun” pentru a vedea cel mai bun curs de pe piață sau alegeți banca sau casa de schimb valutar pentru a-l vedea pe al său."
+    },
+    "result": {
+      "title": "Rezultatul",
+      "desc": "Ce primești la acel ritm. Săgețile din mijloc inversează întrebarea: cât ai nevoie pentru a primi suma respectivă."
+    },
+    "filters": {
+      "title": "Unde poți face schimb",
+      "desc": "Pentru a accesa serviciile online este nevoie de un cont la banca sau fintech-ul respectiv; pentru a accesa serviciile în persoană, la ghișeu, nu este nevoie de un cont. Alege-ți departamentul pentru a vedea doar ce este în apropierea ta."
+    },
+    "ranking": {
+      "title": "Unde se plătește",
+      "desc": "Casele care plătesc cel mai mult și cele care se vând cel mai ieftin, cu cât plătești sau primești la fiecare. Atingeți una pentru a-i vedea istoricul."
+    },
+    "frozen": {
+      "title": "Prețuri înghețate",
+      "desc": "Insigna galbenă cu zile marchează o casă care a publicat același preț pentru acel timp: este posibil să fie depășită. Acest buton o scoate din clasament."
     }
   },
   "howItWorks": "Cum funcționează?",
@@ -1404,15 +1417,15 @@
     "useCode": "sau legătură cu un cod"
   },
   "dolarRecords": {
-    "title": "Dolarul în Uruguay: maxime, minime și date istorice",
-    "subtitle": "Înregistrări și medii ale cursului oficial de schimb al dolarului.",
-    "max": "Maxim istoric",
-    "min": "Minim istoric",
+    "title": "Maximele și minimele dolarului în ultimele 6 luni",
+    "subtitle": "În ultimele 6 luni ale cursului oficial de schimb valutar în numerar al dolarului.",
+    "max": "Maximul perioadei",
+    "min": "Minim perioadă",
     "yearAgo": "Acum 1 an",
     "monthlyAvg": "Media perioadei",
-    "noData": "Nu sunt disponibile încă date istorice.",
-    "metaTitle": "Dolarul în Uruguay: maxime, minime și date istorice",
-    "metaDescription": "Maximul și minimul istoric al dolarului în Uruguay, valoarea de acum un an și media perioadei, pe baza cursului oficial BCU.",
+    "noData": "Încă nu există date pentru această perioadă.",
+    "metaTitle": "Maximul și minimul dolarului pe parcursul a 6 luni",
+    "metaDescription": "Maximul și minimul dolarului în ultimele 6 luni, fiecare cu data sa, plus media perioadei, conform cursului dolarului publicat de BCU.",
     "seeMoreIntro": "Verificați",
     "seeToday": "cursul de schimb al dolarului astăzi",
     "seeMoreOr": "sau",
@@ -1429,8 +1442,11 @@
     "title": "Cât economisești comparând?",
     "amount": "Sumă în dolari",
     "saving": "Salvați",
-    "vsAvg": "alegerea celei mai bune case față de media pieței",
-    "noData": "Ratele de încărcare…"
+    "noData": "Ratele de încărcare…",
+    "presets": "Sume rapide",
+    "pct": "{pct} % sub medie",
+    "bestLine": "La {house}, {rate} per dolar",
+    "avgLine": "La media caselor {count} ({rate})"
   },
   "dolarHoy": {
     "nav": "Dolar astăzi",
@@ -1826,8 +1842,8 @@
     "importarCategorias": "Importul pe categorii (cât plătește fiecare articol)",
     "impuestoTemu": "Taxa Temu (achiziții de peste hotare)",
     "buscarConIa": "Caută închirieri, mașini sau produse cu ajutorul inteligenței artificiale",
-    "mcpIneUruguay": "Statisticile INE pentru IA ta (MCP)",
-    "odooTipoDeCambio": "Cursuri de schimb în Odoo",
+    "mcpIneUruguay": "Statistici INE pentru AI-ul dvs. (MCP)",
+    "odooTipoDeCambio": "Cursuri de schimb valutar în Odoo",
     "asistenteIa": "Asistent AI (gratuit)",
     "franquiciaAduana": "Taxă vamală (plătesc TVA?)",
     "recibirRegalos": "Primirea de cadouri din străinătate",
@@ -2620,5 +2636,12 @@
   "sucursalesHeading": "{origin} în {location}: sucursale și ore de deschidere",
   "sucursalesHeadingAll": "{origin}: sucursale și ore de deschidere în Uruguay",
   "sucursalesCountSource": "Ramurile {count} conform registrului BCU",
-  "sucursalesBcuLink": "vezi instituția de la BCU"
+  "sucursalesBcuLink": "vezi instituția de la BCU",
+  "converterLive": {
+    "hint": "Rezultatul se actualizează de la sine",
+    "cta": "Vezi unde se plătește"
+  },
+  "frozenFilter": {
+    "label": "Ascunde prețurile înghețate"
+  }
 }

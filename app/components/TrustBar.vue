@@ -21,9 +21,17 @@
         <span>{{ $t('trust.houses') }}</span>
       </li>
 
-      <li class="trust-pill trust-pill--static">
-        <VIcon size="16" color="success" class="trust-pill__icon">mdi-update</VIcon>
-        <span>{{ $t('trust.updated') }}</span>
+      <!-- A link since 2026-11-29: six recorded visits in two weeks tapped this fact (Clarity dead
+           clicks) — they wanted to know when, so it opens the page that says it, house by house. -->
+      <li class="trust-pill">
+        <NuxtLink
+          class="trust-pill__link"
+          :to="localePath('/estado')"
+          :title="$t('trust.updatedAria')"
+        >
+          <VIcon size="16" color="success" class="trust-pill__icon">mdi-update</VIcon>
+          <span>{{ $t('trust.updated') }}</span>
+        </NuxtLink>
       </li>
 
       <!-- Antigüedad probada por un tercero: la sección de /acerca enlaza cada copia que guardó
