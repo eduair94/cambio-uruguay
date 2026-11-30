@@ -38,8 +38,8 @@ describe("BCU_CONVERSIONS / codes", () => {
     expect(BCU_CONVERSIONS["UNIDAD REAJUSTAB"]).toEqual({ code: "UR", type: "" });
   });
 
-  it("requests the 8 mapped Moneda codes", () => {
-    expect([...BCU_MONEDA_CODES].sort((a, b) => a - b)).toEqual([501, 1001, 2224, 2225, 2230, 9700, 9800, 9900]);
+  it("requests the 12 mapped Moneda codes", () => {
+    expect([...BCU_MONEDA_CODES].sort((a, b) => a - b)).toEqual([501, 1001, 1111, 2224, 2225, 2230, 2700, 4800, 5900, 9700, 9800, 9900]);
   });
 });
 
