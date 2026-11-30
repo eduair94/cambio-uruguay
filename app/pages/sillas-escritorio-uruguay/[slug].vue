@@ -477,6 +477,7 @@ interface ChairDetailResponse {
   product: ChairCatalogProduct | null
   meta: ChairCatalogMeta | null
   related: ChairCatalogProduct[]
+  successor?: string
 }
 
 const { t, locale } = useI18n()
@@ -488,6 +489,14 @@ const chairDataKey = `chair-detail-${slug.value}`
 const { data, pending } = await useAsyncData<ChairDetailResponse>(chairDataKey, () =>
   $fetch(`/api/chairs/${slug.value}`)
 )
+
+// La tienda le cambió el título a la silla y el mismo producto quedó bajo otro slug: la URL vieja
+// pasa a la ficha viva con un 301, en vez de mostrar el precio de hace un mes como si fuera de hoy.
+if (data.value?.successor) {
+  await navigateTo(localePath(`/sillas-escritorio-uruguay/${data.value.successor}`), {
+    redirectCode: 301,
+  })
+}
 
 const product = computed(() => data.value?.product ?? null)
 const meta = computed(() => data.value?.meta ?? null)

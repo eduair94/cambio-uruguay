@@ -20,6 +20,25 @@ describe("parts sold on their own are not chairs", () => {
     expect(looksLikeChairAccessory("Tcweb Rueda silla", "Rueda silla")).toBe(true);
   });
 
+  it("rejects the spares a store retitles for search (American Mesh, 30/11/2026)", () => {
+    expect(isDeskChair("Cartucho de Gas Class A para Silla de Oficina con Garantía Escrita")).toBe(false);
+    expect(isDeskChair("Mecanismos y Placas Mecánicas Fijas y de Relax para Sillas de Oficina")).toBe(false);
+    expect(isDeskChair("Regatones para Sillas de Oficina (Opción Fija)")).toBe(false);
+    expect(isDeskChair("Cambio de Base Estrella 5 Radios Cromada para Silla de Oficina")).toBe(false);
+    // The stored rows they left behind are pruned by name + model.
+    expect(looksLikeChairAccessory("American Mesh cartucho gas", "cartucho gas")).toBe(true);
+    expect(looksLikeChairAccessory("American Mesh mecanismos placas", "mecanismos placas")).toBe(true);
+    expect(looksLikeChairAccessory("American Mesh regatones opcion", "regatones opcion")).toBe(true);
+    expect(looksLikeChairAccessory("American Mesh 5 cambio base", "5 cambio base")).toBe(true);
+  });
+
+  it("keeps a chair that only mentions its base", () => {
+    expect(isDeskChair("Silla Ergonómica de Oficina Smart 2 con Base de Aluminio")).toBe(true);
+    // Its store files it under "Sillas y sillones", which is what the adapter passes as context.
+    expect(isDeskChair("Sillón Ergonómico CEO Synchro 13630 con Base de Aluminio y Cabecera", "Sillas y sillones")).toBe(true);
+    expect(looksLikeChairAccessory("American Mesh 2 smart base", "2 smart base")).toBe(false);
+  });
+
   it("still rejects seating that is not for a desk", () => {
     expect(isDeskChair("Sillas apilables auditorio para oficina")).toBe(false);
     expect(isDeskChair("Silla de comedor tapizada")).toBe(false);
