@@ -3612,7 +3612,7 @@ useSeoMeta({
 }
 
 /* A promotion or ad slot that renders nothing leaves no gap behind (an ad-free account, no
-   sponsorship): its children are then only Vue's comment placeholders, which `:empty` ignores. */
+   paid row booked): its children are then only Vue's comment placeholders, which `:empty` ignores. */
 .home-container > .home-slot:empty {
   display: none;
 }
