@@ -93,7 +93,7 @@ export interface HechaEnUy {
  * tarjeta lleva el suyo (`verifiedAt`): las ocho primeras se abrieron el 20/11/2026 y las que llegan
  * después por la invitación de la página, el día en que se revisaron.
  */
-export const HECHAS_EN_UY_VERIFIED_AT = '2026-11-25'
+export const HECHAS_EN_UY_VERIFIED_AT = '2026-11-30'
 
 /** La única referencia a Reddit de la página: el hilo, con su fecha. Sin usuarios ni citas. */
 export const HECHAS_EN_UY_THREAD = Object.freeze({
@@ -185,6 +185,22 @@ export const HECHAS_EN_UY: readonly HechaEnUy[] = Object.freeze([
     source: 'https://apps.apple.com/uy/app/carpincho-d%C3%B3lar-y-nafta-uy/id6759762265',
     verifiedAt: '2026-11-20',
     note: 'En el App Store figura como «Carpincho: Dólar y Nafta UY».',
+  },
+  {
+    id: 'datosuruguay',
+    name: 'datosUruguay',
+    url: 'https://datosuruguay.com/',
+    docs: 'https://datosuruguay.com/api',
+    platforms: ['web', 'api'],
+    category: 'dia-a-dia',
+    what: 'Calculadoras de sueldo líquido, aguinaldo, despido y licencia, y los indicadores del día (dólar, UI, UR, inflación, nafta, BPC) con datos oficiales del BCU, el INE y el BPS. Tiene una API abierta con todas sus series.',
+    tagline: 'con calculadoras laborales e indicadores oficiales',
+    price: 'Gratis; la API no pide registro ni clave y sólo pide atribución (CC BY 4.0).',
+    uruguayBy: 'para-uruguay',
+    origin:
+      'Su web explica los datos oficiales de Uruguay, pero no dice quién la hace; su autor aceptó sumarla cuando le escribimos.',
+    source: 'https://datosuruguay.com/acerca-de',
+    verifiedAt: '2026-11-30',
   },
   {
     id: 'clara-bienestar-digital',

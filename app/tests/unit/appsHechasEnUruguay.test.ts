@@ -58,11 +58,14 @@ const PUBLISHERS_ALLOWED: Record<string, string> = {
 const ORIGIN_ALLOWED: Record<string, readonly string[]> = {
   'hecha-por-uruguayos': ['carpincho'],
   'domicilio-en-uruguay': ['gymapp', 'clara-bienestar-digital'],
-  'para-uruguay': ['luce', 'kiosko', 'mapa-en-clave'],
+  'para-uruguay': ['luce', 'kiosko', 'mapa-en-clave', 'datosuruguay'],
 }
 
-/** Por dónde llegó un proyecto que no dice quién lo hace: el hilo o la invitación de la página. */
-const ARRIVED_BY = /r\/CharruaDevs|invitación de esta página/
+/**
+ * Por dónde llegó un proyecto que no dice quién lo hace: el hilo, la invitación de la página o un
+ * correo nuestro que su autor contestó aceptando.
+ */
+const ARRIVED_BY = /r\/CharruaDevs|invitación de esta página|aceptó sumarla cuando le escribimos/
 
 /** El único GitHub que la página puede enlazar: la organización, nunca un perfil personal. */
 const GITHUB_ALLOWED = ['https://github.com/python-social-auth']
@@ -362,8 +365,8 @@ describe('la página dibuja el módulo', () => {
 
   it('el "seis más" de la descripción es lo que queda después de nombrar tres', () => {
     const description = PAGE_SRC.match(/const description =\s*'([^']+)'/)?.[1] ?? ''
-    expect(description).toContain('y seis más')
-    expect(HECHAS_EN_UY.length - 3).toBe(6)
+    expect(description).toContain('y siete más')
+    expect(HECHAS_EN_UY.length - 3).toBe(7)
     for (const named of ['Luce', 'Subtitio', 'Kiosko']) {
       expect(description).toContain(named)
       expect(HECHAS_EN_UY.some(item => item.name.startsWith(named))).toBe(true)
