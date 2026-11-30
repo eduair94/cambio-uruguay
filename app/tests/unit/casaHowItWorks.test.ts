@@ -26,6 +26,7 @@ import {
   buildBranchSummary,
   buildCasaProfile,
   MAX_BRANCHES_SHOWN,
+  whatsappLink,
 } from '../../utils/casaProfile'
 import { CASAS_REPUTATION } from '../../utils/casasDirectory'
 import { requiresAccount } from '../../utils/exchangeChannel'
@@ -485,6 +486,7 @@ describe('lo que cada entidad publica sobre cómo se opera con ella', () => {
       bcu: '',
       currencies: [],
       branches: { total: 0, departments: [], shown: [], weekday: null },
+      whatsapp: null,
     })
   })
 
@@ -498,6 +500,91 @@ describe('lo que cada entidad publica sobre cómo se opera con ella', () => {
     expect(profile.bcu).toBe('')
     expect(profile.currencies).toEqual(['USD', 'EUR'])
     expect(profile.branches.total).toBe(1)
+  })
+})
+
+describe('WhatsApp', () => {
+  it('el número se enlaza a wa.me y se escribe como se lee', () => {
+    expect(whatsappLink('59899045303')).toEqual({
+      href: 'https://wa.me/59899045303',
+      label: '+598 99 045 303',
+    })
+    expect(whatsappLink('59824004577')).toEqual({
+      href: 'https://wa.me/59824004577',
+      label: '+598 2400 4577',
+    })
+  })
+
+  it('un número que no es uruguayo, o no tiene forma de número, no es un enlace', () => {
+    expect(whatsappLink('5491112345678')).toBeNull()
+    expect(whatsappLink('598123')).toBeNull()
+    expect(whatsappLink('')).toBeNull()
+    expect(whatsappLink(null)).toBeNull()
+  })
+
+  const withWhatsapp = Object.entries(CASA_ACCESS).filter(([, access]) => access.whatsapp)
+  const withBranches = Object.entries(CASA_ACCESS).filter(([, access]) => access.branchWhatsapp)
+
+  it('las entidades que publican WhatsApp lo tienen', () => {
+    expect(withWhatsapp.length).toBeGreaterThanOrEqual(10)
+    for (const origin of ['gales', 'cambio18', 'la_favorita', 'matriz', 'suizo', 'cambio_fenix']) {
+      expect(CASA_ACCESS[origin]?.whatsapp, origin).toBeTruthy()
+    }
+    for (const origin of ['gales', 'aeromar', 'cambio_oriental']) {
+      expect(CASA_ACCESS[origin]?.branchWhatsapp, origin).toBeTruthy()
+    }
+  })
+
+  it.each(withWhatsapp)('%s: número uruguayo válido y para qué sirve', (_origin, access) => {
+    expect(whatsappLink(access.whatsapp!.number)).not.toBeNull()
+    expect(access.whatsapp!.purpose.length).toBeGreaterThan(5)
+    expect(access.whatsapp!.purpose).not.toMatch(/[.|]$/)
+  })
+
+  it.each(withBranches)('%s: cada sucursal con un número válido y distinto', (_origin, access) => {
+    const numbers = Object.values(access.branchWhatsapp!)
+    for (const number of numbers) expect(whatsappLink(number), number).not.toBeNull()
+    expect(new Set(numbers).size).toBe(numbers.length)
+    for (const slug of Object.keys(access.branchWhatsapp!)) expect(slug).toMatch(/^[a-z0-9-]+$/)
+  })
+
+  it('el número ya no se repite como dato de texto: lo dice el botón', () => {
+    for (const [origin, access] of withWhatsapp) {
+      const digits = access.whatsapp!.number.slice(3)
+      for (const fact of access.facts) {
+        expect(fact.text.replace(/\D/g, ''), origin).not.toContain(digits)
+      }
+    }
+  })
+
+  it('el perfil arma el enlace de la entidad y el de cada sucursal', () => {
+    const profile = buildCasaProfile('gales', {
+      branches: [
+        branch({ name: 'Casa Central', slug: 'cambio-gales-av-18-de-julio-1046' }),
+        branch({ name: 'Otra', slug: 'cambio-gales-sin-whatsapp' }),
+      ],
+      casas: {},
+    })
+    expect(profile.whatsapp).toEqual({
+      href: 'https://wa.me/59891001976',
+      label: '+598 91 001 976',
+      purpose: 'Operativa online y consultas',
+    })
+    const [central, other] = profile.branches.shown
+    expect(central!.whatsapp).toEqual({
+      href: 'https://wa.me/59892300889',
+      label: '+598 92 300 889',
+    })
+    expect(other!.whatsapp).toBeNull()
+  })
+
+  it('el componente abre WhatsApp en otra pestaña y mide el clic', () => {
+    const component = read('components/casa/HowItWorks.vue')
+    expect(component).toContain('data-testid="casa-how-whatsapp"')
+    expect(component).toMatch(
+      /:href="whatsapp\.href"\s+target="_blank"\s+rel="noopener noreferrer"/
+    )
+    expect(component).toContain(':data-cta="`casa-how-whatsapp-${origin}`"')
   })
 })
 

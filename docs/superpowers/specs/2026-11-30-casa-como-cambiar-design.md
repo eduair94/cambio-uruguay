@@ -91,6 +91,25 @@ caídos o bloqueados, y varios números de WhatsApp que el sitio sólo trae dent
 Ningún banco dice en su sitio si alguien que no es cliente puede cambiar efectivo en una sucursal,
 así que el bloque tampoco lo dice.
 
+## WhatsApp (tercera tanda, 30/11/2026)
+
+Lo que más faltaba para pasar de «a cuánto está» a «lo quiero» era el contacto directo. Muchas casas
+publican su WhatsApp sólo dentro de un botón o de un ícono, sin el número como texto, así que el
+relevamiento por citas no podía tomarlo.
+
+- **Cómo se verificó cada número**: la entidad lo enlaza desde su propio sitio (botón, ícono de
+  sucursal o pie) Y el número es una cuenta de WhatsApp Business cuyo perfil apunta a la misma
+  entidad (su sitio, su correo o su dirección). El perfil se consultó con la API de WhatsApp del
+  dueño del sitio (`whatsapp-data-sdk`), sólo lectura, sin mandar mensajes.
+- **Para qué sirve cada uno** sale del texto del botón en el sitio o de la descripción del perfil
+  («Operativa online y consultas», «Cotización preferencial personalizada»).
+- **Resultado**: 12 entidades con WhatsApp propio (botón «Escribir por WhatsApp» debajo del precio)
+  y 15 sucursales de Gales, Aeromar y Cambio Oriental con su propio WhatsApp en la ficha, asignadas
+  por el orden explícito del sitio y cotejadas contra la dirección del perfil.
+- **Descartado**: la búsqueda por nombre en el directorio de cuentas de empresa (devolvía homónimos,
+  y para «Prex» una cuenta de soporte que no es de Prex) y los horarios del perfil, que vienen
+  vacíos.
+
 ## Alternativas descartadas
 
 - **Cambiar el destino de las tarjetas de la portada** a la página de marca: mueve el enlazado
