@@ -227,14 +227,18 @@ const fxMoney = (value: number): string =>
 /**
  * The block's headline, from the PUBLISHED verdict only (it moves after three runs in a row). Null
  * when there is nothing honest to say: no published verdict, or a market whose primary window has
- * too few adverts (its "sin tendencia" would be a lack of data, not a finding).
+ * too few adverts (its "sin tendencia" would be a lack of data, not a finding), or a document
+ * missing the fields the text reads (the models are `strict: false`: a malformed row must not
+ * throw during SSR).
  */
 export function verdictCopy(doc: MarketTrendPublicDoc | null | undefined): VerdictCopy | null {
   const published = doc?.published
   const w = doc ? primaryWindowOf(doc) : null
   if (!doc || !published || !w) return null
+  if (!Number.isFinite(doc.latest?.n) || typeof doc.dataAsOf !== 'string') return null
   const fx = doc.vertical === 'fx'
   if (!fx && !w.eligible) return null
+  if (fx && !Number.isFinite(doc.latest.v)) return null
   const window = `últimos ${w.days} días`
   const detail = fx
     ? `Último dato: ${fxMoney(doc.latest.v)} el ${marketDay(doc.dataAsOf)}.`
@@ -243,14 +247,16 @@ export function verdictCopy(doc: MarketTrendPublicDoc | null | undefined): Verdi
     return { title: `Sin tendencia clara en los ${window}`, detail, tone: 'flat' }
   const up = published.verdict === 'sube'
   const word = fx ? (up ? 'Sube' : 'Baja') : up ? 'Suben' : 'Bajan'
-  const agrees = up ? w.ratePerMonth > 0 : w.ratePerMonth < 0
-  if (agrees)
+  // Today's window has to carry the same verdict, which already passed significance and the
+  // materiality floor: a positive rate alone could read "Suben: 0,0 % por mes".
+  if (w.verdict === published.verdict && Number.isFinite(w.ratePerMonth))
     return {
       title: `${word}: ${marketPct(w.ratePerMonth)} por mes (${window})`,
       detail,
       tone: up ? 'up' : 'down',
     }
-  // The hysteresis still holds the old verdict while the window's rate already points elsewhere.
+  // The hysteresis still holds the old verdict while today's window no longer confirms it.
+  if (typeof published.since !== 'string') return null
   return {
     title: `${word} desde el ${shortDay(published.since, doc.dataAsOf)}`,
     detail: `${detail} El ritmo de los ${window} ya no lo confirma: el veredicto cambia si eso se repite ${TREND_HYSTERESIS_RUNS} días seguidos.`,
@@ -258,10 +264,16 @@ export function verdictCopy(doc: MarketTrendPublicDoc | null | undefined): Verdi
   }
 }
 
-/** "Cambió de ritmo el 12/10: de +0,4 % a -1,1 % por mes." Null without a regime change. */
+/**
+ * "Cambió de ritmo el 12/10: de +0,4 % a +1,1 % por mes." Only when the regime's new verdict is the
+ * published one: under "Suben desde…" or "Sin tendencia clara", a "-1,1 %" would read as today's
+ * rate. Null without a regime change.
+ */
 export function regimeCopy(doc: MarketTrendPublicDoc | null | undefined): string | null {
   const r = doc?.regime
-  if (!doc || !r) return null
+  if (!doc || !r || typeof doc.dataAsOf !== 'string' || typeof r.d !== 'string') return null
+  if (!doc.published || r.verdictAfter !== doc.published.verdict) return null
+  if (!Number.isFinite(r.rateBefore) || !Number.isFinite(r.rateAfter)) return null
   return `Cambió de ritmo el ${shortDay(r.d, doc.dataAsOf)}: de ${marketPct(r.rateBefore)} a ${marketPct(r.rateAfter)} por mes.`
 }
 

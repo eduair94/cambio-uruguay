@@ -219,12 +219,43 @@ describe('verdictCopy', () => {
     expect(copy?.title).toBe('Suben desde el 12/10')
     expect(copy?.detail).toContain('ya no lo confirma')
   })
+  it('a rate of the right sign is not enough: today has to carry the verdict', () => {
+    // Hysteresis holds "sube" while today's window is "sin tendencia" with a rate near zero (or
+    // under the 0,5 %/month floor): "Suben: 0,0 % por mes" would be the wrong headline.
+    for (const ratePerMonth of [0.00004, 0.003]) {
+      const copy = verdictCopy(
+        doc({
+          windows: { '60': win({ verdict: 'sin-tendencia', ratePerMonth }) },
+          published: { verdict: 'sube', since: '2026-11-10', pending: null },
+        })
+      )
+      expect(copy?.title).toBe('Suben desde el 10/11')
+      expect(copy?.detail).toContain('ya no lo confirma')
+    }
+  })
   it('nothing without a published verdict or with too few adverts', () => {
     expect(verdictCopy(null)).toBeNull()
     expect(verdictCopy(doc({ published: null }))).toBeNull()
     expect(
       verdictCopy(doc({ windows: { '60': win({ eligible: false, reason: 'sample' }) } }))
     ).toBeNull()
+  })
+  it('a malformed document renders nothing instead of throwing (models are strict: false)', () => {
+    const broken = (over: Record<string, unknown>) =>
+      ({ ...doc(), ...over }) as unknown as MarketTrendPublicDoc
+    expect(verdictCopy(broken({ latest: undefined }))).toBeNull()
+    expect(verdictCopy(broken({ latest: { v: 1 } }))).toBeNull()
+    expect(verdictCopy(broken({ dataAsOf: undefined }))).toBeNull()
+    expect(verdictCopy(broken({ dataAsOf: 20261128 }))).toBeNull()
+    const regime = {
+      d: '2026-10-12',
+      rateBefore: 0.004,
+      rateAfter: 0.011,
+      verdictBefore: 'sin-tendencia',
+      verdictAfter: 'sube',
+    }
+    expect(regimeCopy(broken({ dataAsOf: undefined, regime }))).toBeNull()
+    expect(trendRenders(broken({ latest: undefined }))).toBe(false)
   })
   it('a quote is singular and its detail is the quote', () => {
     const fx = doc({
@@ -261,34 +292,43 @@ describe('verdictCopy', () => {
 })
 
 describe('the other lines', () => {
+  const regime = (over: Record<string, unknown> = {}) => ({
+    d: '2026-10-12',
+    rateBefore: 0.004,
+    rateAfter: 0.011,
+    verdictBefore: 'sin-tendencia' as const,
+    verdictAfter: 'sube' as const,
+    ...over,
+  })
   it('regime change, with the year only when it is not the data year', () => {
     expect(regimeCopy(doc())).toBeNull()
+    expect(regimeCopy(doc({ regime: regime() }))).toBe(
+      'Cambió de ritmo el 12/10: de +0,4 % a +1,1 % por mes.'
+    )
+    expect(regimeCopy(doc({ regime: regime({ d: '2025-12-30' }) }))).toContain('el 30/12/2025:')
+  })
+  it('regime change only when its new verdict is the published one', () => {
+    // A "-1,1 %" under "Suben…" or "Sin tendencia clara" would read as today's rate.
+    const falling = regime({ rateAfter: -0.011, verdictAfter: 'baja' })
+    expect(regimeCopy(doc({ regime: falling }))).toBeNull()
     expect(
       regimeCopy(
         doc({
-          regime: {
-            d: '2026-10-12',
-            rateBefore: 0.004,
-            rateAfter: -0.011,
-            verdictBefore: 'sube',
-            verdictAfter: 'baja',
-          },
+          regime: falling,
+          published: { verdict: 'sin-tendencia', since: '2026-10-01', pending: null },
+        })
+      )
+    ).toBeNull()
+    expect(
+      regimeCopy(
+        doc({
+          regime: falling,
+          windows: { '60': win({ verdict: 'baja', ratePerMonth: -0.011 }) },
+          published: { verdict: 'baja', since: '2026-10-20', pending: null },
         })
       )
     ).toBe('Cambió de ritmo el 12/10: de +0,4 % a -1,1 % por mes.')
-    expect(
-      regimeCopy(
-        doc({
-          regime: {
-            d: '2025-12-30',
-            rateBefore: 0.004,
-            rateAfter: -0.011,
-            verdictBefore: 'sube',
-            verdictAfter: 'baja',
-          },
-        })
-      )
-    ).toContain('el 30/12/2025:')
+    expect(regimeCopy(doc({ regime: falling, published: null }))).toBeNull()
   })
   it('method note names asking prices and the test', () => {
     const note = methodNote(doc())
