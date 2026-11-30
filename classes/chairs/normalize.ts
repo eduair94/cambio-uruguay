@@ -40,9 +40,15 @@ const NOT_A_DESK_CHAIR =
  * "silla con apoyapiés" — and blanket-banning them deleted real chairs from the catalogue. A part
  * only disqualifies a listing when the part IS what is being sold: at the head of the title,
  * counted ("set de 5 ruedas"), or explicitly a spare.
+ *
+ * The second half of the list came from American Mesh, 30/11/2026: its store retitled every spare
+ * for search ("Cartucho de Gas Class A para Silla de Oficina", "Regatones para Sillas de Oficina",
+ * "Cambio de Base Estrella 5 Radios…"), the title now said "silla de oficina", and four spares at
+ * US$ 20–51 sat in the directory as that brand's chairs. "Base" only counts at the head: "Silla …
+ * con Base de Aluminio" is a chair.
  */
 const ACCESSORY_PRODUCT =
-  /^\s*(?:set|juego|kit|pack|combo)?\s*(?:de\s+)?(?:x\s*)?\d*\s*(?:ruedas?|rueditas?|apoyapi[eé]s|apoya\s*pies|fundas?|cubre[a-z]*|almohad[oó]n|cojines?|coj[ií]n|pist[oó]n|pistones|cilindros?|tapizados?)\b|\bde\s+repuestos?\b|\b(?:ruedas?|rueditas?|pistones?|cilindros?)\s+(?:para|de)\s+sillas?\b/i;
+  /^\s*(?:set|juego|kit|pack|combo)?\s*(?:de\s+)?(?:x\s*)?\d*\s*(?:ruedas?|rueditas?|apoyapi[eé]s|apoya\s*pies|fundas?|cubre[a-z]*|almohad[oó]n|cojines?|coj[ií]n|pist[oó]n|pistones|cilindros?|tapizados?|cartuchos?|mecanismos?|placas?|regat[oó]n(?:es)?|bases?|cambio\s+(?:de\s+)?base)\b|\bde\s+repuestos?\b|\b(?:ruedas?|rueditas?|pistones?|cilindros?)\s+(?:para|de)\s+sillas?\b/i;
 
 /** Brands that actually appear in the Uruguayan market, longest match first. */
 const BRANDS: Array<{ brand: string; pattern: RegExp }> = [
