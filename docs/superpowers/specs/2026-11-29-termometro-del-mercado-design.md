@@ -81,7 +81,9 @@ hoy dentro del rango del último año (percentil). El test corre sobre el logari
 - **Cohortes agregadas** (departamento, Uruguay, "todos los autos", y el barrio entero de la página de
   barrio): **mediana ajustada por composición** = promedio ponderado de las medianas de sus
   subcohortes finas, con pesos FIJOS (la cantidad de avisos de cada subcohorte en el primer día de la
-  ventana). Así un mes en que entran muchos monoambientes no "baja" el alquiler de Montevideo. Una
+  ventana **con más subcohortes presentes**: si fuera el primer día con algún dato, una cosecha flaca
+  ese día dejaría con peso 0 a las subcohortes grandes toda la ventana y el agregado pasaría a ser
+  una subcohorte chica con el nombre del agregado — revisión de la tarea 2). Así un mes en que entran muchos monoambientes no "baja" el alquiler de Montevideo. Una
   subcohorte sin mediana un día se omite y se renormalizan los pesos de ese día; si las presentes
   pesan menos del 70 % de la base, ese día no tiene punto.
 

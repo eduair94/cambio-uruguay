@@ -8,8 +8,9 @@ const usable = (p: DayValue): boolean => Number.isFinite(p.v) && Number.isFinite
 
 /**
  * Mix-adjusted series over [fromDay, toDay] (inclusive, "YYYY-MM-DD").
- * - Base day = the first day in the window on which ANY child has a usable value. Each child's
- *   weight = its `n` that day; a child absent on the base day weighs 0 for the whole window.
+ * - Base day = the first day in the window on which the largest number of children has a usable
+ *   value. Each child's weight = its `n` that day; a child absent on the base day weighs 0 for the
+ *   whole window. Days before the base day are evaluated with the same weights.
  * - Day value = Σ w·v / Σ w over the weighted children present that day; the day is skipped when
  *   they weigh less than TREND_MIX_MIN_WEIGHT of the base total.
  * - Output `n` = Σ n that day of the weighted children present (the sample behind the value: a
@@ -23,7 +24,15 @@ export function mixAdjusted(children: ReadonlyArray<{ key: string; points: reado
   });
   const days = [...new Set(byChild.flatMap((m) => [...m.keys()]))].sort();
   if (days.length === 0) return [];
-  const baseDay = days[0]!;
+  // Base day = the first day with the MOST children present, not simply the first day with data:
+  // on a thin first day (a partial scrape, a big child below the sample minimum for one day) every
+  // missing child would weigh 0 for the whole window, the 70 % rule would be measured against that
+  // same degenerate total, and the aggregate would silently become one small sub-cohort under the
+  // aggregate's label. A count of children (not of listings) keeps the base on the first day when
+  // a child's n grows inside the window, which is exactly what the fixed weights are for.
+  const presentOn = (d: string): number => byChild.reduce((c, m) => c + (m.has(d) ? 1 : 0), 0);
+  const mostPresent = Math.max(...days.map(presentOn));
+  const baseDay = days.find((d) => presentOn(d) === mostPresent)!;
   const weights = byChild.map((m) => m.get(baseDay)?.n ?? 0);
   const baseTotal = weights.reduce((a, b) => a + b, 0);
   if (!(baseTotal > 0)) return [];
