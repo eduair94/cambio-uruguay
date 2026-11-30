@@ -417,17 +417,28 @@ const DEUDA_DESCRIPCION_MENSAJE = [
   // (`redditStats.metaDescription`), el subtítulo queda intacto y la descripción nombra las tres
   // métricas que la página publica. Ninguna de las tres cifras es nueva ni inventada.
   //
-  // De las tres que quedan, `/tarjetas-de-credito-uruguay` se libera el 2026-11-30 y `/conectar` es
-  // área de cuenta y no busca a nadie. `/autos-usados-uruguay/comparar` es `noindex, follow` a
-  // propósito (lo declara su propia `useSeoMeta`), así que su descripción no llega a ningún SERP:
-  // es deuda de forma y no un defecto de clic, y por eso no se curó antes que las tres de arriba.
+  // 3 → 2 el 2026-11-30: `/tarjetas-de-credito-uruguay`, el primer día en que su ventana está
+  // cerrada (la reservaba `tarjetas-mejores-vuelve-al-titulo`, del 11-01, que hoy cumple 29 días;
+  // el comentario de arriba tenía anotada la fecha desde el 11-21). Medía 170/181/178 y queda en
+  // 148/152/151. El
+  // defecto NO era el de siempre —esta descripción ya traía cifras, que es la mitad difícil— sino
+  // que las gastaba después del corte: los primeros cincuenta caracteres se iban en «reverificadas
+  // el 22/9/2026 contra cada tarifario», o sea el MÉTODO, y el SERP publicaba «Santander UI» y
+  // cortaba justo antes de los dos importes que siguen. Ahora las tres cifras del propio catálogo
+  // (`utils/cardRewards.ts`) entran enteras, y la fecha de reverificación se queda en la página,
+  // que es donde el lector la necesita y donde ya estaba. De paso el mantenimiento de PassCard
+  // dice «+ IVA», como su cartilla: los $ 133,75 son antes de impuesto.
+  //
+  // De las dos que quedan, `/conectar` es área de cuenta y no busca a nadie.
+  // `/autos-usados-uruguay/comparar` es `noindex, follow` a propósito (lo declara su propia
+  // `useSeoMeta`), así que su descripción no llega a ningún SERP: es deuda de forma y no un defecto
+  // de clic, y por eso no se curó antes que las de arriba.
   '/autos-usados-uruguay/comparar',
   '/conectar',
-  '/tarjetas-de-credito-uruguay',
 ]
 
 /** Igual a la lista, por el mismo motivo que el de los títulos. Estuvo en 13 sobre una deuda de 11. */
-const MESSAGE_DESCRIPTION_OVER_BUDGET = 3
+const MESSAGE_DESCRIPTION_OVER_BUDGET = 2
 
 // El conteo real del 2026-11-20, por el mismo motivo que `MEASURABLE` en `seoTitleBudget.test.ts`:
 // si el piso fuera más bajo, una página podría dejar de leerse acá sin poner nada en rojo.

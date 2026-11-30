@@ -33,7 +33,8 @@ import pt from '../../i18n/locales/json/pt.json'
  *
  *   - `homeDescription` 227 (es), 198 (en), 157 (pt) — el peor del archivo, setenta y dos
  *     caracteres de más en español. Es la descripción de la HOME, la que se sirve cuando el payload
- *     del mercado no llega. RESERVADA: ver `DEUDA_DESCRIPCION_I18N`.
+ *     del mercado no llega. Estuvo reservada hasta el 2026-11-29 y se curó el 2026-11-30, el primer
+ *     día libre: con eso el pozo cierra en cero (ver `DEUDA_DESCRIPCION_I18N`).
  *   - `compareDescription` 195 (es), 176 (en), 184 (pt) — `/comparar`, pasada en los TRES idiomas.
  *     Abría por la etiqueta de formato («Compará la evolución histórica de la cotización del dólar y
  *     otras divisas entre varias casas de cambio de Uruguay en un mismo gráfico»), que es el renglón
@@ -126,14 +127,29 @@ const pageFileOf = (route: string) =>
  * 160, así que los dos presupuestos de la home se unifican en 155 cuando la ventana cierre.
  */
 const DEUDA_DESCRIPCION_I18N = [
+  // POZO PAGADO el 2026-11-30: ninguna clave `seo.*Description` sin parámetros se pasa de 155 en
+  // ninguno de los tres idiomas.
+  //
+  // Esa marca literal es la que `classes/revenueplan/debtFree.ts::parseStringList` busca para
+  // distinguir «este pozo se terminó» de su propio modo de fallar, que es devolver `[]` cuando no
+  // entiende la forma de la lista: sin la marca, una lista vacía sigue tirando excepción.
+  //
+  // La última era `homeDescription`, la descripción de la HOME y la peor del archivo (227 en
+  // español, 198 en inglés, 157 en portugués). Estuvo reservada por `home-descripcion-por-idioma`
+  // hasta ayer y se curó el primer día libre. Su defecto no era sólo el largo: decía dos veces lo
+  // mismo —«Cotización del dólar en Uruguay hoy» y después «la mejor cotización del dólar, euro,
+  // real y peso argentino en Montevideo y todo Uruguay»— y gastaba setenta caracteres en repetir
+  // la palabra que el lector acaba de escribir. Queda en 149/147/149 y dice lo que la home tiene y
+  // ninguna otra página pone al lado: las dos puntas (compra y venta), las casas que releva, que
+  // también están las del interior y cada cuánto se leen las pizarras.
+  //
   // El comentario va DENTRO de la lista por lo que `DEUDA_SIN_ENLACE` en `enlacesDeContexto.test.ts`
   // deja escrito: `classes/revenueplan/debtFree.ts::parseStringList` corta en el primer `\n]`, o sea
   // exige que el cierre abra su propia línea, y prettier aplasta a una sola línea cualquier array
   // que entre en 100 columnas salvo los que llevan un comentario.
-  '/',
 ]
 
-const I18N_DESCRIPTION_OVER_BUDGET = 1
+const I18N_DESCRIPTION_OVER_BUDGET = 0
 
 describe('las descripciones que viven en i18n también entran en el SERP', () => {
   const KEYS = Object.keys(I18N_DESCRIPTION_ROUTES) as (keyof typeof I18N_DESCRIPTION_ROUTES)[]

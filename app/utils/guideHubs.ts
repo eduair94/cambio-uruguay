@@ -1263,6 +1263,12 @@ export const guideHubs: readonly GuideHub[] = [
         to: '/denunciar-trabajo-en-negro-uruguay',
       },
       {
+        label: 'Trabajo zafral o de temporada',
+        description:
+          'Aguinaldo, licencia y vacacional se cobran; la indemnización por despido, no.',
+        to: '/trabajo-zafral-uruguay',
+      },
+      {
         label: 'Qué empresa abrir',
         description: 'Para facturar como unipersonal o empresa.',
         to: '/que-empresa-abrir-uruguay',

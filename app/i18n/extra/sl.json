@@ -843,7 +843,7 @@
     "homeTitle": "Dolar danes v Urugvaju: primerjajte več kot 40 tečajev",
     "homeTitleLive": "Dolar v Urugvaju danes: od $U {sell}",
     "homeDescriptionLive": "Dolar v Urugvaju danes: kupite od $U {sell} ali prodajte do $U {buy} v menjalnicah {count}, posodablja se vsakih 10 minut. Prav tako evro, real in argentinski peso.",
-    "homeDescription": "Menjalni tečaj dolarja v Urugvaju se danes posodablja vsakih 10 minut. Primerjajte nakupne in prodajne cene pri več kot 40 menjalnicah. Poiščite najboljše tečaje USD, EUR, BRL in ARS v Montevideu in celotnem Urugvaju.",
+    "homeDescription": "Nakup in prodaja dolarjev pri več kot 40 menjalnicah v Montevideu in preostalem Urugvaju, osvežujejo se vsakih 10 minut. Prav tako evro, real in peso.",
     "homeKeywords": "menjalni tečaj dolarja Urugvaj, USD za UYU, menjalnica Urugvaj, menjalnice Urugvaj, nakup dolarjev Urugvaj, prodaja dolarjev Urugvaj, tečaj dolarja Montevideo, menjalni tečaj BROU, najboljši menjalni tečaj Urugvaj",
     "advancedTitle": "Napredna primerjava dolarjev v Urugvaju",
     "advancedDescription": "Napreden pregled urugvajskega primerjalnika menjalnic: filtrirajte hiše in valute, oglejte si zemljevid poslovalnic in poiščite najboljši tečaj USD, EUR in BRL v realnem času.",
@@ -1767,6 +1767,7 @@
     "vivirCon25000": "Ali lahko živiš z 25.000 pesosi?",
     "vivirSalarioMinimo": "Živeti z minimalno plačo",
     "trabajoEnNegro": "Prijavite delo na črno",
+    "trabajoZafral": "Sezonsko (zafral) delo",
     "cobroNoAutorizado": "Breme, ki ga nisem nikoli odobril",
     "aQuienLeReclamo": "Kje vložiti pritožbo",
     "compensacionCorteDeLuz": "Odškodnina za izpad električne energije",
@@ -2485,7 +2486,7 @@
     },
     "drafts": {
       "title": "Kaj bi odgovorilo",
-      "subtitle": "Odgovori, ki jih je bot pripravil in so prestali vsa preverjanja – podatki o viru, pregledovalec, ki potrjuje, da stran odgovori na vprašanje, aktivna povezava – vendar niso bili nikoli poslani: račun ne sme objavljati na Redditu. Besedilo je točno takšno, kot bi bilo objavljeno, če ne bi bilo urejeno.",
+      "subtitle": "Odgovori, ki jih je bot pripravil in so prestali vsa preverjanja – podatki z viri, pregledovalec, ki potrjuje, da stran odgovarja na vprašanje, povezava v živo – vendar niso bili nikoli poslani: račun ne sme objavljati na Redditu. Besedilo je točno takšno, kot bi bilo objavljeno, če ne bi bilo urejeno.",
       "badge": "Ni poslano",
       "more": "Prikaži več {n}"
     },

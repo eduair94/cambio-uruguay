@@ -843,7 +843,7 @@
     "homeTitle": "Dolar astăzi în Uruguay: comparați peste 40 de rate",
     "homeTitleLive": "Dolar în Uruguay astăzi: de la $U {sell}",
     "homeDescriptionLive": "Dolar în Uruguay astăzi: cumpărați de la $U {sell} sau vindeți până la $U {buy} la casele de schimb valutar {count}, actualizat la fiecare 10 minute. De asemenea, euro, real și peso argentinian.",
-    "homeDescription": "Cursul de schimb al dolarului în Uruguay este actualizat astăzi la fiecare 10 minute. Comparați prețurile de cumpărare și vânzare de la peste 40 de case de schimb valutar. Găsiți cele mai bune cursuri USD, EUR, BRL și ARS în Montevideo și în tot Uruguayul.",
+    "homeDescription": "Cumpărați și vindeți cursuri de schimb valutar pentru dolari de la peste 40 de case de schimb valutar din Montevideo și din restul Uruguayului, actualizate la fiecare 10 minute. De asemenea, euro, real și peso.",
     "homeKeywords": "curs de schimb dolar uruguay, USD către UYU, schimb valutar uruguay, case de schimb valutar uruguay, cumpărați dolari uruguay, vindeți dolari uruguay, curs dolar montevideo, curs de schimb BROU, cel mai bun curs de schimb uruguay",
     "advancedTitle": "Comparație avansată cu dolari în Uruguay",
     "advancedDescription": "Vizualizare avansată a comparatorului de schimb valutar din Uruguay: filtrați casele și valutele, consultați harta sucursalelor și găsiți cel mai bun curs USD, EUR și BRL în timp real.",
@@ -1767,6 +1767,7 @@
     "vivirCon25000": "Poți trăi cu 25.000 de pesos?",
     "vivirSalarioMinimo": "Viața cu salariul minim",
     "trabajoEnNegro": "Raportați munca nedeclarată",
+    "trabajoZafral": "Muncă sezonieră (zafral)",
     "cobroNoAutorizado": "O taxă pe care nu am autorizat-o niciodată",
     "aQuienLeReclamo": "Unde se poate depune o plângere",
     "compensacionCorteDeLuz": "Compensații pentru întreruperi de curent",
@@ -2485,7 +2486,7 @@
     },
     "drafts": {
       "title": "Ce ar fi răspuns",
-      "subtitle": "Răspunsuri redactate de bot care au trecut toate verificările — cifre furnizate, un recenzent care confirmă că pagina răspunde la întrebare, un link activ — dar care nu au fost niciodată trimise: contul nu are voie să posteze pe Reddit. Textul este exact ceea ce ar fi trebuit să fie trimis, needitat.",
+      "subtitle": "Răspunsuri elaborate de bot care au trecut toate verificările — cifre furnizate, un recenzent care confirmă că pagina răspunde la întrebare, un link activ — dar care nu au fost niciodată trimise: contul nu are voie să posteze pe Reddit. Textul este exact ceea ce ar fi trebuit să fie trimis, needitat.",
       "badge": "Netrimis",
       "more": "Arată mai mult {n}"
     },

@@ -67,6 +67,7 @@ export const RELATED_INLINE_ROUTES: readonly string[] = Object.freeze([
   '/renunciar-al-trabajo-uruguay',
   '/sala-vip-aeropuerto-uruguay',
   '/trabajo-para-menores-de-edad-uruguay',
+  '/trabajo-zafral-uruguay',
   '/valor-catastral-uruguay',
 ])
 
