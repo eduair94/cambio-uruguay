@@ -96,28 +96,30 @@
         más altas que las locales: están en la tabla, en las filas del Point.
       </p>
       <div class="table-wrap">
-        <VTable density="comfortable" class="cu-mobile-cards">
-          <thead>
-            <tr>
-              <th scope="col">Medio</th>
-              <th scope="col">Cómo paga el cliente</th>
-              <th scope="col">Plazo</th>
-              <th scope="col">Comisión (+ IVA)</th>
-              <th scope="col">Te quedan de $ 1.000</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="(row, i) in MP_FEES" :key="i">
-              <td data-label="Medio" class="font-weight-medium">{{ row.label }}</td>
-              <td data-label="Cómo paga el cliente">{{ row.payer }}</td>
-              <td data-label="Plazo">{{ row.release }}</td>
-              <td data-label="Comisión (+ IVA)">{{ pctLabel(row.pct) }} %</td>
-              <td data-label="Te quedan de $ 1.000" class="font-weight-medium">
-                {{ formatUYU(feeForSale(1000, row.pct)?.net ?? 0) }}
-              </td>
-            </tr>
-          </tbody>
-        </VTable>
+        <TableTools label="la tabla de comisiones">
+          <VTable density="comfortable" class="cu-mobile-cards">
+            <thead>
+              <tr>
+                <th scope="col">Medio</th>
+                <th scope="col">Cómo paga el cliente</th>
+                <th scope="col">Plazo</th>
+                <th scope="col">Comisión (+ IVA)</th>
+                <th scope="col">Te quedan de $ 1.000</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="(row, i) in MP_FEES" :key="i">
+                <td data-label="Medio" class="font-weight-medium">{{ row.label }}</td>
+                <td data-label="Cómo paga el cliente">{{ row.payer }}</td>
+                <td data-label="Plazo">{{ row.release }}</td>
+                <td data-label="Comisión (+ IVA)">{{ pctLabel(row.pct) }} %</td>
+                <td data-label="Te quedan de $ 1.000" class="font-weight-medium">
+                  {{ formatUYU(feeForSale(1000, row.pct)?.net ?? 0) }}
+                </td>
+              </tr>
+            </tbody>
+          </VTable>
+        </TableTools>
       </div>
     </section>
 

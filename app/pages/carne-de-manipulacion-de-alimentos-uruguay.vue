@@ -45,47 +45,49 @@
       </p>
 
       <VCard variant="flat" class="table-card pa-0">
-        <VTable class="cu-mobile-cards" density="comfortable">
-          <thead>
-            <tr>
-              <th>Departamento</th>
-              <th>Cuánto sale</th>
-              <th>Cuánto dura</th>
-              <th>Cómo se hace</th>
-              <th>La letra chica</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="row in departments" :key="row.department">
-              <td data-label="Departamento" class="font-weight-medium">
-                {{ row.department }}
-                <span class="d-block text-caption text-medium-emphasis">
-                  {{ row.documentName }}
-                </span>
-              </td>
-              <td data-label="Cuánto sale" :class="row.costKind === 'sin-costo' ? 'is-free' : ''">
-                {{ row.cost }}
-              </td>
-              <td data-label="Cuánto dura">{{ validityLabel(row.validityYears) }}</td>
-              <td data-label="Cómo se hace">{{ channelLabel(row.channel) }}</td>
-              <td data-label="La letra chica" class="cu-cell-prose text-medium-emphasis">
-                {{ row.note }}
-                <span class="d-block mt-2">
-                  <a
-                    :href="sourceFor(row.sourceIndex).url"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    >{{ sourceLabel(row.sourceKind).link }}</a
-                  >
-                  <template v-if="row.updatedAt">
-                    — {{ sourceLabel(row.sourceKind).dated }} {{ shortDate(row.updatedAt) }}
-                  </template>
-                  <template v-else> — sin fecha de actualización publicada </template>
-                </span>
-              </td>
-            </tr>
-          </tbody>
-        </VTable>
+        <TableTools>
+          <VTable class="cu-mobile-cards" density="comfortable">
+            <thead>
+              <tr>
+                <th>Departamento</th>
+                <th>Cuánto sale</th>
+                <th>Cuánto dura</th>
+                <th>Cómo se hace</th>
+                <th>La letra chica</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="row in departments" :key="row.department">
+                <td data-label="Departamento" class="font-weight-medium">
+                  {{ row.department }}
+                  <span class="d-block text-caption text-medium-emphasis">
+                    {{ row.documentName }}
+                  </span>
+                </td>
+                <td data-label="Cuánto sale" :class="row.costKind === 'sin-costo' ? 'is-free' : ''">
+                  {{ row.cost }}
+                </td>
+                <td data-label="Cuánto dura">{{ validityLabel(row.validityYears) }}</td>
+                <td data-label="Cómo se hace">{{ channelLabel(row.channel) }}</td>
+                <td data-label="La letra chica" class="cu-cell-prose text-medium-emphasis">
+                  {{ row.note }}
+                  <span class="d-block mt-2">
+                    <a
+                      :href="sourceFor(row.sourceIndex).url"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      >{{ sourceLabel(row.sourceKind).link }}</a
+                    >
+                    <template v-if="row.updatedAt">
+                      — {{ sourceLabel(row.sourceKind).dated }} {{ shortDate(row.updatedAt) }}
+                    </template>
+                    <template v-else> — sin fecha de actualización publicada </template>
+                  </span>
+                </td>
+              </tr>
+            </tbody>
+          </VTable>
+        </TableTools>
       </VCard>
 
       <VAlert type="info" variant="tonal" density="comfortable" class="table-alert">

@@ -244,32 +244,34 @@
         en <code>GET /regional/sources</code> y trae la URL de cada original—. Si además nos
         mencionás, mejor, pero lo importante es lo primero.
       </p>
-      <VTable density="comfortable" class="cu-mobile-cards">
-        <thead>
-          <tr>
-            <th>id</th>
-            <th>Fuente</th>
-            <th>País</th>
-            <th>Acceso</th>
-            <th>Qué aporta</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr v-for="source in catalogue" :key="source.id">
-            <td data-label="id">
-              <code>{{ source.id }}</code>
-            </td>
-            <td data-label="Fuente">
-              <a :href="source.url" target="_blank" rel="noopener noreferrer nofollow">{{
-                source.name
-              }}</a>
-            </td>
-            <td data-label="País">{{ source.global ? 'Global' : source.country }}</td>
-            <td data-label="Acceso">{{ source.access === 'api' ? 'API' : 'Scraping' }}</td>
-            <td data-label="Qué aporta" class="text-body-2">{{ source.covers }}</td>
-          </tr>
-        </tbody>
-      </VTable>
+      <TableTools>
+        <VTable density="comfortable" class="cu-mobile-cards">
+          <thead>
+            <tr>
+              <th>id</th>
+              <th>Fuente</th>
+              <th>País</th>
+              <th>Acceso</th>
+              <th>Qué aporta</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="source in catalogue" :key="source.id">
+              <td data-label="id">
+                <code>{{ source.id }}</code>
+              </td>
+              <td data-label="Fuente">
+                <a :href="source.url" target="_blank" rel="noopener noreferrer nofollow">{{
+                  source.name
+                }}</a>
+              </td>
+              <td data-label="País">{{ source.global ? 'Global' : source.country }}</td>
+              <td data-label="Acceso">{{ source.access === 'api' ? 'API' : 'Scraping' }}</td>
+              <td data-label="Qué aporta" class="text-body-2">{{ source.covers }}</td>
+            </tr>
+          </tbody>
+        </VTable>
+      </TableTools>
     </section>
 
     <!-- 6. Límites -->

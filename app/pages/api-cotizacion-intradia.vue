@@ -260,37 +260,39 @@
           </VCol>
         </VRow>
 
-        <VTable density="comfortable" class="cu-mobile-cards">
-          <thead>
-            <tr>
-              <th>Casa</th>
-              <th class="text-right">Apertura (venta)</th>
-              <th class="text-right">Último (venta)</th>
-              <th class="text-right">Mín · Máx</th>
-              <th class="text-right">Variación</th>
-              <th class="text-right">Cambios</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="row in movers" :key="`${row.origin}-${row.type}`">
-              <td data-label="Casa">
-                <span class="font-weight-medium">{{ row.houseName }}</span>
-                <span v-if="row.type" class="text-caption text-medium-emphasis">
-                  · {{ row.type }}</span
-                >
-              </td>
-              <td data-label="Apertura (venta)" class="text-right">{{ money(row.openSell) }}</td>
-              <td data-label="Último (venta)" class="text-right">{{ money(row.lastSell) }}</td>
-              <td data-label="Mín · Máx" class="text-right text-no-wrap">
-                {{ money(row.lowSell) }} · {{ money(row.highSell) }}
-              </td>
-              <td data-label="Variación" class="text-right">
-                <span :class="deltaClass(row.sellChange)">{{ delta(row.sellChange) }}</span>
-              </td>
-              <td data-label="Cambios" class="text-right">{{ row.changes }}</td>
-            </tr>
-          </tbody>
-        </VTable>
+        <TableTools>
+          <VTable density="comfortable" class="cu-mobile-cards">
+            <thead>
+              <tr>
+                <th>Casa</th>
+                <th class="text-right">Apertura (venta)</th>
+                <th class="text-right">Último (venta)</th>
+                <th class="text-right">Mín · Máx</th>
+                <th class="text-right">Variación</th>
+                <th class="text-right">Cambios</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="row in movers" :key="`${row.origin}-${row.type}`">
+                <td data-label="Casa">
+                  <span class="font-weight-medium">{{ row.houseName }}</span>
+                  <span v-if="row.type" class="text-caption text-medium-emphasis">
+                    · {{ row.type }}</span
+                  >
+                </td>
+                <td data-label="Apertura (venta)" class="text-right">{{ money(row.openSell) }}</td>
+                <td data-label="Último (venta)" class="text-right">{{ money(row.lastSell) }}</td>
+                <td data-label="Mín · Máx" class="text-right text-no-wrap">
+                  {{ money(row.lowSell) }} · {{ money(row.highSell) }}
+                </td>
+                <td data-label="Variación" class="text-right">
+                  <span :class="deltaClass(row.sellChange)">{{ delta(row.sellChange) }}</span>
+                </td>
+                <td data-label="Cambios" class="text-right">{{ row.changes }}</td>
+              </tr>
+            </tbody>
+          </VTable>
+        </TableTools>
         <p class="text-caption text-medium-emphasis mt-3 mb-0">
           Día {{ snapshot.date }} (America/Montevideo) · leído {{ readAt }} ·
           {{ snapshot.series.length }} cotizaciones públicas de {{ snapshot.code

@@ -1,0 +1,165 @@
+// Lo que `components/TableTools.vue` necesita saber de una tabla para ordenarla y filtrarla,
+// sin navegador: cómo se lee una celda como número, cómo se comparan dos filas y qué columnas
+// sirven de filtro. El componente lee el texto de las celdas ya dibujadas y le pasa eso acá.
+//
+// La tabla se lee por su TEXTO, no por sus datos, porque es lo único que tienen en común las
+// ~500 tablas del sitio: unas salen de un `v-for`, otras están escritas a mano. Una celda cuyo
+// texto no alcanza («instante», «sin costo») declara su valor con `data-sort`.
+
+/** El texto como lo compara un lector: minúsculas, sin tildes, espacios simples. */
+export function normalizeTableText(raw: string): string {
+  return raw.normalize('NFD').replace(/\p{M}/gu, '').replace(/\s+/g, ' ').trim().toLowerCase()
+}
+
+// Lo que puede venir antes de la cifra sin que deje de ser una cifra: la moneda, un signo, un
+// «desde». Si antes del primer dígito queda otra palabra, el número es parte de una frase
+// («Hasta en 12 cuotas», «Ley 19.210») y la celda es texto.
+const BEFORE_A_FIGURE =
+  /us\$|u\$s|r\$|usd|uyu|eur|ars|brl|ui|ur|bpc|desde|hasta|aprox\.?|[$€~≈+\-(×x]/gi
+
+/**
+ * El valor numérico de una celda escrita a la uruguaya: «$ 1.234,56», «3,59 %», «UYU 956,20»,
+ * «− $ 101», «21 días», «30/11/2026». `null` cuando la celda es texto o está vacía.
+ */
+export function parseTableValue(raw: string): number | null {
+  // El menos tipográfico y las rayas, como el guion que son para la cuenta.
+  const text = raw
+    .replace(/\p{Pd}|−/gu, '-')
+    .replace(/\s+/g, ' ')
+    .trim()
+  if (!text) return null
+
+  const date = /^(\d{1,2})\/(\d{1,2})\/(\d{4})(?!\d)/.exec(text)
+  if (date) return Date.UTC(Number(date[3]), Number(date[2]) - 1, Number(date[1]))
+
+  const match = /\d[\d.,]*/.exec(text)
+  if (!match) return null
+  const before = text.slice(0, match.index)
+  if (/\p{L}/u.test(before.replace(BEFORE_A_FIGURE, ''))) return null
+
+  let digits = match[0].replace(/[.,]+$/, '')
+  const dot = digits.lastIndexOf('.')
+  const comma = digits.lastIndexOf(',')
+  if (dot >= 0 && comma >= 0) {
+    // El último separador es el decimal: «1.234,56» acá, «1,234.56» en una fuente en inglés.
+    digits = comma > dot ? digits.replaceAll('.', '').replace(',', '.') : digits.replaceAll(',', '')
+  } else if (comma >= 0) {
+    digits = digits.replace(',', '.')
+  } else if (/^\d{1,3}(?:\.\d{3})+$/.test(digits)) {
+    // Sólo puntos y en grupos de tres: miles («21.815 avisos»). «2.04» es un decimal.
+    digits = digits.replaceAll('.', '')
+  }
+  const value = Number(digits)
+  if (!Number.isFinite(value)) return null
+  return before.includes('-') ? -value : value
+}
+
+/** Una celda que dice «no hay dato»: una raya, puntos, «n/d». No es un valor de la columna. */
+export function isBlankTableCell(text: string): boolean {
+  return /^[\s\p{Pd}−·.…]*$/u.test(text) || /^(?:n\/[da]|s\/d|sin datos?)$/i.test(text.trim())
+}
+
+export interface TableCell {
+  /** El texto visible, con espacios simples. */
+  text: string
+  /** `data-sort` si la celda lo declara; si no, lo que se lea del texto. */
+  value: number | null
+}
+
+export interface TableColumn {
+  index: number
+  label: string
+  /** La mayoría de sus celdas son cifras: se ordena por valor y no ofrece filtro. */
+  numeric: boolean
+  /** Tiene al menos dos valores distintos: ordenarla cambia algo. */
+  sortable: boolean
+  /** Sus valores, si son pocos y se repiten: las opciones de un filtro. Vacío si no sirve. */
+  options: string[]
+}
+
+const MAX_OPTIONS = 6
+const MAX_OPTION_LENGTH = 32
+const MAX_FILTER_COLUMNS = 3
+
+/**
+ * Qué se puede hacer con cada columna. Es numérica con 60 % de cifras entre sus celdas no vacías
+ * (una columna de plazos con un «instante» sigue siendo de plazos). Sirve de filtro una columna
+ * de texto con 2 a 6 valores que se repiten: con siete marcas distintas en siete filas, elegir
+ * una es lo mismo que buscarla.
+ */
+export function describeTableColumns(labels: string[], rows: TableCell[][]): TableColumn[] {
+  const count = Math.max(labels.length, ...rows.map(row => row.length), 0)
+  const columns: TableColumn[] = []
+  let filters = 0
+  for (let index = 0; index < count; index++) {
+    // Una raya no cuenta ni a favor ni en contra: una columna de notas donde la mitad de las
+    // tiendas no tiene nota sigue siendo una columna de notas.
+    const cells = rows
+      .map(row => row[index])
+      .filter((cell): cell is TableCell => !!cell && !isBlankTableCell(cell.text))
+    const figures = cells.filter(cell => cell.value !== null).length
+    const numeric = figures >= 2 && figures / cells.length >= 0.6
+    const distinct = new Map<string, string>()
+    for (const cell of cells) {
+      const id = normalizeTableText(cell.text)
+      if (!distinct.has(id)) distinct.set(id, cell.text)
+    }
+    const filterable =
+      !numeric &&
+      filters < MAX_FILTER_COLUMNS &&
+      distinct.size >= 2 &&
+      distinct.size <= MAX_OPTIONS &&
+      cells.length >= distinct.size * 2 &&
+      [...distinct.values()].every(text => text.length <= MAX_OPTION_LENGTH)
+    if (filterable) filters++
+    columns.push({
+      index,
+      label: labels[index]?.trim() || '',
+      numeric,
+      sortable: distinct.size >= 2,
+      options: filterable ? [...distinct.values()] : [],
+    })
+  }
+  return columns
+}
+
+/**
+ * El orden de dos celdas de una columna. Lo que no tiene valor (un guion, una celda vacía, un
+ * texto en una columna de cifras) va SIEMPRE al final, suba o baje el orden: el lector ordena
+ * para ver primero lo más barato o lo más caro, no lo que falta.
+ */
+export function compareTableCells(
+  a: TableCell | undefined,
+  b: TableCell | undefined,
+  numeric: boolean,
+  direction: 'asc' | 'desc'
+): number {
+  const sign = direction === 'asc' ? 1 : -1
+  if (numeric) {
+    const x = a?.value ?? null
+    const y = b?.value ?? null
+    if (x === null || y === null) return x === y ? 0 : x === null ? 1 : -1
+    return (x - y) * sign
+  }
+  const x = isBlankTableCell(a?.text ?? '') ? '' : a!.text
+  const y = isBlankTableCell(b?.text ?? '') ? '' : b!.text
+  if (!x || !y) return x === y ? 0 : x ? -1 : 1
+  return x.localeCompare(y, 'es', { numeric: true, sensitivity: 'base' }) * sign
+}
+
+/** ¿La fila pasa la búsqueda y los filtros elegidos? `picked` va por índice de columna. */
+export function tableRowMatches(
+  cells: TableCell[],
+  query: string,
+  picked: Record<number, string | undefined>
+): boolean {
+  for (const [index, option] of Object.entries(picked)) {
+    if (!option) continue
+    if (normalizeTableText(cells[Number(index)]?.text ?? '') !== normalizeTableText(option))
+      return false
+  }
+  const words = normalizeTableText(query).split(' ').filter(Boolean)
+  if (!words.length) return true
+  const text = normalizeTableText(cells.map(cell => cell.text).join(' '))
+  return words.every(word => text.includes(word))
+}

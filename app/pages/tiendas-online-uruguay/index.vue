@@ -67,57 +67,62 @@ FORM: Read mode. Filters are client state only; the table itself is server-rende
         Orden alfabético. Tocá el nombre de una tienda con ficha propia para ver su detalle.
       </p>
 
-      <VTable class="cu-mobile-cards tiendas-table" density="comfortable">
-        <thead>
-          <tr>
-            <th scope="col">Tienda</th>
-            <th scope="col">Rubros</th>
-            <th scope="col">En línea desde</th>
-            <th scope="col">Trustpilot</th>
-            <th scope="col">Google</th>
-            <th scope="col">Menciones en Reddit</th>
-            <th scope="col">Ofertas en nuestros catálogos</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr v-for="store in filteredStores" :key="store.key">
-            <td data-label="" class="font-weight-medium">
-              <NuxtLink
-                v-if="store.hasProfile"
-                :to="localePath(`/tiendas-online-uruguay/${store.key}`)"
-                class="tiendas-link"
+      <TableTools>
+        <VTable class="cu-mobile-cards tiendas-table" density="comfortable">
+          <thead>
+            <tr>
+              <th scope="col">Tienda</th>
+              <th scope="col">Rubros</th>
+              <th scope="col">En línea desde</th>
+              <th scope="col">Trustpilot</th>
+              <th scope="col">Google</th>
+              <th scope="col">Menciones en Reddit</th>
+              <th scope="col">Ofertas en nuestros catálogos</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="store in filteredStores" :key="store.key">
+              <td data-label="" class="font-weight-medium">
+                <NuxtLink
+                  v-if="store.hasProfile"
+                  :to="localePath(`/tiendas-online-uruguay/${store.key}`)"
+                  class="tiendas-link"
+                >
+                  {{ store.name }}
+                </NuxtLink>
+                <template v-else>{{ store.name }}</template>
+              </td>
+              <td data-label="Rubros">{{ rubroLabel(store.rubros) }}</td>
+              <td
+                data-label="En línea desde"
+                :data-sort="store.since ? new Date(store.since).getTime() : undefined"
               >
-                {{ store.name }}
-              </NuxtLink>
-              <template v-else>{{ store.name }}</template>
-            </td>
-            <td data-label="Rubros">{{ rubroLabel(store.rubros) }}</td>
-            <td data-label="En línea desde">
-              {{ store.since ? storeFormatDate(store.since) : '—' }}
-            </td>
-            <td data-label="Trustpilot">
-              {{
-                store.trustpilot
-                  ? `${storeEsDecimal(store.trustpilot.score)}/5 (${storeEsCount(store.trustpilot.reviews)})`
-                  : '—'
-              }}
-            </td>
-            <td data-label="Google">
-              {{
-                store.google
-                  ? `${storeEsDecimal(store.google.rating)}/5 (${storeEsCount(store.google.reviews)})`
-                  : '—'
-              }}
-            </td>
-            <td data-label="Menciones en Reddit">
-              {{ redditCell(store) }}
-            </td>
-            <td data-label="Ofertas en nuestros catálogos">
-              {{ store.catalogOffers != null ? storeEsCount(store.catalogOffers) : '—' }}
-            </td>
-          </tr>
-        </tbody>
-      </VTable>
+                {{ store.since ? storeFormatDate(store.since) : '—' }}
+              </td>
+              <td data-label="Trustpilot">
+                {{
+                  store.trustpilot
+                    ? `${storeEsDecimal(store.trustpilot.score)}/5 (${storeEsCount(store.trustpilot.reviews)})`
+                    : '—'
+                }}
+              </td>
+              <td data-label="Google">
+                {{
+                  store.google
+                    ? `${storeEsDecimal(store.google.rating)}/5 (${storeEsCount(store.google.reviews)})`
+                    : '—'
+                }}
+              </td>
+              <td data-label="Menciones en Reddit">
+                {{ redditCell(store) }}
+              </td>
+              <td data-label="Ofertas en nuestros catálogos">
+                {{ store.catalogOffers != null ? storeEsCount(store.catalogOffers) : '—' }}
+              </td>
+            </tr>
+          </tbody>
+        </VTable>
+      </TableTools>
       <p v-if="!filteredStores.length" class="empty-note">
         Ninguna tienda del registro coincide con ese filtro.
       </p>

@@ -61,34 +61,40 @@
         </a>
       </VCard>
 
-      <VTable class="transfer-table cu-mobile-cards" density="comfortable">
-        <thead>
-          <tr>
-            <th>Departamento</th>
-            <th class="text-right">Importe que publica</th>
-            <th>Qué cubre</th>
-            <th>Turno</th>
-            <th>Ficha actualizada</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr v-for="dept in CAR_TRANSFER_DEPARTMENTS" :key="dept.slug">
-            <td data-label="Departamento">
-              <span class="font-weight-medium">{{ dept.departamento }}</span>
-            </td>
-            <td data-label="Importe que publica" class="text-right text-no-wrap">
-              <VChip :color="dept.arancel === null ? 'grey' : 'info'" variant="tonal" size="small">
-                {{ dept.arancel === null ? 'No publica' : pesos(dept.arancel) }}
-              </VChip>
-            </td>
-            <td data-label="Qué cubre">{{ dept.arancelCubre }}</td>
-            <td data-label="Turno">{{ TURNO_LABEL[dept.turno] }}</td>
-            <td data-label="Ficha actualizada" class="text-no-wrap">
-              {{ fecha(dept.fichaUpdatedAt) }}
-            </td>
-          </tr>
-        </tbody>
-      </VTable>
+      <TableTools>
+        <VTable class="transfer-table cu-mobile-cards" density="comfortable">
+          <thead>
+            <tr>
+              <th>Departamento</th>
+              <th class="text-right">Importe que publica</th>
+              <th>Qué cubre</th>
+              <th>Turno</th>
+              <th>Ficha actualizada</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="dept in CAR_TRANSFER_DEPARTMENTS" :key="dept.slug">
+              <td data-label="Departamento">
+                <span class="font-weight-medium">{{ dept.departamento }}</span>
+              </td>
+              <td data-label="Importe que publica" class="text-right text-no-wrap">
+                <VChip
+                  :color="dept.arancel === null ? 'grey' : 'info'"
+                  variant="tonal"
+                  size="small"
+                >
+                  {{ dept.arancel === null ? 'No publica' : pesos(dept.arancel) }}
+                </VChip>
+              </td>
+              <td data-label="Qué cubre">{{ dept.arancelCubre }}</td>
+              <td data-label="Turno">{{ TURNO_LABEL[dept.turno] }}</td>
+              <td data-label="Ficha actualizada" class="text-no-wrap">
+                {{ fecha(dept.fichaUpdatedAt) }}
+              </td>
+            </tr>
+          </tbody>
+        </VTable>
+      </TableTools>
 
       <VCard class="note-card pa-5 mt-6" variant="flat">
         <div class="d-flex align-start">
@@ -110,37 +116,39 @@
         un veredicto: si vas a presentarte, la ficha de tu departamento manda.
       </p>
 
-      <VTable class="transfer-table cu-mobile-cards" density="comfortable">
-        <thead>
-          <tr>
-            <th>Requisito</th>
-            <th class="text-center">Fichas que lo piden</th>
-            <th>Departamentos</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr v-for="req in requisitoRows" :key="req.field">
-            <td data-label="Requisito">
-              <span class="font-weight-medium">{{ req.label }}</span>
-            </td>
-            <td data-label="Fichas que lo piden" class="text-center text-no-wrap">
-              <VChip
-                :color="req.count === cubiertos ? 'success' : 'info'"
-                variant="tonal"
-                size="small"
-              >
-                {{ req.count }} de {{ cubiertos }}
-              </VChip>
-            </td>
-            <td data-label="Departamentos">
-              {{ req.quienes }}
-              <span v-if="req.condicionales" class="text-medium-emphasis">
-                · en algún caso: {{ req.condicionales }}
-              </span>
-            </td>
-          </tr>
-        </tbody>
-      </VTable>
+      <TableTools>
+        <VTable class="transfer-table cu-mobile-cards" density="comfortable">
+          <thead>
+            <tr>
+              <th>Requisito</th>
+              <th class="text-center">Fichas que lo piden</th>
+              <th>Departamentos</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="req in requisitoRows" :key="req.field">
+              <td data-label="Requisito">
+                <span class="font-weight-medium">{{ req.label }}</span>
+              </td>
+              <td data-label="Fichas que lo piden" class="text-center text-no-wrap">
+                <VChip
+                  :color="req.count === cubiertos ? 'success' : 'info'"
+                  variant="tonal"
+                  size="small"
+                >
+                  {{ req.count }} de {{ cubiertos }}
+                </VChip>
+              </td>
+              <td data-label="Departamentos">
+                {{ req.quienes }}
+                <span v-if="req.condicionales" class="text-medium-emphasis">
+                  · en algún caso: {{ req.condicionales }}
+                </span>
+              </td>
+            </tr>
+          </tbody>
+        </VTable>
+      </TableTools>
     </section>
 
     <!-- Lo propio de cada ficha -->
