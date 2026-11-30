@@ -1689,6 +1689,10 @@
           "label": "Tarjetas de crédito"
         },
         {
+          "to": "/tarjetas-sin-recibo-de-sueldo-uruguay",
+          "label": "Tarjetas sin recibo de sueldo"
+        },
+        {
           "to": "/me-cobran-algo-que-no-autorice",
           "label": "Me cobran algo que no autoricé"
         },

@@ -1871,6 +1871,7 @@
     "tarjetasSocio": "Jäsenyyden etukortit",
     "tarjetas": "Luottokortit (tasoluettelo)",
     "tarjetasDebito": "Debit-kortit (tasoluettelo)",
+    "tarjetasSinRecibo": "Kortit ilman palkkakuittia",
     "limiteEfectivo": "Käteismaksuraja (laki 19,210)",
     "cheques": "Sekit: määräajat ja palautukset",
     "cuentaRemunerada": "Korkoa kerryttävät tilit (käyttämättömän saldon tuotto)",

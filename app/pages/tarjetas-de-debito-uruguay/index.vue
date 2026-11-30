@@ -313,6 +313,13 @@
         :items="tierItems"
         aria-label="Tier list de tarjetas disponibles en Uruguay"
       />
+      <p class="text-body-2 mt-3 mb-0">
+        ¿No cobrás sueldo en un banco? Varias de las de arriba se sacan sólo con la cédula o con una
+        cuenta que no pide recibo:
+        <NuxtLink :to="localePath('/tarjetas-sin-recibo-de-sueldo-uruguay')"
+          >tarjetas con beneficios sin recibo de sueldo</NuxtLink
+        >.
+      </p>
     </section>
 
     <!-- Kind filter -->
@@ -599,6 +606,14 @@
         </VBtn>
         <VBtn :to="localePath('/tarjetas-de-credito-uruguay')" variant="tonal" size="small">
           <VIcon start size="small">mdi-credit-card-multiple-outline</VIcon>Tarjetas de crédito
+        </VBtn>
+        <VBtn
+          :to="localePath('/tarjetas-sin-recibo-de-sueldo-uruguay')"
+          variant="tonal"
+          size="small"
+        >
+          <VIcon start size="small">mdi-card-account-details-star-outline</VIcon>Sin recibo de
+          sueldo
         </VBtn>
         <VBtn :to="localePath('/descuentos-con-tarjeta-uruguay')" variant="tonal" size="small">
           <VIcon start size="small">mdi-map-marker-radius-outline</VIcon>Mapa de descuentos

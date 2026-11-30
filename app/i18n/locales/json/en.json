@@ -1860,6 +1860,7 @@
     "tarjetasSocio": "Membership benefit cards",
     "tarjetas": "Credit cards (tier list)",
     "tarjetasDebito": "Debit cards (tier list)",
+    "tarjetasSinRecibo": "Cards without a payslip",
     "limiteEfectivo": "Cash payment limit (Law 19,210)",
     "cheques": "Cheques: deadlines and bounces",
     "cuentaRemunerada": "Interest-bearing accounts (idle balance yield)",

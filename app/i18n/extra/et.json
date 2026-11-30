@@ -1871,6 +1871,7 @@
     "tarjetasSocio": "Liikmelisuse soodustuskaardid",
     "tarjetas": "Krediitkaardid (tasemete loend)",
     "tarjetasDebito": "Deebetkaardid (tasemete loend)",
+    "tarjetasSinRecibo": "Kaardid ilma palgatõendita",
     "limiteEfectivo": "Sularahamaksete limiit (seadus 19,210)",
     "cheques": "Tšekid: tähtajad ja tagasilöögid",
     "cuentaRemunerada": "Intressikandvad kontod (tühja jäägi tootlus)",

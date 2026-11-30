@@ -1871,6 +1871,7 @@
     "tarjetasSocio": "Üyelik avantaj kartları",
     "tarjetas": "Kredi kartları (sıralama listesi)",
     "tarjetasDebito": "Banka kartları (sıralama listesi)",
+    "tarjetasSinRecibo": "Maaş bordrosu olmayan kartlar",
     "limiteEfectivo": "Nakit ödeme limiti (19.210 sayılı Kanun)",
     "cheques": "Çekler: Son teslim tarihleri ve karşılıksız çekler",
     "cuentaRemunerada": "Faiz getiren hesaplar (atıl bakiye getirisi)",

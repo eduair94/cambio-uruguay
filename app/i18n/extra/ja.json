@@ -1871,6 +1871,7 @@
     "tarjetasSocio": "会員特典カード",
     "tarjetas": "クレジットカード（ティアリスト）",
     "tarjetasDebito": "デビットカード（ティアリスト）",
+    "tarjetasSinRecibo": "給与明細のないカード",
     "limiteEfectivo": "現金支払限度額（法律第19,210号）",
     "cheques": "小切手：期限と不渡り",
     "cuentaRemunerada": "利息付き口座（遊休残高利回り）",

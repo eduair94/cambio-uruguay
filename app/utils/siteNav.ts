@@ -1122,6 +1122,32 @@ export const NAV_SECTIONS: readonly NavSection[] = Object.freeze([
         ],
       },
       {
+        // El que no cobra sueldo en un banco (independiente, freelancer del exterior, estudiante,
+        // informal) llega preguntando si hay tarjeta "sin recibo". Va pegado al ranking de débito
+        // porque la mitad de la respuesta es ese ranking: qué débito sacás sin sueldo y cuántos
+        // descuentos valen con él. La otra mitad, el crédito con certificado, RUT o garantía.
+        to: '/tarjetas-sin-recibo-de-sueldo-uruguay',
+        labelKey: 'nav.tarjetasSinRecibo',
+        icon: 'mdi-card-account-details-star-outline',
+        priority: 0.7,
+        changefreq: 'monthly',
+        fresh: true,
+        keywords: [
+          'tarjeta sin recibo de sueldo',
+          'tarjeta de credito sin recibo de sueldo uruguay',
+          'tarjeta con beneficios sin sueldo',
+          'tarjeta para monotributista',
+          'tarjeta de credito independiente uruguay',
+          'tarjeta para freelancer uruguay',
+          'tarjeta para estudiantes uruguay',
+          'oca blue metros',
+          'cuenta bancaria sin sueldo',
+          'descuentos con debito',
+          'certificado de ingresos tarjeta',
+          'tarjeta solo con cedula',
+        ],
+      },
+      {
         to: '/limite-de-efectivo-uruguay',
         labelKey: 'nav.limiteEfectivo',
         icon: 'mdi-cash-lock',

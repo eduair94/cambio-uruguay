@@ -1871,6 +1871,12 @@ export const guideHubs: readonly GuideHub[] = [
         to: '/tarjetas-de-credito-uruguay',
       },
       {
+        label: 'Tarjetas sin recibo de sueldo',
+        description:
+          'Puntos y descuentos para independientes, estudiantes y quien cobra de afuera.',
+        to: '/tarjetas-sin-recibo-de-sueldo-uruguay',
+      },
+      {
         label: 'Me cobran algo que no autoricé',
         description: 'Cómo frenar un cargo y a quién reclamar.',
         to: '/me-cobran-algo-que-no-autorice',

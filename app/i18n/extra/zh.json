@@ -1871,6 +1871,7 @@
     "tarjetasSocio": "会员福利卡",
     "tarjetas": "信用卡（分级列表）",
     "tarjetasDebito": "借记卡（等级列表）",
+    "tarjetasSinRecibo": "没有工资单的银行卡",
     "limiteEfectivo": "现金支付限额（第 19,210 号法律）",
     "cheques": "支票：截止日期和退票",
     "cuentaRemunerada": "计息账户（闲置余额收益）",

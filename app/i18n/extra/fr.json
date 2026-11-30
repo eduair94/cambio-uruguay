@@ -1871,6 +1871,7 @@
     "tarjetasSocio": "Cartes avantages membres",
     "tarjetas": "Cartes de crédit (classement par niveau)",
     "tarjetasDebito": "Cartes de débit (liste des niveaux)",
+    "tarjetasSinRecibo": "Cartes sans fiche de paie",
     "limiteEfectivo": "Limite de paiement en espèces (Loi 19.210)",
     "cheques": "Chèques : délais et rejets",
     "cuentaRemunerada": "Comptes rémunérés (rendement du solde inactif)",

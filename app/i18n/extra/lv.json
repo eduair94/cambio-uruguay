@@ -1871,6 +1871,7 @@
     "tarjetasSocio": "Dalības priekšrocību kartes",
     "tarjetas": "Kredītkartes (līmeņu saraksts)",
     "tarjetasDebito": "Debetkartes (līmeņu saraksts)",
+    "tarjetasSinRecibo": "Kartes bez algas lapas",
     "limiteEfectivo": "Skaidras naudas maksājumu limits (19.210. pants)",
     "cheques": "Čeki: termiņi un atgrieztie maksājumi",
     "cuentaRemunerada": "Procentus nesoši konti (nepietiekamā atlikuma ienesīgums)",

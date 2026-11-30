@@ -582,6 +582,11 @@ export const CONTENIDO_PATHS = new Set([
   "/prestamo-sin-recibo-de-sueldo-uruguay",
   "/prestamos-para-jubilados-uruguay",
   "/saldar-deudas-uruguay",
+  // 2026-11-30: nace `/tarjetas-sin-recibo-de-sueldo-uruguay` y entra clasificada en el mismo commit.
+  // Es la hermana de `/prestamo-sin-recibo-de-sueldo-uruguay` y lee como ella: cuatro tablas
+  // citadas de la página de cada emisor. Su único dato vivo, el conteo de descuentos con débito de
+  // `/api/bankos/analysis`, es una sección de la lectura, no una serie con texto alrededor.
+  "/tarjetas-sin-recibo-de-sueldo-uruguay",
   // 2026-11-20: nace `/carne-de-manipulacion-de-alimentos-uruguay` y entra clasificada, en el mismo
   // commit que la publica, que es lo que la deuda de `contenidoTramoParity.test.ts` pide de toda
   // pagina nueva de lectura larga. No pide NINGUN dato en vivo —su `<script setup>` no tiene un

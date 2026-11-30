@@ -433,9 +433,19 @@ export const CURATED: Readonly<Record<string, readonly string[]>> = Object.freez
   ],
   '/tarjetas-de-debito-uruguay': [
     '/tarjetas-de-credito-uruguay',
+    '/tarjetas-sin-recibo-de-sueldo-uruguay',
     '/cobrar-en-dolares-gastar-en-pesos',
     '/retirar-efectivo-uruguay',
     '/mejores-bancos-uruguay',
+  ],
+  // Quien no cobra sueldo: lo que sigue es el ranking de débito (la mitad de la respuesta), el de
+  // crédito, los descuentos que valen con débito y el préstamo, que pide los mismos papeles.
+  '/tarjetas-sin-recibo-de-sueldo-uruguay': [
+    '/tarjetas-de-debito-uruguay',
+    '/tarjetas-de-credito-uruguay',
+    '/que-banco-tiene-mas-descuentos-uruguay',
+    '/prestamo-sin-recibo-de-sueldo-uruguay',
+    '/facturar-en-monotributo-uruguay',
   ],
   '/mejores-bancos-uruguay': [
     '/tarjetas-de-credito-uruguay',

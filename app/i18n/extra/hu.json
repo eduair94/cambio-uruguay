@@ -1871,6 +1871,7 @@
     "tarjetasSocio": "Tagsági juttatási kártyák",
     "tarjetas": "Hitelkártyák (szintlista)",
     "tarjetasDebito": "Betéti kártyák (szintlista)",
+    "tarjetasSinRecibo": "Fizetési jegyzék nélküli kártyák",
     "limiteEfectivo": "Készpénzfizetési limit (19.210. törvény)",
     "cheques": "Csekkek: határidők és visszapattanások",
     "cuentaRemunerada": "Kamatozó számlák (szabad egyenleg hozama)",
