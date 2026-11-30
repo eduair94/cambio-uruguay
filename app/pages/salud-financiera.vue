@@ -9,7 +9,7 @@
     </div>
 
     <!-- Header -->
-    <VCard class="overflow-hidden mb-4" elevation="8">
+    <VCard variant="elevated" class="overflow-hidden mb-4" elevation="8">
       <div class="bg-gradient-salud pa-6 on-dark">
         <div class="d-flex align-center ga-4 flex-wrap">
           <VAvatar size="56" class="d-none d-md-flex bg-white">
@@ -46,7 +46,7 @@
       <VRow>
         <!-- Score panel (sticky on desktop) -->
         <VCol cols="12" md="4" order="0" order-md="1">
-          <VCard class="score-card pa-5 text-center" :style="scoreBorder">
+          <VCard variant="elevated" class="score-card pa-5 text-center" :style="scoreBorder">
             <VProgressCircular
               :model-value="result.score"
               :size="130"

@@ -40,6 +40,7 @@ The user delegated design choices. The composition study informs hierarchy, neve
               <h2>{{ t('budgetTitleShort') }}</h2>
               <VTextField
                 v-model.number="draft.housingBudgetUyu"
+                density="default"
                 :label="t('budgetShort')"
                 type="number"
                 inputmode="decimal"
@@ -87,6 +88,7 @@ The user delegated design choices. The composition study informs hierarchy, neve
                 <div class="field-grid">
                   <VTextField
                     v-model="person.label"
+                    density="default"
                     :label="t('alias')"
                     variant="outlined"
                     hide-details
@@ -94,6 +96,7 @@ The user delegated design choices. The composition study informs hierarchy, neve
                     autocomplete="off"
                   /><VTextField
                     v-model.number="person.incomeUyu"
+                    density="default"
                     :label="t('income')"
                     type="number"
                     min="0"
@@ -121,6 +124,7 @@ The user delegated design choices. The composition study informs hierarchy, neve
               <div class="field-grid">
                 <VTextField
                   v-model.number="draft.otherExpensesUyu"
+                  density="default"
                   :label="t('otherExpenses')"
                   type="number"
                   min="0"
@@ -130,6 +134,7 @@ The user delegated design choices. The composition study informs hierarchy, neve
                 />
                 <VTextField
                   v-model.number="draft.savingsUyu"
+                  density="default"
                   :label="t('savings')"
                   type="number"
                   min="0"
@@ -139,6 +144,7 @@ The user delegated design choices. The composition study informs hierarchy, neve
                 />
                 <VTextField
                   v-model.number="draft.transportUyu"
+                  density="default"
                   :label="t('transport')"
                   type="number"
                   min="0"
@@ -165,6 +171,7 @@ The user delegated design choices. The composition study informs hierarchy, neve
                 </summary>
                 <VTextField
                   v-model.number="person.remoteDays"
+                  density="default"
                   :label="t('remoteDays')"
                   type="number"
                   min="0"
@@ -201,6 +208,7 @@ The user delegated design choices. The composition study informs hierarchy, neve
             <div class="housing-fields field-grid">
               <VSelect
                 v-model="draft.department"
+                density="default"
                 :items="departmentItems"
                 :label="t('department')"
                 variant="outlined"
@@ -215,6 +223,7 @@ The user delegated design choices. The composition study informs hierarchy, neve
               />
               <VSelect
                 v-model="draft.types"
+                density="default"
                 :items="typeItems"
                 :label="t('types')"
                 multiple
@@ -223,6 +232,7 @@ The user delegated design choices. The composition study informs hierarchy, neve
               />
               <VSelect
                 v-model="draft.minBedrooms"
+                density="default"
                 :items="bedroomItems"
                 :label="t('bedrooms')"
                 variant="outlined"
@@ -236,6 +246,7 @@ The user delegated design choices. The composition study informs hierarchy, neve
               </summary>
               <VTextField
                 v-model.number="draft.minArea"
+                density="default"
                 :label="t('area')"
                 type="number"
                 min="0"
@@ -262,6 +273,7 @@ The user delegated design choices. The composition study informs hierarchy, neve
               <legend>{{ t('priorityTitle') }}</legend>
               <VSelect
                 v-model="draft.priority"
+                density="default"
                 :items="priorityItems"
                 :aria-label="t('priorityTitle')"
                 variant="outlined"
@@ -346,7 +358,7 @@ The user delegated design choices. The composition study informs hierarchy, neve
       </template>
       <VBtn variant="text" class="reset-action" @click="resetOpen = true">{{ t('restart') }}</VBtn>
       <VDialog v-model="compareOpen" max-width="1100" scrollable>
-        <VCard :title="t('comparison')" data-clarity-mask="true">
+        <VCard variant="elevated" :title="t('comparison')" data-clarity-mask="true">
           <VCardText
             ><div class="compare-scroll" tabindex="0" :aria-label="t('comparison')">
               <table class="compare-table">
@@ -390,7 +402,7 @@ The user delegated design choices. The composition study informs hierarchy, neve
         </VCard>
       </VDialog>
       <VDialog v-model="resetOpen" max-width="460">
-        <VCard :title="t('resetTitle')">
+        <VCard variant="elevated" :title="t('resetTitle')">
           <VCardText>{{ t('resetHint') }}</VCardText>
           <VCardActions>
             <VBtn @click="resetOpen = false">{{ t('cancel') }}</VBtn>

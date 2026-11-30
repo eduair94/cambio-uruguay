@@ -1,6 +1,7 @@
 import { readdirSync, readFileSync } from 'node:fs'
 import { join, relative } from 'node:path'
 import { describe, expect, it } from 'vitest'
+import { VUETIFY_DEFAULTS } from '../../utils/vuetifyDefaults'
 
 /**
  * NINGUNA TABLA SE DESLIZA DE COSTADO EN EL TELÉFONO. Nunca.
@@ -10,8 +11,10 @@ import { describe, expect, it } from 'vitest'
  * celdas»): una tabla que se desliza esconde columnas y en un teléfono se siente rota. Lo que se usa
  * en su lugar, en este orden de preferencia:
  *
- *   1. `<VDataTable … :mobile="smAndDown">` para tablas de registros: apila cada fila con el rótulo
- *      de su columna y de paso ordena. El servidor ya la dibuja apilada (Vuetify no conoce el ancho
+ *   1. `<VDataTable>` para tablas de registros: apila cada fila con el rótulo de su columna y de
+ *      paso ordena. Se apila sola por debajo de 960 px: es el valor por defecto del sitio
+ *      (`mobileBreakpoint: 'md'` en utils/vuetifyDefaults.ts), así que ninguna página tiene que
+ *      acordarse de pasar `:mobile`. El servidor ya la dibuja apilada (Vuetify no conoce el ancho
  *      en SSR y parte del más chico), así que en un teléfono nunca llega a verse ancha.
  *   2. `<VTable class="cu-mobile-cards">` con `data-label` en cada `<td>` para las tablas chicas o
  *      explicativas (assets/css/responsive-tables.css): es sólo CSS, sin salto al hidratar.
@@ -87,7 +90,7 @@ interface TableAudit {
   dataTables: number
   /** Tablas anchas sin `cu-mobile-cards`, por archivo. */
   withoutCards: Record<string, number>
-  /** VDataTable sin `:mobile`, por archivo. */
+  /** VDataTable que APAGA el modo de teléfono que trae por defecto, por archivo. */
   withoutMobile: Record<string, number>
   /** Hojas de estilo de la página que vuelven a poner una tabla a deslizarse. */
   scrolling: string[]
@@ -117,7 +120,14 @@ function audit(): TableAudit {
     }
     for (const match of template.matchAll(DATA_TABLE)) {
       result.dataTables++
-      if (!/(?:^|\s):?mobile(?:-breakpoint)?(?:=|\s|$)/.test(match[2]!))
+      // El modo de teléfono viene de fábrica (VUETIFY_DEFAULTS.VDataTable.mobileBreakpoint). Lo
+      // único que puede romperlo es que una página lo apague o le BAJE el corte: uno propio de
+      // 960 px o más (la pizarra apila hasta 1.100) sigue cubriendo el teléfono entero.
+      const attrs = match[2]!
+      const own = /(?:^|\s):?mobile-breakpoint="([^"]*)"/.exec(attrs)?.[1]
+      const lowered =
+        own !== undefined && !(Number(own) >= 960 || ['md', 'lg', 'xl', 'xxl'].includes(own))
+      if (/(?:^|\s):mobile="false"/.test(attrs) || lowered)
         result.withoutMobile[name] = (result.withoutMobile[name] ?? 0) + 1
     }
   }
@@ -140,7 +150,7 @@ describe('ninguna tabla se desliza de costado en el teléfono', () => {
       .map(([file, count]) => `${file}: ${count} (declaradas ${DEBT[file] ?? 0})`)
     expect(
       grew,
-      'Tabla ancha nueva sin contrato de teléfono. Usá <VDataTable :mobile="smAndDown"> o class="cu-mobile-cards" con data-label en cada <td>'
+      'Tabla ancha nueva sin contrato de teléfono. Usá <VDataTable> (se apila sola) o class="cu-mobile-cards" con data-label en cada <td>'
     ).toEqual([])
   })
 
@@ -148,7 +158,9 @@ describe('ninguna tabla se desliza de costado en el teléfono', () => {
     expect(found.withoutCards).toEqual({ ...DEBT })
   })
 
-  it('todo VDataTable trae su modo de teléfono', () => {
+  it('todo VDataTable se apila en el teléfono: el corte es el del sitio y nadie lo apaga', () => {
+    expect(VUETIFY_DEFAULTS.VDataTable.mobileBreakpoint).toBe('md')
+    expect(VUETIFY_DEFAULTS.VDataTableServer.mobileBreakpoint).toBe('md')
     expect(found.withoutMobile).toEqual({})
   })
 })

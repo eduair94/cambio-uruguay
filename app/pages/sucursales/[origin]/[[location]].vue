@@ -3,7 +3,7 @@
     <!-- Header Section -->
     <v-row>
       <v-col cols="12">
-        <v-card>
+        <v-card variant="elevated">
           <v-card-title class="d-flex align-center flex-wrap ga-3 py-4">
             <v-icon class="mr-2" color="primary">mdi-bank</v-icon>
             <!-- Mismo caso que /historico/<casa>: la plantilla no emitía ningún encabezado de
@@ -65,7 +65,7 @@
     <!-- Special Messages for Prex and EBROU -->
     <v-row v-if="specialMessage">
       <v-col cols="12">
-        <v-alert type="info" prominent border="start" class="ma-4">
+        <v-alert variant="flat" type="info" prominent border="start" class="ma-4">
           <h3>{{ $t('informacionImportante') }}</h3>
           <p>{{ specialMessage }}</p>
         </v-alert>
@@ -83,7 +83,7 @@
     <!-- Error State -->
     <v-row v-else-if="error">
       <v-col cols="12">
-        <v-alert type="error" prominent class="ma-4">
+        <v-alert variant="flat" type="error" prominent class="ma-4">
           <h3>{{ $t('errorCargarDatos') }}</h3>
           <p>{{ error.message || error }}</p>
         </v-alert>
@@ -101,7 +101,7 @@
         />
       </v-col>
       <v-col cols="12">
-        <v-card>
+        <v-card variant="elevated">
           <v-card-title>
             <v-icon start>mdi-table</v-icon>
             {{ $t('listaSucursales') }}

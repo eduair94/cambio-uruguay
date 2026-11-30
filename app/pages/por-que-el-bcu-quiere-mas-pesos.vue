@@ -10,7 +10,7 @@
     </VBtn>
 
     <!-- Hero -->
-    <VCard class="hero pa-6 pa-md-8 mb-6" rounded="xl">
+    <VCard variant="elevated" class="hero pa-6 pa-md-8 mb-6" rounded="xl">
       <div class="eyebrow mb-2">Análisis · actualizado el 12 de julio de 2026</div>
       <h1 class="hero-title mb-3">¿Por qué el BCU quiere que usemos más el peso?</h1>
       <p class="hero-lead mb-4">

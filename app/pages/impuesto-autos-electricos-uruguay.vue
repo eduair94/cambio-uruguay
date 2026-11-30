@@ -29,6 +29,7 @@
         <div class="text-overline text-medium-emphasis mb-2">Propulsión</div>
         <VBtnToggle
           v-model="propulsionChoice"
+          density="default"
           color="primary"
           mandatory
           divided

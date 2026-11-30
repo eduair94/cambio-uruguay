@@ -1,9 +1,10 @@
 <template>
   <ToolShell slug="calculadora-aguinaldo" :faq="faq" hide-disclaimer>
-    <VCard class="pa-4 pa-sm-6">
+    <VCard variant="elevated" class="pa-4 pa-sm-6">
       <div class="text-overline text-grey mb-2">Cómo querés calcularlo</div>
       <VBtnToggle
         v-model="mode"
+        density="default"
         color="primary"
         mandatory
         divided

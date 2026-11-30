@@ -38,6 +38,7 @@
         <div class="text-overline text-medium-emphasis mb-2">¿Por dónde llega?</div>
         <VBtnToggle
           v-model="channel"
+          density="default"
           color="primary"
           mandatory
           variant="outlined"
@@ -60,6 +61,7 @@
         <div class="text-overline text-medium-emphasis mb-2">¿En qué momento estás?</div>
         <VBtnToggle
           v-model="stage"
+          density="default"
           color="primary"
           mandatory
           variant="outlined"

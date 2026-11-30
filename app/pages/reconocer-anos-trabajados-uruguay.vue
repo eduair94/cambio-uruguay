@@ -89,7 +89,7 @@
         Las cuatro franjas con su día de apertura y su día de cierre, como las publica el BPS. La
         columna de la derecha es el estado de hoy, {{ fmtDate(today) }}.
       </p>
-      <VTable class="cu-mobile-cards bracket-table">
+      <VTable density="default" class="cu-mobile-cards bracket-table">
         <thead>
           <tr>
             <th>Fecha de nacimiento</th>

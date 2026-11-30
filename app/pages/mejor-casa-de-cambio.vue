@@ -2,7 +2,7 @@
   <VContainer class="py-6">
     <VRow justify="center">
       <VCol cols="12" md="10" lg="9">
-        <VCard class="overflow-hidden mb-5" elevation="8">
+        <VCard variant="elevated" class="overflow-hidden mb-5" elevation="8">
           <div class="hero pa-6 on-dark">
             <h1 class="text-h5 text-md-h4 font-weight-bold text-white mb-1">
               {{ $t('mejorCasa.h1') }}
@@ -34,11 +34,11 @@
           </VCardText>
         </VCard>
 
-        <VCard v-if="pending" class="pa-5 mb-5">
+        <VCard v-if="pending" variant="elevated" class="pa-5 mb-5">
           <VSkeletonLoader type="table" class="bg-transparent" />
         </VCard>
 
-        <VCard v-else-if="ranking.ranked.length" class="pa-0 mb-5">
+        <VCard v-else-if="ranking.ranked.length" variant="elevated" class="pa-0 mb-5">
           <VTable density="comfortable" class="cu-mobile-cards">
             <thead>
               <tr>

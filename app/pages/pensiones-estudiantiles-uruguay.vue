@@ -13,7 +13,7 @@
     </div>
 
     <!-- Hero -->
-    <VCard class="overflow-hidden mb-5" elevation="8">
+    <VCard variant="elevated" class="overflow-hidden mb-5" elevation="8">
       <div class="hero on-dark pa-6 pa-md-8">
         <p class="hero-eyebrow">Vivienda · Estudiantes · Relevado en agosto de 2026</p>
         <h1 class="hero-title">Pensiones y residencias estudiantiles en Uruguay</h1>

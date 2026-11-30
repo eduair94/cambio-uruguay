@@ -2,7 +2,7 @@
   <VContainer class="py-6">
     <VRow justify="center">
       <VCol cols="12" md="10" lg="9">
-        <VCard class="overflow-hidden mb-5" elevation="8">
+        <VCard variant="elevated" class="overflow-hidden mb-5" elevation="8">
           <div class="hero pa-6 on-dark">
             <h1 class="text-h5 text-md-h4 font-weight-bold text-white mb-1">
               ¿Dónde cobrar un giro del exterior en Uruguay?

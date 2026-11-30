@@ -15,6 +15,7 @@
       <VRow data-testid="guides-list">
         <VCol v-for="guide in guides" :key="guide.slug" cols="12" sm="6" md="6">
           <VCard
+            variant="elevated"
             class="guide-card h-100 d-flex flex-column"
             :to="localePath(`/guias/${guide.slug}`)"
             elevation="3"

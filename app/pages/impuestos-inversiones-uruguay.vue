@@ -14,7 +14,7 @@
     </div>
 
     <!-- 1. Header / intro -->
-    <VCard class="overflow-hidden mb-4" elevation="8">
+    <VCard variant="elevated" class="overflow-hidden mb-4" elevation="8">
       <div class="bg-gradient-imp pa-6 on-dark">
         <div class="d-flex align-center ga-4 flex-wrap">
           <VAvatar size="56" class="d-none d-md-flex bg-white">

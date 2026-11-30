@@ -9,7 +9,7 @@
     </div>
 
     <!-- Hero -->
-    <VCard class="overflow-hidden mb-5 hero-card" elevation="8">
+    <VCard variant="elevated" class="overflow-hidden mb-5 hero-card" elevation="8">
       <div class="hero pa-6 pa-md-8 on-dark">
         <p class="hero-eyebrow">Tier list · se revisa sola todas las semanas</p>
         <h1 class="hero-title">
@@ -181,7 +181,7 @@
     </VCard>
 
     <!-- Methodology -->
-    <VExpansionPanels class="mb-6 method-panels">
+    <VExpansionPanels variant="default" class="mb-6 method-panels">
       <VExpansionPanel>
         <VExpansionPanelTitle>
           <VIcon start color="primary" size="small">mdi-scale-balance</VIcon>
@@ -470,7 +470,7 @@
       Ordenadas según los criterios activos. Tocá uno del tablero para saltar a su ficha.
     </p>
 
-    <VExpansionPanels v-model="openId" class="fichas">
+    <VExpansionPanels v-model="openId" variant="default" class="fichas">
       <VExpansionPanel
         v-for="r in rankedFichas"
         :key="r.entity.id"

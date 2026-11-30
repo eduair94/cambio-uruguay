@@ -96,7 +96,7 @@
       <VAlert v-if="!actionable.length" type="success" variant="tonal" class="mb-6">
         Ninguna señal con datos frescos encontró páginas para arreglar.
       </VAlert>
-      <VExpansionPanels v-else multiple class="mb-8">
+      <VExpansionPanels v-else variant="default" multiple class="mb-8">
         <VExpansionPanel v-for="s in actionable" :key="s.id" :value="s.id">
           <VExpansionPanelTitle>
             <div class="ui-panel-title">

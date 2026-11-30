@@ -40,6 +40,7 @@
           <VCol cols="12" md="6">
             <VTextField
               v-model="form.label"
+              variant="filled"
               label="Nombre de la clave"
               hint="Para reconocerla, por ejemplo «pantalla del local»"
               :maxlength="FIELD_LIMITS.label.max"
@@ -49,6 +50,7 @@
           <VCol cols="12" md="6">
             <VTextField
               v-model="form.company"
+              variant="filled"
               label="Empresa o proyecto"
               :maxlength="FIELD_LIMITS.company.max"
               density="comfortable"
@@ -57,6 +59,7 @@
           <VCol cols="12">
             <VTextarea
               v-model="form.useCase"
+              variant="filled"
               label="¿Para qué la vas a usar?"
               hint="Por ejemplo: mostrar la pizarra en una pantalla, una planilla de costos, monitorear precios"
               :maxlength="FIELD_LIMITS.useCase.max"
@@ -68,6 +71,7 @@
           <VCol cols="12" md="6">
             <VTextField
               v-model="form.website"
+              variant="filled"
               label="Sitio web (opcional)"
               placeholder="https://"
               :maxlength="FIELD_LIMITS.website.max"
@@ -172,7 +176,7 @@
     </VRow>
 
     <VDialog v-model="revokeOpen" max-width="440">
-      <VCard class="pa-4">
+      <VCard variant="elevated" class="pa-4">
         <h3 class="text-subtitle-1 font-weight-bold mb-2">¿Revocar «{{ revoking?.label }}»?</h3>
         <p class="text-body-2 mb-4">
           Deja de funcionar en menos de un minuto y no se puede reactivar desde acá.

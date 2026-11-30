@@ -5,7 +5,7 @@
     :faq="faq"
     :sources="sources"
   >
-    <VCard class="pa-4 pa-sm-6">
+    <VCard variant="elevated" class="pa-4 pa-sm-6">
       <!-- ── La operación ──────────────────────────────────────────────────── -->
       <h2 class="text-subtitle-1 font-weight-bold mb-3">
         <VIcon start size="small" color="primary">mdi-cash-multiple</VIcon>

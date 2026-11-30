@@ -1,6 +1,7 @@
 import { h } from 'vue'
 import { createVuetify } from 'vuetify'
 import { DEFAULT_THEME_MODE } from '~/utils/theme'
+import { VUETIFY_DEFAULTS } from '~/utils/vuetifyDefaults'
 import { RTL_LOCALE_CODES } from '~/utils/locales'
 import { VUETIFY_DATE_LOCALES, followRouteLocale, vuetifyLocaleFor } from '~/utils/vuetifyLocale'
 import { aliases as mdiAliases, mdi } from 'vuetify/iconsets/mdi'
@@ -116,6 +117,9 @@ export default defineNuxtPlugin(nuxtApp => {
   const path = import.meta.server ? useRequestURL().pathname : window.location.pathname
   const vuetify = createVuetify({
     ssr: true,
+    // El estilo del sitio, dicho una vez (utils/vuetifyDefaults.ts): un componente sin props ya
+    // sale con borde, 48 px, tarjeta plana, aviso tonal… y una página sólo escribe lo que la aparta.
+    defaults: VUETIFY_DEFAULTS,
     locale: {
       locale: vuetifyLocaleFor(path),
       fallback: 'en',

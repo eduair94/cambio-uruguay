@@ -15,7 +15,7 @@
 
       <v-row justify="center">
         <v-col cols="12" md="10" lg="8">
-          <v-card class="ai-card pa-4 pa-md-6" elevation="4">
+          <v-card variant="elevated" class="ai-card pa-4 pa-md-6" elevation="4">
             <!-- Quick Action Chips -->
             <div class="action-chips-grid mb-5">
               <v-chip

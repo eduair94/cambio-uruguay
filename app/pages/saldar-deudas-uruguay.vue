@@ -9,7 +9,7 @@
       <VIcon start icon="mdi-arrow-left" /> Salud financiera
     </VBtn>
 
-    <VCard class="hero pa-6 pa-md-8 mb-6" rounded="xl">
+    <VCard variant="elevated" class="hero pa-6 pa-md-8 mb-6" rounded="xl">
       <div class="eyebrow mb-2">Guía práctica · Uruguay</div>
       <h1 class="hero-title mb-3">
         Saldar deudas en Uruguay: cómo negociar, y si conviene ChauDeudas o MiDeuda

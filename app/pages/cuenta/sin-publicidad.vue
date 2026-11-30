@@ -148,6 +148,7 @@
             <VTextField
               v-if="choice === 'other'"
               v-model="custom"
+              variant="filled"
               type="number"
               inputmode="decimal"
               :min="limits.min"

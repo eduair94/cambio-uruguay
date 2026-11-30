@@ -1,6 +1,6 @@
 <template>
   <ToolShell slug="widget-dolar" :faq="faq" hide-disclaimer>
-    <VCard class="pa-4 pa-sm-6">
+    <VCard variant="elevated" class="pa-4 pa-sm-6">
       <!-- Options -->
       <div class="text-subtitle-2 font-weight-bold mb-2">1. Elegí el estilo</div>
       <div class="d-flex flex-wrap ga-6 mb-2">
@@ -112,6 +112,7 @@
         3. Copiá el código y pegalo en tu sitio
       </div>
       <VTextarea
+        density="default"
         :model-value="embedCode"
         readonly
         variant="outlined"

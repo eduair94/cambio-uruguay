@@ -6,11 +6,12 @@
     seo-title="Calculadora de impuestos de importación | Cambio Uruguay"
     content-layout="below"
   >
-    <VCard class="pa-4 pa-sm-6">
+    <VCard variant="elevated" class="pa-4 pa-sm-6">
       <!-- Regime selector: full-width segmented control -->
       <div class="text-overline text-grey mb-2">Régimen de importación</div>
       <VBtnToggle
         v-model="regime"
+        density="default"
         color="primary"
         mandatory
         divided
@@ -32,6 +33,7 @@
         <div class="text-overline text-grey mb-2">¿Cómo llega?</div>
         <VBtnToggle
           v-model="channel"
+          density="default"
           color="primary"
           mandatory
           divided
@@ -79,6 +81,7 @@
           <div class="text-overline text-grey mb-2">¿Cuándo declarás en Ahíva?</div>
           <VBtnToggle
             v-model="declarationTiming"
+            density="default"
             color="primary"
             mandatory
             divided
@@ -105,6 +108,7 @@
         <div class="text-overline text-grey mb-2">Origen del envío</div>
         <VBtnToggle
           v-model="origin"
+          density="default"
           color="primary"
           mandatory
           divided

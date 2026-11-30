@@ -14,7 +14,7 @@
     </div>
 
     <!-- Hero -->
-    <VCard class="overflow-hidden mb-5 hero-card on-dark" elevation="8">
+    <VCard variant="elevated" class="overflow-hidden mb-5 hero-card on-dark" elevation="8">
       <div class="hero pa-6 pa-md-8">
         <p class="hero-eyebrow">La maniobra del flote · Setiembre 2026</p>
         <h1 class="hero-title">

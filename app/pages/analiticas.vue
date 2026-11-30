@@ -1,6 +1,6 @@
 <template>
   <VContainer class="py-6 analytics-page">
-    <VCard class="overflow-hidden mb-5 analytics-hero-card" elevation="4">
+    <VCard variant="elevated" class="overflow-hidden mb-5 analytics-hero-card" elevation="4">
       <div class="analytics-hero on-dark pa-6 pa-md-8">
         <div class="analytics-hero__grid">
           <div>
@@ -532,7 +532,7 @@
           </VChip>
         </div>
 
-        <VTable class="cu-mobile-cards analytics-table">
+        <VTable density="default" class="cu-mobile-cards analytics-table">
           <thead>
             <tr>
               <th>{{ t('rateAnalytics.house') }}</th>

@@ -24,7 +24,7 @@
       :aria-label="t('share.cta')"
       @after-leave="focusTrigger"
     >
-      <VCard rounded="lg">
+      <VCard variant="elevated" rounded="lg">
         <VCardTitle class="d-flex align-center pe-2">
           <span class="text-subtitle-1 font-weight-bold">{{ t('share.cta') }}</span>
           <VSpacer />

@@ -736,7 +736,9 @@ it sits above every declaration a page could write.
 
 ### Inputs / Fields
 
-- **Style:** Filled or outlined Vuetify fields with explicit labels; 48px tall.
+- **Style:** Outlined Vuetify fields with explicit labels, 48px tall. That is the default
+  (`variant: 'outlined'`, `density: 'comfortable'` in `app/utils/vuetifyDefaults.ts`), so a field
+  declares neither; the few filled ones say so.
 - **Focus:** Primary-color stroke plus the global focus-visible outline.
 - **Error / Disabled:** Semantic color plus readable copy; light-theme labels, hints, and messages
   are forced to `rgba(0, 0, 0, 0.6)` at full opacity so Vuetify's emphasis multiplier cannot wash
@@ -774,6 +776,10 @@ the closing call to action rather than floating over the content.
 - **Do** keep source, freshness, and uncertainty adjacent to consequential rankings.
 - **Do** compose a distinct mobile reading order rather than scale down a desktop grid.
 - **Do** use shared Vuetify semantics and the existing theme tokens for controls and states.
+- **Do** let Vuetify carry the site's look: the defaults in `app/utils/vuetifyDefaults.ts` make a
+  bare `<VTextField>`, `<VCard>`, `<VAlert>`, `<VTable>` or `<VDataTable>` the site's own. A page
+  writes only the prop that sets it apart, and a hand-built `<select>`, `<input>`, `<button>` or
+  `<table>` is debt counted by `tests/unit/nativeControls.test.ts`.
 - **Do** preserve readable content and meaning when reduced motion is requested — the global
   `prefers-reduced-motion` block already flattens durations; do not fight it.
 - **Do** put `min-width: 0` on grid and flex items that can hold media or long unbroken strings.

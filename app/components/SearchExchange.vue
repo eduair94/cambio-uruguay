@@ -11,7 +11,7 @@
         >{{ t('buscarSucursal') }}</a
       >
     </template>
-    <v-card>
+    <v-card variant="elevated">
       <v-toolbar color="primary" theme="dark">
         <v-toolbar-title>
           <div class="d-flex align-center">
@@ -52,6 +52,7 @@
       <div v-else>
         <VDataTable
           v-model:sort-by="sortBy"
+          density="default"
           :mobile-breakpoint="1100"
           :headers="getHeaders()"
           :items="d"

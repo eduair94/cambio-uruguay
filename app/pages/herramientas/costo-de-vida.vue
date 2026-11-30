@@ -5,7 +5,7 @@
     :seo-title="seoTitle"
     :seo-description="seoDescription"
   >
-    <VCard class="pa-4 pa-sm-6">
+    <VCard variant="elevated" class="pa-4 pa-sm-6">
       <!-- ── Situación ── -->
       <div class="cv-section-title">Tu situación</div>
       <VRow class="mb-1">
@@ -13,6 +13,7 @@
           <label class="cv-label">Convivencia</label>
           <VBtnToggle
             v-model="situation"
+            variant="elevated"
             mandatory
             density="comfortable"
             color="primary"
@@ -28,6 +29,7 @@
           <label class="cv-label">Ciudad</label>
           <VBtnToggle
             v-model="city"
+            variant="elevated"
             mandatory
             density="comfortable"
             color="primary"
@@ -41,6 +43,7 @@
           <label class="cv-label">Vivienda</label>
           <VBtnToggle
             v-model="housing"
+            variant="elevated"
             mandatory
             density="comfortable"
             color="primary"
@@ -188,6 +191,7 @@
           <label class="cv-label">Estilo de gasto</label>
           <VBtnToggle
             v-model="lifestyle"
+            variant="elevated"
             mandatory
             density="comfortable"
             color="primary"
@@ -202,6 +206,7 @@
           <label class="cv-label">Salud</label>
           <VBtnToggle
             v-model="health"
+            variant="elevated"
             mandatory
             density="comfortable"
             color="primary"
@@ -220,6 +225,7 @@
           <label class="cv-label">Moneda</label>
           <VBtnToggle
             v-model="currency"
+            variant="elevated"
             mandatory
             density="comfortable"
             color="primary"

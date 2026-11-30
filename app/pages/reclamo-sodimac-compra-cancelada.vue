@@ -307,6 +307,7 @@ puesta en escena directa, sin seed por tratarse de una ruta estrechamente especi
             <legend>4. Copiá el motivo exacto</legend>
             <VTextarea
               v-model="form.cancellationReason"
+              density="default"
               label="Texto del correo de cancelación"
               placeholder="Pegá la frase exacta sobre la inconsistencia técnica y el reembolso."
               variant="outlined"
@@ -315,6 +316,7 @@ puesta en escena directa, sin seed por tratarse de una ruta estrechamente especi
             />
             <VTextarea
               v-model="form.extraFacts"
+              density="default"
               label="Otros hechos que puedas probar"
               placeholder="Promoción vigente, stock informado, fecha de entrega, reclamos previos…"
               variant="outlined"

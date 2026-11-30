@@ -1,5 +1,6 @@
 <template>
   <VCard
+    variant="elevated"
     class="issue-card h-100 d-flex flex-column"
     :to="localePath(`/newsletter/${issue.date}`)"
     elevation="2"

@@ -14,7 +14,7 @@
     </div>
 
     <!-- Header -->
-    <VCard class="overflow-hidden mb-4" elevation="8">
+    <VCard variant="elevated" class="overflow-hidden mb-4" elevation="8">
       <div class="bg-gradient-proyectos pa-6 on-dark">
         <div class="d-flex align-center ga-4 flex-wrap">
           <VAvatar size="56" class="d-none d-md-flex bg-white">
@@ -79,6 +79,7 @@
       <VCard
         v-for="p in group.items"
         :key="p.id"
+        variant="elevated"
         class="proyecto-card pa-4 pa-sm-5 mb-3"
         :class="{ 'proyecto-caution': p.caution }"
       >

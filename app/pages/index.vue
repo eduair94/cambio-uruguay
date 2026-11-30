@@ -41,7 +41,11 @@
               </div>
 
               <!-- Currency Converter Card -->
-              <VCard class="exchange-card hero-anim pa-3 pa-sm-6 mb-6" elevation="8">
+              <VCard
+                variant="elevated"
+                class="exchange-card hero-anim pa-3 pa-sm-6 mb-6"
+                elevation="8"
+              >
                 <h2 class="text-h5 font-weight-bold mb-6 text-center">
                   {{ t('quickExchange') }}
                 </h2>
@@ -725,7 +729,7 @@
               class="d-flex w-100 h-100 text-decoration-none"
               :to="localePath(canonicalRoutePath(`/historico/${exchange.origin}/${exchange.code}`))"
             >
-              <VCard class="house-card pa-4 h-100 w-100">
+              <VCard variant="elevated" class="house-card pa-4 h-100 w-100">
                 <div class="house-card__top">
                   <span class="house-rank" :class="i < 3 ? `house-rank--${i + 1}` : ''">{{
                     i + 1
@@ -777,7 +781,7 @@
          dedicated smart nearby-finder page. -->
     <section v-reveal class="nearby-finder-banner">
       <VContainer>
-        <VCard class="nearby-finder-card pa-6 pa-md-10" elevation="0">
+        <VCard variant="elevated" class="nearby-finder-card pa-6 pa-md-10" elevation="0">
           <img
             class="nearby-finder-art"
             src="/img/grabados/plano-ciudad-vieja.webp"
@@ -967,7 +971,7 @@
         <VRow v-reveal.children>
           <VCol v-for="guide in homeGuides" :key="guide.path" cols="12" sm="6" md="4">
             <NuxtLink :to="guide.path" class="text-decoration-none">
-              <VCard class="internal-link-card pa-5 h-100" elevation="0">
+              <VCard variant="elevated" class="internal-link-card pa-5 h-100" elevation="0">
                 <h3 class="link-card__title mb-2">{{ prLabel(guide) }}</h3>
                 <p class="text-body-2 text-grey-lighten-1 mb-0">
                   {{ topicOf(guide.path, t)?.section }}
@@ -999,7 +1003,7 @@
         <VRow v-reveal.children>
           <VCol cols="12" sm="6" md="4" lg>
             <NuxtLink :to="localePath('/historico')" class="text-decoration-none">
-              <VCard class="internal-link-card pa-5 h-100" elevation="0">
+              <VCard variant="elevated" class="internal-link-card pa-5 h-100" elevation="0">
                 <h3 class="link-card__title mb-2">
                   <VIcon size="20" class="link-card__icon">mdi-chart-line</VIcon>
                   {{ t('historico') }}
@@ -1012,7 +1016,7 @@
           </VCol>
           <VCol cols="12" sm="6" md="4" lg>
             <NuxtLink :to="localePath('/sucursales')" class="text-decoration-none">
-              <VCard class="internal-link-card pa-5 h-100" elevation="0">
+              <VCard variant="elevated" class="internal-link-card pa-5 h-100" elevation="0">
                 <h3 class="link-card__title mb-2">
                   <VIcon size="20" class="link-card__icon">mdi-map-marker</VIcon>
                   {{ t('sucursalesMenu') }}
@@ -1025,7 +1029,7 @@
           </VCol>
           <VCol cols="12" sm="6" md="4" lg>
             <NuxtLink :to="localePath('/avanzado')" class="text-decoration-none">
-              <VCard class="internal-link-card pa-5 h-100" elevation="0">
+              <VCard variant="elevated" class="internal-link-card pa-5 h-100" elevation="0">
                 <h3 class="link-card__title mb-2">
                   <VIcon size="20" class="link-card__icon">mdi-cog</VIcon>
                   {{ t('avanzado') }}
@@ -1038,7 +1042,7 @@
           </VCol>
           <VCol cols="12" sm="6" md="4" lg>
             <NuxtLink :to="localePath('/cotizacion')" class="text-decoration-none">
-              <VCard class="internal-link-card pa-5 h-100" elevation="0">
+              <VCard variant="elevated" class="internal-link-card pa-5 h-100" elevation="0">
                 <h3 class="link-card__title mb-2">
                   <VIcon size="20" class="link-card__icon">mdi-currency-usd</VIcon>
                   {{ t('moneda') }}
@@ -1051,7 +1055,7 @@
           </VCol>
           <VCol cols="12" sm="6" md="4" lg>
             <NuxtLink :to="localePath('/indicadores')" class="text-decoration-none">
-              <VCard class="internal-link-card pa-5 h-100" elevation="0">
+              <VCard variant="elevated" class="internal-link-card pa-5 h-100" elevation="0">
                 <h3 class="link-card__title mb-2">
                   <VIcon size="20" class="link-card__icon">mdi-finance</VIcon>
                   {{ t('pillar.indicatorsTitle') }}
@@ -1106,6 +1110,7 @@
           <VCol v-for="feature in features" :key="feature.title" cols="12" sm="6" md="4">
             <VCard
               v-if="feature.title === t('feature5Title')"
+              variant="elevated"
               class="feature-card pa-5 h-100 cursor-pointer"
               elevation="0"
               href="https://api.cambio-uruguay.com/api-docs"
@@ -1131,6 +1136,7 @@
             </VCard>
             <VCard
               v-else-if="feature.title === t('feature6Title')"
+              variant="elevated"
               class="feature-card pa-5 h-100 cursor-pointer"
               elevation="0"
               href="https://github.com/eduair94/cambio-uruguay"
@@ -1154,7 +1160,7 @@
                 </VBtn>
               </div>
             </VCard>
-            <VCard v-else class="feature-card pa-5 h-100" elevation="0">
+            <VCard v-else variant="elevated" class="feature-card pa-5 h-100" elevation="0">
               <div>
                 <VIcon size="24" class="feature-card__icon mb-3">
                   {{ feature.icon }}

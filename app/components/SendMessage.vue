@@ -23,7 +23,7 @@
       :aria-label="dialogTitle"
       :content-props="{ 'data-clarity-mask': 'true' }"
     >
-      <VCard rounded="lg">
+      <VCard variant="elevated" rounded="lg">
         <VCardTitle id="send-msg-title" class="d-flex align-center pe-2">
           <VIcon start color="primary">mdi-send-outline</VIcon>
           <span class="text-subtitle-1 font-weight-bold">{{ dialogTitle }}</span>

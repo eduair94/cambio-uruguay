@@ -31,6 +31,7 @@ FORM: Extension of the existing agency directory; no new visual identity or deco
         <form class="contacts-filters" role="search" @submit.prevent>
           <VTextField
             v-model="query"
+            density="default"
             :label="t('search')"
             type="search"
             variant="outlined"
@@ -39,6 +40,7 @@ FORM: Extension of the existing agency directory; no new visual identity or deco
           />
           <VSelect
             v-model="sector"
+            density="default"
             :label="t('sector')"
             :items="sectors"
             variant="outlined"
@@ -46,6 +48,7 @@ FORM: Extension of the existing agency directory; no new visual identity or deco
           />
           <VSelect
             v-model="platform"
+            density="default"
             :label="t('platform')"
             :items="platforms"
             variant="outlined"

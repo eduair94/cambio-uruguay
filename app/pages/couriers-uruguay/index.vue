@@ -9,7 +9,7 @@
     </div>
 
     <!-- Header -->
-    <VCard class="overflow-hidden mb-4" elevation="8">
+    <VCard variant="elevated" class="overflow-hidden mb-4" elevation="8">
       <div class="bg-gradient-couriers pa-6 on-dark">
         <div class="d-flex align-center ga-4 flex-wrap">
           <VAvatar size="56" class="d-none d-md-flex bg-white">
@@ -66,7 +66,7 @@
     </VAlert>
 
     <!-- Comparison -->
-    <VCard class="couriers-card pa-4 pa-sm-6">
+    <VCard variant="elevated" class="couriers-card pa-4 pa-sm-6">
       <h2 class="text-h6 font-weight-bold mb-1">Comparativa de couriers (puerta a puerta)</h2>
       <p class="text-caption text-grey-lighten-1 mb-4">
         Los couriers cobran por escalas de peso; el valor por kg es la escala de paquete chico.

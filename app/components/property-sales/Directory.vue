@@ -51,6 +51,7 @@
           </VBtn>
           <VBtnToggle
             v-if="!smAndDown"
+            density="default"
             :model-value="query.view"
             mandatory
             divided

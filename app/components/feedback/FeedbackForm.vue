@@ -72,6 +72,7 @@
 
       <VTextarea
         v-model="message"
+        density="default"
         :label="t(`form.messageLabel.${kind}`)"
         :placeholder="t(`form.messagePlaceholder.${kind}`)"
         :counter="MESSAGE_MAX"
@@ -89,6 +90,7 @@
 
       <VTextField
         v-model="email"
+        density="default"
         :label="t('form.emailLabel')"
         :hint="t('form.emailHint')"
         :error-messages="errorField === 'email' ? [t('form.errors.email')] : []"

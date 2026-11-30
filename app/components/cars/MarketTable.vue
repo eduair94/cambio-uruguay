@@ -125,7 +125,7 @@
       </div>
     </div>
 
-    <VTable class="mt-table" :aria-describedby="captionId">
+    <VTable density="default" class="mt-table" :aria-describedby="captionId">
       <thead>
         <tr>
           <PreciosSortTh label="Año" sort-key="year" v-bind="sortBind" @sort="toggleSort" />

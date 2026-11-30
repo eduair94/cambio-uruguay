@@ -8,7 +8,7 @@
     </div>
 
     <!-- Hero -->
-    <VCard class="overflow-hidden mb-5" elevation="8">
+    <VCard variant="elevated" class="overflow-hidden mb-5" elevation="8">
       <div class="hero pa-6 pa-md-8">
         <p class="hero-eyebrow">Deudas y clearing</p>
         <h1 class="hero-title">Estás en el clearing. ¿Y ahora qué?</h1>

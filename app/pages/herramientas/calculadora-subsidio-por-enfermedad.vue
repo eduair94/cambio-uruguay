@@ -6,7 +6,7 @@
     content-layout="below"
     heading="Calculadora del subsidio por enfermedad del BPS"
   >
-    <VCard class="pa-4 pa-sm-6">
+    <VCard variant="elevated" class="pa-4 pa-sm-6">
       <VRow class="g-input" align="center">
         <VCol cols="12" sm="7">
           <VTextField

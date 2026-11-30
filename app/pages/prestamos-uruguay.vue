@@ -9,7 +9,7 @@
     </div>
 
     <!-- Header -->
-    <VCard class="overflow-hidden mb-4" elevation="8">
+    <VCard variant="elevated" class="overflow-hidden mb-4" elevation="8">
       <div class="bg-gradient-prestamos pa-6 on-dark">
         <div class="d-flex align-center ga-4 flex-wrap">
           <VAvatar size="56" class="d-none d-md-flex bg-white">
@@ -75,7 +75,7 @@
         {{ group.label }}
       </h2>
 
-      <VCard class="prestamos-card pa-4 pa-sm-6">
+      <VCard variant="elevated" class="prestamos-card pa-4 pa-sm-6">
         <!-- Desktop: table. Sólo se ve desde 960 px (abajo van las tarjetas a mano); lleva igual el
              contrato cu-mobile-cards, así que si alguna vez se muestra angosta se apila sola. -->
         <div class="d-none d-md-block">
@@ -217,7 +217,7 @@
         ¿Los sindicatos dan préstamos? El fondo solidario o la cooperativa de tu gremio
       </h2>
 
-      <VCard class="prestamos-card pa-4 pa-sm-6">
+      <VCard variant="elevated" class="prestamos-card pa-4 pa-sm-6">
         <p class="text-body-2 gremial-intro mb-3">
           Sí, pero conviene separar dos cosas. Muchos gremios tienen un
           <strong>fondo solidario</strong> —se financia con la cuota sindical— que asiste al

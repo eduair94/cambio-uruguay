@@ -6,7 +6,7 @@
     :seo-title="seoTitle"
     :seo-description="seoDescription"
   >
-    <VCard class="pa-4 pa-sm-6">
+    <VCard variant="elevated" class="pa-4 pa-sm-6">
       <VRow class="g-input">
         <VCol cols="12" sm="7">
           <VTextField

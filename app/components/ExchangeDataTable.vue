@@ -1,5 +1,6 @@
 <template>
   <VDataTable
+    density="default"
     :item-class="itemClass"
     :headers="headers"
     :mobile="smAndDown"

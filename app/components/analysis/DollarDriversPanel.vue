@@ -1,5 +1,5 @@
 <template>
-  <VCard class="drivers-panel pa-5" elevation="4">
+  <VCard variant="elevated" class="drivers-panel pa-5" elevation="4">
     <h2 class="text-h6 font-weight-bold d-flex align-center ga-2 mb-1">
       <VIcon size="20" color="primary" icon="mdi-chart-timeline-variant" />
       {{ t('porQueDolar.driversTitle') }}

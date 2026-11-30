@@ -60,6 +60,7 @@
 
     <v-alert
       v-if="geoError"
+      variant="flat"
       type="warning"
       density="compact"
       class="mb-2"

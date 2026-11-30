@@ -21,7 +21,7 @@
     </div>
 
     <!-- Header -->
-    <VCard class="overflow-hidden mb-4" elevation="8">
+    <VCard variant="elevated" class="overflow-hidden mb-4" elevation="8">
       <div class="bg-gradient-casas pa-6 on-dark">
         <div class="d-flex align-center ga-4 flex-wrap">
           <VAvatar size="56" class="d-none d-md-flex bg-white">
@@ -109,7 +109,7 @@
     </VAlert>
 
     <!-- Filters -->
-    <VCard class="casas-card pa-4 pa-sm-6">
+    <VCard variant="elevated" class="casas-card pa-4 pa-sm-6">
       <VRow dense align="center" class="mb-2">
         <VCol cols="12" sm="4" md="3">
           <VSelect

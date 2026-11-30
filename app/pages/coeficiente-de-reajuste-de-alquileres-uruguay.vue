@@ -40,6 +40,7 @@
                 <VCol cols="12" sm="6">
                   <VTextField
                     v-model="rentInput"
+                    variant="filled"
                     label="Alquiler que pagás hoy ($)"
                     type="number"
                     inputmode="numeric"
@@ -51,6 +52,7 @@
                 <VCol cols="12" sm="6">
                   <VSelect
                     v-model="selectedMonth"
+                    variant="filled"
                     :items="monthItems"
                     item-title="title"
                     item-value="value"

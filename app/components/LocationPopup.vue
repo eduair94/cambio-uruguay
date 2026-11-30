@@ -11,7 +11,7 @@
     </v-tooltip>
     <v-dialog v-model="dialog" persistent fullscreen width="700px" hide-overlay>
       <!-- Masked for session recordings: the map and the address are the visitor's position. -->
-      <v-card data-clarity-mask="true">
+      <v-card variant="elevated" data-clarity-mask="true">
         <v-toolbar dark color="primary">
           <v-toolbar-title>{{ $t('confirmarUbicacion') }}</v-toolbar-title>
           <v-spacer />
@@ -47,6 +47,8 @@
           </div>
           <v-text-field
             v-model="radius"
+            variant="filled"
+            density="default"
             type="number"
             class="mt-2 search_range"
             :label="$t('search_radius')"

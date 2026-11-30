@@ -23,7 +23,7 @@
 
       <VRow justify="center">
         <VCol cols="12" md="10" lg="8">
-          <VCard class="wtc-card pa-4 pa-md-6" elevation="4">
+          <VCard variant="elevated" class="wtc-card pa-4 pa-md-6" elevation="4">
             <!-- Controls -->
             <VRow class="mb-2" align="center">
               <VCol cols="12" sm="4">

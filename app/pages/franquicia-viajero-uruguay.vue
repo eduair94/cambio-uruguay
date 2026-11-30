@@ -31,6 +31,7 @@
             <div class="text-overline text-medium-emphasis mb-2">¿Por dónde entrás?</div>
             <VBtnToggle
               v-model="entryMode"
+              density="default"
               color="primary"
               mandatory
               divided

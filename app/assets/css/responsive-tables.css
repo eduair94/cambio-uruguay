@@ -101,6 +101,122 @@
   }
 }
 
+/* ───────────────────────────────────────────────────────────────────────────
+ * `cu-stack-md` — una tabla que tampoco entra en un teléfono APAISADO.
+ *
+ * El teléfono vertical lo cubre `cu-mobile-cards` (hasta 599,98 px). Entre 600 y
+ * 960 px —un teléfono acostado, una tablet angosta— la tabla vuelve a ser tabla,
+ * y una de seis o siete columnas no entra: el 2026-11-30, medidas a 740 px las
+ * 312 rutas del sitio, 36 tablas se deslizaban de costado dentro de su marco en
+ * 26 páginas. La regla del dueño («ninguna tabla se desliza de costado en mobile,
+ * nunca») vale también acostado.
+ *
+ * Contrato: sumá `cu-stack-md` junto a `cu-mobile-cards` en la tabla que NO
+ * entra a 600–959 px; sigue apilada en tarjetas hasta 960 px, que es el mismo
+ * corte en que un `VDataTable` deja de apilarse (utils/vuetifyDefaults.ts). Una
+ * tabla que sí entra a 600 px no lo lleva: una tabla de tres columnas apilada en
+ * una pantalla de 900 px es peor que la tabla.
+ *
+ * Estas reglas son las del bloque del teléfono de más abajo, con el selector
+ * calificado; `tests/unit/responsiveTablesStackMd.test.ts` falla si una de las
+ * dos copias cambia sin la otra. La hoja de una página que acomoda su tabla en
+ * el teléfono (`@media (max-width: 599.98px)`) tiene que subir ese corte a
+ * 959.98px para la tabla que lleve este modificador.
+ * ─────────────────────────────────────────────────────────────────────────── */
+@media (min-width: 600px) and (max-width: 959.98px) {
+  .cu-mobile-cards.cu-stack-md.v-table > .v-table__wrapper,
+  .cu-mobile-cards.cu-stack-md .v-table__wrapper {
+    overflow-x: visible;
+  }
+
+  .cu-mobile-cards.cu-stack-md thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .cu-mobile-cards.cu-stack-md tbody tr {
+    display: block;
+    margin-bottom: 0.75rem;
+    padding: 0.35rem 0.85rem;
+    border: 1px solid rgba(var(--v-border-color), var(--v-border-opacity, 0.12));
+    border-radius: 12px;
+    background: rgb(var(--v-theme-surface));
+  }
+
+  .cu-mobile-cards.cu-stack-md tbody tr:hover {
+    background: rgb(var(--v-theme-surface));
+  }
+
+  .cu-mobile-cards.cu-stack-md tbody td {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.15rem 1rem;
+    width: auto !important;
+    height: auto !important;
+    min-height: 0 !important;
+    min-width: 0;
+    padding: 0.4rem 0 !important;
+
+    text-align: start;
+    white-space: normal !important;
+
+    overflow-wrap: anywhere;
+    border: none !important;
+  }
+
+  .cu-mobile-cards.cu-stack-md tbody td > .text-caption,
+  .cu-mobile-cards.cu-stack-md tbody td > .cu-cell-note {
+    flex: 1 0 100%;
+  }
+
+  .cu-mobile-cards.cu-stack-md tbody td:not(:last-child) {
+    border-bottom: 1px solid rgba(var(--v-border-color), var(--v-border-opacity, 0.08)) !important;
+  }
+
+  .cu-mobile-cards.cu-stack-md tbody td::before {
+    content: attr(data-label);
+    flex: 0 0 auto;
+    margin-right: 0.5rem;
+    font-weight: 600;
+    text-align: start;
+    color: rgb(var(--v-theme-on-surface));
+    opacity: 0.65;
+  }
+
+  .cu-mobile-cards.cu-stack-md tbody td.cu-cell-prose {
+    display: block;
+    text-align: left;
+  }
+  .cu-mobile-cards.cu-stack-md tbody td.cu-cell-prose::before {
+    display: block;
+    margin: 0 0 0.15rem;
+    font-size: 0.75rem;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+  }
+
+  .cu-mobile-cards.cu-stack-md tbody td[data-label='']::before,
+  .cu-mobile-cards.cu-stack-md tbody td:not([data-label])::before {
+    content: none;
+  }
+  .cu-mobile-cards.cu-stack-md tbody td[data-label=''],
+  .cu-mobile-cards.cu-stack-md tbody td:not([data-label]) {
+    display: block;
+    text-align: left;
+    font-weight: 600;
+    font-size: 0.975rem;
+  }
+}
+
 @media (max-width: 599.98px) {
   /* Kill the horizontal scroll: once rows stack, there is nothing to scroll. */
   .cu-mobile-cards.v-table > .v-table__wrapper,

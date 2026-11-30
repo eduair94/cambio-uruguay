@@ -62,7 +62,7 @@
     <section id="calculadora" class="mb-10">
       <h2 class="text-h5 font-weight-bold mb-3">Tu ruta, con las comisiones adentro</h2>
 
-      <VCard class="pa-4 pa-sm-6 mb-5">
+      <VCard variant="elevated" class="pa-4 pa-sm-6 mb-5">
         <VRow>
           <VCol cols="12" md="3">
             <VTextField

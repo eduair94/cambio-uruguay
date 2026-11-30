@@ -96,7 +96,13 @@
         <h2 class="text-h6 font-weight-bold mb-4">{{ $t('search.suggestions') }}</h2>
         <VRow>
           <VCol v-for="doc in popular" :key="doc.id" cols="12" sm="6" md="4">
-            <VCard :to="localePath(doc.to ?? '/')" class="pa-4 h-100" hover elevation="2">
+            <VCard
+              variant="elevated"
+              :to="localePath(doc.to ?? '/')"
+              class="pa-4 h-100"
+              hover
+              elevation="2"
+            >
               <VIcon class="mb-2" color="primary">{{ doc.icon }}</VIcon>
               <h3 class="text-subtitle-1 font-weight-bold">{{ doc.title }}</h3>
             </VCard>

@@ -9,7 +9,7 @@
     </div>
 
     <!-- Header -->
-    <VCard class="overflow-hidden mb-4" elevation="8">
+    <VCard variant="elevated" class="overflow-hidden mb-4" elevation="8">
       <div class="bg-gradient-tarjetas pa-6 on-dark">
         <div class="d-flex align-center ga-4 flex-wrap">
           <VAvatar size="56" class="d-none d-md-flex bg-white">
@@ -42,7 +42,7 @@
     </section>
 
     <!-- Methodology -->
-    <VExpansionPanels class="mb-6 method-panels">
+    <VExpansionPanels variant="default" class="mb-6 method-panels">
       <VExpansionPanel>
         <VExpansionPanelTitle>
           <VIcon start color="primary" size="small">mdi-scale-balance</VIcon>
@@ -190,7 +190,7 @@
 
         <!-- Details (expandable). `eager` so the rich content ships in the SSR HTML
              (indexable + accessible) even while visually collapsed. -->
-        <VExpansionPanels flat class="rank-details">
+        <VExpansionPanels variant="default" flat class="rank-details">
           <VExpansionPanel eager>
             <VExpansionPanelTitle class="rank-details-title">
               <span class="text-body-2">Ver acumulación, canje, descuentos, pros y contras</span>

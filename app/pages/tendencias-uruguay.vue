@@ -90,6 +90,7 @@
 
         <VBtnToggle
           v-model="searchFilter"
+          density="default"
           color="primary"
           mandatory
           divided

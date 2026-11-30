@@ -34,6 +34,7 @@
       <VRow v-if="posts.length" data-testid="blog-list">
         <VCol v-for="post in posts" :key="post.slug" cols="12" sm="6" md="4">
           <VCard
+            variant="elevated"
             class="post-card h-100 d-flex flex-column"
             :to="localePath(`/blog/${post.slug}`)"
             elevation="3"

@@ -65,6 +65,7 @@ FORM: Mesa de decisión editorial, extensión Read/Operate de “La Mesa de Merc
           <legend>¿Qué documento vas a tener?</legend>
           <VBtnToggle
             v-model="documentStatus"
+            density="default"
             color="primary"
             mandatory
             divided
@@ -87,6 +88,7 @@ FORM: Mesa de decisión editorial, extensión Read/Operate de “La Mesa de Merc
           <legend>¿Dónde se origina la compra?</legend>
           <VBtnToggle
             v-model="purchaseOrigin"
+            density="default"
             color="primary"
             mandatory
             divided

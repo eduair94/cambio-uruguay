@@ -119,6 +119,7 @@
               <span class="cv-label">¿Cómo querés declarar el trayecto?</span>
               <VBtnToggle
                 v-model="trayecto"
+                variant="elevated"
                 mandatory
                 density="comfortable"
                 color="primary"
@@ -260,6 +261,7 @@
               <span class="cv-label">Viajes por día</span>
               <VBtnToggle
                 v-model="scenario.tripsPerDay"
+                variant="elevated"
                 mandatory
                 density="comfortable"
                 color="primary"
@@ -292,6 +294,7 @@
               <span class="cv-label">¿Cómo lo pagarías?</span>
               <VBtnToggle
                 v-model="scenario.financing"
+                variant="elevated"
                 mandatory
                 density="comfortable"
                 color="primary"

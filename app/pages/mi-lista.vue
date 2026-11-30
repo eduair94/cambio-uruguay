@@ -161,7 +161,7 @@
 
     <!-- Alert dialog -->
     <VDialog v-model="alertOpen" max-width="460">
-      <VCard>
+      <VCard variant="elevated">
         <VCardTitle class="text-h6">Avisame cuando cambie</VCardTitle>
         <VCardText>
           <p class="wl-dialog-note">

@@ -12,7 +12,7 @@
       </VBtn>
     </template>
 
-    <VCard>
+    <VCard variant="elevated">
       <VCardTitle class="d-flex align-center">
         <VIcon start>mdi-cart-plus</VIcon>
         {{ t('importCart.add.title') }}
