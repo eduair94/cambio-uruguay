@@ -13,11 +13,22 @@
 // otra cosa que enlazar un hilo — y no hace falta para nada de lo que la página quiere mostrar.
 
 import { RedditBotReplyModel, type RedditBotReplyDoc } from "../models/RedditBotReply";
-import { RedditBotStatsModel, type RedditStatsAnswer, type RedditStatsCount, type RedditStatsDay } from "../models/RedditBotStats";
+import {
+  RedditBotStatsModel,
+  type RedditStatsAnswer,
+  type RedditStatsCount,
+  type RedditStatsDay,
+  type RedditStatsDraft,
+} from "../models/RedditBotStats";
 import { botConfig } from "../redditbot/config";
 
 /** Cuántos hilos contestados listar. Suficiente para auditar sin volver la página un volcado. */
 const MAX_ANSWERS = 60;
+/**
+ * Cuántas respuestas redactadas y no enviadas listar. Mientras la cuenta no pueda publicar son lo
+ * único que muestra si el bot contesta bien, así que el tope es generoso.
+ */
+const MAX_DRAFTS = 120;
 /** Cuántas preguntas sin respuesta mostrar. Son el material de las páginas que faltan. */
 const MAX_OPEN = 25;
 /** Tope de cada ranking. */
@@ -100,6 +111,7 @@ export async function refreshRedditStats(): Promise<StatsResult> {
   const byPage = new Map<string, number>();
   const byReason = new Map<string, number>();
   const answers: RedditStatsAnswer[] = [];
+  const drafts: RedditStatsDraft[] = [];
   const open: Array<{ title: string; sub: string; permalink: string; createdUtc: number }> = [];
 
   let answered = 0;
@@ -142,6 +154,21 @@ export async function refreshRedditStats(): Promise<StatsResult> {
       continue;
     }
 
+    // Redactada, aprobada por todos los controles y no enviada: la cuenta no podía publicar. Sin
+    // texto no hay nada que mostrar (filas viejas, de antes de que el ledger guardara el borrador).
+    if (row.status === "dry_run") {
+      if (!row.replyText) continue;
+      drafts.push({
+        postTitle: row.postTitle ?? "",
+        postPermalink: row.postPermalink ?? "",
+        sub: row.sub ?? "",
+        pagePath: row.pagePath ?? "",
+        draftedAt: row.createdAt ?? null,
+        replyText: row.replyText,
+      });
+      continue;
+    }
+
     if (row.status === "rejected") {
       const reason = row.rejectReason || "sin motivo";
       bump(byReason, reason);
@@ -163,6 +190,7 @@ export async function refreshRedditStats(): Promise<StatsResult> {
   }
 
   answers.sort((a, b) => (b.postedAt?.getTime?.() ?? 0) - (a.postedAt?.getTime?.() ?? 0));
+  drafts.sort((a, b) => (b.draftedAt ? new Date(b.draftedAt).getTime() : 0) - (a.draftedAt ? new Date(a.draftedAt).getTime() : 0));
   open.sort((a, b) => b.createdUtc - a.createdUtc);
 
   const stored = await RedditBotStatsModel.findOne({ key: "reddit" }).select({ days: 1 }).lean<{ days?: RedditStatsDay[] }>();
@@ -181,6 +209,7 @@ export async function refreshRedditStats(): Promise<StatsResult> {
       score,
       removed,
       alive: Math.max(0, answered - removed),
+      drafted: drafts.length,
     },
     since: days[0]?.date ?? "",
     days,
@@ -188,6 +217,7 @@ export async function refreshRedditStats(): Promise<StatsResult> {
     byPage: rank(byPage),
     byRejectReason: rank(byReason),
     answers: answers.slice(0, MAX_ANSWERS),
+    drafts: drafts.slice(0, MAX_DRAFTS),
     openQuestions: open.slice(0, MAX_OPEN),
   };
 

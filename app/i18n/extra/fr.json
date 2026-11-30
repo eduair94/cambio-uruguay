@@ -2479,6 +2479,12 @@
       "openThread": "Ouvrir sur Reddit",
       "none": "Aucune réponse pour l'instant."
     },
+    "drafts": {
+      "title": "Ce que cela aurait répondu",
+      "subtitle": "Réponses générées par le bot, ayant passé tous les contrôles (chiffres sourcés, validation par un relecteur de la pertinence de la page, lien fonctionnel), mais jamais envoyées : le compte n’est pas autorisé à publier sur Reddit. Le texte est identique à celui qui aurait été publié, sans modification.",
+      "badge": "Non envoyé",
+      "more": "Afficher plus de {n}"
+    },
     "subs": {
       "title": "Où cela répond"
     },

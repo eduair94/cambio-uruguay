@@ -2479,6 +2479,12 @@
       "openThread": "Atidaryti „Reddit“ platformoje",
       "none": "Niekas dar neatsakyta."
     },
+    "drafts": {
+      "title": "Ką būtų atsakęs",
+      "subtitle": "Boto parengti atsakymai, kurie praėjo visus patikrinimus – šaltiniai, apžvalgininko patvirtinimas, kad puslapis atsako į klausimą, tiesioginė nuoroda – bet niekada nebuvo išsiųsti: paskyra negali skelbti įrašų „Reddit“. Tekstas yra būtent tai, kas būtų buvę paskelbta, neredaguota.",
+      "badge": "Neišsiųsta",
+      "more": "Rodyti daugiau {n}"
+    },
     "subs": {
       "title": "Kur tai atsako"
     },

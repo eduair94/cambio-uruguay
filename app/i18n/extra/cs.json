@@ -2479,6 +2479,12 @@
       "openThread": "Otevřít na Redditu",
       "none": "Zatím nic neodpověděli."
     },
+    "drafts": {
+      "title": "Co by to odpovědělo",
+      "subtitle": "Odpovědi, které bot sepsal a které prošly všemi kontrolami – údaje o zdrojích, recenzent potvrzující odpověď na otázku, aktivní odkaz – ale nikdy nebyly odeslány: účet nesmí zveřejňovat příspěvky na Redditu. Text je přesně takový, jaký by byl zveřejněn, jen neupravený.",
+      "badge": "Neodesláno",
+      "more": "Zobrazit více {n}"
+    },
     "subs": {
       "title": "Kde odpovídá"
     },

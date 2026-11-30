@@ -2479,6 +2479,12 @@
       "openThread": "Åpne på Reddit",
       "none": "Ingenting er besvart ennå."
     },
+    "drafts": {
+      "title": "Hva det ville ha svart",
+      "subtitle": "Svarene boten utarbeidet som bestod alle kontroller – innhentede tall, en anmelder som bekrefter at siden svarer på spørsmålet, en live-lenke – men som aldri ble sendt: kontoen har ikke lov til å legge ut på Reddit. Teksten er akkurat det som ville blitt sendt ut uten redigering.",
+      "badge": "Ikke sendt",
+      "more": "Vis {n} mer"
+    },
     "subs": {
       "title": "Hvor den svarer"
     },

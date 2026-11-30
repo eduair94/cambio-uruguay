@@ -2479,6 +2479,12 @@
       "openThread": "Ava Redditis",
       "none": "Midagi pole veel vastatud."
     },
+    "drafts": {
+      "title": "Mida see oleks vastanud",
+      "subtitle": "Boti koostatud vastused, mis läbisid kõik kontrollid – allikaandmed, arvustaja kinnitus lehe vastuse kohta, reaalajas link –, kuid neid ei saadetud kunagi: kontol pole lubatud Redditis postitada. Tekst on täpselt see, mis oleks välja antud, muutmata kujul.",
+      "badge": "Pole saadetud",
+      "more": "Näita {n} rohkem"
+    },
     "subs": {
       "title": "Kus see vastab"
     },

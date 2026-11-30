@@ -201,6 +201,68 @@
         </VCard>
       </section>
 
+      <!-- Lo que habría contestado: redactado, aprobado por todos los controles y no enviado porque
+           la cuenta no está habilitada para publicar. Mientras siga así, es lo único que deja ver si
+           las respuestas sirven. -->
+      <section v-if="drafts.length" id="sin-enviar" class="mb-6" aria-labelledby="borradores-title">
+        <h2 id="borradores-title" class="text-h6 font-weight-bold mb-1">
+          {{ t('redditStats.drafts.title') }}
+          <span class="text-medium-emphasis font-weight-regular">({{ fmt(drafts.length) }})</span>
+        </h2>
+        <p class="text-body-2 text-medium-emphasis mb-3">{{ t('redditStats.drafts.subtitle') }}</p>
+
+        <VCard
+          v-for="(d, i) in visibleDrafts"
+          :key="`${d.postPermalink}-${i}`"
+          variant="outlined"
+          class="mb-3 pa-4 answer-card"
+        >
+          <div class="d-flex align-start flex-wrap ga-2 mb-2">
+            <div class="flex-grow-1">
+              <h3 class="text-subtitle-1 font-weight-bold mb-1">{{ d.postTitle }}</h3>
+              <div class="text-caption text-medium-emphasis">
+                r/{{ d.sub }} · {{ dateLabel(d.draftedAt) }}
+              </div>
+            </div>
+            <VChip
+              size="small"
+              color="warning"
+              variant="tonal"
+              prepend-icon="mdi-send-lock-outline"
+            >
+              {{ t('redditStats.drafts.badge') }}
+            </VChip>
+          </div>
+
+          <p class="reply-text mb-3">{{ d.replyText }}</p>
+
+          <div class="d-flex flex-wrap ga-3 text-caption">
+            <a
+              v-if="d.postPermalink"
+              :href="redditUrl(d.postPermalink)"
+              target="_blank"
+              rel="noopener nofollow"
+              class="d-inline-flex align-center ga-1"
+            >
+              <VIcon size="14">mdi-reddit</VIcon>{{ t('redditStats.answers.openThread') }}
+            </a>
+            <NuxtLink
+              v-if="d.pagePath"
+              :to="localePath(d.pagePath)"
+              class="d-inline-flex align-center ga-1"
+            >
+              <VIcon size="14">mdi-link-variant</VIcon>{{ d.pagePath }}
+            </NuxtLink>
+          </div>
+        </VCard>
+
+        <div v-if="drafts.length > visibleDrafts.length" class="text-center">
+          <VBtn variant="tonal" prepend-icon="mdi-chevron-down" @click="draftLimit += DRAFT_PAGE">
+            {{ t('redditStats.drafts.more', { n: drafts.length - visibleDrafts.length }) }}
+          </VBtn>
+        </div>
+      </section>
+
       <!-- Dónde y con qué -->
       <div class="two-col mb-6">
         <VCard variant="outlined" class="pa-4">
@@ -307,6 +369,15 @@ const { data: stats } = await useFetch<RedditBotStats | null>('/api/reddit-stats
 
 /** Treinta días. Suficiente para ver la cadencia sin que las barras queden invisibles en un celular. */
 const series = computed(() => (stats.value ? lastDays(stats.value.days ?? [], 30) : []))
+
+/**
+ * Las redactadas y no enviadas, de a diez: son textos largos y pueden ser más de cien, así que
+ * pintarlas todas de entrada convertiría la página en un volcado.
+ */
+const DRAFT_PAGE = 10
+const draftLimit = ref(DRAFT_PAGE)
+const drafts = computed(() => stats.value?.drafts ?? [])
+const visibleDrafts = computed(() => drafts.value.slice(0, draftLimit.value))
 
 const rateAnswer = computed(() => (stats.value ? answerRate(stats.value.totals) : 0))
 const rateSurvival = computed(() => (stats.value ? survivalRate(stats.value.totals) : 0))

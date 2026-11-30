@@ -2479,6 +2479,12 @@
       "openThread": "Otvori na Redditu",
       "none": "Još ništa nije odgovoreno."
     },
+    "drafts": {
+      "title": "Što bi to odgovorilo",
+      "subtitle": "Odgovori koje je bot sastavio, a koji su prošli svaku provjeru - podaci o izvoru, recenzent koji potvrđuje da stranica odgovara na pitanje, aktivna poveznica - ali nikada nisu poslani: račun ne smije objavljivati na Redditu. Tekst je upravo onakav kakav bi bio poslan, neuređen.",
+      "badge": "Nije poslano",
+      "more": "Prikaži više {n}-a"
+    },
     "subs": {
       "title": "Gdje odgovara"
     },

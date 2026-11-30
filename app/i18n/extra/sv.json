@@ -2479,6 +2479,12 @@
       "openThread": "Öppna på Reddit",
       "none": "Inget svar ännu."
     },
+    "drafts": {
+      "title": "Vad det skulle ha svarat",
+      "subtitle": "Svar som boten utarbetade och som klarade alla kontroller – inhämtade siffror, en granskare som bekräftar att sidan svarar på frågan, en live-länk – men som aldrig skickades: kontot får inte posta på Reddit. Texten är exakt vad som skulle ha gått ut, oredigerad.",
+      "badge": "Inte skickat",
+      "more": "Visa {n} mer"
+    },
     "subs": {
       "title": "Var den svarar"
     },

@@ -2479,6 +2479,12 @@
       "openThread": "Apri su Reddit",
       "none": "Nessuna risposta ancora."
     },
+    "drafts": {
+      "title": "A cosa avrebbe risposto",
+      "subtitle": "Le risposte generate dal bot, che hanno superato tutti i controlli (dati verificati, conferma da parte di un revisore che la pagina risponde alla domanda, link funzionante), non sono mai state inviate: l'account non è autorizzato a pubblicare su Reddit. Il testo è esattamente quello che sarebbe stato pubblicato, senza modifiche.",
+      "badge": "Non inviato",
+      "more": "Mostra altro a {n}"
+    },
     "subs": {
       "title": "Dove risponde"
     },

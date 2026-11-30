@@ -30,6 +30,16 @@ export interface RedditStatsAnswer {
   replyText: string
 }
 
+/** Una respuesta redactada que pasó los controles y no se envió (la cuenta no podía publicar). */
+export interface RedditStatsDraft {
+  postTitle: string
+  postPermalink: string
+  sub: string
+  pagePath: string
+  draftedAt: string | Date | null
+  replyText: string
+}
+
 export interface RedditStatsCount {
   name: string
   count: number
@@ -44,6 +54,8 @@ export interface RedditStatsTotals {
   score: number
   removed: number
   alive: number
+  /** Ausente en las fotos anteriores al 29/11/2026. */
+  drafted?: number
 }
 
 export interface RedditStatsOpenQuestion {
@@ -64,6 +76,8 @@ export interface RedditBotStats {
   byPage: RedditStatsCount[]
   byRejectReason: RedditStatsCount[]
   answers: RedditStatsAnswer[]
+  /** Ausente en las fotos anteriores al 29/11/2026. */
+  drafts?: RedditStatsDraft[]
   openQuestions: RedditStatsOpenQuestion[]
 }
 

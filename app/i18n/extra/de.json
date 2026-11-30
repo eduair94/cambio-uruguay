@@ -2479,6 +2479,12 @@
       "openThread": "Auf Reddit öffnen",
       "none": "Noch keine Antwort."
     },
+    "drafts": {
+      "title": "Was es beantwortet hätte",
+      "subtitle": "Die vom Bot entworfenen Antworten bestanden alle Prüfungen – belegte Zahlen, Bestätigung durch einen Gutachter, dass die Seite die Frage beantwortet, ein funktionierender Link –, wurden aber nie abgeschickt: Der Account hat keine Berechtigung, auf Reddit zu posten. Der Text ist exakt der, der unredigiert versendet worden wäre.",
+      "badge": "Nicht gesendet",
+      "more": "Mehr zu {n} anzeigen"
+    },
     "subs": {
       "title": "Wo es antwortet"
     },

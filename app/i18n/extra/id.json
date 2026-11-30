@@ -2479,6 +2479,12 @@
       "openThread": "Buka di Reddit",
       "none": "Belum ada jawaban."
     },
+    "drafts": {
+      "title": "Apa yang akan dijawabnya?",
+      "subtitle": "Balasan yang dibuat oleh bot tersebut telah lolos semua pengecekan —angka yang bersumber, seorang peninjau yang mengkonfirmasi bahwa halaman tersebut menjawab pertanyaan, tautan langsung— tetapi tidak pernah dikirim: akun tersebut tidak diizinkan untuk memposting di Reddit. Teks tersebut persis seperti yang akan dikirim, tanpa diedit.",
+      "badge": "Tidak terkirim",
+      "more": "Tampilkan lebih banyak informasi untuk {n}"
+    },
     "subs": {
       "title": "Di mana jawabannya"
     },

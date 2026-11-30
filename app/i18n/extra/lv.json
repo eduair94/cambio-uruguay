@@ -2479,6 +2479,12 @@
       "openThread": "Atvērt vietnē Reddit",
       "none": "Vēl nekas nav atbildēts."
     },
+    "drafts": {
+      "title": "Ko tas būtu atbildējis",
+      "subtitle": "Bota izstrādātās atbildes, kas izturēja visas pārbaudes — iegūti dati, recenzents, kas apstiprina lapas atbildi uz jautājumu, tiešraides saite —, bet netika nosūtītas: kontam nav atļauts publicēt ierakstus vietnē Reddit. Teksts ir tieši tas, kas būtu publicēts, nerediģēts.",
+      "badge": "Nav nosūtīts",
+      "more": "Rādīt vairāk {n}"
+    },
     "subs": {
       "title": "Kur tas atbild"
     },

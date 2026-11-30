@@ -20,6 +20,7 @@ const RedditBotStatsSchema = new Schema(
     byPage: { type: [Schema.Types.Mixed], default: [] },
     byRejectReason: { type: [Schema.Types.Mixed], default: [] },
     answers: { type: [Schema.Types.Mixed], default: [] },
+    drafts: { type: [Schema.Types.Mixed], default: [] },
     openQuestions: { type: [Schema.Types.Mixed], default: [] },
   },
   { timestamps: true }

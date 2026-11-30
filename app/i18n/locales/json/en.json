@@ -2468,6 +2468,12 @@
       "openThread": "Open on Reddit",
       "none": "Nothing answered yet."
     },
+    "drafts": {
+      "title": "What it would have answered",
+      "subtitle": "Replies the bot drafted that passed every check —sourced figures, a reviewer confirming the page answers the question, a live link— but were never sent: the account is not allowed to post on Reddit. The text is exactly what would have gone out, unedited.",
+      "badge": "Not sent",
+      "more": "Show {n} more"
+    },
     "subs": {
       "title": "Where it answers"
     },

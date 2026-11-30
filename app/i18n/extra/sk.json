@@ -2479,6 +2479,12 @@
       "openThread": "Otvoriť na Reddite",
       "none": "Zatiaľ nič neodpovedalo."
     },
+    "drafts": {
+      "title": "Čo by to odpovedalo",
+      "subtitle": "Odpovede, ktoré bot napísal a ktoré prešli každou kontrolou – údaje o zdrojoch, recenzent potvrdzujúci odpoveď na otázku, živý odkaz – ale nikdy neboli odoslané: účet nesmie uverejňovať príspevky na Reddite. Text je presne taký, aký by bol zverejnený, len neupravený.",
+      "badge": "Neodoslané",
+      "more": "Zobraziť viac {n}"
+    },
     "subs": {
       "title": "Kde to odpovedá"
     },

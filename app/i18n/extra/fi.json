@@ -2479,6 +2479,12 @@
       "openThread": "Avaa Redditissä",
       "none": "Mitään ei ole vielä vastattu."
     },
+    "drafts": {
+      "title": "Mitä se olisi vastannut",
+      "subtitle": "Botin laatimat vastaukset, jotka läpäisivät kaikki tarkastukset – lähteistä saadut luvut, sivun vastauksen vahvistanut arvostelija, live-linkki – mutta joita ei koskaan lähetetty: tilillä ei ole oikeutta julkaista Redditissä. Teksti on juuri sitä, mikä olisi pitänyt julkaista muokkaamattomana.",
+      "badge": "Ei lähetetty",
+      "more": "Näytä lisää {n}:aa"
+    },
     "subs": {
       "title": "Missä se vastaa"
     },
