@@ -1,4 +1,5 @@
 // Tipos y constantes del termómetro del mercado (docs/superpowers/specs/2026-11-29-termometro-del-mercado-design.md).
+import type { MarketCohortDims, MarketCohortLabels } from "../marketseries/types";
 
 export type TrendVertical = "alquiler" | "venta" | "autos" | "fx";
 export type TrendVerdict = "sube" | "baja" | "sin-tendencia";
@@ -67,3 +68,95 @@ export const TREND_REGIME_FX_PENALTY = 3;
 
 export const MARKET_TREND_WINDOWS = [30, 60, 90] as const;
 export const FX_TREND_WINDOWS = [30, 90, 365] as const;
+
+/** The page a series links to (the app turns it into a path). */
+export type TrendLink =
+  | { kind: "barrio"; department: string; neighborhood: string }
+  | { kind: "modelo"; slug: string }
+  | { kind: "cotizacion"; code: string }
+  | { kind: "evolucion"; vertical: "alquiler" | "venta" | "autos" };
+
+/** Which series the verdict was computed on: the cohort's own median or the mix-adjusted one. */
+export type TrendBasis = "median" | "mix-adjusted";
+
+/** Stored in `markettrends`, one per series; key = the `marketseries` key or `fx|<CODE>`. */
+export interface MarketTrendDoc {
+  key: string;
+  vertical: TrendVertical;
+  label: string;
+  labels: MarketCohortLabels | null;
+  dims: MarketCohortDims | null;
+  currency: string;
+  link: TrendLink;
+  basis: TrendBasis;
+  /** Day of the run (YYYY-MM-DD). */
+  updatedAt: string;
+  /** Last day with data behind the verdict. */
+  dataAsOf: string;
+  latest: { v: number; n: number };
+  /** Keyed by window days ("30", "60", "90" / "30", "90", "365"); a window the series does not span yet is absent. */
+  windows: Record<string, WindowResult>;
+  primaryWindow: number;
+  regime: RegimeChange | null;
+  published: PublishedVerdict | null;
+  /** Today's (pre-hysteresis) verdict of the primary window, one per run, last TREND_HISTORY_MAX. */
+  history: Array<{ d: string; verdict: TrendVerdict }>;
+  fx?: { percentile1y: number; min1y: number; max1y: number };
+}
+
+export interface TrendCounts {
+  sube: number;
+  baja: number;
+  sinTendencia: number;
+  eligible: number;
+}
+
+/** A month without any clear move carries one headline with no series behind it (vertical/seriesKey/link null). */
+export interface MarketTrendHeadline {
+  text: string;
+  vertical: TrendVertical | null;
+  seriesKey: string | null;
+  n: number;
+  ratePerMonth: number;
+  windowDays: number;
+  link: TrendLink | null;
+}
+
+/** Stored in `markettrendreports`, one per month (key = AAAA-MM); frozen once written. */
+export interface MarketTrendReport {
+  key: string;
+  month: string;
+  dataAsOf: string;
+  generatedAt: string;
+  headlines: MarketTrendHeadline[];
+  counts: Record<TrendVertical, TrendCounts>;
+}
+
+export interface MoverRow {
+  key: string;
+  label: string;
+  vertical: TrendVertical;
+  verdict: TrendVerdict;
+  ratePerMonth: number;
+  windowDays: number;
+  n: number;
+  link: TrendLink;
+}
+
+/** Stored in `markettrendmetas` as `summary`: what the hub page draws. */
+export interface MarketTrendSummary {
+  key: "summary";
+  generatedAt: string;
+  dataAsOf: string;
+  markets: Record<TrendVertical, TrendCounts>;
+  movers: { up: MoverRow[]; down: MoverRow[] };
+  fx: MoverRow[];
+  latestReport: string | null;
+}
+
+export const TREND_VERTICALS: readonly TrendVertical[] = ["alquiler", "venta", "autos", "fx"];
+export const TREND_HISTORY_MAX = 120;
+export const TREND_MOVERS_MAX = 10;
+export const TREND_REPORT_HEADLINES_MAX = 8;
+/** Ratio cap for a stored monthly rate (100 000 % a month): only absurd input gets there. */
+export const TREND_RATE_CAP = 1000;

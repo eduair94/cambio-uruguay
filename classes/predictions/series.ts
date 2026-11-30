@@ -10,11 +10,17 @@ import { isPredictableCurrencyCode, type SeriesPoint } from "./prompt";
 // USD/EUR/ARS in the app. Any other currency falls back to whichever origin currently quotes it
 // live (resolveAnchor below), which is lower-quality but the only option for currencies with no
 // dedicated backend feed.
+// BRL joined on 2026-11-29 for the market thermometer (classes/markettrends/), with the same
+// criterion as USD/ARS: the BCU billete quote.
 const CANONICAL: Record<string, { origin: string; code: string; type: string }> = {
   USD: { origin: "bcu", code: "USD", type: "BILLETE" },
   EUR: { origin: "brou", code: "EUR", type: "" },
+  BRL: { origin: "bcu", code: "BRL", type: "BILLETE" },
   ARS: { origin: "bcu", code: "ARS", type: "BILLETE" },
 };
+
+/** The currencies with a canonical anchor, in display order. */
+export const CANONICAL_FX = ["USD", "EUR", "BRL", "ARS"] as const;
 
 interface LiveRateItem {
   origin?: string;
@@ -31,7 +37,7 @@ async function fetchLiveRates(): Promise<LiveRateItem[]> {
   }
 }
 
-/** Canonical anchor for USD/EUR/ARS, else whichever live origin quotes this currency. */
+/** Canonical anchor for USD/EUR/BRL/ARS, else whichever live origin quotes this currency. */
 export async function resolveAnchor(
   currency: string
 ): Promise<{ origin: string; code: string; type: string } | null> {
@@ -78,12 +84,12 @@ function toSeries(points: RawEvolutionPoint[] | undefined): SeriesPoint[] {
   return out.sort((a, b) => a.date.localeCompare(b.date));
 }
 
-/** ~6 months of daily points for `currency`, or `[]` when there is no anchor or no data yet. */
-export async function fetchRecentSeries(currency: string): Promise<SeriesPoint[]> {
+/** ~`months` months (default 6) of daily points for `currency`, or `[]` when there is no anchor or no data yet. */
+export async function fetchRecentSeries(currency: string, months = 6): Promise<SeriesPoint[]> {
   const anchor = await resolveAnchor(currency);
   if (!anchor) return [];
   try {
-    const res = await cambio_info.get_currency_evolution(anchor.origin, anchor.code, 6, anchor.type || undefined);
+    const res = await cambio_info.get_currency_evolution(anchor.origin, anchor.code, months, anchor.type || undefined);
     return toSeries(res?.evolution);
   } catch {
     // get_currency_evolution throws when there's no historical data at all for this anchor —
