@@ -38,7 +38,9 @@ base de datos, sin modelo de lenguaje.
 
 ## Caché
 
-Cubre la misma Cache Rule de Cloudflare de `/feeds/*`. `xFeedCacheControl`: `s-maxage` hasta el
+IFTTT lo lee del Worker de los feeds (desde el 30/11/2026, ver `LINKEDIN_FEED.md`, "El Worker de
+los feeds"): la última copia buena guardada en un Durable Object, que se relee sola. Debajo sigue
+la misma Cache Rule de Cloudflare de `/feeds/*`. `xFeedCacheControl`: `s-maxage` hasta el
 próximo turno o el próximo video programado, con **techo de 15 minutos** (`X_FEED_MAX_TTL`), porque un
 video nuevo puede entrar al snapshot en cualquier lectura horaria. Al vencer, Cloudflare va al origen
 en el acto (medido el 12/11/2026, ver `LINKEDIN_FEED.md`). Si el turno vigente no tenía datos
