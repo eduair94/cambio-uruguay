@@ -2463,6 +2463,12 @@
       "openThread": "Reddit'te açın",
       "none": "Henüz kimse cevap vermedi."
     },
+    "drafts": {
+      "title": "Ne cevap vermiş olurdu?",
+      "subtitle": "Botun hazırladığı ve her türlü kontrolden geçen (kaynaklı rakamlar, sayfanın soruyu yanıtladığını doğrulayan bir inceleyici, canlı bağlantı) ancak asla gönderilmeyen yanıtlar: hesabın Reddit'te paylaşım yapmasına izin verilmiyor. Metin, tam olarak düzenlenmeden gönderilecek olan haliyle aynıdır.",
+      "badge": "Gönderilmedi",
+      "more": "{n}'yi daha fazla göster"
+    },
     "subs": {
       "title": "Cevap verdiği yer"
     },

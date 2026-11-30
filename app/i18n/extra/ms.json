@@ -2463,6 +2463,12 @@
       "openThread": "Buka di Reddit",
       "none": "Tiada apa yang terjawab lagi."
     },
+    "drafts": {
+      "title": "Apa yang akan dijawabnya",
+      "subtitle": "Balasan bot yang didraf yang lulus setiap semakan — mendapatkan angka yang diperoleh, pengulas yang mengesahkan halaman menjawab soalan, pautan langsung—tetapi tidak pernah dihantar: akaun tidak dibenarkan untuk menyiarkan di Reddit. Teks adalah tepat seperti yang sepatutnya dikeluarkan, tanpa disunting.",
+      "badge": "Tidak dihantar",
+      "more": "Tunjukkan {n} lagi"
+    },
     "subs": {
       "title": "Di mana ia menjawab"
     },

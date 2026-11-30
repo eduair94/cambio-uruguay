@@ -2463,6 +2463,12 @@
       "openThread": "Megnyitás a Redditen",
       "none": "Még semmire sem érkezett válasz."
     },
+    "drafts": {
+      "title": "Mit válaszolt volna",
+      "subtitle": "A bot által írt válaszok, amelyek minden ellenőrzésen megfeleltek – forrásadatok, egy véleményező megerősítő válasza az oldalnak, élő link –, de soha nem kerültek elküldésre: a fiók nem posztolhat a Redditen. A szöveg pontosan az, ami szerkesztetlenül kikerült volna.",
+      "badge": "Nincs elküldve",
+      "more": "Mutasd a {n} további részeit"
+    },
     "subs": {
       "title": "Ahol válaszol"
     },

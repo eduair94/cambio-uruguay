@@ -2463,6 +2463,12 @@
       "openThread": "Obre a Reddit",
       "none": "Res de respost encara."
     },
+    "drafts": {
+      "title": "Què hauria respost",
+      "subtitle": "Respostes que el bot va redactar i que van passar totes les comprovacions —xifres de les fonts, un revisor que confirma que la pàgina respon a la pregunta, un enllaç actiu— però que mai es van enviar: el compte no té permís per publicar a Reddit. El text és exactament el que hauria sortit, sense editar.",
+      "badge": "No enviat",
+      "more": "Mostra més a {n}"
+    },
     "subs": {
       "title": "On respon."
     },

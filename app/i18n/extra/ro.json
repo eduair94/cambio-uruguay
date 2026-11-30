@@ -2463,6 +2463,12 @@
       "openThread": "Deschide pe Reddit",
       "none": "Încă nu s-a răspuns nimic."
     },
+    "drafts": {
+      "title": "Ce ar fi răspuns",
+      "subtitle": "Răspunsuri redactate de bot care au trecut toate verificările — cifre furnizate, un recenzent care confirmă că pagina răspunde la întrebare, un link activ — dar care nu au fost niciodată trimise: contul nu are voie să posteze pe Reddit. Textul este exact ceea ce ar fi trebuit să fie trimis, needitat.",
+      "badge": "Netrimis",
+      "more": "Arată mai mult {n}"
+    },
     "subs": {
       "title": "Unde răspunde"
     },

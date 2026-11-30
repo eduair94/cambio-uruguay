@@ -2463,6 +2463,12 @@
       "openThread": "Åbn på Reddit",
       "none": "Intet svar endnu."
     },
+    "drafts": {
+      "title": "Hvad det ville have svaret",
+      "subtitle": "Svar fra botten, der bestod alle kontroller – kildeanmeldelser, en anmelder, der bekræfter, at siden besvarer spørgsmålet, et livelink – men som aldrig blev sendt: kontoen har ikke tilladelse til at poste på Reddit. Teksten er præcis, hvad der ville være gået ud, uredigeret.",
+      "badge": "Ikke sendt",
+      "more": "Vis {n} mere"
+    },
     "subs": {
       "title": "Hvor den svarer"
     },

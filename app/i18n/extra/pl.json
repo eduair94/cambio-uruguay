@@ -2463,6 +2463,12 @@
       "openThread": "Otwórz na Reddicie",
       "none": "Na razie nie ma odpowiedzi."
     },
+    "drafts": {
+      "title": "Co by odpowiedziało",
+      "subtitle": "Odpowiedzi przygotowane przez bota, które przeszły wszystkie kontrole – dane z udokumentowanymi źródłami, weryfikacja strony przez recenzenta, odpowiedź na pytanie, aktywny link – ale nigdy nie zostały wysłane: konto nie ma uprawnień do publikowania na Reddicie. Tekst jest dokładnie taki, jaki zostałby opublikowany, bez edycji.",
+      "badge": "Nie wysłano",
+      "more": "Pokaż więcej {n}"
+    },
     "subs": {
       "title": "Gdzie odpowiada"
     },

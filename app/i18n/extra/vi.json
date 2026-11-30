@@ -2463,6 +2463,12 @@
       "openThread": "Mở trên Reddit",
       "none": "Chưa có câu trả lời nào."
     },
+    "drafts": {
+      "title": "Câu trả lời sẽ là gì?",
+      "subtitle": "Câu trả lời do bot soạn thảo đã vượt qua mọi khâu kiểm tra — số liệu có nguồn gốc, người đánh giá xác nhận trang đó trả lời câu hỏi, liên kết hoạt động — nhưng chưa bao giờ được gửi đi: tài khoản đó không được phép đăng bài trên Reddit. Văn bản này chính xác là những gì sẽ được gửi đi, không chỉnh sửa.",
+      "badge": "Chưa gửi",
+      "more": "Hiển thị thêm thông tin về {n}"
+    },
     "subs": {
       "title": "Nơi nó trả lời"
     },

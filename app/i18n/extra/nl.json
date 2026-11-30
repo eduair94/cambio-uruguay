@@ -2463,6 +2463,12 @@
       "openThread": "Openen op Reddit",
       "none": "Nog geen antwoord."
     },
+    "drafts": {
+      "title": "Wat het antwoord zou hebben gegeven",
+      "subtitle": "De door de bot opgestelde antwoorden doorstonden alle controles — onderbouwde cijfers, een reviewer die bevestigde dat de pagina de vraag beantwoordde, een werkende link — maar werden nooit verzonden: het account heeft geen toestemming om op Reddit te posten. De tekst is exact zoals die verzonden zou zijn, zonder bewerkingen.",
+      "badge": "Niet verzonden",
+      "more": "Toon {n} meer"
+    },
     "subs": {
       "title": "Waar het antwoord geeft"
     },
