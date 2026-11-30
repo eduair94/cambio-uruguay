@@ -62,6 +62,7 @@ function setup(environment: string) {
         I18N_MESSAGE_SOURCES: [],
         i18nMessagesVersion: () => 'analyticstest',
       },
+      './utils/deploySkew': { hashedChunkFileNames: () => '', letBuildAssetsFallThrough: () => 1 },
     },
     {
       defineNuxtConfig: (value: unknown) => value,
