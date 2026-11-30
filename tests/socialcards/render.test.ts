@@ -1,3 +1,5 @@
+import fs from "fs";
+import path from "path";
 import { describe, expect, it } from "vitest";
 import { CARD_HEIGHT, CARD_WIDTH, renderCardPng, renderCardSvg } from "../../classes/socialcards/render";
 
@@ -24,4 +26,12 @@ describe("social card render", () => {
     expect(svg).toContain("<path");
     expect(svg).not.toContain("<image");
   }, 60_000);
+
+  it("never relies on baseline alignment, which Satori does not implement", () => {
+    // On 30/11/2026 the casa name sat to the right of the price with `alignItems: "baseline"`:
+    // Satori dropped it to the bottom of the line, it read like a subscript, and the BROU row (no
+    // name) had a different shape. Every row is now label line + figure line.
+    const source = fs.readFileSync(path.join(__dirname, "../../classes/socialcards/render.ts"), "utf8");
+    expect(source).not.toMatch(/alignItems:\s*["']baseline["']/);
+  });
 });

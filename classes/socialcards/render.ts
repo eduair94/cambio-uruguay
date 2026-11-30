@@ -117,23 +117,21 @@ export async function renderCardSvg({ card, background }: CardInput): Promise<st
       })
     : null;
 
+  // Every row has the same two lines: what the figure is (and who quotes it), then the figure alone.
+  // The name used to sit to the right of the price, aligned on the text baseline, which Satori does
+  // not implement: it fell to the bottom of the 44px line and read like a subscript, and the BROU row,
+  // which has no name, came out with a different shape than the other two (post of 30/11/2026).
   const rowNodes = rows.map(([label, value, where]) =>
     h(
       "div",
       { display: "flex", flexDirection: "column", marginTop: 18 },
-      h("div", { fontSize: 22, color: INK_SOFT, fontFamily: "Open Sans", fontWeight: 400 }, label),
       h(
         "div",
-        { display: "flex", alignItems: "baseline" },
-        h("div", { fontSize: 44, color: INK, fontFamily: "Open Sans", fontWeight: 800 }, value),
-        where
-          ? h(
-              "div",
-              { fontSize: 22, color: INK_SOFT, fontFamily: "Open Sans", fontWeight: 700, marginLeft: 14 },
-              where
-            )
-          : null
-      )
+        { display: "flex", fontSize: 22, color: INK_SOFT, fontFamily: "Open Sans", fontWeight: 400 },
+        label,
+        where ? h("div", { fontWeight: 700, color: INK, marginLeft: 6 }, `· ${where}`) : null
+      ),
+      h("div", { fontSize: 44, lineHeight: 1.15, color: INK, fontFamily: "Open Sans", fontWeight: 800 }, value)
     )
   );
 
