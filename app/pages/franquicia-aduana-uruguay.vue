@@ -7,16 +7,16 @@
       <p class="text-body-1 text-medium-emphasis mb-4">
         <template v-if="registryEnforced">
           El régimen cambió en 2026 y la fecha que estaba marcada en rojo —el
-          <strong>{{ ENFORCED_LABEL }}</strong
-          >— ya pasó: para no pagar IVA en una compra de EE.UU. ahora hace falta que el vendedor
-          esté registrado ante la Aduana. Acá está la regla que rige hoy y de dónde sale — con el
-          decreto y la resolución linkeados, para que no nos creas a nosotros.
+          <strong>{{ ENFORCED_LABEL }}</strong>— ya pasó: para no pagar IVA en una compra de EE.UU.
+          ahora hace falta que el vendedor esté registrado ante la Aduana. Acá está la regla que
+          rige hoy y de dónde sale — con el decreto y la resolución linkeados, para que no nos creas
+          a nosotros.
         </template>
         <template v-else>
           El régimen cambió en 2026 y hay una fecha marcada en rojo: el
-          <strong>{{ ENFORCED_LABEL }}</strong
-          >. Acá está la regla que rige hoy, la que va a regir después, y de dónde sale cada una —
-          con el decreto y la resolución linkeados, para que no nos creas a nosotros.
+          <strong>{{ ENFORCED_LABEL }}</strong>. Acá está la regla que rige hoy, la que va a regir
+          después, y de dónde sale cada una — con el decreto y la resolución linkeados, para que no
+          nos creas a nosotros.
         </template>
       </p>
       <VAlert type="info" variant="tonal" density="comfortable" icon="mdi-scale-balance">
@@ -654,11 +654,11 @@
           <strong>registrado ante la Aduana</strong>. Si no figura, no hay exoneración.
         </template>
         <template v-else>
-          Hoy, para no pagar IVA en una compra de EE.UU. de hasta US$
-          {{ USA_IVA_EXEMPTION_USD }}, alcanza con que la compra sea de EE.UU. Desde el
-          {{ ENFORCED_LABEL }} va a hacer falta, además, que el <strong>vendedor</strong> —el que
-          emite la factura, no el courier— esté <strong>registrado ante la Aduana</strong>: si no
-          figura, no hay exoneración.
+          Hoy, para exonerar el IVA en un envío de EE.UU. de hasta US$
+          {{ USA_IVA_EXEMPTION_USD }} que cumple los demás requisitos de la franquicia, todavía no
+          se exige el registro del emisor. Desde el {{ ENFORCED_LABEL }} va a hacer falta, además,
+          que el <strong>vendedor</strong> —el que emite la factura, no el courier— esté
+          <strong>registrado ante la Aduana</strong>: si no figura, no hay exoneración.
         </template>
         El courier puede solicitar el alta del vendedor y la Aduana publica la lista de registrados.
       </p>
@@ -682,14 +682,11 @@
         class="mt-4"
         icon="mdi-format-list-checks"
       >
-        <strong>Ya hay lista.</strong> La Aduana publica las empresas registradas: Xipron Inc
-        (Tiendamía), United States Xpress Inc, Grinbox Corp, Netbox Corp, Miami box latinoamérica
-        LLC y Eshop Miami INC. Si el emisor de tu factura no está entre ellas,
-        {{
-          registryEnforced ? 'el envío paga IVA' : `desde el ${ENFORCED_LABEL} el envío paga IVA`
-        }}.
+        <strong>Verificá quién emite la factura.</strong> Buscá su nombre en el registro oficial de
+        Aduanas y comprobá que figure como habilitado. Si la factura la emite un tercero, no alcanza
+        con que figure la plataforma donde compraste.
         <a
-          href="https://www.aduanas.gub.uy/innovaportal/v/28221/1/innova.front/"
+          href="https://www.aduanas.gub.uy/innovaportal/v/28221/15/innova.front/regimen-de-franquicia-vigente-desde-1%C2%BA-de-mayo-de-2026.html"
           target="_blank"
           rel="noopener noreferrer"
           >Ver la lista en la DNA</a
@@ -699,25 +696,6 @@
       <VAlert type="info" variant="tonal" density="comfortable" class="mt-4" icon="mdi-history">
         <strong>La fecha fue prorrogada.</strong> El aviso vigente de la DNA fija el 1.º de febrero
         de 2027. Consultá la fuente oficial antes de comprar por si hay otra modificación.
-      </VAlert>
-
-      <VAlert
-        type="success"
-        variant="tonal"
-        density="comfortable"
-        class="mt-3"
-        icon="mdi-list-status"
-      >
-        <strong>La lista ya es pública.</strong> Al 26/07/2026 la Aduana publica: Xipron Inc
-        (Tiendamía), United States Xpress Inc, Grinbox Corp, Netbox Corp, Miami box latinoamérica
-        LLC y Eshop Miami INC.
-        <a
-          href="https://www.aduanas.gub.uy/innovaportal/v/28221/1/innova.front/"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Revisá la lista oficial antes de comprar</a
-        >, porque puede cambiar.
       </VAlert>
     </section>
 
@@ -955,7 +933,7 @@ const sources = [
   },
   {
     label: 'DNA — régimen vigente y lista pública de empresas extranjeras registradas',
-    url: 'https://www.aduanas.gub.uy/innovaportal/v/28221/1/innova.front/',
+    url: 'https://www.aduanas.gub.uy/innovaportal/v/28221/15/innova.front/regimen-de-franquicia-vigente-desde-1%C2%BA-de-mayo-de-2026.html',
   },
   {
     label:
