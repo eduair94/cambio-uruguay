@@ -164,34 +164,36 @@
         porque lo que falla es el dato, no la casa.
       </VAlert>
 
-      <VTable class="cu-mobile-cards cu-roomy" density="comfortable">
-        <thead>
-          <tr>
-            <th scope="col">Casa de cambio</th>
-            <th scope="col" class="text-right">Te vende a</th>
-            <th scope="col" class="text-right">Te compra a</th>
-            <th scope="col" class="text-right">Diferencia</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr v-for="q in arsQuotes" :key="q.origin">
-            <td data-label="">
-              <NuxtLink :to="localePath(`/casa/${q.origin}`)" class="blue-page__link">
-                {{ q.name }}
-              </NuxtLink>
-            </td>
-            <td data-label="Te vende a" class="text-right">
-              {{ q.sell > 0 ? formatNumber(q.sell, 4) : '—' }}
-            </td>
-            <td data-label="Te compra a" class="text-right">
-              {{ q.buy > 0 ? formatNumber(q.buy, 4) : '—' }}
-            </td>
-            <td data-label="Diferencia" class="text-right">
-              {{ spreadOf(q) !== null ? `${formatNumber(spreadOf(q)!, 0)}%` : '—' }}
-            </td>
-          </tr>
-        </tbody>
-      </VTable>
+      <TableTools>
+        <VTable class="cu-mobile-cards cu-roomy" density="comfortable">
+          <thead>
+            <tr>
+              <th scope="col">Casa de cambio</th>
+              <th scope="col" class="text-right">Te vende a</th>
+              <th scope="col" class="text-right">Te compra a</th>
+              <th scope="col" class="text-right">Diferencia</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="q in arsQuotes" :key="q.origin">
+              <td data-label="">
+                <NuxtLink :to="localePath(`/casa/${q.origin}`)" class="blue-page__link">
+                  {{ q.name }}
+                </NuxtLink>
+              </td>
+              <td data-label="Te vende a" class="text-right">
+                {{ q.sell > 0 ? formatNumber(q.sell, 4) : '—' }}
+              </td>
+              <td data-label="Te compra a" class="text-right">
+                {{ q.buy > 0 ? formatNumber(q.buy, 4) : '—' }}
+              </td>
+              <td data-label="Diferencia" class="text-right">
+                {{ spreadOf(q) !== null ? `${formatNumber(spreadOf(q)!, 0)}%` : '—' }}
+              </td>
+            </tr>
+          </tbody>
+        </VTable>
+      </TableTools>
 
       <!-- The gap is stated, the casa is not named. The column above already
            shows every casa's own number, and on a board where half the pizarras

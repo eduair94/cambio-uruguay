@@ -363,27 +363,29 @@
         escrita a mano: si la institución mueve el corte, el número de acá se mueve con él.
       </p>
       <div class="table-scroll">
-        <VTable density="comfortable" class="cu-mobile-cards">
-          <thead>
-            <tr>
-              <th>Institución</th>
-              <th class="text-right">Corte</th>
-              <th class="text-right">Justo abajo</th>
-              <th class="text-right">Justo arriba</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="c in cliffs" :key="c.origin + c.below">
-              <td data-label="Institución">{{ c.label }}</td>
-              <!-- Sin decimales: es el borde de una banda del tarifario, no un importe cobrado. -->
-              <td data-label="Corte" class="text-right num">{{ formatUYU(c.below, 0) }}</td>
-              <td data-label="Abajo" class="text-right num">{{ feeText(c.feeBelow) }}</td>
-              <td data-label="Arriba" class="text-right num">
-                <strong class="text-error">{{ feeText(c.feeAbove) }}</strong>
-              </td>
-            </tr>
-          </tbody>
-        </VTable>
+        <TableTools>
+          <VTable density="comfortable" class="cu-mobile-cards">
+            <thead>
+              <tr>
+                <th>Institución</th>
+                <th class="text-right">Corte</th>
+                <th class="text-right">Justo abajo</th>
+                <th class="text-right">Justo arriba</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="c in cliffs" :key="c.origin + c.below">
+                <td data-label="Institución">{{ c.label }}</td>
+                <!-- Sin decimales: es el borde de una banda del tarifario, no un importe cobrado. -->
+                <td data-label="Corte" class="text-right num">{{ formatUYU(c.below, 0) }}</td>
+                <td data-label="Abajo" class="text-right num">{{ feeText(c.feeBelow) }}</td>
+                <td data-label="Arriba" class="text-right num">
+                  <strong class="text-error">{{ feeText(c.feeAbove) }}</strong>
+                </td>
+              </tr>
+            </tbody>
+          </VTable>
+        </TableTools>
       </div>
     </section>
 

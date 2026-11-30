@@ -80,68 +80,75 @@
 
       <!-- Desktop: table -->
       <div class="d-none d-md-block">
-        <VTable density="comfortable" class="couriers-table cu-mobile-cards">
-          <thead>
-            <tr>
-              <th>Courier</th>
-              <th>Modalidad</th>
-              <th class="text-right">US$/kg (ref.)</th>
-              <th class="text-right">Cargo fijo</th>
-              <th>Demora</th>
-              <th>Reputación</th>
-              <th>Sitio</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="c in couriers" :key="c.id">
-              <td class="font-weight-medium" data-label="">
-                <NuxtLink v-if="courierLink(c.id)" :to="courierLink(c.id)" class="couriers-link">
-                  {{ c.name }}
-                </NuxtLink>
-                <template v-else>{{ c.name }}</template>
-              </td>
-              <td class="text-grey-lighten-1" data-label="Modalidad">{{ c.modality }}</td>
-              <td class="text-right" data-label="US$/kg (ref.)">{{ rateLabel(c.perKgUsd) }}</td>
-              <td class="text-right" data-label="Cargo fijo">{{ rateLabel(c.baseUsd) }}</td>
-              <td class="text-grey-lighten-1" data-label="Demora">{{ c.transit ?? '—' }}</td>
-              <td data-label="Reputación">
-                <template v-if="c.rating != null">
-                  <span
-                    class="courier-stars"
-                    role="img"
-                    :aria-label="`${c.rating} de 5 según reseñas`"
+        <TableTools>
+          <VTable density="comfortable" class="couriers-table cu-mobile-cards">
+            <thead>
+              <tr>
+                <th>Courier</th>
+                <th>Modalidad</th>
+                <th class="text-right">US$/kg (ref.)</th>
+                <th class="text-right">Cargo fijo</th>
+                <th>Demora</th>
+                <th>Reputación</th>
+                <th>Sitio</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="c in couriers" :key="c.id">
+                <td class="font-weight-medium" data-label="">
+                  <NuxtLink v-if="courierLink(c.id)" :to="courierLink(c.id)" class="couriers-link">
+                    {{ c.name }}
+                  </NuxtLink>
+                  <template v-else>{{ c.name }}</template>
+                </td>
+                <td class="text-grey-lighten-1" data-label="Modalidad">{{ c.modality }}</td>
+                <td class="text-right" data-label="US$/kg (ref.)">{{ rateLabel(c.perKgUsd) }}</td>
+                <td class="text-right" data-label="Cargo fijo">{{ rateLabel(c.baseUsd) }}</td>
+                <td class="text-grey-lighten-1" data-label="Demora">{{ c.transit ?? '—' }}</td>
+                <td data-label="Reputación">
+                  <template v-if="c.rating != null">
+                    <span
+                      class="courier-stars"
+                      role="img"
+                      :aria-label="`${c.rating} de 5 según reseñas`"
+                    >
+                      <VIcon
+                        v-for="n in starParts(c.rating).full"
+                        :key="`f${n}`"
+                        size="14"
+                        color="amber"
+                        >mdi-star</VIcon
+                      >
+                      <!-- eslint-disable-next-line vue/max-attributes-per-line -->
+                      <VIcon v-if="starParts(c.rating).half" size="14" color="amber"
+                        >mdi-star-half-full</VIcon
+                      >
+                      <VIcon
+                        v-for="n in starParts(c.rating).empty"
+                        :key="`e${n}`"
+                        size="14"
+                        color="grey"
+                        >mdi-star-outline</VIcon
+                      >
+                    </span>
+                    <small class="d-block text-grey-lighten-1">según reseñas</small>
+                  </template>
+                  <template v-else>—</template>
+                </td>
+                <td data-label="Sitio">
+                  <a
+                    :href="c.source"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="couriers-link"
                   >
-                    <VIcon
-                      v-for="n in starParts(c.rating).full"
-                      :key="`f${n}`"
-                      size="14"
-                      color="amber"
-                      >mdi-star</VIcon
-                    >
-                    <!-- eslint-disable-next-line vue/max-attributes-per-line -->
-                    <VIcon v-if="starParts(c.rating).half" size="14" color="amber"
-                      >mdi-star-half-full</VIcon
-                    >
-                    <VIcon
-                      v-for="n in starParts(c.rating).empty"
-                      :key="`e${n}`"
-                      size="14"
-                      color="grey"
-                      >mdi-star-outline</VIcon
-                    >
-                  </span>
-                  <small class="d-block text-grey-lighten-1">según reseñas</small>
-                </template>
-                <template v-else>—</template>
-              </td>
-              <td data-label="Sitio">
-                <a :href="c.source" target="_blank" rel="noopener noreferrer" class="couriers-link">
-                  {{ hostOf(c.website) }}
-                </a>
-              </td>
-            </tr>
-          </tbody>
-        </VTable>
+                    {{ hostOf(c.website) }}
+                  </a>
+                </td>
+              </tr>
+            </tbody>
+          </VTable>
+        </TableTools>
         <ul class="couriers-notes mt-3">
           <li v-for="c in couriers" :key="c.id">
             <strong>{{ c.name }}:</strong> {{ c.note }}

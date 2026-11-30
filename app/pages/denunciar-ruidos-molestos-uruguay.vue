@@ -123,24 +123,26 @@
             <h2 class="text-h5 font-weight-bold mb-3">Hasta qué hora se puede hacer ruido</h2>
             <p class="text-body-1 noise-prose mb-3">{{ hoursAnswer }}</p>
             <div class="table-scroll">
-              <table class="noise-table cu-mobile-cards">
-                <thead>
-                  <tr>
-                    <th>Se aplica a</th>
-                    <th>Departamento</th>
-                    <th>Regla</th>
-                    <th>Cuándo</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr v-for="(rule, i) in hourRules" :key="i">
-                    <td>{{ rule.subject }}</td>
-                    <td data-label="Departamento">{{ rule.place }}</td>
-                    <td data-label="Regla">{{ rule.rule }}</td>
-                    <td data-label="Cuándo">{{ rule.when }}</td>
-                  </tr>
-                </tbody>
-              </table>
+              <TableTools>
+                <table class="noise-table cu-mobile-cards">
+                  <thead>
+                    <tr>
+                      <th>Se aplica a</th>
+                      <th>Departamento</th>
+                      <th>Regla</th>
+                      <th>Cuándo</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr v-for="(rule, i) in hourRules" :key="i">
+                      <td>{{ rule.subject }}</td>
+                      <td data-label="Departamento">{{ rule.place }}</td>
+                      <td data-label="Regla">{{ rule.rule }}</td>
+                      <td data-label="Cuándo">{{ rule.when }}</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </TableTools>
             </div>
             <p class="text-body-2 text-medium-emphasis mt-3 mb-0">
               En Maldonado los niveles son los del ruido de fondo aceptable, con una tolerancia
@@ -323,22 +325,24 @@
               >.
             </p>
             <div class="table-scroll">
-              <table class="noise-table cu-mobile-cards">
-                <thead>
-                  <tr>
-                    <th>Infracción</th>
-                    <th>Departamento</th>
-                    <th>Multa</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr v-for="(fine, i) in fines" :key="i">
-                    <td>{{ fine.offence }}</td>
-                    <td data-label="Departamento">{{ fine.jurisdiction }}</td>
-                    <td data-label="Multa">{{ fine.amount }}</td>
-                  </tr>
-                </tbody>
-              </table>
+              <TableTools>
+                <table class="noise-table cu-mobile-cards">
+                  <thead>
+                    <tr>
+                      <th>Infracción</th>
+                      <th>Departamento</th>
+                      <th>Multa</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr v-for="(fine, i) in fines" :key="i">
+                      <td>{{ fine.offence }}</td>
+                      <td data-label="Departamento">{{ fine.jurisdiction }}</td>
+                      <td data-label="Multa">{{ fine.amount }}</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </TableTools>
             </div>
             <p class="text-body-2 text-medium-emphasis mt-3 mb-0">
               Montevideo: Régimen Punitivo Departamental, art. 10, y Digesto, art. D.2014.1 para el

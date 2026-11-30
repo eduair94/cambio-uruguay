@@ -109,27 +109,29 @@
           <!-- 2. La tabla -->
           <section class="mb-8">
             <h2 class="text-h5 font-weight-bold mb-3">La tabla de tasas de marcas</h2>
-            <VTable class="trm-table cu-mobile-cards" density="comfortable">
-              <thead>
-                <tr>
-                  <th>Trámite</th>
-                  <th class="text-right">UI</th>
-                  <th class="text-right">Pesos</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr v-for="fee in TRADEMARK_FEES" :key="fee.id">
-                  <td data-label="Trámite">
-                    {{ fee.label }}
-                    <span v-if="fee.note" class="d-block text-caption text-medium-emphasis">{{
-                      fee.note
-                    }}</span>
-                  </td>
-                  <td data-label="UI" class="text-right">{{ uiFigure(fee.ui) }}</td>
-                  <td data-label="Pesos" class="text-right">{{ money(uiToUyu(fee.ui)) }}</td>
-                </tr>
-              </tbody>
-            </VTable>
+            <TableTools>
+              <VTable class="trm-table cu-mobile-cards" density="comfortable">
+                <thead>
+                  <tr>
+                    <th>Trámite</th>
+                    <th class="text-right">UI</th>
+                    <th class="text-right">Pesos</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr v-for="fee in TRADEMARK_FEES" :key="fee.id">
+                    <td data-label="Trámite">
+                      {{ fee.label }}
+                      <span v-if="fee.note" class="d-block text-caption text-medium-emphasis">{{
+                        fee.note
+                      }}</span>
+                    </td>
+                    <td data-label="UI" class="text-right">{{ uiFigure(fee.ui) }}</td>
+                    <td data-label="Pesos" class="text-right">{{ money(uiToUyu(fee.ui)) }}</td>
+                  </tr>
+                </tbody>
+              </VTable>
+            </TableTools>
             <p class="text-body-2 text-medium-emphasis trm-prose">
               La tabla oficial trae además las marcas colectivas, las de certificación o garantía,
               las denominaciones de origen y toda la actuación en patentes, que es otro trámite y

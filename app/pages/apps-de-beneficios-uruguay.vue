@@ -49,34 +49,36 @@
         “no calculable”, y eso también es información: entrás sin poder comparar.
       </p>
 
-      <VTable density="comfortable" class="cu-mobile-cards cu-roomy">
-        <thead>
-          <tr>
-            <th>Programa</th>
-            <th>Cómo se gana</th>
-            <th>Valor del punto</th>
-            <th class="text-end">Retorno</th>
-            <th>Vencimiento</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr v-for="row in returnRows" :key="row.id">
-            <td data-label="Programa">
-              <a :href="`#${row.id}`" class="benefits-anchor">{{ row.name }}</a>
-              <div class="text-caption text-medium-emphasis">{{ row.operator }}</div>
-            </td>
-            <td data-label="Cómo se gana">{{ row.earn }}</td>
-            <td data-label="Valor del punto">{{ row.pointValue }}</td>
-            <td data-label="Retorno" class="text-end">
-              <strong v-if="row.returnPct !== undefined" class="text-success">
-                {{ formatPct(row.returnPct) }}
-              </strong>
-              <span v-else class="text-medium-emphasis">No calculable</span>
-            </td>
-            <td data-label="Vencimiento">{{ row.expiry }}</td>
-          </tr>
-        </tbody>
-      </VTable>
+      <TableTools>
+        <VTable density="comfortable" class="cu-mobile-cards cu-roomy">
+          <thead>
+            <tr>
+              <th>Programa</th>
+              <th>Cómo se gana</th>
+              <th>Valor del punto</th>
+              <th class="text-end">Retorno</th>
+              <th>Vencimiento</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="row in returnRows" :key="row.id">
+              <td data-label="Programa">
+                <a :href="`#${row.id}`" class="benefits-anchor">{{ row.name }}</a>
+                <div class="text-caption text-medium-emphasis">{{ row.operator }}</div>
+              </td>
+              <td data-label="Cómo se gana">{{ row.earn }}</td>
+              <td data-label="Valor del punto">{{ row.pointValue }}</td>
+              <td data-label="Retorno" class="text-end">
+                <strong v-if="row.returnPct !== undefined" class="text-success">
+                  {{ formatPct(row.returnPct) }}
+                </strong>
+                <span v-else class="text-medium-emphasis">No calculable</span>
+              </td>
+              <td data-label="Vencimiento">{{ row.expiry }}</td>
+            </tr>
+          </tbody>
+        </VTable>
+      </TableTools>
 
       <!-- Tiny calculator over the only measurable program(s) -->
       <VCard variant="outlined" class="mt-4">

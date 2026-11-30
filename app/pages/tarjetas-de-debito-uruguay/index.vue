@@ -516,34 +516,36 @@
         >. Ordenado del más barato al más caro.
       </p>
       <div class="table-scroll">
-        <table class="h2h cu-mobile-cards">
-          <thead>
-            <tr>
-              <th>Tarjeta</th>
-              <th class="num">Comisión</th>
-              <th class="num">Total (pesos)</th>
-              <th class="num">Sobreprecio</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="row in h2hRows" :key="row.id">
-              <td data-label="Tarjeta">
-                <NuxtLink v-if="cardLink(row.id)" :to="cardLink(row.id)" class="inline-link">
-                  {{ row.name }}
-                </NuxtLink>
-                <template v-else>{{ row.name }}</template>
-                <span v-if="row.estimate" class="muted">· est.</span>
-                <span v-if="row.noOfficial" class="muted">· sin comisión oficial</span>
-              </td>
-              <td class="num" data-label="Comisión">
-                <template v-if="row.noOfficial">—</template>
-                <template v-else>US$ {{ fmtUsd(row.comisionUsd) }}</template>
-              </td>
-              <td class="num" data-label="Total (pesos)">$ {{ fmtPesos(row.totalPesos) }}</td>
-              <td class="num" data-label="Sobreprecio">{{ fmtNum(row.pct) }}%</td>
-            </tr>
-          </tbody>
-        </table>
+        <TableTools>
+          <table class="h2h cu-mobile-cards">
+            <thead>
+              <tr>
+                <th>Tarjeta</th>
+                <th class="num">Comisión</th>
+                <th class="num">Total (pesos)</th>
+                <th class="num">Sobreprecio</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="row in h2hRows" :key="row.id">
+                <td data-label="Tarjeta">
+                  <NuxtLink v-if="cardLink(row.id)" :to="cardLink(row.id)" class="inline-link">
+                    {{ row.name }}
+                  </NuxtLink>
+                  <template v-else>{{ row.name }}</template>
+                  <span v-if="row.estimate" class="muted">· est.</span>
+                  <span v-if="row.noOfficial" class="muted">· sin comisión oficial</span>
+                </td>
+                <td class="num" data-label="Comisión">
+                  <template v-if="row.noOfficial">—</template>
+                  <template v-else>US$ {{ fmtUsd(row.comisionUsd) }}</template>
+                </td>
+                <td class="num" data-label="Total (pesos)">$ {{ fmtPesos(row.totalPesos) }}</td>
+                <td class="num" data-label="Sobreprecio">{{ fmtNum(row.pct) }}%</td>
+              </tr>
+            </tbody>
+          </table>
+        </TableTools>
       </div>
       <p class="text-caption text-disabled mt-2 mb-0">
         Sobreprecio = cuánto pagás de más frente a comprar esos US$ 50 al mayorista (incluye

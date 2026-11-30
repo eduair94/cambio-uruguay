@@ -454,6 +454,20 @@ column really stacks at a breakpoint, use the responsive utility (`text-sm-right
 one. `npm run audit:stacked` reads the rendered page at 390px and exits 1 on any
 sub-text that sits under its title and still hugs the right edge.
 
+**The Long Table Has Tools Rule.** A table of comparable records that runs past a screen gets a
+way to find a row and to put the rows in the reader's order. On a phone the card mode turns each
+row into a card of four or five lines, so eight rows are already two screens of scrolling to find
+the cheapest. `<TableTools>` wraps the table as written (`cu-mobile-cards` or plain) and adds a
+search field, a filter menu for the text columns whose few values repeat, and sorting: a click on
+the header, or the "Ordenar" menu where the card mode hides the header. It reads the rendered
+cells rather than asking each page for data, which is what lets one component serve the tables
+that come from a `v-for` and the ones written by hand; a cell whose text does not say its value
+(«instante») declares it with `data-sort`. Measured on 2026-11-30, 571 tables render across 208 of
+316 templates; 168 have a header, three columns or more and eight rows or more. The bar travels in
+the server HTML and its buttons appear beside the search on hydration, so the table does not move.
+It is for records, not for explanations: a table that walks through steps, a scale already in its
+order, or four rows gains nothing from a search box and does not get one.
+
 **The Table Row Is Not One Line Rule.** Vuetify's table densities are calibrated for a cell holding
 one line, and every comparison surface here holds two or three: a value plus its caption. At
 `comfortable` the 8px of vertical padding that separates two one-line rows has to separate two

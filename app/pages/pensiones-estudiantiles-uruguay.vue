@@ -265,37 +265,39 @@
     </p>
 
     <div class="table-wrap mb-2">
-      <table class="cu-table cu-mobile-cards cu-roomy">
-        <thead>
-          <tr>
-            <th>Departamento</th>
-            <th>Dónde hay plazas</th>
-            <th>Qué es</th>
-            <th>Inscripción</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr v-for="hogar in STUDENT_HOGARES" :key="hogar.department">
-            <td data-label="Departamento">
-              <a :href="hogar.url" target="_blank" rel="noopener noreferrer">
-                {{ hogar.department }}
-              </a>
-              <VChip
-                v-if="!hogar.verified"
-                size="x-small"
-                variant="tonal"
-                color="warning"
-                class="ml-1"
-              >
-                a confirmar
-              </VChip>
-            </td>
-            <td data-label="Dónde hay plazas">{{ hogar.where }}</td>
-            <td data-label="Qué es" class="text-body-2">{{ hogar.detail }}</td>
-            <td data-label="Inscripción" class="text-body-2">{{ hogar.window }}</td>
-          </tr>
-        </tbody>
-      </table>
+      <TableTools>
+        <table class="cu-table cu-mobile-cards cu-roomy">
+          <thead>
+            <tr>
+              <th>Departamento</th>
+              <th>Dónde hay plazas</th>
+              <th>Qué es</th>
+              <th>Inscripción</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="hogar in STUDENT_HOGARES" :key="hogar.department">
+              <td data-label="Departamento">
+                <a :href="hogar.url" target="_blank" rel="noopener noreferrer">
+                  {{ hogar.department }}
+                </a>
+                <VChip
+                  v-if="!hogar.verified"
+                  size="x-small"
+                  variant="tonal"
+                  color="warning"
+                  class="ml-1"
+                >
+                  a confirmar
+                </VChip>
+              </td>
+              <td data-label="Dónde hay plazas">{{ hogar.where }}</td>
+              <td data-label="Qué es" class="text-body-2">{{ hogar.detail }}</td>
+              <td data-label="Inscripción" class="text-body-2">{{ hogar.window }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </TableTools>
     </div>
 
     <!-- Pension vs rent -->

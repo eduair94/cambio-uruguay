@@ -85,30 +85,32 @@
         <template v-if="asOfLabel">Tasas revisadas el {{ asOfLabel }}.</template>
       </p>
       <VCard variant="outlined">
-        <VTable class="cu-mobile-cards loan-np__table" density="comfortable">
-          <thead>
-            <tr>
-              <th>Institución</th>
-              <th>Tipo</th>
-              <th class="text-right">TEA publicada</th>
-              <th>Clearing</th>
-              <th>Banco Central</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="r in rows" :key="r.id">
-              <td data-label="Institución" class="font-weight-medium">
-                <a :href="r.sourceUrl" target="_blank" rel="noopener noreferrer nofollow">{{
-                  r.name
-                }}</a>
-              </td>
-              <td data-label="Tipo">{{ r.segmentLabel }}</td>
-              <td data-label="TEA publicada" class="text-right text-no-wrap">{{ r.teaLabel }}</td>
-              <td data-label="Clearing">{{ r.clearingLabel }}</td>
-              <td data-label="Banco Central">{{ r.bcuLabel }}</td>
-            </tr>
-          </tbody>
-        </VTable>
+        <TableTools>
+          <VTable class="cu-mobile-cards loan-np__table" density="comfortable">
+            <thead>
+              <tr>
+                <th>Institución</th>
+                <th>Tipo</th>
+                <th class="text-right">TEA publicada</th>
+                <th>Clearing</th>
+                <th>Banco Central</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="r in rows" :key="r.id">
+                <td data-label="Institución" class="font-weight-medium">
+                  <a :href="r.sourceUrl" target="_blank" rel="noopener noreferrer nofollow">{{
+                    r.name
+                  }}</a>
+                </td>
+                <td data-label="Tipo">{{ r.segmentLabel }}</td>
+                <td data-label="TEA publicada" class="text-right text-no-wrap">{{ r.teaLabel }}</td>
+                <td data-label="Clearing">{{ r.clearingLabel }}</td>
+                <td data-label="Banco Central">{{ r.bcuLabel }}</td>
+              </tr>
+            </tbody>
+          </VTable>
+        </TableTools>
       </VCard>
       <p class="text-body-2 mt-3 mb-0">
         El tope legal para un préstamo en pesos de menos de 10.000 UI a menos de un año es
@@ -254,37 +256,39 @@
         80 %.
       </p>
       <VCard variant="outlined" class="mb-3">
-        <VTable class="cu-mobile-cards loan-np__table" density="comfortable">
-          <thead>
-            <tr>
-              <th>Segmento</th>
-              <th>Plazo</th>
-              <th class="text-right">Tasa media</th>
-              <th class="text-right">Tope</th>
-              <th class="text-right">Tope de mora</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="c in caps" :key="c.id">
-              <td data-label="Segmento">
-                {{ c.segment }}
-                <span v-if="!c.live" class="text-caption text-medium-emphasis">
-                  (lectura del PDF)</span
-                >
-              </td>
-              <td data-label="Plazo">{{ c.plazo }}</td>
-              <td data-label="Tasa media" class="text-right text-no-wrap">
-                {{ usuryPct(c.meanPct) }}
-              </td>
-              <td data-label="Tope" class="text-right text-no-wrap font-weight-medium">
-                {{ usuryPct(c.capPct) }}
-              </td>
-              <td data-label="Tope de mora" class="text-right text-no-wrap">
-                {{ c.moraPct != null ? usuryPct(c.moraPct) : '—' }}
-              </td>
-            </tr>
-          </tbody>
-        </VTable>
+        <TableTools>
+          <VTable class="cu-mobile-cards loan-np__table" density="comfortable">
+            <thead>
+              <tr>
+                <th>Segmento</th>
+                <th>Plazo</th>
+                <th class="text-right">Tasa media</th>
+                <th class="text-right">Tope</th>
+                <th class="text-right">Tope de mora</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="c in caps" :key="c.id">
+                <td data-label="Segmento">
+                  {{ c.segment }}
+                  <span v-if="!c.live" class="text-caption text-medium-emphasis">
+                    (lectura del PDF)</span
+                  >
+                </td>
+                <td data-label="Plazo">{{ c.plazo }}</td>
+                <td data-label="Tasa media" class="text-right text-no-wrap">
+                  {{ usuryPct(c.meanPct) }}
+                </td>
+                <td data-label="Tope" class="text-right text-no-wrap font-weight-medium">
+                  {{ usuryPct(c.capPct) }}
+                </td>
+                <td data-label="Tope de mora" class="text-right text-no-wrap">
+                  {{ c.moraPct != null ? usuryPct(c.moraPct) : '—' }}
+                </td>
+              </tr>
+            </tbody>
+          </VTable>
+        </TableTools>
       </VCard>
       <p class="text-caption text-medium-emphasis mb-4">
         Fuente: BCU — Tasas medias de interés,
