@@ -82,8 +82,12 @@ const MAX_OPTION_LENGTH = 32
 const MAX_FILTER_COLUMNS = 3
 
 /**
- * Qué se puede hacer con cada columna. Es numérica con 60 % de cifras entre sus celdas no vacías
- * (una columna de plazos con un «instante» sigue siendo de plazos). Sirve de filtro una columna
+ * Qué se puede hacer con cada columna. Es numérica cuando al menos la mitad de sus celdas con
+ * algo escrito son cifras (una columna de plazos con un «instante» sigue siendo de plazos). El
+ * umbral era 60 % y dejó afuera a la columna que más importaba ordenar: la TEA de
+ * /prestamo-sin-recibo-de-sueldo-uruguay, donde 8 de 14 prestamistas publican la tasa («hasta 31 %»,
+ * «32–78 %») y 6 dicen «No la publica». Leída como texto, «hasta 31 %» caía después de «112–141 %».
+ * Con la mitad de cifras el lector ya piensa la columna como números, y lo que no es cifra va al final. Sirve de filtro una columna
  * de texto con 2 a 6 valores que se repiten: con siete marcas distintas en siete filas, elegir
  * una es lo mismo que buscarla.
  */
@@ -98,7 +102,7 @@ export function describeTableColumns(labels: string[], rows: TableCell[][]): Tab
       .map(row => row[index])
       .filter((cell): cell is TableCell => !!cell && !isBlankTableCell(cell.text))
     const figures = cells.filter(cell => cell.value !== null).length
-    const numeric = figures >= 2 && figures / cells.length >= 0.6
+    const numeric = figures >= 2 && figures / cells.length >= 0.5
     const distinct = new Map<string, string>()
     for (const cell of cells) {
       const id = normalizeTableText(cell.text)

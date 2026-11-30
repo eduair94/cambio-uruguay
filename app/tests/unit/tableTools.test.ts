@@ -110,6 +110,42 @@ describe('describeTableColumns', () => {
     expect(column.options).toEqual([])
   })
 
+  it('reads as figures a column where half the lenders publish a rate', () => {
+    // «TEA publicada» of /prestamo-sin-recibo-de-sueldo-uruguay, as rendered on 2026-11-30.
+    const teas = [
+      'hasta 31 %',
+      '32–78 %',
+      '50–130 %',
+      '50–130,07 %',
+      '31,47–142,74 %',
+      '55–142 %',
+      '112–141,74 %',
+      'hasta 129,92 %',
+      'No la publica',
+      'No la publica',
+      'Imprime el tope del BCU',
+      'No la publica',
+      'No la publica',
+      'No la publica',
+    ]
+    const rows = teas.map(tea => [cell('Prestamista'), cell(tea)])
+    const column = describeTableColumns(['Institución', 'TEA publicada'], rows)[1]!
+    expect(column.numeric).toBe(true)
+    const sorted = rows
+      .map(row => row[1]!)
+      .sort((a, b) => compareTableCells(a, b, column.numeric, 'asc'))
+      .map(item => item.text)
+    expect(sorted.slice(0, 4)).toEqual(['hasta 31 %', '31,47–142,74 %', '32–78 %', '50–130 %'])
+    expect(sorted.slice(8).every(text => /publica|tope/.test(text))).toBe(true)
+  })
+
+  it('keeps as text a column where figures are the exception', () => {
+    const cuotas = ['Sin cuotas', 'Sin cuotas', '12 cuotas', 'Sin cuotas', 'A convenir'].map(
+      text => [cell(text)]
+    )
+    expect(describeTableColumns(['Cuotas'], cuotas)[0]!.numeric).toBe(false)
+  })
+
   it('offers at most three filter columns', () => {
     const wide = Array.from({ length: 8 }, (_, i) =>
       ['a', 'b', 'c', 'd', 'e'].map(letter => cell(`${letter}${i % 2}`))
