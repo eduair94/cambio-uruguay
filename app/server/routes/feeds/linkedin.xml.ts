@@ -29,7 +29,13 @@ export default defineEventHandler(async event => {
     wantsUsd(date) ? fetchUsdSnapshot(now) : Promise.resolve(null),
     loadLatestTrendReport(),
   ])
-  const post = pickLinkedinPost(date, usd, report)
+  // A report the builder still cannot read falls back to the day's normal post.
+  let post: ReturnType<typeof pickLinkedinPost>
+  try {
+    post = pickLinkedinPost(date, usd, report)
+  } catch {
+    post = pickLinkedinPost(date, usd)
+  }
   // La tarjeta del post (`utils/socialCards.ts`); sin secreto para firmarla, la OG image de la página.
   const body = renderLinkedinFeed(date, post, now, socialCardUrl(linkedinCard(post)))
 

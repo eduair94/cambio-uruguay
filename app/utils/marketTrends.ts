@@ -191,18 +191,36 @@ const EVOLUTION_PATH: Record<'alquiler' | 'venta' | 'autos', string> = {
   autos: '/evolucion-precio-autos-usados-uruguay',
 }
 
-export function trendLinkPath(link: TrendLink): string {
+const nonEmpty = (value: unknown): value is string =>
+  typeof value === 'string' && value.trim() !== ''
+
+/**
+ * The page a trend links to, or null for a link the job wrote malformed (the models are
+ * `strict: false`: a missing field must drop the link, not throw during SSR).
+ */
+export function trendLinkPath(link: TrendLink | null | undefined): string | null {
+  if (!link || typeof link !== 'object') return null
   switch (link.kind) {
     case 'barrio':
+      if (!nonEmpty(link.department) || !nonEmpty(link.neighborhood)) return null
       return rentalBarrioPath(link.department, link.neighborhood)
     case 'modelo':
-      return carMarketPath(link.slug)
-    case 'cotizacion':
-      return `/cotizacion/${currencySlug(link.code as CurrencyCode) ?? link.code.toLowerCase()}`
+      return nonEmpty(link.slug) ? carMarketPath(link.slug) : null
+    case 'cotizacion': {
+      if (!nonEmpty(link.code)) return null
+      const slug = currencySlug(link.code as CurrencyCode)
+      return slug ? `/cotizacion/${slug}` : null
+    }
     case 'evolucion':
-      return EVOLUTION_PATH[link.vertical]
+      return EVOLUTION_PATH[link.vertical] ?? null
+    default:
+      return null
   }
 }
+
+/** A day string the job writes ("2026-11-30"); anything else is not rendered. */
+export const isTrendDay = (value: unknown): value is string =>
+  typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value)
 
 /** The change over `days` of a monthly rate, es-UY, one decimal, no sign: (0.0123, 30) → "1,2 %". */
 export function formatRate(rate: number, days: number): string {
@@ -365,11 +383,73 @@ export function moverRateCopy(row: Pick<MoverRow, 'ratePerMonth' | 'windowDays'>
 
 /** "3 suben, 1 baja y 12 sin tendencia clara, de 16 con datos suficientes." Null without data. */
 export function countsCopy(c: TrendCounts | null | undefined): string | null {
-  if (!c || !Number.isFinite(c.eligible) || c.eligible <= 0) return null
+  if (!c || ![c.sube, c.baja, c.sinTendencia, c.eligible].every(Number.isFinite)) return null
+  if (c.eligible <= 0) return null
   const verb = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`
   return `${verb(c.sube, 'sube', 'suben')}, ${verb(c.baja, 'baja', 'bajan')} y ${c.sinTendencia} sin tendencia clara, de ${c.eligible} con datos suficientes.`
 }
 
 /** The page a report headline links to, or null for "ningún mercado se movió". */
-export const headlineLinkPath = (h: Pick<MarketTrendHeadline, 'link'>): string | null =>
-  h.link ? trendLinkPath(h.link) : null
+export const headlineLinkPath = (
+  h: Pick<MarketTrendHeadline, 'link'> | null | undefined
+): string | null => trendLinkPath(h?.link)
+
+/**
+ * A stored report made safe to render: its month is the validated `key` (a report's key IS its
+ * month), and only headlines with text survive. Null when the key is not a month or there is no
+ * headline list. The pages and the social feeds read a report only through this.
+ */
+export function sanitizeTrendReport(doc: unknown): MarketTrendReport | null {
+  if (!doc || typeof doc !== 'object') return null
+  const raw = doc as Partial<MarketTrendReport>
+  if (!isReportMonth(raw.key) || !Array.isArray(raw.headlines)) return null
+  const headlines = raw.headlines.filter(
+    (h): h is MarketTrendHeadline => !!h && typeof h === 'object' && nonEmpty(h.text)
+  )
+  if (!headlines.length) return null
+  return {
+    ...(raw as MarketTrendReport),
+    key: raw.key,
+    month: raw.key,
+    headlines,
+    counts: (raw.counts && typeof raw.counts === 'object'
+      ? raw.counts
+      : {}) as MarketTrendReport['counts'],
+  }
+}
+
+/** A mover the hub can show: a label, a finite rate and a link that resolves. */
+export function moverRows(
+  rows: readonly MoverRow[] | null | undefined,
+  vertical: TrendVertical,
+  limit: number
+): Array<MoverRow & { path: string }> {
+  if (!Array.isArray(rows)) return []
+  const out: Array<MoverRow & { path: string }> = []
+  for (const row of rows) {
+    if (!row || row.vertical !== vertical || !nonEmpty(row.label)) continue
+    if (!Number.isFinite(row.ratePerMonth) || !Number.isFinite(row.windowDays)) continue
+    const path = trendLinkPath(row.link)
+    if (!path) continue
+    out.push({ ...row, path })
+    if (out.length >= limit) break
+  }
+  return out
+}
+
+/**
+ * What the report page throws, or null to render: a failed API call that is not a 4xx (the API
+ * answers 503 when Mongo does not; a network error has no status) is a 503, so a report that exists
+ * is never served as a 404; no report is a 404.
+ */
+export function reportPageFailure(
+  error: { statusCode?: number } | null | undefined,
+  report: MarketTrendReport | null
+): { statusCode: number; statusMessage: string } | null {
+  const status = error?.statusCode
+  const clientError = typeof status === 'number' && status >= 400 && status < 500
+  if (error && !clientError)
+    return { statusCode: 503, statusMessage: 'Informe no disponible por ahora' }
+  if (!report) return { statusCode: 404, statusMessage: 'Informe no encontrado' }
+  return null
+}

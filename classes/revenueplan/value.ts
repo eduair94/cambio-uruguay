@@ -261,6 +261,9 @@ export const DIRECTORIO_PREFIXES = [
   "/motos-usadas-uruguay/",
   "/precio/",
   "/sillas-escritorio-uruguay/",
+  // Los informes mensuales congelados del termómetro (`/termometro-del-mercado-uruguay/<AAAA-MM>`),
+  // con su portada en DIRECTORIO_PATHS.
+  "/termometro-del-mercado-uruguay/",
   "/tiendas-online-uruguay/",
   "/venta-viviendas-uruguay/",
 ];

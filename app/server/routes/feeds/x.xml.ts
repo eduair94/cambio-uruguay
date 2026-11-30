@@ -105,7 +105,15 @@ export default defineEventHandler(async event => {
     loadLatestTrendReport(),
   ])
   // El informe mensual del termómetro, la semana siguiente a que el job lo escribe.
-  const termometro = termometroXItem(report, now)
+  // Never a reason for the whole feed to fail: the loader already validates the report, and a
+  // builder that still throws leaves this item out.
+  const termometro = (() => {
+    try {
+      return termometroXItem(report, now)
+    } catch {
+      return null
+    }
+  })()
   const since = Date.parse(X_VIDEOS_SINCE)
   const plan = scheduleVideoTweets(videos ?? [], now)
   // Cada tuit sale con su tarjeta (`utils/socialCards.ts`): `{{EntryImageUrl}}` en el applet.

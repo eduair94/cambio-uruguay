@@ -8,15 +8,22 @@ import {
   countsCopy,
   headlineLinkPath,
   isReportMonth,
+  isTrendDay,
   MARKET_TRENDS_FIRST_REPORT,
   moverRateCopy,
+  moverRows,
   reportCoverageNote,
+  reportPageFailure,
   reportMonthLabel,
   reportPath,
   reportTitle,
+  sanitizeTrendReport,
+  trendLinkPath,
   TREND_MATERIALITY_PER_MONTH,
   TREND_REPORT_MIN_N,
   type MarketTrendReport,
+  type MoverRow,
+  type TrendLink,
 } from '../../utils/marketTrends'
 import {
   TWEET_LIMIT,
@@ -145,8 +152,12 @@ describe('la página del informe', () => {
   })
 
   it('un mes sin informe es 404, con el estado HTTP puesto en el SSR', () => {
-    expect(src).toMatch(/if \(!report\.value\)[\s\S]*setResponseStatus\(event, 404\)/)
-    expect(src).toContain('statusCode: 404')
+    expect(src).toMatch(/if \(failure\)[\s\S]*setResponseStatus\(event, failure\.statusCode\)/)
+    expect(src).toContain('createError({ ...failure, fatal: true })')
+    expect(reportPageFailure(null, null)).toEqual({
+      statusCode: 404,
+      statusMessage: 'Informe no encontrado',
+    })
   })
 
   it('el título sale de reportTitle (el mes en castellano)', () => {
@@ -254,5 +265,131 @@ describe('el post de cada informe', () => {
     expect(item.card.r?.[0]?.[0]).toBe('El dólar')
     expect(termometroXItem(REPORT, new Date(at + (X_TERMOMETRO_DAYS + 1) * 86_400_000))).toBeNull()
     expect(termometroXItem(null, new Date(at))).toBeNull()
+  })
+})
+
+// Fix round 1: the models are `strict: false`, so every field a page or a feed reads can be missing
+// or of the wrong type. Nothing may throw during SSR or take a whole feed down.
+describe('un documento roto no rompe nada', () => {
+  const bad = (link: unknown) => link as TrendLink
+
+  it('trendLinkPath devuelve null ante un enlace incompleto', () => {
+    expect(trendLinkPath(bad({ kind: 'barrio', department: 'Montevideo' }))).toBeNull()
+    expect(trendLinkPath(bad({ kind: 'barrio', neighborhood: 'Pocitos' }))).toBeNull()
+    expect(trendLinkPath(bad({ kind: 'modelo' }))).toBeNull()
+    expect(trendLinkPath(bad({ kind: 'cotizacion' }))).toBeNull()
+    expect(trendLinkPath(bad({ kind: 'cotizacion', code: 42 }))).toBeNull()
+    expect(trendLinkPath(bad({ kind: 'cotizacion', code: 'XXX' }))).toBeNull()
+    expect(trendLinkPath(bad({ kind: 'evolucion', vertical: 'barcos' }))).toBeNull()
+    expect(trendLinkPath(bad({ kind: 'otra' }))).toBeNull()
+    expect(trendLinkPath(null)).toBeNull()
+    expect(headlineLinkPath(bad({ link: { kind: 'modelo' } }))).toBeNull()
+    expect(headlineLinkPath(null)).toBeNull()
+  })
+
+  it('los que más se mueven sin enlace, etiqueta o ritmo no se muestran', () => {
+    const good: MoverRow = {
+      key: 'autos|USD|m:toyota-hilux',
+      label: 'Toyota Hilux',
+      vertical: 'autos',
+      verdict: 'baja',
+      ratePerMonth: -0.01,
+      windowDays: 60,
+      n: 120,
+      link: { kind: 'modelo', slug: 'toyota-hilux' },
+    }
+    const rows = [
+      { ...good, link: bad({ kind: 'modelo' }) },
+      { ...good, label: undefined as unknown as string },
+      { ...good, ratePerMonth: Number.NaN },
+      null as unknown as MoverRow,
+      good,
+      { ...good, key: 'x', vertical: 'alquiler' as const },
+    ]
+    expect(moverRows(rows, 'autos', 3).map(r => r.path)).toEqual([
+      '/autos-usados-uruguay/precios/toyota-hilux',
+    ])
+    expect(moverRows(undefined, 'autos', 3)).toEqual([])
+  })
+
+  it('conteos y fechas sólo con campos válidos', () => {
+    expect(countsCopy({ eligible: 3 } as never)).toBeNull()
+    expect(isTrendDay('2026-11-30')).toBe(true)
+    for (const v of [undefined, null, 20261130, '30/11/2026', '2026-11'])
+      expect(isTrendDay(v)).toBe(false)
+  })
+
+  it('sanitizeTrendReport: el mes sale de la clave, y sin clave válida no hay informe', () => {
+    expect(sanitizeTrendReport({ ...REPORT, key: 'noviembre' })).toBeNull()
+    expect(sanitizeTrendReport({ ...REPORT, headlines: 'x' })).toBeNull()
+    expect(sanitizeTrendReport(null)).toBeNull()
+    const fixed = sanitizeTrendReport({
+      ...REPORT,
+      month: undefined,
+      counts: undefined,
+      headlines: [...REPORT.headlines, { text: 7 }, null],
+    })!
+    expect(fixed.month).toBe('2026-11')
+    expect(fixed.headlines).toHaveLength(REPORT.headlines.length)
+    expect(fixed.counts).toEqual({})
+  })
+
+  it('un informe roto no tira los feeds: el loader lo valida y los constructores no fallan', () => {
+    const src = readFileSync(
+      join(__dirname, '..', '..', 'server', 'utils', 'marketTrendReport.ts'),
+      'utf8'
+    )
+    expect(src).toContain('sanitizeTrendReport(doc)')
+    const fixed = sanitizeTrendReport({ ...REPORT, month: 123 })!
+    expect(() =>
+      termometroXItem(fixed, new Date(Date.parse(REPORT.generatedAt) + 1000))
+    ).not.toThrow()
+    expect(termometroXItem(fixed, new Date(Date.parse(REPORT.generatedAt) + 1000))!.guid).toBe(
+      'cambio-uruguay-termometro-2026-11'
+    )
+    expect(pickLinkedinPost('2026-12-02', null, fixed).path).toBe(reportPath('2026-11'))
+    // Sin `generatedAt` el informe no tiene día: ni post ni tuit, y nada se rompe.
+    const undated = { ...fixed, generatedAt: undefined as unknown as string }
+    expect(termometroXItem(undated, new Date())).toBeNull()
+    expect(() => pickLinkedinPost('2026-12-02', null, undated)).not.toThrow()
+    for (const route of ['x.xml.ts', 'linkedin.xml.ts']) {
+      const feed = readFileSync(
+        join(__dirname, '..', '..', 'server', 'routes', 'feeds', route),
+        'utf8'
+      )
+      expect(feed, route).toMatch(
+        /try \{[\s\S]*(termometroXItem|pickLinkedinPost\(date, usd, report\))/
+      )
+    }
+  })
+})
+
+describe('el informe cuando la base falla', () => {
+  it('Mongo caído es 503, no 404; sin informe es 404', () => {
+    expect(reportPageFailure({ statusCode: 503 }, null)?.statusCode).toBe(503)
+    expect(reportPageFailure({}, null)?.statusCode).toBe(503)
+    expect(reportPageFailure({ statusCode: 404 }, null)?.statusCode).toBe(404)
+    expect(reportPageFailure(null, null)?.statusCode).toBe(404)
+    expect(reportPageFailure(null, REPORT)).toBeNull()
+  })
+
+  it('la API contesta 503 y la página lo propaga', () => {
+    const api = readFileSync(
+      join(__dirname, '..', '..', 'server', 'api', 'market-trends', 'report', '[month].get.ts'),
+      'utf8'
+    )
+    expect(api).toMatch(/catch \{[\s\S]*statusCode: 503/)
+    const src = page('[mes].vue')
+    expect(src).toContain('reportPageFailure(error.value, report.value)')
+    expect(src).toContain('sanitizeTrendReport(data.value?.report)')
+    expect(src).toContain('setResponseStatus(event, failure.statusCode)')
+  })
+
+  it('la portada sólo dibuja fechas y el último informe si son válidos', () => {
+    const src = page('index.vue')
+    expect(src).toContain('isTrendDay(summary.value?.dataAsOf)')
+    expect(src).toContain('isReportMonth(summary.value?.latestReport)')
+    expect(src).toContain('moverRows(summary.value?.movers?.up')
+    expect(src).not.toMatch(/marketDay\(summary\.dataAsOf\)/)
   })
 })

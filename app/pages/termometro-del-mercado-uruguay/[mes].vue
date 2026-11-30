@@ -14,8 +14,12 @@ FORM: página de lectura; un mes sin informe (o una URL que no es un mes) es 404
         Qué subió y qué bajó en {{ monthLabel }}
       </h1>
       <p class="text-body-1 text-medium-emphasis mb-2">
-        Foto congelada al {{ marketDay(report.dataAsOf) }}: lo que decía el termómetro el último día
-        con datos del mes. Son precios pedidos en avisos, no de contratos ni ventas cerradas.
+        <template v-if="dataDay"
+          >Foto congelada al {{ dataDay }}: lo que decía el termómetro el último día con datos del
+          mes.</template
+        >
+        <template v-else>Foto congelada al último día con datos del mes.</template>
+        Son precios pedidos en avisos, no de contratos ni ventas cerradas.
       </p>
       <p v-if="coverage" class="text-body-2 text-medium-emphasis mb-0">{{ coverage }}</p>
     </header>
@@ -23,14 +27,10 @@ FORM: página de lectura; un mes sin informe (o una URL que no es un mes) es 404
     <section class="page-section" aria-labelledby="titulares-title">
       <h2 id="titulares-title" class="section-heading mb-3">Los titulares</h2>
       <ul class="headline-list">
-        <li v-for="(h, i) in report.headlines" :key="h.seriesKey ?? `h-${i}`">
-          <NuxtLink v-if="headlineLinkPath(h)" :to="localePath(headlineLinkPath(h)!)">{{
-            h.text
-          }}</NuxtLink>
+        <li v-for="h in headlineRows" :key="h.key">
+          <NuxtLink v-if="h.path" :to="localePath(h.path)">{{ h.text }}</NuxtLink>
           <span v-else>{{ h.text }}</span>
-          <span v-if="h.n > 0 && h.vertical !== 'fx'" class="text-medium-emphasis">
-            ({{ h.n.toLocaleString('es-UY') }} avisos el último día)</span
-          >
+          <span v-if="h.n" class="text-medium-emphasis"> ({{ h.n }} avisos el último día)</span>
         </li>
       </ul>
       <p class="text-body-2 text-medium-emphasis mt-3 mb-0">
@@ -63,11 +63,14 @@ import { marketDay } from '~/utils/marketSeries'
 import {
   countsCopy,
   headlineLinkPath,
+  isTrendDay,
   MARKET_TRENDS_PATH,
   reportCoverageNote,
   reportMonthLabel,
   reportPath,
+  reportPageFailure,
   reportTitle,
+  sanitizeTrendReport,
   TREND_REPORT_MIN_N,
   TREND_VERTICAL_LABEL,
   type MarketTrendReport,
@@ -86,19 +89,35 @@ const localePath = useLocalePath()
 const route = useRoute()
 const mes = computed(() => String(route.params.mes ?? ''))
 
-const { data } = await useAsyncData(`market-trends-report-${mes.value}`, () =>
+const { data, error } = await useAsyncData(`market-trends-report-${mes.value}`, () =>
   $fetch<{ report: MarketTrendReport | null }>(`/api/market-trends/report/${mes.value}`)
 )
-const report = computed(() => data.value?.report ?? null)
+// The models are `strict: false`: only a report whose key is a month and whose headlines have text
+// is rendered (`sanitizeTrendReport`).
+const report = computed(() => sanitizeTrendReport(data.value?.report))
 
-// A month without a report is a 404, with the HTTP status set on SSR (same as newsletter/[fecha]).
-if (!report.value) {
+// The API answers 503 when Mongo fails: that is not "no report", so the page says 503 and never
+// caches a 404 for a report that exists. A month without a report is a 404. Both set the HTTP
+// status on SSR (same as newsletter/[fecha]).
+const failure = reportPageFailure(error.value, report.value)
+if (failure) {
   const event = useRequestEvent()
-  if (event) setResponseStatus(event, 404)
-  throw createError({ statusCode: 404, statusMessage: 'Informe no encontrado', fatal: true })
+  if (event) setResponseStatus(event, failure.statusCode)
+  throw createError({ ...failure, fatal: true })
 }
 
 const monthLabel = computed(() => reportMonthLabel(mes.value))
+const dataDay = computed(() =>
+  isTrendDay(report.value?.dataAsOf) ? marketDay(report.value!.dataAsOf) : null
+)
+const headlineRows = computed(() =>
+  (report.value?.headlines ?? []).map((h, i) => ({
+    key: typeof h.seriesKey === 'string' ? h.seriesKey : `h-${i}`,
+    text: h.text,
+    path: headlineLinkPath(h),
+    n: h.vertical !== 'fx' && Number.isFinite(h.n) && h.n > 0 ? h.n.toLocaleString('es-UY') : null,
+  }))
+)
 const coverage = computed(() => reportCoverageNote(mes.value))
 const VERTICALS: TrendVertical[] = ['alquiler', 'venta', 'autos', 'fx']
 const countRows = computed(() =>

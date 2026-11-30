@@ -2,7 +2,7 @@ import { MARKET_TREND_MONTH_PATTERN, type MarketTrendReport } from '../../../../
 import { MarketTrendReportModel } from '../../../models/MarketTrends'
 import { connectDb } from '../../../utils/db'
 
-/** One frozen monthly report (`AAAA-MM`); `report: null` when that month has none. */
+/** One frozen monthly report (`AAAA-MM`); `report: null` when that month has none, 503 if Mongo fails. */
 export default defineEventHandler(async (event): Promise<{ report: MarketTrendReport | null }> => {
   const month = getRouterParam(event, 'month') ?? ''
   if (!MARKET_TREND_MONTH_PATTERN.test(month))
@@ -20,7 +20,9 @@ export default defineEventHandler(async (event): Promise<{ report: MarketTrendRe
     )
     return { report: (report as unknown as MarketTrendReport | null) ?? null }
   } catch {
+    // Not "no report": a 404 here would make the page (and the edge) say a report that exists does
+    // not. The page turns this into its own 503.
     setResponseHeader(event, 'cache-control', 'no-store')
-    return { report: null }
+    throw createError({ statusCode: 503, statusMessage: 'Report temporarily unavailable' })
   }
 })

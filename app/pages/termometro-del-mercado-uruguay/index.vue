@@ -17,12 +17,11 @@ FORM: página de lectura; sin datos todavía (antes de la primera corrida) dibuj
       <p class="text-body-1 text-medium-emphasis mb-2">
         Todos los días miramos las series de precios que guardamos —alquileres por barrio, viviendas
         en venta, autos usados por modelo y las cotizaciones— y decimos de cada una si sube, baja o
-        no tiene una tendencia clara. Son precios pedidos en avisos, no de contratos ni ventas
-        cerradas, y las series empiezan el {{ sinceDay }}.
+        no tiene una tendencia clara. En alquileres, viviendas y autos son precios pedidos en
+        avisos, no de contratos ni ventas cerradas, y sus series empiezan el {{ sinceDay }}; las
+        cotizaciones tienen historia más larga.
       </p>
-      <p v-if="summary" class="text-body-2 text-medium-emphasis mb-0">
-        Datos al {{ marketDay(summary.dataAsOf) }}.
-      </p>
+      <p v-if="dataDay" class="text-body-2 text-medium-emphasis mb-0">Datos al {{ dataDay }}.</p>
     </header>
 
     <p v-if="!summary" class="empty-note text-body-1 mb-8">
@@ -44,7 +43,7 @@ FORM: página de lectura; sin datos todavía (antes de la primera corrida) dibuj
                 <p class="text-subtitle-2 font-weight-bold mb-1">Lo que más sube</p>
                 <ul class="mover-list mb-3">
                   <li v-for="row in card.up" :key="row.key">
-                    <NuxtLink :to="localePath(trendLinkPath(row.link))">{{ row.label }}</NuxtLink
+                    <NuxtLink :to="localePath(row.path)">{{ row.label }}</NuxtLink
                     >: {{ moverRateCopy(row) }}
                   </li>
                 </ul>
@@ -53,7 +52,7 @@ FORM: página de lectura; sin datos todavía (antes de la primera corrida) dibuj
                 <p class="text-subtitle-2 font-weight-bold mb-1">Lo que más baja</p>
                 <ul class="mover-list mb-0">
                   <li v-for="row in card.down" :key="row.key">
-                    <NuxtLink :to="localePath(trendLinkPath(row.link))">{{ row.label }}</NuxtLink
+                    <NuxtLink :to="localePath(row.path)">{{ row.label }}</NuxtLink
                     >: {{ moverRateCopy(row) }}
                   </li>
                 </ul>
@@ -83,12 +82,12 @@ FORM: página de lectura; sin datos todavía (antes de la primera corrida) dibuj
         </VRow>
       </section>
 
-      <section v-if="summary.latestReport" class="page-section" aria-labelledby="informe-title">
+      <section v-if="latestReport" class="page-section" aria-labelledby="informe-title">
         <h2 id="informe-title" class="section-heading mb-3">El informe del mes</h2>
         <p class="text-body-1 mb-0">
           Una vez por mes congelamos la foto del último día y la publicamos con sus titulares:
-          <NuxtLink :to="localePath(reportPath(summary.latestReport))">{{
-            reportTitle(summary.latestReport)
+          <NuxtLink :to="localePath(reportPath(latestReport))">{{
+            reportTitle(latestReport)
           }}</NuxtLink
           >.
         </p>
@@ -99,8 +98,10 @@ FORM: página de lectura; sin datos todavía (antes de la primera corrida) dibuj
       <h2 id="como-title" class="section-heading mb-3">Cómo lo medimos</h2>
       <ul class="method-list">
         <li>
-          <strong>Precios pedidos.</strong> La mediana de lo que se pide en los avisos de cada día,
-          no lo que se firma ni lo que se paga. Una serie entra con {{ TREND_MIN_DAILY_N }} avisos o
+          <strong>Precios pedidos en avisos.</strong> En alquileres, viviendas y autos medimos la
+          mediana de lo que se pide cada día en los avisos (en las zonas y los agregados, la mediana
+          ajustada por la composición, para que no se mueva sólo porque cambió qué se publica), no
+          lo que se firma ni lo que se paga. Una serie entra con {{ TREND_MIN_DAILY_N }} avisos o
           más por día; con menos, no decimos nada.
         </li>
         <li>
@@ -115,7 +116,8 @@ FORM: página de lectura; sin datos todavía (antes de la primera corrida) dibuj
         </li>
         <li>
           <strong>Muchas series a la vez.</strong> Como miramos cientos de series, alguna daría
-          «sube» por azar; corregimos por comparaciones múltiples para que eso no pase.
+          «sube» por azar; corregimos por comparaciones múltiples para que esos falsos «sube» sean
+          pocos.
         </li>
         <li>
           <strong>Un cambio que importe.</strong> Además de ser claro, el cambio tiene que ser de
@@ -166,9 +168,12 @@ import { marketDay } from '~/utils/marketSeries'
 import {
   countsCopy,
   fxPositionCopy,
+  isReportMonth,
+  isTrendDay,
   MARKET_TREND_FX_CODES,
   MARKET_TRENDS_SERIES_SINCE,
   moverRateCopy,
+  moverRows,
   reportPath,
   reportTitle,
   TREND_HYSTERESIS_RUNS,
@@ -179,7 +184,6 @@ import {
   trendLinkPath,
   verdictCopy,
   type MarketTrendSummary,
-  type MoverRow,
   type TrendVertical,
 } from '~/utils/marketTrends'
 
@@ -190,6 +194,13 @@ const { data } = await useFetch<{ summary: MarketTrendSummary | null }>('/api/ma
   default: () => ({ summary: null }),
 })
 const summary = computed(() => data.value?.summary ?? null)
+// The models are `strict: false`: every field read below is checked before it is rendered.
+const dataDay = computed(() =>
+  isTrendDay(summary.value?.dataAsOf) ? marketDay(summary.value!.dataAsOf) : null
+)
+const latestReport = computed(() =>
+  isReportMonth(summary.value?.latestReport) ? summary.value!.latestReport : null
+)
 
 const FX_KEYS = MARKET_TREND_FX_CODES.map(code => `fx|${code}`)
 const trendOf = await useMarketTrends(() => (summary.value ? FX_KEYS : []))
@@ -199,16 +210,13 @@ const materiality = `${(TREND_MATERIALITY_PER_MONTH * 100).toLocaleString('es-UY
 const MOVERS_PER_CARD = 3
 const MARKETS: TrendVertical[] = ['alquiler', 'venta', 'autos']
 
-const pick = (rows: readonly MoverRow[] | undefined, vertical: TrendVertical) =>
-  (rows ?? []).filter(row => row.vertical === vertical && row.link).slice(0, MOVERS_PER_CARD)
-
 const marketCards = computed(() =>
   MARKETS.map(vertical => ({
     vertical,
     label: TREND_VERTICAL_LABEL[vertical],
     counts: countsCopy(summary.value?.markets?.[vertical]),
-    up: pick(summary.value?.movers?.up, vertical),
-    down: pick(summary.value?.movers?.down, vertical),
+    up: moverRows(summary.value?.movers?.up, vertical, MOVERS_PER_CARD),
+    down: moverRows(summary.value?.movers?.down, vertical, MOVERS_PER_CARD),
   }))
 )
 
@@ -220,7 +228,7 @@ const fxRows = computed(() =>
     return {
       code,
       name: currencyDisplayName(code as CurrencyCode),
-      path: trendLinkPath({ kind: 'cotizacion', code }),
+      path: trendLinkPath({ kind: 'cotizacion', code }) ?? '/cotizacion',
       verdict: verdictCopy(doc)?.title ?? null,
       position: fxPositionCopy(doc),
     }
@@ -265,7 +273,7 @@ const faq: FaqItem[] = [
 const canonicalUrl = 'https://cambio-uruguay.com/termometro-del-mercado-uruguay'
 const title = 'Termómetro del mercado: ¿suben o bajan?'
 const description =
-  'Si suben, bajan o no tienen tendencia clara los alquileres, las viviendas, los autos usados y el dólar en Uruguay, con el método a la vista y cada día.'
+  'Si suben, bajan o no tienen tendencia clara alquileres, viviendas, autos usados y el dólar en Uruguay, con el método a la vista, actualizado cada día.'
 
 defineOgImageComponent('Cambio', {
   title: 'Termómetro del mercado',

@@ -108,7 +108,7 @@ es noviembre de 2026: si en diciembre no hay ningún informe, se arma ese aunque
   leída como texto en `app/tests/unit/marketTrends.test.ts`. Modelos de sólo lectura en
   `app/server/models/MarketTrends.ts`.
 - APIs (`public, max-age=600, s-maxage=600, stale-while-revalidate=86400`; Mongo caído → `no-store` y
-  vacío): `/api/market-trends` (el `summary`), `/api/market-trends/series?keys=` (hasta 20 claves, sin
+  vacío, salvo la del informe, que contesta 503 para que la página no diga 404 de un informe que existe): `/api/market-trends` (el `summary`), `/api/market-trends/series?keys=` (hasta 20 claves, sin
   `history`), `/api/market-trends/report/<AAAA-MM>` y `/api/market-trends/barrio?department=&barrio=`
   (slugs de la página del barrio). La del barrio resuelve el barrio en el servidor con el mismo snapshot
   que la página —las grafías crudas del nombre no salen al navegador—, prueba una clave
