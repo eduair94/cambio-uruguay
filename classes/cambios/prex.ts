@@ -548,19 +548,31 @@ class CambioPrex extends Cambio {
       console.warn("Prex: skipping USD — no valid rate (web login + API fallback both failed; check PREX_LOGIN_* / PREX_OTP_URL)");
     }
 
-    if (ar) {
-      const num = Math.round((ar.cotUy / ar.cotArg) * 100) / 100;
-      f.push({
-        code: "ARS",
-        type: "",
-        name: "",
-        buy: num,
-        sell: num,
-      });
-    }
+    const arsRow = ar ? prexArsRow(ar.cotArg, ar.cotUy) : null;
+    if (arsRow) f.push(arsRow);
 
     return f;
   }
+}
+
+/**
+ * La fila ARS de Prex desde `prexcard.com/hacelabien` («Calcular carga» de Prex Argentina).
+ *
+ * Esa página es UNA sola dirección: cargar pesos argentinos pagando con la cuenta uruguaya, o sea
+ * Prex te VENDE el peso argentino (`#cotizacionArg` = $AR por U$S, `#cotizacionUy` = la venta del
+ * dólar en pesos uruguayos). Lo que cuesta un $AR en $UY es `cotizacionUy / cotizacionArg` y es la
+ * VENTA. La compra (mandar $AR a la cuenta uruguaya) sólo la muestra la app de Prex Argentina con
+ * sesión — 30/11/2026: venta 41,05 / 1.662 = 0,0247 y la app compraba a 0,0231 — así que va en 0,
+ * como las filas de UI: hasta el 30/11/2026 esta fila guardaba compra = venta redondeadas a DOS
+ * decimales (0,02), un 19 % por debajo de la venta real y con una compra que Prex no paga.
+ *
+ * Cuatro decimales porque es lo que dibuja la tabla del sitio (`ExchangeDataTable`).
+ */
+export function prexArsRow(cotArg: number, cotUy: number): CambioObj | null {
+  if (!Number.isFinite(cotArg) || !Number.isFinite(cotUy) || cotArg <= 0 || cotUy <= 0) return null;
+  const sell = Math.round((cotUy / cotArg) * 10000) / 10000;
+  if (!(sell > 0)) return null;
+  return { code: "ARS", type: "", name: "", buy: 0, sell };
 }
 
 export default CambioPrex;
