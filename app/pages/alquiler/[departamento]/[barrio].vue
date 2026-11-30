@@ -225,7 +225,7 @@ import {
   rentalBarrioRankSentence,
   rentalBarrioTitle,
 } from '~/utils/rentalBarrioCopy'
-import type { MarketTrendPublicDoc } from '~/utils/marketTrends'
+import { barrioTrendOpen, type MarketTrendPublicDoc } from '~/utils/marketTrends'
 import { rentalCatalogItemList } from '~/utils/rentalCatalogSeo'
 import { rentalMoney, rentalPropertyPath } from '~/utils/rentalPresentation'
 import type { RentalOfficialZone } from '~/utils/rentals'
@@ -273,7 +273,8 @@ const { data, error } = await useAsyncData<RentalBarrioResponse>(
 const { data: trendData } = await useAsyncData<{ trend: MarketTrendPublicDoc | null }>(
   () => `market-trend-barrio-${department.value}-${barrio.value}`,
   async () => {
-    if (!data.value?.indexable) return { trend: null }
+    // Before MARKET_TRENDS_BARRIO_FROM the block does not exist (an open measurement window).
+    if (!data.value?.indexable || !barrioTrendOpen()) return { trend: null }
     try {
       return await $fetch<{ trend: MarketTrendPublicDoc | null }>('/api/market-trends/barrio', {
         query: { department: department.value, barrio: barrio.value },

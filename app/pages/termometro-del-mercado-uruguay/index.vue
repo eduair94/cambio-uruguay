@@ -5,7 +5,8 @@ viviendas en venta, autos por modelo y las cotizaciones) y decimos de cada una s
 tiene una tendencia clara, con el método escrito en la página.
 STORY: los cuatro mercados con sus conteos y lo que más se mueve; las cotizaciones con el percentil
 del año; el último informe mensual; cómo lo medimos; FAQ.
-FORM: página de lectura; sin datos todavía (antes de la primera corrida) dibuja el método y el FAQ.
+FORM: página de lectura; sin resumen (antes de la primera corrida o si la lectura falla) dibuja el
+método y el FAQ.
 -->
 <template>
   <VContainer class="page py-6 py-md-10">
@@ -25,8 +26,7 @@ FORM: página de lectura; sin datos todavía (antes de la primera corrida) dibuj
     </header>
 
     <p v-if="!summary" class="empty-note text-body-1 mb-8">
-      Todavía no hay datos: el termómetro se calcula una vez por día y la primera corrida todavía no
-      terminó. Abajo está cómo lo medimos.
+      Todavía no hay datos para mostrar. Volvé más tarde; abajo está cómo lo medimos.
     </p>
 
     <template v-else>
@@ -40,7 +40,9 @@ FORM: página de lectura; sin datos todavía (antes de la primera corrida) dibuj
                 {{ card.counts ?? 'Todavía sin series con datos suficientes.' }}
               </p>
               <template v-if="card.up.length">
-                <p class="text-subtitle-2 font-weight-bold mb-1">Lo que más sube</p>
+                <p class="text-subtitle-2 font-weight-bold mb-1">
+                  Suben, de las series con más avisos
+                </p>
                 <ul class="mover-list mb-3">
                   <li v-for="row in card.up" :key="row.key">
                     <NuxtLink :to="localePath(row.path)">{{ row.label }}</NuxtLink
@@ -49,7 +51,9 @@ FORM: página de lectura; sin datos todavía (antes de la primera corrida) dibuj
                 </ul>
               </template>
               <template v-if="card.down.length">
-                <p class="text-subtitle-2 font-weight-bold mb-1">Lo que más baja</p>
+                <p class="text-subtitle-2 font-weight-bold mb-1">
+                  Bajan, de las series con más avisos
+                </p>
                 <ul class="mover-list mb-0">
                   <li v-for="row in card.down" :key="row.key">
                     <NuxtLink :to="localePath(row.path)">{{ row.label }}</NuxtLink
@@ -99,10 +103,10 @@ FORM: página de lectura; sin datos todavía (antes de la primera corrida) dibuj
       <ul class="method-list">
         <li>
           <strong>Precios pedidos en avisos.</strong> En alquileres, viviendas y autos medimos la
-          mediana de lo que se pide cada día en los avisos (en las zonas y los agregados, la mediana
-          ajustada por la composición, para que no se mueva sólo porque cambió qué se publica), no
-          lo que se firma ni lo que se paga. Una serie entra con {{ TREND_MIN_DAILY_N }} avisos o
-          más por día; con menos, no decimos nada.
+          mediana de lo que se pide cada día en los avisos (en las zonas y los agregados, ajustada
+          por composición cuando las subcohortes alcanzan, para que no se mueva sólo porque cambió
+          qué se publica), no lo que se firma ni lo que se paga. Una serie entra con
+          {{ TREND_MIN_DAILY_N }} avisos o más por día; con menos, no decimos nada.
         </li>
         <li>
           <strong>Alquileres, viviendas y autos.</strong> Una prueba de Mann-Kendall, que mira si
@@ -127,10 +131,8 @@ FORM: página de lectura; sin datos todavía (antes de la primera corrida) dibuj
           <strong>Tres días seguidos.</strong> El veredicto publicado cambia sólo si el nuevo se
           sostiene {{ TREND_HYSTERESIS_RUNS }} días seguidos, para que no salte de un día al otro.
         </li>
-        <li>
-          En Maldonado y Rocha el verano mueve los alquileres en dólares: es temporada, no
-          necesariamente tendencia.
-        </li>
+        <li>{{ MARKET_TRENDS_SEASONAL_NOTE }}</li>
+        <li>{{ MARKET_TRENDS_AUTOS_AGE_NOTE }}</li>
       </ul>
     </section>
 
@@ -171,6 +173,8 @@ import {
   isReportMonth,
   isTrendDay,
   MARKET_TREND_FX_CODES,
+  MARKET_TRENDS_AUTOS_AGE_NOTE,
+  MARKET_TRENDS_SEASONAL_NOTE,
   MARKET_TRENDS_SERIES_SINCE,
   moverRateCopy,
   moverRows,
@@ -266,7 +270,7 @@ const faq: FaqItem[] = [
   {
     id: 'termometro-desde-cuando',
     question: '¿Desde cuándo hay datos?',
-    answer: `Las series diarias empiezan el ${sinceDay}. Por eso las ventanas son de 30, 60 y 90 días en los mercados (y de hasta un año en las cotizaciones, que tienen historia más larga), y por eso el primer informe cubre unas 10 semanas.`,
+    answer: `Las series diarias de alquileres, viviendas y autos empiezan el ${sinceDay}. Por eso las ventanas son de 30, 60 y 90 días en los mercados (y de hasta un año en las cotizaciones, que tienen historia más larga), y por eso el primer informe cubre unas 10 semanas.`,
   },
 ]
 

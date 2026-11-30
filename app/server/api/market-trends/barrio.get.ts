@@ -1,6 +1,7 @@
 import { buildRentalBarrioPage } from '../../../utils/rentalBarrio'
 import {
   barrioTrendKeys,
+  barrioTrendOpen,
   MARKET_TRENDS_MAX_KEYS,
   pickLargestTrend,
   type MarketTrendPublicDoc,
@@ -18,7 +19,8 @@ const SLUG = /^[a-z0-9-]{1,80}$/
  * series by those spellings (`b:<marketSlug(dep)>:<marketSlug(spelling)>`), so the barrio is
  * resolved here from the same memoized snapshot the page reads (`loadRentalBarrio` minus its
  * listings query). Several spellings can each have a series; the one with the most adverts wins.
- * Null when the barrio page is not indexable: a verdict must not outrank the page's own caution.
+ * Null when the barrio page is not indexable: a verdict must not outrank the page's own caution,
+ * and null for every barrio before MARKET_TRENDS_BARRIO_FROM (an open measurement window).
  */
 export default defineEventHandler(
   async (event): Promise<{ trend: MarketTrendPublicDoc | null }> => {
@@ -27,6 +29,13 @@ export default defineEventHandler(
     const barrio = String(query.barrio ?? '')
     if (!SLUG.test(department) || !SLUG.test(barrio))
       throw createError({ statusCode: 400, statusMessage: 'Invalid barrio' })
+    // The barrio pages sit inside an open measurement window until MARKET_TRENDS_BARRIO_FROM
+    // (docs/app/MARKET_TRENDS.md): no block there before that Montevideo day. Short cache, so the
+    // block appears within minutes of the gate lifting.
+    if (!barrioTrendOpen()) {
+      setResponseHeader(event, 'cache-control', 'public, max-age=300, s-maxage=300')
+      return { trend: null }
+    }
     try {
       const page = buildRentalBarrioPage(await loadRentalZoneSnapshots(), department, barrio)
       const keys =

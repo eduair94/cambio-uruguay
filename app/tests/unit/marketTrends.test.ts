@@ -3,11 +3,15 @@ import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import {
   barrioTrendKeys,
+  barrioTrendOpen,
   formatRate,
   FX_TREND_WINDOWS,
   fxPositionCopy,
+  hasSeasonalHeadline,
   isMarketTrendKey,
+  isSeasonalRentalKey,
   MARKET_TREND_FX_CODES,
+  MARKET_TRENDS_BARRIO_FROM,
   MARKET_TREND_NATIONAL_KEYS,
   MARKET_TREND_WINDOWS,
   marketSlug,
@@ -283,6 +287,13 @@ describe('verdictCopy', () => {
     )
     expect(methodNote(fx)).toContain('deriva con Newey-West')
     expect(fxPositionCopy(doc())).toBeNull()
+    // A row missing its range (the models are `strict: false`) never prints "mínimo $ NaN".
+    for (const bad of [
+      { percentile1y: 85, min1y: undefined, max1y: 44.1 },
+      { percentile1y: 85, min1y: 38.9, max1y: Number.NaN },
+      { percentile1y: Number.POSITIVE_INFINITY, min1y: 38.9, max1y: 44.1 },
+    ])
+      expect(fxPositionCopy({ ...fx, fx: bad as never }), JSON.stringify(bad)).toBeNull()
     // The year percentile is drawn even before a quote has a published verdict.
     expect(trendRenders({ ...fx, published: null })).toBe(true)
     expect(trendRenders({ ...fx, published: null, fx: undefined })).toBe(false)
@@ -341,5 +352,73 @@ describe('the other lines', () => {
     )
     expect(sameOfferCopy({ chg: null, n: 3 })).toBeNull()
     expect(sameOfferCopy(null)).toBeNull()
+  })
+})
+
+describe('the barrio block waits for the measurement window to close', () => {
+  it('opens on MARKET_TRENDS_BARRIO_FROM, by Montevideo date', () => {
+    expect(MARKET_TRENDS_BARRIO_FROM).toBe('2026-12-07')
+    expect(barrioTrendOpen(new Date('2026-11-30T15:00:00Z'))).toBe(false)
+    // 02:59 UTC on the 7th is still the 6th in Montevideo (UTC-3).
+    expect(barrioTrendOpen(new Date('2026-12-07T02:59:00Z'))).toBe(false)
+    expect(barrioTrendOpen(new Date('2026-12-07T03:00:00Z'))).toBe(true)
+    expect(barrioTrendOpen(new Date('2027-03-01T12:00:00Z'))).toBe(true)
+  })
+  it('is 29 days after the experiment it protects shipped', () => {
+    const ledger = JSON.parse(
+      readFileSync(join(__dirname, '..', '..', '..', 'docs', 'seo', 'experiments.json'), 'utf8')
+    ) as
+      | { experiments?: Array<{ id: string; shippedOn: string }> }
+      | Array<{ id: string; shippedOn: string }>
+    const rows = Array.isArray(ledger) ? ledger : (ledger.experiments ?? [])
+    const row = rows.find(r => r.id === 'fichas-alquiler-calle-precio-total-y-miga-al-barrio')
+    expect(row).toBeDefined()
+    const days = (Date.parse(MARKET_TRENDS_BARRIO_FROM) - Date.parse(row!.shippedOn)) / 86_400_000
+    expect(days).toBeGreaterThanOrEqual(29)
+  })
+  it('the endpoint answers null before the day, and the page does not even ask', () => {
+    const api = app('server', 'api', 'market-trends', 'barrio.get.ts')
+    expect(api).toMatch(/if \(!barrioTrendOpen\(\)\) \{[\s\S]*?return \{ trend: null \}/)
+    expect(api.indexOf('barrioTrendOpen()')).toBeLessThan(api.indexOf('loadRentalZoneSnapshots()'))
+    const page = app('pages', 'alquiler', '[departamento]', '[barrio].vue')
+    expect(page).toContain('!barrioTrendOpen()')
+  })
+})
+
+describe('the seasonal caveat', () => {
+  it('only dollar rents of Maldonado and Rocha, department or barrio', () => {
+    for (const key of [
+      'alquiler|USD|todas|any|d:maldonado',
+      'alquiler|USD|apartamento|2|b:maldonado:punta-del-este',
+      'alquiler|USD|todas|any|d:rocha',
+      'alquiler|USD|casa|3|b:rocha:la-paloma',
+    ])
+      expect(isSeasonalRentalKey(key), key).toBe(true)
+    for (const key of [
+      'alquiler|UYU|todas|any|d:maldonado',
+      'venta|USD|todas|any|d:maldonado',
+      'alquiler|USD|todas|any|d:montevideo',
+      'alquiler|USD|todas|any|b:montevideo:maldonado',
+      'alquiler|USD|todas|any|uy',
+      'fx|USD',
+      null,
+    ])
+      expect(isSeasonalRentalKey(key), String(key)).toBe(false)
+    expect(
+      hasSeasonalHeadline([
+        { seriesKey: 'fx|USD' },
+        { seriesKey: 'alquiler|USD|todas|any|d:rocha' },
+      ])
+    ).toBe(true)
+    expect(hasSeasonalHeadline([{ seriesKey: null }])).toBe(false)
+    expect(hasSeasonalHeadline(null)).toBe(false)
+  })
+})
+
+describe('the quote page', () => {
+  it('the Spanish verdict block only on the Spanish locale', () => {
+    const page = app('pages', 'cotizacion', '[moneda].vue')
+    expect(page).toMatch(/const trendKey = computed\(\(\) =>\s*locale\.value === 'es' &&/)
+    expect(page).toContain('v-if="trendRenders(trend)"')
   })
 })

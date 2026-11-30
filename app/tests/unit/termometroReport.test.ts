@@ -9,7 +9,9 @@ import {
   headlineLinkPath,
   isReportMonth,
   isTrendDay,
+  MARKET_TRENDS_AUTOS_AGE_NOTE,
   MARKET_TRENDS_FIRST_REPORT,
+  MARKET_TRENDS_SEASONAL_NOTE,
   moverRateCopy,
   moverRows,
   reportCoverageNote,
@@ -17,6 +19,7 @@ import {
   reportMonthLabel,
   reportPath,
   reportTitle,
+  reportWindowNote,
   sanitizeTrendReport,
   trendLinkPath,
   TREND_MATERIALITY_PER_MONTH,
@@ -27,6 +30,7 @@ import {
 } from '../../utils/marketTrends'
 import {
   TWEET_LIMIT,
+  X_SEASONAL_NOTE_SHORT,
   X_TERMOMETRO_DAYS,
   termometroTweet,
   termometroXItem,
@@ -129,6 +133,22 @@ describe('el mes del informe', () => {
       /10 semanas.*18\/09\/2026|10 semanas.*18\/9\/2026/
     )
     expect(reportCoverageNote('2026-12')).toBeNull()
+    // The FX series are older: the "10 semanas" is said of the three markets only.
+    expect(reportCoverageNote(MARKET_TRENDS_FIRST_REPORT)).toContain(
+      'en alquileres, viviendas y autos'
+    )
+  })
+
+  it('las cifras son la tendencia de la ventana, no el cambio contra el mes anterior', () => {
+    expect(reportWindowNote(REPORT)).toBe(
+      'Las cifras son la tendencia estimada en los últimos 60 o 90 días en los mercados y 90 días en las cotizaciones, no el cambio de octubre a noviembre.'
+    )
+    expect(reportWindowNote({ ...REPORT, headlines: [REPORT.headlines[1]!] })).toBe(
+      'Las cifras son la tendencia estimada en los últimos 60 días en los mercados, no el cambio de octubre a noviembre.'
+    )
+    expect(reportWindowNote({ ...REPORT, month: '2027-01' })).toContain('de diciembre a enero')
+    expect(reportWindowNote(EMPTY)).toBeNull()
+    expect(reportWindowNote(null)).toBeNull()
   })
 
   it('las constantes copian a classes/markettrends', () => {
@@ -158,6 +178,22 @@ describe('la página del informe', () => {
       statusCode: 404,
       statusMessage: 'Informe no encontrado',
     })
+  })
+
+  it('dice qué miden las cifras, la temporada de la costa y la edad de los autos', () => {
+    expect(src).toContain('reportWindowNote(report.value)')
+    expect(src).toContain('{{ windowNote }}')
+    // Always on the page, not only when a coastal headline made it.
+    expect(src).toMatch(/<p class="[^"]*">\{\{ MARKET_TRENDS_SEASONAL_NOTE \}\}<\/p>/)
+    expect(src).toContain('{{ MARKET_TRENDS_AUTOS_AGE_NOTE }}')
+    expect(MARKET_TRENDS_SEASONAL_NOTE).toBe(
+      'En Maldonado y Rocha el verano mueve los alquileres en dólares: es temporada, no necesariamente tendencia.'
+    )
+    expect(MARKET_TRENDS_AUTOS_AGE_NOTE).toContain('pierde valor a medida que envejece')
+    // "Precios pedidos" is said of the three markets, not of the quotes.
+    expect(src.replace(/\s+/g, ' ')).toContain(
+      'En alquileres, viviendas y autos son precios pedidos en avisos'
+    )
   })
 
   it('el título sale de reportTitle (el mes en castellano)', () => {
@@ -190,9 +226,30 @@ describe('la portada', () => {
       'Newey-West',
       'comparaciones múltiples',
       'precios pedidos',
-      'En Maldonado y Rocha el verano mueve los alquileres en dólares: es temporada, no',
+      // The seasonal caveat is the shared constant (asserted in "la composición, la edad…").
+      '{{ MARKET_TRENDS_SEASONAL_NOTE }}',
     ])
       expect(src.replace(/\s+/g, ' '), phrase).toContain(phrase)
+  })
+
+  it('sin resumen, una línea cierta antes de la primera corrida y si la lectura falla', () => {
+    expect(src).toContain('Todavía no hay datos para mostrar. Volvé más tarde')
+    expect(src).not.toContain('la primera corrida todavía no')
+  })
+
+  it('las listas ordenadas por avisos no dicen «lo que más sube»', () => {
+    expect(src).not.toMatch(/Lo que más (sube|baja)/)
+    expect(src).toContain('Suben, de las series con más avisos')
+    expect(src).toContain('Bajan, de las series con más avisos')
+  })
+
+  it('la composición, la edad de los autos y desde cuándo, dichos con su alcance', () => {
+    const flat = src.replace(/\s+/g, ' ')
+    expect(flat).toContain('ajustada por composición cuando las subcohortes alcanzan')
+    expect(flat).not.toContain('la mediana ajustada por la composición')
+    expect(src).toContain('{{ MARKET_TRENDS_AUTOS_AGE_NOTE }}')
+    expect(src).toContain('{{ MARKET_TRENDS_SEASONAL_NOTE }}')
+    expect(flat).toContain('Las series diarias de alquileres, viviendas y autos empiezan el')
   })
 
   it('el título entra en 60 caracteres con la marca', () => {
@@ -229,6 +286,72 @@ describe('el post de cada informe', () => {
     expect(aiTellsIn(post.text)).toEqual([])
     // Otro día, la rotación de siempre.
     expect(pickLinkedinPost('2026-12-03', null, REPORT).id).not.toBe('termometro-2026-11')
+  })
+
+  it('la salvedad de temporada acompaña a un alquiler en dólares de Maldonado o Rocha', () => {
+    const coastal = {
+      ...REPORT,
+      headlines: [
+        {
+          text: 'Alquileres en Punta del Este, Maldonado (en dólares): subieron 9,1 % en 60 días',
+          vertical: 'alquiler' as const,
+          seriesKey: 'alquiler|USD|todas|any|b:maldonado:punta-del-este',
+          n: 320,
+          ratePerMonth: 0.045,
+          windowDays: 60,
+          link: {
+            kind: 'barrio' as const,
+            department: 'Maldonado',
+            neighborhood: 'Punta del Este',
+          },
+        },
+        REPORT.headlines[0]!,
+      ],
+    }
+    const li = termometroPost(coastal)
+    expect(li.text).toContain(MARKET_TRENDS_SEASONAL_NOTE)
+    expect(aiTellsIn(li.text)).toEqual([])
+    expect(termometroPost(REPORT).text).not.toContain('temporada')
+    const tweet = termometroTweet(coastal)
+    expect(tweetLength(xMessage(tweet))).toBeLessThanOrEqual(TWEET_LIMIT)
+    expect(tweet.text).toContain('Punta del Este')
+    expect(
+      tweet.text.includes(MARKET_TRENDS_SEASONAL_NOTE) || tweet.text.includes(X_SEASONAL_NOTE_SHORT)
+    ).toBe(true)
+    expect(aiTellsIn(tweet.text)).toEqual([])
+    expect(termometroTweet(REPORT).text).not.toContain('temporada')
+    // A coastal headline too long to carry even the short caveat is skipped, never tweeted bare.
+    const long = {
+      ...coastal,
+      headlines: [
+        {
+          ...coastal.headlines[0]!,
+          text: 'Alquileres de apartamentos de 4 o más dormitorios en La Barra de Maldonado, Maldonado (en dólares): subieron 12,4 % en 60 días',
+        },
+      ],
+    }
+    const t = termometroTweet(long)
+    expect(tweetLength(xMessage(t))).toBeLessThanOrEqual(TWEET_LIMIT)
+    expect(t.text).not.toContain('La Barra')
+    expect(t.text).toContain('noviembre de 2026')
+    const longThenFx = { ...long, headlines: [...long.headlines, REPORT.headlines[0]!] }
+    const t2 = termometroTweet(longThenFx)
+    expect(t2.text).toContain('El dólar subió')
+    expect(t2.text).not.toContain('La Barra')
+    // A shorter coastal headline that only fits with the short caveat gets the short one.
+    const mid = {
+      ...coastal,
+      headlines: [
+        {
+          ...coastal.headlines[0]!,
+          text: 'Alquileres de apartamentos de 3 dormitorios en Punta del Este, Maldonado (en dólares): subieron 9,1 % en 60 días',
+        },
+      ],
+    }
+    const t3 = termometroTweet(mid)
+    expect(tweetLength(xMessage(t3))).toBeLessThanOrEqual(TWEET_LIMIT)
+    expect(t3.text).toContain('Punta del Este')
+    expect(t3.text).toContain('temporada')
   })
 
   it('LinkedIn: un mes sin titulares lo dice sin inventar uno', () => {

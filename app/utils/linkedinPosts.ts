@@ -17,6 +17,8 @@
 
 import { marketPct } from './marketSeries'
 import {
+  hasSeasonalHeadline,
+  MARKET_TRENDS_SEASONAL_NOTE,
   reportMonthLabel,
   reportPath,
   type MarketTrendHeadline,
@@ -572,11 +574,12 @@ export function termometroCard(report: MarketTrendReport): SocialCard {
 /** Hasta cinco titulares del informe, tal como los escribió el job. */
 export function termometroPost(report: MarketTrendReport): LinkedinPost {
   const month = reportMonthLabel(report.month)
-  const lines = termometroHeadlines(report)
-    .slice(0, 5)
-    .map(h => `• ${h.text}.`)
+  const shown = termometroHeadlines(report).slice(0, 5)
+  const lines = shown.map(h => `• ${h.text}.`)
+  // A coastal dollar rent moving in summer is the season, not necessarily a trend: said next to it.
+  const seasonal = hasSeasonalHeadline(shown) ? `\n\n${MARKET_TRENDS_SEASONAL_NOTE}` : ''
   const text = lines.length
-    ? `Qué subió y qué bajó en ${month}, según los precios pedidos en Uruguay:\n\n${lines.join('\n')}\n\nCada titular se repitió los tres últimos días del mes. Son precios de avisos, no de contratos ni ventas cerradas. El informe completo:`
+    ? `Qué subió y qué bajó en ${month}, según los precios pedidos en Uruguay:\n\n${lines.join('\n')}${seasonal}\n\nCada titular se repitió los tres últimos días del mes. Son precios de avisos, no de contratos ni ventas cerradas. El informe completo:`
     : `En ${month} ningún mercado que seguimos se movió de forma clara: ni los alquileres, ni las viviendas, ni los autos usados, ni las cotizaciones.\n\nSon precios de avisos, no de contratos ni ventas cerradas. El informe:`
   return {
     id: `termometro-${report.month}`,

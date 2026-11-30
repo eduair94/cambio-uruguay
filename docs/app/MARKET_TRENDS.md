@@ -114,17 +114,33 @@ es noviembre de 2026: si en diciembre no hay ningún informe, se arma ese aunque
   que la página —las grafías crudas del nombre no salen al navegador—, prueba una clave
   `alquiler|UYU|todas|any|b:<dep>:<grafía>` por grafía y devuelve la serie con más avisos; si la página
   del barrio no es indexable devuelve null.
+- **El bloque del barrio espera hasta el 7/12/2026** (`MARKET_TRENDS_BARRIO_FROM`, día de Montevideo):
+  antes, `/api/market-trends/barrio` contesta `{ trend: null }` sin leer nada y la página ni lo pide.
+  Las páginas `/alquiler/<dep>/<barrio>` están dentro de la ventana de medición de
+  `fichas-alquiler-calle-precio-total-y-miga-al-barrio` (publicado el 8/11/2026, rutas `/alquiler/`):
+  un bloque nuevo ahí se mediría como parte de ese cambio y ensuciaría su veredicto. El 7/12 es el día
+  29, el primero en que un cambio sobre las mismas rutas ya no se solapa (la regla de
+  `experiments_overlap.test.ts`). Se levanta solo, sin deploy; después se puede borrar la constante.
+- Sólo el alquiler tiene página de barrio: una serie de VENTA de un barrio enlaza a
+  `/evolucion-precio-viviendas-uruguay` (`marketLink` en `build.ts`), nunca a la página de alquiler.
 - `MarketTrendVerdict.vue` muestra SÓLO el veredicto publicado, con el ritmo y la ventana de la ventana
   principal; si la histéresis sostiene un veredicto que el ritmo de hoy ya no confirma, dice "desde el
   <fecha>" en vez de un ritmo que lo contradiga. Un mercado con la ventana principal no elegible (pocos
   avisos) no dibuja nada: su "sin tendencia" sería falta de datos. En cotizaciones el percentil del año
-  va siempre que exista. Está en el barrio (sólo indexable), la página de cada modelo de auto, las tres
-  páginas de evolución (serie nacional) y `/cotizacion/<moneda>` (dólar, euro, real, peso argentino).
+  va siempre que exista. Está en el barrio (sólo indexable, y desde el 7/12), la página de cada modelo
+  de auto, las tres páginas de evolución (serie nacional) y `/cotizacion/<moneda>` (dólar, euro, real,
+  peso argentino; sólo en español, porque el bloque está escrito en castellano: en los otros idiomas
+  la página no lo dibuja ni lo pide).
 - **Portada** `/termometro-del-mercado-uruguay` (`pages/termometro-del-mercado-uruguay/index.vue`): los
-  tres mercados con sus conteos y lo que más sube y baja (`summary.movers`, enlazado con
+  tres mercados con sus conteos y, por mercado, las tres series que suben y las tres que bajan con
+  más avisos detrás (`summary.movers`: hasta 10 por mercado y dirección, ordenadas por avisos y no por
+  ritmo, por eso el título dice «de las series con más avisos» y no «lo que más sube»; enlazadas con
   `trendLinkPath`), las cuatro cotizaciones con su veredicto y el percentil del año (vía `/series`), el
-  enlace al último informe, el método en palabras y el FAQ. Antes de la primera corrida el `summary` es
-  null y la página dibuja el método, el FAQ y "Todavía no hay datos". En el menú (`consumer`), en las
+  enlace al último informe, el método en palabras y el FAQ. Antes de la primera corrida, o si la
+  lectura falla, el `summary` es null y la página dibuja el método, el FAQ y "Todavía no hay datos para
+  mostrar". La portada y el informe llevan dos salvedades fijas: la temporada de verano en los
+  alquileres en dólares de Maldonado y Rocha (`MARKET_TRENDS_SEASONAL_NOTE`) y que un auto de un mismo
+  modelo y año pierde valor al envejecer (`MARKET_TRENDS_AUTOS_AGE_NOTE`). En el menú (`consumer`), en las
   barras de familia de alquileres, autos y casas como GRUPO con la pregunta «¿Suben o bajan los
   precios?» (como análisis sería de tres directorios y no entraría a ninguna barra), en el tema de
   economía, en `llms.txt` y en el plan de ingreso como directorio (`DIRECTORIO_PATHS`). Fila
@@ -132,13 +148,17 @@ es noviembre de 2026: si en diciembre no hay ningún informe, se arma ese aunque
   evolución y cotización no se declara (cambio de familia entera, sin control).
 - **Informe** `/termometro-del-mercado-uruguay/<AAAA-MM>` (`[mes].vue`): un mes que no es `AAAA-MM`
   real no llega a la API (`validate`), y un mes sin informe es 404 con el estado puesto en el SSR. Los
-  titulares enlazan a su serie, los conteos por mercado, "foto congelada al <día>" y, en el primero
-  (noviembre de 2026), que cubre unas 10 semanas. Va al sitemap (bloque propio en
+  titulares enlazan a su serie, los conteos por mercado, "foto congelada al <día>", que las cifras son
+  la tendencia estimada en la ventana de cada titular y no el cambio contra el mes anterior
+  (`reportWindowNote`) y, en el primero (noviembre de 2026), que en los tres mercados cubre unas 10
+  semanas. Va al sitemap (bloque propio en
   `server/api/__sitemap__/urls.get.ts`, `lastmod` = `dataAsOf`, sólo español).
 - **Redes**: cada informe sale UNA vez en LinkedIn (el día siguiente al de Montevideo en que el job lo
   escribió; gana sobre el dólar del lunes y la rotación, no sobre la temporada) y en X (ítem
   `cambio-uruguay-termometro-<AAAA-MM>` durante 7 días desde `generatedAt`), con los titulares tal como
-  los escribió el job y la tarjeta con hasta tres. Lo lee `server/utils/marketTrendReport.ts` (el
+  los escribió el job y la tarjeta con hasta tres. Si entre los titulares publicados hay un alquiler en
+  dólares de Maldonado o Rocha (`isSeasonalRentalKey`), el post lleva la salvedad de temporada; en X,
+  si no entra en 280 ni la versión corta, ese titular se saltea en vez de salir sin ella. Lo lee `server/utils/marketTrendReport.ts` (el
   informe más reciente); si la base no contesta, el feed sale como si no hubiera informe.
 
 ## Medición real (29/11/2026, dry-run en el VPS)

@@ -25,7 +25,15 @@ import {
   type LinkedinRateRow,
   type UsdSnapshot,
 } from './linkedinPosts'
-import { reportMonthLabel, reportPath, type MarketTrendReport } from './marketTrends'
+import {
+  hasSeasonalHeadline,
+  isSeasonalRentalKey,
+  MARKET_TRENDS_SEASONAL_NOTE,
+  reportMonthLabel,
+  reportPath,
+  type MarketTrendHeadline,
+  type MarketTrendReport,
+} from './marketTrends'
 import { cardNames, contentCard, dataBackground, usdCard, type SocialCard } from './socialCards'
 
 export interface XPost {
@@ -698,6 +706,9 @@ export function slotItem(slot: XSlot, post: XPost): XFeedItem {
   }
 }
 
+/** La salvedad de temporada cuando la entera no entra en 280 junto a los titulares elegidos. */
+export const X_SEASONAL_NOTE_SHORT = 'Maldonado y Rocha: temporada, no necesariamente tendencia.'
+
 /** El tuit del informe queda en el feed esta cantidad de días desde que el job lo escribió. */
 export const X_TERMOMETRO_DAYS = 7
 
@@ -719,14 +730,32 @@ export function termometroTweet(report: MarketTrendReport): XPost {
       card,
     }
   const head = `Qué subió y qué bajó en ${month} en Uruguay, sobre precios pedidos:`
-  const lines: string[] = []
-  for (const h of headlines) {
-    const candidate = [...lines, `• ${h.text}`]
-    const text = `${head}\n\n${candidate.join('\n')}`
-    if (lines.length && tweetLength(xMessage({ id, path, text })) > TWEET_LIMIT) break
-    lines.push(`• ${h.text}`)
+  // A coastal dollar rent among the tweeted lines carries the seasonal caveat, inside the 280.
+  const compose = (shown: MarketTrendHeadline[]): string => {
+    const body = `${head}\n\n${shown.map(h => `• ${h.text}`).join('\n')}`
+    if (!hasSeasonalHeadline(shown)) return body
+    const full = `${body}\n\n${MARKET_TRENDS_SEASONAL_NOTE}`
+    return tweetLength(xMessage({ id, path, text: full })) <= TWEET_LIMIT
+      ? full
+      : `${body}\n\n${X_SEASONAL_NOTE_SHORT}`
   }
-  return { id, path, text: `${head}\n\n${lines.join('\n')}`, card }
+  const fits = (text: string): boolean => tweetLength(xMessage({ id, path, text })) <= TWEET_LIMIT
+  const shown: MarketTrendHeadline[] = []
+  for (const h of headlines) {
+    if (fits(compose([...shown, h]))) shown.push(h)
+    else if (shown.length) break
+    // The first line goes in whole, as always; a coastal one that cannot carry its caveat within
+    // 280 is skipped instead, so no tweet says "subieron" of a beach town without "temporada".
+    else if (!isSeasonalRentalKey(h.seriesKey)) shown.push(h)
+  }
+  if (!shown.length)
+    return {
+      id,
+      path,
+      text: `Qué subió y qué bajó en ${month} en Uruguay, sobre precios pedidos. Los titulares, en el informe:`,
+      card,
+    }
+  return { id, path, text: compose(shown), card }
 }
 
 /** El ítem del informe, desde que el job lo escribió y por `X_TERMOMETRO_DAYS` días; si no, null. */

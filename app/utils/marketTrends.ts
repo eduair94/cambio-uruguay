@@ -133,6 +133,37 @@ export const MARKET_TRENDS_FIRST_REPORT = '2026-11'
 /** First day of the daily series the job reads (`currency-market-series` arrancó ese día). */
 export const MARKET_TRENDS_SERIES_SINCE = '2026-09-18'
 
+/**
+ * First Montevideo day the barrio page (/alquiler/<dep>/<barrio>) shows its rent trend. Until then
+ * the endpoint answers `{ trend: null }`: those pages are inside the open measurement window of
+ * `fichas-alquiler-calle-precio-total-y-miga-al-barrio` (docs/seo/experiments.json, shipped
+ * 2026-11-08), and a new block there would be measured as part of that change. Day 29 after the
+ * ship, the first day a change on the same routes no longer overlaps it.
+ */
+export const MARKET_TRENDS_BARRIO_FROM = '2026-12-07'
+
+/** Whether the barrio block may show, by Montevideo date (UTC-3 all year). */
+export function barrioTrendOpen(now: Date = new Date()): boolean {
+  const day = new Date(now.getTime() - 3 * 60 * 60 * 1000).toISOString().slice(0, 10)
+  return day >= MARKET_TRENDS_BARRIO_FROM
+}
+
+/** The caveat every coastal dollar rent carries, on the hub, the report and the report's posts. */
+export const MARKET_TRENDS_SEASONAL_NOTE =
+  'En Maldonado y Rocha el verano mueve los alquileres en dólares: es temporada, no necesariamente tendencia.'
+
+/** A rent series in dollars of Maldonado or Rocha (department or one of its barrios). */
+export function isSeasonalRentalKey(seriesKey: unknown): boolean {
+  if (typeof seriesKey !== 'string' || !seriesKey.startsWith('alquiler|USD|')) return false
+  const scope = seriesKey.split('|').pop() ?? ''
+  return /^(?:d:(?:maldonado|rocha)|b:(?:maldonado|rocha):.+)$/.test(scope)
+}
+
+/** Whether any of these headlines needs the seasonal caveat. */
+export const hasSeasonalHeadline = (
+  headlines: ReadonlyArray<Pick<MarketTrendHeadline, 'seriesKey'>> | null | undefined
+): boolean => Array.isArray(headlines) && headlines.some(h => isSeasonalRentalKey(h?.seriesKey))
+
 const FX_KEY_PATTERN = new RegExp(`^fx\\|(?:${MARKET_TREND_FX_CODES.join('|')})$`)
 
 /** A `markettrends` key: a `marketseries` key or `fx|<CODE>`; validated before touching Mongo. */
@@ -306,7 +337,8 @@ export function regimeCopy(doc: MarketTrendPublicDoc | null | undefined): string
 /** Where today's quote sits in the last year. Null without `fx`. */
 export function fxPositionCopy(doc: MarketTrendPublicDoc | null | undefined): string | null {
   const fx = doc?.fx
-  if (!fx || !Number.isFinite(fx.percentile1y)) return null
+  // The models are `strict: false`: a row missing its range must not print "mínimo $ NaN".
+  if (!fx || ![fx.percentile1y, fx.min1y, fx.max1y].every(Number.isFinite)) return null
   return `Percentil ${fx.percentile1y} del último año: el ${fx.percentile1y} % de los días cotizó igual o más barato que hoy (mínimo ${fxMoney(fx.min1y)}, máximo ${fxMoney(fx.max1y)}).`
 }
 
@@ -366,8 +398,40 @@ export const reportTitle = (month: string): string => `Termómetro de ${reportMo
 /** The report covers everything since the series began: the first one, about ten weeks. */
 export function reportCoverageNote(month: string): string | null {
   if (month !== MARKET_TRENDS_FIRST_REPORT) return null
-  return `Es el primer informe: cubre unas 10 semanas, desde el ${marketDay(MARKET_TRENDS_SERIES_SINCE)}, el día en que empezaron las series.`
+  return `Es el primer informe: en alquileres, viviendas y autos cubre unas 10 semanas, desde el ${marketDay(MARKET_TRENDS_SERIES_SINCE)}, el día en que empezaron sus series diarias; las cotizaciones tienen historia más larga.`
 }
+
+/**
+ * What the report's figures are: the trend estimated over each headline's window, not the change
+ * from the previous month. "Las cifras son la tendencia estimada en los últimos 60 días en los
+ * mercados y 90 días en las cotizaciones, no el cambio de octubre a noviembre." Null without a
+ * headline that carries a figure.
+ */
+export function reportWindowNote(
+  report: Pick<MarketTrendReport, 'month' | 'headlines'> | null | undefined
+): string | null {
+  if (!report || !isReportMonth(report.month) || !Array.isArray(report.headlines)) return null
+  const days = (fx: boolean): string | null => {
+    const set = new Set<number>()
+    for (const h of report.headlines)
+      if (h?.seriesKey && h.vertical && (h.vertical === 'fx') === fx && h.windowDays > 0)
+        set.add(h.windowDays)
+    const list = [...set].sort((a, b) => a - b)
+    return list.length ? `${list.join(' o ')} días` : null
+  }
+  const market = days(false)
+  const fx = days(true)
+  if (!market && !fx) return null
+  const span = [market && `${market} en los mercados`, fx && `${fx} en las cotizaciones`]
+    .filter(Boolean)
+    .join(' y ')
+  const m = Number(report.month.slice(5, 7))
+  return `Las cifras son la tendencia estimada en los últimos ${span}, no el cambio de ${MONTHS_ES[(m + 10) % 12]} a ${MONTHS_ES[m - 1]}.`
+}
+
+/** Autos lose value with age: part of a "bajan" within a model and year is that, not the market. */
+export const MARKET_TRENDS_AUTOS_AGE_NOTE =
+  'En autos, un mismo modelo y año también pierde valor a medida que envejece: parte de un «bajan» es eso.'
 
 export const TREND_VERTICAL_LABEL: Readonly<Record<TrendVertical, string>> = Object.freeze({
   alquiler: 'Alquileres',

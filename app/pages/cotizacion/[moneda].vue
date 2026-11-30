@@ -404,9 +404,13 @@ if (!data.value) {
 }
 
 // The trend verdict and the year percentile (`fx|<CODE>`, currency-market-trends). Only the four
-// quotes the job follows have a document; for the rest no request is made.
+// quotes the job follows have a document; for the rest no request is made. The block is written in
+// Spanish only, so it shows on the Spanish locale only (not `lang`, which falls back to 'es' for
+// the other 35 locales): elsewhere nothing renders and nothing is fetched.
 const trendKey = computed(() =>
-  (MARKET_TREND_FX_CODES as readonly string[]).includes(code.value) ? `fx|${code.value}` : ''
+  locale.value === 'es' && (MARKET_TREND_FX_CODES as readonly string[]).includes(code.value)
+    ? `fx|${code.value}`
+    : ''
 )
 const trendOf = await useMarketTrends(() => (trendKey.value ? [trendKey.value] : []))
 const trend = computed(() => (trendKey.value ? trendOf(trendKey.value) : null))

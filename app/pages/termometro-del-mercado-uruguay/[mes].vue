@@ -19,8 +19,10 @@ FORM: página de lectura; un mes sin informe (o una URL que no es un mes) es 404
           mes.</template
         >
         <template v-else>Foto congelada al último día con datos del mes.</template>
-        Son precios pedidos en avisos, no de contratos ni ventas cerradas.
+        En alquileres, viviendas y autos son precios pedidos en avisos, no de contratos ni ventas
+        cerradas.
       </p>
+      <p v-if="windowNote" class="text-body-2 text-medium-emphasis mb-2">{{ windowNote }}</p>
       <p v-if="coverage" class="text-body-2 text-medium-emphasis mb-0">{{ coverage }}</p>
     </header>
 
@@ -33,10 +35,12 @@ FORM: página de lectura; un mes sin informe (o una URL que no es un mes) es 404
           <span v-if="h.n" class="text-medium-emphasis"> ({{ h.n }} avisos el último día)</span>
         </li>
       </ul>
-      <p class="text-body-2 text-medium-emphasis mt-3 mb-0">
+      <p class="text-body-2 text-medium-emphasis mt-3 mb-2">
         Un titular exige que el veredicto se repita los tres últimos días del mes y, en los
         mercados, {{ TREND_REPORT_MIN_N }} avisos por día o más.
       </p>
+      <p class="text-body-2 text-medium-emphasis mb-2">{{ MARKET_TRENDS_SEASONAL_NOTE }}</p>
+      <p class="text-body-2 text-medium-emphasis mb-0">{{ MARKET_TRENDS_AUTOS_AGE_NOTE }}</p>
     </section>
 
     <section class="page-section" aria-labelledby="conteos-title">
@@ -64,12 +68,15 @@ import {
   countsCopy,
   headlineLinkPath,
   isTrendDay,
+  MARKET_TRENDS_AUTOS_AGE_NOTE,
   MARKET_TRENDS_PATH,
+  MARKET_TRENDS_SEASONAL_NOTE,
   reportCoverageNote,
   reportMonthLabel,
   reportPath,
   reportPageFailure,
   reportTitle,
+  reportWindowNote,
   sanitizeTrendReport,
   TREND_REPORT_MIN_N,
   TREND_VERTICAL_LABEL,
@@ -119,6 +126,8 @@ const headlineRows = computed(() =>
   }))
 )
 const coverage = computed(() => reportCoverageNote(mes.value))
+// The figures are a trend over each headline's window, not the change from the previous month.
+const windowNote = computed(() => reportWindowNote(report.value))
 const VERTICALS: TrendVertical[] = ['alquiler', 'venta', 'autos', 'fx']
 const countRows = computed(() =>
   VERTICALS.map(vertical => ({
