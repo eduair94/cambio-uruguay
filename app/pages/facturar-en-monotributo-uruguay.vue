@@ -1093,7 +1093,7 @@ useHead(() => ({
 
 .source-link {
   font-size: 0.8rem;
-  text-decoration: underline;
+  text-decoration: var(--cu-link-line);
 }
 
 .sources-list {

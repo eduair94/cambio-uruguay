@@ -174,7 +174,7 @@ const budgetLabel = (tier: CarsDirectoryBudget): string => `Con ${formatCarUsd(t
 <style scoped>
 .market-shortcut {
   color: rgb(var(--v-theme-primary));
-  text-decoration: underline;
+  text-decoration: var(--cu-link-line);
   font: inherit;
   padding: 0.25rem 0;
   min-height: 32px;

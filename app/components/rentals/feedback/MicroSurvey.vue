@@ -650,8 +650,7 @@ async function submitBox() {
   background: none;
   font: inherit;
   font-weight: 600;
-  text-decoration: underline;
-  text-underline-offset: 3px;
+  text-decoration: var(--cu-link-line);
   cursor: pointer;
 }
 .rental-feedback__trap {

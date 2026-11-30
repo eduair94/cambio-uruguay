@@ -259,9 +259,7 @@ function trackClick(destination: string, placement: string) {
   color: rgb(var(--v-theme-link));
   font-size: 0.875rem;
   font-weight: 500;
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 3px;
+  text-decoration: var(--cu-link-line);
 }
 .familia-nav__link:hover {
   text-decoration-thickness: 2px;

@@ -728,8 +728,7 @@ useHead({
   max-width: 100%;
   color: rgb(var(--v-theme-link));
   font-weight: 600;
-  text-decoration: underline;
-  text-underline-offset: 3px;
+  text-decoration: var(--cu-link-line);
   border-radius: 4px;
 }
 

@@ -76,7 +76,6 @@ const formattedAmount = computed(() =>
 }
 .comparison-context a {
   color: rgb(var(--v-theme-link));
-  text-decoration: underline;
-  text-underline-offset: 3px;
+  text-decoration: var(--cu-link-line);
 }
 </style>

@@ -709,7 +709,7 @@ useHead(() => ({
 .source-link {
   color: rgb(var(--v-theme-link));
   font-size: 0.8rem;
-  text-decoration: underline;
+  text-decoration: var(--cu-link-line);
 }
 
 /* Las ediciones que faltan, debajo del titular. Cada <p> declara su propio margen: el reset de

@@ -879,8 +879,7 @@ useHead(() => ({
   font: inherit;
   color: rgb(var(--v-theme-link));
   text-align: left;
-  text-decoration: underline;
-  text-underline-offset: 3px;
+  text-decoration: var(--cu-link-line);
   cursor: pointer;
 }
 .pick-dest:focus-visible {

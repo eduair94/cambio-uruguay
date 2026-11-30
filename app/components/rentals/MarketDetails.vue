@@ -739,8 +739,7 @@ function downloadCsv() {
   cursor: pointer;
   color: rgb(var(--v-theme-link));
   font-size: 0.85rem;
-  text-decoration: underline;
-  text-underline-offset: 3px;
+  text-decoration: var(--cu-link-line);
 }
 .market-details__points-table summary:hover {
   text-decoration-thickness: 2px;

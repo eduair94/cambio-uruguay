@@ -885,7 +885,7 @@ onBeforeUnmount(() => {
 .rent-estimator__text-button {
   min-height: 44px;
   color: rgb(var(--v-theme-link));
-  text-decoration: underline;
+  text-decoration: var(--cu-link-line);
 }
 .rent-estimator__idle {
   margin-top: 24px;

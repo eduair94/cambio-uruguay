@@ -237,8 +237,7 @@ const provenanceLink = computed(() =>
   background: none;
   font: inherit;
   color: rgb(var(--v-theme-link));
-  text-decoration: underline;
-  text-underline-offset: 3px;
+  text-decoration: var(--cu-link-line);
   cursor: pointer;
 }
 .car-phone__confirm {

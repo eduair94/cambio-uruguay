@@ -401,8 +401,7 @@ const date = (value: string | null) =>
 .rental-comparison :is(a, .rental-comparison__link) {
   color: rgb(var(--v-theme-link));
   display: inline-block;
-  text-decoration: underline;
-  text-underline-offset: 3px;
+  text-decoration: var(--cu-link-line);
   font-size: 0.85rem;
   line-height: 1.6;
   margin-top: 14px;

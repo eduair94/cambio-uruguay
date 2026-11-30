@@ -140,17 +140,11 @@ const firstCaptureDisplay = computed(() =>
   padding: 0;
 }
 
-.trust-pill__link {
-  text-decoration-line: underline;
-  text-decoration-color: transparent;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 4px;
-  transition: text-decoration-color 0.2s cubic-bezier(0.2, 0, 0, 1);
-}
-
+/* No line at rest (the bar is a row of facts, not of links); the pointer inks one in, the same
+   way every link on the site does (assets/css/critical.css). */
 .trust-pill__link:hover,
 .trust-pill__link:focus-visible {
-  text-decoration-color: currentColor;
+  text-decoration: var(--cu-link-hover, underline);
 }
 
 .trust-pill__icon {

@@ -174,9 +174,7 @@ const shortMonth = (m: string): string => monthLabel(`${m}-01`)
 }
 a.user {
   color: inherit;
-  text-decoration: underline;
-  text-decoration-color: rgba(var(--v-border-color), 0.6);
-  text-underline-offset: 2px;
+  text-decoration: var(--cu-link-line);
 }
 a.user:hover {
   text-decoration-color: currentColor;

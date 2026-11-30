@@ -115,8 +115,7 @@ onBeforeUnmount(() => stop?.())
   padding: 6px 4px;
   margin: -6px -4px;
   color: inherit;
-  text-decoration: underline;
-  text-underline-offset: 2px;
+  text-decoration: var(--cu-link-line);
 }
 
 .ad-free-link__inline:focus-visible {

@@ -694,12 +694,19 @@ slot machine.
 - **Style:** Pill-shaped, concise, and semantic; filled for selected states, quiet tonal treatments
   for metadata. Weight 600.
 - **State:** Never use hue alone — retain text, icon, or tier letter.
+- **Never clipped:** a chip keeps its width in a flex row and the text beside it wraps instead,
+  and a chip wider than its whole row wraps onto a second line (`legacy-vuetify.css`).
+  `npm run audit:chips` sweeps every template for a cut-off label.
 
 ### Links
 
 - **At rest:** the theme's link ink (The Link Token Rule). A link inside a sentence may carry a
   quiet one-pixel line so it does not depend on colour alone; a link that stands on its own — a
-  card title, a source, a "see all" — carries none.
+  card title, a source, a "see all" — carries none. When a page does want a line at rest it
+  writes `text-decoration: var(--cu-link-line)` (one pixel, the text's own colour at 40 %), never a
+  bare `underline`, whose shorthand resets the line to a thick full-colour bar.
+- **Icons:** a link's line never runs under its icons. Inside a link a `.v-icon` is an
+  inline-block, which a propagated line does not reach; Vuetify's own flex icon received it.
 - **Pointer:** the line is inked in. A hairline one pixel thick, in the text's own colour at 72 %,
   starts a few pixels low and transparent and settles under the text in 0.24 s on `EASE_FEEDBACK`.
   It is the engraving's register applied to type: a fine line that arrives, never the browser's
@@ -714,7 +721,8 @@ its hover rule is `text-decoration: var(--cu-link-hover, underline)`, one declar
 (`underline` with a pointer, `none` on touch), the drawing (`@keyframes cu-ink-in`) and the tap
 highlight live once in `critical.css`. Before 2026-11-30 the site had 198 hover rules, one per
 page, each switching on a bare `underline`; `tests/unit/linkHoverToken.test.ts` fails on a new
-one. Thickness, offset and colour are not a page's to set on hover — the animation holds them, and
+one. The same holds at rest with `--cu-link-line` and `tests/unit/linkRestToken.test.ts`.
+Thickness, offset and colour are not a page's to set on hover — the animation holds them, and
 it sits above every declaration a page could write.
 
 ### Cards / Containers

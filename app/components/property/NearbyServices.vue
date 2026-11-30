@@ -253,7 +253,7 @@ const distance = (value: number) =>
   padding-block: 8px;
 }
 .nearby-services__route {
-  text-decoration: underline;
+  text-decoration: var(--cu-link-line);
 }
 .nearby-services :is(a, summary):focus-visible {
   outline: 2px solid rgb(var(--v-theme-primary));

@@ -857,7 +857,7 @@ onBeforeUnmount(() => {
   background: none;
   border: 0;
   cursor: pointer;
-  text-decoration: underline;
+  text-decoration: var(--cu-link-line);
   text-align: left;
   font-size: 0.85rem;
   line-height: 1.5;

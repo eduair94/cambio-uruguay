@@ -1050,8 +1050,7 @@ useHead(() => ({
   align-items: center;
   min-height: 44px;
   color: rgb(var(--v-theme-link));
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
+  text-decoration: var(--cu-link-line);
 }
 .bank-shortlist button:focus-visible,
 .bank-inline-link:focus-visible,

@@ -1322,9 +1322,7 @@ function fmtPesos(n: number): string {
    a list of names, with an underline in the link token saying it goes somewhere. */
 .rank-name-link {
   color: inherit;
-  text-decoration: underline;
-  text-decoration-color: rgba(var(--v-theme-link), 0.45);
-  text-underline-offset: 3px;
+  text-decoration: var(--cu-link-line);
 }
 .rank-name-link:hover,
 .rank-name-link:focus-visible {

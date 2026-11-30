@@ -656,9 +656,7 @@ useHead({
 .about-link,
 .about-nav a {
   color: rgb(var(--v-theme-link));
-  text-decoration: underline;
-  text-decoration-color: rgba(var(--v-theme-link), 0.4);
-  text-underline-offset: 4px;
+  text-decoration: var(--cu-link-line);
   font-weight: 600;
 }
 

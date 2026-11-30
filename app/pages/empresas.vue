@@ -357,7 +357,7 @@ useHead(() => ({
   border: 0;
   background: none;
   color: rgb(var(--v-theme-primary));
-  text-decoration: underline;
+  text-decoration: var(--cu-link-line);
   cursor: pointer;
   font: inherit;
 }

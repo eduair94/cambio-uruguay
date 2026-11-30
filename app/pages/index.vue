@@ -3059,7 +3059,7 @@ useSeoMeta({
 .channel-filter__reset {
   color: rgb(var(--v-theme-link));
   font-weight: 600;
-  text-decoration: underline;
+  text-decoration: var(--cu-link-line);
 }
 
 .hero-answer {
