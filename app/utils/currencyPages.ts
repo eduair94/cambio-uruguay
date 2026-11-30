@@ -432,12 +432,12 @@ export function channelQuote(
   origin: string,
   type: ExchangeType,
   code: string
-): { buy: number; sell: number } | null {
+): { buy: number; sell: number; frozen?: boolean } | null {
   for (const row of rows) {
     if (row.origin !== origin || row.type !== type || row.code !== code) continue
     if (typeof row.buy !== 'number' || typeof row.sell !== 'number') continue
     if (!(row.buy > 0) || !(row.sell > 0)) continue
-    return { buy: row.buy, sell: row.sell }
+    return { buy: row.buy, sell: row.sell, frozen: row.frozen }
   }
   return null
 }

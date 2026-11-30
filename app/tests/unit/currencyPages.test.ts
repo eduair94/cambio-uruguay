@@ -482,7 +482,7 @@ describe('channelQuote', () => {
   ] as unknown as ExchangeRate[]
 
   it('encuentra la fila eBROU del BROU, no la pizarra', () => {
-    expect(channelQuote(rows, 'brou', 'EBROU', 'USD')).toEqual({ buy: 40.15, sell: 41.55 })
+    expect(channelQuote(rows, 'brou', 'EBROU', 'USD')).toMatchObject({ buy: 40.15, sell: 41.55 })
   })
 
   it('la pizarra no trae eBROU: por eso hace falta buscar el canal aparte', () => {
