@@ -30,6 +30,13 @@
 //    manual. La corrección por km nunca pasa del 25 %.
 //  * El veredicto mira el RANGO, no la mediana: con un error mediano de 12-15 % decir «5 % caro»
 //    sería afirmar más de lo que el dato sostiene. Dentro de la mitad central es «dentro del rango».
+//
+// LOS COMPARABLES DE AÑOS CERCANOS PESAN MÁS (desde el 2026-11-30). Cuando hay que abrir la ventana a
+// «todos los años», un modelo junta generaciones distintas bajo el mismo nombre y la caída anual
+// medida (2 %) no alcanza para llevar una moto de 2026 a 2014: una Yamaha FZ 2014 salía tasada en
+// US$ 2.759 con dos avisos reales de 2014 a 1.750 y 2.100, porque pesaban igual que seis de otras
+// generaciones. Con peso 1 / (1 + años de diferencia) el error del escalón de marca y cilindrada
+// con todos los años baja de 19 % a 15 %, y el total del escalón de 16 % a 15 %.
 import type { FaqItem } from './faqAnswers'
 import type { MotoPublicListing } from './motosPublic'
 
@@ -119,6 +126,45 @@ function quantile(sorted: readonly number[], q: number): number {
 }
 
 const sortedCopy = (values: readonly number[]): number[] => [...values].sort((a, b) => a - b)
+
+/**
+ * Cuantil con pesos. Cada valor ocupa en la escala un tramo proporcional a su peso y se lo ubica en
+ * el medio de ese tramo; la escala se estira para que el más barato quede en 0 y el más caro en 1,
+ * y entre vecinos se interpola. Con todos los pesos iguales da EXACTAMENTE el cuantil de siempre
+ * (ordenar e interpolar por posición), así que un grupo de un solo año no cambia de número.
+ */
+export function motoWeightedQuantile(
+  items: ReadonlyArray<{ value: number; weight: number }>,
+  q: number
+): number {
+  const sorted = items.filter(item => item.weight > 0).sort((a, b) => a.value - b.value)
+  if (!sorted.length) return 0
+  const first = sorted[0]!
+  const last = sorted[sorted.length - 1]!
+  const total = sorted.reduce((sum, item) => sum + item.weight, 0)
+  const span = total - first.weight / 2 - last.weight / 2
+  if (!(span > 0)) return first.value
+  let seen = 0
+  const points = sorted.map(item => {
+    const at = (seen + item.weight / 2 - first.weight / 2) / span
+    seen += item.weight
+    return { at, value: item.value }
+  })
+  if (q <= 0) return first.value
+  if (q >= 1) return last.value
+  for (let index = 1; index < points.length; index++) {
+    const upper = points[index]!
+    if (q > upper.at) continue
+    const lower = points[index - 1]!
+    if (upper.at === lower.at) return upper.value
+    return lower.value + ((upper.value - lower.value) * (q - lower.at)) / (upper.at - lower.at)
+  }
+  return last.value
+}
+
+/** Un comparable del mismo año pesa 1; a un año, la mitad; a tres, un cuarto. */
+export const motoValuationYearWeight = (rowYear: number, requestYear: number): number =>
+  1 / (1 + Math.abs(rowYear - requestYear))
 
 export interface MotoValuationCoefficients {
   /** Cuánto menos se pide por cada año de antigüedad, a igualdad de modelo y km. */
@@ -297,6 +343,10 @@ function estimateFrom(
       .map(row => ({ row, adjustedUsd: adjust(row, request, requestKm, coefficients, nowYear) }))
       .sort(byCloseness(request, requestKm, nowYear))
     const prices = sortedCopy(comparables.map(item => item.adjustedUsd))
+    const weighted = comparables.map(item => ({
+      value: item.adjustedUsd,
+      weight: motoValuationYearWeight(item.row.year, request.year),
+    }))
     const kms = rows
       .map(row => motoValuationTrustedKm(row, nowYear))
       .filter((km): km is number => km !== null)
@@ -308,9 +358,9 @@ function estimateFrom(
       yearTo: Math.max(...years),
       displacement: basis === 'marca-cilindrada' ? displacement : null,
       n: rows.length,
-      low: Math.round(quantile(prices, 0.25)),
-      mid: Math.round(quantile(prices, 0.5)),
-      high: Math.round(quantile(prices, 0.75)),
+      low: Math.round(motoWeightedQuantile(weighted, 0.25)),
+      mid: Math.round(motoWeightedQuantile(weighted, 0.5)),
+      high: Math.round(motoWeightedQuantile(weighted, 0.75)),
       min: Math.round(prices[0]!),
       max: Math.round(prices[prices.length - 1]!),
       kmMedian: kms.length ? Math.round(median(kms)) : null,

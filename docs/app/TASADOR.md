@@ -1,6 +1,8 @@
 # Tasadores y calculadora de patente
 
-Tres páginas que comparten motor y componentes (desde el 2026-11-30):
+Tres herramientas que comparten motor y componentes (desde el 2026-11-30), y una página de
+lectura que las compara con otro tasador (`/comparativa-tasadores-de-autos-uruguay`, ver
+`TASADOR_COMPARATIVA.md`):
 
 | Página | Qué contesta | Datos |
 |---|---|---|
@@ -28,7 +30,47 @@ que ninguno queda excluido por error.
   frases, con «te piden» en vez de «este aviso pide»).
 - Sin `precio`: el análisis corre sobre la mediana del tasador (`priceFrom: 'estimado'`) para dar
   lo que cuesta tenerlo, y NO se muestra un veredicto: compararía el mercado contra sí mismo.
-- Sin precio y sin cohorte (menos de cinco avisos de ese año): 422, no hay nada que analizar.
+- Sin precio y sin cohorte (ni el año ni ningún vecino a tres años junta cinco avisos): 422, no
+  hay nada que analizar.
+
+### La escalera del precio (desde el 2026-11-30, segunda tanda)
+
+`estimateCarValue` tenía un solo escalón —modelo y año con cinco avisos— y se abstenía con el
+resto: 1 de cada 3 avisos del directorio. Comparando con otro tasador (`TASADOR_COMPARATIVA.md`) se
+midió cuánto costaba esa abstención y se agregó el escalón de **años vecinos**:
+
+| Escalón | Avisos que alcanza | Error mediano |
+|---|---|---|
+| Versión elegida (motor y caja), si junta 5 | — | 7,6 % |
+| Mismo modelo y año | 67,9 % | 8,0 % |
+| Años vecinos, a uno | +10,1 % | 10,4 % |
+| Años vecinos, a dos | +3,4 % | 11,9 % |
+| Años vecinos, a tres | +1,5 % | 12,7 % |
+| (ninguno a tres años o menos) | 17,3 % sin número | — |
+
+Medido tasando cada uno de 16.375 avisos limpios con todos los demás, con la función real.
+
+- Cada fila vecina se lleva al año pedido con `CAR_VALUATION_YEAR_STEP` (4,7 % por año, medido
+  dentro de cada modelo con los km en la misma cuenta) y a los km pedidos contra SU kilometraje
+  típico. Usar la caída anual cruda del informe contaría los km dos veces.
+- Se promedian pesando por avisos y por cercanía (`n / (1 + años de diferencia)`).
+- El rango se ensancha por `CAR_VALUATION_NEIGHBOUR_SPREAD` (1,4): promediar cuartiles de otros
+  años lo deja angosto (35 % de los avisos reales adentro, contra 46 % del año propio).
+- Sólo se usan las filas del snapshot, que trae años con cinco avisos o más. Con los avisos sueltos
+  el alcance llegaría al 91 %, pero el tasador se calcula también en el navegador y las dos mitades
+  tienen que dar lo mismo: para eso el snapshot tendría que publicar los años flacos.
+- La página marca en el selector los años que se calculan así, dice qué años usó y publica el
+  margen del escalón (`CAR_VALUATION_MEASURED_ERROR`).
+
+### El veredicto mira los kilómetros
+
+Hasta el 2026-11-30 la etiqueta de «¿Vale lo que piden?» comparaba contra la mediana del año, sin
+los km, aunque el párrafo de abajo ya mostraba el precio esperable para esos km. `kmAwarePosition`
+(en `carInsight.ts`) hace que la etiqueta use ese mismo número cuando hay con qué
+(`position.verdictBasis: 'km'`), en la ficha de cada aviso y en el tasador. No lo hace si la
+posición es de una versión y la corrección por km sólo existe para el año entero. Medido: en los
+1.864 avisos a más de 50.000 km del kilometraje típico de su año, la mediana cruda erra 13 % y la
+corregida 10 %.
 
 La validación de la URL es una sola función (`normalizeCarAppraisalQuery`) para la página y el
 endpoint: lo que la página acepta, el análisis lo recibe.
@@ -44,8 +86,10 @@ que pide:
 |---|---|---|
 | Mismo modelo, año ±1, mediana cruda | 3 % | 9 % |
 | Mismo modelo, llevado al año y los km pedidos | 18 % | 12 % |
-| Misma marca y cilindrada ±10 % (donde el modelo no alcanza) | 54 % más | 16 % |
+| Misma marca y cilindrada ±10 % (donde el modelo no alcanza) | 54 % más | 16 % → 15 % |
 | Misma cilindrada y tipo, cualquier marca | 32 % | **28 %** |
+
+La segunda cifra del escalón de marca es la de después de pesar los años cercanos (ver abajo).
 
 De ahí la escalera de `app/utils/motoValuation.ts`: **modelo → marca + cilindrada → nada**. El
 último escalón no existe: una 125 cc de una marca no cuesta lo que la de otra. El resultado dice
@@ -56,6 +100,12 @@ siempre en cuál cayó, y la página publica el margen medido al lado del métod
   un año y cuánto 10.000 km, DENTRO de cada modelo (se le resta a cada aviso la media de su modelo)
   y con todos los modelos juntos. El 30/11: −2,2 % por año y −3,4 % cada 10.000 km. Con menos de
   120 avisos con km creíbles usa ese respaldo fechado. La corrección por km se topea en 25 %.
+- **Los comparables de años cercanos pesan más** (segunda tanda del 2026-11-30). Cuando hay que
+  abrir la ventana a «todos los años», un nombre de modelo junta generaciones y la caída anual
+  medida (2 %) no alcanza para llevar una moto de 2026 a 2014: una Yamaha FZ 2014 salía en US$ 2.759
+  con dos avisos reales de 2014 a 1.750 y 2.100. `motoWeightedQuantile` pesa cada comparable con
+  `1 / (1 + años de diferencia)`; con pesos iguales da exactamente el cuantil de siempre. El error
+  del escalón de marca y cilindrada con todos los años bajó de 18,9 % a 15,3 %.
 - **El veredicto mira el rango, no la mediana**: dentro de la mitad central es «dentro del rango»;
   «muy» por debajo o por encima es recién a más de 15 % del borde. Con un error mediano de 12-16 %,
   decir «5 % cara» sería afirmar más de lo que el dato sostiene.
@@ -123,6 +173,15 @@ otras), que mandarían avisos reales. Lo que se hizo: un túnel de sólo lectura
 colecciones de autos y motos a una base local aislada (`cu-tasador-test`) y levantar `nuxt dev`
 contra esa.
 
+## La patente estimada queda corta
+
+Lo que se aprendió comparando (casos y fuentes en `TASADOR_COMPARATIVA.md`): el SUCIVE cobra el
+4,5 % sobre el valor ENTERO —la fórmula de `PATENTE_2026` es la correcta—, pero su valor imponible
+sale de una tabla de setiembre del año anterior y queda por encima de lo que se pide hoy: entre
+14 % y 17 % en los dos casos confirmados con avisos de la misma versión. El modo «Estimarlo» de la
+calculadora lo avisa con esos números (`valuationAforoGap`) y llama piso al resultado. No aplica
+un porcentaje de corrección: dos casos no alcanzan para fijarlo.
+
 ## Lo que quedó afuera
 
 - Seguro voluntario estimado (terceros, total): no hay tarifa publicada que citar.
@@ -130,3 +189,6 @@ contra esa.
 - Tasar celulares, computadoras o bicicletas con el mismo formulario: esos directorios ya publican
   bandas por modelo; el escalón de «te lo ofrecen a tanto» sería otra página.
 - Herramientas del MCP (`mcp/`) para tasar desde el asistente.
+- Publicar en el snapshot de mercado los años con menos de cinco avisos, para que el escalón de
+  años vecinos use los avisos sueltos (91 % de alcance en vez de 83 %).
+- Una página por modelo y año, como tiene el otro tasador: hoy hay que llenar el formulario.

@@ -166,8 +166,12 @@
             <li v-if="estimated" data-testid="patente-estimated">
               <strong>Es una estimación:</strong> usamos la mediana de lo que se pide hoy por
               {{ estimatedLabel }} ({{ usd(valueUsd) }}, {{ marketRow?.n }} avisos). El aforo
-              oficial puede ser distinto; para 2027 quedó congelado en los valores de 2026, que se
-              fijaron con precios de setiembre de 2025.
+              oficial suele ser <strong>más alto</strong>: para 2027 quedó congelado en los valores
+              de 2026, que se fijaron con precios de setiembre de 2025, y lo que se pide por los
+              usados bajó desde entonces. En los {{ aforoGap.cases }} casos con valor imponible
+              publicado que pudimos comparar, quedó entre {{ percent(aforoGap.low) }} y
+              {{ percent(aforoGap.high) }} por encima de la mediana de hoy. Tomá este número como un
+              piso. <NuxtLink :to="aforoTo">Ver los casos</NuxtLink>.
             </li>
             <li v-if="exerciseNote">{{ exerciseNote }}</li>
             <li v-if="rule.zeroKm && !rule.moto">
@@ -448,6 +452,7 @@ import {
   patenteValueFromUsd,
 } from '~/utils/patenteCalculator'
 import { MOTO_CILINDRADA_RULE, PATENTE_CONSULTA_URL, PATENTE_DUE_DATES } from '~/utils/trafficFines'
+import { VALUATION_COMPARISON_PATH, valuationAforoGap } from '~/utils/valuationComparison'
 
 interface CarFacet {
   slug: string
@@ -560,6 +565,12 @@ watch(marketModel, () => {
 })
 
 const estimated = computed(() => canEstimate.value && mode.value === 'mercado')
+// Lo que le falta a una patente estimada con avisos, con los casos a la vista en la comparativa.
+const aforoGap = valuationAforoGap()
+const aforoTo = computed(() => ({
+  path: localePath(VALUATION_COMPARISON_PATH),
+  hash: '#patente',
+}))
 const estimatedLabel = computed(() =>
   market.value && marketYear.value
     ? `un ${market.value.brand} ${market.value.model} ${marketYear.value}`

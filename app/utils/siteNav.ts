@@ -4324,6 +4324,25 @@ export const NAV_SECTIONS: readonly NavSection[] = Object.freeze([
         ],
       },
       {
+        // Los mismos autos y motos pasados por dos tasadores gratuitos (el del sitio y Usado
+        // Justo), con cada número fechado y de dónde sale cada diferencia. Foto del 2026-11-30,
+        // sin job. Ver docs/app/TASADOR_COMPARATIVA.md.
+        to: '/comparativa-tasadores-de-autos-uruguay',
+        labelKey: 'nav.valuationComparison',
+        icon: 'mdi-scale-balance',
+        priority: 0.6,
+        changefreq: 'monthly',
+        keywords: [
+          'comparativa tasadores de autos',
+          'usado justo',
+          'usado justo uruguay',
+          'tasador de autos cual es mejor',
+          'por que dan distinto los tasadores',
+          'patente con iva o sin iva',
+          'aforo sucive valor de mercado',
+        ],
+      },
+      {
         // El asesor de compra: presupuesto, uso y prioridades → modelo y año, con patente, repuestos
         // y costo mensual. Ver docs/app/AUTOS.md, "El asesor de compra y los repuestos".
         to: '/que-auto-comprar-uruguay',

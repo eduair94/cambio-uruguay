@@ -931,6 +931,12 @@ export const guideHubs: readonly GuideHub[] = [
         to: '/calculadora-de-patente-uruguay',
       },
       {
+        label: 'Comparativa de tasadores',
+        description:
+          'Doce autos y ocho motos pasados por dos tasadores gratuitos: dónde coinciden y por qué la patente da distinto.',
+        to: '/comparativa-tasadores-de-autos-uruguay',
+      },
+      {
         label: '¿Cuánto vale mi moto?',
         description:
           'Lo que se pide por una moto como la tuya, si está cara y lo que cuesta tenerla por mes.',
