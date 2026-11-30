@@ -201,11 +201,21 @@ describe('la prueba sobre los avisos', () => {
     expect(ladder.coverage).toBeGreaterThan(cohort.coverage)
   })
 
-  it('no esconde lo que el otro método hace mejor', () => {
-    // El suyo alcanzaba más; el nuestro, con el escalón nuevo, sigue alcanzando menos, y se dice.
+  it('no esconde lo que el otro método hacía mejor', () => {
+    // El suyo alcanzaba mucho más que el nuestro de antes; con el escalón nuevo quedan parejos
+    // (los dos piden cinco avisos del modelo a tres años o menos), y la página cuenta las dos cosas.
     expect(VALUATION_BACKTEST.regression.coverage).toBeGreaterThan(
-      VALUATION_BACKTEST.ladder.coverage
+      VALUATION_BACKTEST.cohort.coverage + 0.2
     )
+    expect(VALUATION_BACKTEST.ladder.coverage).toBe(VALUATION_BACKTEST.regression.coverage)
+    expect(VALUATION_BACKTEST.ladder.errorWhereCohortAbstained).toBeLessThan(
+      VALUATION_BACKTEST.regression.errorWhereCohortAbstains
+    )
+    expect(PAGE).toContain('ganaba el suyo por lejos')
+    // Y no culpa a la lectura de avisos de lo que era la regla.
+    const { mercadoLibre, tinyModels, of } = VALUATION_BACKTEST.unanswered
+    expect(mercadoLibre.read / mercadoLibre.reported).toBeGreaterThan(0.95)
+    expect(tinyModels.adverts / of).toBeLessThan(0.06)
     expect(PAGE).toContain('reimplementación nuestra')
     expect(PAGE).toContain('No es su código ni su muestra')
   })

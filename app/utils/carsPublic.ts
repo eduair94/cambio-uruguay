@@ -283,6 +283,13 @@ export interface PublicCarMarketSnapshot {
   generatedAt: string
   listings: number
   years: PublicCarMarketRow[]
+  /**
+   * Los años del modelo que NO juntan cinco avisos limpios (de 1 a 4). Van aparte de `years`, que
+   * todo el sitio lee como «años con muestra»: con dos avisos un cuartil es ruido y esto no es una
+   * banda. Los usa sólo el tasador, que los suma a los de los años vecinos para contestar por un
+   * modelo que tiene avisos pero repartidos. Ausente en los snapshots anteriores al 2026-11-30.
+   */
+  thinYears?: PublicCarMarketRow[]
   rows: PublicCarMarketRow[]
   guide: PublicCarGuideYear[]
   guideUpdatedAt: string | null

@@ -35,25 +35,31 @@ lo que daba antes (`midBefore`).
 
 ## La prueba sobre los avisos
 
-Sobre una copia de sólo lectura de `carcatalog` (19.144 avisos, 17.396 limpios, 16.375 con km
-creíbles y de 2000 en adelante), cada aviso se tasa con todos los demás y se compara con lo que
-pide:
+Sobre una copia de sólo lectura de `carcatalog` (19.144 avisos; 16.692 pasan el filtro del
+snapshot de mercado; 16.316 con más de 1.000 km y de 2000 en adelante), cada aviso se tasa con
+todos los demás y se compara con lo que pide:
 
-| Método | Alcanza | Error mediano (mismos 11.090 avisos) |
+| Método | Alcanza | Error mediano (mismos 10.982 avisos) |
 |---|---|---|
-| Mediana del año, sin km | 67,9 % | 8,7 % |
-| Mediana del año, con km (el tasador) | 67,9 % | 8,0 % |
-| Ídem con la versión cuando tiene muestra | 67,9 % | 7,6 % |
-| Regresión lineal por modelo, ±1 año (±3 si hay menos de 8) | 90,5 % | 8,4 % |
-| La misma sobre el logaritmo del precio | 90,5 % | 8,2 % |
+| Mediana del año, sin km | 67,3 % | 8,7 % |
+| Mediana del año, con km (el tasador hasta el 30/11) | 67,3 % | 8,0 % |
+| Ídem con la versión cuando tiene muestra | 67,3 % | 7,6 % |
+| Regresión lineal por modelo, ±1 año (±3 si hay menos de 8) | 90,5 % | 8,2 % |
+| La misma sobre el logaritmo del precio | 90,5 % | 8,1 % |
+| El tasador con el escalón de años vecinos y los años flacos | 90,5 % | 8,0 % (10,1 % en lo nuevo) |
+
+(La primera pasada usó el filtro de «limpio» de la ficha y dio 16.375 sujetos, 67,9 % y 8,4 %; se
+rehízo con el filtro del snapshot para que todas las filas salgan de los mismos avisos.)
 
 - «Regresión» es una **reimplementación nuestra** de lo que describe su página, sobre NUESTROS
   avisos. No es su código ni su muestra, y la página lo dice con esas palabras. El umbral para
   ensanchar a ±3 no está publicado: con 8 y con 15 dio lo mismo.
-- En los 3.703 avisos donde la cohorte se abstenía y la regresión no, la regresión queda a 11,3 %.
-- La regresión lineal dio un precio cero o negativo en 26 de 14.819 casos; la logarítmica, nunca.
+- En los 3.785 avisos donde la cohorte se abstenía y la regresión no, la regresión queda a 11,1 %
+  y el escalón nuevo a 10,1 %. Los dos alcanzan exactamente a los mismos 14.773 avisos: piden cinco
+  del modelo a tres años o menos.
+- La regresión lineal dio un precio cero o negativo en 6 de 14.773 casos; la logarítmica, nunca.
 - Veredictos sobre los avisos reales: con nuestra regla (ya con km) 33 % «en precio», 43 % un
-  escalón afuera y 24 % «muy»; con la suya aplicada al rango de la regresión, 78,5 % justo.
+  escalón afuera y 24 % «muy»; con la suya aplicada al rango de la regresión, 79 % justo.
 - Motos (1.185 avisos limpios, función real): modelo 11,8 % → 11,6 %; marca y cilindrada 16,1 % →
   14,6 %; ese escalón con todos los años, 18,9 % → 15,3 %.
 
@@ -85,11 +91,27 @@ Los guiones no están versionados (leen una copia de la base): medir de nuevo es
 
 | Cambio | Dónde | Medido |
 |---|---|---|
-| Escalón de años vecinos | `carsValuation.ts`, `/cuanto-vale-mi-auto-uruguay` | Alcance 68 % → 83 %; error 10 / 12 / 13 % |
+| Escalón de años vecinos, con los años flacos | `carsValuation.ts`, `classes/autos/market.ts` | Alcance 67 % → 91 %; error 10 / 11 / 12 % |
 | Veredicto con km | `carInsight.ts`, ficha y tasador | Lejos del km típico: 13 % → 10 % |
 | Pesos por cercanía de año en motos | `motoValuation.ts` | Marca y cilindrada 16 % → 15 % |
 | Aviso de que la patente estimada es un piso | `/calculadora-de-patente-uruguay` | Aforo +14 % a +17 % sobre los avisos |
 | Respaldo de combustibles al día | `combustiblesFallback.ts`, `baseline.ts` | Llevaba dos ajustes de atraso |
+
+## Por qué contestábamos menos (revisión pedida el 2026-11-30)
+
+La pregunta fue si el menor alcance era una razón válida o un problema del lector de avisos.
+
+- **No es el lector.** Mercado Libre: 16.283 leídos de 16.825 informados, cero páginas falladas.
+  Aflojar los filtros del snapshot (pesos, sin km) suma menos de un punto de alcance.
+- **Era la regla**: cinco avisos del MISMO año. El 8,8 % de los avisos vigentes es de modelos que
+  tienen avisos pero repartidos; otro 5,8 % queda a más de tres años de un año con muestra. Sumando
+  los avisos sueltos de los años vecinos se contesta el 91 %, lo mismo que el otro método.
+- **Lo que queda sin respuesta es válido**: 5,1 % son modelos con menos de cinco avisos en total.
+- **Dos fuentes con problemas, ninguna explica la diferencia**: Dueño Directo no entrega avisos
+  desde el 20/11/2026 porque el certificado TLS de `vehiculos.dueñodirecto.com.uy` venció ese día
+  (el sitio contesta, pero no se saltea la validación: se recupera solo cuando lo renueven); y
+  Facebook Marketplace falla algunas corridas horarias porque otro job tiene tomado el navegador
+  («el navegador de Facebook estaba ocupado por otra lectura»), que es el candado funcionando.
 
 ## Reglas de la página
 

@@ -12,7 +12,7 @@
 //  * Cada número ajeno lleva la URL de la página donde estaba. Cada número nuestro, el enlace al
 //    tasador con los mismos datos, para que cualquiera lo repita.
 //  * Lo que decimos de su MÉTODO es lo que publican ellos (su página de fuentes). La prueba sobre
-//    16.375 avisos es una reimplementación nuestra de esa descripción, corrida sobre nuestros
+//    16.316 avisos es una reimplementación nuestra de esa descripción, corrida sobre nuestros
 //    avisos, y la página lo dice con esas palabras: no es su código ni su muestra.
 //  * Se cuenta lo que hace mejor cada uno. Una comparación que sólo le da la razón al que la
 //    escribe no le sirve a nadie, y dos de las tres mejoras que salieron de acá son nuestras.
@@ -202,18 +202,20 @@ export function valuationComparisonSummary(
  * tasa con todos los demás y se compara contra lo que pide. «Regresión» es nuestra reimplementación
  * de lo que describe su página de fuentes (avisos del modelo de un año antes a uno después, tres si
  * hay menos de ocho; precio contra kilómetros y año por mínimos cuadrados; rango = cuartiles de los
- * residuos). El guion está descrito en `docs/app/TASADOR_COMPARATIVA.md`.
+ * residuos). «Limpio» es el filtro del snapshot de mercado: precio en dólares leído y no deducido,
+ * kilómetros creíbles y sin deuda, choque ni financiación declarados. El guion está descrito en
+ * `docs/app/TASADOR_COMPARATIVA.md`.
  */
 export const VALUATION_BACKTEST = Object.freeze({
   measuredOn: '2026-11-30',
   /** Avisos limpios, con km creíbles y de 2000 en adelante. */
-  adverts: 16_375,
+  adverts: 16_316,
   /** Los que los dos métodos alcanzan: ahí se compara el error. */
-  common: 11_090,
+  common: 10_982,
   cohort: {
     /** Mediana del año propio llevada a los km: el tasador hasta el 2026-11-30. */
     error: CAR_VALUATION_MEASURED_ERROR.year,
-    coverage: 0.679,
+    coverage: 0.673,
     /** Con la versión elegida cuando tiene muestra. */
     errorWithVersion: 0.076,
     /** Sin corregir por km. */
@@ -221,39 +223,55 @@ export const VALUATION_BACKTEST = Object.freeze({
   },
   regression: {
     /** Sobre los mismos avisos que alcanza la cohorte. */
-    error: 0.084,
+    error: 0.082,
     coverage: 0.905,
     /** En los avisos donde la cohorte se abstenía. */
-    errorWhereCohortAbstains: 0.113,
+    errorWhereCohortAbstains: 0.111,
     /** Veces que la recta dio un precio imposible (cero o negativo). */
-    broken: 26,
-    reached: 14_819,
+    broken: 6,
+    reached: 14_773,
     /** La misma regresión sobre el logaritmo del precio: ni una rota. */
-    errorLog: 0.082,
+    errorLog: 0.081,
   },
-  /** Con el escalón de años vecinos que salió de esta comparación. */
+  /**
+   * Con el escalón de años vecinos que salió de esta comparación, ya sumando los años flacos.
+   * Alcanza exactamente a los mismos avisos que la regresión: los dos piden cinco avisos del modelo
+   * a tres años o menos.
+   */
   ladder: {
-    coverage: 0.827,
+    coverage: 0.905,
+    /** El error del escalón nuevo, en los avisos donde la cohorte se abstenía. */
+    errorWhereCohortAbstained: 0.101,
     steps: [
-      { label: 'Mismo año', share: 0.679, error: CAR_VALUATION_MEASURED_ERROR.year },
-      { label: 'Años vecinos, a uno', share: 0.101, error: CAR_VALUATION_MEASURED_ERROR[1] },
-      { label: 'Años vecinos, a dos', share: 0.034, error: CAR_VALUATION_MEASURED_ERROR[2] },
-      { label: 'Años vecinos, a tres', share: 0.015, error: CAR_VALUATION_MEASURED_ERROR[3] },
+      { label: 'Mismo año', share: 0.673, error: CAR_VALUATION_MEASURED_ERROR.year },
+      { label: 'Años vecinos, a uno', share: 0.173, error: CAR_VALUATION_MEASURED_ERROR[1] },
+      { label: 'Años vecinos, a dos', share: 0.04, error: CAR_VALUATION_MEASURED_ERROR[2] },
+      { label: 'Años vecinos, a tres', share: 0.02, error: CAR_VALUATION_MEASURED_ERROR[3] },
     ],
   },
   /** Cuánto importa mirar los km: error en los avisos a más de 50.000 km del típico de su año. */
-  farKm: { adverts: 1_864, errorWithoutKm: 0.13, errorWithKm: 0.1 },
+  farKm: { adverts: 1_836, errorWithoutKm: 0.13, errorWithKm: 0.1 },
   /**
    * Qué dice cada regla de veredicto sobre los mismos avisos reales (cada uno contra los demás).
    * La nuestra, ya mirando los km; la suya, aplicada al rango de la regresión reimplementada.
    */
   verdicts: {
-    adverts: 11_112,
-    ours: { fair: 0.333, mild: 0.427, far: 0.241 },
-    reference: { fair: 0.785, outside: 0.215 },
+    adverts: 10_983,
+    ours: { fair: 0.332, mild: 0.429, far: 0.238 },
+    reference: { fair: 0.788, outside: 0.212 },
   },
   /** Avisos del catálogo que no entran en ningún cálculo nuestro, y por qué. */
   setAside: { adverts: 1_747, of: 19_144 },
+  /**
+   * Por qué quedan avisos sin respuesta (sobre los 19.142 vigentes, con la escalera completa): no
+   * es que falten avisos por leer. De Mercado Libre se leyeron 16.283 de los 16.825 que informa.
+   */
+  unanswered: {
+    of: 19_142,
+    /** Modelos con menos de cinco avisos en total: ahí abstenerse es lo correcto. */
+    tinyModels: { adverts: 982, models: 541 },
+    mercadoLibre: { read: 16_283, reported: 16_825 },
+  },
 })
 
 // ── La patente, contra lo que cobra el SUCIVE ───────────────────────────────────────────────
@@ -548,7 +566,7 @@ export const VALUATION_DIFFERENCES: readonly ValuationDifference[] = Object.free
 // ── Qué hace mejor cada uno ──────────────────────────────────────────────────────────────────
 
 export const VALUATION_REFERENCE_STRENGTHS: readonly string[] = Object.freeze([
-  'Contesta casi siempre. Su método, reimplementado sobre nuestros avisos, daba número para el 91 % de ellos; nuestro tasador, hasta el 30 de noviembre, para el 68 %.',
+  'Contestaba casi siempre cuando el nuestro no: su método, reimplementado sobre nuestros avisos, daba número para el 91 % de ellos, y nuestro tasador, hasta el 30 de noviembre, para el 67 %. Fue lo que nos hizo cambiarlo.',
   'Tiene una página fija por modelo y año, con el rango, la patente y el costo por mes ya calculados: se llega con un enlace, sin llenar nada.',
   'Estima el seguro voluntario por cobertura. Es un porcentaje y no una cotización, y lo dice, pero da un orden de magnitud que nosotros no damos.',
   'Compara cada usado con el 0 km del mismo modelo.',
@@ -579,11 +597,11 @@ export const VALUATION_IMPROVEMENTS: readonly ValuationImprovement[] = Object.fr
     id: 'anios-vecinos',
     title: 'Un año sin avisos ya no deja sin respuesta',
     before:
-      'Si el año pedido tenía menos de cinco avisos, el tasador no daba número. Pasaba con 1 de cada 3 avisos del directorio.',
+      'Si el año pedido tenía menos de cinco avisos, el tasador no daba número. Pasaba con 1 de cada 3 avisos del directorio, y no porque faltaran avisos: un modelo con doce repartidos en ocho años no juntaba cinco en ninguno.',
     after:
-      'Usa los años vecinos (a uno, dos o tres de distancia), llevados al año pedido, y dice cuáles usó y con qué margen.',
+      'Suma los avisos de los años vecinos (a uno, dos o tres de distancia, lo primero que junte cinco), llevados al año pedido, y dice cuáles usó y con qué margen.',
     measured:
-      'Pasa de contestar el 68 % al 83 % de los casos. El margen medido sube de 8 % con el año propio a 10 %, 12 % y 13 % según la distancia, y la página lo muestra.',
+      'Pasa de contestar el 67 % al 91 % de los casos, lo mismo que alcanza el otro método. El margen medido sube de 8 % con el año propio a 10 %, 11 % y 12 % según la distancia, y la página lo muestra.',
   },
   {
     id: 'veredicto-km',

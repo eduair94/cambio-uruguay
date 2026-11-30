@@ -212,7 +212,7 @@
 
         <VAlert v-else-if="market && query.year" type="warning" variant="outlined">
           No hay {{ CAR_VALUATION_MIN_SAMPLE }} avisos de {{ market.brand }} {{ market.model }}
-          {{ query.year }} ni de ningún año a tres o menos de distancia, y con menos que eso
+          {{ query.year }} ni sumando los de hasta tres años de distancia, y con menos que eso
           cualquier número sería una anécdota. Mirá
           <NuxtLink :to="localePath(carMarketPath(query.model))"
             >todos los años de este modelo</NuxtLink
@@ -309,11 +309,11 @@
           terminan en 900, 500 o 990.
         </li>
         <li>
-          Si el año pedido tiene menos de {{ CAR_VALUATION_MIN_SAMPLE }} avisos, se usan los años
-          vecinos —a uno, dos o hasta tres de distancia, lo primero que alcance— y cada uno se lleva
-          al año pedido con lo que el mercado paga por un año de diferencia a igualdad de kilómetros
-          ({{ carReportPercent(CAR_VALUATION_YEAR_STEP, 1) }}). Es menos fino y la página lo dice:
-          medido sobre los avisos del directorio, el cálculo con el año propio queda a
+          Si el año pedido tiene menos de {{ CAR_VALUATION_MIN_SAMPLE }} avisos, se suman los de los
+          años vecinos —a uno, dos o hasta tres de distancia, lo primero que junte cinco— y cada uno
+          se lleva al año pedido con lo que el mercado paga por un año de diferencia a igualdad de
+          kilómetros ({{ carReportPercent(CAR_VALUATION_YEAR_STEP, 1) }}). Es menos fino y la página
+          lo dice: medido sobre los avisos del directorio, el cálculo con el año propio queda a
           {{ carReportPercent(CAR_VALUATION_MEASURED_ERROR.year, 0) }} de lo que el aviso pide; con
           un año de distancia, a {{ carReportPercent(CAR_VALUATION_MEASURED_ERROR[1], 0) }}; con
           tres, a {{ carReportPercent(CAR_VALUATION_MEASURED_ERROR[3], 0) }}. Más lejos que tres
