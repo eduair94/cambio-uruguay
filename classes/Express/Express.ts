@@ -1,6 +1,6 @@
 import { apiReference } from "@scalar/express-api-reference";
 import cors from "cors";
-import express, { Request, Response } from "express";
+import express, { Request, RequestHandler, Response } from "express";
 import * as http from "http";
 import { swaggerSpec } from "../../swagger/config";
 import { FunctionExpress } from "./Express.interface";
@@ -119,8 +119,15 @@ class Express {
     });
   }
 
-  public get(requestUrl: string, f: any): void {
-    this.app.get(`${this.baseUrl}${requestUrl}`, async (req: Request, res: Response) => {
+  /**
+   * `server.get(url, handler)` or, with guards in front like Express itself,
+   * `server.get(url, adminAuth(), handler)`: every argument but the last runs first and can end the
+   * request (the /debug/* routes sit behind the admin token this way).
+   */
+  public get(requestUrl: string, ...chain: [...RequestHandler[], any]): void {
+    const f = chain[chain.length - 1];
+    const guards = chain.slice(0, -1) as RequestHandler[];
+    this.app.get(`${this.baseUrl}${requestUrl}`, ...guards, async (req: Request, res: Response) => {
       try {
         await f(req, res);
       } catch (e: any) {

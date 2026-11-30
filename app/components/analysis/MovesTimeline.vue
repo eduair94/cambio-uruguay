@@ -48,7 +48,7 @@
             <a
               v-for="(headline, i) in move.headlines"
               :key="i"
-              :href="headline.link"
+              :href="safeHref(headline.link)"
               target="_blank"
               rel="noopener noreferrer"
               class="headline-link d-block text-body-2"
@@ -69,6 +69,7 @@
 <script setup lang="ts">
 import { format, parseISO } from 'date-fns'
 import { attributeMove, type DriverDayMove } from '~/utils/attribution'
+import { safeHref } from '~/utils/safeHref'
 
 const props = defineProps<{
   moves: {

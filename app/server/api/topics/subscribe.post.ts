@@ -67,7 +67,13 @@ export default defineEventHandler(async event => {
     { upsert: true }
   )
 
-  const origin = getRequestURL(event).origin
+  // The link in the e-mail comes from the configured site URL, never from the request: the Host
+  // header is the caller's to choose, and a confirmation mail pointing at their host would be
+  // a phishing link sent from our domain.
+  const origin = String(useRuntimeConfig().public.siteUrl || 'https://cambio-uruguay.com').replace(
+    /\/+$/,
+    ''
+  )
   const built = buildTopicConfirmEmail(
     topic,
     lang,

@@ -4,11 +4,15 @@
 // attributeMove — the caller supplies only the currency, date, the move's own
 // pctChange/direction (read off the existing /api/analysis/:currency response),
 // and the researched headlines/narrative. Mirrors /api/drivers/ingest's token
-// gate + cache-bust pattern.
+// gate (fails closed: unset token -> 503) + cache-bust pattern. Headline links
+// are stored only if they are http(s): /por-que-sube-el-dolar renders them as
+// `href`, so a `javascript:` link here would be stored XSS.
 import { connectDb } from '../../utils/db'
 import { MoveExplanationModel } from '../../models/MoveExplanation'
 import { loadDriverSeries } from '../../utils/analysis'
+import { requireSharedToken } from '../../utils/requireSharedToken'
 import { attributeMove } from '../../../utils/attribution'
+import { safeHeadlines } from '../../../utils/safeHref'
 
 interface BackfillBody {
   currency: string
@@ -20,13 +24,7 @@ interface BackfillBody {
 }
 
 export default defineEventHandler(async event => {
-  const required = useRuntimeConfig().driversIngestToken
-  if (required) {
-    const provided = getHeader(event, 'x-ingest-token') || String(getQuery(event).token || '')
-    if (provided !== required) {
-      throw createError({ statusCode: 401, statusMessage: 'No autorizado' })
-    }
-  }
+  requireSharedToken(event, useRuntimeConfig().driversIngestToken, 'x-ingest-token')
 
   const body = await readBody<BackfillBody>(event)
   if (!body?.currency || !body?.date || typeof body.pctChange !== 'number' || !body.direction) {
@@ -51,7 +49,7 @@ export default defineEventHandler(async event => {
         direction: body.direction,
         drivers,
         narrative: body.narrative ?? null,
-        headlines: body.headlines ?? [],
+        headlines: safeHeadlines(body.headlines),
       },
     },
     { upsert: true }

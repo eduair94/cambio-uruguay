@@ -11,6 +11,7 @@ import { buildServer } from "./server.js";
 import { DEFAULT_SITE_BASE_URL, httpSiteApi } from "./site.js";
 import { parseToolsets, toolsetsFromUrl } from "./toolsets.js";
 import { allowedOrigins, corsHeaders } from "./cors.js";
+import { readJsonBody } from "./body.js";
 
 const API_BASE_URL = process.env.API_BASE_URL || "https://api.cambio-uruguay.com";
 const TRANSPORT = (process.env.MCP_TRANSPORT || "stdio").toLowerCase();
@@ -56,6 +57,13 @@ async function runHttp(): Promise<void> {
       return;
     }
 
+    // Cap the body before anything is built for it (1 MB; a JSON-RPC call is a few KB).
+    const read = await readJsonBody(req);
+    if (!read.ok) {
+      res.writeHead(413, { connection: "close" }).end("Payload too large");
+      return;
+    }
+
     try {
       const server = buildServer(api, { site, toolsets });
       const transport = new StreamableHTTPServerTransport({ sessionIdGenerator: undefined });
@@ -64,7 +72,7 @@ async function runHttp(): Promise<void> {
         server.close();
       });
       await server.connect(transport);
-      await transport.handleRequest(req, res, await readBody(req));
+      await transport.handleRequest(req, res, read.body);
     } catch (err) {
       // Never log the request body: household incomes and addresses travel there.
       console.error("MCP request error:", err instanceof Error ? err.message : err);
@@ -74,23 +82,6 @@ async function runHttp(): Promise<void> {
 
   httpServer.listen(PORT, () => {
     console.error(`cambio-uruguay MCP server on http://localhost:${PORT}/mcp (API: ${API_BASE_URL}, site: ${SITE_BASE_URL})`);
-  });
-}
-
-/** Buffer and JSON-parse the request body (POST requests carry the RPC). */
-function readBody(req: IncomingMessage): Promise<unknown> {
-  return new Promise((resolve) => {
-    const chunks: Buffer[] = [];
-    req.on("data", (c) => chunks.push(c as Buffer));
-    req.on("end", () => {
-      if (chunks.length === 0) return resolve(undefined);
-      try {
-        resolve(JSON.parse(Buffer.concat(chunks).toString("utf8")));
-      } catch {
-        resolve(undefined);
-      }
-    });
-    req.on("error", () => resolve(undefined));
   });
 }
 

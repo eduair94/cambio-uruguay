@@ -52,6 +52,7 @@
               <v-col cols="12" sm="10" md="8">
                 <v-text-field
                   v-model="customPrompt"
+                  maxlength="500"
                   :label="t('ai.customQuestion')"
                   :placeholder="t('ai.askPlaceholder')"
                   variant="outlined"
