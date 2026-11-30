@@ -10,10 +10,13 @@ afterEach(() => {
 describe('rate requests during an API outage', () => {
   it('aborts both stalled dependencies and returns errors without retrying', async () => {
     vi.useFakeTimers()
-    const fetch = vi.fn((_url, options) =>
-      new Promise<Response>((_resolve, reject) => {
-        options.signal.addEventListener('abort', () => reject(options.signal.reason), { once: true })
-      })
+    const fetch = vi.fn(
+      (_url, options) =>
+        new Promise<Response>((_resolve, reject) => {
+          options.signal.addEventListener('abort', () => reject(options.signal.reason), {
+            once: true,
+          })
+        })
     )
     vi.stubGlobal('useRuntimeConfig', () => ({ public: { apiBase: 'https://rates.invalid' } }))
     vi.stubGlobal('$fetch', createFetch({ fetch }))
