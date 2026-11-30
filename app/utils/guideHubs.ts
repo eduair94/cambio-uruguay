@@ -915,8 +915,21 @@ export const guideHubs: readonly GuideHub[] = [
       },
       {
         label: '¿Cuánto vale mi auto?',
-        description: 'El precio de mercado de tu auto, con los avisos de hoy.',
+        description:
+          'El precio de mercado de tu auto con los avisos de hoy y, si te lo ofrecen, si está caro y cuánto cuesta tenerlo.',
         to: '/cuanto-vale-mi-auto-uruguay',
+      },
+      {
+        label: 'Calculadora de patente',
+        description:
+          'La patente del año con la fórmula del SUCIVE: cada cuota y cuánto se ahorra pagando contado.',
+        to: '/calculadora-de-patente-uruguay',
+      },
+      {
+        label: '¿Cuánto vale mi moto?',
+        description:
+          'Lo que se pide por una moto como la tuya, si está cara y lo que cuesta tenerla por mes.',
+        to: '/cuanto-vale-mi-moto-uruguay',
       },
       {
         label: 'Latin NCAP: los ensayos',

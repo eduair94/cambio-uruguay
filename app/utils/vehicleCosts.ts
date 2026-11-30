@@ -1,0 +1,320 @@
+// «Cuánto cuesta tenerlo» de los dos tasadores (/cuanto-vale-mi-auto-uruguay y
+// /cuanto-vale-mi-moto-uruguay): el mismo desglose —energía, patente, seguro obligatorio,
+// mantenimiento y pérdida de valor— visto por mes, por bimestre (como se paga la patente), por año
+// o por kilómetro, con los kilómetros que la persona hace de verdad.
+//
+// NO HAY UN MODELO DE COSTOS NUEVO ACÁ. El del auto es `carOwnershipCosts`, el que ya usan el asesor
+// de compra, el comparador y la ficha de cada aviso; el de la moto usa las cifras fechadas de
+// `transportAssumptions.ts`, las mismas del comparador de transporte. Este archivo sólo los pone en
+// una forma común (una lista de renglones) para que un componente los dibuje y la persona pueda
+// mover los kilómetros sin volver al servidor.
+//
+// DOS REGLAS:
+//   * Un renglón que no se puede estimar NO vale cero: lleva `annualUyu: null`, se muestra con su
+//     motivo y queda fuera del total, que entonces se rotula «sin patente». El caso real es la
+//     patente de casi todas las motos usadas, que no tiene fórmula publicada.
+//   * El seguro voluntario y la cochera no se estiman: no hay tarifa publicada y un porcentaje del
+//     valor sería un número inventado. La persona escribe lo que paga y se suma.
+import type { CarInsightCosts } from './carInsight'
+import { CAR_ADVISOR_FIGURES } from './carAdvisorFigures'
+import { calculatePatente, patenteValueFromUsd, PATENTE_MISS_SHORT } from './patenteCalculator'
+import { TRANSPORT_MODE_ASSUMPTIONS } from './transportAssumptions'
+
+export type VehicleCostPeriod = 'mes' | 'bimestre' | 'anio' | 'km'
+
+export const VEHICLE_COST_PERIODS: ReadonlyArray<{
+  value: VehicleCostPeriod
+  label: string
+  /** «por mes», para la frase del total. */
+  phrase: string
+}> = Object.freeze([
+  { value: 'mes', label: 'Por mes', phrase: 'por mes' },
+  { value: 'bimestre', label: 'Por bimestre', phrase: 'por bimestre' },
+  { value: 'anio', label: 'Por año', phrase: 'por año' },
+  { value: 'km', label: 'Por km', phrase: 'por kilómetro' },
+])
+
+export type VehicleCostItemId =
+  'energia' | 'patente' | 'seguro' | 'mantenimiento' | 'extra' | 'depreciacion'
+
+export interface VehicleCostItem {
+  id: VehicleCostItemId
+  label: string
+  /** De dónde sale el número, en una línea. */
+  note: string
+  /** null = no se puede estimar: se muestra con su motivo y no entra en el total. */
+  annualUyu: number | null
+  /** Sale del bolsillo: todo menos la pérdida de valor. */
+  cash: boolean
+}
+
+export interface VehicleCostSummary {
+  items: VehicleCostItem[]
+  kmYear: number
+  /** Lo que sale del bolsillo en el año, sin la pérdida de valor. */
+  cashAnnualUyu: number
+  /** Todo, pérdida de valor incluida. */
+  totalAnnualUyu: number
+  /** Los renglones que no se pudieron estimar y por eso faltan en los totales. */
+  missing: VehicleCostItemId[]
+}
+
+/** Kilómetros por año que se asumen si la persona no dice los suyos. */
+export const VEHICLE_COST_DEFAULT_KM = Object.freeze({ auto: 12_000, moto: 9_600 })
+export const VEHICLE_COST_KM_RANGE = Object.freeze({ min: 1_000, max: 100_000 })
+
+export const vehicleCostKm = (value: unknown, fallback: number): number => {
+  const parsed = Number(value)
+  if (!Number.isFinite(parsed) || parsed <= 0) return fallback
+  return Math.min(
+    VEHICLE_COST_KM_RANGE.max,
+    Math.max(VEHICLE_COST_KM_RANGE.min, Math.round(parsed))
+  )
+}
+
+export function vehicleCostSummary(
+  items: readonly VehicleCostItem[],
+  kmYear: number
+): VehicleCostSummary {
+  const known = items.filter(
+    (item): item is VehicleCostItem & { annualUyu: number } => item.annualUyu !== null
+  )
+  const sum = (list: readonly { annualUyu: number }[]): number =>
+    list.reduce((total, item) => total + item.annualUyu, 0)
+  return {
+    items: [...items],
+    kmYear,
+    cashAnnualUyu: sum(known.filter(item => item.cash)),
+    totalAnnualUyu: sum(known),
+    missing: items.filter(item => item.annualUyu === null).map(item => item.id),
+  }
+}
+
+/** Un importe anual llevado al período elegido. */
+export function vehicleCostAmount(
+  annualUyu: number,
+  period: VehicleCostPeriod,
+  kmYear: number
+): number {
+  if (period === 'mes') return annualUyu / 12
+  if (period === 'bimestre') return annualUyu / 6
+  if (period === 'km') return kmYear > 0 ? annualUyu / kmYear : 0
+  return annualUyu
+}
+
+/** `$ 12.300`, o `$ 4,1` cuando es por kilómetro. */
+export function vehicleCostFormat(amount: number, period: VehicleCostPeriod): string {
+  if (period === 'km')
+    return `$ ${amount.toLocaleString('es-UY', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}`
+  return `$ ${Math.round(amount).toLocaleString('es-UY')}`
+}
+
+const decimal = (value: number): string =>
+  value.toLocaleString('es-UY', { maximumFractionDigits: 1 })
+const grouped = (value: number): string => Math.round(value).toLocaleString('es-UY')
+
+const extraItem = (monthlyUyu: number): VehicleCostItem[] =>
+  monthlyUyu > 0
+    ? [
+        {
+          id: 'extra',
+          label: 'Seguro voluntario, cochera y otros',
+          note: 'Lo que escribiste vos, por mes',
+          annualUyu: monthlyUyu * 12,
+          cash: true,
+        },
+      ]
+    : []
+
+export interface VehicleCostOptions {
+  kmYear: number
+  /** Lo que la persona paga por mes de seguro voluntario, cochera u otros. */
+  extraMonthlyUyu?: number
+  /** El consumo que la persona mide en SU vehículo (L o kWh cada 100 km); manda sobre el estimado. */
+  consumption?: number | null
+}
+
+/** Un consumo creíble escrito por la persona, o null: «6,5» y «6.5» valen; «65» de un auto no. */
+export function vehicleCostConsumption(value: unknown): number | null {
+  const parsed = Number(String(value ?? '').replace(',', '.'))
+  return Number.isFinite(parsed) && parsed >= 1 && parsed <= 30
+    ? Math.round(parsed * 10) / 10
+    : null
+}
+
+/**
+ * Los renglones de un auto, a partir de los costos que ya calculó `carOwnershipCosts` para los km
+ * por año del análisis, llevados a los km de la persona. De los cinco renglones sólo dos dependen
+ * de los km: el combustible (proporcional) y la parte variable del mantenimiento; la parte fija es
+ * la de `CAR_ADVISOR_FIGURES`. Patente, SOA y pérdida de valor no cambian.
+ */
+export function carCostItems(
+  costs: CarInsightCosts,
+  options: VehicleCostOptions
+): VehicleCostItem[] {
+  const ratio = costs.kmYear > 0 ? options.kmYear / costs.kmYear : 1
+  const fixedMaintenance = CAR_ADVISOR_FIGURES.maintenanceFixedUyu.value
+  const variableMaintenance = Math.max(0, costs.maintenanceUyu - fixedMaintenance)
+  const electric = costs.fuel === 'electrico'
+  const perUnit = costs.fuel === 'diesel' ? costs.fuelPrices.gasoil50s : costs.fuelPrices.super95
+  // El consumo propio reemplaza al estimado: el combustible es proporcional, así que alcanza con
+  // escalar lo ya calculado.
+  const own =
+    options.consumption && costs.consumption && costs.consumption > 0 ? options.consumption : null
+  const consumptionRatio = own ? own / costs.consumption! : 1
+  const used = own ?? costs.consumption
+  const consumption = used === null ? '' : decimal(used)
+  const origin = own
+    ? 'el que escribiste'
+    : costs.consumptionEstimated
+      ? 'consumo típico'
+      : 'consumo del modelo'
+  const energyNote = electric
+    ? `${consumption} kWh cada 100 km${own ? ' (el que escribiste)' : ''}, cargando en casa con la tarifa residencial de UTE`
+    : `${consumption} L cada 100 km (${origin}), ${costs.fuel === 'diesel' ? 'gasoil' : 'nafta'} a $ ${decimal(perUnit)}`
+  return [
+    {
+      id: 'energia',
+      label: electric ? 'Electricidad' : 'Combustible',
+      note: energyNote,
+      annualUyu: costs.fuelUyu * ratio * consumptionRatio,
+      cash: true,
+    },
+    {
+      id: 'patente',
+      label: 'Patente',
+      note: 'Estimada con el Texto Ordenado del SUCIVE 2026, antes de bonificaciones',
+      annualUyu: costs.patenteUyu,
+      cash: true,
+    },
+    {
+      id: 'seguro',
+      label: 'Seguro obligatorio (SOA)',
+      note: 'Prima promedio del mercado que publica el BCU',
+      annualUyu: costs.soaUyu,
+      cash: true,
+    },
+    {
+      id: 'mantenimiento',
+      label: 'Mantenimiento',
+      note: `$ ${grouped(fixedMaintenance)} fijos por año más el desgaste por kilómetro`,
+      annualUyu: fixedMaintenance + variableMaintenance * ratio,
+      cash: true,
+    },
+    ...extraItem(options.extraMonthlyUyu ?? 0),
+    ...(costs.depreciationKnown
+      ? [
+          {
+            id: 'depreciacion' as const,
+            label: 'Pérdida de valor',
+            note: costs.depreciationFromMarket
+              ? 'Con la caída anual típica de un auto usado'
+              : 'Con la caída anual medida para este modelo',
+            annualUyu: costs.depreciationUyu,
+            cash: false,
+          },
+        ]
+      : []),
+  ]
+}
+
+/** kWh cada 100 km de una moto eléctrica: supuesto del sitio, sin etiquetado oficial uruguayo. */
+export const MOTO_COST_KWH_PER_100_KM = 4
+
+export interface MotoCostInput {
+  priceUsd: number
+  year: number
+  displacement: number | null
+  electric: boolean
+  /** L/100 km que escribió la persona; null usa el supuesto del comparador de transporte. */
+  litersPer100Km: number | null
+  /**
+   * Lo que el catálogo de motos dice que pesan un año y 10.000 km en el precio pedido (los mismos
+   * coeficientes con que el tasador lleva cada comparable a tu moto); null = sin dato.
+   */
+  coefficients: { annualDrop: number; perTenThousandKm: number } | null
+  usdUyu: number
+  super95: number
+}
+
+/** Los renglones de una moto. La patente sólo tiene número si la moto tributa por alícuota. */
+export function motoCostItems(
+  input: MotoCostInput,
+  options: VehicleCostOptions
+): VehicleCostItem[] {
+  const moto = TRANSPORT_MODE_ASSUMPTIONS.moto
+  const own = options.consumption ?? input.litersPer100Km
+  const consumption =
+    own ?? (input.electric ? MOTO_COST_KWH_PER_100_KM : moto.consumptionPer100Km.value)
+  const assumed = own === null
+  const unitPrice = input.electric ? CAR_ADVISOR_FIGURES.kwhUyu.value : input.super95
+  const energyNote = input.electric
+    ? `${decimal(consumption)} kWh cada 100 km (${assumed ? 'supuesto del sitio' : 'el que escribiste'}), cargando en casa con la tarifa residencial de UTE`
+    : `${decimal(consumption)} L cada 100 km (${assumed ? 'supuesto del sitio para una moto de ciudad: poné el de la tuya' : 'el que escribiste'}), nafta a $ ${decimal(unitPrice)}`
+  const patente = calculatePatente({
+    kind: 'moto-usada',
+    valueUyu: patenteValueFromUsd(input.priceUsd),
+    modelYear: input.year,
+    displacement: input.displacement,
+  })
+  const fixedMaintenance = moto.fixedMaintenanceUyu.value
+  const drop = motoAnnualDrop(input.coefficients, options.kmYear)
+  return [
+    {
+      id: 'energia',
+      label: input.electric ? 'Electricidad' : 'Combustible',
+      note: energyNote,
+      annualUyu: (consumption * options.kmYear * unitPrice) / 100,
+      cash: true,
+    },
+    {
+      id: 'patente',
+      label: 'Patente',
+      note: patente.result
+        ? 'Estimada con el Texto Ordenado del SUCIVE 2026, antes de bonificaciones'
+        : PATENTE_MISS_SHORT[patente.miss],
+      annualUyu: patente.result ? patente.result.annualUyu : null,
+      cash: true,
+    },
+    {
+      id: 'seguro',
+      label: 'Seguro obligatorio (SOA)',
+      note: 'Prima promedio del mercado que publica el BCU',
+      annualUyu: moto.insuranceUyu!.value,
+      cash: true,
+    },
+    {
+      id: 'mantenimiento',
+      label: 'Mantenimiento',
+      note: `$ ${grouped(fixedMaintenance)} fijos por año (service, aceite) más cubiertas, cadena y frenos por kilómetro: supuesto del sitio`,
+      annualUyu: fixedMaintenance + moto.maintenancePerKmUyu.value * options.kmYear,
+      cash: true,
+    },
+    ...extraItem(options.extraMonthlyUyu ?? 0),
+    ...(drop !== null && drop > 0
+      ? [
+          {
+            id: 'depreciacion' as const,
+            label: 'Pérdida de valor',
+            note: `Un año más y ${grouped(options.kmYear)} km más, con lo que pesan en los precios del catálogo de motos`,
+            annualUyu: drop * input.priceUsd * input.usdUyu,
+            cash: false,
+          },
+        ]
+      : []),
+  ]
+}
+
+/**
+ * Cuánto pierde una moto en un año de uso: es un año más vieja Y tiene los km del año encima. Los
+ * dos efectos se componen con los coeficientes medidos; por eso andar más la desvaloriza más.
+ */
+export function motoAnnualDrop(
+  coefficients: { annualDrop: number; perTenThousandKm: number } | null,
+  kmYear: number
+): number | null {
+  if (!coefficients) return null
+  return (
+    1 - (1 - coefficients.annualDrop) * (1 - coefficients.perTenThousandKm) ** (kmYear / 10_000)
+  )
+}
