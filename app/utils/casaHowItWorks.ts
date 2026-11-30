@@ -151,30 +151,157 @@ export function exampleAmount(sell: number): number {
   return 10_000
 }
 
-export interface WorkedExample {
-  amount: number
-  /** Pesos que cuesta COMPRAR `amount` unidades (se paga la venta). */
-  cost: number
-  /** Pesos que deja VENDER `amount` unidades (se cobra la compra). */
-  proceeds: number
-  /** Lo que se pierde al comprar y vender en el mismo momento, en % de lo pagado. */
-  roundTripLossPct: number
-}
-
-/** La cuenta de compra y venta con un precio concreto, o null si el precio no cierra. */
-export function workedExample(quote: { buy: number; sell: number } | null): WorkedExample | null {
-  if (!quote || !isPrice(quote.buy) || !isPrice(quote.sell) || quote.buy > quote.sell) return null
-  const amount = exampleAmount(quote.sell)
-  return {
-    amount,
-    cost: amount * quote.sell,
-    proceeds: amount * quote.buy,
-    roundTripLossPct: ((quote.sell - quote.buy) / quote.sell) * 100,
-  }
-}
-
 /** Una fecha `AAAA-MM-DD` como `DD/MM/AAAA`, sin pasar por `Date` (no depende de la zona). */
 export function isoDayToDmy(day: string): string {
   const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(day)
   return match ? `${match[3]}/${match[2]}/${match[1]}` : day
+}
+
+// ---------------------------------------------------------------------------
+// «De un vistazo»: lo que el lector quiere saber antes de leer nada más
+// ---------------------------------------------------------------------------
+
+/**
+ * ¿Hace falta cuenta para tomar los precios de esta entidad?
+ * `depends` es el caso de un banco: la pizarra no, el canal digital sí.
+ */
+export type AccountAnswer = 'no' | 'yes' | 'depends'
+
+export function accountAnswer(
+  quotes: readonly CasaQuote[],
+  fallback: AccessJourney
+): AccountAnswer {
+  if (!quotes.length) return fallback === 'counter' ? 'no' : 'yes'
+  const withAccount = quotes.filter(quote => quote.needsAccount).length
+  if (withAccount === 0) return 'no'
+  return withAccount === quotes.length ? 'yes' : 'depends'
+}
+
+// ---------------------------------------------------------------------------
+// La calculadora: la cuenta con el monto del lector
+// ---------------------------------------------------------------------------
+
+/** En qué está expresado el monto que escribe el lector. */
+export type AmountUnit = 'foreign' | 'pesos'
+
+export interface Conversion {
+  /**
+   * Con el monto en moneda extranjera: pesos que cuesta comprarla.
+   * Con el monto en pesos: moneda extranjera que se compra con esos pesos.
+   */
+  buying: number
+  /**
+   * Con el monto en moneda extranjera: pesos que deja venderla.
+   * Con el monto en pesos: moneda extranjera que hay que vender para recibir esos pesos.
+   */
+  selling: number
+}
+
+/**
+ * La cuenta de un monto contra una cotización. Se compra a la VENTA de la entidad y se vende a su
+ * COMPRA, en las dos direcciones; un monto o un precio que no son números positivos no dan cuenta.
+ */
+export function convertAtQuote(
+  quote: { buy: number; sell: number } | null,
+  amount: number,
+  unit: AmountUnit
+): Conversion | null {
+  if (!quote || !isPrice(quote.buy) || !isPrice(quote.sell) || !isPrice(amount)) return null
+  return unit === 'foreign'
+    ? { buying: amount * quote.sell, selling: amount * quote.buy }
+    : { buying: amount / quote.sell, selling: amount / quote.buy }
+}
+
+/** El monto en pesos con que arranca la calculadora: del orden de cien unidades, redondo. */
+export function examplePesos(sell: number): number {
+  const rough = exampleAmount(sell) * sell
+  const step = rough >= 50_000 ? 10_000 : 1000
+  return Math.max(step, Math.round(rough / step) * step)
+}
+
+// ---------------------------------------------------------------------------
+// Sucursales: cuáles mostrar y si están abiertas
+// ---------------------------------------------------------------------------
+
+const CENTRAL_RE = /central|matriz|principal/i
+
+/**
+ * El orden en que se muestran las sucursales de una entidad: la casa central, después las de
+ * Montevideo y después el resto, cada grupo en el orden del registro. Con tres lugares para
+ * mostrar, la central es la que más gente busca y Montevideo donde está la mayoría.
+ */
+export function rankBranches<T extends { name: string; dept: string }>(
+  branches: readonly T[]
+): T[] {
+  const rank = (branch: T) =>
+    CENTRAL_RE.test(branch.name) ? 0 : /^montevideo$/i.test(branch.dept.trim()) ? 1 : 2
+  return branches
+    .map((branch, index) => ({ branch, index, rank: rank(branch) }))
+    .sort((a, b) => a.rank - b.rank || a.index - b.index)
+    .map(entry => entry.branch)
+}
+
+/** Una franja de atención: días (0 = lunes) y horas `HH:MM`, como `parseOpeningHours`. */
+export interface OpeningDayWindow {
+  days: number[]
+  opens: string
+  closes: string
+}
+
+const clockMinutes = (clock: string): number => {
+  const [hours, minutes] = clock.split(':').map(Number)
+  return (hours ?? 0) * 60 + (minutes ?? 0)
+}
+
+const WEEKDAY_INDEX: Readonly<Record<string, number>> = {
+  Mon: 0,
+  Tue: 1,
+  Wed: 2,
+  Thu: 3,
+  Fri: 4,
+  Sat: 5,
+  Sun: 6,
+}
+
+/** El día (0 = lunes) y el minuto del día en Montevideo, esté donde esté el reloj del lector. */
+export function montevideoMoment(now: Date): { day: number; minutes: number } {
+  const parts = new Intl.DateTimeFormat('en-US', {
+    timeZone: 'America/Montevideo',
+    weekday: 'short',
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
+  }).formatToParts(now)
+  const part = (type: string) => parts.find(entry => entry.type === type)?.value ?? ''
+  return {
+    day: WEEKDAY_INDEX[part('weekday')] ?? 0,
+    minutes: Number(part('hour')) * 60 + Number(part('minute')),
+  }
+}
+
+/**
+ * Si una sucursal está dentro de su horario habitual en este momento.
+ *
+ * `null` cuando no hay ninguna franja leída: un horario que no se pudo interpretar no es «cerrado».
+ * Una franja que cruza la medianoche («de 12 a 4 am») sigue abierta en la madrugada del día
+ * siguiente. No sabe de feriados: la página lo aclara al lado.
+ */
+export function openStatus(
+  windows: readonly OpeningDayWindow[],
+  now: Date
+): 'open' | 'closed' | null {
+  if (!windows.length) return null
+  const { day, minutes } = montevideoMoment(now)
+  const yesterday = (day + 6) % 7
+  for (const window of windows) {
+    const opens = clockMinutes(window.opens)
+    const closes = clockMinutes(window.closes)
+    if (closes > opens) {
+      if (window.days.includes(day) && minutes >= opens && minutes < closes) return 'open'
+      continue
+    }
+    if (window.days.includes(day) && minutes >= opens) return 'open'
+    if (window.days.includes(yesterday) && minutes < closes) return 'open'
+  }
+  return 'closed'
 }
