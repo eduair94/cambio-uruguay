@@ -12,10 +12,11 @@
     <header class="odoo-hero">
       <h1 class="odoo-title">El tipo de cambio de Uruguay en Odoo, actualizado solo</h1>
       <p class="odoo-lead">
-        Un módulo gratuito para Odoo que todos los días guarda el tipo de cambio con la cotización
-        del BROU, o de la casa de cambio que elijas entre las más de 40 que relevamos. Lo toma de la
-        API pública de cambio-uruguay.com: sin clave, sin costo y con el código a la vista. Probado
-        el {{ ODOO_TESTED_ON }} en Odoo {{ testedVersions }}.
+        Un módulo gratuito para Odoo que todos los días guarda el tipo de cambio oficial del Banco
+        Central del Uruguay, el de la contabilidad, también en Odoo Community. Si lo que necesitás
+        es la cotización de mercado, toma la del BROU o la de la casa de cambio que elijas entre las
+        más de 40 que relevamos. Sale de la API pública de cambio-uruguay.com: sin clave, sin costo
+        y con el código a la vista. Probado el {{ ODOO_TESTED_ON }} en Odoo {{ testedVersions }}.
       </p>
       <div class="odoo-actions">
         <VBtn color="primary" prepend-icon="mdi-download" :href="ODOO_ZIP_PATH" download>
@@ -33,21 +34,22 @@
     <section class="odoo-section" aria-labelledby="odoo-hoy">
       <h2 id="odoo-hoy" class="odoo-h2">Lo que guardaría Odoo hoy</h2>
       <p class="odoo-prose">
-        Elegí la casa y el lado de la cotización. Odoo guarda cada tipo como unidades de la moneda
-        por un peso, así que con el dólar a $ 41,90 la tasa es 1 / 41,90. Es lo mismo que el módulo
-        escribe cuando corre.
+        Elegí la fuente y, si es una casa, el lado de la cotización. Odoo guarda cada tipo como
+        unidades de la moneda por un peso, así que con el dólar a $ 40 la tasa es 1 / 40 = 0,025. Es
+        lo mismo que el módulo escribe cuando corre.
       </p>
       <div class="odoo-controls">
         <VSelect
           v-model="origin"
           :items="originItems"
-          label="Casa de cambio o banco"
+          label="Fuente"
           density="comfortable"
           variant="outlined"
           hide-details
           class="odoo-select"
         />
         <VBtnToggle
+          v-if="origin !== 'bcu'"
           v-model="side"
           mandatory
           density="comfortable"
@@ -62,7 +64,9 @@
         <thead>
           <tr>
             <th>Moneda</th>
-            <th class="text-right">Cotización ({{ side === 'sell' ? 'venta' : 'compra' }})</th>
+            <th class="text-right">
+              {{ origin === 'bcu' ? 'Cotización oficial' : side === 'sell' ? 'Venta' : 'Compra' }}
+            </th>
             <th class="text-right">Tasa en Odoo</th>
           </tr>
         </thead>
@@ -79,8 +83,17 @@
         </tbody>
       </VTable>
       <p class="odoo-prose odoo-prose--small">
-        Cotizaciones de hoy de {{ originLabel(origin) }}. Las monedas que la casa no cotiza o que no
-        tengas activas en Odoo se saltean.
+        <template v-if="origin === 'bcu'">
+          La última cotización publicada por el BCU<template v-if="officialDay"
+            >, del {{ officialDay }},</template
+          >
+          para cada moneda (el dólar es el billete). El BCU publica los días hábiles: un fin de
+          semana sigue valiendo la del último día hábil, y el módulo la guarda con esa fecha.
+        </template>
+        <template v-else>
+          Cotizaciones de hoy de {{ originLabel(origin) }}. Las monedas que la casa no cotiza o que
+          no tengas activas en Odoo se saltean.
+        </template>
       </p>
     </section>
 
@@ -88,19 +101,20 @@
       type="info"
       variant="tonal"
       class="odoo-section"
-      title="Cotización de mercado, no la fiscal"
+      title="Para la contabilidad, la oficial del BCU"
     >
-      El módulo trae lo que cobran el BROU y las casas de cambio: sirve para precios, presupuestos,
-      cobros y tesorería. Para la contabilidad formal y los impuestos rige la cotización que publica
-      el Banco Central del Uruguay; consultalo con tu contador antes de usar otra.
+      Por defecto el módulo guarda la cotización oficial del Banco Central, que es la que rige para
+      la contabilidad y los impuestos. La del BROU o de una casa de cambio sirve para precios,
+      presupuestos, cobros y tesorería; cambiá la fuente sólo si es para eso, y ante la duda
+      consultalo con tu contador.
     </VAlert>
 
     <section class="odoo-section" aria-labelledby="odoo-vs">
       <h2 id="odoo-vs" class="odoo-h2">¿El proveedor del BCU de Odoo Enterprise o este módulo?</h2>
       <p class="odoo-prose">
         Odoo Enterprise trae la actualización automática de tipos de cambio y, para Uruguay, un
-        proveedor que lee la cotización oficial del Banco Central. No compiten: sirven para cosas
-        distintas.
+        proveedor que lee la cotización oficial del Banco Central. Este módulo trae esa misma
+        cotización a cualquier edición de Odoo, y además la de mercado.
       </p>
       <!-- En pantallas chicas, una tarjeta por fila: la tabla de tres columnas dejaba la de este
            módulo fuera de la pantalla a 390 px. -->
@@ -130,11 +144,12 @@
         </VTable>
       </div>
       <p class="odoo-prose">
-        <strong>Usá el del BCU</strong> para la contabilidad y todo lo que mire la DGI: es la
-        referencia oficial. <strong>Usá este módulo</strong> si tenés Odoo Community, que de fábrica
-        no trae actualización automática, o si necesitás saber cuánto cuesta realmente comprar o
-        vender la moneda: listas de precios en dólares, cobros en efectivo, presupuestos y
-        tesorería. En Community también hay módulos de terceros que leen el BCU, como el de
+        <strong>Si ya tenés Enterprise</strong>, para la contabilidad usá su proveedor del BCU: ya
+        está ahí. <strong>Si tenés Odoo Community</strong>, que de fábrica no trae actualización
+        automática, este módulo te da la misma cotización oficial gratis. Y en cualquier edición
+        sirve cuando necesitás saber cuánto cuesta realmente comprar o vender la moneda: listas de
+        precios en dólares, cobros en efectivo, presupuestos y tesorería. En Community también hay
+        módulos de terceros que leen el BCU, como el de
         <a
           href="https://apps.odoo.com/apps/modules/18.0/qapps_currency_rate_bcu"
           target="_blank"
@@ -156,10 +171,11 @@
           la carpeta de addons de tu Odoo (en Odoo.sh, subilo al repositorio del proyecto).
         </li>
         <li>
-          Si no querés el BROU, cambiá <code>ORIGIN</code> en
-          <code>models/res_currency.py</code> por la casa que uses (la lista sale de
-          <a :href="originsUrl" target="_blank" rel="noopener">/parameters/origins</a>) y
-          <code>SIDE</code> por <code>"buy"</code> si preferís la compra.
+          Por defecto guarda la cotización oficial del BCU (<code>ORIGIN = "bcu"</code> en
+          <code>models/res_currency.py</code>). Para la de mercado, poné <code>"brou"</code> o la
+          casa que uses (la lista sale de
+          <a :href="originsUrl" target="_blank" rel="noopener">/parameters/origins</a>), y
+          <code>SIDE</code> en <code>"buy"</code> si preferís la compra.
         </li>
         <li>
           En Odoo, con el modo desarrollador activo: Aplicaciones → Actualizar lista de aplicaciones
@@ -269,10 +285,12 @@ import {
   ODOO_TESTED_ON,
   ODOO_TESTED_VERSIONS,
   ODOO_ZIP_PATH,
+  odooOfficialQuote,
   odooOrigins,
   odooQuote,
   odooRate,
   originLabel,
+  type OdooOfficialRate,
   type OdooSide,
 } from '~/utils/odooRates'
 
@@ -290,20 +308,43 @@ const testedVersions = `${ODOO_TESTED_VERSIONS.slice(0, -1).join(', ')} y ${ODOO
 const originsUrl = `${ODOO_API_URL}parameters/origins`
 
 const { rows } = useExchangeRates(ODOO_CURRENCIES)
-const origin = ref('brou')
+// La última oficial del BCU por moneda: GET / no la trae los fines de semana (ver
+// classes/official_rates.ts), y es la fuente por defecto del módulo.
+const { data: official } = useFetch<OdooOfficialRate[]>(`${ODOO_API_URL}official-rates`, {
+  key: 'odoo-official-rates',
+  default: () => [],
+})
+const origin = ref('bcu')
 const side = ref<OdooSide>('sell')
 
 const originItems = computed(() => {
   const list = odooOrigins(rows.value ?? [])
-  return (list.length ? list : ['brou']).map(value => ({ value, title: originLabel(value) }))
+  return [
+    { value: 'bcu', title: 'BCU (oficial)' },
+    ...(list.length ? list : ['brou']).map(value => ({ value, title: originLabel(value) })),
+  ]
 })
 
 const previewRows = computed(() =>
   ODOO_CURRENCIES.map(code => {
-    const pesos = odooQuote(rows.value ?? [], origin.value, code, side.value)
-    return { code, pesos, rate: pesos === null ? null : odooRate(pesos) }
+    const quote =
+      origin.value === 'bcu'
+        ? odooOfficialQuote(official.value ?? [], code)
+        : { pesos: odooQuote(rows.value ?? [], origin.value, code, side.value), day: null }
+    const pesos = quote?.pesos ?? null
+    return { code, pesos, day: quote?.day ?? null, rate: pesos === null ? null : odooRate(pesos) }
   })
 )
+
+const officialDay = computed(() => {
+  const days = [...new Set(previewRows.value.map(r => r.day).filter((d): d is string => !!d))]
+  return days.map(formatDay).join(' y ')
+})
+
+function formatDay(day: string) {
+  const [y, m, d] = day.split('-')
+  return `${d}/${m}/${y}`
+}
 
 const pesosFormat = new Intl.NumberFormat('es-UY', {
   minimumFractionDigits: 2,
@@ -337,12 +378,12 @@ const comparison = [
   {
     label: 'Qué cotización trae',
     enterprise: 'La oficial del Banco Central del Uruguay',
-    ours: 'La de mercado del BROU o de la casa de cambio que elijas, compra o venta',
+    ours: 'La oficial del BCU (por defecto) o la de mercado del BROU o de una casa de cambio, compra o venta',
   },
   {
     label: 'Para qué sirve',
     enterprise: 'Contabilidad, impuestos y todo lo que mire la DGI',
-    ours: 'Listas de precios, cobros en efectivo, presupuestos y tesorería',
+    ours: 'Con el BCU, la contabilidad; con una casa, precios, cobros, presupuestos y tesorería',
   },
   {
     label: 'Costo',
@@ -373,11 +414,11 @@ const faq = [
   },
   {
     q: '¿Qué monedas actualiza?',
-    a: 'Todas las que tengas activas en Odoo y que la casa elegida cotice. El BROU cotiza dólar, euro, real, peso argentino, libra, franco suizo y guaraní, entre otras. Las que la casa no cotiza quedan como estaban.',
+    a: 'Todas las que tengas activas en Odoo y que la fuente cotice. Del BCU: dólar, euro, real, peso argentino, libra, franco suizo y guaraní. El BROU cotiza esas mismas y algunas más. Las que la fuente no cotiza quedan como estaban.',
   },
   {
     q: '¿Compra o venta?',
-    a: 'Por defecto la venta, que es lo que pagás si comprás la moneda. Para valuar cobros en dólares muchas empresas prefieren la compra: cambiá SIDE a "buy" en el módulo o en el script.',
+    a: 'El BCU publica un solo valor por moneda. Con una casa de cambio, por defecto la venta, que es lo que pagás si comprás la moneda; para valuar cobros en dólares muchas empresas prefieren la compra: cambiá SIDE a "buy" en el módulo o en el script.',
   },
   {
     q: '¿Funciona con varias compañías?',
@@ -389,26 +430,26 @@ const faq = [
   },
   {
     q: 'Odoo Enterprise ya actualiza el tipo de cambio, ¿para qué sirve esto?',
-    a: 'Para la contabilidad, usá ese: Odoo Enterprise trae un proveedor que lee la cotización oficial del BCU, que es la que corresponde. Este módulo es para Odoo Community, que de fábrica no trae actualización automática, o para cuando necesitás la cotización de mercado del BROU o de una casa de cambio. La comparación completa está más arriba.',
+    a: 'Si ya tenés Enterprise, para la contabilidad usá su proveedor del BCU. Este módulo trae la misma cotización oficial a Odoo Community, que de fábrica no trae actualización automática, y en cualquier edición suma la de mercado del BROU o de una casa de cambio. La comparación completa está más arriba.',
   },
   {
     q: '¿Cada cuánto se actualiza?',
-    a: 'El módulo corre una vez por día, y las casas de cambio actualizan sus pizarras durante el horario de atención. Podés cambiar la frecuencia en la acción planificada; no tiene sentido bajarla de una hora.',
+    a: 'El módulo corre una vez por día. El BCU publica los días hábiles y las casas de cambio actualizan sus pizarras durante el horario de atención. Podés cambiar la frecuencia en la acción planificada; no tiene sentido bajarla de una hora.',
   },
   {
     q: '¿Es la cotización oficial?',
-    a: 'No. Es la cotización de mercado de cada banco o casa de cambio, tal como la publican. La referencia oficial es la del Banco Central del Uruguay.',
+    a: 'Con la fuente por defecto, sí: es la que publica el Banco Central del Uruguay, la misma que usa el proveedor de Odoo Enterprise, guardada con el día que publica el BCU (el dólar es el billete). Con el BROU o una casa de cambio es la cotización de mercado, tal como la publican.',
   },
 ]
 
 const canonicalUrl = `https://cambio-uruguay.com${ODOO_PAGE_PATH}`
 const title = 'Odoo: tipo de cambio de Uruguay automático'
 const description =
-  'Módulo gratis para Odoo 16 a 19: guarda cada día el tipo de cambio del BROU o de más de 40 casas de cambio. Código abierto y script para Odoo Online.'
+  'Módulo gratis para Odoo 16 a 19, también Community: guarda cada día el tipo de cambio oficial del BCU, o el del BROU o de más de 40 casas de cambio.'
 
 defineOgImageComponent('Cambio', {
   title: 'Tipo de cambio de Uruguay en Odoo',
-  subtitle: 'El BROU o tu casa de cambio, todos los días y sin clave',
+  subtitle: 'El oficial del BCU, o el del BROU o tu casa de cambio, sin clave',
   tag: 'Odoo',
 })
 
