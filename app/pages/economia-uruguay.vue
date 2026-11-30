@@ -2,7 +2,7 @@
   <div class="economia-page">
     <VContainer>
       <!-- Header -->
-      <header class="text-center pt-2 pb-6 py-md-10">
+      <header class="cu-page-head text-center pt-0 pb-6 py-md-10">
         <h1 class="text-h4 text-md-h3 font-weight-bold mb-4">{{ t('economia.title') }}</h1>
         <p class="text-body-1 text-grey-lighten-1 mx-auto economia-intro">
           {{ t('economia.intro') }}

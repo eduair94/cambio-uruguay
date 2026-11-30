@@ -1,8 +1,8 @@
 <template>
   <div class="sitemap-page">
     <VContainer>
-      <header class="text-center pt-2 pb-6 py-md-10">
-        <VChip class="mb-4" color="primary" size="small" variant="tonal">
+      <header class="cu-page-head text-center pt-0 pb-6 py-md-10">
+        <VChip class="mb-3 mb-md-4" color="primary" size="small" variant="tonal">
           <VIcon start size="small">mdi-sitemap-outline</VIcon>
           {{ $t('nav.sitemap').toUpperCase() }}
         </VChip>

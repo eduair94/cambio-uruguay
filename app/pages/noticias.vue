@@ -2,7 +2,7 @@
   <div class="news-page">
     <VContainer>
       <!-- Header -->
-      <header class="text-center pt-2 pb-6 py-md-12">
+      <header class="cu-page-head text-center pt-0 pb-6 py-md-12">
         <h1 class="text-h4 text-md-h3 font-weight-bold mb-4">{{ t('noticias.title') }}</h1>
         <p class="text-body-1 text-grey-lighten-1 mx-auto news-intro">{{ t('noticias.intro') }}</p>
         <VChip class="mt-4" color="success" size="small" variant="tonal">

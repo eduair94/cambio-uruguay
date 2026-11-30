@@ -387,6 +387,16 @@ The rule lives in `layouts/default.vue` next to `.container_custom` and is the s
 `FamiliaNav.vue` applies after the family bar: when the bar renders it is the first child and owns
 the gap; when it does not, the layout does. `tests/unit/layoutTop.test.ts` reads the source.
 
+**The Eyebrow Belongs To Its Title Rule.** The centred head that opens an index page — a chip, the
+`h1`, a lead — is one group, and on a phone it spends its height on content. Measured at 390px on
+`/contacto` (2026-11-30) the head took 250px for 147 of chip, title and lead: 39px separated the
+chip from the title it announces (its own 16 plus the 0.67em a browser gives an `h1`, which cannot
+collapse against an inline chip), and the lead's browser margin added 16 under the header's 24.
+`.cu-page-head` on that `<header>` (17 pages) zeroes the browser's margins below 960px, inside the
+reset layer, so the declared utilities are the only spacing left: nothing above the chip (the
+layout's 28px is the top), 12px from chip to title, 16 to the lead, 24 to what follows — 199px for
+the same content. From 960px the header's `py-md-*` sets a roomier scene and is not touched.
+
 **The Rail Is Not The Column Rule.** A desktop ad rail comes out of the 1280px cap; it never
 widens it. At lg the reading column already fills the cap edge to edge — there is no free gutter
 until ~1928px — so the only honest place for a 300px rail from 1280 is inside the cap:
