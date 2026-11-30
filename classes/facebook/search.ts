@@ -10,7 +10,8 @@
 import type { Browser } from "puppeteer-core";
 import { FacebookSessionError, connectFacebookBrowser, scrollFacebookList, sleep } from "./browser";
 import { marketplaceCardsFromText, type MarketplaceCard } from "./cards";
-import { acquireFacebookProfile, type ReleaseFacebookProfile } from "./lock";
+import { acquireFacebookSeat, type FacebookSeat } from "./instances";
+import type { ReleaseFacebookProfile } from "./lock";
 
 export const marketplaceSearchUrl = (location: string, query: string, sort?: "newest"): string =>
   `https://www.facebook.com/marketplace/${encodeURIComponent(location)}/search?query=${encodeURIComponent(query)}`
@@ -139,12 +140,19 @@ export async function readMarketplaceSearches(options: {
     reads: 0, lists: 0, exhausted: 0, failed: 0, stalled: 0, skipped: 0,
     sessionLost: false, unreachable: false, busy: false, note: null,
   };
-  const release = await (options.lock ?? acquireFacebookProfile)(options.owner, options.lockWaitMs ?? 10 * 60_000);
-  if (!release) {
+  // Whichever profile browser is free (classes/facebook/instances.ts). A test that injects its own
+  // lock also injects its own browser, so that seat names no instance.
+  const lockWaitMs = options.lockWaitMs ?? 10 * 60_000;
+  const injected = options.lock ? await options.lock(options.owner, lockWaitMs) : null;
+  const seat: FacebookSeat | null = options.lock
+    ? injected && { instance: null, release: injected }
+    : await acquireFacebookSeat(options.owner, lockWaitMs);
+  if (!seat) {
     result.busy = true;
     result.note = FACEBOOK_BUSY_NOTE;
     return result;
   }
+  const release = seat.release;
   // The clock starts once the profile is ours: waiting for it is not reading time.
   const deadline = Date.now() + options.maxDurationMs;
   let browser: Browser | null = null;
@@ -156,7 +164,7 @@ export async function readMarketplaceSearches(options: {
     const attempts = Math.max(1, options.connectAttempts ?? 3);
     for (let attempt = 1; !browser; attempt++) {
       try {
-        browser = await (options.connect ?? connectFacebookBrowser)();
+        browser = await (options.connect ?? (() => connectFacebookBrowser(seat.instance?.cdpUrl)))();
       } catch (error) {
         if (attempt < attempts) {
           await sleep(5_000);

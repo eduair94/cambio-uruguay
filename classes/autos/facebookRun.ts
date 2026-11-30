@@ -2,7 +2,8 @@
 // them privately, then turn every card of the last 4 days that names a dated car into a listing.
 import type { CarDictionary } from "./catalog/dictionary";
 import { fbCardToCar, fbDetailQueue, type FbCard, type FbItem, type FbStoredCard } from "./sources/facebook";
-import { FB_MODEL_LISTS, FB_MOTO_QUERIES, FB_VEHICLE_LISTS, facebookSessionOk, readFacebookVehicles } from "./sources/facebookBrowser";
+import { facebookAnySessionOk } from "../facebook/instances";
+import { FB_MODEL_LISTS, FB_MOTO_QUERIES, FB_VEHICLE_LISTS, readFacebookVehicles } from "./sources/facebookBrowser";
 import { loadFbCards, loadFbWanted, saveFbItemMisses, saveFbItems, upsertFbCards } from "./store";
 import type { CarSourceResult } from "./types";
 
@@ -66,7 +67,7 @@ export async function runFacebook(options: {
     source: "facebook", ok: true, complete: false, listings: [], details: new Map(), requests: 0, note: null, startedAt, finishedAt: startedAt,
   };
   const retireKeys: string[] = [];
-  if (!(await facebookSessionOk())) {
+  if (!(await facebookAnySessionOk())) {
     result.ok = false;
     result.note = "sesión de Facebook no disponible";
     result.finishedAt = new Date().toISOString();

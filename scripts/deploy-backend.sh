@@ -232,7 +232,26 @@ reload_api() {
   if pm2 describe "$PM2_NAME" >/dev/null 2>&1; then
     if [ "$CURRENT_TOPOLOGY" = "$DESIRED_TOPOLOGY" ]; then
       log "Reloading $PM2_NAME (rolling, zero-downtime)…"
-      pm2 reload ecosystem.config.js --only "$PM2_NAME" --update-env
+      # pm2 rechaza una recarga mientras otra está en curso («Reload already in progress, please
+      # try again in 14 seconds»): el frontend recarga su propio cluster segundos antes y las dos
+      # se cruzan. El 2026-11-30 eso cortó este script DESPUÉS del swap: dist/ quedó con el build
+      # nuevo y su huella, la API siguió con el código viejo, y el deploy siguiente —misma huella—
+      # no tenía por qué recargarla. Se reintenta; es una espera de segundos, no una falla.
+      reloaded=0
+      for attempt in 1 2 3 4; do
+        if pm2 reload ecosystem.config.js --only "$PM2_NAME" --update-env; then
+          reloaded=1
+          break
+        fi
+        [ "$attempt" = "4" ] || { log "  pm2 no pudo recargar (intento $attempt de 4); se reintenta en 20 s…"; sleep 20; }
+      done
+      if [ "$reloaded" != "1" ]; then
+        # Sin recarga, la huella de dist/ mentiría: se borra para que el próximo deploy recompile
+        # y vuelva a intentar, en vez de dar por desplegado un código que la API no está corriendo.
+        rm -f "$REPO_DIR/dist/$BUILD_STAMP"
+        echo "[deploy-backend] pm2 no recargó $PM2_NAME después de 4 intentos; se borró la huella para que el próximo deploy lo repita." >&2
+        exit 1
+      fi
     else
       # Mismatch (or the topology couldn't be determined — "parse_error"/"absent" despite
       # `pm2 describe` succeeding, e.g. a pm2 output-format change). Fail safe: delete and

@@ -1,0 +1,194 @@
+import fs from "fs";
+import os from "os";
+import path from "path";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import {
+  acquireFacebookSeat, facebookAnySessionOk, facebookInstanceOrder, facebookInstanceUsable, facebookInstances,
+  firstUsableFacebookInstance, usableFacebookInstances, type FacebookInstance,
+} from "../../classes/facebook/instances";
+
+const VALID = { sessionStatus: "valid", sessionPresent: true, browserConnected: true };
+const MISSING = { sessionStatus: "invalid", sessionPresent: false, browserConnected: true };
+
+let root: string;
+let env: Record<string, string>;
+
+beforeEach(() => {
+  root = fs.mkdtempSync(path.join(os.tmpdir(), "fb-instances-"));
+  env = { FB_PROFILE_LOCK_DIR: path.join(root, "profile.lock") };
+});
+
+afterEach(() => {
+  fs.rmSync(root, { recursive: true, force: true });
+});
+
+/** The health of each instance by id; anything not listed does not answer. */
+const health = (reports: Record<string, unknown>) => async (instance: FacebookInstance) => reports[instance.id] ?? null;
+const quiet = { log: () => undefined };
+
+describe("facebookInstances", () => {
+  it("knows the primary and the backup that already runs on the box, each with its own lock", () => {
+    const [primary, backup, ...rest] = facebookInstances(env);
+    expect(rest).toEqual([]);
+    expect(primary).toMatchObject({ id: "primary", primary: true, cdpUrl: "http://127.0.0.1:9224", healthUrl: "http://127.0.0.1:9246/health" });
+    expect(backup).toMatchObject({ id: "backup-1", primary: false, cdpUrl: "http://127.0.0.1:9226", healthUrl: "http://127.0.0.1:9247/health" });
+    // Two readers can only read at once if they do not fight over one lock.
+    expect(backup!.lockDir).not.toBe(primary!.lockDir);
+    expect(backup!.lockDir.startsWith(primary!.lockDir)).toBe(true);
+  });
+
+  it("keeps the existing environment switches for the primary", () => {
+    const [primary] = facebookInstances({ ...env, FB_PROFILE_CDP_URL: "http://10.0.0.1:1", AUTOS_FB_HEALTH_URL: "http://10.0.0.1:2/health" });
+    expect(primary).toMatchObject({ cdpUrl: "http://10.0.0.1:1", healthUrl: "http://10.0.0.1:2/health" });
+  });
+
+  it("can be switched off, and never lists the same browser twice", () => {
+    expect(facebookInstances({ ...env, FB_PROFILE_BACKUPS: "0" }).map(item => item.id)).toEqual(["primary"]);
+    expect(facebookInstances({ ...env, FB_PROFILE_BACKUPS: "" }).map(item => item.id)).toEqual(["primary"]);
+    const listed = facebookInstances({
+      ...env,
+      FB_PROFILE_BACKUPS: "http://127.0.0.1:9224|http://127.0.0.1:9246/health, http://b:1|http://b:2/health, http://b:1|http://b:3/health, sin-salud, http://c:1|http://c:2/health",
+    });
+    // The primary's own Chrome, a repeated one and an entry without a health URL are dropped.
+    expect(listed.map(item => [item.id, item.cdpUrl])).toEqual([
+      ["primary", "http://127.0.0.1:9224"], ["backup-1", "http://b:1"], ["backup-2", "http://c:1"],
+    ]);
+  });
+});
+
+describe("which instance a reader may take", () => {
+  const primary = { primary: true };
+  const backup = { primary: false };
+
+  it("keeps the primary's lenient rule and asks a backup for a session that is known to be valid", () => {
+    for (const status of ["valid", "error", "unknown"]) {
+      expect(facebookInstanceUsable(primary, { ...VALID, sessionStatus: status }), status).toBe(true);
+    }
+    expect(facebookInstanceUsable(backup, VALID)).toBe(true);
+    // A backup that is only "not known to be gone" would cost the reader its whole run on the login page.
+    expect(facebookInstanceUsable(backup, { ...VALID, sessionStatus: "unknown" })).toBe(false);
+    expect(facebookInstanceUsable(backup, { ...VALID, sessionStatus: "error" })).toBe(false);
+    for (const instance of [primary, backup]) {
+      expect(facebookInstanceUsable(instance, MISSING)).toBe(false);
+      expect(facebookInstanceUsable(instance, { ...VALID, browserConnected: false })).toBe(false);
+      expect(facebookInstanceUsable(instance, null)).toBe(false);
+    }
+  });
+
+  it("is exactly today's behaviour while the backup has no session", async () => {
+    const options = { env, health: health({ primary: VALID, "backup-1": MISSING }) };
+    expect((await usableFacebookInstances(options)).map(item => item.id)).toEqual(["primary"]);
+    expect(await facebookAnySessionOk(options)).toBe(true);
+    expect((await firstUsableFacebookInstance(options))?.id).toBe("primary");
+    // Autos prefers the backup, and still reads on the primary because there is nothing else.
+    const seat = await acquireFacebookSeat("autos", 0, { ...options, ...quiet });
+    expect(seat?.instance?.id).toBe("primary");
+    seat!.release();
+  });
+
+  it("says there is no session only when no instance has one", async () => {
+    expect(await facebookAnySessionOk({ env, health: health({ primary: MISSING, "backup-1": MISSING }) })).toBe(false);
+    expect(await facebookAnySessionOk({ env, health: health({}) })).toBe(false);
+    // The primary lost its session and the backup has one: the readers keep working.
+    const failover = { env, health: health({ primary: MISSING, "backup-1": VALID }) };
+    expect(await facebookAnySessionOk(failover)).toBe(true);
+    expect((await firstUsableFacebookInstance(failover))?.id).toBe("backup-1");
+  });
+
+  it("starts autos and computadoras on the backup and everything else on the primary", () => {
+    const instances = facebookInstances(env);
+    const first = (owner: string, extra: Record<string, string> = {}) => facebookInstanceOrder(owner, instances, { ...env, ...extra })[0]!.id;
+    expect(first("autos")).toBe("backup-1");
+    expect(first("currency-computadoras")).toBe("backup-1");
+    expect(first("currency-computadoras-hourly-fichas")).toBe("backup-1");
+    expect(first("alquileres")).toBe("primary");
+    expect(first("retail")).toBe("primary");
+    expect(first("currency-armadores")).toBe("primary");
+    // A prefix is a whole word of the owner, not any string that starts like it.
+    expect(first("autosalgo")).toBe("primary");
+    expect(first("alquileres", { FB_PROFILE_PREFER_BACKUP: "alquileres" })).toBe("backup-1");
+    expect(first("autos", { FB_PROFILE_PREFER_BACKUP: "" })).toBe("primary");
+    // Whatever the order, no instance is dropped: the other one is the fallback.
+    expect(facebookInstanceOrder("autos", instances, env).map(item => item.id)).toEqual(["backup-1", "primary"]);
+  });
+});
+
+describe("acquireFacebookSeat with two sessions", () => {
+  const both = () => ({ env, health: health({ primary: VALID, "backup-1": VALID }), ...quiet });
+
+  it("lets two jobs read at the same time, one per session", async () => {
+    const rentals = await acquireFacebookSeat("alquileres", 0, both());
+    const autos = await acquireFacebookSeat("autos", 0, both());
+    expect(rentals?.instance?.id).toBe("primary");
+    expect(autos?.instance?.id).toBe("backup-1");
+    // The case that used to end in «el navegador de Facebook estaba ocupado por otra lectura».
+    const retail = await acquireFacebookSeat("retail", 0, both());
+    expect(retail).toBeNull();
+    rentals!.release();
+    autos!.release();
+  });
+
+  it("takes the other session when the preferred one is busy", async () => {
+    const daily = await acquireFacebookSeat("alquileres", 0, both());
+    const hourly = await acquireFacebookSeat("retail", 0, both());
+    expect(daily?.instance?.id).toBe("primary");
+    expect(hourly?.instance?.id).toBe("backup-1");
+    daily!.release();
+    hourly!.release();
+  });
+
+  it("waits for whichever session frees first", async () => {
+    const one = await acquireFacebookSeat("alquileres", 0, both());
+    const two = await acquireFacebookSeat("autos", 0, both());
+    setTimeout(() => two!.release(), 40);
+    const third = await acquireFacebookSeat("retail", 2_000, { ...both(), pollMs: 10 });
+    expect(third?.instance?.id).toBe("backup-1");
+    one!.release();
+    third!.release();
+  });
+
+  it("gives up after the wait when both stay busy", async () => {
+    const one = await acquireFacebookSeat("alquileres", 0, both());
+    const two = await acquireFacebookSeat("autos", 0, both());
+    const started = Date.now();
+    expect(await acquireFacebookSeat("retail", 60, { ...both(), pollMs: 10 })).toBeNull();
+    expect(Date.now() - started).toBeLessThan(1_500);
+    one!.release();
+    two!.release();
+  });
+
+  it("says in the log when a reader goes to the backup, and only then", async () => {
+    const lines: string[] = [];
+    const options = { env, health: health({ primary: VALID, "backup-1": VALID }), log: (line: string) => lines.push(line) };
+    const primary = await acquireFacebookSeat("alquileres", 0, options);
+    expect(lines).toEqual([]);
+    const backup = await acquireFacebookSeat("autos", 0, options);
+    expect(lines).toEqual(["[facebook] autos: leyendo con la sesión backup-1"]);
+    primary!.release();
+    backup!.release();
+  });
+});
+
+describe("acquireFacebookSeat when the health reports cannot be trusted", () => {
+  it("still tries the primary, as before, when no instance reports a session", async () => {
+    // The monitor has said `invalid` for hours while every read worked: the login page decides.
+    const seat = await acquireFacebookSeat("retail", 0, { env, health: health({}), ...quiet });
+    expect(seat?.instance?.id).toBe("primary");
+    seat!.release();
+  });
+
+  it("never sends a reader to a backup whose session is not valid, even with the primary busy", async () => {
+    const options = { env, health: health({ primary: VALID, "backup-1": MISSING }), ...quiet };
+    const holder = await acquireFacebookSeat("alquileres", 0, options);
+    expect(await acquireFacebookSeat("autos", 0, options)).toBeNull();
+    holder!.release();
+  });
+
+  it("is the single-browser behaviour when backups are switched off", async () => {
+    const options = { env: { ...env, FB_PROFILE_BACKUPS: "0" }, health: health({ primary: VALID, "backup-1": VALID }), ...quiet };
+    const holder = await acquireFacebookSeat("autos", 0, options);
+    expect(holder?.instance?.id).toBe("primary");
+    expect(await acquireFacebookSeat("alquileres", 0, options)).toBeNull();
+    holder!.release();
+  });
+});

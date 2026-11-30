@@ -28,8 +28,8 @@ import { readComputerSpecs } from "./classes/computadoras/specs";
 import { countPublished, loadFacebookDetails, loadMeta, loadOpportunityCandidates, loadParts, loadRawListings, pruneRawListings, publish, saveFacebookDetails, saveMeta, saveRawListings } from "./classes/computadoras/store";
 import { median, round } from "./classes/computadoras/text";
 import { COMPUTER_FRESH_DAYS, COMPUTER_META_ID, isMachineKind, type ComputerCatalogRow, type ComputerMeta, type FacebookComputerDetail, type PartObservation, type PartRow, type Preset, type NotebookReport, type RawComputerListing, type SourceRun, NOTEBOOK_REPORT_ID } from "./classes/computadoras/types";
-import { FB_ITEM_URL, FacebookSessionError, connectFacebookBrowser, facebookSessionOk, readFacebookPageTexts, sleep } from "./classes/facebook/browser";
-import { acquireFacebookProfile } from "./classes/facebook/lock";
+import { FB_ITEM_URL, FacebookSessionError, connectFacebookBrowser, readFacebookPageTexts, sleep } from "./classes/facebook/browser";
+import { acquireFacebookSeat, facebookAnySessionOk } from "./classes/facebook/instances";
 import { readMarketplaceSearches } from "./classes/facebook/search";
 
 const number = (name: string, fallback: number): number => {
@@ -100,15 +100,16 @@ async function readFacebook(fast: boolean, day: string, sources: SourceRun[]): P
 }
 
 async function readFacebookDetails(targets: readonly RawComputerListing[], fast: boolean): Promise<FacebookComputerDetail[]> {
-  if (!targets.length || process.env.COMPUTADORAS_FB_ENABLED === "0" || !(await facebookSessionOk())) return [];
-  const release = await acquireFacebookProfile(fast ? "currency-computadoras-hourly-fichas" : "currency-computadoras-fichas", 8 * 60_000);
-  if (!release) return [];
+  if (!targets.length || process.env.COMPUTADORAS_FB_ENABLED === "0" || !(await facebookAnySessionOk())) return [];
+  const seat = await acquireFacebookSeat(fast ? "currency-computadoras-hourly-fichas" : "currency-computadoras-fichas", 8 * 60_000);
+  if (!seat) return [];
+  const release = seat.release;
   const rows: FacebookComputerDetail[] = [];
   // 40 fichas por hora y 60 en la diaria (como `currency-rentals-detail`, 60 por hora): con miles de
   // avisos de Marketplace, 20 por hora tardaban días en llegar a los que esperan su ficha.
   const deadline = Date.now() + number("COMPUTADORAS_FB_DETAIL_MINUTES", fast ? 11 : 16) * 60_000;
   try {
-    const browser = await connectFacebookBrowser();
+    const browser = await connectFacebookBrowser(seat.instance?.cdpUrl);
     try {
       for (const target of targets) {
         if (Date.now() >= deadline) break;
