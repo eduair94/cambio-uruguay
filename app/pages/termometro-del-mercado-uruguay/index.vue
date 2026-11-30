@@ -546,8 +546,10 @@ useHead(() => ({
 
 <style scoped>
 /* Every text block declares its own top margin (DESIGN.md, The Text Block Owns Its Top Margin). */
-.page :is(p, h1, h2, h3, h4, ul, dl, dd) {
-  margin-top: 0;
+@layer vuetify-overrides.cu-reset {
+  :where(.page) :where(p, h1, h2, h3, h4, ul, dl, dd) {
+    margin-top: 0;
+  }
 }
 
 /* Thermometer: warm = sube, cool = baja, the middle is ink. Fills use the theme tokens; text and
