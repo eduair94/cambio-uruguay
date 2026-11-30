@@ -10,22 +10,17 @@
 // Gated by a shared token. The token comes from runtimeConfig, NOT process.env: under pm2 the
 // runtime environment is empty (secrets are baked at build), so a process.env gate would read
 // undefined in production and silently leave this endpoint — which spends Reddit calls and AI
-// tokens on every hit — wide open.
+// tokens on every hit — wide open. Unset token -> 503 (requireSharedToken fails closed).
 //
 // It must do EVERYTHING the task does, or it stops being a faithful trigger: it silently skipped
 // the scam radar once, and the radar shipped empty.
 import { refreshRedditSentiment } from '../../utils/redditSentimentStore'
 import { refreshScamRadar } from '../../utils/scamRadarStore'
 import { refreshRedditTopics } from '../../utils/redditTopicsStore'
+import { requireSharedToken } from '../../utils/requireSharedToken'
 
 export default defineEventHandler(async event => {
-  const required = useRuntimeConfig().redditRefreshToken as string | undefined
-  if (required) {
-    const provided = getHeader(event, 'x-reddit-token') || String(getQuery(event).token || '')
-    if (provided !== required) {
-      throw createError({ statusCode: 401, statusMessage: 'No autorizado' })
-    }
-  }
+  requireSharedToken(event, useRuntimeConfig().redditRefreshToken, 'x-reddit-token')
 
   const q = getQuery(event)
   // `budget` = how many threads to download comments for in this run (0 = no limit, for a

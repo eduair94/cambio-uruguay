@@ -1656,10 +1656,12 @@ export default defineNuxtConfig({
     // at build (pm2 runtime env is empty); unset -> eBay falls back to the
     // best-effort HTML scrape (which currently yields nothing).
     ebayApiUrl: process.env.EBAY_ITEM_API_URL || '',
-    // Optional shared-secret gate for POST /api/drivers/ingest (manual/cron
-    // trigger for the daily driver ingest). Unset -> endpoint is open, mirroring
-    // /api/blog/generate's NUXT_BLOG_GENERATE_TOKEN pattern.
+    // Shared-secret gate for POST /api/drivers/ingest and /api/analysis/backfill
+    // (server/utils/requireSharedToken.ts). Unset -> both routes answer 503: fail closed.
     driversIngestToken: process.env.NUXT_DRIVERS_INGEST_TOKEN || '',
+    // Same gate for POST /api/blog/generate. It used to read process.env at request time, which is
+    // empty under pm2 here, so the route was open in production. Unset -> 503.
+    blogGenerateToken: process.env.NUXT_BLOG_GENERATE_TOKEN || '',
     // Token compartido con la API (`API_ADMIN_TOKEN` del backend) para las rutas /admin/* de las
     // claves de empresas (server/utils/apiAdmin.ts). Sólo servidor; se hornea en el build.
     apiAdminToken: process.env.NUXT_API_ADMIN_TOKEN || '',
@@ -1698,9 +1700,9 @@ export default defineNuxtConfig({
       userAgent:
         process.env.REDDIT_USER_AGENT || 'nodejs:cambio-uruguay:v1.0 (+https://cambio-uruguay.com)',
     },
-    // Shared secret gating POST /api/reddit-sentiment/refresh (manual backfill). Must live in
-    // runtimeConfig, not process.env: pm2's runtime env is empty here, so a process.env check
-    // would read undefined in prod and leave an endpoint that spends Reddit + AI calls open.
+    // Shared secret gating POST /api/reddit-sentiment/refresh, /api/reddit-topics/refresh and
+    // /api/advertencias-bcu/refresh. Must live in runtimeConfig, not process.env: pm2's runtime env
+    // is empty here, so a process.env check would read undefined in prod. Unset -> 503.
     redditRefreshToken: process.env.NUXT_REDDIT_REFRESH_TOKEN || '',
     // User data store + Firebase Admin (server-only secrets)
     mongoUri: process.env.MONGO_URI || '',

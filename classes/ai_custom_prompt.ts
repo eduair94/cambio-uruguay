@@ -1,0 +1,40 @@
+// `POST /ai/insights` con `type: "custom"`: qué texto libre se acepta y de quién.
+//
+// El texto libre va tal cual al proveedor de IA, que se paga. Lo usan dos clases de clientes:
+//   - el SSR del sitio (where-to-change, faq, news-ai, economy-ai, blog, el respaldo de
+//     `server/utils/ai.ts`), que manda prompts armados de varios KB y llega como IP interna;
+//   - el navegador de un lector, desde la caja de pregunta de la portada (`components/AIInsights.vue`),
+//     sin clave y sin sesión.
+// El segundo existe, así que la ruta no puede exigir clave para `custom`; lo que no puede es servir
+// de proxy abierto de prompts largos. Entonces el techo depende de quién pide (la clasificación de
+// `classes/apikeys/middleware.ts`): IP interna o clave válida, un techo holgado; el resto (`site`,
+// `anonymous` o sin clasificar), una pregunta corta.
+import type { ClientKind } from "./apikeys/middleware";
+
+/** Lo que cabe en la caja de pregunta de la portada (y su `maxlength`). */
+export const PUBLIC_CUSTOM_PROMPT_MAX = 500;
+/** Prompts armados por el propio sitio: titulares + cotizaciones, con margen. */
+export const TRUSTED_CUSTOM_PROMPT_MAX = 50_000;
+
+export function customPromptLimit(kind: ClientKind | undefined): number {
+  return kind === "internal" || kind === "key" ? TRUSTED_CUSTOM_PROMPT_MAX : PUBLIC_CUSTOM_PROMPT_MAX;
+}
+
+/**
+ * Resultado plano (la raíz compila con `strict: false`, donde una unión discriminada por `ok` no
+ * se angosta): `error` presente = rechazado.
+ */
+export interface CustomPromptCheck {
+  prompt?: string;
+  error?: "type" | "length";
+  max: number;
+}
+
+/** Valida `customPrompt` para `type: "custom"`. Ausente o vacío pasa (el servicio usa su pregunta por defecto). */
+export function checkCustomPrompt(value: unknown, kind: ClientKind | undefined): CustomPromptCheck {
+  const max = customPromptLimit(kind);
+  if (value === undefined || value === null || value === "") return { max };
+  if (typeof value !== "string") return { error: "type", max };
+  if (value.length > max) return { error: "length", max };
+  return { prompt: value, max };
+}

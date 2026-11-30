@@ -67,7 +67,8 @@ import {
 import { REGIONAL_COUNTRY_CURRENCY } from "./classes/regional/types";
 import { origins } from "./classes/origins";
 import { redisCache } from "./classes/redis_cache";
-import { createApiKeyMiddleware } from "./classes/apikeys/middleware";
+import { createApiKeyMiddleware, type ApiClientInfo } from "./classes/apikeys/middleware";
+import { checkCustomPrompt } from "./classes/ai_custom_prompt";
 import { apiKeyStore, usageDaysRepo } from "./classes/apikeys/mongo";
 import { adminAuth, registerApiKeyRoutes } from "./classes/apikeys/routes";
 import type { RedisLike } from "./classes/apikeys/counters";
@@ -1682,6 +1683,7 @@ const main = async () => {
    *       Retorna información detallada sobre la última sincronización,
    *       incluyendo resultados por cada origen (casa de cambio),
    *       tiempos de ejecución y errores individuales.
+   *       Requiere el encabezado `X-Admin-Token`.
    *     responses:
    *       200:
    *         description: Información de sincronización
@@ -1700,7 +1702,7 @@ const main = async () => {
    *                 syncFileExists:
    *                   type: boolean
    */
-  server.get("debug/sync", async (req: Request, res: Response): Promise<any> => {
+  server.get("debug/sync", adminAuth(), async (req: Request, res: Response): Promise<any> => {
     try {
       const syncFilePath = "last_sync.txt";
       const syncResultsPath = "last_sync_results.json";
@@ -1758,6 +1760,7 @@ const main = async () => {
    *       Retorna información sobre la conexión a MongoDB,
    *       incluyendo estado de la conexión, nombre de la base de datos,
    *       y conteo de documentos en las colecciones principales.
+   *       Requiere el encabezado `X-Admin-Token`.
    *     responses:
    *       200:
    *         description: Estado de la base de datos
@@ -1771,7 +1774,7 @@ const main = async () => {
    *                 collections:
    *                   type: object
    */
-  server.get("debug/db", async (req: Request, res: Response): Promise<any> => {
+  server.get("debug/db", adminAuth(), async (req: Request, res: Response): Promise<any> => {
     try {
       const dbState = MongooseServer.getConnectionState();
       const response: any = {
@@ -1949,6 +1952,7 @@ const main = async () => {
    *       Retorna información sobre la configuración del servidor,
    *       incluyendo versión de Node.js, tiempo de actividad,
    *       uso de memoria y zona horaria configurada.
+   *       Requiere el encabezado `X-Admin-Token`.
    *     responses:
    *       200:
    *         description: Configuración del servidor
@@ -1966,7 +1970,7 @@ const main = async () => {
    *                 timezone:
    *                   type: string
    */
-  server.get("debug/config", async (req: Request, res: Response): Promise<any> => {
+  server.get("debug/config", adminAuth(), async (req: Request, res: Response): Promise<any> => {
     try {
       const memUsage = process.memoryUsage();
       return res.status(200).json({
@@ -2043,7 +2047,7 @@ const main = async () => {
    *                 description: Casa de cambio para análisis específico
    *               customPrompt:
    *                 type: string
-   *                 description: Pregunta personalizada (solo para type=custom)
+   *                 description: Pregunta personalizada (solo para type=custom). Hasta 500 caracteres sin clave de API.
    *           examples:
    *             market_summary:
    *               summary: Resumen del mercado
@@ -2090,6 +2094,26 @@ const main = async () => {
       throw new ValidationError("Invalid type parameter", createValidationError("type", type || "", validTypes));
     }
 
+    // Free text goes to the paid AI provider as is. The site's SSR (internal IP) and API-key
+    // clients get a roomy cap; anyone else — the home page's question box included — a short
+    // question. Other types never forward it. See classes/ai_custom_prompt.ts.
+    let promptText: string | undefined;
+    if (type === "custom") {
+      const clientKind = (req.res?.locals?.apiClient as ApiClientInfo | undefined)?.kind;
+      const check = checkCustomPrompt(customPrompt, clientKind);
+      if (check.error) {
+        throw new ValidationError("Invalid customPrompt", {
+          error: "invalid_custom_prompt",
+          message:
+            check.error === "type"
+              ? "customPrompt must be a string."
+              : `customPrompt is too long (max ${check.max} characters).`,
+          maxLength: check.max,
+        }, 400);
+      }
+      promptText = check.prompt;
+    }
+
     // Validate language
     const validLanguages = ["es", "en", "pt"];
     const lang = validLanguages.includes(language) ? language : "es";
@@ -2116,7 +2140,7 @@ const main = async () => {
       language: lang,
       currency: currency?.toUpperCase(),
       origin: origin?.toLowerCase(),
-      customPrompt,
+      customPrompt: promptText,
       exchangeData,
       localData,
       date: currentDate,
