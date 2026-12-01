@@ -2,6 +2,7 @@
 // el Markdown de Telegram falla en silencio con un "_" sin cerrar (pasó con las alertas del sitio).
 // El correo lleva el mismo texto y un HTML con cada línea escapada.
 import moment from "moment-timezone";
+import { renderEmail, type EmailBlock } from "../email/template";
 import type { DailyLine, MonitorEvent } from "./events";
 import type { Side } from "./types";
 
@@ -38,13 +39,43 @@ export function escapeHtml(s: string): string {
 const hhmm = (d: Date) => moment(d).tz(ZONE).format("HH:mm");
 const ordinal = (n: number) => `${n}.º`;
 
+/**
+ * Las líneas del mensaje como bloques de la plantilla: cada tramo separado por una línea vacía es un
+ * párrafo, o un título con su lista cuando trae renglones "• ".
+ */
+function linesToBlocks(lines: string[]): EmailBlock[] {
+  const sections: string[][] = [[]];
+  for (const line of lines) {
+    if (line) sections[sections.length - 1].push(line);
+    else if (sections[sections.length - 1].length) sections.push([]);
+  }
+  const blocks: EmailBlock[] = [];
+  for (const section of sections) {
+    const bullets = section.filter((line) => line.startsWith("• "));
+    const rest = section.filter((line) => !line.startsWith("• "));
+    if (bullets.length && rest.length) blocks.push({ type: "heading", text: rest.shift()! });
+    for (const line of rest) blocks.push({ type: "paragraph", content: line });
+    if (bullets.length) blocks.push({ type: "list", items: bullets.map((line) => line.slice(2)) });
+  }
+  return blocks;
+}
+
+// El texto es el mismo que va por Telegram (run.ts manda `text` a sendTelegramText): no se toca. El
+// HTML lo dibuja la plantilla única de los correos del sitio (classes/email/template.ts), que escapa
+// cada línea.
 function toMessage(subject: string, lines: string[]): Message {
   const all = [...lines, "", `Configurar el monitor: ${PANEL_URL}`];
-  return {
-    subject,
-    text: all.join("\n"),
-    html: all.map((line) => (line ? `<p>${escapeHtml(line)}</p>` : "")).join(""),
-  };
+  const firstBullet = lines.find((line) => line.startsWith("• "));
+  const { html } = renderEmail({
+    lang: "es",
+    preheader: firstBullet ? firstBullet.slice(2) : (lines.find(Boolean) ?? subject),
+    title: subject,
+    blocks: [...linesToBlocks(lines), { type: "button", href: PANEL_URL, label: "Configurar el monitor" }],
+    footer: {
+      reason: "Recibís este correo porque activaste el monitor de competencia en cambio-uruguay.com.",
+    },
+  });
+  return { subject, text: all.join("\n"), html };
 }
 
 function eventLine(e: Exclude<MonitorEvent, { kind: "daily" }>, name: NameOf): string {

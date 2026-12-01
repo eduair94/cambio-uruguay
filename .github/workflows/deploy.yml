@@ -314,6 +314,8 @@ jobs:
               - 'classes/apikeys/validate.ts'
               - 'classes/monitor/types.ts'
               - 'classes/monitor/access.ts'
+              # emailTemplateParity.test.ts compara la plantilla de correos del backend con app/utils/emailTemplate.ts
+              - 'classes/email/template.ts'
               - 'classes/equipar/registry.ts'
               - 'classes/usefulapps/catalog.ts'
               # productosVidaParity.test.ts compara claves, orden, label y mlQueries[0] con app/utils/productosVidaCatalog.ts

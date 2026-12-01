@@ -16,6 +16,7 @@ import {
   type AdFreeProvider,
   type DonationStatus,
 } from '../../utils/adFree'
+import { adFreeThanksEmail } from '../../utils/transactionalEmails'
 import { checkAgainstOrder, type ProviderPayment } from './adFreeMapping'
 import { isComplimentaryAdFree } from './adFreeOwners'
 import { connectDb } from './db'
@@ -183,23 +184,13 @@ async function notify(
   if (!user?.email) return
   const siteUrl = String(useRuntimeConfig().public.siteUrl || 'https://cambio-uruguay.com')
   const page = `${siteUrl}/cuenta/sin-publicidad`
-  const untilText = dateEs(until)
   await sendMail({
     to: user.email,
-    subject: 'Gracias por tu aporte: tu cuenta no tiene anuncios',
-    text:
-      `Gracias por apoyar Cambio Uruguay.\n\n` +
-      `Recibimos tu aporte de ${formatAdFreeAmount(p.amount, p.currency)} por ${provider}. ` +
-      `Tu cuenta no tiene anuncios hasta el ${untilText}, en todos los dispositivos donde inicies sesión.\n\n` +
-      `No es una suscripción: no se renueva sola y no vamos a cobrarte nada más.\n\n` +
-      `El comprobante del pago te lo manda ${provider}. Tus aportes: ${page}\n\n` +
-      `Si querés que te devolvamos el aporte, respondé este correo dentro de los 5 días hábiles.`,
-    html:
-      `<p>Gracias por apoyar Cambio Uruguay.</p>` +
-      `<p>Recibimos tu aporte de <strong>${formatAdFreeAmount(p.amount, p.currency)}</strong> por ${provider}. ` +
-      `Tu cuenta no tiene anuncios hasta el <strong>${untilText}</strong>, en todos los dispositivos donde inicies sesión.</p>` +
-      `<p>No es una suscripción: no se renueva sola y no vamos a cobrarte nada más.</p>` +
-      `<p>El comprobante del pago te lo manda ${provider}. <a href="${page}">Ver tus aportes</a>.</p>` +
-      `<p>Si querés que te devolvamos el aporte, respondé este correo dentro de los 5 días hábiles.</p>`,
+    ...adFreeThanksEmail({
+      amount: formatAdFreeAmount(p.amount, p.currency),
+      provider,
+      until: dateEs(until),
+      pageUrl: page,
+    }),
   })
 }
