@@ -73,10 +73,10 @@
            shows the matching-language post, always links the profile). -->
       <VCard class="medium-section my-8 pa-6" variant="flat">
         <div class="d-flex align-center ga-2 mb-2">
-          <VIcon color="white">$medium</VIcon>
-          <h2 class="text-h6 font-weight-bold text-white mb-0">{{ $t('mediumPosts.title') }}</h2>
+          <VIcon>$medium</VIcon>
+          <h2 class="text-h6 font-weight-bold mb-0">{{ $t('mediumPosts.title') }}</h2>
         </div>
-        <p class="text-body-2 text-grey-lighten-1 mb-4">{{ $t('mediumPosts.subtitle') }}</p>
+        <p class="text-body-2 text-medium-emphasis mb-4">{{ $t('mediumPosts.subtitle') }}</p>
         <div class="d-flex flex-wrap ga-2">
           <VBtn
             v-if="mediumPost"
@@ -89,13 +89,7 @@
             <VIcon start>$medium</VIcon>
             {{ $t('mediumPosts.cta') }}
           </VBtn>
-          <VBtn
-            :href="mediumProfile"
-            target="_blank"
-            rel="noopener noreferrer"
-            color="white"
-            variant="outlined"
-          >
+          <VBtn :href="mediumProfile" target="_blank" rel="noopener noreferrer" variant="outlined">
             {{ $t('mediumPosts.profile') }}
           </VBtn>
         </div>
@@ -103,8 +97,8 @@
 
       <!-- CTA -->
       <VCard class="cta-blog my-8 pa-6 text-center" variant="flat">
-        <h2 class="text-h6 font-weight-bold mb-2 text-white">Mirá la cotización en tiempo real</h2>
-        <p class="text-body-2 text-grey-lighten-1 mb-4">
+        <h2 class="text-h6 font-weight-bold mb-2">Mirá la cotización en tiempo real</h2>
+        <p class="text-body-2 text-medium-emphasis mb-4">
           Compará el dólar en más de 40 casas de cambio o leé las noticias del día.
         </p>
         <div class="d-flex justify-center flex-wrap ga-2">
@@ -249,9 +243,11 @@ useHead({
   border: 1px solid rgba(33, 150, 243, 0.28);
   border-radius: 12px;
 }
+/* Both blocks wore white text on a translucent fill, written for the dark theme: in light the
+   title measured 1.07:1 against its card (axe, 2026-11-30). Theme ink and theme-relative fills. */
 .medium-section {
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(var(--v-theme-on-surface), 0.04);
+  border: 1px solid rgba(var(--v-theme-on-surface), 0.12);
   border-radius: 12px;
 }
 </style>

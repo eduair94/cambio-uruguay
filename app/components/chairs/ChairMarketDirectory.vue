@@ -188,17 +188,11 @@ STORY: Set a budget and a type, watch the count fall, open the chair that fits.
                 >
                   <!-- Five 15px glyphs eat 75px of a 129px card on a phone and push the review
                        count out: below 600px one star marks the metric and the number carries it. -->
-                  <VRating
+                  <StarGlyphs
                     class="d-none d-sm-inline-flex"
-                    :model-value="Math.round((shownStars(product) ?? 0) * 2) / 2"
-                    readonly
-                    half-increments
-                    density="compact"
-                  >
-                    <template #item="{ icon, color }">
-                      <VIcon :icon="icon" :color="color" size="15" />
-                    </template>
-                  </VRating>
+                    :value="Math.round((shownStars(product) ?? 0) * 2) / 2"
+                    size="15"
+                  />
                   <VIcon class="d-sm-none" :icon="starIcons(shownStars(product))[0]" size="15" />
                 </span>
                 <span v-if="shownStars(product) !== null" class="stars-value">
@@ -354,7 +348,6 @@ STORY: Set a budget and a type, watch the count fall, open the chair that fits.
 </template>
 
 <script setup lang="ts">
-import { VRating } from 'vuetify/components'
 import {
   CHAIR_SHARE_QUERY_KEYS,
   chairFiltersFromQuery,

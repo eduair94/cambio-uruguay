@@ -262,6 +262,11 @@ slabs use the shared `.on-dark` treatment.
 
 **The Link Token Rule.** Blue text below 16px uses `rgb(var(--v-theme-link))`. `--v-theme-primary`
 is for fills, strokes, and focus rings — as small text on a tinted panel it fails AA.
+Where a component still writes it as text (`color="primary"` on an outlined chip, a text button,
+an icon), `.text-primary` and `.text-error` are mixed toward the surface's own ink by a ratio set on
+each theme element (`--cu-ink-primary` / `--cu-ink-error` in `critical.css`): raw, they measured
+3.76:1 and 3.65:1 on the navy surface (axe, 2026-11-30). `.text-disabled` is quiet text here, not a
+disabled control, and sits at 60 % of the ink.
 
 **The Map Ramp Is Data Rule.** The map shades, Map No Data and Map Ink are the only literals allowed
 outside the theme tokens, and only inside a map layer: they answer to the tile background, not to
@@ -697,6 +702,23 @@ slot machine.
 - **Never clipped:** a chip keeps its width in a flex row and the text beside it wraps instead,
   and a chip wider than its whole row wraps onto a second line (`legacy-vuetify.css`).
   `npm run audit:chips` sweeps every template for a cut-off label.
+- **A wrapped chip still has room:** `padding-block: 0.25em` (inside every size's own height, so a
+  one-line chip is unchanged), corners at half the chip's own height (a pill on one line, a rounded
+  rectangle on two, never an oval) and a balanced split. Inside `text-no-wrap` it does not wrap.
+
+### Tables
+
+- **Every cell has air above and below:** 12 / 10 / 6 px by density, inside the row's own height,
+  so one-line rows keep their height and a cell that wraps stops touching the row dividers. It is
+  the floor for every `VTable`; `cu-roomy` still adds the generous rhythm for comparison tables.
+- **A column of sentences is not a table:** when most cells of a row are prose, each row is a
+  record card (name, then a label/value list) instead — /tarjetas-sin-recibo-de-sueldo-uruguay.
+
+### Ratings
+
+- **Stars are a figure, not a control:** a read-only rating is `<StarGlyphs>` inside a
+  `role="img"` wrapper whose `aria-label` says the number. `<VRating readonly>` renders a focusable
+  button per star inside that image (axe `nested-interactive`).
 
 ### Links
 
@@ -707,10 +729,11 @@ slot machine.
   bare `underline`, whose shorthand resets the line to a thick full-colour bar.
 - **Icons:** a link's line never runs under its icons. Inside a link a `.v-icon` is an
   inline-block, which a propagated line does not reach; Vuetify's own flex icon received it.
-- **Pointer:** the line is inked in. A hairline one pixel thick, in the text's own colour at 72 %,
-  starts a few pixels low and transparent and settles under the text in 0.24 s on `EASE_FEEDBACK`.
-  It is the engraving's register applied to type: a fine line that arrives, never the browser's
-  underline switched on. A link already underlined re-inks the same way.
+- **Pointer:** a still hairline. One pixel thick, in the text's own colour at 72 %, 0.2em under
+  the baseline, there the moment the pointer arrives. No motion: until 2026-11-30 the line slid up
+  and faded in (`cu-ink-in`), and the owner found it ugly on every link of the site. A link already
+  underlined at rest just darkens its line. A link that stands on its own as a whole row (a list of
+  "Seguí leyendo") takes no line at all: the row tints and its arrow steps forward.
 - **Touch:** nothing sticks. `:hover` stays applied after a tap, which left the title of a card
   underlined under the finger; on a screen without hover the line is not drawn at all and the
   press answers with the browser's tap highlight, tinted Action Blue.
@@ -718,12 +741,12 @@ slot machine.
 
 **The Ink Line Rule.** A page declares *which* element takes the line and nothing about the line:
 its hover rule is `text-decoration: var(--cu-link-hover, underline)`, one declaration. The token
-(`underline` with a pointer, `none` on touch), the drawing (`@keyframes cu-ink-in`) and the tap
-highlight live once in `critical.css`. Before 2026-11-30 the site had 198 hover rules, one per
-page, each switching on a bare `underline`; `tests/unit/linkHoverToken.test.ts` fails on a new
-one. The same holds at rest with `--cu-link-line` and `tests/unit/linkRestToken.test.ts`.
-Thickness, offset and colour are not a page's to set on hover — the animation holds them, and
-it sits above every declaration a page could write.
+(`underline` with a pointer, `none` on touch), the line's thickness, colour and offset, and the tap
+highlight live once in `critical.css`, as `!important` declarations in the lowest cascade layer, so
+they sit above every declaration a page could write. Before 2026-11-30 the site had 198 hover rules,
+one per page, each switching on a bare `underline`; `tests/unit/linkHoverToken.test.ts` fails on a
+new one. The same holds at rest with `--cu-link-line` and `tests/unit/linkRestToken.test.ts`, which
+also fails if a link's line is ever animated again.
 
 ### Cards / Containers
 

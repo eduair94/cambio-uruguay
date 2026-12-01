@@ -28,6 +28,37 @@
  * the cards track light/dark automatically.
  */
 /* ───────────────────────────────────────────────────────────────────────────
+ * Every table cell has room above and below its text, by default.
+ *
+ * Vuetify sizes a cell with `height` and `padding: 0 16px`: the height centres ONE line, and
+ * the moment a cell wraps (a sentence in a comparison table) its first and last line sit flat
+ * on the row dividers. The owner read it on /tarjetas-sin-recibo-de-sueldo-uruguay on desktop,
+ * 2026-11-30: «sin espacio en tabla vertical queda difícil la lectura». `cu-roomy` fixed it
+ * only where a page remembered to ask (23 files); this is the floor for all of them.
+ *
+ * The padding sits INSIDE each density's own height (a 52px comfortable row holds a 20px line
+ * plus 2 × 10px with room to spare), so a one-line row keeps its exact height and only a cell
+ * that wraps grows. In the overrides layer: it beats Vuetify's component CSS and loses to a
+ * page's `py-*` utility and to `cu-roomy` / `cu-mobile-cards`, which keep their own values.
+ * ─────────────────────────────────────────────────────────────────────────── */
+@layer vuetify-overrides.cu-tables {
+  .v-table > .v-table__wrapper > table > tbody > tr > td,
+  .v-table > .v-table__wrapper > table > thead > tr > th {
+    padding-block: 12px;
+  }
+
+  .v-table--density-comfortable > .v-table__wrapper > table > tbody > tr > td,
+  .v-table--density-comfortable > .v-table__wrapper > table > thead > tr > th {
+    padding-block: 10px;
+  }
+
+  .v-table--density-compact > .v-table__wrapper > table > tbody > tr > td,
+  .v-table--density-compact > .v-table__wrapper > table > thead > tr > th {
+    padding-block: 6px;
+  }
+}
+
+/* ───────────────────────────────────────────────────────────────────────────
  * `cu-roomy` — vertical rhythm for a DESKTOP table whose cells are more than
  * one line.
  *
