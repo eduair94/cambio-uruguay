@@ -4,9 +4,10 @@ cada proyecto con lo que dice SU PROPIA web (no lo que se dijo de él en Reddit)
 sepa cómo mandar el suyo.
 FIRST VIEWPORT: Migas, título, la respuesta en un párrafo (cuántos, cuáles, de dónde sale la
 lista) y los atajos. Las tarjetas por categoría abajo.
-FORM: Lectura. Lista editorial estática (utils/appsHechasEnUruguay.ts): sin job, sin base, todo
-se dibuja en el servidor. El único elemento interactivo propio es el buzón de sugerencias que el
-sitio ya tiene.
+FORM: Lectura. Lista editorial servida desde la base del app (`hechasenuyapps`, /api/apps-hechas,
+desde el 1/12/2026); cada tarjeta lleva a su ficha (/apps-hechas-en-uruguay/<slug>) con cómo
+funciona y capturas. Todo se dibuja en el servidor. El único elemento interactivo propio es el buzón
+de sugerencias que el sitio ya tiene.
 -->
 <template>
   <VContainer class="ah-page py-6 py-md-10">
@@ -22,8 +23,8 @@ sitio ya tiene.
       <p class="ah-eyebrow">Lista revisada a mano</p>
       <h1 class="ah-title">Apps hechas en Uruguay por desarrolladores independientes</h1>
       <p class="ah-lead">
-        {{ HECHAS_EN_UY.length }} apps, webs y herramientas que hacen desarrolladores uruguayos por
-        su cuenta, en {{ groups.length }} categorías: entre ellas, un buscador de ropa en más de 400
+        {{ items.length }} apps, webs y herramientas que hacen desarrolladores uruguayos por su
+        cuenta, en {{ groups.length }} categorías: entre ellas, un buscador de ropa en más de 400
         tiendas de acá, una app con el dólar y la nafta del día y la caja de un almacén. La lista
         empezó con un
         <a v-bind="threadLink">hilo de {{ HECHAS_EN_UY_THREAD.subreddit }} del {{ threadLabel }}</a>
@@ -34,7 +35,7 @@ sitio ya tiene.
       <div class="ah-stats">
         <StatTile
           label="Proyectos"
-          :value="String(HECHAS_EN_UY.length)"
+          :value="String(items.length)"
           :note="`en ${groups.length} categorías`"
         />
         <StatTile
@@ -46,6 +47,10 @@ sitio ya tiene.
       </div>
       <ContentTaskLinks label="En esta página" :items="taskLinks" />
     </header>
+
+    <VAlert v-if="unavailable" type="warning" variant="tonal" class="ah-block">
+      No pudimos cargar la lista en este momento. Probá de nuevo en unos minutos.
+    </VAlert>
 
     <section
       v-for="group in groups"
@@ -62,6 +67,21 @@ sitio ya tiene.
       <ul class="ah-grid">
         <li v-for="item in group.items" :key="item.id">
           <SurfaceCard :id="item.id" stretch class="ah-card">
+            <NuxtLink
+              v-if="thumbOf(item)"
+              :to="fichaPath(item)"
+              class="ah-card__thumb"
+              :aria-label="`Cómo funciona ${item.name}`"
+            >
+              <img
+                :src="thumbOf(item)!.src"
+                :alt="thumbOf(item)!.alt"
+                :width="thumbOf(item)!.w"
+                :height="thumbOf(item)!.h"
+                loading="lazy"
+                decoding="async"
+              />
+            </NuxtLink>
             <div class="ah-card__head">
               <UsefulAppsIcon :name="item.name" :size="48" />
               <div class="ah-card__title">
@@ -96,13 +116,22 @@ sitio ya tiene.
             <template #footer>
               <div class="ah-card__actions">
                 <VBtn
+                  :to="fichaPath(item)"
+                  color="primary"
+                  variant="flat"
+                  prepend-icon="mdi-information-outline"
+                  :aria-label="`Cómo funciona ${item.name}`"
+                >
+                  Cómo funciona
+                </VBtn>
+                <VBtn
                   v-for="(link, index) in linksOf(item).site"
                   :key="link.href"
                   :href="link.href"
                   target="_blank"
                   rel="noopener"
                   color="primary"
-                  :variant="index === 0 ? 'flat' : 'text'"
+                  :variant="index === 0 ? 'tonal' : 'text'"
                   :prepend-icon="link.icon"
                   :aria-label="link.ariaLabel"
                 >
@@ -115,7 +144,7 @@ sitio ya tiene.
                   target="_blank"
                   rel="noopener noreferrer nofollow"
                   color="primary"
-                  :variant="linksOf(item).site.length ? 'tonal' : 'flat'"
+                  variant="tonal"
                   :prepend-icon="link.icon"
                   :aria-label="link.ariaLabel"
                 >
@@ -214,19 +243,18 @@ sitio ya tiene.
 
 <script setup lang="ts">
 import {
-  HECHAS_EN_UY,
-  HECHAS_EN_UY_FAQ,
   HECHAS_EN_UY_PLATFORM_ICONS,
   HECHAS_EN_UY_PLATFORM_LABELS,
   HECHAS_EN_UY_THREAD,
-  HECHAS_EN_UY_VERIFIED_AT,
   type HechaEnUy,
+  type HechaEnUyPublic,
   hechasEnUyByCategory,
+  hechasEnUyFaq,
   hechasEnUyLinks,
   hechasEnUyOriginLine,
+  hechasEnUyVerifiedAt,
   hechasEnUyWithStore,
 } from '~/utils/appsHechasEnUruguay'
-import type { FaqItem } from '~/utils/faqAnswers'
 import { usefulAppsLongDate } from '~/utils/usefulAppsStores'
 
 const localePath = useLocalePath()
@@ -234,18 +262,37 @@ const BASE_PATH = '/apps-hechas-en-uruguay'
 // Literal y absoluta, nunca armada con localePath: las copias /en/ y /pt/ apuntan a la española.
 const canonicalUrl = 'https://cambio-uruguay.com/apps-hechas-en-uruguay'
 
-const groups = hechasEnUyByCategory()
-const withStore = hechasEnUyWithStore()
-const verifiedLabel = usefulAppsLongDate(HECHAS_EN_UY_VERIFIED_AT)
-const verifiedShort = verifiedLabel.replace(/ de \d{4}$/, '')
+// La lista viene de la base (/api/apps-hechas). Sin base y sin snapshot del proceso: lista vacía con
+// `unavailable`, la página lo dice y esa respuesta no se indexa.
+const { data } = await useFetch<{ items: HechaEnUyPublic[]; unavailable: boolean }>(
+  '/api/apps-hechas',
+  { key: 'apps-hechas', default: () => ({ items: [], unavailable: false }) }
+)
+const items = computed(() => data.value?.items ?? [])
+const unavailable = computed(() => Boolean(data.value?.unavailable))
+
+const groups = computed(() => hechasEnUyByCategory(items.value))
+const withStore = computed(() => hechasEnUyWithStore(items.value))
+const verifiedLabel = computed(() =>
+  items.value.length ? usefulAppsLongDate(hechasEnUyVerifiedAt(items.value)) : ''
+)
+const verifiedShort = computed(() => verifiedLabel.value.replace(/ de \d{4}$/, ''))
 const threadLabel = usefulAppsLongDate(HECHAS_EN_UY_THREAD.date)
-const linksById = new Map(HECHAS_EN_UY.map(item => [item.id, hechasEnUyLinks(item)]))
-const faqItems = HECHAS_EN_UY_FAQ as FaqItem[]
+const linksById = computed(() => new Map(items.value.map(item => [item.id, hechasEnUyLinks(item)])))
+const faqItems = computed(() => hechasEnUyFaq(items.value))
 // El hilo se cita como fuente: sin nofollow, igual que los proyectos (sólo noopener).
 const threadLink = { href: HECHAS_EN_UY_THREAD.url, target: '_blank', rel: 'noopener' }
 
 function linksOf(item: HechaEnUy) {
-  return linksById.get(item.id) ?? hechasEnUyLinks(item)
+  return linksById.value.get(item.id) ?? hechasEnUyLinks(item)
+}
+
+function fichaPath(item: HechaEnUy): string {
+  return localePath(`${BASE_PATH}/${item.id}`)
+}
+
+function thumbOf(item: HechaEnUyPublic) {
+  return item.shots.find(shot => shot.kind === 'desktop') ?? null
 }
 
 const taskLinks = [
@@ -258,7 +305,9 @@ const taskLinks = [
 // 37 + 17 de « | Cambio Uruguay» = 54: la consulta de cabeza y el ángulo que la separa de apps útiles.
 const title = 'Apps uruguayas de devs independientes'
 // Abre con tres proyectos concretos (cada dato sale de su propia web) y no con Carpincho, que hace
-// lo mismo que este sitio. «nueve más» = HECHAS_EN_UY.length − 3: lo ata el test de la página.
+// lo mismo que este sitio. «nueve más» = las 12 del 1/12/2026 − 3. Con la base como fuente, el
+// número queda viejo con la primera app nueva: el 2026-12-19 (cierra la ventana de medición de la
+// fila apps-hechas-en-uruguay-pagina-propia) pasa a una versión sin conteo.
 const description =
   'Luce (ropa de más de 400 tiendas uruguayas), Subtitio (subtítulos con IA), Kiosko.uy (caja para almacenes) y nueve más, hechos por desarrolladores de acá.'
 
@@ -270,6 +319,7 @@ defineOgImageComponent('Cambio', {
 
 useSeoMeta({
   title: () => `${title} | Cambio Uruguay`,
+  robots: () => (unavailable.value ? 'noindex, follow' : undefined),
   description,
   ogTitle: title,
   ogDescription: description,
@@ -310,12 +360,12 @@ useHead(() => ({
           {
             '@type': 'ItemList',
             name: 'Apps hechas en Uruguay',
-            numberOfItems: HECHAS_EN_UY.length,
-            itemListElement: HECHAS_EN_UY.map((item, index) => ({
+            numberOfItems: items.value.length,
+            itemListElement: items.value.map((item, index) => ({
               '@type': 'ListItem',
               position: index + 1,
               name: item.name,
-              url: `${canonicalUrl}#${item.id}`,
+              url: `${canonicalUrl}/${item.id}`,
             })),
           },
         ],
@@ -495,5 +545,20 @@ useHead(() => ({
 }
 .ah-share {
   margin-top: 32px;
+}
+.ah-card__thumb {
+  display: block;
+  margin: -4px -4px 12px;
+  overflow: hidden;
+  border-radius: 10px;
+  border: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
+  aspect-ratio: 16 / 10;
+}
+.ah-card__thumb img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top center;
 }
 </style>
