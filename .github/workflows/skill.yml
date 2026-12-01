@@ -85,12 +85,16 @@ jobs:
           set +e
           python -I scripts/cambio-uruguay.py market alquiler --bedrooms 9 > out.json; code=$?
           test "$code" = 1 || { echo "usage error exit $code"; exit 1; }
-          # /usage is no-store: a cached route can answer 200 without looking at the key.
-          CAMBIO_URUGUAY_API_KEY=cu_bogus python -I scripts/cambio-uruguay.py usage > out.json; code=$?
+          python -I scripts/cambio-uruguay.py history nope USD > out.json; code=$?
           set -e
           cat out.json
-          test "$code" = 2 || { echo "bad key exit $code"; exit 1; }
-          python -c "import json; assert 'CAMBIO_URUGUAY_API_KEY' in json.load(open('out.json'))['error']"
+          test "$code" = 2 || { echo "API error exit $code"; exit 1; }
+          python -c "import json; assert 'valid' in json.load(open('out.json'))['error']"
+      - name: No environment variables and no keys
+        # SkillSpector (claude-code-templates) scores any env var that reaches urlopen as CRITICAL.
+        # The script needs neither: keep it that way.
+        run: |
+          ! grep -nE 'os\.environ|getenv|API_KEY|X-API-Key' skills/cambio-uruguay/scripts/cambio-uruguay.py
 
   release:
     name: Publish zip

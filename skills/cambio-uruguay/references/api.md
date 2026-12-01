@@ -21,7 +21,7 @@ Dos hosts, los dos JSON, sólo GET, sin clave y con CORS abierto.
 | `houses` | `GET api /localData` | nombre, web, departamentos, ficha del BCU |
 | `figures` | `GET api /uy-figures` | salario mínimo, BPC, boleto, inflación, con fuentes |
 | `fuel` | `GET api /combustibles` | precios de ANCAP vigentes e histórico mensual |
-| `usage` | `GET api /usage` | plan, límites y consumo (anónimo sin clave) |
+| `usage` | `GET api /usage` | límite anónimo y consumo de hoy de esta IP |
 | `rentals` | `GET site /api/datos/alquileres` | `departamento, barrio, tipo, dormitorios (mínimo), moneda, precioMin, precioMax, mascotas=1, amueblado=1, q, orden (recientes, precio, precio-desc, metros, baja), pagina (1–50), porPagina (≤24)` |
 | `cars` | `GET site /api/datos/autos` | `marca, modelo (slug marca-modelo), anioMin, anioMax, kmMax, precioMinUsd, precioMaxUsd, combustible, caja, departamento, vendedor (dealer, private), q, orden (price_asc, price_desc, km_asc, year_desc), pagina, porPagina` |
 | `car-prices SLUG` | `GET site /api/datos/autos/precios` | `modelo, anio, minimo (≥5), nivel (todos, anio, version), formato (json, csv)` |
@@ -56,12 +56,11 @@ Otras rutas útiles con `call`: `/regional` (AR, BR, PY, CL, BO), `/regional/com
 | Parámetro inválido en `/api/datos` | 400 `{error: true, statusMessage}` | leer el mensaje y corregir |
 | Origen inválido | 400 `{error, parameter, validValues}` | elegir de `validValues` (o `houses`) |
 | Ruta inexistente | 404 HTML `Cannot GET …` | revisar la ruta en el Swagger |
-| Clave mal formada o desconocida | 401 `{error: "invalid_api_key", message}` aun en rutas libres | corregir la clave o borrar la variable |
 | Límite | 429 + `Retry-After` | el script espera una vez (≤ 60 s); después, esperar un minuto |
 | Ficha inexistente | 404 `{statusMessage}` | el aviso ya no está |
 
 Cabeceras de límite: `X-Plan`, `X-RateLimit-Limit`, `X-RateLimit-Remaining`, `X-RateLimit-Reset`.
-Sin clave: 600/min y 20.000/día por IP. Planes: https://cambio-uruguay.com/empresas.
+Sin clave: 600/min y 20.000/día por IP. El script no manda claves.
 
 ## curl
 
@@ -70,5 +69,5 @@ curl -s https://api.cambio-uruguay.com/ | head -c 400
 curl -s "https://api.cambio-uruguay.com/evolution/brou/USD?period=1"
 curl -s "https://cambio-uruguay.com/api/datos/alquileres?departamento=Montevideo&barrio=Pocitos&dormitorios=2&precioMax=35000"
 curl -s "https://cambio-uruguay.com/api/datos/autos/precios?modelo=chevrolet-onix&anio=2019"
-curl -s -H "X-API-Key: $CAMBIO_URUGUAY_API_KEY" https://api.cambio-uruguay.com/usage
+curl -s https://api.cambio-uruguay.com/usage
 ```
