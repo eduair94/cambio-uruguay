@@ -244,11 +244,14 @@ describe('el riel: la plantilla del layout', () => {
     expect(attr(rail!, 'placement')).toBe('sidebar')
     expect(hasClass(rail!, 'cu-ad-rail')).toBe(true)
 
-    const closeIndex = containerChildren.findIndex(node =>
+    // La unidad de cierre vive dentro de la columna `.layout-tail` (desde el 1/12/2026), así que
+    // se busca a cualquier profundidad del hijo del contenedor.
+    const holds = (node: (typeof containerChildren)[number]): boolean =>
       elementChildren(node).some(
-        child => child.tag === 'AdSlot' && attr(child, 'placement') === 'content-end'
+        child =>
+          (child.tag === 'AdSlot' && attr(child, 'placement') === 'content-end') || holds(child)
       )
-    )
+    const closeIndex = containerChildren.findIndex(holds)
     expect(closeIndex).toBeGreaterThan(-1)
     expect(closeIndex).toBeLessThan(containerChildren.length - 1)
   })
