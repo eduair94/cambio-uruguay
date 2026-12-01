@@ -4474,6 +4474,23 @@
         "marcas de motos mas vendidas uruguay"
       ],
       "hypothesis": "Pagina nueva, y no de un tema nuevo: el informe del mercado de motos ya se calculaba todos los dias y la mitad no la leia nadie. sync_motos.ts guarda el informe entero en motomarketsnapshots bajo la clave _informe (PublicMotoReport) y del lado del app solo se leia un recorte, motoMarketSummaryOf, que alimenta el bloque 'El mercado en numeros' del directorio con tres listas (cilindrada, tipo y tramos de presupuesto). Quedaban sin publicar las marcas con su mediana, el combustible, quien vende, la depreciacion por modelo (la pendiente de la mediana por año), los modelos de cada tramo y los caveats que escribe el propio job. Autos tiene su pagina de informe desde el 18/9/2026 y motos no tenia ninguna. La proyeccion es campo por campo (utils/motosReport.ts, con su test): el documento vecino de la misma coleccion es la ficha de un modelo y un select ancho publicaria cosas que esta pagina no reviso; un informe a medio calcular no tira la pagina abajo y una mediana en cero nunca se publica como precio. La pagina conserva la fila 'sin dato' de cilindrada en vez de filtrarla, que es lo que hace el recorte del directorio y lo que la regla de la casa pide: la ausencia del dato se declara, no se reparte entre los demas tramos. Y dice en su encabezado que mide OFERTA y no ventas, porque en Uruguay las transferencias de usados no se publican por modelo. La ruta cuelga del directorio y no es una ruta raiz como su gemela de autos para que nazca en el mismo tramo medido de esa familia (DIRECTORIO_PREFIXES ya tiene /motos-usadas-uruguay/) en vez de caer en 'otro' y valer 1x hasta que alguien la liste a mano. Recibe enlace desde el bloque del mercado del directorio y desde el tema de autos y movilidad. Las consultas son las del mercado y de la decision de compra, distintas de las de compra del directorio (fila del 23/11) y de las de tasacion (fila del 30/11). Pagina nueva: el antes es cero; se mira si entra al indice, con que consultas y en que posicion a 28 dias."
+    },
+    {
+      "id": "guias-del-visitante-entran-al-tema-del-dolar",
+      "shippedOn": "2026-12-01",
+      "routes": [
+        "/guias/cajeros-automaticos-uruguay-turistas",
+        "/guias/devolucion-iva-turistas-uruguay"
+      ],
+      "queries": [
+        "cajeros automaticos uruguay tarjeta extranjera",
+        "sacar plata en uruguay con tarjeta del exterior",
+        "comision cajero uruguay turista",
+        "devolucion de iva turistas uruguay",
+        "tax free uruguay",
+        "hoteles sin iva uruguay turistas"
+      ],
+      "hypothesis": "Las dos guías del visitante que no estaban en ningún tema entran a `dolar-y-casas-de-cambio-uruguay`, y con eso pasan de cero enlaces de bloque a 29 cada una (el tema, sus 20 recursos y 8 términos del glosario; medido antes y después sobre las 193 rutas raíz más las 146 guías: cambian exactamente esas dos y ninguna otra, porque el bloque se arma con `hub.resources` y `hub.terms`, nunca con `hub.guides`). Una guía sin tema no es una guía con menos enlaces: `temaVecinosParaRuta` devuelve `[]`, así que no recibe NINGUNO del bloque recíproco y el hub tampoco la lista. El tema no es inventado —la regla que dejó a `propinas-en-uruguay` afuera dos veces—: los TRES enlaces de contenido que las dos recibían en todo el sitio salen de guías de este hub (a la de cajeros la enlazan `pagar-en-dolares-o-pesos-uruguay` y `documentos-para-cambiar-dolares-uruguay`, y a la del IVA `cambiar-dolares-aeropuerto-carrasco`), que es el racimo del visitante que el hub ya tenía armado desde el 2026-11-04. Y el bloque les contesta algo, que es la objeción de propinas: el lector de las dos tiene plata de afuera y necesita pesos, así que los recursos del hub (dónde cambiar, el mapa de sucursales, el conversor, el aeropuerto) son su próximo paso; la de cajeros dice en su propio cuerpo que la alternativa a la doble comisión es cambiar billetes en una casa de cambio. No se tocó título, descripción, H1, cuerpo, URL, canonical ni anuncio de ninguna de las dos, así que lo único que cambia es el enlazado interno: se esperan más impresiones y clics por el enlace recíproco y la tarjeta en `/temas/dolar-y-casas-de-cambio-uruguay`, sin movimiento de snippet. Van en UNA fila porque son UN hueco del mismo hub, no dos decisiones. Pozo `GUIAS_SIN_TEMA` de `temaHuerfanas.test.ts`: 11 → 9. Las dos rutas estaban libres de toda ventana abierta (`npm run seo_debt`) y ningún PR abierto las toca."
     }
   ]
 }

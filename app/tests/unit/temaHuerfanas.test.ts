@@ -446,10 +446,8 @@ describe('ninguna página de lectura queda fuera de todos los temas', () => {
  * (`npx vitest run tests/unit/temaIndex.test.ts -u`). El vínculo queda recíproco solo.
  */
 const GUIAS_SIN_TEMA = [
-  'cajeros-automaticos-uruguay-turistas',
   'cambiar-monedas-poco-comunes-uruguay',
   'criptomonedas-regulacion-impuestos-uruguay',
-  'devolucion-iva-turistas-uruguay',
   'dolar-cripto-usdt-uruguay',
   'dolares-deteriorados-billetes-rechazados-uruguay',
   'horarios-casas-de-cambio-uruguay',
@@ -648,7 +646,64 @@ const GUIAS_SIN_TEMA = [
  *
  * Sólo puede bajar: subirlo es publicar una guía huérfana.
  */
-const DEUDA_MAXIMA_GUIAS = 11
+/**
+ * 11 → 9 el 2026-12-01: `cajeros-automaticos-uruguay-turistas` y `devolucion-iva-turistas-uruguay`
+ * entran a `dolar-y-casas-de-cambio-uruguay`. Son DOS de las cuatro rutas de este pozo que hoy
+ * están libres de toda ventana de medición abierta y que además no están reclamadas por un PR
+ * abierto: de las once, una sigue reservada (`propinas-en-uruguay`, hasta el 2026-12-25) y seis ya
+ * las toca un PR en revisión, así que declararlas otra vez arruinaría las dos mediciones, que es lo
+ * que `AGENTS.md` pide mirar antes de empezar. Las otras dos libres
+ * —`proyeccion-dolar-uruguay-se-puede-predecir` y `tipo-de-cambio-fiscal-dgi-uruguay`— no entran
+ * hoy y el motivo está más abajo.
+ *
+ * Van juntas en UNA fila del libro de cambios porque son UN hueco del mismo hub y no dos cambios,
+ * igual que las dos huérfanas de aduana del 2026-10-26: las dos son el visitante que llega con
+ * plata de afuera, que es el racimo que este hub ya tiene armado desde el 2026-11-04
+ * (`cambiar-dolares-aeropuerto-carrasco`, `pagar-en-dolares-o-pesos-uruguay`,
+ * `documentos-para-cambiar-dolares-uruguay`, `moneda-de-uruguay`,
+ * `billetes-y-monedas-de-uruguay`).
+ *
+ * Y acá el padre no hay que deducirlo, que es la regla que dejó a `propinas-en-uruguay` afuera dos
+ * veces: **los TRES enlaces de contenido que las dos guías recibían en todo el sitio salen de
+ * guías de este hub**. Fuera de su propia ficha de `utils/guides.ts` y de la lista de `/guias`, a
+ * la de cajeros la enlazan `pagar-en-dolares-o-pesos-uruguay` y
+ * `documentos-para-cambiar-dolares-uruguay`, y a la del IVA la enlaza
+ * `cambiar-dolares-aeropuerto-carrasco`. O sea que el vecindario ya las había adoptado a mano y lo
+ * único que faltaba era la pertenencia que hace recíproco el vínculo.
+ *
+ * El bloque les contesta algo, que es la objeción de `propinas-en-uruguay` y la razón por la que
+ * estas dos caen del otro lado de la línea. Ahí la objeción era que `hub.resources` y `hub.terms`
+ * son cotización, spread y casas de cambio, y quien pregunta cuánto dejar en un restorán no
+ * recibiría de eso un vecino útil. El lector de estas dos es, literalmente, alguien que tiene plata
+ * de afuera y necesita pesos uruguayos:
+ *
+ * - La de cajeros dice en su propio cuerpo que la alternativa a la doble comisión es «cambiar
+ *   billetes en una casa de cambio», o sea que su consejo operativo ES la tesis del hub; y sus
+ *   billetes «de 100 en 100» caen al lado de `/donde-conseguir-monedas-uruguay`, que ya es uno de
+ *   sus `resources`.
+ * - La del IVA no es una guía de impuestos del residente —por eso no va a
+ *   `sueldo-trabajo-e-impuestos-uruguay`, que es el IRPF y el recibo de quien vive acá— sino la
+ *   letra chica de cómo paga el no residente: el beneficio existe pagando con tarjeta emitida en
+ *   el exterior y se pierde si paga en efectivo, que es la misma decisión de
+ *   `pagar-en-dolares-o-pesos-uruguay`, ya miembro, y la que su propio `related` enlaza junto con
+ *   la guía del aeropuerto.
+ *
+ * Las dos que quedan libres y no entran hoy no es por falta de tiempo: a las dos les falta el dato
+ * que decide, y elegirles un tema hoy es elegirlo a ciegas.
+ * `proyeccion-dolar-uruguay-se-puede-predecir` tiene los `related` partidos entre los dos hubs que
+ * se la pueden quedar —`/historico` y `/noticias` son de `economia-y-mercado-uruguay`,
+ * `mejor-momento-cambiar-divisas` es de `dolar-y-casas-de-cambio-uruguay`— y
+ * `/por-que-sube-el-dolar`, que es su vecina más cercana, es `resources` de los DOS, así que no hay
+ * vecindario que rompa el empate. Y `tipo-de-cambio-fiscal-dgi-uruguay` es la convención para
+ * facturar (la compra del BROU del día hábil anterior), con `emprender-y-empresa-uruguay` de un
+ * lado —ya lleva `/facturar-en-monotributo-uruguay` y `/cobrar-en-dolares-gastar-en-pesos`— y
+ * `sueldo-trabajo-e-impuestos-uruguay` del otro, que ya lleva `/herramientas/calculadora-irpf`, uno
+ * de sus dos `related` de calculadora. Las dos son decisiones de UNA guía cada una y se declaran en
+ * su propia fila el día que se tomen.
+ *
+ * Sólo puede bajar: subirlo es publicar una guía huérfana.
+ */
+const DEUDA_MAXIMA_GUIAS = 9
 
 describe('ninguna guía queda fuera de todos los temas', () => {
   const sinTema = guides
