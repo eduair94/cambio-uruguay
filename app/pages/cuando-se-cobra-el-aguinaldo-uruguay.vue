@@ -244,11 +244,7 @@
       <p class="section-intro text-medium-emphasis mb-5">
         {{ AGUINALDO_UNREGISTERED.right }}
       </p>
-      <ol class="steps-list">
-        <li v-for="step in AGUINALDO_UNREGISTERED.steps" :key="step" class="text-body-2">
-          {{ step }}
-        </li>
-      </ol>
+      <StepList :steps="AGUINALDO_UNREGISTERED.steps" class="steps-list text-body-2" />
       <p class="section-intro text-body-2 text-medium-emphasis mb-0">
         Las tres puertas, con sus formularios y plazos, están en
         <NuxtLink :to="localePath('/denunciar-trabajo-en-negro-uruguay')"
@@ -641,14 +637,7 @@ useHead(() => ({
 }
 
 .steps-list {
-  padding-left: 1.3rem;
-  margin-top: 0;
   margin-bottom: 16px;
-  max-width: 72ch;
-}
-.steps-list li {
-  margin-bottom: 8px;
-  line-height: 1.55;
 }
 .section-intro a {
   color: var(--cu-primary-ink);

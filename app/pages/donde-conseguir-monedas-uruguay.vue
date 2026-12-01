@@ -74,12 +74,11 @@
     <!-- Step by step -->
     <VCard variant="flat" class="coins-section mb-4 pa-5">
       <h2 class="text-h6 font-weight-bold mb-3">{{ c.ui.stepsTitle }}</h2>
-      <ol class="coins-steps">
-        <li v-for="(step, i) in c.steps" :key="i" class="mb-3">
-          <span class="font-weight-bold">{{ step.name }}.</span>
-          <span class="text-grey-lighten-1"> {{ step.text }}</span>
-        </li>
-      </ol>
+      <StepList class="coins-steps">
+        <StepListItem v-for="(step, i) in c.steps" :key="i" :n="i + 1" :title="step.name">
+          <span class="text-grey-lighten-1">{{ step.text }}</span>
+        </StepListItem>
+      </StepList>
     </VCard>
 
     <!-- FAQ -->
@@ -316,15 +315,6 @@ useHead(() => ({
 
 .coins-sources li {
   font-size: 0.9rem;
-}
-
-.coins-steps {
-  padding-left: 1.25rem;
-  line-height: 1.7;
-}
-
-.coins-steps li {
-  padding-left: 0.25rem;
 }
 
 .coins-sources a {

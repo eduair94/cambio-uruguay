@@ -62,16 +62,18 @@
       </p>
 
       <VCard variant="flat" class="outlined-card pa-5 pa-md-6">
-        <ol class="steps">
-          <li v-for="step in postalSteps" :key="step.title">
-            <div>
-              <strong>{{ step.title }}</strong>
-              <!-- Content is a static, source-controlled catalog; it never contains user input. -->
-              <!-- eslint-disable-next-line vue/no-v-html -->
-              <p v-html="step.text" />
-            </div>
-          </li>
-        </ol>
+        <StepList class="steps">
+          <StepListItem
+            v-for="(step, i) in postalSteps"
+            :key="step.title"
+            :n="i + 1"
+            :title="step.title"
+          >
+            <!-- Content is a static, source-controlled catalog; it never contains user input. -->
+            <!-- eslint-disable-next-line vue/no-v-html -->
+            <p v-html="step.text" />
+          </StepListItem>
+        </StepList>
       </VCard>
 
       <h3 class="text-subtitle-1 font-weight-bold mt-6 mb-2">
@@ -122,16 +124,18 @@
         <h3 class="text-subtitle-1 font-weight-bold mb-2">
           Cómo pasarlo a franquicia antes de pagar
         </h3>
-        <ol class="steps">
-          <li v-for="step in fixToFranchise" :key="step.title">
-            <div>
-              <strong>{{ step.title }}</strong>
-              <!-- Content is a static, source-controlled catalog; it never contains user input. -->
-              <!-- eslint-disable-next-line vue/no-v-html -->
-              <p v-html="step.text" />
-            </div>
-          </li>
-        </ol>
+        <StepList class="steps">
+          <StepListItem
+            v-for="(step, i) in fixToFranchise"
+            :key="step.title"
+            :n="i + 1"
+            :title="step.title"
+          >
+            <!-- Content is a static, source-controlled catalog; it never contains user input. -->
+            <!-- eslint-disable-next-line vue/no-v-html -->
+            <p v-html="step.text" />
+          </StepListItem>
+        </StepList>
       </VCard>
 
       <VAlert type="warning" variant="tonal" density="comfortable" class="mt-3">
@@ -726,36 +730,7 @@ useHead(() => ({
   border-radius: 16px;
 }
 
-.steps {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  counter-reset: declaration-step;
-  display: grid;
-  gap: 20px;
-}
-
-.steps li {
-  counter-increment: declaration-step;
-  display: grid;
-  grid-template-columns: 36px 1fr;
-  gap: 14px;
-}
-
-.steps li::before {
-  content: counter(declaration-step);
-  display: grid;
-  place-items: center;
-  width: 34px;
-  height: 34px;
-  border-radius: 50%;
-  background: rgb(var(--v-theme-primary));
-  color: rgb(var(--v-theme-on-primary));
-  font-weight: 800;
-}
-
 .steps p {
-  margin: 4px 0 0;
   color: rgba(var(--v-theme-on-surface), 0.76);
   font-size: 0.88rem;
   line-height: 1.65;

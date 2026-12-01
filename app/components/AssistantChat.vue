@@ -45,8 +45,8 @@
               >¿Preferís usar tu propia clave de Gemini?</VExpansionPanelTitle
             >
             <VExpansionPanelText>
-              <ol class="key-steps mb-3">
-                <li class="text-body-2">
+              <StepList class="mb-3">
+                <StepListItem :n="1" class="text-body-2">
                   Entrá a
                   <a
                     href="https://aistudio.google.com/apikey"
@@ -56,9 +56,9 @@
                     >Google AI Studio</a
                   >
                   y tocá «Create API key» (gratis, sin tarjeta).
-                </li>
-                <li class="text-body-2">Copiala y pegala acá.</li>
-              </ol>
+                </StepListItem>
+                <StepListItem :n="2" class="text-body-2">Copiala y pegala acá.</StepListItem>
+              </StepList>
               <form class="d-flex flex-column ga-2" @submit.prevent="connectGemini()">
                 <VTextField
                   v-model="keyInput"
@@ -812,12 +812,6 @@ onMounted(async () => {
   border: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
   border-radius: 16px;
   overflow: visible;
-}
-.key-steps {
-  padding-left: 1.2rem;
-}
-.key-steps li {
-  margin-bottom: 4px;
 }
 .pending {
   background: rgba(var(--v-theme-primary), 0.08);

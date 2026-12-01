@@ -82,9 +82,7 @@
           border="start"
         >
           <p class="text-subtitle-1 font-weight-bold mb-2">{{ answer.headline }}</p>
-          <ol v-if="answer.steps.length" class="answer-steps">
-            <li v-for="(step, i) in answer.steps" :key="i">{{ step }}</li>
-          </ol>
+          <StepList v-if="answer.steps.length" :steps="answer.steps" class="answer-steps" />
         </VAlert>
 
         <!-- Relojes corriendo -->
@@ -397,16 +395,6 @@ useHead({
    at 12rem a 390px phone drops to one column instead of splitting the labels. */
 .channel-toggle {
   --cu-btn-grid-min: 12rem;
-}
-
-.answer-steps {
-  padding-left: 1.1rem;
-  line-height: 1.7;
-  margin: 0;
-}
-
-.answer-steps li + li {
-  margin-top: 6px;
 }
 
 .deadlines {

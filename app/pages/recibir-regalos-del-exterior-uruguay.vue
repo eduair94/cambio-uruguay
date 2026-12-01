@@ -305,26 +305,22 @@
         <strong>no presentás factura</strong> ni medio de pago.
       </p>
       <VCard variant="flat" class="panel pa-5">
-        <ol class="step-list">
-          <li v-for="(s, i) in steps" :key="s.title">
-            <span class="step-num">{{ i + 1 }}</span>
-            <div class="step-body">
-              <p class="font-weight-bold mb-2">{{ s.title }}</p>
-              <p class="text-body-2 text-medium-emphasis mb-0">
-                {{ s.text }}
-                <a
-                  v-if="s.link"
-                  :href="s.link.url"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="step-link"
-                  >{{ s.link.label }}
-                  <VIcon size="13">mdi-open-in-new</VIcon>
-                </a>
-              </p>
-            </div>
-          </li>
-        </ol>
+        <StepList>
+          <StepListItem v-for="(s, i) in steps" :key="s.title" :n="i + 1" :title="s.title">
+            <p class="text-body-2 text-medium-emphasis mb-0">
+              {{ s.text }}
+              <a
+                v-if="s.link"
+                :href="s.link.url"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="step-link"
+                >{{ s.link.label }}
+                <VIcon size="13">mdi-open-in-new</VIcon>
+              </a>
+            </p>
+          </StepListItem>
+        </StepList>
       </VCard>
       <p class="text-caption text-medium-emphasis mt-3 mb-0">
         <VIcon size="14" class="mr-1">mdi-file-sign</VIcon>
@@ -1142,35 +1138,6 @@ useHead(() => ({
 }
 
 /* Pasos */
-.step-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-.step-list li {
-  display: grid;
-  grid-template-columns: 28px minmax(0, 1fr);
-  gap: 14px;
-  align-items: start;
-}
-.step-body {
-  min-width: 0;
-}
-.step-num {
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  background: rgb(var(--v-theme-primary));
-  color: rgb(var(--v-theme-on-primary));
-  font-weight: 800;
-  font-size: var(--t-small);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
 .step-link {
   color: rgb(var(--v-theme-link));
   font-weight: 600;

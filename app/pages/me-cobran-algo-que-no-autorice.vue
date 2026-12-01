@@ -28,26 +28,25 @@
         Antes del reclamo de fondo. Ordenado de más a menos certeza jurídica — rescindir el contrato
         y cortar el medio de pago son dos cosas distintas, y hay que hacer las dos.
       </p>
-      <VCard
-        v-for="(action, i) in STOP_ACTIONS"
-        :key="action.id"
-        variant="flat"
-        class="step pa-5 mb-3"
-      >
-        <div class="d-flex align-start ga-3">
-          <div class="step-num">{{ i + 1 }}</div>
-          <div class="flex-grow-1">
-            <div class="d-flex align-center flex-wrap ga-2 mb-2">
-              <span class="text-subtitle-2 font-weight-bold">{{ action.title }}</span>
-              <VChip size="x-small" :color="CERTAINTY_COLOR[action.certainty]" variant="flat">
-                certeza {{ action.certainty }}
-              </VChip>
-            </div>
-            <p class="text-body-2 text-medium-emphasis body-text mb-2">{{ action.detail }}</p>
-            <SourceChips :sources="action.sources" />
-          </div>
-        </div>
-      </VCard>
+      <StepList class="mb-4">
+        <StepListItem
+          v-for="(action, i) in STOP_ACTIONS"
+          :key="action.id"
+          :n="i + 1"
+          :title="action.title"
+        >
+          <VChip
+            size="x-small"
+            :color="CERTAINTY_COLOR[action.certainty]"
+            variant="flat"
+            class="mb-2"
+          >
+            certeza {{ action.certainty }}
+          </VChip>
+          <p class="text-body-2 text-medium-emphasis body-text mb-2">{{ action.detail }}</p>
+          <SourceChips :sources="action.sources" />
+        </StepListItem>
+      </StepList>
       <VAlert type="warning" variant="tonal" density="comfortable" icon="mdi-help-rhombus-outline">
         {{ STOP_ACTIONS_GAP }}
       </VAlert>
@@ -365,7 +364,6 @@ useHead({
   font-weight: 700;
 }
 
-.step,
 .docs,
 .quote-card,
 .trap,
@@ -379,19 +377,6 @@ useHead({
 
 .body-text {
   line-height: 1.7;
-}
-
-.step-num {
-  flex: 0 0 auto;
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  font-weight: 700;
-  font-size: 0.85rem;
-  background: rgb(var(--v-theme-primary));
-  color: rgb(var(--v-theme-on-primary));
 }
 
 /*

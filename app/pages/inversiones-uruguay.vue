@@ -342,9 +342,7 @@
       </div>
 
       <h3 class="text-subtitle-2 font-weight-bold mb-2">Antes de transferir un monto importante</h3>
-      <ol class="gletir-list mb-4">
-        <li v-for="item in GLETIR_SAFETY_ANALYSIS.checklist" :key="item">{{ item }}</li>
-      </ol>
+      <StepList class="mb-4" :steps="GLETIR_SAFETY_ANALYSIS.checklist" />
 
       <CollapsibleSection class="gletir-sources" title="Ver fuentes primarias de este análisis">
         <ul class="inversiones-sources">

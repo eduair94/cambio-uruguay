@@ -47,12 +47,17 @@
         Seis pasos en orden. Los dos primeros son gratis y descartan la mayoría de los autos; el
         tercero es el único documento que hace fe.
       </p>
-      <ol class="cardebt-steps">
-        <li v-for="(step, i) in BEFORE_BUYING_STEPS" :key="i" class="mb-4">
-          <h3 class="text-subtitle-1 font-weight-bold mb-1">{{ step.title }}</h3>
+      <StepList>
+        <StepListItem
+          v-for="(step, i) in BEFORE_BUYING_STEPS"
+          :key="i"
+          :n="i + 1"
+          :title="step.title"
+          title-tag="h3"
+        >
           <p class="text-body-2 cardebt-prose mb-0">{{ step.detail }}</p>
-        </li>
-      </ol>
+        </StepListItem>
+      </StepList>
 
       <ContentTaskLinks
         :label="t('vehicleGuides')"
@@ -695,14 +700,6 @@ useHead(() => ({
   letter-spacing: -0.02em;
   color: var(--cu-primary-ink);
   font-variant-numeric: tabular-nums;
-}
-
-.cardebt-steps {
-  padding-left: 1.25rem;
-}
-.cardebt-steps li::marker {
-  font-weight: 700;
-  color: var(--cu-primary-ink);
 }
 
 .cardebt-covers,

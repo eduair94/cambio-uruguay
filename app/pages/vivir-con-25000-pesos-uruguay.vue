@@ -724,16 +724,17 @@
         ya está ganado y sólo hay que pedir, y al final lo que depende de que otro mida tu hogar,
         que es lo que más demora.
       </p>
-      <VRow class="mb-5">
-        <VCol v-for="(paso, i) in ORDEN_SUGERIDO" :key="paso.titulo" cols="12" md="6" lg="3">
-          <VCard variant="flat" class="step-card pa-5 h-100">
-            <div class="step-n">{{ i + 1 }}</div>
-            <h4 class="text-subtitle-2 font-weight-bold mb-1">{{ paso.titulo }}</h4>
-            <p class="mb-2 text-medium-emphasis">{{ paso.detalle }}</p>
-            <p class="text-caption mb-0">{{ paso.cuando }}</p>
-          </VCard>
-        </VCol>
-      </VRow>
+      <StepList class="mb-5">
+        <StepListItem
+          v-for="(paso, i) in ORDEN_SUGERIDO"
+          :key="paso.titulo"
+          :n="i + 1"
+          :title="paso.titulo"
+        >
+          <p class="mb-2 text-medium-emphasis">{{ paso.detalle }}</p>
+          <p class="text-caption mb-0">{{ paso.cuando }}</p>
+        </StepListItem>
+      </StepList>
 
       <h3 class="text-subtitle-1 font-weight-bold mb-3">Dónde se toca el timbre</h3>
       <VRow>
@@ -770,15 +771,11 @@
     <!-- ── 6. Qué hacer ──────────────────────────────────────────────────── -->
     <section class="mb-12">
       <h2 class="text-h5 font-weight-bold mb-2">Si te acaban de hacer una oferta así</h2>
-      <VRow>
-        <VCol v-for="(q, i) in QUE_HACER" :key="q.titulo" cols="12" md="4">
-          <VCard variant="flat" class="step-card pa-5 h-100">
-            <div class="step-n">{{ i + 1 }}</div>
-            <h3 class="text-subtitle-1 font-weight-bold mb-1">{{ q.titulo }}</h3>
-            <p class="mb-0 text-medium-emphasis">{{ q.detalle }}</p>
-          </VCard>
-        </VCol>
-      </VRow>
+      <StepList>
+        <StepListItem v-for="(q, i) in QUE_HACER" :key="q.titulo" :n="i + 1" :title="q.titulo">
+          <p class="mb-0 text-medium-emphasis">{{ q.detalle }}</p>
+        </StepListItem>
+      </StepList>
     </section>
 
     <!-- La unidad intermedia, antes de las preguntas: mismo corte que FaqSection (ver
@@ -1525,7 +1522,6 @@ useHead(() => ({
 .sentinel-card,
 .results-card,
 .mech-card,
-.step-card,
 .math-card {
   background: rgba(255, 255, 255, 0.03);
   border: 1px solid rgba(255, 255, 255, 0.09);
@@ -1539,8 +1535,7 @@ useHead(() => ({
 .v-theme--light .finding-card,
 .v-theme--light .sentinel-card,
 .v-theme--light .results-card,
-.v-theme--light .mech-card,
-.v-theme--light .step-card {
+.v-theme--light .mech-card {
   background: rgba(0, 0, 0, 0.02);
   border-color: rgba(0, 0, 0, 0.1);
 }
@@ -1652,14 +1647,6 @@ useHead(() => ({
 .math-value.bad {
   color: rgb(var(--v-theme-warning));
   font-size: 1.1rem;
-}
-
-.step-n {
-  font-size: 1.5rem;
-  font-weight: 700;
-  line-height: 1.2;
-  color: var(--cu-primary-ink);
-  font-variant-numeric: tabular-nums;
 }
 
 .num {

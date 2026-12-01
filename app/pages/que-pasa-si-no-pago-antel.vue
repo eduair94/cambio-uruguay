@@ -34,15 +34,15 @@
     <!-- La secuencia primero: es la pregunta. -->
     <section aria-labelledby="secuencia-title" class="mb-6">
       <h2 id="secuencia-title" class="text-h6 font-weight-bold mb-2">Qué pasa, y en qué orden</h2>
-      <VTimeline side="end" density="compact">
-        <VTimelineItem
+      <StepList>
+        <StepListItem
           v-for="(paso, i) in SECUENCIA"
           :key="paso.pregunta"
+          :n="i + 1"
+          :title="paso.pregunta"
           :dot-color="paso.sinPublicar ? 'warning' : 'primary'"
-          size="x-small"
         >
-          <div class="text-subtitle-2 font-weight-bold">{{ i + 1 }}. {{ paso.pregunta }}</div>
-          <p class="text-body-2 mb-1" style="max-width: 64ch">{{ paso.respuesta }}</p>
+          <p class="text-body-2 mb-1">{{ paso.respuesta }}</p>
           <div class="text-caption text-medium-emphasis">
             <VChip
               v-if="paso.sinPublicar"
@@ -63,8 +63,8 @@
               >Fuente</a
             >
           </div>
-        </VTimelineItem>
-      </VTimeline>
+        </StepListItem>
+      </StepList>
     </section>
 
     <!-- Las tres escaleras: es lo que la primera versión de la página decía que no existía. -->
@@ -287,31 +287,22 @@
       <h2 id="reclamo-title" class="text-h6 font-weight-bold mb-2">
         Reclamar: primero Antel, después URSEC
       </h2>
-      <VCard
-        v-for="(paso, i) in RECLAMO"
-        :key="paso.id"
-        variant="outlined"
-        class="mb-3 pa-4 paso-card"
-      >
-        <div class="d-flex align-start ga-3 mb-2">
-          <VAvatar size="32" color="primary" variant="tonal" class="flex-shrink-0">
-            {{ i + 1 }}
-          </VAvatar>
-          <h3 class="text-subtitle-1 font-weight-bold mb-0">{{ paso.titulo }}</h3>
-        </div>
-        <p class="text-body-2 mb-1">{{ paso.detalle }}</p>
-        <p class="text-caption text-medium-emphasis mb-0">
-          {{ paso.fuente }}
-          <a
-            v-if="fuentePrincipal(paso)"
-            :href="fuentePrincipal(paso)!.url"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="cu-link ml-1"
-            >Fuente</a
-          >
-        </p>
-      </VCard>
+      <StepList>
+        <StepListItem v-for="(paso, i) in RECLAMO" :key="paso.id" :n="i + 1" :title="paso.titulo">
+          <p class="text-body-2 mb-1">{{ paso.detalle }}</p>
+          <p class="text-caption text-medium-emphasis mb-0">
+            {{ paso.fuente }}
+            <a
+              v-if="fuentePrincipal(paso)"
+              :href="fuentePrincipal(paso)!.url"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="cu-link ml-1"
+              >Fuente</a
+            >
+          </p>
+        </StepListItem>
+      </StepList>
     </section>
 
     <FaqSection :items="faq" heading="Preguntas frecuentes" expanded />
@@ -356,7 +347,6 @@
 </template>
 
 <script setup lang="ts">
-import { VTimeline, VTimelineItem } from 'vuetify/components'
 import {
   A_FAVOR_DEL_CLIENTE,
   ANTECEDENTE_COVID,
@@ -503,9 +493,6 @@ useHead(() => ({
 }
 .rules :deep(.v-list-item__prepend) {
   align-self: start;
-  margin-top: 4px;
-}
-.paso-card h3 {
   margin-top: 4px;
 }
 </style>

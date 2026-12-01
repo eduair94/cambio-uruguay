@@ -426,12 +426,11 @@
 
       <VCard variant="flat" class="traps pa-5 mb-4">
         <p class="text-subtitle-2 font-weight-bold mb-2">Paso a paso</p>
-        <ol class="trap-list">
-          <li>
-            <strong>Usuario gub.uy de nivel intermedio.</strong> El básico (autorregistrado) no
-            alcanza: la Resolución General 10/2026 de la Aduana (num. 3) exige "un nivel mínimo
-            intermedio o superior". Se sube por videollamada, con firma digital (cédula con chip y
-            lector) o de forma presencial, según el
+        <StepList>
+          <StepListItem :n="1" title="Usuario gub.uy de nivel intermedio.">
+            El básico (autorregistrado) no alcanza: la Resolución General 10/2026 de la Aduana (num.
+            3) exige "un nivel mínimo intermedio o superior". Se sube por videollamada, con firma
+            digital (cédula con chip y lector) o de forma presencial, según el
             <a
               href="https://www.aduanas.gub.uy/innovaportal/v/28449/1/innova.front/"
               target="_blank"
@@ -439,9 +438,8 @@
               >formulario de identidad digital de la DNA</a
             >
             (27/4/2026).
-          </li>
-          <li>
-            <strong>Entrá al formulario.</strong>
+          </StepListItem>
+          <StepListItem :n="2" title="Entrá al formulario.">
             <a
               href="https://luciakit.aduanas.gub.uy/LuciaKit/encomiendaspostales.aspx"
               target="_blank"
@@ -456,21 +454,19 @@
               rel="noopener noreferrer"
               >"Consulte franquicias utilizadas"</a
             >, el Comunicado COMEX 11/2026 y el pie de la página del Correo.
-          </li>
-          <li>
-            <strong>La primera vez, registrate.</strong> Nombre, nacimiento, mail, celular,
-            direcciones y tus medios de pago (banco o plataforma, sello, últimos cuatro dígitos,
-            tipo y vencimiento). Si sólo recibís obsequios familiares, los medios de pago se pueden
-            omitir (Comunicado 11/2026).
-          </li>
-          <li>
-            <strong>Ahí mismo ves tus envíos en uso de franquicia.</strong> Lo dice el chatbot Sara
-            de la DNA: "accedé al formulario de registro por única vez; si ya lo hiciste podés
-            consultar aquí mismo tus envíos en uso de franquicia". El atajo desde aduanas.gub.uy es
-            Sara → "Compras WEB" → "Identidad Digital Franquicias", botón que se titula "Formulario
-            de Identidad Digital - Consulta cantidad de Franquicias".
-          </li>
-        </ol>
+          </StepListItem>
+          <StepListItem :n="3" title="La primera vez, registrate.">
+            Nombre, nacimiento, mail, celular, direcciones y tus medios de pago (banco o plataforma,
+            sello, últimos cuatro dígitos, tipo y vencimiento). Si sólo recibís obsequios
+            familiares, los medios de pago se pueden omitir (Comunicado 11/2026).
+          </StepListItem>
+          <StepListItem :n="4" title="Ahí mismo ves tus envíos en uso de franquicia.">
+            Lo dice el chatbot Sara de la DNA: "accedé al formulario de registro por única vez; si
+            ya lo hiciste podés consultar aquí mismo tus envíos en uso de franquicia". El atajo
+            desde aduanas.gub.uy es Sara → "Compras WEB" → "Identidad Digital Franquicias", botón
+            que se titula "Formulario de Identidad Digital - Consulta cantidad de Franquicias".
+          </StepListItem>
+        </StepList>
         <p class="text-caption text-medium-emphasis mt-3 mb-0">
           Qué muestra exactamente la pantalla no lo pudimos ver: exige tu propia ID Uruguay. La DNA
           dice "cuántos envíos tiene registrados bajo el régimen de franquicia"; el Correo habla de

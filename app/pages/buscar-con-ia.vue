@@ -91,9 +91,7 @@
           {{ client.title }}
         </VExpansionPanelTitle>
         <VExpansionPanelText>
-          <ol class="steps mb-2">
-            <li v-for="(step, i) in client.steps" :key="i" class="text-body-2">{{ step }}</li>
-          </ol>
+          <StepList :steps="client.steps" class="text-body-2 mb-3" />
           <template v-if="client.snippet">
             <pre class="snippet mb-2">{{ client.snippet }}</pre>
             <VBtn
@@ -146,14 +144,14 @@
       los gastos comunes, qué garantías existen, qué revisar antes de señar un auto. Si Claude no
       tiene el conector, la skill usa la API pública del sitio directamente.
     </p>
-    <ol class="steps mb-3">
-      <li class="text-body-2">Descargá el archivo.</li>
-      <li class="text-body-2">
+    <StepList class="text-body-2 mb-4">
+      <StepListItem :n="1">Descargá el archivo.</StepListItem>
+      <StepListItem :n="2">
         En Claude: Configuración → Capacidades → Skills → subir el zip. En Claude Code:
         descomprimilo en <code>~/.claude/skills/</code>.
-      </li>
-      <li class="text-body-2">Pedí lo que buscás; Claude la usa sola cuando corresponde.</li>
-    </ol>
+      </StepListItem>
+      <StepListItem :n="3">Pedí lo que buscás; Claude la usa sola cuando corresponde.</StepListItem>
+    </StepList>
     <div class="d-flex flex-wrap ga-2 mb-8">
       <VBtn
         color="primary"
@@ -351,12 +349,10 @@ useHead(() => ({
   white-space: pre-wrap;
   overflow-x: auto;
 }
-.steps,
 .tools,
 .limits {
   padding-left: 1.2rem;
 }
-.steps li,
 .tools li,
 .limits li {
   margin-bottom: 4px;

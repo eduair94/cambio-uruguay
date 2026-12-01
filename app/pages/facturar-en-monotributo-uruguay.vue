@@ -471,19 +471,11 @@
         {{ FIGURES.constanciaVigenciaDias.value }} días. Comparar precios después de pedirla es la
         forma más común de tener que pedirla dos veces.
       </p>
-      <VRow>
-        <VCol v-for="s in TALONARIO_STEPS" :key="s.n" cols="12" md="6">
-          <SurfaceCard stretch>
-            <div class="d-flex align-start ga-4">
-              <div class="step-n">{{ s.n }}</div>
-              <div class="flex-grow-1" style="min-width: 0">
-                <h3 class="card-title card-title--sm">{{ s.title }}</h3>
-                <p class="mb-0 text-medium-emphasis">{{ s.detail }}</p>
-              </div>
-            </div>
-          </SurfaceCard>
-        </VCol>
-      </VRow>
+      <StepList>
+        <StepListItem v-for="s in TALONARIO_STEPS" :key="s.n" :n="s.n" :title="s.title">
+          <p class="mb-0 text-medium-emphasis">{{ s.detail }}</p>
+        </StepListItem>
+      </StepList>
 
       <SurfaceCard class="mt-6">
         <div class="block-label block-label--lg">El recuadro que no puede faltar</div>
@@ -988,14 +980,6 @@ useHead(() => ({
 }
 .tight-list li + li {
   margin-top: 8px;
-}
-
-.step-n {
-  font-size: 1.35rem;
-  font-weight: 700;
-  line-height: 1.3;
-  color: var(--cu-primary-ink);
-  font-variant-numeric: tabular-nums;
 }
 
 .myth-claim {

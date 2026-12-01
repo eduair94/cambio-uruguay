@@ -366,31 +366,28 @@
 
     <section class="mb-8">
       <h2 class="text-h5 font-weight-bold mb-3">Cómo comprar LRM siendo una persona</h2>
-      <ol class="steps">
-        <li>
-          <strong>Por un banco o un corredor de bolsa, nunca directo.</strong> En la licitación
-          compiten sólo los Operadores Primarios que designa el BCU; el resto de los bancos,
-          corredores y casas financieras entra en el tramo no competitivo, a la misma tasa de corte
-          y por hasta el 20 % de lo licitado. Tu banco o tu corredor te anota ahí, o te vende letras
-          ya emitidas en el mercado secundario. El BCU lo recordó el 1/3/2024: la inversión «está
-          disponible a través de los distintos agentes regulados del sistema financiero».
-        </li>
-        <li>
-          <strong>Con un mínimo de {{ money(LRM_MIN_BID) }}.</strong> El sistema del BCU no admite
-          propuestas por menos, y exige múltiplos de {{ money(LRM_BID_STEP) }}. El banco puede pedir
-          más.
-        </li>
-        <li>
-          <strong>Antes de la hora de cierre.</strong> Las licitaciones cierran a las 14:00 del día
-          que marca el calendario; la plata se debita el día de liquidación, que suele ser el mismo
-          (el de un año liquida al día siguiente).
-        </li>
-        <li>
-          <strong>Al vencer cobrás el valor nominal.</strong> No hay cupones en el medio: la
-          ganancia es la diferencia entre lo que pagaste y lo que cobrás al final. La custodia es
-          sin cargo en el BROU y en Itaú.
-        </li>
-      </ol>
+      <StepList>
+        <StepListItem :n="1" title="Por un banco o un corredor de bolsa, nunca directo.">
+          En la licitación compiten sólo los Operadores Primarios que designa el BCU; el resto de
+          los bancos, corredores y casas financieras entra en el tramo no competitivo, a la misma
+          tasa de corte y por hasta el 20 % de lo licitado. Tu banco o tu corredor te anota ahí, o
+          te vende letras ya emitidas en el mercado secundario. El BCU lo recordó el 1/3/2024: la
+          inversión «está disponible a través de los distintos agentes regulados del sistema
+          financiero».
+        </StepListItem>
+        <StepListItem :n="2" :title="`Con un mínimo de ${money(LRM_MIN_BID)}.`">
+          El sistema del BCU no admite propuestas por menos, y exige múltiplos de
+          {{ money(LRM_BID_STEP) }}. El banco puede pedir más.
+        </StepListItem>
+        <StepListItem :n="3" title="Antes de la hora de cierre.">
+          Las licitaciones cierran a las 14:00 del día que marca el calendario; la plata se debita
+          el día de liquidación, que suele ser el mismo (el de un año liquida al día siguiente).
+        </StepListItem>
+        <StepListItem :n="4" title="Al vencer cobrás el valor nominal.">
+          No hay cupones en el medio: la ganancia es la diferencia entre lo que pagaste y lo que
+          cobrás al final. La custodia es sin cargo en el BROU y en Itaú.
+        </StepListItem>
+      </StepList>
     </section>
 
     <section class="mb-8">
@@ -1089,12 +1086,10 @@ useHead(() => ({
 .cu-link:hover {
   text-decoration: var(--cu-link-hover, underline);
 }
-.steps,
 .plain-list {
   padding-left: 1.25rem;
   max-width: 68ch;
 }
-.steps li,
 .plain-list li {
   margin-top: 8px;
 }

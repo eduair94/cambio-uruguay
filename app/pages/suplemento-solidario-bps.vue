@@ -120,15 +120,11 @@
 
     <!-- Cómo se pide -->
     <h2 class="text-h6 font-weight-bold mb-4">Cómo se pide</h2>
-    <VRow class="mb-6">
-      <VCol v-for="(s, i) in APPLY_STEPS" :key="s.title" cols="12" md="4">
-        <VCard variant="flat" class="step-card pa-4 h-100">
-          <div class="step-n">{{ i + 1 }}</div>
-          <div class="text-subtitle-1 font-weight-bold mb-1">{{ s.title }}</div>
-          <p class="text-body-2 text-medium-emphasis mb-0">{{ s.detail }}</p>
-        </VCard>
-      </VCol>
-    </VRow>
+    <StepList class="mb-6">
+      <StepListItem v-for="(s, i) in APPLY_STEPS" :key="s.title" :n="i + 1" :title="s.title">
+        <p class="text-body-2 text-medium-emphasis mb-0">{{ s.detail }}</p>
+      </StepListItem>
+    </StepList>
 
     <!-- Referencias 2026 -->
     <h2 class="text-h6 font-weight-bold mb-2">Referencias 2026</h2>
@@ -342,21 +338,9 @@ useHead(() => ({
   margin-bottom: 6px;
 }
 .calc-card,
-.result-card,
-.step-card {
+.result-card {
   border: 1px solid rgba(var(--v-border-color), 0.14);
   border-radius: 12px;
   background: rgba(var(--v-theme-surface), 1);
-}
-.step-card {
-  position: relative;
-  padding-top: 26px;
-}
-.step-n {
-  font-size: 0.72rem;
-  font-weight: 800;
-  letter-spacing: 0.08em;
-  color: var(--cu-primary-ink);
-  margin-bottom: 6px;
 }
 </style>

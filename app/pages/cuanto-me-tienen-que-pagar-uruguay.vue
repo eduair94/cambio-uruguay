@@ -43,26 +43,21 @@
         categorías y cambian en cada ronda. Una tabla acá sería dato viejo garantizado. Esto en
         cambio no caduca.
       </p>
-      <VRow>
-        <VCol v-for="s in WAGE_LOOKUP_STEPS" :key="s.n" cols="12" md="6">
-          <VCard variant="flat" class="step-card pa-5 h-100 d-flex flex-column">
-            <div class="step-n">{{ s.n }}</div>
-            <h3 class="text-subtitle-1 font-weight-bold mb-1">{{ s.title }}</h3>
-            <p class="mb-3 text-medium-emphasis flex-grow-1">{{ s.detail }}</p>
-            <VBtn
-              v-if="s.url"
-              :href="s.url"
-              target="_blank"
-              rel="noopener noreferrer"
-              variant="tonal"
-              size="small"
-              class="align-self-start"
-            >
-              Abrir en el MTSS
-            </VBtn>
-          </VCard>
-        </VCol>
-      </VRow>
+      <StepList>
+        <StepListItem v-for="s in WAGE_LOOKUP_STEPS" :key="s.n" :n="s.n" :title="s.title">
+          <p class="mb-3 text-medium-emphasis">{{ s.detail }}</p>
+          <VBtn
+            v-if="s.url"
+            :href="s.url"
+            target="_blank"
+            rel="noopener noreferrer"
+            variant="tonal"
+            size="small"
+          >
+            Abrir en el MTSS
+          </VBtn>
+        </StepListItem>
+      </StepList>
     </section>
 
     <!-- Groups -->
@@ -274,7 +269,6 @@ useHead(() => ({
 
 .myth-card,
 .layer-card,
-.step-card,
 .results-card,
 .beyond-card {
   background: rgba(255, 255, 255, 0.03);
@@ -283,7 +277,6 @@ useHead(() => ({
 }
 .v-theme--light .myth-card,
 .v-theme--light .layer-card,
-.v-theme--light .step-card,
 .v-theme--light .results-card,
 .v-theme--light .beyond-card {
   background: rgba(0, 0, 0, 0.02);
@@ -293,8 +286,7 @@ useHead(() => ({
   border-color: rgba(var(--v-theme-warning), 0.5);
 }
 
-.layer-n,
-.step-n {
+.layer-n {
   font-size: 1.5rem;
   font-weight: 700;
   line-height: 1.2;

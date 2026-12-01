@@ -84,11 +84,7 @@
         que cualquier discusión posterior.
       </p>
       <VCard variant="outlined" class="pa-4">
-        <ol class="steps">
-          <li v-for="(s, i) in ACCIDENT_STEPS" :key="s.step">
-            <strong>{{ i + 1 }}. {{ s.step }}.</strong> {{ s.detail }}
-          </li>
-        </ol>
+        <StepList :steps="ACCIDENT_STEPS.map(s => ({ title: s.step, text: s.detail }))" />
       </VCard>
     </section>
 
@@ -240,15 +236,6 @@ useHead({
   padding-left: 0.75rem;
   font-style: italic;
   font-size: 0.875rem;
-}
-.steps {
-  margin: 0;
-  padding-left: 1.1rem;
-  font-size: 0.95rem;
-  line-height: 1.7;
-}
-.steps li + li {
-  margin-top: 0.75rem;
 }
 .myth-grid {
   display: grid;

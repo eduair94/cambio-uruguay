@@ -261,15 +261,11 @@
     <!-- Cómo se cobra -->
     <section class="mb-12">
       <h2 class="text-h5 font-weight-bold mb-4">Cómo se cobra, paso a paso</h2>
-      <VRow>
-        <VCol v-for="s in FONASA_STEPS" :key="s.n" cols="12" md="6">
-          <VCard variant="flat" class="step-card pa-5 h-100">
-            <div class="step-n">{{ s.n }}</div>
-            <h3 class="text-subtitle-1 font-weight-bold mb-1">{{ s.title }}</h3>
-            <p class="mb-0 text-medium-emphasis">{{ s.detail }}</p>
-          </VCard>
-        </VCol>
-      </VRow>
+      <StepList>
+        <StepListItem v-for="s in FONASA_STEPS" :key="s.n" :n="s.n" :title="s.title">
+          <p class="mb-0 text-medium-emphasis">{{ s.detail }}</p>
+        </StepListItem>
+      </StepList>
     </section>
 
     <!-- Cifras oficiales -->
@@ -675,7 +671,6 @@ useHead(() => ({
 .warn-card,
 .form-card,
 .verdict-card,
-.step-card,
 .path-card,
 .results-card,
 .formula-card,
@@ -701,17 +696,6 @@ useHead(() => ({
 }
 .verdict-card.is-ok {
   background: rgba(22, 199, 132, 0.08);
-}
-.step-card {
-  position: relative;
-  padding-top: 26px;
-}
-.step-n {
-  font-size: 0.72rem;
-  font-weight: 800;
-  letter-spacing: 0.08em;
-  color: var(--cu-primary-ink);
-  margin-bottom: 6px;
 }
 .formula {
   display: flex;
@@ -751,7 +735,6 @@ useHead(() => ({
 .sources-list a:hover {
   text-decoration: var(--cu-link-hover, underline);
 }
-.step-card p,
 .path-card p,
 .warn-card p,
 .consulta-card p,

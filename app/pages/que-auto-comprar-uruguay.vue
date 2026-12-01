@@ -385,9 +385,14 @@
 
     <section class="mt-10">
       <h2 class="text-h5 mb-3">Antes de señar</h2>
-      <ol class="advisor-checklist pl-5">
-        <li v-for="item in CAR_ADVISOR_CHECKLIST" :key="item.title" class="mb-3">
-          <h3 class="text-subtitle-1 font-weight-bold mb-1">{{ item.title }}</h3>
+      <StepList>
+        <StepListItem
+          v-for="(item, i) in CAR_ADVISOR_CHECKLIST"
+          :key="item.title"
+          :n="i + 1"
+          :title="item.title"
+          title-tag="h3"
+        >
           <p class="text-body-2 mb-1">{{ item.detail }}</p>
           <template v-if="item.url">
             <NuxtLink
@@ -401,8 +406,8 @@
               {{ item.label }}
             </a>
           </template>
-        </li>
-      </ol>
+        </StepListItem>
+      </StepList>
     </section>
 
     <section class="mt-10">
@@ -867,9 +872,6 @@ useHead({
 .advisor-costs__extra td {
   border-top: 1px solid rgba(var(--v-border-color), 0.2);
   padding-top: 6px;
-}
-.advisor-checklist {
-  max-width: 820px;
 }
 @media (max-width: 599.98px) {
   .advisor-card__head {

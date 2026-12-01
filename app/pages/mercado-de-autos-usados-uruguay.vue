@@ -326,34 +326,31 @@
           mismos datos para decir cuánto pedir, y el
           <NuxtLink :to="localePath(CAR_VALUATION_PATH)">tasador</NuxtLink> calcula el tuyo.
         </p>
-        <ol class="text-body-1 pl-5">
-          <li class="mb-2">
-            <strong>Fijá el presupuesto y mirá qué año paga.</strong> El mismo dinero compra un
-            modelo popular cinco años más nuevo que uno grande y viejo, y el más nuevo va a tener
-            repuestos y comparables por años.
-          </li>
-          <li class="mb-2">
-            <strong>Mirá cuánto pierde por año antes que el precio de entrada.</strong> Si lo vas a
-            tener cinco años, la depreciación pesa más que los mil dólares que negociaste.
-          </li>
-          <li class="mb-2">
-            <strong>Elegí un modelo con oferta profunda.</strong> Con cientos de avisos podés
-            esperar el que tiene la versión y el kilometraje que querés, y comparás precio de
-            verdad.
-          </li>
-          <li class="mb-2">
-            <strong>Un abanico ancho no es una oportunidad, es una advertencia.</strong> Cuando el
-            mismo modelo va de un precio a otro con 40 % de diferencia, adentro hay autos distintos:
-            versión, motor, estado. Compará contra su cohorte, no contra la mediana.
-          </li>
-          <li class="mb-2">
-            <strong>Antes de señar, verificá.</strong> Deuda de patente en SUCIVE, prenda y embargo
-            en el certificado registral, y el auto revisado por un mecánico. Lo barato con motivo
-            está explicado en <NuxtLink :to="localePath(CAR_RISKS_PATH)">esta otra lista</NuxtLink>;
-            lo barato sin motivo declarado, en
+        <StepList class="text-body-1">
+          <StepListItem :n="1" title="Fijá el presupuesto y mirá qué año paga.">
+            El mismo dinero compra un modelo popular cinco años más nuevo que uno grande y viejo, y
+            el más nuevo va a tener repuestos y comparables por años.
+          </StepListItem>
+          <StepListItem :n="2" title="Mirá cuánto pierde por año antes que el precio de entrada.">
+            Si lo vas a tener cinco años, la depreciación pesa más que los mil dólares que
+            negociaste.
+          </StepListItem>
+          <StepListItem :n="3" title="Elegí un modelo con oferta profunda.">
+            Con cientos de avisos podés esperar el que tiene la versión y el kilometraje que querés,
+            y comparás precio de verdad.
+          </StepListItem>
+          <StepListItem :n="4" title="Un abanico ancho no es una oportunidad, es una advertencia.">
+            Cuando el mismo modelo va de un precio a otro con 40 % de diferencia, adentro hay autos
+            distintos: versión, motor, estado. Compará contra su cohorte, no contra la mediana.
+          </StepListItem>
+          <StepListItem :n="5" title="Antes de señar, verificá.">
+            Deuda de patente en SUCIVE, prenda y embargo en el certificado registral, y el auto
+            revisado por un mecánico. Lo barato con motivo está explicado en
+            <NuxtLink :to="localePath(CAR_RISKS_PATH)">esta otra lista</NuxtLink>; lo barato sin
+            motivo declarado, en
             <NuxtLink :to="localePath(CAR_OPPORTUNITIES_PATH)">oportunidades</NuxtLink>.
-          </li>
-        </ol>
+          </StepListItem>
+        </StepList>
       </section>
 
       <section>

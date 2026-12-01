@@ -409,9 +409,7 @@
               </VCol>
               <VCol cols="12" md="7">
                 <div class="mp-sub">Pasos</div>
-                <ol class="mp-list">
-                  <li v-for="(step, s) in task.steps" :key="s">{{ step }}</li>
-                </ol>
+                <StepList class="mb-3" :steps="task.steps" />
                 <div class="mp-label">
                   <div class="mp-label-title">
                     <VIcon size="small" icon="mdi-tag-outline" /> Etiqueta del tupper
@@ -574,9 +572,7 @@
               </VCol>
               <VCol cols="12" md="7">
                 <div class="mp-sub">Pasos</div>
-                <ol class="mp-list">
-                  <li v-for="(step, s) in card.recipe.steps" :key="s">{{ step }}</li>
-                </ol>
+                <StepList class="mb-3" :steps="card.recipe.steps" />
                 <p class="text-body-2 mb-0">
                   <strong>Conservación:</strong>
                   <template v-if="card.recipe.batch">

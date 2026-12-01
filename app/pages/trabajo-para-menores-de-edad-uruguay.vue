@@ -75,12 +75,11 @@
             </ul>
 
             <h3 class="text-subtitle-1 font-weight-bold mb-2">Paso a paso</h3>
-            <ol class="teen-steps">
-              <li v-for="(step, i) in steps" :key="i" class="mb-3">
-                <span class="font-weight-bold">{{ step.name }}.</span>
-                <span class="teen-prose">{{ ' ' + step.text }}</span>
-              </li>
-            </ol>
+            <StepList>
+              <StepListItem v-for="(step, i) in steps" :key="i" :n="i + 1" :title="step.name">
+                <span class="teen-prose">{{ step.text }}</span>
+              </StepListItem>
+            </StepList>
 
             <VAlert type="info" variant="tonal" density="comfortable" class="mt-4">
               <p class="mb-0 text-body-2">
@@ -346,14 +345,6 @@ useHead({
 }
 .teen-list li {
   margin-bottom: 0.4rem;
-}
-
-.teen-steps {
-  padding-left: 1.25rem;
-  line-height: 1.7;
-}
-.teen-steps li {
-  padding-left: 0.25rem;
 }
 
 .teen-route,

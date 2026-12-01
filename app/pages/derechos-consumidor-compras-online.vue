@@ -259,14 +259,17 @@
       <p class="text-body-2 text-medium-emphasis mb-4">
         Primero al comercio; si no responde, gratis ante Defensa del Consumidor del MEF.
       </p>
-      <VCard variant="flat" class="ladder pa-5">
-        <div v-for="(step, i) in COMPLAINT_STEPS" :key="i" class="step-row">
-          <div class="step-when">{{ step.step }}</div>
-          <div class="step-body">
-            <p class="step-detail mb-0">{{ step.detail }}</p>
-          </div>
-        </div>
-      </VCard>
+      <!-- El número de cada paso lo dibuja el punto: se le saca el «1. » que trae el dato. -->
+      <StepList>
+        <StepListItem
+          v-for="(step, i) in COMPLAINT_STEPS"
+          :key="i"
+          :n="i + 1"
+          :title="step.step.replace(/^\d+\.\s*/, '')"
+        >
+          <p class="step-detail mb-0">{{ step.detail }}</p>
+        </StepListItem>
+      </StepList>
       <VAlert
         type="info"
         variant="tonal"
@@ -706,7 +709,6 @@ useHead(() => ({
 
 .verdict,
 .letter,
-.ladder,
 .right-card,
 .xlink-card,
 .share-card,
@@ -819,22 +821,6 @@ useHead(() => ({
 }
 
 /* Ladder */
-.step-row {
-  display: grid;
-  grid-template-columns: 260px 1fr;
-  gap: 14px;
-  padding: 12px 0;
-  border-bottom: 1px dashed rgba(var(--v-border-color), 0.18);
-}
-.step-row:last-child {
-  border-bottom: none;
-}
-.step-when {
-  font-size: 0.875rem;
-  font-weight: 800;
-  color: var(--cu-primary-ink);
-  line-height: 1.4;
-}
 .step-detail {
   font-size: 0.86rem;
   line-height: 1.6;
@@ -898,10 +884,6 @@ useHead(() => ({
   }
   .exceptions-list {
     grid-template-columns: 1fr;
-  }
-  .step-row {
-    grid-template-columns: 1fr;
-    gap: 4px;
   }
 }
 

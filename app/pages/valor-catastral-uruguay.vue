@@ -142,11 +142,16 @@
             <h2 class="text-h5 font-weight-bold mb-3">
               Cómo sacar la cédula catastral común, paso a paso
             </h2>
-            <ol class="cat-steps mb-0">
-              <li v-for="item in cedulaPasos" :key="item.paso">
-                <strong>{{ item.paso }}.</strong> {{ item.detalle }}
-              </li>
-            </ol>
+            <StepList class="mb-0">
+              <StepListItem
+                v-for="(item, i) in cedulaPasos"
+                :key="item.paso"
+                :n="i + 1"
+                :title="item.paso"
+              >
+                {{ item.detalle }}
+              </StepListItem>
+            </StepList>
             <p class="text-body-2 cat-note">
               ¿Necesitás el historial del padrón? Eso es la cédula informada:
               <strong>{{ tasaLabel }}</strong> y usuario registrado en la Sede Electrónica.
@@ -515,16 +520,6 @@ useHead(() => ({
 
 .cat-list li + li {
   margin-top: 8px;
-}
-
-.cat-steps {
-  margin-top: 0;
-  padding-left: 1.4rem;
-  line-height: 1.7;
-}
-
-.cat-steps li + li {
-  margin-top: 10px;
 }
 
 .table-scroll {

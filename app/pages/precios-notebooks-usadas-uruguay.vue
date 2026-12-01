@@ -269,32 +269,29 @@ FAMILY: Sólo español, como el directorio: el canonical es literal.
 
       <section class="pc-section" aria-labelledby="nb-elegir">
         <h2 id="nb-elegir">Cómo usar esto para elegir</h2>
-        <ol class="guide-list">
-          <li>
-            <strong>Mirá la generación antes que el «i5» o el «i7».</strong> Un i5 nuevo rinde más
-            que un i7 de hace diez años y pide más por eso. Si el aviso no dice el modelo exacto,
-            preguntalo.
-          </li>
-          <li>
-            <strong>Con 8 GB de RAM y SSD, una notebook de oficina anda bien.</strong> Menos que eso
-            se nota todos los días; más que eso sólo hace falta para jugar, diseñar o programar
-            pesado.
-          </li>
-          <li>
-            <strong>En una MacBook, el chip manda.</strong> Las M1 en adelante son otra máquina que
-            las Intel: compará contra la escalera de arriba, no contra el año.
-          </li>
-          <li>
-            <strong>Compará la usada con la nueva.</strong> Si la usada pide más del 80 % de lo que
-            sale nueva, la nueva con garantía suele convenir.
-          </li>
-          <li>
-            <strong>Antes de pagar, probala.</strong> Pedí que la prendan, mirá cuánto aguanta la
-            batería, probá el teclado y la pantalla, y no mandes seña antes de verla. Las que piden
-            bastante menos que sus iguales están en
+        <StepList>
+          <StepListItem :n="1" title="Mirá la generación antes que el «i5» o el «i7».">
+            Un i5 nuevo rinde más que un i7 de hace diez años y pide más por eso. Si el aviso no
+            dice el modelo exacto, preguntalo.
+          </StepListItem>
+          <StepListItem :n="2" title="Con 8 GB de RAM y SSD, una notebook de oficina anda bien.">
+            Menos que eso se nota todos los días; más que eso sólo hace falta para jugar, diseñar o
+            programar pesado.
+          </StepListItem>
+          <StepListItem :n="3" title="En una MacBook, el chip manda.">
+            Las M1 en adelante son otra máquina que las Intel: compará contra la escalera de arriba,
+            no contra el año.
+          </StepListItem>
+          <StepListItem :n="4" title="Compará la usada con la nueva.">
+            Si la usada pide más del 80 % de lo que sale nueva, la nueva con garantía suele
+            convenir.
+          </StepListItem>
+          <StepListItem :n="5" title="Antes de pagar, probala.">
+            Pedí que la prendan, mirá cuánto aguanta la batería, probá el teclado y la pantalla, y
+            no mandes seña antes de verla. Las que piden bastante menos que sus iguales están en
             <NuxtLink :to="localePath(COMPUTER_OPPORTUNITIES_PATH)">oportunidades</NuxtLink>.
-          </li>
-        </ol>
+          </StepListItem>
+        </StepList>
       </section>
 
       <section class="pc-section" aria-labelledby="nb-metodo">

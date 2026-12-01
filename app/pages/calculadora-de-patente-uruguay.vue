@@ -236,35 +236,35 @@
 
     <section class="mt-10">
       <h2 class="text-h5 mb-3">Cómo se calcula, paso a paso</h2>
-      <ol class="text-body-1 pl-5">
-        <li>
+      <StepList class="text-body-1">
+        <StepListItem :n="1">
           Se parte del <strong>valor de mercado</strong> del vehículo. El SUCIVE usa su aforo, un
           promedio de valores de comercialización que el Congreso de Intendentes aprueba una vez por
           año para cada marca, modelo y año.
-        </li>
-        <li>
+        </StepListItem>
+        <StepListItem :n="2">
           Si el valor está en dólares, se pasa a pesos con el dólar que fija el propio texto
           ordenado —<strong>{{ uyuDecimals(PATENTE_2026.usdUyu) }}</strong
           >, el promedio interbancario de octubre de 2024 a setiembre de 2025—, no con el de hoy.
           {{ usd(EXAMPLE_USD) }} son {{ uyu(example.valueUyu) }}.
-        </li>
-        <li>
+        </StepListItem>
+        <StepListItem :n="3">
           Se aplica la alícuota. A un usado a nafta o gasoil,
           {{ percent(PATENTE_2026.usedRate) }} sobre ese valor <strong>entero</strong>:
           {{ uyu(example.result.annualUyu) }} por año. El «sin IVA» es sólo para los 0 km y los
           eléctricos.
-        </li>
-        <li>
+        </StepListItem>
+        <StepListItem :n="4">
           Se divide en seis cuotas bimestrales de {{ uyu(example.result.instalmentUyu) }}. Pagando
           cada una en fecha tiene 10 % de bonificación:
           {{ uyu(example.result.instalmentOnTimeUyu) }}.
-        </li>
-        <li>
+        </StepListItem>
+        <StepListItem :n="5">
           O se paga el año entero con la primera cuota, con 20 %:
           {{ uyu(example.result.yearUpfrontUyu) }}. Las dos bonificaciones no se suman, y el pago
           contado tiene que hacerse en un solo acto.
-        </li>
-      </ol>
+        </StepListItem>
+      </StepList>
     </section>
 
     <section class="mt-10">

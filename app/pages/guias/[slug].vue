@@ -169,12 +169,7 @@
             <h2 id="paso-a-paso" class="guide-anchor text-h5 font-weight-bold mb-3" tabindex="-1">
               {{ readingT('guideReading.steps') }}
             </h2>
-            <ol class="guide-steps-list">
-              <li v-for="(step, i) in guide.steps" :key="i" class="mb-3">
-                <span class="font-weight-bold">{{ step.name }}.</span>
-                <span class="text-grey-lighten-1">{{ ' ' + step.text }}</span>
-              </li>
-            </ol>
+            <StepList :steps="guide.steps.map(step => ({ title: step.name, text: step.text }))" />
           </section>
 
           <!-- FAQ (also emitted as FAQPage schema) -->
@@ -482,14 +477,6 @@ useHead({
   padding-top: 0.85rem;
   padding-bottom: 0.85rem;
   min-height: 3.25rem;
-}
-
-.guide-steps-list {
-  padding-left: 1.25rem;
-  line-height: 1.7;
-}
-.guide-steps-list li {
-  padding-left: 0.25rem;
 }
 
 .table-scroll {

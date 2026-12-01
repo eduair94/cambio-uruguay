@@ -42,12 +42,10 @@
 
     <section v-if="guide.steps.length" class="mb-12">
       <h2 class="text-h5 font-weight-bold mb-4">Paso a paso</h2>
-      <ol class="autoguide-steps">
-        <li v-for="(step, i) in guide.steps" :key="i" class="mb-4">
-          <h3 class="text-subtitle-1 font-weight-bold mb-1">{{ step.title }}</h3>
-          <p class="text-body-2 autoguide-prose mb-0">{{ step.detail }}</p>
-        </li>
-      </ol>
+      <StepList
+        :steps="guide.steps.map(step => ({ title: step.title, text: step.detail }))"
+        title-tag="h3"
+      />
     </section>
 
     <!-- Kept visible on purpose: the honest limit of what the sources establish is more useful to
@@ -218,9 +216,6 @@ useHead(() => ({
 }
 .autoguide-prose {
   line-height: 1.75;
-}
-.autoguide-steps {
-  padding-left: 1.2rem;
 }
 .autoguide-sources {
   list-style: none;

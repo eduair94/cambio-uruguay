@@ -134,14 +134,14 @@
       </p>
 
       <VCard variant="outlined" class="pa-4">
-        <ol class="steps">
-          <li v-for="(s, i) in FORMALITY_STEPS" :key="s.step">
-            <strong>{{ i + 1 }}. {{ s.step }}.</strong> {{ s.detail }}
+        <StepList>
+          <StepListItem v-for="(s, i) in FORMALITY_STEPS" :key="s.step" :n="i + 1" :title="s.step">
+            {{ s.detail }}
             <NuxtLink v-if="s.link" :to="localePath(s.link)" class="text-caption d-block mt-1">
               Ver cómo →
             </NuxtLink>
-          </li>
-        </ol>
+          </StepListItem>
+        </StepList>
       </VCard>
     </section>
 
@@ -339,15 +339,6 @@ useHead({
 .req-list {
   margin: 0;
   padding-left: 1rem;
-}
-.steps {
-  margin: 0;
-  padding-left: 1.1rem;
-  font-size: 0.95rem;
-  line-height: 1.7;
-}
-.steps li + li {
-  margin-top: 0.75rem;
 }
 .related {
   margin: 0;

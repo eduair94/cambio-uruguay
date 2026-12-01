@@ -157,9 +157,7 @@
                 : t('stepsTitle')
             }}
           </h3>
-          <ol class="chw__steps" data-testid="casa-how-steps">
-            <li v-for="(step, index) in steps" :key="index">{{ step }}</li>
-          </ol>
+          <StepList :steps="steps" class="chw__steps" data-testid="casa-how-steps" />
         </div>
 
         <!-- Lo que la propia entidad publica sobre cómo se opera con ella, con su fuente. -->
@@ -913,13 +911,9 @@ const otherCurrencies = computed(() =>
   font-variant-numeric: tabular-nums;
 }
 
+/* El paso a paso es StepList (VTimeline): acá sólo su distancia al subtítulo. */
 .chw__steps {
-  display: grid;
-  gap: 12px;
-  margin-top: 8px;
-  max-width: 72ch;
-  padding-left: 24px;
-  line-height: 1.5;
+  margin-top: 12px;
 }
 
 .chw__facts,

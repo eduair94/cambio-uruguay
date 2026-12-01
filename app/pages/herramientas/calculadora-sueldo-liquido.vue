@@ -504,30 +504,36 @@
         <section>
           <h2>La cuenta, paso a paso</h2>
           <p>Con {{ formatUYU(paso.r.nominal, 0) }} nominales, sin hijos ni cónyuge a cargo:</p>
-          <ol class="sueldo-pasos">
-            <li>
+          <StepList class="sueldo-pasos">
+            <StepListItem :n="1">
               Aporte jubilatorio: {{ pct(paso.r.jubilatorio.rate) }} =
               {{ pesos(paso.r.jubilatorio.amount) }}.
-            </li>
-            <li>FONASA: {{ pct(paso.r.fonasa.rate) }} = {{ pesos(paso.r.fonasa.amount) }}.</li>
-            <li>FRL: {{ pct(paso.r.frl.rate) }} = {{ pesos(paso.r.frl.amount) }}.</li>
-            <li>
+            </StepListItem>
+            <StepListItem :n="2">
+              FONASA: {{ pct(paso.r.fonasa.rate) }} = {{ pesos(paso.r.fonasa.amount) }}.
+            </StepListItem>
+            <StepListItem :n="3">
+              FRL: {{ pct(paso.r.frl.rate) }} = {{ pesos(paso.r.frl.amount) }}.
+            </StepListItem>
+            <StepListItem :n="4">
               Base del IRPF: como el nominal pasa 10 BPC, se le suma un
               {{ pct(PAYROLL_UY.irpfIncrementPct) }} y queda en {{ pesos(paso.r.irpf.computable) }}.
-            </li>
-            <li>Escala: {{ pasoEscala }}; en total {{ pesos(paso.r.irpf.grossTax) }}.</li>
-            <li>
+            </StepListItem>
+            <StepListItem :n="5">
+              Escala: {{ pasoEscala }}; en total {{ pesos(paso.r.irpf.grossTax) }}.
+            </StepListItem>
+            <StepListItem :n="6">
               Crédito: {{ pct(paso.r.irpf.creditRate) }} de tus deducciones, que acá son los aportes
               ({{ pesos(paso.r.irpf.deductionsMonthly) }}), da {{ pesos(paso.r.irpf.credit) }}. IRPF
               retenido: {{ pesos(paso.r.irpf.grossTax) }} − {{ pesos(paso.r.irpf.credit) }} =
               {{ pesos(paso.r.irpf.tax) }}.
-            </li>
-            <li>
+            </StepListItem>
+            <StepListItem :n="7">
               Líquido: {{ pesos(paso.r.nominal) }} − {{ pesos(paso.r.aportes) }} −
               {{ pesos(paso.r.irpf.tax) }} = <strong>{{ pesos(paso.r.liquido) }}</strong
               >.
-            </li>
-          </ol>
+            </StepListItem>
+          </StepList>
           <p>{{ textos.pasoCierre }}</p>
         </section>
       </div>
@@ -835,7 +841,6 @@ const faq = [
   text-align: left;
 }
 .sueldo-pasos {
-  margin: 0 0 0.9rem;
-  padding-left: 1.3rem;
+  margin-bottom: 0.9rem;
 }
 </style>

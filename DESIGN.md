@@ -788,6 +788,20 @@ animated again.
   ships in the server render. Accepted cost against `<details>`: no opening before hydration, and
   the browser's find-in-page does not expand a closed panel.
 
+### Step lists
+
+- **Always Vuetify:** a sequence the reader follows (how to apply, how to claim, what happens
+  next) is `<StepList>` on `VTimeline` (`app/components/StepList.vue`): data form
+  `:steps="[string | { title, text }]"`, or template form with `<StepListItem :n="1" title="…">`
+  for rich steps. No hand-made `<ol>` numbering, counters or number badges.
+- **Look:** a 24px Action Blue dot carrying the step number (0.8rem, 700, tabular), a 1px line in
+  the border token joining the dots, 12px from dot to text, 16px between steps, text at 72ch and
+  1.5. A step title is 700 at body size; `title-tag="h3"` keeps it in the heading outline without
+  changing its size. `dot-color="warning"` only beside text that says why.
+- **Still a list:** `role="list"` / `listitem`, and the number is text inside the dot.
+- **Not a step list:** rankings, sources, legends, live logs, rules without order and terms stay
+  `<ol>`, each named in `app/tests/unit/stepListVuetify.test.ts` (`KEEP`) with its reason.
+
 ### Navigation
 
 Medium-weight Open Sans, rounded active regions, short tonal transitions. Desktop exposes broad
