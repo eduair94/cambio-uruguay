@@ -91,7 +91,7 @@ test.describe('theme switcher', () => {
     const footer = page.locator('.cu-footer')
     await footer.scrollIntoViewIfNeeded()
     const overflowingLinks = await footer
-      .locator('.cu-footer__heading, .cu-footer__link')
+      .locator('.cu-footer__heading, .cu-footer__panel-title, .cu-footer__link, .cu-footer__more')
       .evaluateAll(elements =>
         elements
           .filter(element => {
@@ -101,12 +101,17 @@ test.describe('theme switcher', () => {
           .map(element => element.textContent)
       )
     expect(overflowingLinks).toEqual([])
-    const opportunitiesLink = footer.locator(
-      'a.cu-footer__link[href="/oportunidades-inmobiliarias-uruguay"]'
-    )
-    await opportunitiesLink.focus()
-    await expect(opportunitiesLink).toBeFocused()
-    await expect(opportunitiesLink).toBeInViewport()
+    // On a phone the directory is a closed Vuetify accordion: open a section, then its links
+    // (the picked pages and "see all", utils/footerNav.ts) take focus inside the viewport.
+    await footer
+      .locator('.cu-footer__panel-title', { hasText: 'Vivienda, consumo y protección' })
+      .click()
+    const rentalsLink = footer.locator('a.cu-footer__link[href="/alquileres-uruguay"]')
+    await rentalsLink.focus()
+    await expect(rentalsLink).toBeFocused()
+    await expect(rentalsLink).toBeInViewport()
+    const seeAll = footer.locator('a.cu-footer__more[href="/mapa-del-sitio#seccion-consumer"]')
+    await expect(seeAll).toBeVisible()
     expect(await footer.evaluate(element => element.scrollWidth <= element.clientWidth + 1)).toBe(
       true
     )
