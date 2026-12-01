@@ -39,6 +39,13 @@
         :label="t('cards.navigation')"
         :items="[{ label: t('cards.ranking'), to: '#credit-tier-title' }]"
       />
+      <p class="text-body-2 mt-3 mb-0">
+        ¿No cobrás sueldo en un banco? Qué emisor acepta un certificado de contador, tu RUT o una
+        factura de UTE en lugar del recibo, y qué débito da descuentos:
+        <NuxtLink :to="localePath('/tarjetas-sin-recibo-de-sueldo-uruguay')"
+          >tarjetas sin recibo de sueldo</NuxtLink
+        >.
+      </p>
     </section>
 
     <!-- Methodology -->

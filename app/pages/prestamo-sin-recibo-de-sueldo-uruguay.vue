@@ -436,6 +436,11 @@
           >
         </li>
         <li>
+          <NuxtLink :to="localePath('/tarjetas-sin-recibo-de-sueldo-uruguay')"
+            >Tarjetas con beneficios sin recibo de sueldo</NuxtLink
+          >
+        </li>
+        <li>
           <NuxtLink :to="localePath('/guias/prestamo-a-sola-firma-uruguay')"
             >El préstamo a sola firma: cuándo conviene</NuxtLink
           >

@@ -232,7 +232,11 @@
             <li class="mb-1">
               <strong>Si pagás con débito:</strong> compará la columna Débito, no el total. Todos
               los descuentos sirven con crédito, pero la proporción que además vale con débito
-              cambia muchísimo entre emisores —de casi todas a ninguna.
+              cambia muchísimo entre emisores —de casi todas a ninguna. Si pagás con débito porque
+              no cobrás sueldo y no tenés crédito, mirá qué cuenta o prepaga te dan sin recibo:
+              <NuxtLink :to="localePath('/tarjetas-sin-recibo-de-sueldo-uruguay')"
+                >tarjetas sin recibo de sueldo</NuxtLink
+              >.
             </li>
             <li class="mb-1">
               <strong>Si tu gasto se concentra en un rubro</strong> (supermercado, gastronomía,
