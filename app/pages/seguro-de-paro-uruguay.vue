@@ -376,20 +376,11 @@
         colabore.
       </p>
 
-      <div class="step-list">
-        <VCard
-          v-for="s in PROCEDURE_STEPS"
-          :key="s.n"
-          variant="flat"
-          class="rule-card step-card pa-5"
-        >
-          <div class="rule-head mb-2">
-            <span class="step-n" aria-hidden="true">{{ s.n }}</span>
-            <h3 class="text-subtitle-1 font-weight-bold mb-0">{{ s.title }}</h3>
-          </div>
+      <StepList>
+        <StepListItem v-for="s in PROCEDURE_STEPS" :key="s.n" :n="s.n" :title="s.title">
           <p class="mb-0 text-medium-emphasis">{{ s.detail }}</p>
-        </VCard>
-      </div>
+        </StepListItem>
+      </StepList>
 
       <VCard variant="flat" class="req-card pa-5 mt-4">
         <h3 class="text-subtitle-1 font-weight-bold mb-2">Cuando se te agota</h3>
@@ -629,8 +620,7 @@ useHead(() => ({
   border-color: rgba(var(--v-theme-warning), 0.45);
 }
 
-.rule-list,
-.step-list {
+.rule-list {
   display: grid;
   gap: 0.85rem;
 }
@@ -640,27 +630,12 @@ useHead(() => ({
 .rule-card.is-no {
   border-color: rgba(var(--v-theme-error), 0.4);
 }
-.step-card {
-  border-color: rgba(var(--v-theme-primary), 0.3);
-}
 .rule-head {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 0.6rem;
 }
-.step-n {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 1.75rem;
-  height: 1.75rem;
-  border-radius: 999px;
-  font-weight: 700;
-  background: rgba(var(--v-theme-primary), 0.16);
-  color: var(--cu-primary-ink);
-}
-
 .causal-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));

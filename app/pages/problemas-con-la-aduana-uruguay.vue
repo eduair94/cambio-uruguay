@@ -63,9 +63,7 @@
 
         <template v-if="selectedProblem.verified">
           <p class="block-label">Pasos</p>
-          <ol class="steps-list mb-3">
-            <li v-for="(s, i) in selectedProblem.steps" :key="i">{{ s }}</li>
-          </ol>
+          <StepList class="mb-3" :steps="selectedProblem.steps" />
 
           <VAlert
             v-if="selectedProblem.deadline"
@@ -436,9 +434,7 @@
             <!-- legal write-up — the norm stays fully available, just collapsed below. -->
             <div class="action-block mb-4">
               <p class="block-label">Qué hacer</p>
-              <ol class="steps-list">
-                <li v-for="(s, i) in p.steps" :key="i">{{ s }}</li>
-              </ol>
+              <StepList :steps="p.steps" />
               <VAlert
                 v-if="p.deadline"
                 type="warning"
@@ -1173,16 +1169,6 @@ useHead(() => ({
 .block-label--muted {
   opacity: 0.55;
 }
-.steps-list {
-  margin: 0;
-  padding-left: 18px;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  font-size: 0.9rem;
-  line-height: 1.6;
-}
-
 /* Diagnóstico */
 .scenarios {
   display: grid;

@@ -163,32 +163,32 @@
 
     <section class="odoo-section" aria-labelledby="odoo-modulo">
       <h2 id="odoo-modulo" class="odoo-h2">Opción 1: el módulo (Odoo.sh o instalación propia)</h2>
-      <ol class="odoo-steps">
-        <li>
+      <StepList class="mb-3">
+        <StepListItem :n="1">
           Descargá <a :href="ODOO_ZIP_PATH" download>odoo-cambio-uruguay.zip</a> y descomprimilo en
           la carpeta de addons de tu Odoo (en Odoo.sh, subilo al repositorio del proyecto).
-        </li>
-        <li>
+        </StepListItem>
+        <StepListItem :n="2">
           Por defecto guarda la cotización oficial del BCU (<code>ORIGIN = "bcu"</code> en
           <code>models/res_currency.py</code>). Para la de mercado, poné <code>"brou"</code> o la
           casa que uses (la lista sale de
           <a :href="originsUrl" target="_blank" rel="noopener">/parameters/origins</a>), y
           <code>SIDE</code> en <code>"buy"</code> si preferís la compra.
-        </li>
-        <li>
+        </StepListItem>
+        <StepListItem :n="3">
           En Odoo, con el modo desarrollador activo: Aplicaciones → Actualizar lista de aplicaciones
           → instalá «Cambio Uruguay: tipos de cambio».
-        </li>
-        <li>
+        </StepListItem>
+        <StepListItem :n="4">
           Activá las monedas que uses (Contabilidad → Configuración → Monedas). El módulo escribe en
           cada compañía cuya moneda sea el peso uruguayo; las demás quedan como estaban.
-        </li>
-        <li>
+        </StepListItem>
+        <StepListItem :n="5">
           Listo: la acción planificada «Cambio Uruguay: actualizar tipos de cambio» corre una vez
           por día. Para probarla en el momento, abrila en Ajustes → Técnico → Acciones planificadas
           y tocá «Ejecutar manualmente».
-        </li>
-      </ol>
+        </StepListItem>
+      </StepList>
       <p class="odoo-prose">
         El módulo hace una sola consulta por día, guarda una tasa por moneda y por compañía, y si
         corre dos veces el mismo día actualiza la tasa en vez de duplicarla. Si la API no contesta,
@@ -578,15 +578,6 @@ useHead(() => ({
   .odoo-compare__label {
     white-space: nowrap;
   }
-}
-.odoo-steps {
-  padding-left: 1.3rem;
-  line-height: 1.65;
-  max-width: 760px;
-  margin-bottom: 12px;
-}
-.odoo-steps li {
-  margin-bottom: 6px;
 }
 .odoo-file {
   margin-top: 16px;

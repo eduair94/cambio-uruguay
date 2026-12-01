@@ -238,19 +238,20 @@
       <p class="text-body-2 text-medium-emphasis mb-4">
         Esto es lo que hay que hacer para que no quede frenado en Aduana.
       </p>
-      <VCard v-for="(step, i) in DIRECT_STEPS" :key="step.id" variant="flat" class="step pa-5 mb-3">
-        <div class="d-flex align-start ga-3">
-          <div class="step-num">{{ i + 1 }}</div>
-          <div class="flex-grow-1">
-            <VChip size="x-small" variant="tonal" color="primary" class="mb-2">
-              {{ step.when }}
-            </VChip>
-            <p class="text-subtitle-2 font-weight-bold mb-2">{{ step.title }}</p>
-            <p class="text-body-2 text-medium-emphasis step-detail mb-2">{{ step.detail }}</p>
-            <SourceChips :sources="step.sources" />
-          </div>
-        </div>
-      </VCard>
+      <StepList>
+        <StepListItem
+          v-for="(step, i) in DIRECT_STEPS"
+          :key="step.id"
+          :n="i + 1"
+          :title="step.title"
+        >
+          <VChip size="x-small" variant="tonal" color="primary" class="mb-2">
+            {{ step.when }}
+          </VChip>
+          <p class="text-body-2 text-medium-emphasis step-detail mb-2">{{ step.detail }}</p>
+          <SourceChips :sources="step.sources" />
+        </StepListItem>
+      </StepList>
     </section>
 
     <!-- Trampas -->
@@ -575,7 +576,6 @@ useHead({
 
 .picker,
 .trait,
-.step,
 .trap,
 .sources-card,
 .related {
@@ -604,19 +604,6 @@ useHead({
 
 .trait-cell p:last-child {
   line-height: 1.6;
-}
-
-.step-num {
-  flex: 0 0 auto;
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  font-weight: 700;
-  font-size: 0.85rem;
-  background: rgb(var(--v-theme-primary));
-  color: rgb(var(--v-theme-on-primary));
 }
 
 .table-scroll {

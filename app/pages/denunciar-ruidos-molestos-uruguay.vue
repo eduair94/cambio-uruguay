@@ -166,12 +166,11 @@
           <!-- 3. Paso a paso -->
           <section class="mb-8">
             <h2 class="text-h5 font-weight-bold mb-3">Paso a paso</h2>
-            <ol class="noise-steps">
-              <li v-for="(step, i) in steps" :key="i" class="mb-3">
-                <span class="font-weight-bold">{{ step.name }}.</span>
-                <span class="noise-prose">{{ ' ' + step.text }}</span>
-              </li>
-            </ol>
+            <StepList class="noise-steps">
+              <StepListItem v-for="(step, i) in steps" :key="i" :n="i + 1" :title="step.name">
+                <span class="noise-prose">{{ step.text }}</span>
+              </StepListItem>
+            </StepList>
           </section>
 
           <!-- 4. Dónde se presenta -->
@@ -766,14 +765,6 @@ useHead(() => ({
 .noise-prose {
   line-height: 1.75;
   color: rgba(var(--v-theme-on-surface), 0.86);
-}
-
-.noise-steps {
-  padding-left: 1.25rem;
-  line-height: 1.7;
-}
-.noise-steps li {
-  padding-left: 0.25rem;
 }
 
 .noise-tip,

@@ -171,12 +171,11 @@
     <!-- Step by step -->
     <VCard variant="flat" class="withdraw-section mb-4 pa-5">
       <h2 class="text-h6 font-weight-bold mb-3">{{ c.ui.stepsTitle }}</h2>
-      <ol class="withdraw-steps">
-        <li v-for="(step, i) in c.steps" :key="i" class="mb-3">
-          <span class="font-weight-bold">{{ step.name }}.</span>
-          <span class="text-grey-lighten-1"> {{ step.text }}</span>
-        </li>
-      </ol>
+      <StepList>
+        <StepListItem v-for="(step, i) in c.steps" :key="i" :n="i + 1" :title="step.name">
+          <span class="text-grey-lighten-1">{{ step.text }}</span>
+        </StepListItem>
+      </StepList>
     </VCard>
 
     <!-- FAQ -->
@@ -489,15 +488,6 @@ useHead(() => ({
   border: 1px solid rgba(255, 255, 255, 0.07);
   border-radius: 12px;
   padding: 14px 16px;
-}
-
-.withdraw-steps {
-  padding-left: 1.25rem;
-  line-height: 1.7;
-}
-
-.withdraw-steps li {
-  padding-left: 0.25rem;
 }
 
 .withdraw-sources a {

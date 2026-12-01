@@ -54,12 +54,7 @@
     <!-- Procedural steps (also emitted as HowTo schema by the page) -->
     <section v-if="doc.steps?.length" class="mb-6">
       <h2 class="text-h5 font-weight-bold mb-3">Paso a paso</h2>
-      <ol class="longform-steps">
-        <li v-for="(step, i) in doc.steps" :key="i" class="mb-3">
-          <span class="font-weight-bold">{{ step.name }}.</span>
-          <span class="longform-prose">{{ ' ' + step.text }}</span>
-        </li>
-      </ol>
+      <StepList :steps="doc.steps.map(step => ({ title: step.name, text: step.text }))" />
     </section>
 
     <!-- FAQ (also emitted as FAQPage schema by the page) -->
@@ -154,14 +149,6 @@ const allRelated = computed<LongformLink[]>(() => {
 }
 .longform-bullets li {
   margin-bottom: 0.35rem;
-}
-
-.longform-steps {
-  padding-left: 1.25rem;
-  line-height: 1.7;
-}
-.longform-steps li {
-  padding-left: 0.25rem;
 }
 
 /* Multi-line FAQ titles are cramped at Vuetify's default title line-height. */

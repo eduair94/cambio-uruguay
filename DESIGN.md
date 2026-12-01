@@ -741,14 +741,16 @@ slot machine.
   press answers with the browser's tap highlight, tinted Action Blue.
 - **Keyboard:** the same line plus the global 2px focus ring.
 
-**The Ink Line Rule.** A page declares *which* element takes the line and nothing about the line:
-its hover rule is `text-decoration: var(--cu-link-hover, underline)`, one declaration. The token
-(`underline` with a pointer, `none` on touch), the line's thickness, colour and offset, and the tap
-highlight live once in `critical.css`, as `!important` declarations in the lowest cascade layer, so
-they sit above every declaration a page could write. Before 2026-11-30 the site had 198 hover rules,
-one per page, each switching on a bare `underline`; `tests/unit/linkHoverToken.test.ts` fails on a
-new one. The same holds at rest with `--cu-link-line` and `tests/unit/linkRestToken.test.ts`, which
-also fails if a link's line is ever animated again.
+**The Ink Line Rule.** No underline appears under the pointer (since 2026-12-01; the hover line
+was called horrible twice, first sliding in and then still). A page's hover rule still writes the
+token, `text-decoration: var(--cu-link-hover, underline)`, and the token is `none`, so the decision
+lives once in `critical.css`. A link that wears the hairline at rest keeps it under the pointer and
+inks it to 72 %, at once and without moving (`!important` declarations in the lowest cascade layer,
+so they sit above every declaration a page could write); on touch the answer is the Action Blue tap
+highlight. Before 2026-11-30 the site had 198 hover rules, one per page, each switching on a bare
+`underline`; `tests/unit/linkHoverToken.test.ts` fails on a new one. The same holds at rest with
+`--cu-link-line` and `tests/unit/linkRestToken.test.ts`, which also fails if a link's line is ever
+animated again.
 
 ### Cards / Containers
 
@@ -785,6 +787,20 @@ also fails if a link's line is ever animated again.
 - **Content in the HTML:** `eager` (the `CollapsibleSection` default) so a closed panel's text still
   ships in the server render. Accepted cost against `<details>`: no opening before hydration, and
   the browser's find-in-page does not expand a closed panel.
+
+### Step lists
+
+- **Always Vuetify:** a sequence the reader follows (how to apply, how to claim, what happens
+  next) is `<StepList>` on `VTimeline` (`app/components/StepList.vue`): data form
+  `:steps="[string | { title, text }]"`, or template form with `<StepListItem :n="1" title="…">`
+  for rich steps. No hand-made `<ol>` numbering, counters or number badges.
+- **Look:** a 24px Action Blue dot carrying the step number (0.8rem, 700, tabular), a 1px line in
+  the border token joining the dots, 12px from dot to text, 16px between steps, text at 72ch and
+  1.5. A step title is 700 at body size; `title-tag="h3"` keeps it in the heading outline without
+  changing its size. `dot-color="warning"` only beside text that says why.
+- **Still a list:** `role="list"` / `listitem`, and the number is text inside the dot.
+- **Not a step list:** rankings, sources, legends, live logs, rules without order and terms stay
+  `<ol>`, each named in `app/tests/unit/stepListVuetify.test.ts` (`KEEP`) with its reason.
 
 ### Navigation
 

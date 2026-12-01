@@ -235,23 +235,26 @@
                the same attention budget; the newsletter card (`NewsletterCapture`, long reads only)
                now lives inside it. -->
           <ReaderFollowUp />
+          <!-- El anuncio de cierre y la oferta de leer sin anuncios van en la MISMA columna que
+               lo de arriba: afuera quedaban 16 px más anchos por lado que el pedido de compartir
+               y que la página (reportado el 1/12/2026, «width inconsistente»). -->
+          <!-- The one ad every allowed route carries: after the content, before
+               the footer, never in the middle of a tool. Routes opt out through
+               `utils/ads.ts` or `definePageMeta({ ads: false })`; long articles
+               may add a single <AdSlot placement="in-article" /> of their own. -->
+          <!-- Home spends its one-unit budget in the page itself (pages/index.vue, after the rate
+               lookup and the nearby-casa finder): nobody scrolls the home page to its footer. -->
+          <ClientOnly v-if="normalizeAdPath(route.path) !== '/'">
+            <!-- The layout survives navigation. A new page needs its own lazy slot,
+                 including after an ad-free page or an unfilled response. Query and
+                 hash changes keep this instance: filtering is not a new page. -->
+            <AdSlot :key="route.path" placement="content-end" />
+            <!-- The offer to browse without ads, right AFTER the ad it removes: appearing or being
+                 closed, it never moves the ad (a moved ad under the pointer invites accidental
+                 clicks). components/AdFreeNudge.vue decides whether this viewer and page get it. -->
+            <LazyAdFreeNudge :key="`ad-free-${route.path}`" />
+          </ClientOnly>
         </div>
-        <!-- The one ad every allowed route carries: after the content, before
-             the footer, never in the middle of a tool. Routes opt out through
-             `utils/ads.ts` or `definePageMeta({ ads: false })`; long articles
-             may add a single <AdSlot placement="in-article" /> of their own. -->
-        <!-- Home spends its one-unit budget in the page itself (pages/index.vue, after the rate
-             lookup and the nearby-casa finder): nobody scrolls the home page to its footer. -->
-        <ClientOnly v-if="normalizeAdPath(route.path) !== '/'">
-          <!-- The layout survives navigation. A new page needs its own lazy slot,
-               including after an ad-free page or an unfilled response. Query and
-               hash changes keep this instance: filtering is not a new page. -->
-          <AdSlot :key="route.path" placement="content-end" />
-          <!-- The offer to browse without ads, right AFTER the ad it removes: appearing or being
-               closed, it never moves the ad (a moved ad under the pointer invites accidental
-               clicks). components/AdFreeNudge.vue decides whether this viewer and page get it. -->
-          <LazyAdFreeNudge :key="`ad-free-${route.path}`" />
-        </ClientOnly>
         <!-- El riel de escritorio: 300x600 fijo a la DERECHA de la columna de lectura, nunca
              adentro (DESIGN.md → "The Rail Is Not The Column Rule"). ÚLTIMO hijo de
              `.container_custom` a propósito: la grilla de abajo lo manda a la columna 2 y todo lo

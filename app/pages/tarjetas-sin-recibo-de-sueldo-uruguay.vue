@@ -70,16 +70,16 @@
       >
         <h3 class="text-subtitle-1 font-weight-bold mb-2">{{ p.label }}</h3>
         <p class="text-body-2 mb-3">{{ p.summary }}</p>
-        <ol class="np-steps text-body-2">
-          <li v-for="(s, i) in p.steps" :key="i">
+        <StepList class="text-body-2">
+          <StepListItem v-for="(s, i) in p.steps" :key="i" :n="i + 1">
             {{ s.text }}
             <template v-if="s.to && s.linkLabel">
               <a v-if="s.to.startsWith('#')" :href="s.to">{{ s.linkLabel }}</a>
               <NuxtLink v-else :to="localePath(s.to)">{{ s.linkLabel }}</NuxtLink
               >.
             </template>
-          </li>
-        </ol>
+          </StepListItem>
+        </StepList>
       </VCard>
     </section>
 
@@ -675,13 +675,11 @@ useHead({
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
-.np-steps,
 .np-list {
   margin: 0;
   padding-left: 1.1rem;
   line-height: 1.7;
 }
-.np-steps li + li,
 .np-list li + li {
   margin-top: 0.4rem;
 }

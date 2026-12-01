@@ -252,12 +252,7 @@ FORM: Guía operativa con simulador, extensión de la familia /franquicia-aduana
         boleta que imprimir.
       </p>
       <VCard variant="flat" class="steps-card pa-5">
-        <ol class="steps-list">
-          <li v-for="(s, i) in PAYMENT_STEPS" :key="i">
-            <p class="step-title mb-1">{{ s.title }}</p>
-            <p class="step-body mb-0">{{ s.body }}</p>
-          </li>
-        </ol>
+        <StepList :steps="PAYMENT_STEPS.map(s => ({ title: s.title, text: s.body }))" />
       </VCard>
     </section>
 
@@ -269,17 +264,21 @@ FORM: Guía operativa con simulador, extensión de la familia /franquicia-aduana
         <strong>vendés</strong>. Son dos obligaciones distintas y en ese orden.
       </p>
       <VCard variant="flat" class="steps-card pa-5">
-        <ol class="steps-list">
-          <li v-for="s in FORMALIZATION_STEPS" :key="s.id">
+        <StepList>
+          <StepListItem
+            v-for="(s, i) in FORMALIZATION_STEPS"
+            :key="s.id"
+            :n="i + 1"
+            :title="s.title"
+          >
             <p class="step-when mb-1">{{ s.when }}</p>
-            <p class="step-title mb-1">{{ s.title }}</p>
-            <p class="step-body mb-0">{{ s.body }}</p>
+            <p class="mb-0">{{ s.body }}</p>
             <NuxtLink v-if="s.to" :to="localePath(s.to)" class="step-link">
               Elegir el régimen que te corresponde
               <VIcon size="14">mdi-arrow-right</VIcon>
             </NuxtLink>
-          </li>
-        </ol>
+          </StepListItem>
+        </StepList>
       </VCard>
     </section>
 
@@ -699,27 +698,12 @@ useHead(() => ({
   border-top: 1px dashed rgba(var(--v-border-color), 0.2);
   padding-top: 6px;
 }
-.steps-list {
-  margin: 0;
-  padding-left: 18px;
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
 .step-when {
   font-size: 0.75rem;
   font-weight: 800;
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--cu-primary-ink);
-}
-.step-title {
-  font-size: 0.98rem;
-  font-weight: 700;
-}
-.step-body {
-  font-size: 0.88rem;
-  line-height: 1.6;
 }
 .step-link {
   display: inline-flex;

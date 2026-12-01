@@ -129,9 +129,9 @@ FORM: página de lectura; sin calculadora ni estado que el visitante edite.
         Un descuento sólo se juzga contra el precio de antes, y ese día la tienda te muestra el
         suyo, tachado, no el que cobraba la semana anterior.
       </p>
-      <ol class="howto-list">
-        <li>
-          <strong>Antes, fijate el precio de hoy.</strong> Cada aviso de
+      <StepList class="howto-list">
+        <StepListItem :n="1" title="Antes, fijate el precio de hoy.">
+          Cada aviso de
           <NuxtLink :to="localePath('/celulares-uruguay')">celulares</NuxtLink>,
           <NuxtLink :to="localePath('/sillas-escritorio-uruguay')">sillas de escritorio</NuxtLink>,
           <NuxtLink :to="localePath('/monopatines-electricos-uruguay')">monopatines</NuxtLink>,
@@ -147,27 +147,27 @@ FORM: página de lectura; sin calculadora ni estado que el visitante edite.
           <NuxtLink :to="localePath('/cambios-de-precio-uruguay')">cambios de precio</NuxtLink>
           publica qué avisos subieron y cuáles bajaron en los últimos días, cada uno contra su
           propio precio anterior.
-        </li>
-        <li>
-          <strong>Si es algo para la casa, guardalo.</strong> «Agregar a mi lista» en ese buscador
-          lo lleva a <NuxtLink :to="localePath(EQUIPAR_LISTA_PATH)">tu lista</NuxtLink>; ese día,
-          «Actualizar precios» te dice si cambió de precio o si ya no está publicado.
-        </li>
-        <li>
-          <strong>Esos días, volvé acá.</strong> La tabla de bajas reales lista las ofertas que
-          quedaron al menos 10 % debajo de su propio mínimo de 60 días, y la de tiendas cuenta
-          cuántos precios tachados quedaron por encima de lo que registramos. Además de la corrida
-          de todos los días, mientras dura cada edición el cálculo se repite cada hora.
-        </li>
-        <li>
+        </StepListItem>
+        <StepListItem :n="2" title="Si es algo para la casa, guardalo.">
+          «Agregar a mi lista» en ese buscador lo lleva a
+          <NuxtLink :to="localePath(EQUIPAR_LISTA_PATH)">tu lista</NuxtLink>; ese día, «Actualizar
+          precios» te dice si cambió de precio o si ya no está publicado.
+        </StepListItem>
+        <StepListItem :n="3" title="Esos días, volvé acá.">
+          La tabla de bajas reales lista las ofertas que quedaron al menos 10 % debajo de su propio
+          mínimo de 60 días, y la de tiendas cuenta cuántos precios tachados quedaron por encima de
+          lo que registramos. Además de la corrida de todos los días, mientras dura cada edición el
+          cálculo se repite cada hora.
+        </StepListItem>
+        <StepListItem :n="4">
           <strong>Si vas a pagar con tarjeta,</strong> en
           <NuxtLink :to="localePath('/descuentos-con-tarjeta-uruguay')"
             >descuentos con tarjeta</NuxtLink
           >
           elegís las tuyas y ves las promociones vigentes; con la sesión iniciada, te avisamos
           cuando aparece un descuento nuevo para ellas.
-        </li>
-      </ol>
+        </StepListItem>
+      </StepList>
     </section>
 
     <!-- ── Cómo medimos ─────────────────────────────────────────────────── -->
@@ -742,13 +742,7 @@ useHead(() => ({
 }
 
 .howto-list {
-  margin: 0;
-  padding-left: 22px;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
   font-size: 0.9rem;
-  line-height: 1.6;
 }
 
 .past-list {

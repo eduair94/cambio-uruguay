@@ -83,9 +83,14 @@ describe('a hover rule underlines through the site token', () => {
     expect(offenders).toEqual([])
   })
 
-  it('the token is defined once, with its touch value', () => {
+  // Desde el 1/12/2026 ningún enlace se subraya bajo el puntero (el dueño: «efecto horrible»).
+  // Un enlace con línea en reposo la entinta en su lugar (72 %), sin moverla ni engrosarla.
+  it('the token is defined once, and no underline appears on hover', () => {
     const critical = readFileSync(resolve(appRoot, 'assets/css/critical.css'), 'utf8')
-    expect(critical).toMatch(/:root\s*\{[^}]*--cu-link-hover:\s*underline;/)
-    expect(critical).toMatch(/@media \(hover: none\)\s*\{\s*:root\s*\{\s*--cu-link-hover:\s*none;/)
+    expect(critical).toMatch(/:root\s*\{[^}]*--cu-link-hover:\s*none;/)
+    expect(critical.match(/--cu-link-hover:/g)).toHaveLength(1)
+    expect(critical).toMatch(
+      /text-decoration-color:\s*color-mix\(in srgb, currentColor 72%, transparent\) !important/
+    )
   })
 })

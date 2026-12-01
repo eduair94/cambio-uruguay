@@ -161,26 +161,26 @@
       <section class="mb-10">
         <h2 class="section-heading mb-3">Cómo se arma esta página</h2>
         <div class="method">
-          <ol class="method-list">
-            <li>
+          <StepList class="text-body-2">
+            <StepListItem :n="1">
               Una vez por hora leemos el feed público de cada canal de la lista de arriba. No usamos
               la API de YouTube ni ninguna clave: es el mismo XML que YouTube publica para
               cualquiera.
-            </li>
-            <li>
+            </StepListItem>
+            <StepListItem :n="2">
               Descartamos los <strong>Shorts</strong> y todo lo publicado hace más de
               {{ MAX_AGE_DAYS }} días.
-            </li>
-            <li>
+            </StepListItem>
+            <StepListItem :n="3">
               De los canales generalistas (un informativo, una radio) sólo dejamos pasar los videos
               cuyo título o primer párrafo menciona algo de plata. De los canales que son de
               economía y nada más, dejamos pasar todo.
-            </li>
-            <li>
+            </StepListItem>
+            <StepListItem :n="4">
               Clasificamos cada video por tema con una tabla de palabras, no con un modelo: así el
               mismo video cae siempre en el mismo lugar y podés predecir dónde va a estar.
-            </li>
-          </ol>
+            </StepListItem>
+          </StepList>
           <VAlert type="info" variant="tonal" density="comfortable" class="mt-4">
             <strong>Lo que esto no ve:</strong> el clasificador lee el título y el primer párrafo de
             la descripción, no el video. Un programa llamado «Editorial de los lunes» que dedica
@@ -538,15 +538,6 @@ useHead(() => ({
   border: 1px solid rgba(var(--v-border-color), 0.16);
   border-radius: 12px;
   padding: 1rem 1.25rem;
-}
-
-.method-list {
-  margin: 0;
-  padding-left: 1.15rem;
-  display: grid;
-  gap: 0.55rem;
-  font-size: 0.9rem;
-  line-height: 1.5;
 }
 
 .practica {

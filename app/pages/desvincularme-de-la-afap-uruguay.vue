@@ -110,15 +110,11 @@
     <!-- Steps -->
     <section class="mb-12">
       <h2 class="text-h5 font-weight-bold mb-4">El trámite, paso a paso</h2>
-      <VRow>
-        <VCol v-for="s in AFAP_STEPS" :key="s.n" cols="12" md="6">
-          <VCard variant="flat" class="step-card pa-5 h-100">
-            <div class="step-n">{{ s.n }}</div>
-            <h3 class="text-subtitle-1 font-weight-bold mb-1">{{ s.title }}</h3>
-            <p class="mb-0 text-medium-emphasis">{{ s.detail }}</p>
-          </VCard>
-        </VCol>
-      </VRow>
+      <StepList>
+        <StepListItem v-for="s in AFAP_STEPS" :key="s.n" :n="s.n" :title="s.title">
+          <p class="mb-0 text-medium-emphasis">{{ s.detail }}</p>
+        </StepListItem>
+      </StepList>
       <VAlert type="warning" variant="tonal" density="comfortable" class="mt-4">
         {{ AFAP_IRREVERSIBLE_WARNING }}
       </VAlert>
@@ -711,8 +707,7 @@ useHead(() => ({
 .path-card,
 .form-card,
 .verdict-card,
-.results-card,
-.step-card {
+.results-card {
   background: rgba(255, 255, 255, 0.03);
   border: 1px solid rgba(255, 255, 255, 0.09);
   border-radius: 12px;
@@ -721,8 +716,7 @@ useHead(() => ({
 .v-theme--light .path-card,
 .v-theme--light .form-card,
 .v-theme--light .verdict-card,
-.v-theme--light .results-card,
-.v-theme--light .step-card {
+.v-theme--light .results-card {
   background: rgba(0, 0, 0, 0.02);
   border-color: rgba(0, 0, 0, 0.1);
 }
@@ -731,14 +725,6 @@ useHead(() => ({
 }
 .verdict-card.is-ok {
   border-color: rgba(var(--v-theme-success), 0.55);
-}
-
-.step-n {
-  font-size: 1.5rem;
-  font-weight: 700;
-  line-height: 1.2;
-  color: var(--cu-primary-ink);
-  font-variant-numeric: tabular-nums;
 }
 
 .sources-list {

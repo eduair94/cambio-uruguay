@@ -26,6 +26,9 @@ const TAIL = [
   'RelatedPages',
   'LazyFeedbackPageHelpful',
   'ReaderFollowUp',
+  // El anuncio de cierre y la oferta de leer sin anuncios: hasta el 1/12/2026 iban afuera de la
+  // columna y medían 16 px más por lado que el pedido de compartir de arriba.
+  'LazyAdFreeNudge',
 ]
 
 const filename = resolve(__dirname, '../../layouts/default.vue')
@@ -76,6 +79,13 @@ describe('layout tail', () => {
       ).toHaveLength(1)
       expect(inside, tag).toContain(tag)
     }
+    // La unidad de cierre también (el riel no: va en su propia columna de la grilla).
+    const closing = elements(tails[0]!).filter(
+      node =>
+        node.tag === 'AdSlot' &&
+        (node.props ?? []).some(p => p.name === 'placement' && p.value?.content === 'content-end')
+    )
+    expect(closing).toHaveLength(1)
   })
 
   it('caps that column at the width it has on every capped route', () => {

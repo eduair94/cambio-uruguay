@@ -268,11 +268,7 @@
         </h2>
       </VCardItem>
       <VCardText class="text-body-2 benefits-intro">
-        <ol class="pl-4 mb-0">
-          <li v-for="rule in RULES" :key="rule.title" class="mb-2">
-            <strong>{{ rule.title }}</strong> {{ rule.body }}
-          </li>
-        </ol>
+        <StepList :steps="RULES.map(rule => ({ title: rule.title, text: rule.body }))" />
       </VCardText>
     </VCard>
 

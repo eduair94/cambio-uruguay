@@ -184,14 +184,11 @@
 
     <!-- Negotiation playbook -->
     <h2 class="section-heading">Cómo negociar una quita vos mismo</h2>
-    <VExpansionPanels variant="accordion" class="mb-2">
-      <VExpansionPanel v-for="(s, i) in NEGOTIATION_STEPS" :key="s.title">
-        <VExpansionPanelTitle>
-          <span class="font-weight-bold mr-2">{{ i + 1 }}.</span> {{ s.title }}
-        </VExpansionPanelTitle>
-        <VExpansionPanelText>{{ s.detail }}</VExpansionPanelText>
-      </VExpansionPanel>
-    </VExpansionPanels>
+    <StepList class="mb-4">
+      <StepListItem v-for="(s, i) in NEGOTIATION_STEPS" :key="s.title" :n="i + 1" :title="s.title">
+        {{ s.detail }}
+      </StepListItem>
+    </StepList>
     <p class="text-caption text-medium-emphasis">
       Cifras de quita reportadas por usuarios de
       <!-- eslint-disable-next-line vue/max-attributes-per-line -->

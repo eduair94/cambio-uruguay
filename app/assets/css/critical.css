@@ -480,29 +480,27 @@ button:focus-visible,
 /* Links: a still hairline, never an animated one                      */
 /* ------------------------------------------------------------------ */
 
-/* A link that carries no line at rest answers the pointer with a hairline in its
-   own ink (DESIGN.md → Components → Links, "The Ink Line Rule"). Three pieces,
-   all of them here, so a page never styles the interaction itself:
+/* No underline appears under the pointer (DESIGN.md → Components → Links, "The Ink
+   Line Rule"). Until 2026-12-01 every link without a line at rest drew one on hover,
+   sliding up into place; the owner called the effect horrible twice. Today:
 
-   1. `--cu-link-hover` is the value a page writes in its hover rule:
-      `text-decoration: var(--cu-link-hover, underline)`. It is `underline` where
-      a pointer can hover and `none` on a touch screen, where `:hover` sticks
-      after the tap and left the title of a card underlined under the finger.
-      198 rules wrote a bare `underline` before; tests/unit/linkHoverToken.test.ts
-      keeps a new one from coming back.
-   2. The line itself is fixed here, STILL: one pixel, the text's own colour at
-      72 %, 0.2em under the baseline, appearing at once. Until 2026-11-30 it was an
-      animation (`cu-ink-in`) that slid the line up from below while fading it in;
-      the owner found it ugly on every link of the site and it is gone for good
-      (tests/unit/linkRestToken.test.ts fails if a `@keyframes` comes back for a
-      link). The pages write the `text-decoration` shorthand, which resets colour
-      and thickness, so the hover values are `!important` inside the LOWEST layer:
-      a layered important declaration beats every normal one, and there is no
-      motion to win the cascade with any more.
+   1. `--cu-link-hover` is `none`: no underline appears under the pointer, on any
+      link (since 2026-12-01; the owner called the hover line horrible twice). It is
+      still the value a page writes in its hover rule,
+      `text-decoration: var(--cu-link-hover, underline)`, so the decision lives here
+      and not in 206 page rules (tests/unit/linkHoverToken.test.ts).
+   2. A link that wears a line AT REST (the hairline of `--cu-link-line`, 40 % ink)
+      keeps it under the pointer and inks it to 72 %, STILL: same pixel, same offset,
+      at once. Until 2026-11-30 it was an animation (`cu-ink-in`) that slid the line
+      up while fading it in; it is gone for good (tests/unit/linkRestToken.test.ts
+      fails if a `@keyframes` comes back for a link). The pages write the
+      `text-decoration` shorthand, which resets colour and thickness, so the hover
+      values are `!important` inside the LOWEST layer: a layered important
+      declaration beats every normal one.
    3. On touch the answer is the press: the browser's tap highlight, in Action
       Blue instead of its stock grey. */
 :root {
-  --cu-link-hover: underline;
+  --cu-link-hover: none;
   /* The one line a link wears AT REST, wherever a page wants one: a hairline in the
      text's own colour at 40 %, so it marks the link without striking through the
      sentence. A page writes `text-decoration: var(--cu-link-line)`, never a bare
@@ -527,12 +525,6 @@ button:focus-visible,
 @layer vuetify-overrides.cu-link-icons {
   :where(a, [role='link']) :where(.v-icon) {
     display: inline-block;
-  }
-}
-
-@media (hover: none) {
-  :root {
-    --cu-link-hover: none;
   }
 }
 

@@ -46,30 +46,20 @@
     <!-- Steps -->
     <section id="pasos" class="mb-12">
       <h2 class="text-h5 font-weight-bold mb-4">El camino, paso a paso</h2>
-      <VRow>
-        <VCol v-for="s in FINE_STEPS" :key="s.n" cols="12" md="6">
-          <VCard
-            variant="flat"
-            class="step-card pa-5 h-100"
-            :class="{ 'has-deadline': s.deadline }"
+      <StepList>
+        <StepListItem v-for="s in FINE_STEPS" :key="s.n" :n="s.n" :title="s.title">
+          <VChip
+            v-if="s.deadline"
+            size="x-small"
+            variant="tonal"
+            :color="s.businessDays ? 'info' : 'warning'"
+            class="mb-2"
           >
-            <div class="d-flex align-baseline mb-1">
-              <div class="step-n mr-3">{{ s.n }}</div>
-              <h3 class="text-subtitle-1 font-weight-bold mb-0">{{ s.title }}</h3>
-            </div>
-            <VChip
-              v-if="s.deadline"
-              size="x-small"
-              variant="tonal"
-              :color="s.businessDays ? 'info' : 'warning'"
-              class="mb-2"
-            >
-              {{ s.deadline }}
-            </VChip>
-            <p class="mb-0 text-medium-emphasis">{{ s.detail }}</p>
-          </VCard>
-        </VCol>
-      </VRow>
+            {{ s.deadline }}
+          </VChip>
+          <p class="mb-0 text-medium-emphasis">{{ s.detail }}</p>
+        </StepListItem>
+      </StepList>
     </section>
 
     <!-- Prescription -->
@@ -728,11 +718,6 @@ useHead(() => ({
 .highlight-card {
   border-color: rgba(var(--v-theme-primary), 0.45);
 }
-.step-card.has-deadline {
-  border-color: rgba(var(--v-theme-primary), 0.3);
-}
-
-.step-n,
 .presc-n {
   font-size: 1.5rem;
   font-weight: 700;

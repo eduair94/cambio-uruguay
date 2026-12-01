@@ -164,12 +164,9 @@
             <p class="text-body-2 text-grey-lighten-1 section-intro mb-4">
               {{ category.declare.intro }}
             </p>
-            <ol class="declare-steps">
-              <li v-for="(step, i) in category.declare.steps" :key="i" class="mb-3">
-                <span class="font-weight-bold">{{ step.name }}.</span>
-                <span class="text-grey-lighten-1">{{ ' ' + step.text }}</span>
-              </li>
-            </ol>
+            <StepList
+              :steps="category.declare.steps.map(step => ({ title: step.name, text: step.text }))"
+            />
             <VAlert
               v-if="category.declare.pitfalls.length"
               type="warning"
@@ -584,11 +581,6 @@ useHead({
 .category-table tbody td:first-child {
   font-weight: 600;
   white-space: nowrap;
-}
-
-.declare-steps {
-  padding-left: 1.25rem;
-  line-height: 1.75;
 }
 
 .pitfall-list,

@@ -43,21 +43,20 @@
         después se cobra el jornal del período, y el salario vacacional acompaña a ese pago.
       </p>
 
-      <div class="timeline">
-        <div v-for="(h, i) in SALARIO_VACACIONAL_HITOS" :key="h.id" class="milestone">
-          <div class="milestone__head">
-            <span class="milestone__badge">{{ i + 1 }}</span>
-            <div>
-              <p class="milestone__label font-weight-bold mb-1">{{ h.label }}</p>
-              <p class="milestone__when mb-0">{{ h.when }}</p>
-            </div>
-          </div>
+      <StepList>
+        <StepListItem
+          v-for="(h, i) in SALARIO_VACACIONAL_HITOS"
+          :key="h.id"
+          :n="i + 1"
+          :title="h.label"
+        >
+          <p class="milestone__when mb-1">{{ h.when }}</p>
           <p class="milestone__source text-caption text-medium-emphasis mb-2">
             <VIcon icon="mdi-scale-balance" size="14" class="mr-1" />{{ h.source }}
           </p>
           <p class="milestone__detail text-body-2 mb-0">{{ h.detail }}</p>
-        </div>
-      </div>
+        </StepListItem>
+      </StepList>
 
       <VCard variant="flat" class="note-card pa-5 mt-6">
         <p class="note-text mb-0">
@@ -650,8 +649,7 @@ useHead(() => ({
 .warn-card,
 .formula-card,
 .note-card,
-.sim-card,
-.milestone {
+.sim-card {
   border: 1px solid rgba(var(--v-border-color), 0.14);
   border-radius: 14px;
   background: rgba(var(--v-theme-surface), 1);
@@ -663,31 +661,6 @@ useHead(() => ({
   background: rgba(var(--v-theme-warning), 0.06);
 }
 
-.timeline {
-  display: grid;
-  gap: 16px;
-}
-.milestone {
-  padding: 18px 20px;
-}
-.milestone__head {
-  display: flex;
-  align-items: flex-start;
-  gap: 12px;
-  margin-bottom: 8px;
-}
-.milestone__badge {
-  flex: 0 0 auto;
-  width: 30px;
-  height: 30px;
-  border-radius: 9px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-weight: 700;
-  background: rgba(var(--v-theme-primary), 0.16);
-  color: var(--cu-primary-ink);
-}
 .milestone__when {
   font-size: 0.95rem;
   color: var(--cu-primary-ink);

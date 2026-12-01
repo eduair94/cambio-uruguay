@@ -158,17 +158,11 @@
     <!-- Steps -->
     <section id="reclamo" class="mb-12">
       <h2 class="text-h5 font-weight-bold mb-4">Cómo se hace el reclamo</h2>
-      <VRow class="mb-4">
-        <VCol v-for="s in DEFENSE_STEPS" :key="s.n" cols="12" md="6">
-          <VCard variant="flat" class="step-card pa-5 h-100">
-            <div class="d-flex align-baseline mb-1">
-              <div class="step-n mr-3">{{ s.n }}</div>
-              <h3 class="text-subtitle-1 font-weight-bold mb-0">{{ s.title }}</h3>
-            </div>
-            <p class="mb-0 text-medium-emphasis">{{ s.detail }}</p>
-          </VCard>
-        </VCol>
-      </VRow>
+      <StepList class="mb-4">
+        <StepListItem v-for="s in DEFENSE_STEPS" :key="s.n" :n="s.n" :title="s.title">
+          <p class="mb-0 text-medium-emphasis">{{ s.detail }}</p>
+        </StepListItem>
+      </StepList>
 
       <VCard variant="flat" class="tramite-card pa-5 pa-md-6">
         <div class="text-overline mb-3">El trámite</div>
@@ -411,7 +405,6 @@ useHead(() => ({
 .warn-card,
 .highlight-card,
 .plain-card,
-.step-card,
 .tramite-card {
   background: rgba(255, 255, 255, 0.03);
   border: 1px solid rgba(255, 255, 255, 0.09);
@@ -423,7 +416,6 @@ useHead(() => ({
 .v-theme--light .warn-card,
 .v-theme--light .highlight-card,
 .v-theme--light .plain-card,
-.v-theme--light .step-card,
 .v-theme--light .tramite-card {
   background: rgba(0, 0, 0, 0.02);
   border-color: rgba(0, 0, 0, 0.1);
@@ -441,14 +433,6 @@ useHead(() => ({
 }
 .lever-card {
   border-color: rgba(var(--v-theme-primary), 0.3);
-}
-
-.step-n {
-  font-size: 1.5rem;
-  font-weight: 700;
-  line-height: 1.2;
-  color: var(--cu-primary-ink);
-  font-variant-numeric: tabular-nums;
 }
 
 .tramite-table :deep(td) {

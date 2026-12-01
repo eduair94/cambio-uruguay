@@ -155,11 +155,7 @@
           <!-- 4. Cómo se hace -->
           <section class="mb-8">
             <h2 class="text-h5 font-weight-bold mb-3">Cómo se tramita</h2>
-            <ol class="apo-list">
-              <li v-for="etapa in etapas" :key="etapa.title">
-                <strong>{{ etapa.title }}</strong> — {{ etapa.body }}
-              </li>
-            </ol>
+            <StepList :steps="etapas.map(etapa => ({ title: etapa.title, text: etapa.body }))" />
             <p class="text-body-2 apo-prose apo-note">
               Se atiende en {{ contacto.direccion }}. {{ contacto.horario }}. Consultas al
               {{ contacto.telefono }} o a
