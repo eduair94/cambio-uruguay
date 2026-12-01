@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { amountsIn, candidateQuery, normalizeListings, placeWords, rankCandidates, type CandidateRow, type VideoListing } from "../../classes/rentalreactions/match";
+import { amountsIn, candidateQuery, listingDepartment, normalizeListings, placeWords, rankCandidates, type CandidateRow, type VideoListing } from "../../classes/rentalreactions/match";
 import { DEFAULT_LAYOUT, cellSecond } from "../../classes/rentalreactions/video";
 
 const listing = (over: Partial<VideoListing> = {}): VideoListing => ({
@@ -105,6 +105,18 @@ describe("candidateQuery", () => {
     expect(candidateQuery(total, "Montevideo", date)!.priceUyu).toEqual({ $in: [36000, 30500] });
     // $21.000 + $3.500 no escribe $17.500: no se inventa ese precio.
     expect(candidateQuery(listing(), "Montevideo", date)!.priceUyu).toBe(21000);
+  });
+});
+
+describe("listingDepartment", () => {
+  it("moves the search to the department of the place the video writes (@nickhunds, 2026-12-01)", () => {
+    expect(listingDepartment(listing({ neighborhood: "Pando", overlayText: "", listingText: "Oportunidad en alquiler en Pando. Miguel Carrión 972." }), "Montevideo")).toBe("Canelones");
+    expect(listingDepartment(listing({ neighborhood: "Parque Del Plata", overlayText: "", listingText: "Casa En Alquiler En Parque Del Plata. 1 dormitorio" }), "Montevideo")).toBe("Canelones");
+    expect(listingDepartment(listing({ neighborhood: "Nuevo París", overlayText: "", listingText: "ALQUILER NUEVO PARÍS $U11 000/mes" }), "Montevideo")).toBe("Montevideo");
+  });
+  it("keeps the channel's department when the video names nothing or only a generic place", () => {
+    expect(listingDepartment(listing(), "Montevideo")).toBe("Montevideo");
+    expect(listingDepartment(listing({ neighborhood: null, overlayText: "$ 14.000", listingText: "" }), "Montevideo")).toBe("Montevideo");
   });
 });
 

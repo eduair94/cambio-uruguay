@@ -10,6 +10,7 @@
 // de fotos (schema.ts, «mismo»).
 import { cellSecond, type SheetLayout } from "./video";
 import type { RawListing } from "./schema";
+import { neighborhoodFromText } from "../rentals/neighborhoods";
 
 /** Lo que el video dice de un aviso, ya ordenado y con segundos. */
 export interface VideoListing {
@@ -136,6 +137,17 @@ export function normalizeListings(raw: unknown, layout: SheetLayout, sheets: num
     });
   }
   return out.sort((a, b) => a.startSec - b.startSec);
+}
+
+/**
+ * En qué departamento buscar el aviso: el del lugar que el video ESCRIBE (etiqueta o captura del
+ * aviso), si nombra uno solo sin ambigüedad; si no, el del canal. @nickhunds muestra avisos de
+ * Pando y Parque del Plata (medido 2026-12-01): buscarlos en Montevideo es no encontrarlos nunca.
+ * Un nombre genérico («Centro») no mueve nada: lo descarta neighborhoodFromText.
+ */
+export function listingDepartment(listing: VideoListing, fallback: string): string {
+  const text = [listing.neighborhood ?? "", listing.overlayText, listing.listingText].join(" · ");
+  return neighborhoodFromText(text, "")?.department ?? fallback;
 }
 
 /** El filtro que va a la base (sólo campos con índice). null = este aviso no se puede buscar. */
