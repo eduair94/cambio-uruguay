@@ -17,10 +17,14 @@ export default defineTask({
   async run() {
     await connectDb()
     const result = await runAlertsCheck({
-      loadActiveAlerts: () => AlertModel.find({ active: true }).lean().exec(),
+      // `+guestEmail`: una alerta sin cuenta trae su correo confirmado (server/utils/guestAlerts.ts).
+      loadActiveAlerts: () => AlertModel.find({ active: true }).select('+guestEmail').lean().exec(),
       fetchRates: () => fetchCurrentRates(),
       bestRate: (rows, currency, kind, origin) => bestRateFor(rows, currency, kind, origin),
-      getUserContacts: async uid => {
+      getUserContacts: async (uid, alert) => {
+        // Sin cuenta: el correo lo probó la persona con el enlace de la doble confirmación.
+        if (alert?.guestEmail)
+          return { email: alert.guestEmail, fcmTokens: [], telegramChatId: null }
         const u = await UserModel.findById(uid).lean().exec()
         // users.email is copied from the session whether Firebase verified it or not, and an
         // email/password account can be opened with anyone's address: mail only a verified one
@@ -54,14 +58,16 @@ export default defineTask({
       // One-click unsubscribe for this alert (privacy audit, 2026-11-08): a visible link and, via
       // listUnsubscribeUrl, the List-Unsubscribe / List-Unsubscribe-Post headers. If the token
       // cannot be read the email still goes out, with the account link only.
-      email: async (to, subject, text, alertId) => {
+      email: async (to, subject, text, alertId, guest) => {
         const token = await rateAlertUnsubscribeToken(alertId).catch(() => null)
         const cancelUrl = token ? `${ORIGIN}/api/alerts/unsubscribe?token=${token}` : null
         const mail = rateAlertEmail({
           subject,
           body: text,
-          accountUrl: `${ORIGIN}/cuenta?tab=alerts`,
+          // Una alerta sin cuenta no tiene panel: el botón va a la cotización.
+          accountUrl: guest ? `${ORIGIN}/dolar-hoy` : `${ORIGIN}/cuenta?tab=alerts`,
           cancelUrl,
+          guest,
         })
         await sendMail({
           to,

@@ -19,30 +19,41 @@
     </ClientOnly>
     <ClientOnly v-else>
       <section
-        v-if="allowed && auth.ready && configured && !completed && !checkingAlerts"
+        v-if="allowed && (auth.ready || !configured) && !completed && !checkingAlerts"
         ref="element"
         class="reader-followup-account"
         aria-labelledby="reader-followup-title"
         data-testid="account-invitation"
       >
         <h2 id="reader-followup-title">{{ t('readerFollowUp.accountTitle') }}</h2>
-        <p>{{ t('readerFollowUp.accountLead') }}</p>
-        <div class="reader-followup-actions">
-          <VBtn v-if="!auth.isLoggedIn" color="primary" prepend-icon="mdi-google" @click="login">
-            {{ t('readerFollowUp.google') }}
-          </VBtn>
-          <VBtn
-            v-else
-            :to="localePath({ path: '/cuenta', query: { tab: 'alerts' } })"
-            color="primary"
-            prepend-icon="mdi-bell-outline"
-            @click="engage('configure_alerts')"
-          >
-            {{ t('readerFollowUp.alerts') }}
-          </VBtn>
-          <VBtn variant="text" @click="dismiss">{{ t('readerFollowUp.dismiss') }}</VBtn>
-        </div>
-        <p class="reader-followup-control">{{ t('readerFollowUp.control') }}</p>
+        <!-- Con sesión: al panel de alertas. Sin sesión: la alerta por correo, sin cuenta
+             (GuestRateAlert, pedido del 1/12/2026), y Google queda como la vía con favoritos y push. -->
+        <template v-if="auth.isLoggedIn">
+          <p>{{ t('readerFollowUp.accountLead') }}</p>
+          <div class="reader-followup-actions">
+            <VBtn
+              :to="localePath({ path: '/cuenta', query: { tab: 'alerts' } })"
+              color="primary"
+              prepend-icon="mdi-bell-outline"
+              @click="engage('configure_alerts')"
+            >
+              {{ t('readerFollowUp.alerts') }}
+            </VBtn>
+            <VBtn variant="text" @click="dismiss">{{ t('readerFollowUp.dismiss') }}</VBtn>
+          </div>
+          <p class="reader-followup-control">{{ t('readerFollowUp.control') }}</p>
+        </template>
+        <template v-else>
+          <p>{{ t('readerFollowUp.guestLead') }}</p>
+          <GuestRateAlert @focusin.once="engage('guest_alert')" />
+          <p class="reader-followup-control">{{ t('readerFollowUp.guestControl') }}</p>
+          <div class="reader-followup-actions">
+            <VBtn v-if="configured" variant="text" prepend-icon="mdi-google" @click="login">
+              {{ t('readerFollowUp.google') }}
+            </VBtn>
+            <VBtn variant="text" @click="dismiss">{{ t('readerFollowUp.dismiss') }}</VBtn>
+          </div>
+        </template>
       </section>
     </ClientOnly>
   </div>
