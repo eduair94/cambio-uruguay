@@ -345,6 +345,14 @@ Content sits in a single centred column: `.container_custom` caps the page at **
 its own gutter (each page's `<VContainer>` adds the other 16px), and full-bleed routes (home, `/mapa`, `/sucursales`, `/avanzado`) opt out by route class
 rather than by page-local CSS. The app bar is fixed; `VMain` reserves 64px (56px under 768px).
 
+**The Page Fills Its Column Rule.** The page's `<VContainer>` fills the frame (Vuetify's
+per-viewport 1000/1400px cap is lifted in `layouts/default.vue`, «Reading column»), and next to the
+desktop ad rail a page's single centred column (`<VRow justify="center"><VCol md="10" lg="9">`)
+takes the whole ~900px reading column. A page that wants a narrower measure says so on purpose
+(`max-width: 72ch` on its prose), never through a grid span sized for a wider container — that left
+/tarjetas-de-debito-uruguay/oca-blue at 669 of 900px (2026-12-01). `npm run audit:column` measures
+every template.
+
 Breakpoints are pinned to the Vuetify 3 thresholds in **both** `useDisplay()` and
 `$grid-breakpoints` — xs 0, sm 600px, md 960px, lg 1280px, xl 1920px, xxl 2560px — so JS reflow and
 CSS reflow happen at the same width. Vuetify 4's narrower defaults (md 840, lg 1145) are explicitly
