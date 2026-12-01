@@ -1,5 +1,6 @@
 import axios from "axios";
 import { load } from "cheerio";
+import crypto from "crypto";
 import "dotenv/config";
 import fs from "fs";
 import { HttpProxyAgent } from "http-proxy-agent";
@@ -43,6 +44,63 @@ export const PREX_LOGIN_BUDGET_MS = 10_000;
 
 /** What scrape_data() can cost with no usable session and the cooldown clear. */
 export const PREX_WORST_CASE_MS = PREX_MAX_CHAINED_REQUESTS * PREX_REQUEST_TIMEOUT_MS + PREX_LOGIN_BUDGET_MS;
+
+/** La API móvil va fuera del presupuesto del scrape: 5 s corta el login en enlaces lentos. */
+export const PREX_MOBILE_TIMEOUT_MS = 10_000;
+
+/**
+ * Mobile API (app `air.Prex` 10.78). The old `www.prexcard.com/api/*` endpoints
+ * now answer 404 to the app UA, the app moved to two bases: `app-api` (Uruguay)
+ * and `api.prexcard.com.ar` (Prex Argentina). `GET /login`, `/home`,
+ * `/international-account-info` and `/v1/users/<id>/exchange-quotes` are the
+ * paths the "¿Cuánto querés enviarte?" screen uses for the ARS→UYU quote.
+ */
+export const PREX_API_UY = "https://app-api.prexcard.com";
+export const PREX_API_AR = "https://api.prexcard.com.ar";
+const PREX_DEVICE_UUID = "dd600187f3582fa7";
+const PREX_DALVIK_UA = "Dalvik/2.1.0 (Linux; U; Android 11; M2102J20SG Build/RKQ1.200826.002)";
+
+/**
+ * Las dos APIs cifran TODAS sus respuestas (AES-256-CBC, PBKDF2-SHA512, y un
+ * HMAC-SHA256 al final sobre el largo del ciphertext). Las claves están
+ * horneadas en el APK (`KEYS_AR_PROD` y `KEYS_PROD` del bundle) y son la única
+ * forma de leer la respuesta: sin esto el endpoint devuelve base64 ilegible.
+ */
+const PREX_AR_DECRYPT_AES = "d8fb637570cc0e85e07441b4ec99d0abc51b90c0f5df2b1e15556e87f2382b0e7d63cf5d6a51a219e376b111bc65a61a62ca0acc9a99fada7b92c6c7349f80414180e40ee3b0dc096e1e5366fc9d627ac7820bd5fe7700b1fb6ab3e3235dab92a9a3503baf126a45bc2b867ebea9973500a944efb009455024f7db8f3ed33be9a58c0a331ee419e563c12c28841a06912fde67d2fdf9c0ba86cc06ed2f8150f197659bb4ebb647726b6d260f0c88d2781ae66d09e16a93268d21c3c67ca0cf971ad8e6c81103dcb5895aba13b00af1a21eaa625c140fdd5d45d13899e5e69acf67c34392a76d9771031ae8ed32518972eadcb9b431b6fd700cb4ada3315f356d";
+
+/** Clave UY (`KEYS_PROD.DECRYPT`): `app-api` también cifra sus respuestas. */
+const PREX_UY_DECRYPT_AES = "bb136e3e5c930a82a86cf81dec3531bb2cb5eee742847c3237a5c0ee7f52b0ad0a6b6552a9a90ac9c077e5d37f0005b7e974010422b52d6af035b08ffc3ad2640a46a98f9d8a56679b44813ccf352af8e9e69400e53ffbe26d85f590f73b88c46adaaa219cdccd502d98bc1b106750d6d38e807ffe6a38cbd9f80a492c7da7fc9753df972f99d22b730d0001591afbf167d40eb2d7fb160b0ffa18aecfa3d1dca8e3c34729a4ec6622ee6242844190444ed5a967f41f08c1251af7bb30f7b4be1e276819162094b61873faed119aaf823042cc171db484d5504161e0fcd1d8c85bd758f5deffe5b6cf1c63f88429ce5ad127e55d7f4c66424c5ad611c09210e2";
+
+/** Equivalente exacto de `enc.Hex.parse` de CryptoJS: par no hexadecimal vale 0. */
+function prexHexToBytes(hex: string): Buffer {
+  const bytes = Buffer.alloc(Math.floor(hex.length / 2));
+  for (let i = 0; i < bytes.length; i++) {
+    const v = parseInt(hex.substr(i * 2, 2), 16);
+    bytes[i] = Number.isFinite(v) ? v : 0;
+  }
+  return bytes;
+}
+
+/** Descifra el sobre `{ciphertext, iv, salt, iterations}` + HMAC con la clave de la base. */
+export function decryptPrexResponse(body: string, keyHex: string): unknown {
+  const cleaned = String(body).replace(/['"]+/g, "");
+  const payload = JSON.parse(Buffer.from(cleaned.slice(0, -64), "base64").toString("utf8")) as {
+    ciphertext: string;
+    iv: string;
+    salt: string;
+    iterations?: number;
+  };
+  const iterations = Number(payload.iterations) > 0 ? Number(payload.iterations) : 100;
+  const key = crypto.pbkdf2Sync(keyHex, Buffer.from(payload.salt, "hex"), iterations, 32, "sha512");
+  const decipher = crypto.createDecipheriv("aes-256-cbc", key, prexHexToBytes(payload.iv));
+  const plain = Buffer.concat([decipher.update(Buffer.from(payload.ciphertext, "base64")), decipher.final()]);
+  return JSON.parse(plain.toString("utf8"));
+}
+
+/** Atajo con la clave de Prex Argentina. */
+export function decryptPrexArResponse(body: string): unknown {
+  return decryptPrexResponse(body, PREX_AR_DECRYPT_AES);
+}
 
 class CambioPrex extends Cambio {
   name = "Prex";
@@ -499,6 +557,142 @@ class CambioPrex extends Cambio {
     const res = await axios.post(url, body, { headers: header, ...this.getProxyConfig() }).then((res) => res.data);
     return { buy: res.compra, sell: res.venta };
   }
+  // --- API móvil: sesión y cotización ARS→UYU ------------------------------
+  // El login de la app nueva (`POST app-api/login`) autoriza el DISPOSITIVO por
+  // mail: la primera vez contesta 409 `authorization_required` y hay que abrir
+  // el link del correo —desde la MISMA IP que hizo el login— y repetir. Después
+  // el dispositivo queda `trusted_device` y se renueva con `POST
+  // app-api/access-tokens` usando el refresh_token, sin mail ni clave.
+  private appHeaders(token?: string) {
+    return {
+      "User-Agent": PREX_DALVIK_UA,
+      "Content-Type": "application/json",
+      Accept: "application/json",
+      "Accept-Language": "es-UY",
+      "Application-Id": "1",
+      Authorization: `Bearer ${token || "TokenAPP011001010"}`,
+      "Device-Platform": "Android",
+      "Device-OS-Version": "11",
+      "Device-Model": "M2102J20SG",
+      "Device-Manufacturer": "Xiaomi",
+      "Device-Serial-Number": "unknown",
+      "Device-Uuid": PREX_DEVICE_UUID,
+      "Device-Vendor-Id": PREX_DEVICE_UUID,
+      "Device-App-Version": "10.78.01",
+    };
+  }
+
+  private getMobileConfig() {
+    const ms = PREX_MOBILE_TIMEOUT_MS;
+    return { timeout: ms, signal: AbortSignal.timeout(ms) };
+  }
+
+  /**
+   * GET a la API móvil. En `api.prexcard.com.ar` la respuesta SIEMPRE viene
+   * cifrada (también los 4xx, que ni siquiera traen `x-encrypted-content`), así
+   * que se descifra por base y no por cabecera.
+   */
+  private async prexGet(url: string, token: string, isAr: boolean): Promise<any> {
+    const res = await axios.get(url, {
+      headers: this.appHeaders(token),
+      validateStatus: () => true,
+      ...this.getProxyConfig(),
+      ...this.getMobileConfig(),
+    });
+    const encrypted = isAr || res.headers?.["x-encrypted-content"] === "1";
+    let data = res.data;
+    if (encrypted && typeof data === "string")
+      data = decryptPrexResponse(data, isAr ? PREX_AR_DECRYPT_AES : PREX_UY_DECRYPT_AES);
+    else if (typeof data === "string") data = JSON.parse(data);
+    return { status: res.status, data };
+  }
+
+  /**
+   * Login de la app. Devuelve `{ token, refreshToken }` en 2xx, o
+   * `{ authorizationRequired: true }` en 409 (hay que abrir el mail), o null.
+   */
+  async loginMobile(): Promise<{ token: string; refreshToken: string } | { authorizationRequired: true } | null> {
+    const doc = process.env.prexEmail || process.env.PREX_LOGIN_USER;
+    const pass = process.env.prexPassword || process.env.PREX_LOGIN_PASSWORD;
+    if (!doc || !pass) return null;
+    try {
+      const res = await axios.post(
+        `${PREX_API_UY}/login`,
+        { document_type_id: 1, document_number: doc, password: pass },
+        { headers: this.appHeaders(), validateStatus: () => true, ...this.getProxyConfig(), ...this.getMobileConfig() },
+      );
+      let data = res.data;
+      const encrypted = res.headers?.["x-encrypted-content"] === "1";
+      if (encrypted && typeof data === "string") data = decryptPrexResponse(data, PREX_UY_DECRYPT_AES);
+      else if (typeof data === "string") data = JSON.parse(data);
+      if (res.status === 409 || data?.code === "authorization_required") return { authorizationRequired: true };
+      if (res.status >= 300 || !data?.access_token) return null;
+      return { token: data.access_token, refreshToken: data.refresh_token };
+    } catch (e) {
+      console.warn("Prex mobile login error:", (e as Error).message);
+      return null;
+    }
+  }
+
+  /** Renueva el access_token sin mail ni clave. Null si el refresh venció. */
+  async refreshMobileToken(refreshToken: string): Promise<{ token: string; refreshToken: string } | null> {
+    if (!refreshToken) return null;
+    try {
+      const res = await axios.post(
+        `${PREX_API_UY}/access-tokens`,
+        { refresh_token: refreshToken },
+        { headers: this.appHeaders(), validateStatus: () => true, ...this.getProxyConfig(), ...this.getMobileConfig() },
+      );
+      let data = res.data;
+      if (res.headers?.["x-encrypted-content"] === "1" && typeof data === "string")
+        data = decryptPrexResponse(data, PREX_UY_DECRYPT_AES);
+      else if (typeof data === "string") data = JSON.parse(data);
+      if (res.status >= 300 || !data?.access_token) return null;
+      return { token: data.access_token, refreshToken: data.refresh_token ?? refreshToken };
+    } catch (e) {
+      console.warn("Prex token refresh error:", (e as Error).message);
+      return null;
+    }
+  }
+
+  /**
+   * Cotización con la que Prex Argentina convierte ARS a UYU ("¿Cuánto querés
+   * enviarte?"): UYU por 1 ARS. La pantalla calcula
+   * `quotes.uy_usd.buy / quotes.ar_usd.sell`; se devuelve exactamente eso.
+   * Null si no hay un número positivo y finito.
+   *
+   * `token` es el access_token del login. El id del URL es el `user_id` de la
+   * cuenta argentina y la cotización va con el `token` que devuelve
+   * `international-account-info`, que es distinto del de sesión.
+   */
+  async get_ars_buy(token: string): Promise<number | null> {
+    if (!token) return null;
+    try {
+      const home = await this.prexGet(`${PREX_API_UY}/home`, token, false);
+      if (home.status !== 200) return null;
+      const account = typeof home.data?.account_number === "string" ? home.data.account_number : "";
+
+      const info = await this.prexGet(`${PREX_API_UY}/international-account-info?movements-info=1`, token, false);
+      const id = info.data?.user_id;
+      const arToken = info.data?.token;
+      if (info.status !== 200 || !id || !arToken) return null;
+
+      const qs = new URLSearchParams({ country: "uy", product: "prex", receiver_account: account });
+      const quotes = await this.prexGet(`${PREX_API_AR}/v1/users/${id}/exchange-quotes?${qs}`, arToken, true);
+      if (quotes.status !== 200) return null;
+
+      const buy = Number(quotes.data?.quotes?.uy_usd?.buy);
+      const sell = Number(quotes.data?.quotes?.ar_usd?.sell);
+      if (!Number.isFinite(buy) || !Number.isFinite(sell) || buy <= 0 || sell <= 0) return null;
+
+      const rate = buy / sell;
+      return Number.isFinite(rate) && rate > 0 ? rate : null;
+    } catch (e) {
+      console.warn("Prex ARS quote error:", (e as Error).message);
+      return null;
+    }
+  }
+
   async get_data(): Promise<CambioObj[]> {
     return withDolarAhoraFallback("prex", "Prex", () => this.scrape_data());
   }
