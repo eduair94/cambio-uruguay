@@ -614,7 +614,8 @@ useHead(() => ({
 .section-intro {
   max-width: 72ch;
   font-size: 0.95rem;
-  opacity: 0.9;
+  /* Ink, not opacity: `opacity` dimmed the links inside too, to 4.43:1 (axe, 2026-11-30). */
+  color: rgba(var(--v-theme-on-surface), 0.87);
 }
 .import-paths {
   display: grid;

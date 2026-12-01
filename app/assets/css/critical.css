@@ -734,6 +734,52 @@ textarea {
   color: color-mix(in srgb, rgb(var(--v-theme-primary)) 76%, rgb(var(--v-theme-on-surface)));
 }
 
+/* ------------------------------------------------------------------ */
+/* Semantic ink on the canvas: the same lift, outside tonal panels     */
+/*                                                                     */
+/* The block above fixed the colour of text ON a tonal panel and left  */
+/* a bare `.text-primary` / `.text-error` (an outlined chip, a rank    */
+/* number, a negative figure in a table) on the theme's raw token.     */
+/* axe over 15 templates, 2026-11-30, dark: Action Blue 3.76:1 on the  */
+/* navy surface (the amount presets of the home, the rank of every     */
+/* credit card) and error 3.65:1 (/historico). Body text needs 4.5:1.  */
+/*                                                                     */
+/* The mix amount is a variable set on the THEME element, not a        */
+/* `.v-theme--dark` ancestor selector, so a light card nested in a     */
+/* dark page (and the reverse) takes the ratio of its own theme. The   */
+/* utilities this beats are Vuetify's, layered and not `!important`;  */
+/* any page rule with a class of its own still wins.                   */
+/* ------------------------------------------------------------------ */
+.v-theme--dark {
+  --cu-ink-primary: 62%;
+  --cu-ink-error: 68%;
+}
+.v-theme--light {
+  --cu-ink-primary: 86%;
+  --cu-ink-error: 100%;
+}
+.text-primary {
+  color: rgb(var(--v-theme-primary));
+  color: color-mix(
+    in srgb,
+    rgb(var(--v-theme-primary)) var(--cu-ink-primary, 100%),
+    rgb(var(--v-theme-on-surface))
+  );
+}
+.text-error {
+  color: rgb(var(--v-theme-error));
+  color: color-mix(
+    in srgb,
+    rgb(var(--v-theme-error)) var(--cu-ink-error, 100%),
+    rgb(var(--v-theme-on-surface))
+  );
+}
+/* `.text-disabled` is used across the site as quiet TEXT (footnotes, "updated at"), not for
+   disabled controls: Vuetify's 38 % measured 2.67:1 on white. 60 % clears AA in both themes. */
+.text-disabled {
+  color: rgba(var(--v-theme-on-surface), 0.6);
+}
+
 /*
  * Right-to-left locales (ar, fa, ur, he; utils/locales.ts): "read more" arrows point the way the
  * text reads. Arrows only: Vuetify already swaps its own prev/next chevrons in RTL, so flipping

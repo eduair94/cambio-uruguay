@@ -112,18 +112,7 @@
                       role="img"
                       :aria-label="`${c.rating} de 5 según reseñas`"
                     >
-                      <VRating
-                        :model-value="c.rating"
-                        readonly
-                        half-increments
-                        density="compact"
-                        active-color="amber"
-                        color="grey"
-                      >
-                        <template #item="{ icon, color }">
-                          <VIcon :icon="icon" :color="color" size="14" />
-                        </template>
-                      </VRating>
+                      <StarGlyphs :value="c.rating" size="14" active-color="amber" color="grey" />
                     </span>
                     <small class="d-block text-grey-lighten-1">según reseñas</small>
                   </template>
@@ -180,18 +169,7 @@
           <p v-if="c.note" class="text-caption text-grey-lighten-1 mb-2">{{ c.note }}</p>
           <div v-if="c.rating != null" class="mb-2">
             <span class="courier-stars" role="img" :aria-label="`${c.rating} de 5 según reseñas`">
-              <VRating
-                :model-value="c.rating"
-                readonly
-                half-increments
-                density="compact"
-                active-color="amber"
-                color="grey"
-              >
-                <template #item="{ icon, color }">
-                  <VIcon :icon="icon" :color="color" size="14" />
-                </template>
-              </VRating>
+              <StarGlyphs :value="c.rating" size="14" active-color="amber" color="grey" />
             </span>
             <small class="text-grey-lighten-1 ml-1">según reseñas</small>
             <p v-if="c.reviewsNote" class="text-caption text-grey-lighten-1 mb-0 mt-1">
@@ -355,7 +333,6 @@ import {
 } from '~/utils/courierShipping'
 import { directoriosHubListItem } from '~/utils/directorios'
 import { courierPagePath } from '~/utils/entityPageSlugs'
-import { VRating } from 'vuetify/components'
 
 const localePath = useLocalePath()
 

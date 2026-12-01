@@ -27,9 +27,10 @@
 
 <script setup lang="ts">
 import { monogram, monoStyle, readableOn } from '~/utils/brandColors'
+import { RANKING_TIERS, rankingTierForScore, type RankingTierId } from '~/utils/rankingTiers'
+
 // A path goes through the router (a page of its own); an `#anchor` stays a plain link.
 const NuxtLink = resolveComponent('NuxtLink')
-import { RANKING_TIERS, rankingTierForScore, type RankingTierId } from '~/utils/rankingTiers'
 
 export interface RankingTierItem {
   id: string

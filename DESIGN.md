@@ -262,6 +262,11 @@ slabs use the shared `.on-dark` treatment.
 
 **The Link Token Rule.** Blue text below 16px uses `rgb(var(--v-theme-link))`. `--v-theme-primary`
 is for fills, strokes, and focus rings — as small text on a tinted panel it fails AA.
+Where a component still writes it as text (`color="primary"` on an outlined chip, a text button,
+an icon), `.text-primary` and `.text-error` are mixed toward the surface's own ink by a ratio set on
+each theme element (`--cu-ink-primary` / `--cu-ink-error` in `critical.css`): raw, they measured
+3.76:1 and 3.65:1 on the navy surface (axe, 2026-11-30). `.text-disabled` is quiet text here, not a
+disabled control, and sits at 60 % of the ink.
 
 **The Map Ramp Is Data Rule.** The map shades, Map No Data and Map Ink are the only literals allowed
 outside the theme tokens, and only inside a map layer: they answer to the tile background, not to
@@ -697,6 +702,23 @@ slot machine.
 - **Never clipped:** a chip keeps its width in a flex row and the text beside it wraps instead,
   and a chip wider than its whole row wraps onto a second line (`legacy-vuetify.css`).
   `npm run audit:chips` sweeps every template for a cut-off label.
+- **A wrapped chip still has room:** `padding-block: 0.25em` (inside every size's own height, so a
+  one-line chip is unchanged), corners at half the chip's own height (a pill on one line, a rounded
+  rectangle on two, never an oval) and a balanced split. Inside `text-no-wrap` it does not wrap.
+
+### Tables
+
+- **Every cell has air above and below:** 12 / 10 / 6 px by density, inside the row's own height,
+  so one-line rows keep their height and a cell that wraps stops touching the row dividers. It is
+  the floor for every `VTable`; `cu-roomy` still adds the generous rhythm for comparison tables.
+- **A column of sentences is not a table:** when most cells of a row are prose, each row is a
+  record card (name, then a label/value list) instead — /tarjetas-sin-recibo-de-sueldo-uruguay.
+
+### Ratings
+
+- **Stars are a figure, not a control:** a read-only rating is `<StarGlyphs>` inside a
+  `role="img"` wrapper whose `aria-label` says the number. `<VRating readonly>` renders a focusable
+  button per star inside that image (axe `nested-interactive`).
 
 ### Links
 

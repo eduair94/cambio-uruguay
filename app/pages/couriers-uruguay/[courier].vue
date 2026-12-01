@@ -177,18 +177,12 @@
                 role="img"
                 :aria-label="`${page.ratingLabel} de 5 según reseñas públicas`"
               >
-                <VRating
-                  :model-value="page.rating ?? 0"
-                  readonly
-                  half-increments
-                  density="compact"
+                <StarGlyphs
+                  :value="page.rating ?? 0"
+                  size="18"
                   active-color="amber-darken-3"
                   color="grey"
-                >
-                  <template #item="{ icon, color }">
-                    <VIcon :icon="icon" :color="color" size="18" />
-                  </template>
-                </VRating>
+                />
               </span>
               <strong>{{ page.ratingLabel }} / 5</strong>
             </div>
@@ -326,7 +320,6 @@
 <script setup lang="ts">
 import { courierEstimate, getCourierPage } from '~/utils/courierPages'
 import { entityIdForSlug } from '~/utils/entityPageSlugs'
-import { VRating } from 'vuetify/components'
 
 // The slug map is static and import-free, so the guard resolves it directly: an unknown courier
 // is a real 404 before anything renders, never an empty page answered with 200. `validate` is

@@ -242,18 +242,12 @@
                     role="img"
                     :aria-label="`${r.googleRating} / 5 (${r.googleReviewCount})`"
                   >
-                    <VRating
-                      :model-value="r.googleRating"
-                      readonly
-                      half-increments
-                      density="compact"
+                    <StarGlyphs
+                      :value="r.googleRating"
+                      size="14"
                       active-color="amber"
                       color="grey"
-                    >
-                      <template #item="{ icon, color }">
-                        <VIcon :icon="icon" :color="color" size="14" />
-                      </template>
-                    </VRating>
+                    />
                   </span>
                   <span class="text-caption ms-1"
                     >{{ r.googleRating.toFixed(1) }} ({{ r.googleReviewCount }})</span
@@ -363,18 +357,7 @@
               role="img"
               :aria-label="`${r.googleRating} / 5 (${r.googleReviewCount})`"
             >
-              <VRating
-                :model-value="r.googleRating"
-                readonly
-                half-increments
-                density="compact"
-                active-color="amber"
-                color="grey"
-              >
-                <template #item="{ icon, color }">
-                  <VIcon :icon="icon" :color="color" size="14" />
-                </template>
-              </VRating>
+              <StarGlyphs :value="r.googleRating" size="14" active-color="amber" color="grey" />
             </span>
             <span class="text-caption ms-1"
               >{{ r.googleRating.toFixed(1) }} ({{ r.googleReviewCount }})</span
@@ -684,7 +667,6 @@ import { frozenAheadIn } from '~/utils/marketOutlier'
 import { dedupeDepartmentNames, slugifyDepartment } from '~/utils/departments'
 import { DIRECTORIOS_HUB, directoriosHubListItem } from '~/utils/directorios'
 import { servesDepartment } from '~/utils/exchangeChannel'
-import { VRating } from 'vuetify/components'
 
 /**
  * The comparison table, shared by `/casas-de-cambio` and its per-type slices.

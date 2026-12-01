@@ -71,16 +71,7 @@ STORY: See what it costs where, why it scores what it scores, then read the peop
             <!-- Con pocas opiniones no hay nota: se dice cuántas son y qué dicen (el detalle de la
                  fuente: "9 opiniones en r/CharruaDevs (8 a favor, 0 en contra)"). -->
             <span v-if="!fewOpinions" class="stars" role="img" :aria-label="ratingAria">
-              <VRating
-                :model-value="Math.round((shownStars(product) ?? 0) * 2) / 2"
-                readonly
-                half-increments
-                density="compact"
-              >
-                <template #item="{ icon, color }">
-                  <VIcon :icon="icon" :color="color" size="20" />
-                </template>
-              </VRating>
+              <StarGlyphs :value="Math.round((shownStars(product) ?? 0) * 2) / 2" size="20" />
             </span>
             <strong v-if="shownStars(product) !== null">{{ product.stars!.toFixed(1) }}</strong>
             <span class="rating-count">
@@ -468,7 +459,6 @@ STORY: See what it costs where, why it scores what it scores, then read the peop
 
 <script setup lang="ts">
 import { useDisplay } from 'vuetify'
-import { VRating } from 'vuetify/components'
 import {
   bestChairOffer,
   chairSourceIcon,

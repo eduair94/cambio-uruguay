@@ -115,18 +115,7 @@
                       role="img"
                       :aria-label="`${l.rating} de 5 según reseñas`"
                     >
-                      <VRating
-                        :model-value="l.rating"
-                        readonly
-                        half-increments
-                        density="compact"
-                        active-color="amber"
-                        color="grey"
-                      >
-                        <template #item="{ icon, color }">
-                          <VIcon :icon="icon" :color="color" size="14" />
-                        </template>
-                      </VRating>
+                      <StarGlyphs :value="l.rating" size="14" active-color="amber" color="grey" />
                     </span>
                     <small class="d-block text-grey-lighten-1">según reseñas</small>
                   </template>
@@ -178,18 +167,7 @@
             </div>
             <div v-if="l.rating != null" class="mb-2">
               <span class="lender-stars" role="img" :aria-label="`${l.rating} de 5 según reseñas`">
-                <VRating
-                  :model-value="l.rating"
-                  readonly
-                  half-increments
-                  density="compact"
-                  active-color="amber"
-                  color="grey"
-                >
-                  <template #item="{ icon, color }">
-                    <VIcon :icon="icon" :color="color" size="14" />
-                  </template>
-                </VRating>
+                <StarGlyphs :value="l.rating" size="14" active-color="amber" color="grey" />
               </span>
               <small class="text-grey-lighten-1 ml-1">según reseñas</small>
             </div>
@@ -390,7 +368,6 @@
 
 <script setup lang="ts">
 import { LENDERS, teaLabel, LENDER_TYPES, type Lender } from '~/utils/loans'
-import { VRating } from 'vuetify/components'
 
 const localePath = useLocalePath()
 

@@ -1120,13 +1120,21 @@ function fmtPesos(n: number): string {
   border-radius: 999px;
   margin-bottom: 8px;
 }
+/* Small uppercase text on its own tint: 4.5:1 in each theme (it measured 2.94 and 3.79 on dark,
+   4.24 and 3.09 on light, axe 2026-11-30). One step darker on light, three lighter on dark. */
 .cost-tag--a {
   background: rgba(37, 99, 235, 0.14);
-  color: #2563eb;
+  color: #1d4ed8;
 }
 .cost-tag--b {
   background: rgba(5, 150, 105, 0.16);
-  color: #059669;
+  color: #047857;
+}
+.v-theme--dark .cost-tag--a {
+  color: #93c5fd;
+}
+.v-theme--dark .cost-tag--b {
+  color: #6ee7b7;
 }
 .cost-title {
   font-size: 1rem;
