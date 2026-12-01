@@ -8,7 +8,7 @@ import {
 import { intentsFor, isCurrencyIntent } from '../../../utils/casaIntents'
 import { casaTypePaths } from '../../../utils/casasDirectory'
 import { comparativaFamilySlugs, comparativaPaths } from '../../../utils/comparativas'
-import { entityPageSlugs } from '../../../utils/entityPageSlugs'
+import { cardGuideSlugs, entityPageSlugs } from '../../../utils/entityPageSlugs'
 import { bankPageSlugs, categoryPageSlugs } from '../../../utils/bankosPages'
 import { buildBrandPageIndex } from '../../../utils/bankosBrandPage'
 import { reduceBrands, type BrandsRawData } from '../../../utils/bankosBrands'
@@ -273,6 +273,10 @@ export async function buildSitemapUrls(): Promise<{ urls: SitemapUrl[]; complete
   )
   entityPageSlugs('tarjetas-de-debito').forEach(slug =>
     urls.push({ loc: `/tarjetas-de-debito-uruguay/${slug}`, changefreq: 'monthly', priority: 0.7 })
+  )
+  // «Cómo sacar la tarjeta X»: una guía por ficha, en el mismo slug. Sólo español, como las fichas.
+  cardGuideSlugs().forEach(slug =>
+    urls.push({ loc: `/como-sacar-tarjeta/${slug}`, changefreq: 'monthly', priority: 0.6 })
   )
   // Una página por institución del tarifario IAMC del MSP. Mismo catálogo puro que lee la guarda de
   // la ruta, así que el sitemap no puede declarar un slug que 404ee, y español solamente como las

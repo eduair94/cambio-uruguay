@@ -4409,6 +4409,25 @@
         "tarjeta para monotributistas"
       ],
       "hypothesis": "Pagina nueva. Quien no cobra sueldo en un banco (independiente, monotributista, freelancer que cobra del exterior, estudiante, trabajo informal, extranjero recien llegado) pregunta en r/uruguay una y otra vez si hay alguna tarjeta que le den sin recibo, y el SERP uruguayo son listas de afiliados de 2021 que mezclan prestamos con tarjetas. El sitio tenia el ranking de debito y el de credito pero ninguna pagina que cruzara los dos con la pregunta del recibo. El angulo propio son tres cosas leidas de la fuente el 30/11/2026: (1) el conteo VIVO, emisor por emisor, de cuantas marcas del catalogo de descuentos (Bankos, /api/bankos/analysis) dan el beneficio pagando con debito (Santander y OCA casi todas, Itau casi ninguna), que es lo que decide que debito conviene a quien no tiene credito; (2) la Ley 19.210 da la cuenta basica gratis tambien a honorarios, servicios personales y monotributo (arts. 12, 14, 26), con la trampa de que esa debito gratis suele quedar fuera de las promociones; (3) los sustitutos del recibo que cada emisor publica: Itau Volar validado online sin documentos, OCA con el numero de RUT o una factura de UTE/OSE/telefono a tu nombre, BBVA con deposito en garantia, BROU/PassCard/Nativa con certificado de contador. Tambien corrige un mito que repetia el propio sitio: el solo con tu cedula de Pronto es de los prestamos, no de la tarjeta. Recibe enlace desde /tarjetas-de-debito-uruguay (tier list y seguir leyendo), del tema de bancos y de relacionadas. Pagina nueva: el antes es cero; se mira si entra al indice, con que consultas y en que posicion a 28 dias."
+    },
+    {
+      "id": "como-sacar-tarjeta-guias-nuevas",
+      "shippedOn": "2026-12-01",
+      "routes": [
+        "/como-sacar-tarjeta",
+        "/como-sacar-tarjeta/"
+      ],
+      "queries": [
+        "como sacar la tarjeta prex",
+        "como sacar la tarjeta oca",
+        "como sacar tarjeta midinero",
+        "como sacar la tarjeta del brou",
+        "requisitos tarjeta de credito itau",
+        "requisitos tarjeta passcard",
+        "solicitar tarjeta santander",
+        "como sacar tarjeta de credito uruguay"
+      ],
+      "hypothesis": "Paginas nuevas: una guia por cada tarjeta con ficha (9 de debito y 23 programas de credito) y su indice. Las fichas comparaban lo que cuesta y rinde cada tarjeta pero no decian como pedirla, y es la pregunta siguiente. El angulo propio es la trazabilidad: cada requisito, paso y costo enlaza a la pagina oficial de donde salio (formulario, preguntas frecuentes, cartilla en PDF), relevado el 1/12/2026 con la cita literal guardada en docs/app/data/card-guides-research.json, y cada guia dice lo que el emisor NO publica (ingreso minimo, plazos, residencia). Reciben enlace desde cada ficha (boton Como sacarla). Pagina nueva: el antes es cero; se mira si entran al indice, con que consultas y en que posicion a 28 dias."
     }
   ]
 }
