@@ -720,7 +720,16 @@ class CambioPrex extends Cambio {
     return rates ? rates.buy : null;
   }
 
+  /** Filas que llegan por push desde el minipc (`POST /rates/prex`). */
+  private pushedRows: CambioObj[] | null = null;
+  set_pushed_rows(rows: CambioObj[]) {
+    this.pushedRows = rows;
+  }
+
   async get_data(): Promise<CambioObj[]> {
+    if (this.pushedRows) return this.pushedRows;
+    // El VPS no habla con Prex: el minipc de la casa hace el scrape y lo empuja.
+    if (process.env.PREX_PUSH === "1") return [];
     return withDolarAhoraFallback("prex", "Prex", () => this.scrape_data());
   }
 
