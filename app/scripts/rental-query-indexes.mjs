@@ -10,6 +10,9 @@ export const RENTAL_QUERY_INDEXES = [
     name: 'rental_cohort_es_v1',
     key: { department: 1, neighborhood: 1, propertyType: 1, bedrooms: 1 },
   },
+  // Agency pages and `?agency=`: the directory runs under this collation, so the simple-collation
+  // `offers.agency.key_1` in the schema could not bound it (COLLSCAN, mongod log 2026-12-01).
+  { name: 'rental_agency_es_v1', key: { 'offers.agency.key': 1 } },
 ].map(index => ({ ...index, unique: false, collation: { locale: 'es', strength: 1 } }))
 
 const sameKey = (a, b) =>
