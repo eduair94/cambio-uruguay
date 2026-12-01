@@ -162,11 +162,11 @@
             :key="option.value"
             :variant="found === option.value ? 'tonal' : 'outlined'"
             :color="found === option.value ? 'primary' : undefined"
-            size="large"
+            height="44"
             :aria-busy="busy && found === option.value"
             :disabled="busy"
             :data-cta="`rental-feedback-${option.value}`"
-            class="rental-feedback__choice"
+            class="rental-feedback__choice text-none"
             @click="choose(option.value)"
           >
             {{ option.label }}
@@ -564,8 +564,13 @@ async function submitBox() {
   color: rgb(var(--v-theme-link));
 }
 .rental-feedback__choices {
-  /* Flex, not three equal columns: "En parte" never wraps, even at 320px. */
+  /* Flex, not three equal columns: "En parte" never wraps, even at 320px. The answers are 44px
+     tall for the thumb and in sentence case with the regular button padding: as `size="large"`
+     buttons in capitals each needed 82px, and at 320px the three of them made the card 16px wider
+     than its column. If a translation ever needs more room, the last answer drops to a second row
+     instead of widening the page. */
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
   max-width: 480px;
 }

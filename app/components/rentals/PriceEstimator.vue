@@ -17,9 +17,12 @@ FORM: Inline estimator within the rental analysis page, with a responsive compar
     </header>
     <form class="rent-estimator__form" :aria-busy="busy" @submit.prevent="estimate">
       <div class="rent-estimator__fields">
+        <!-- El modelo vacío va como null y no como '': para un VSelect una cadena vacía ya es una
+             elección, y con eso no mostraba «Elegí…» ni «Cargando zonas…» (el <select> nativo sí,
+             con su <option value="">). -->
         <VSelect
           :id="`${id}-department`"
-          v-model="form.department"
+          :model-value="form.department || null"
           :items="departmentOptions"
           :label="t('department')"
           :placeholder="t('chooseDepartment')"
@@ -27,10 +30,11 @@ FORM: Inline estimator within the rental analysis page, with a responsive compar
           name="estimator-department"
           required
           hide-details
+          @update:model-value="form.department = $event ?? ''"
         />
         <VSelect
           :id="`${id}-neighborhood`"
-          v-model="form.neighborhood"
+          :model-value="form.neighborhood || null"
           :items="neighborhoodOptions"
           :label="t('neighborhood')"
           :placeholder="
@@ -48,6 +52,7 @@ FORM: Inline estimator within the rental analysis page, with a responsive compar
           :disabled="facetsBusy || facetsError || !form.department || !neighborhoodOptions.length"
           required
           hide-details
+          @update:model-value="form.neighborhood = $event ?? ''"
         />
         <div v-if="facetsError" class="rent-estimator__field-error" role="alert">
           <p>{{ t(facetsStale ? 'stale' : 'neighborhoodError') }}</p>
