@@ -1,0 +1,22 @@
+{
+  "name": "cambio-uruguay",
+  "displayName": "Cambio Uruguay",
+  "version": "1.0.0",
+  "description": "Uruguay money and prices through the Cambio Uruguay connector, free and with no key or account: live exchange rates of 45 casas de cambio and banks and the best place to buy or sell, conversions, rate history and news; rentals across five portals with a household ranking, fair-rent estimates and barrio comparisons; used cars with model prices, real bargains and seller-declared risks; product prices, online-store signals and official supermarket prices; answers from every cambio-uruguay.com guide; and official INE statistics.",
+  "author": { "name": "Cambio Uruguay", "url": "https://cambio-uruguay.com" },
+  "homepage": "https://cambio-uruguay.com/buscar-con-ia",
+  "repository": "https://github.com/eduair94/cambio-uruguay",
+  "license": "MIT",
+  "keywords": ["uruguay", "exchange-rates", "casas-de-cambio", "rentals", "used-cars", "prices", "open-data", "statistics"],
+  "icon": "./.claude-plugin/icon.png",
+  "documentationUrl": "https://cambio-uruguay.com/buscar-con-ia",
+  "supportUrl": "https://cambio-uruguay.com/contacto",
+  "privacyPolicyUrl": "https://cambio-uruguay.com/privacidad",
+  "termsOfServiceUrl": "https://cambio-uruguay.com/terminos",
+  "mcpServers": {
+    "cambio-uruguay": {
+      "type": "http",
+      "url": "https://mcp.cambio-uruguay.com/mcp"
+    }
+  }
+}
