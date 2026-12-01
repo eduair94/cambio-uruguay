@@ -12,7 +12,10 @@ on:
   push:
     branches: [main]
     paths: ['skills/**', 'plugins/**', '.claude-plugin/**', '.github/workflows/skill.yml']
+  # `closed` too: the automerge job merges with the GITHUB_TOKEN, and a push made with that token
+  # never triggers `on: push`, so the zip is published when the PR closes merged.
   pull_request:
+    types: [opened, synchronize, reopened, closed]
     paths: ['skills/**', 'plugins/**', '.claude-plugin/**', '.github/workflows/skill.yml']
   workflow_dispatch:
 
@@ -79,19 +82,28 @@ jobs:
           set +e
           python -I scripts/cambio-uruguay.py market alquiler --bedrooms 9 > out.json; code=$?
           test "$code" = 1 || { echo "usage error exit $code"; exit 1; }
-          CAMBIO_URUGUAY_API_KEY=cu_bogus python -I scripts/cambio-uruguay.py best > out.json; code=$?
+          # /usage is no-store: a cached route can answer 200 without looking at the key.
+          CAMBIO_URUGUAY_API_KEY=cu_bogus python -I scripts/cambio-uruguay.py usage > out.json; code=$?
           set -e
-          test "$code" = 2 && python -c "import json; assert 'CAMBIO_URUGUAY_API_KEY' in json.load(open('out.json'))['error']"
+          cat out.json
+          test "$code" = 2 || { echo "bad key exit $code"; exit 1; }
+          python -c "import json; assert 'CAMBIO_URUGUAY_API_KEY' in json.load(open('out.json'))['error']"
 
   release:
     name: Publish zip
     needs: test
-    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    if: >-
+      (github.event_name == 'push' && github.ref == 'refs/heads/main') ||
+      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') ||
+      (github.event_name == 'pull_request' && github.event.action == 'closed' &&
+       github.event.pull_request.merged == true && github.event.pull_request.base.ref == 'main')
     runs-on: ubuntu-latest
     permissions:
       contents: write
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main
       - name: Build cambio-uruguay-skill.zip
         run: |
           cd skills
