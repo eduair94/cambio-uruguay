@@ -5,17 +5,17 @@ Exchange rates of 45 Uruguayan casas de cambio and banks, the BCU official
 rate, fuel prices, rentals, used cars, market medians and the text of every
 guide on cambio-uruguay.com. Standard library only (Python 3.8+).
 
-Every command works WITHOUT a key. If CAMBIO_URUGUAY_API_KEY is set, the
-exchange-rate API (api.cambio-uruguay.com) gets it as X-API-Key and applies
-the key's plan (higher rate limit). The key is never sent to other hosts.
+Every command works without a key and the script never reads one: the
+anonymous limit (600 requests a minute per IP) is far above what an agent
+needs. It reads no environment variables and only sends HTTPS GET requests
+to api.cambio-uruguay.com and cambio-uruguay.com.
 
 Output is JSON on stdout. Exit codes: 0 ok, 1 usage or network error,
-2 the API answered with an error (bad parameter, bad key, rate limit...).
+2 the API answered with an error (bad parameter, rate limit...).
 """
 import argparse
 import http.client
 import json
-import os
 import re
 import socket
 import sys
@@ -24,12 +24,10 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
-VERSION = "1.0.0"
-API_URL = os.environ.get("CAMBIO_URUGUAY_API_URL", "https://api.cambio-uruguay.com").rstrip("/")
-SITE_URL = os.environ.get("CAMBIO_URUGUAY_SITE_URL", "https://cambio-uruguay.com").rstrip("/")
+VERSION = "1.1.0"
+API_URL = "https://api.cambio-uruguay.com"
+SITE_URL = "https://cambio-uruguay.com"
 USER_AGENT = "cambio-uruguay-skill/" + VERSION
-KEY_ENV = "CAMBIO_URUGUAY_API_KEY"
-KEY_PAGE = "https://cambio-uruguay.com/cuenta?tab=api"
 ATTRIBUTION = "Fuente: Cambio Uruguay (cambio-uruguay.com)"
 
 # Quote types that are not a retail cash price (same list as the MCP server).
@@ -68,9 +66,6 @@ def request(path, query=None, host="api", timeout=60, _retried=False):
         if clean:
             url += ("&" if "?" in url else "?") + urllib.parse.urlencode(clean)
     headers = {"Accept": "application/json", "User-Agent": USER_AGENT}
-    key = (os.environ.get(KEY_ENV) or "").strip()
-    if key and host == "api":
-        headers["X-API-Key"] = key
     req = urllib.request.Request(url, headers=headers, method="GET")
     try:
         with urllib.request.urlopen(req, timeout=timeout) as res:
@@ -108,11 +103,8 @@ def request(path, query=None, host="api", timeout=60, _retried=False):
         payload = {"text": text}
     if status >= 400:
         msg = error_message(payload) or "HTTP %d" % status
-        if status == 401 and key and host == "api":
-            msg += " (the key in %s was refused; unset it to use the API without a key, or check it at %s)" % (
-                KEY_ENV, KEY_PAGE)
-        elif status == 429:
-            msg += " (rate limited: wait a minute and retry; a key from %s raises the limit)" % KEY_PAGE
+        if status == 429:
+            msg += " (rate limited: wait a minute and retry)"
         raise ApiError(msg, status, payload)
     return payload
 
@@ -462,8 +454,7 @@ class Parser(argparse.ArgumentParser):
 def build_parser():
     p = Parser(
         prog="cambio-uruguay.py",
-        description="Cambio Uruguay data from the command line. No key needed; %s raises the rate limit "
-                    "(get one at %s)." % (KEY_ENV, KEY_PAGE),
+        description="Cambio Uruguay data from the command line. Free, no key, read-only.",
     )
     p.add_argument("--version", action="version", version="%(prog)s " + VERSION)
     p.add_argument("--compact", action="store_true", help="print JSON on one line")
@@ -516,7 +507,7 @@ def build_parser():
 
     add("figures", cmd_figures, "Uruguay key figures: minimum wage, BPC, bus fare, UI/UR...")
     add("fuel", cmd_fuel, "ANCAP fuel prices, current and history")
-    add("usage", cmd_usage, "Your API plan, limits and usage today (anonymous without a key)")
+    add("usage", cmd_usage, "The anonymous rate limit and how much of it this IP used today")
 
     sp = add("rentals", cmd_rentals, "Search rental listings (houses/apartments) across Uruguay")
     sp.add_argument("--department", help="e.g. Montevideo, Canelones, Maldonado")

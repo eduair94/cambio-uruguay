@@ -9,7 +9,7 @@
       "name": "cambio-uruguay",
       "source": "./",
       "description": "Agent Skill: live Uruguayan exchange rates and the best casa de cambio, BCU official rate, conversions, fuel, rentals, used cars and site guides. No key needed.",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "category": "productivity",
       "homepage": "https://cambio-uruguay.com/desarrolladores"
     }

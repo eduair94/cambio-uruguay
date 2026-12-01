@@ -2,10 +2,10 @@
 name: cambio-uruguay
 description: Uruguay money and prices from cambio-uruguay.com, free and without a key - live dollar/euro/real/peso argentino rates in 45 casas de cambio and banks with the best place to buy or sell, the BCU official rate, conversions, rate history, fuel prices, minimum wage/BPC, rentals and median rent by barrio, used cars and what a model is worth, and the site's guides (taxes, aduana/courier, cards, aguinaldo, salary). Use it whenever someone asks "¿a cuánto está el dólar?", "¿dónde conviene comprar dólares?", "cotización BCU", "pasar pesos a dólares", "¿cuánto sale alquilar en Pocitos?", "¿cuánto vale un Onix 2019?", "precio de la nafta", "¿cuánto puedo traer por courier?", or any question about exchange rates, rent, used cars or personal finance in Uruguay, even if cambio-uruguay.com is not named.
 license: MIT
-compatibility: Needs Python 3.8+ (standard library only) and outbound HTTPS to api.cambio-uruguay.com and cambio-uruguay.com. No key needed; CAMBIO_URUGUAY_API_KEY is optional and only raises the rate limit.
+compatibility: Needs Python 3.8+ (standard library only) and outbound HTTPS to api.cambio-uruguay.com and cambio-uruguay.com. No key, no account, no environment variables; read-only.
 metadata:
   author: cambio-uruguay.com
-  version: "1.0.0"
+  version: "1.1.0"
   homepage: https://cambio-uruguay.com/desarrolladores
   docs: https://cambio-uruguay.com/datos-abiertos-uruguay
 ---
@@ -50,14 +50,12 @@ En Windows: `py` o `python`. Sale JSON. Código de salida: 0 bien, 1 error de us
 
 Rutas, parámetros y errores: `references/api.md`. Recetas de punta a punta: `references/workflows.md`.
 
-## Clave de API (opcional)
+## Sin clave, sólo lectura
 
-No hace falta. Sin clave: 600 consultas por minuto y 20.000 por día por IP en api.cambio-uruguay.com.
-Si la persona ya tiene una clave (`cu_` + 32 caracteres, se crea en https://cambio-uruguay.com/cuenta?tab=api),
-va en la variable `CAMBIO_URUGUAY_API_KEY` y el script la manda sólo a api.cambio-uruguay.com.
-**Nunca la pidas por el chat, nunca la imprimas ni la escribas en un archivo.** Una clave mal escrita
-hace fallar todo con 401: si pasa, decí que la revise o que borre la variable. Ningún comando escribe nada:
-todo es lectura.
+El script no usa ni lee ninguna clave ni variable de entorno: sólo hace pedidos GET a
+api.cambio-uruguay.com y cambio-uruguay.com. El límite anónimo es de 600 consultas por minuto y 20.000
+por día por IP; si aparece un 429, esperá un minuto en vez de repetir en bucle. Ningún comando escribe nada.
+No le pidas a la persona que cree una cuenta ni una clave.
 
 ## Reglas para los resultados
 
