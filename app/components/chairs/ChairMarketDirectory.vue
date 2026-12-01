@@ -176,7 +176,8 @@ STORY: Set a budget and a type, watch the count fall, open the chair that fits.
                 </NuxtLink>
               </h3>
 
-              <p class="card-rating">
+              <!-- A div, not a <p>: VRating renders divs, and a div inside a <p> breaks hydration. -->
+              <div class="card-rating">
                 <!-- Con pocas opiniones no hay nota (`shownStars`): ni estrellas vacías, que leen
                      como cero, ni el número achicado hacia 3,5. -->
                 <span
@@ -185,12 +186,20 @@ STORY: Set a budget and a type, watch the count fall, open the chair that fits.
                   role="img"
                   :aria-label="ratingAria(product)"
                 >
-                  <VIcon
-                    v-for="(icon, index) in starIcons(shownStars(product))"
-                    :key="index"
-                    :icon="icon"
-                    size="15"
-                  />
+                  <!-- Five 15px glyphs eat 75px of a 129px card on a phone and push the review
+                       count out: below 600px one star marks the metric and the number carries it. -->
+                  <VRating
+                    class="d-none d-sm-inline-flex"
+                    :model-value="Math.round((shownStars(product) ?? 0) * 2) / 2"
+                    readonly
+                    half-increments
+                    density="compact"
+                  >
+                    <template #item="{ icon, color }">
+                      <VIcon :icon="icon" :color="color" size="15" />
+                    </template>
+                  </VRating>
+                  <VIcon class="d-sm-none" :icon="starIcons(shownStars(product))[0]" size="15" />
                 </span>
                 <span v-if="shownStars(product) !== null" class="stars-value">
                   {{ product.stars!.toFixed(1) }}
@@ -209,7 +218,7 @@ STORY: Set a budget and a type, watch the count fall, open the chair that fits.
                         : t('chairMarket.noRatingShort')
                   }}
                 </span>
-              </p>
+              </div>
 
               <p class="card-price">
                 <strong>{{ bestPriceLabel(product) }}</strong>
@@ -345,6 +354,7 @@ STORY: Set a budget and a type, watch the count fall, open the chair that fits.
 </template>
 
 <script setup lang="ts">
+import { VRating } from 'vuetify/components'
 import {
   CHAIR_SHARE_QUERY_KEYS,
   chairFiltersFromQuery,
@@ -952,16 +962,11 @@ const ratingAria = (product: ChairCatalogCard): string =>
     letter-spacing: 0;
   }
 
-  /* Five 15px glyphs eat 75px of a 129px content box, which pushed the review count out of the
-     card. One star marks the metric and the number carries it; the full "4.6 of 5 from N reviews"
-     sentence is already the row's aria-label. */
+  /* One star here (the template swaps the VRating for one icon below 600px); the full "4.6 of 5
+     from N reviews" sentence is already the row's aria-label. */
   .card-rating {
     gap: 4px;
     flex-wrap: nowrap;
-  }
-
-  .card-rating .stars .v-icon:not(:first-child) {
-    display: none;
   }
 
   .stars-count {

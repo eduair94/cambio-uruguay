@@ -86,7 +86,7 @@
       </p>
       <VCard variant="outlined">
         <TableTools>
-          <VTable class="cu-mobile-cards loan-np__table" density="comfortable">
+          <VTable class="cu-mobile-cards cu-stack-md loan-np__table" density="comfortable">
             <thead>
               <tr>
                 <th>Institución</th>
@@ -136,7 +136,7 @@
         evaluación. Leído en la página de cada una el {{ fmtDate(CLEARING_REVIEWED) }}.
       </p>
       <VCard variant="outlined" class="mb-3">
-        <VTable class="cu-mobile-cards loan-np__table" density="comfortable">
+        <VTable class="cu-mobile-cards cu-stack-md loan-np__table" density="comfortable">
           <thead>
             <tr>
               <th>Institución</th>
@@ -157,10 +157,10 @@
               <td data-label="¿Pide recibo?" class="text-no-wrap">
                 {{ PAYSLIP_LABELS[l.recibo] }}
               </td>
-              <td data-label="Qué dice del clearing">{{ l.dice }}</td>
-              <td data-label="Qué pide">{{ l.pide }}</td>
-              <td data-label="Tasa y gastos">{{ l.tasa }}</td>
-              <td data-label="Montos y plazos">{{ l.montos }}</td>
+              <td data-label="Qué dice del clearing" class="cu-cell-prose">{{ l.dice }}</td>
+              <td data-label="Qué pide" class="cu-cell-prose">{{ l.pide }}</td>
+              <td data-label="Tasa y gastos" class="cu-cell-prose">{{ l.tasa }}</td>
+              <td data-label="Montos y plazos" class="cu-cell-prose">{{ l.montos }}</td>
             </tr>
           </tbody>
         </VTable>
@@ -206,7 +206,7 @@
         {{ fmtDate(SOLO_CEDULA_REVIEWED) }} (las filas releídas después llevan su fecha).
       </p>
       <VCard variant="outlined" class="mb-4">
-        <VTable class="cu-mobile-cards loan-np__table" density="comfortable">
+        <VTable class="cu-mobile-cards cu-stack-md loan-np__table" density="comfortable">
           <thead>
             <tr>
               <th>Institución</th>
@@ -227,15 +227,15 @@
               <td data-label="¿Sólo cédula?" class="text-no-wrap">
                 {{ SOLO_CEDULA_LABELS[l.soloCedula] }}
               </td>
-              <td data-label="Qué pide">{{ l.pide }}</td>
-              <td data-label="Clearing">{{ l.clearing }}</td>
-              <td data-label="Tasa y gastos">
+              <td data-label="Qué pide" class="cu-cell-prose">{{ l.pide }}</td>
+              <td data-label="Clearing" class="cu-cell-prose">{{ l.clearing }}</td>
+              <td data-label="Tasa y gastos" class="cu-cell-prose">
                 {{ l.tasa }}
                 <div v-if="l.readOn" class="text-caption text-medium-emphasis">
                   Releído el {{ fmtDate(l.readOn) }}.
                 </div>
               </td>
-              <td data-label="Montos y plazos">{{ l.montos }}</td>
+              <td data-label="Montos y plazos" class="cu-cell-prose">{{ l.montos }}</td>
             </tr>
           </tbody>
         </VTable>
@@ -257,7 +257,7 @@
       </p>
       <VCard variant="outlined" class="mb-3">
         <TableTools>
-          <VTable class="cu-mobile-cards loan-np__table" density="comfortable">
+          <VTable class="cu-mobile-cards cu-stack-md loan-np__table" density="comfortable">
             <thead>
               <tr>
                 <th>Segmento</th>

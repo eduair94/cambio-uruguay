@@ -193,7 +193,7 @@
     </p>
 
     <div class="table-wrap mb-3">
-      <table class="cu-table cu-mobile-cards">
+      <VTable class="cu-mobile-cards">
         <thead>
           <tr>
             <th>Tipo de plaza</th>
@@ -214,7 +214,7 @@
             <td data-label="Qué mirar" class="text-body-2">{{ band.detail }}</td>
           </tr>
         </tbody>
-      </table>
+      </VTable>
     </div>
 
     <VAlert type="info" variant="tonal" density="comfortable" class="mb-2">
@@ -266,7 +266,7 @@
 
     <div class="table-wrap mb-2">
       <TableTools>
-        <table class="cu-table cu-mobile-cards cu-roomy">
+        <VTable class="cu-mobile-cards cu-stack-md cu-roomy">
           <thead>
             <tr>
               <th>Departamento</th>
@@ -292,11 +292,11 @@
                 </VChip>
               </td>
               <td data-label="Dónde hay plazas">{{ hogar.where }}</td>
-              <td data-label="Qué es" class="text-body-2">{{ hogar.detail }}</td>
-              <td data-label="Inscripción" class="text-body-2">{{ hogar.window }}</td>
+              <td data-label="Qué es" class="text-body-2 cu-cell-prose">{{ hogar.detail }}</td>
+              <td data-label="Inscripción" class="text-body-2 cu-cell-prose">{{ hogar.window }}</td>
             </tr>
           </tbody>
-        </table>
+        </VTable>
       </TableTools>
     </div>
 
@@ -308,7 +308,7 @@
     </p>
 
     <div class="table-wrap mb-3">
-      <table class="cu-table cu-mobile-cards">
+      <VTable class="cu-mobile-cards">
         <thead>
           <tr>
             <th />
@@ -325,7 +325,7 @@
             <td data-label="Alquiler">{{ row.alquiler }}</td>
           </tr>
         </tbody>
-      </table>
+      </VTable>
     </div>
 
     <VAlert type="info" variant="tonal" density="comfortable" class="mb-2">
@@ -737,27 +737,11 @@ useHead(() => ({
   opacity: 0.6;
   white-space: nowrap;
 }
-.table-wrap {
-  overflow-x: auto;
-}
-.cu-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 0.875rem;
-}
-.cu-table th,
-.cu-table td {
-  text-align: left;
-  padding: 0.6rem 0.75rem;
-  border-bottom: 1px solid rgba(var(--v-theme-on-surface), 0.12);
+/* Las tres tablas son VTable con tarjetas en el teléfono (responsive-tables.css); el relleno y las
+   líneas son los de la biblioteca. La de hogares (cuatro columnas de texto, 722 px a 740) sigue en
+   tarjetas hasta 960 px: cu-stack-md. */
+.table-wrap :deep(td) {
   vertical-align: top;
-}
-.cu-table th {
-  font-weight: 700;
-  font-size: 0.75rem;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  opacity: 0.7;
 }
 .source-list {
   font-size: 0.8125rem;

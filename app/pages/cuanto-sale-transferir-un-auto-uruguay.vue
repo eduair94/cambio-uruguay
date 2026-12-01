@@ -61,8 +61,10 @@
         </a>
       </VCard>
 
+      <!-- Cinco columnas, una de prosa: a 640 px medía 677 px en 569 aun con los encabezados
+           partiendo renglón. Tarjetas hasta 960 px (cu-stack-md); TableTools ordena apilada. -->
       <TableTools>
-        <VTable class="transfer-table cu-mobile-cards" density="comfortable">
+        <VTable class="transfer-table cu-mobile-cards cu-stack-md" density="comfortable">
           <thead>
             <tr>
               <th>Departamento</th>
@@ -86,9 +88,9 @@
                   {{ dept.arancel === null ? 'No publica' : pesos(dept.arancel) }}
                 </VChip>
               </td>
-              <td data-label="Qué cubre">{{ dept.arancelCubre }}</td>
+              <td data-label="Qué cubre" class="cu-cell-prose">{{ dept.arancelCubre }}</td>
               <td data-label="Turno">{{ TURNO_LABEL[dept.turno] }}</td>
-              <td data-label="Ficha actualizada" class="text-no-wrap">
+              <td data-label="Ficha actualizada">
                 {{ fecha(dept.fichaUpdatedAt) }}
               </td>
             </tr>
@@ -158,7 +160,7 @@
         Las sorpresas que cuestan un viaje de vuelta no están en la lista común: están acá.
       </p>
 
-      <VRow dense>
+      <VRow density="compact">
         <VCol v-for="dept in CAR_TRANSFER_DEPARTMENTS" :key="dept.slug" cols="12" md="6">
           <VCard class="fact-card pa-4 h-100" variant="flat">
             <div class="text-overline mb-1">{{ dept.departamento }}</div>
@@ -222,7 +224,7 @@
         Preguntas que la gente hace y que contestaríamos de memoria. Las fuentes oficiales no las
         traen, así que acá no hay número.
       </p>
-      <VRow dense>
+      <VRow density="compact">
         <VCol v-for="item in CAR_TRANSFER_UNPUBLISHED" :key="item.topic" cols="12" md="6">
           <VCard class="waiver-card pa-4 h-100" variant="flat">
             <div class="text-overline mb-1">{{ item.topic }}</div>
@@ -245,7 +247,7 @@
     <!-- Seguí leyendo -->
     <section class="mb-12">
       <h2 class="text-h5 font-weight-bold mb-4">Antes de firmar</h2>
-      <VRow dense>
+      <VRow density="compact">
         <VCol v-for="link in RELATED" :key="link.to" cols="12" sm="6" md="4">
           <NuxtLink :to="localePath(link.to)" class="related-link d-block pa-4">
             <span class="font-weight-medium">{{ link.label }}</span>
@@ -485,9 +487,8 @@ useHead(() => ({
   background: rgba(var(--v-theme-warning), 0.06);
 }
 
-.transfer-table :deep(th) {
-  white-space: nowrap;
-}
+/* Los encabezados parten renglón: con `nowrap` la tabla de importes medía 690 px y se deslizaba de
+   costado entre 600 y 960 px (30/11/2026). */
 .transfer-table :deep(td) {
   vertical-align: top;
 }

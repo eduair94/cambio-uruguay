@@ -61,9 +61,9 @@
       <div class="car-phone__optout text-body-2">
         <template v-if="!confirming">
           ¿Es tu número?
-          <button type="button" class="car-phone__link" @click="confirming = true">
+          <VBtn variant="text" size="small" color="link" @click="confirming = true">
             Sacalo de este sitio
-          </button>
+          </VBtn>
         </template>
         <template v-else>
           Lo dejamos de mostrar en este y en cualquier otro aviso del sitio.
@@ -230,24 +230,13 @@ const provenanceLink = computed(() =>
 .car-phone__optout {
   color: rgba(var(--v-theme-on-surface), 0.76);
 }
-.car-phone__link {
-  min-height: 44px;
-  padding: 0 4px;
-  border: 0;
-  background: none;
-  font: inherit;
-  color: rgb(var(--v-theme-link));
-  text-decoration: var(--cu-link-line);
-  cursor: pointer;
-}
 .car-phone__confirm {
   display: inline-flex;
   flex-wrap: wrap;
   gap: 8px;
   margin-top: 8px;
 }
-.car-phone a:focus-visible,
-.car-phone__link:focus-visible {
+.car-phone a:focus-visible {
   outline: 2px solid rgb(var(--v-theme-primary));
   outline-offset: 3px;
 }

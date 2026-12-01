@@ -102,6 +102,61 @@
 }
 
 /* ───────────────────────────────────────────────────────────────────────────
+ * La fila apilada de un `VDataTable` (el modo de teléfono de Vuetify, hasta 960px).
+ *
+ * Vuetify reparte cada celda en dos mitades: el rótulo a la izquierda y el valor a
+ * la derecha, alineado al final. Está bien para una cifra y mal para dos casos, los
+ * mismos dos que `cu-mobile-cards` ya resuelve:
+ *
+ *   - el NOMBRE del registro (el modelo, la casa, el régimen): en media fila, un
+ *     nombre largo con su foto se partía en cuatro renglones debajo de un rótulo
+ *     «Modelo» que no informa nada;
+ *   - una celda de PROSA: ocho renglones alineados a la derecha en media fila
+ *     (DESIGN.md, The Stack Reads From The Left Rule).
+ *
+ * Contrato: la columna lo pide desde sus `headers`, con la API de Vuetify:
+ *     { title: 'Modelo', key: 'name', cellProps: { class: 'cu-cell-title' } }
+ *     { title: 'Qué aporta', key: 'covers', cellProps: { class: 'cu-cell-prose' } }
+ * `cu-cell-title` usa el ancho entero y esconde el rótulo a la vista (sigue para el
+ * lector de pantalla); `cu-cell-prose` pone el rótulo en su renglón y el texto
+ * debajo, desde la izquierda. Fuera del modo apilado las dos clases no hacen nada.
+ * ─────────────────────────────────────────────────────────────────────────── */
+.v-data-table__tr--mobile > td.cu-cell-title,
+.v-data-table__tr--mobile > td.cu-cell-prose {
+  position: relative;
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: 2px;
+  padding-block: 8px;
+}
+
+.v-data-table__tr--mobile > td.cu-cell-title > .v-data-table__td-value,
+.v-data-table__tr--mobile > td.cu-cell-prose > .v-data-table__td-value {
+  text-align: start;
+}
+
+.v-data-table__tr--mobile > td.cu-cell-title > .v-data-table__td-title {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+}
+
+.v-data-table__tr--mobile > td.cu-cell-title > .v-data-table__td-value {
+  font-size: 0.975rem;
+  font-weight: 600;
+}
+
+.v-data-table__tr--mobile > td.cu-cell-prose > .v-data-table__td-title {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  opacity: 0.65;
+}
+
+/* ───────────────────────────────────────────────────────────────────────────
  * `cu-stack-md` — una tabla que tampoco entra en un teléfono APAISADO.
  *
  * El teléfono vertical lo cubre `cu-mobile-cards` (hasta 599,98 px). Entre 600 y

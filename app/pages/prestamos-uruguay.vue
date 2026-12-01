@@ -110,25 +110,23 @@
                 </td>
                 <td data-label="Reputación">
                   <template v-if="l.rating != null">
-                    <span class="lender-stars" :aria-label="`${l.rating} de 5 según reseñas`">
-                      <VIcon
-                        v-for="n in starParts(l.rating).full"
-                        :key="`f${n}`"
-                        size="14"
-                        color="amber"
-                        >mdi-star</VIcon
-                      >
-                      <!-- eslint-disable-next-line vue/max-attributes-per-line -->
-                      <VIcon v-if="starParts(l.rating).half" size="14" color="amber"
-                        >mdi-star-half-full</VIcon
-                      >
-                      <VIcon
-                        v-for="n in starParts(l.rating).empty"
-                        :key="`e${n}`"
-                        size="14"
+                    <span
+                      class="lender-stars"
+                      role="img"
+                      :aria-label="`${l.rating} de 5 según reseñas`"
+                    >
+                      <VRating
+                        :model-value="l.rating"
+                        readonly
+                        half-increments
+                        density="compact"
+                        active-color="amber"
                         color="grey"
-                        >mdi-star-outline</VIcon
                       >
+                        <template #item="{ icon, color }">
+                          <VIcon :icon="icon" :color="color" size="14" />
+                        </template>
+                      </VRating>
                     </span>
                     <small class="d-block text-grey-lighten-1">según reseñas</small>
                   </template>
@@ -179,18 +177,19 @@
               </span>
             </div>
             <div v-if="l.rating != null" class="mb-2">
-              <span class="lender-stars" :aria-label="`${l.rating} de 5 según reseñas`">
-                <!-- eslint-disable vue/max-attributes-per-line -->
-                <VIcon v-for="n in starParts(l.rating).full" :key="`f${n}`" size="14" color="amber"
-                  >mdi-star</VIcon
+              <span class="lender-stars" role="img" :aria-label="`${l.rating} de 5 según reseñas`">
+                <VRating
+                  :model-value="l.rating"
+                  readonly
+                  half-increments
+                  density="compact"
+                  active-color="amber"
+                  color="grey"
                 >
-                <VIcon v-if="starParts(l.rating).half" size="14" color="amber"
-                  >mdi-star-half-full</VIcon
-                >
-                <VIcon v-for="n in starParts(l.rating).empty" :key="`e${n}`" size="14" color="grey"
-                  >mdi-star-outline</VIcon
-                >
-                <!-- eslint-enable vue/max-attributes-per-line -->
+                  <template #item="{ icon, color }">
+                    <VIcon :icon="icon" :color="color" size="14" />
+                  </template>
+                </VRating>
               </span>
               <small class="text-grey-lighten-1 ml-1">según reseñas</small>
             </div>
@@ -391,7 +390,7 @@
 
 <script setup lang="ts">
 import { LENDERS, teaLabel, LENDER_TYPES, type Lender } from '~/utils/loans'
-import { starParts } from '~/utils/reviews'
+import { VRating } from 'vuetify/components'
 
 const localePath = useLocalePath()
 

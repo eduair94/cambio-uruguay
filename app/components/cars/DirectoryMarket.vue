@@ -27,14 +27,15 @@
               <td data-label="Avisos">{{ carsDirectoryCount(band.adverts) }}</td>
               <td data-label="Parte del total">{{ carReportPercent(band.share, 1) }}</td>
               <td data-label="">
-                <button
-                  type="button"
-                  class="market-shortcut"
+                <VBtn
+                  variant="text"
+                  size="small"
+                  color="primary"
                   :aria-label="`Ver avisos de ${carsDirectoryBandLabel(band)}`"
                   @click="emit('apply', carsDirectoryBandParams(band))"
                 >
                   Ver avisos
-                </button>
+                </VBtn>
               </td>
             </tr>
           </tbody>
@@ -80,14 +81,15 @@
               <td data-label="Precio mediano">{{ formatCarUsd(brand.medianUsd) }}</td>
               <td data-label="Año mediano">{{ brand.medianYear }}</td>
               <td data-label="">
-                <button
-                  type="button"
-                  class="market-shortcut"
+                <VBtn
+                  variant="text"
+                  size="small"
+                  color="primary"
                   :aria-label="`Ver avisos de ${brand.name}`"
                   @click="emit('apply', { brand: brand.slug })"
                 >
                   Ver avisos
-                </button>
+                </VBtn>
               </td>
             </tr>
           </tbody>
@@ -111,13 +113,14 @@
         <h3 class="text-subtitle-1 font-weight-bold mb-2">Por departamento</h3>
         <ul class="market-facets mb-4">
           <li v-for="facet in browse.departments" :key="facet.slug">
-            <button
-              type="button"
-              class="market-facet"
+            <VBtn
+              variant="outlined"
+              size="small"
+              class="text-none"
               @click="emit('apply', { department: facet.slug })"
             >
               {{ facet.name }} ({{ carsDirectoryCount(facet.count) }})
-            </button>
+            </VBtn>
           </li>
         </ul>
       </template>
@@ -125,9 +128,14 @@
         <h3 class="text-subtitle-1 font-weight-bold mb-2">Por tipo de auto</h3>
         <ul class="market-facets mb-2">
           <li v-for="facet in browse.bodies" :key="facet.slug">
-            <button type="button" class="market-facet" @click="emit('apply', { body: facet.slug })">
+            <VBtn
+              variant="outlined"
+              size="small"
+              class="text-none"
+              @click="emit('apply', { body: facet.slug })"
+            >
               {{ facet.name }} ({{ carsDirectoryCount(facet.count) }})
-            </button>
+            </VBtn>
           </li>
         </ul>
         <p class="text-body-2 text-medium-emphasis">
@@ -172,37 +180,11 @@ const budgetLabel = (tier: CarsDirectoryBudget): string => `Con ${formatCarUsd(t
 </script>
 
 <style scoped>
-.market-shortcut {
-  color: rgb(var(--v-theme-primary));
-  text-decoration: var(--cu-link-line);
-  font: inherit;
-  padding: 0.25rem 0;
-  min-height: 32px;
-  cursor: pointer;
-  white-space: nowrap;
-}
 .market-facets {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
   list-style: none;
   padding: 0;
-}
-.market-facet {
-  border: 1px solid rgba(var(--v-border-color), var(--v-border-opacity, 0.12));
-  border-radius: 16px;
-  padding: 0.35rem 0.85rem;
-  min-height: 36px;
-  font: inherit;
-  font-size: 0.875rem;
-  cursor: pointer;
-  color: inherit;
-  background: transparent;
-  max-width: 100%;
-  text-align: left;
-}
-.market-facet:hover,
-.market-facet:focus-visible {
-  border-color: rgb(var(--v-theme-primary));
 }
 </style>

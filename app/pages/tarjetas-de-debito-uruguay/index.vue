@@ -325,16 +325,24 @@
     <!-- Kind filter -->
     <div class="d-flex flex-wrap align-center ga-2 mb-3">
       <span class="text-caption text-medium-emphasis mr-1">Mostrar:</span>
-      <button
-        v-for="opt in kindOptions"
-        :key="opt.value"
-        type="button"
-        class="kind-chip"
-        :class="{ 'kind-chip--on': kindFilter === opt.value }"
-        @click="kindFilter = opt.value"
+      <VChipGroup
+        v-model="kindFilter"
+        mandatory
+        column
+        filter
+        selected-class="text-primary"
+        aria-label="Mostrar"
       >
-        {{ opt.label }}
-      </button>
+        <VChip
+          v-for="opt in kindOptions"
+          :key="opt.value"
+          :value="opt.value"
+          size="small"
+          variant="outlined"
+        >
+          {{ opt.label }}
+        </VChip>
+      </VChipGroup>
     </div>
 
     <!-- Full ranking -->
@@ -1172,21 +1180,6 @@ function fmtPesos(n: number): string {
 }
 
 /* Kind chips */
-.kind-chip {
-  border: 1px solid rgba(var(--v-border-color), 0.3);
-  border-radius: 999px;
-  padding: 4px 12px;
-  font-size: 0.82rem;
-  background: transparent;
-  cursor: pointer;
-  transition: all 0.15s;
-}
-.kind-chip--on {
-  background: rgb(var(--v-theme-primary));
-  color: white;
-  border-color: rgb(var(--v-theme-primary));
-}
-
 /* Rank card */
 /* Let the text column shrink inside the flex row so long notes/chips wrap
    instead of forcing horizontal overflow (flex items default to min-width:auto). */

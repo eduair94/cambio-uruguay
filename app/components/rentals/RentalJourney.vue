@@ -35,31 +35,25 @@ figures are in the HTML; the stage you open is session state and nothing is pers
     </div>
 
     <!-- ── Las cinco etapas ─────────────────────────────────────────────── -->
-    <div class="stage-tabs" role="tablist" aria-label="Etapas de la mudanza">
-      <button
+    <VTabs
+      v-model="active"
+      class="stage-tabs"
+      aria-label="Etapas de la mudanza"
+      color="primary"
+      show-arrows
+    >
+      <VTab
         v-for="(stage, index) in stages"
         :id="`journey-tab-${stage.key}`"
         :key="stage.key"
-        type="button"
-        role="tab"
-        class="stage-tab"
-        :class="{ 'stage-tab--active': stage.key === active }"
-        :aria-selected="stage.key === active"
+        :value="stage.key"
         :aria-controls="`journey-panel-${stage.key}`"
-        :tabindex="stage.key === active ? 0 : -1"
-        @click="active = stage.key"
-        @keydown.left.prevent="move(-1)"
-        @keydown.right.prevent="move(1)"
-        @keydown.home.prevent="active = stages[0]!.key"
-        @keydown.end.prevent="active = stages[stages.length - 1]!.key"
       >
         <span class="stage-num" aria-hidden="true">{{ index + 1 }}</span>
-        <span class="stage-tab__text">
-          <VIcon :icon="stage.icon" size="18" aria-hidden="true" />
-          {{ stage.label }}
-        </span>
-      </button>
-    </div>
+        <VIcon :icon="stage.icon" size="18" class="ms-2 me-1" aria-hidden="true" />
+        {{ stage.label }}
+      </VTab>
+    </VTabs>
 
     <div
       v-for="stage in stages"
@@ -108,14 +102,6 @@ const resolveNuxtLink = resolveComponent('NuxtLink')
 
 const stages = JOURNEY_STAGES
 const active = ref<JourneyStageKey>(stages[0]!.key)
-
-function move(delta: number): void {
-  const index = stages.findIndex(stage => stage.key === active.value)
-  const next = (index + delta + stages.length) % stages.length
-  active.value = stages[next]!.key
-  // Roving tabindex: the pattern is only usable if focus follows the selection.
-  nextTick(() => document.getElementById(`journey-tab-${active.value}`)?.focus())
-}
 
 interface RentalAnalysis {
   summary?: {
@@ -227,43 +213,9 @@ const money = (value: number): string => `$${Math.round(value).toLocaleString('e
   opacity: 0.7;
 }
 
-/* Stage tabs */
+/* Stage tabs (VTabs: the selected tab, the arrow keys and the roving focus are Vuetify's) */
 .stage-tabs {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
   margin-top: 24px;
-}
-.stage-tab {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 44px;
-  padding: 0 16px;
-  border: 1px solid rgba(var(--v-border-color), 0.3);
-  border-radius: 999px;
-  background: rgb(var(--v-theme-surface));
-  color: inherit;
-  font-size: 0.875rem;
-  font-weight: 600;
-  cursor: pointer;
-}
-.stage-tab:hover {
-  border-color: rgba(var(--v-theme-primary), 0.5);
-}
-.stage-tab--active {
-  border-color: transparent;
-  background: #1565c0;
-  color: #ffffff;
-}
-.v-theme--dark .stage-tab--active {
-  background: #64b5f6;
-  color: #000000;
-}
-.stage-tab__text {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
 }
 .stage-num {
   display: grid;
@@ -274,9 +226,6 @@ const money = (value: number): string => `$${Math.round(value).toLocaleString('e
   background: rgba(var(--v-theme-on-surface), 0.12);
   font-size: 0.75rem;
   font-weight: 700;
-}
-.stage-tab--active .stage-num {
-  background: rgba(255, 255, 255, 0.28);
 }
 
 /* Panel */

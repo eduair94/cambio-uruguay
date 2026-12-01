@@ -440,15 +440,16 @@
                       <span :data-testid="`rental-service-${option.attribute}-keeps`">{{
                         serviceKeeps(option)
                       }}</span>
-                      <button
+                      <VBtn
                         v-if="option.low !== null"
-                        type="button"
-                        class="rental-search__service-third"
+                        variant="text"
+                        color="primary"
+                        size="small"
                         :data-testid="`rental-service-${option.attribute}-third`"
                         @click="setServiceMax(option, Math.floor(option.low))"
                       >
                         {{ t('serviceThird', { n: serviceNumber(Math.floor(option.low)) }) }}
-                      </button>
+                      </VBtn>
                     </p>
                     <p
                       v-if="serviceFootnote(option)"
@@ -1329,16 +1330,6 @@ function clearNeighborhoods() {
 .rental-search__service-note--foot {
   margin-top: 2px;
   color: rgba(var(--v-theme-on-surface), 0.6);
-}
-.rental-search__service-third {
-  padding: 0;
-  border: 0;
-  background: none;
-  font: inherit;
-  color: rgb(var(--v-theme-link));
-  text-decoration: var(--cu-link-line);
-  cursor: pointer;
-  min-height: 24px;
 }
 .rental-search__checks {
   display: flex;

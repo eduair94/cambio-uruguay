@@ -1,5 +1,9 @@
 <template>
-  <div ref="root" class="cu-table-tools" :class="{ 'cu-table-tools--cards': cards }">
+  <div
+    ref="root"
+    class="cu-table-tools"
+    :class="{ 'cu-table-tools--cards': cards, 'cu-table-tools--stack-md': stackMd }"
+  >
     <div class="cu-table-tools__bar d-print-none">
       <VTextField
         v-model="query"
@@ -95,9 +99,15 @@
          picked, so it may take a line of its own. -->
     <p v-if="ready && filtering" class="cu-table-tools__status" role="status">
       {{ shown === 0 ? t('none') : t('count', { shown, total }) }}
-      <button type="button" class="cu-table-tools__clear" @click="clearFilters">
+      <VBtn
+        variant="text"
+        size="small"
+        color="link"
+        class="cu-table-tools__clear"
+        @click="clearFilters"
+      >
         {{ t('clear') }}
-      </button>
+      </VBtn>
     </p>
   </div>
 </template>
@@ -202,6 +212,8 @@ const shown = ref(0)
 const total = ref(0)
 // The table collapses into cards on a phone and hides its header: sorting needs the menu there.
 const cards = ref(false)
+// `cu-stack-md` keeps those cards up to 960px (a phone held sideways): the menu stays that far too.
+const stackMd = ref(false)
 
 let rows: Row[] = []
 let heads: HTMLTableCellElement[] = []
@@ -233,6 +245,7 @@ function read() {
     return
   }
   cards.value = !!table.closest('.cu-mobile-cards')
+  stackMd.value = !!table.closest('.cu-stack-md')
   const body = [...table.tBodies].flatMap(section => [...section.rows])
   const data = body.filter(row => !row.hasAttribute('data-cu-fixed'))
   // A merged cell means a row is not one record: searching still works, sorting would lie.
@@ -461,17 +474,6 @@ onBeforeUnmount(() => {
 
 .cu-table-tools__clear {
   margin-inline-start: 8px;
-  padding: 0;
-  border: 0;
-  background: none;
-  font: inherit;
-  font-weight: 600;
-  color: rgb(var(--v-theme-link));
-  cursor: pointer;
-}
-
-.cu-table-tools__clear:hover {
-  text-decoration: var(--cu-link-hover, underline);
 }
 
 /* The table is the slot's: its rows and headers are reached from here. */
@@ -517,9 +519,16 @@ onBeforeUnmount(() => {
 }
 
 /* In the card mode of the phone the header is hidden, so the menu is the way to sort; with the
-   header on screen the menu would be a second control for the same thing. */
+   header on screen the menu would be a second control for the same thing. A `cu-stack-md` table
+   stays in cards up to 960px, so its menu stays until the header comes back. */
 @media (min-width: 600px) {
-  .cu-table-tools--cards .cu-table-tools__sort {
+  .cu-table-tools--cards:not(.cu-table-tools--stack-md) .cu-table-tools__sort {
+    display: none;
+  }
+}
+
+@media (min-width: 960px) {
+  .cu-table-tools--stack-md .cu-table-tools__sort {
     display: none;
   }
 }

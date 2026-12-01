@@ -16,17 +16,19 @@
     >
       <p v-for="(paragraph, index) in paragraphs" :key="index">{{ paragraph }}</p>
     </div>
-    <button
+    <VBtn
       v-if="collapsible"
-      type="button"
-      class="property-description__toggle"
+      variant="text"
+      size="small"
+      color="link"
+      class="cu-btn-flush mt-1"
+      :append-icon="open ? 'mdi-chevron-up' : 'mdi-chevron-down'"
       :aria-expanded="open"
       :aria-controls="bodyId"
       @click="open = !open"
     >
       {{ t(open ? 'less' : 'more') }}
-      <VIcon :icon="open ? 'mdi-chevron-up' : 'mdi-chevron-down'" size="18" aria-hidden="true" />
-    </button>
+    </VBtn>
   </div>
 </template>
 
@@ -79,24 +81,5 @@ const bodyId = useId()
   overflow: hidden;
   -webkit-mask-image: linear-gradient(to bottom, #000 72%, transparent);
   mask-image: linear-gradient(to bottom, #000 72%, transparent);
-}
-.property-description__toggle {
-  display: inline-flex;
-  align-items: center;
-  gap: 2px;
-  min-height: 44px;
-  padding: 0;
-  margin-top: 4px;
-  border: 0;
-  background: none;
-  font: inherit;
-  font-weight: 600;
-  color: rgb(var(--v-theme-link));
-  cursor: pointer;
-}
-.property-description__toggle:focus-visible {
-  outline: 2px solid rgb(var(--v-theme-primary));
-  outline-offset: 2px;
-  border-radius: 4px;
 }
 </style>

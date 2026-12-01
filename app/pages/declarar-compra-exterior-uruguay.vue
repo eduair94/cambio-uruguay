@@ -30,28 +30,26 @@
         operador presenta la información y paga a la DNA en tu nombre.
       </p>
 
-      <div class="table-scroll">
-        <table class="route-table cu-mobile-cards">
-          <thead>
-            <tr>
-              <th>Cómo llega</th>
-              <th>Dónde cargás los datos</th>
-              <th>Quién gestiona ante Aduanas</th>
-              <th>Qué tenés que mirar</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="route in routes" :key="route.name">
-              <td data-label="Cómo llega">
-                <strong>{{ route.name }}</strong>
-              </td>
-              <td data-label="Dónde cargás los datos">{{ route.form }}</td>
-              <td data-label="Quién gestiona ante Aduanas">{{ route.operator }}</td>
-              <td data-label="Qué tenés que mirar">{{ route.clue }}</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
+      <VTable class="route-table cu-mobile-cards">
+        <thead>
+          <tr>
+            <th>Cómo llega</th>
+            <th>Dónde cargás los datos</th>
+            <th>Quién gestiona ante Aduanas</th>
+            <th>Qué tenés que mirar</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr v-for="route in routes" :key="route.name">
+            <td data-label="Cómo llega">
+              <strong>{{ route.name }}</strong>
+            </td>
+            <td data-label="Dónde cargás los datos">{{ route.form }}</td>
+            <td data-label="Quién gestiona ante Aduanas">{{ route.operator }}</td>
+            <td data-label="Qué tenés que mirar">{{ route.clue }}</td>
+          </tr>
+        </tbody>
+      </VTable>
     </section>
 
     <section id="correo-uruguayo" class="mb-9">
@@ -85,28 +83,26 @@
         impuestos: se suma al final, en la pantalla de pago.
       </p>
 
-      <div class="table-scroll">
-        <table class="route-table cu-mobile-cards">
-          <thead>
-            <tr>
-              <th>Cuándo declarás</th>
-              <th>Cargo base</th>
-              <th>Adicional</th>
-              <th>Ejemplo sobre US$ 20 de impuesto</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="fee in handlingFees" :key="fee.when">
-              <td data-label="Cuándo declarás">
-                <strong>{{ fee.when }}</strong>
-              </td>
-              <td data-label="Cargo base">{{ fee.base }}</td>
-              <td data-label="Adicional">{{ fee.extra }}</td>
-              <td data-label="Ejemplo sobre US$ 20 de impuesto">{{ fee.example }}</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
+      <VTable class="route-table cu-mobile-cards">
+        <thead>
+          <tr>
+            <th>Cuándo declarás</th>
+            <th>Cargo base</th>
+            <th>Adicional</th>
+            <th>Ejemplo sobre US$ 20 de impuesto</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr v-for="fee in handlingFees" :key="fee.when">
+            <td data-label="Cuándo declarás">
+              <strong>{{ fee.when }}</strong>
+            </td>
+            <td data-label="Cargo base">{{ fee.base }}</td>
+            <td data-label="Adicional">{{ fee.extra }}</td>
+            <td data-label="Ejemplo sobre US$ 20 de impuesto">{{ fee.example }}</td>
+          </tr>
+        </tbody>
+      </VTable>
 
       <VAlert type="info" variant="tonal" density="comfortable" class="mt-4">
         <div class="font-weight-bold mb-1">Por qué un paquete de US$ 19,15 termina en US$ 26</div>
@@ -713,36 +709,16 @@ useHead(() => ({
   line-height: 1.3;
 }
 
-.table-scroll {
-  overflow-x: auto;
+/* Las dos tablas son VTable con tarjetas en el teléfono. Hasta el 30/11/2026 llevaban un
+   `min-width: 780px` que las hacía deslizarse de costado entre 600 y 960 px: cuatro columnas de
+   texto entran partiendo renglón. */
+.route-table {
   border: 1px solid rgba(var(--v-border-color), 0.16);
   border-radius: 12px;
 }
 
-.route-table {
-  width: 100%;
-  min-width: 780px;
-  border-collapse: collapse;
-  font-size: 0.86rem;
-}
-
-.route-table th,
 .route-table td {
-  padding: 14px 16px;
-  text-align: left;
   vertical-align: top;
-  border-bottom: 1px solid rgba(var(--v-border-color), 0.12);
-}
-
-.route-table th {
-  background: rgba(var(--v-theme-primary), 0.08);
-  font-size: 0.75rem;
-  letter-spacing: 0.03em;
-  text-transform: uppercase;
-}
-
-.route-table tbody tr:last-child td {
-  border-bottom: 0;
 }
 
 .outlined-card {
@@ -853,13 +829,8 @@ useHead(() => ({
 }
 
 @media (max-width: 599px) {
-  .table-scroll {
-    overflow: visible;
-    border: 0;
-  }
-
   .route-table {
-    min-width: 0;
+    border: 0;
   }
 
   .actions :deep(.v-btn) {

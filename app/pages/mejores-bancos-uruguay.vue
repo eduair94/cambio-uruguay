@@ -64,39 +64,54 @@
         <em>vos</em> te importa.
       </p>
 
-      <!-- Profile presets -->
-      <div class="d-flex flex-wrap ga-2 mb-4">
-        <button
+      <!-- Profile presets: ninguno queda elegido si los criterios no coinciden con un perfil, así
+           que el grupo no es `mandatory` y tocar el elegido no lo apaga (onPreset lo ignora). -->
+      <VChipGroup
+        :model-value="activePresetId"
+        column
+        filter
+        selected-class="text-primary"
+        class="mb-3"
+        aria-label="Perfiles"
+        @update:model-value="onPreset"
+      >
+        <VChip
           v-for="p in PROFILE_PRESETS"
           :key="p.id"
-          type="button"
-          class="preset-chip"
-          :class="{ 'preset-chip--on': activePresetId === p.id }"
+          :value="p.id"
+          variant="outlined"
+          :prepend-icon="p.icon"
+          role="button"
           :aria-pressed="activePresetId === p.id"
-          @click="applyPreset(p)"
         >
-          <VIcon size="16" class="mr-1">{{ p.icon }}</VIcon>
           {{ p.label }}
-        </button>
-      </div>
+        </VChip>
+      </VChipGroup>
 
-      <!-- Criteria toggles -->
-      <div class="criteria-grid mb-2">
-        <button
+      <!-- Criteria toggles: el último criterio prendido no se apaga (onDims ignora la lista vacía). -->
+      <VChipGroup
+        :model-value="activeDims"
+        multiple
+        column
+        filter
+        selected-class="text-primary"
+        class="mb-1"
+        aria-label="Criterios"
+        @update:model-value="onDims"
+      >
+        <VChip
           v-for="dim in BANK_RUBRIC"
           :key="dim.id"
-          type="button"
-          class="crit-chip"
-          :class="{ 'crit-chip--off': !activeDims.includes(dim.id) }"
+          :value="dim.id"
+          variant="outlined"
+          :prepend-icon="dim.icon"
+          role="button"
           :aria-pressed="activeDims.includes(dim.id)"
-          :disabled="activeDims.length === 1 && activeDims.includes(dim.id)"
-          @click="toggleDim(dim.id)"
         >
-          <VIcon size="15" class="mr-1">{{ dim.icon }}</VIcon>
-          <span>{{ dim.short }}</span>
-          <span class="crit-weight">{{ dim.weight }}</span>
-        </button>
-      </div>
+          {{ dim.short }}
+          <span class="crit-weight ms-2">{{ dim.weight }}</span>
+        </VChip>
+      </VChipGroup>
 
       <p class="active-hint">
         <VIcon size="15" class="mr-1" color="primary">mdi-eye-outline</VIcon>
@@ -106,16 +121,18 @@
       <!-- Kind filter -->
       <div class="d-flex flex-wrap align-center ga-2 mt-3">
         <span class="text-caption text-medium-emphasis mr-1">Mostrar:</span>
-        <button
-          v-for="opt in kindOptions"
-          :key="opt.value"
-          type="button"
-          class="kind-chip"
-          :class="{ 'kind-chip--on': kindFilter === opt.value }"
-          @click="kindFilter = opt.value"
+        <VChipGroup
+          v-model="kindFilter"
+          mandatory
+          column
+          filter
+          selected-class="text-primary"
+          aria-label="Mostrar"
         >
-          {{ opt.label }}
-        </button>
+          <VChip v-for="opt in kindOptions" :key="opt.value" :value="opt.value" variant="outlined">
+            {{ opt.label }}
+          </VChip>
+        </VChipGroup>
       </div>
     </VCard>
 
@@ -457,14 +474,17 @@
                 <p v-if="it.insight" class="news-insight news-teaser mb-2">
                   {{ teaser(it.insight) }}
                 </p>
-                <button
+                <VBtn
                   v-if="it.insight"
-                  type="button"
-                  class="news-more"
+                  variant="text"
+                  size="small"
+                  color="link"
+                  append-icon="mdi-arrow-right"
+                  class="cu-btn-flush"
                   @click.stop="openNewsId = it.id"
                 >
-                  Ver más<VIcon size="14" class="ml-1">mdi-arrow-right</VIcon>
-                </button>
+                  Ver más
+                </VBtn>
                 <ul v-if="it.headlines.length" class="news-links mt-3">
                   <li v-for="(h, i) in it.headlines" :key="i">
                     <a
@@ -702,17 +722,19 @@ const kindOptions = [
   { value: 'fintech' as const, label: 'Fintech' },
 ]
 
-function toggleDim(id: DimId) {
-  const i = activeDims.value.indexOf(id)
-  if (i === -1) {
-    // keep rubric order for a stable hint
-    activeDims.value = DIM_IDS.filter(d => d === id || activeDims.value.includes(d))
-  } else if (activeDims.value.length > 1) {
-    activeDims.value = activeDims.value.filter(d => d !== id)
-  }
+// The chip group hands back the new selection: keep rubric order for a stable hint, and never
+// let the last criterion go (an empty board ranks nothing).
+function onDims(value: unknown) {
+  const picked: unknown[] = Array.isArray(value) ? value : []
+  const next = DIM_IDS.filter(d => picked.includes(d))
+  if (next.length) activeDims.value = next
 }
 function applyPreset(p: ProfilePreset) {
   activeDims.value = [...p.dims]
+}
+function onPreset(id: unknown) {
+  const preset = PROFILE_PRESETS.find(p => p.id === id)
+  if (preset) applyPreset(preset)
 }
 
 const activePresetId = computed(() => matchPreset(activeDims.value)?.id ?? null)
@@ -1038,7 +1060,12 @@ useHead(() => ({
   width: 100%;
   min-height: 44px;
   padding: 0.5rem 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
   text-align: left;
+  cursor: pointer;
 }
 .bank-shortlist-name {
   flex: 1 1 9rem;
@@ -1175,71 +1202,13 @@ useHead(() => ({
   border: 1px solid rgba(var(--v-border-color), 0.14);
   border-radius: 16px;
 }
-.preset-chip,
-.crit-chip,
-.kind-chip {
-  display: inline-flex;
-  align-items: center;
-  font: inherit;
-  cursor: pointer;
-  border-radius: 999px;
-  border: 1px solid rgba(var(--v-border-color), 0.25);
-  background: transparent;
-  color: rgb(var(--v-theme-on-surface));
-  padding: 7px 14px;
-  font-size: 0.85rem;
-  font-weight: 600;
-  transition:
-    background 0.18s ease,
-    border-color 0.18s ease,
-    transform 0.12s ease;
-}
-.preset-chip:hover,
-.crit-chip:hover,
-.kind-chip:hover {
-  border-color: rgb(var(--v-theme-primary));
-}
-.preset-chip:active {
-  transform: scale(0.97);
-}
-.preset-chip--on {
-  background: rgb(var(--v-theme-primary));
-  border-color: rgb(var(--v-theme-primary));
-  color: rgb(var(--v-theme-on-primary));
-}
-.criteria-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
-  gap: 8px;
-}
-.crit-chip {
-  justify-content: flex-start;
-  padding: 9px 12px;
-}
-.crit-chip .crit-weight {
-  margin-left: auto;
+.crit-weight {
   font-size: 0.75rem;
   font-weight: 700;
   opacity: 0.85;
   background: rgba(var(--v-border-color), 0.16);
   border-radius: 8px;
   padding: 1px 6px;
-}
-.crit-chip:not(.crit-chip--off) {
-  background: rgba(var(--v-theme-primary), 0.14);
-  border-color: rgba(var(--v-theme-primary), 0.55);
-}
-.crit-chip--off {
-  opacity: 0.5;
-}
-.crit-chip:disabled {
-  cursor: default;
-  opacity: 0.9;
-}
-.kind-chip--on {
-  background: rgb(var(--v-theme-primary));
-  border-color: rgb(var(--v-theme-primary));
-  color: rgb(var(--v-theme-on-primary));
 }
 .active-hint {
   display: flex;
@@ -1650,23 +1619,6 @@ useHead(() => ({
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
-.news-more {
-  display: inline-flex;
-  align-items: center;
-  font: inherit;
-  font-size: 0.75rem;
-  font-weight: 700;
-  letter-spacing: 0.02em;
-  color: rgb(var(--v-theme-primary));
-  background: none;
-  border: none;
-  cursor: pointer;
-  padding: 3px 0;
-}
-.news-more:hover {
-  text-decoration: var(--cu-link-hover, underline);
-}
-
 /* Corrections */
 .corrections-card {
   border: 1px solid rgba(var(--v-border-color), 0.14);
@@ -1778,7 +1730,6 @@ useHead(() => ({
 
 /* ---------- Light-mode contrast fixes (brand primary is tuned for dark) ---------- */
 .v-theme--light .active-hint,
-.v-theme--light .news-more,
 .v-theme--light .news-links a,
 .v-theme--light .sources-list a {
   color: #0d47a1;
@@ -1818,9 +1769,7 @@ useHead(() => ({
   .tile-leave-active,
   .score-fill,
   .tile,
-  .cross-link,
-  .preset-chip,
-  .crit-chip {
+  .cross-link {
     transition: none !important;
   }
 }

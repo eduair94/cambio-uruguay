@@ -33,19 +33,28 @@
           data-testid="savings-amount"
           @update:model-value="onAmount"
         />
-        <div class="savings__presets" role="group" :aria-label="$t('ahorro.presets')">
-          <button
+        <!-- Sin `mandatory`: un monto escrito a mano no es ninguno de los atajos. El grupo sólo
+             avisa del atajo tocado; tocar el que ya está elegido no borra el monto. -->
+        <VChipGroup
+          :model-value="amount"
+          filter
+          selected-class="text-primary"
+          class="savings__presets"
+          role="group"
+          :aria-label="$t('ahorro.presets')"
+          @update:model-value="onPreset"
+        >
+          <VChip
             v-for="preset in PRESETS"
             :key="preset"
-            type="button"
-            class="savings__preset"
-            :class="{ 'savings__preset--on': preset === amount }"
+            :value="preset"
+            variant="outlined"
+            role="button"
             :aria-pressed="preset === amount ? 'true' : 'false'"
-            @click="setAmount(preset)"
           >
             {{ formatInt(preset) }}
-          </button>
-        </div>
+          </VChip>
+        </VChipGroup>
       </div>
 
       <div v-if="result" class="savings__result" aria-live="polite">
@@ -96,7 +105,8 @@ function onAmount(raw: string | null): void {
   amountText.value = digits
   amount.value = digits ? Number(digits) : 0
 }
-function setAmount(value: number): void {
+function onPreset(value: unknown): void {
+  if (typeof value !== 'number') return
   amount.value = value
   amountText.value = String(value)
 }
@@ -179,40 +189,6 @@ const formatPct = (n: number) =>
 .savings__field {
   flex: 0 1 200px;
   min-width: 160px;
-}
-
-.savings__presets {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-/* Plain buttons, not chips: they set a value, and the one in force says so (aria-pressed). */
-.savings__preset {
-  min-height: 36px;
-  padding: 0 12px;
-  border-radius: 999px;
-  border: 1px solid var(--hairline, rgba(var(--v-border-color), var(--v-border-opacity)));
-  background: transparent;
-  color: var(--ink-soft, rgb(var(--v-theme-on-surface)));
-  font: inherit;
-  font-size: 0.875rem;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-  cursor: pointer;
-  transition:
-    background-color 0.14s cubic-bezier(0.2, 0, 0, 1),
-    border-color 0.14s cubic-bezier(0.2, 0, 0, 1),
-    color 0.14s cubic-bezier(0.2, 0, 0, 1);
-}
-.savings__preset:hover {
-  border-color: rgba(var(--v-theme-primary), 0.6);
-  color: var(--ink, rgb(var(--v-theme-on-surface)));
-}
-.savings__preset--on {
-  background: rgba(var(--v-theme-primary), 0.16);
-  border-color: rgba(var(--v-theme-primary), 0.7);
-  color: var(--ink, rgb(var(--v-theme-on-surface)));
 }
 
 .savings__result {

@@ -214,8 +214,11 @@
           </VBtn>
         </p>
 
+        <!-- Siete columnas no entran en un teléfono acostado: tarjetas hasta 960 px (cu-stack-md).
+             El orden lo da la barra de arriba («Ordenar por» y el sentido), que sirve igual con la
+             tabla apilada; por eso no es un VDataTable, que traería un segundo selector de orden. -->
         <div class="table-scroll">
-          <VTable density="comfortable" class="cu-mobile-cards cu-roomy">
+          <VTable density="comfortable" class="cu-mobile-cards cu-stack-md cu-roomy">
             <thead>
               <tr>
                 <PreciosSortTh
@@ -463,8 +466,10 @@
           </div>
         </div>
         <p class="text-body-2 text-medium-emphasis mb-3" aria-live="polite">{{ storeListNote }}</p>
+        <!-- Los encabezados ordenables no parten renglón y a 640 px la tabla medía 576 px en 569:
+             tarjetas hasta 960 px, con el orden de la barra de arriba, como la de artículos. -->
         <div class="table-scroll mb-2">
-          <VTable density="comfortable" class="cu-mobile-cards cu-roomy">
+          <VTable density="comfortable" class="cu-mobile-cards cu-stack-md cu-roomy">
             <thead>
               <tr>
                 <PreciosSortTh

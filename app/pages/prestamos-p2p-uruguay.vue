@@ -165,7 +165,7 @@
               class="mb-3"
               hide-details
             />
-            <VRow dense>
+            <VRow density="compact">
               <VCol cols="6">
                 <VTextField
                   v-model.number="form.taxPct"
@@ -233,7 +233,7 @@
             </VTable>
           </VCard>
 
-          <VRow dense>
+          <VRow density="compact">
             <VCol cols="12" sm="6">
               <VCard variant="flat" class="plain-card pa-5 h-100">
                 <div class="text-overline mb-2">Rendimiento neto</div>
@@ -533,7 +533,9 @@
       </p>
 
       <VCard variant="flat" class="plain-card pa-2 pa-md-4">
-        <VTable density="comfortable" class="cu-mobile-cards cu-roomy alt-table">
+        <!-- Seis columnas de texto: tarjetas hasta 960 px (cu-stack-md); a 740 px medía 680 px y se
+             deslizaba de costado (30/11/2026). -->
+        <VTable density="comfortable" class="cu-mobile-cards cu-stack-md cu-roomy alt-table">
           <thead>
             <tr>
               <th>Dónde</th>
@@ -1013,10 +1015,11 @@ useHead(() => ({
 .usury-table :deep(td) {
   font-size: 0.875rem;
 }
+/* Sin `nowrap`: entre 840 y 960 px la tarjeta es media columna (~360 px) y la tabla de topes medía
+   400 px; el monto puede partir renglón antes que deslizarse de costado (30/11/2026). */
 .limits-table :deep(td.text-right),
 .usury-table :deep(td.text-right) {
   font-variant-numeric: tabular-nums;
-  white-space: nowrap;
 }
 
 .alt-table :deep(td) {

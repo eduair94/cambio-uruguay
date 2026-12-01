@@ -115,52 +115,44 @@
         aviso es lo único que te avisa <em>mientras pasa</em>.
       </VAlert>
 
-      <VTable density="comfortable" class="cu-mobile-cards mb-3">
-        <thead>
-          <tr>
-            <th>Emisor</th>
-            <th v-for="id in controlIds" :key="id" class="text-center">
-              {{ CONTROL_LABELS[id] }}
-            </th>
-            <th class="text-right">Puntaje</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr v-for="row in ranking" :key="row.issuer.id">
-            <td data-label="Emisor">
-              <button type="button" class="issuer-btn" @click="openIssuer(row.issuer.id)">
-                {{ row.issuer.label }}
-              </button>
-              <span class="cu-hint d-block">{{ KIND_LABEL[row.issuer.kind] }}</span>
-            </td>
-            <td
-              v-for="id in controlIds"
-              :key="id"
-              :data-label="CONTROL_LABELS[id]"
-              class="text-center"
-            >
-              <VChip
-                size="small"
-                variant="flat"
-                :color="STATE_COLOR[row.issuer.controls[id].state]"
-                :class="STATE_TEXT_CLASS[row.issuer.controls[id].state]"
-              >
-                {{ STATE_LABELS[row.issuer.controls[id].state] }}
-              </VChip>
-            </td>
-            <td data-label="Puntaje" class="text-right num">
-              <strong>{{ row.score.score }}</strong>
-              <span class="cu-hint d-block">
-                {{
-                  row.score.unpublished === 0
-                    ? 'todo publicado'
-                    : `${row.score.unpublished} sin publicar`
-                }}
-              </span>
-            </td>
-          </tr>
-        </tbody>
-      </VTable>
+      <!-- VDataTable: siete columnas no entran en un teléfono, ni acostado. Por debajo de 960 px
+           cada emisor es una tarjeta con el rótulo de cada control; en la pantalla ancha la tabla
+           ordena por emisor o por puntaje. -->
+      <VDataTable
+        :headers="rankingHeaders"
+        :items="rankingRows"
+        :items-per-page="-1"
+        hide-default-footer
+        class="mb-3"
+      >
+        <template #item.label="{ item }">
+          <!-- Botón nativo a propósito: el nombre del emisor tiene que poder partir en dos renglones
+               dentro de la tarjeta apilada, y el contenido de un VBtn no parte (a 390 px ensanchaba
+               la tarjeta a 557 px). -->
+          <button type="button" class="issuer-btn" @click="openIssuer(item.id)">
+            {{ item.label }}
+          </button>
+          <span class="cu-hint d-block">{{ KIND_LABEL[item.issuer.kind] }}</span>
+        </template>
+        <template v-for="id in controlIds" :key="id" #[`item.${id}`]="{ item }">
+          <VChip
+            size="small"
+            variant="flat"
+            :color="STATE_COLOR[item.issuer.controls[id].state]"
+            :class="STATE_TEXT_CLASS[item.issuer.controls[id].state]"
+          >
+            {{ STATE_LABELS[item.issuer.controls[id].state] }}
+          </VChip>
+        </template>
+        <template #item.score="{ item }">
+          <span class="num">
+            <strong>{{ item.score }}</strong>
+            <span class="cu-hint d-block">
+              {{ item.unpublished === 0 ? 'todo publicado' : `${item.unpublished} sin publicar` }}
+            </span>
+          </span>
+        </template>
+      </VDataTable>
 
       <p class="text-caption text-medium-emphasis mb-4">
         Tocá el nombre de un emisor para ver qué dice exactamente cada casilla y su fuente.
@@ -342,6 +334,7 @@
 
 <script setup lang="ts">
 import { computed, ref } from 'vue'
+import { VDataTable } from 'vuetify/components'
 import {
   CARD_COMMUNITY_CLAIMS,
   CARD_MYTHS,
@@ -454,6 +447,27 @@ const ranking = computed(() =>
   rankIssuers().map(score => ({
     score,
     issuer: ISSUERS.find(i => i.id === score.id) as Issuer,
+  }))
+)
+
+// Las columnas de controles muestran un estado (no se ordenan); emisor y puntaje sí.
+const rankingHeaders = [
+  { title: 'Emisor', key: 'label', cellProps: { class: 'cu-cell-title' } },
+  ...controlIds.map(id => ({
+    title: CONTROL_LABELS[id],
+    key: id,
+    align: 'center' as const,
+    sortable: false,
+  })),
+  { title: 'Puntaje', key: 'score', align: 'end' as const },
+]
+const rankingRows = computed(() =>
+  ranking.value.map(row => ({
+    id: row.issuer.id,
+    label: row.issuer.label,
+    issuer: row.issuer,
+    score: row.score.score,
+    unpublished: row.score.unpublished,
   }))
 )
 

@@ -464,7 +464,7 @@ const localePath = useLocalePath()
 const { smAndDown } = useDisplay()
 const END = 'end' as const
 const modelHeaders = [
-  { title: 'Modelo', key: 'name' },
+  { title: 'Modelo', key: 'name', cellProps: { class: 'cu-cell-title' } },
   { title: 'Precio típico', key: 'priceUsd', align: END },
   { title: 'Por año', key: 'annualUyu', align: END },
   { title: 'Cuota en fecha', key: 'instalmentOnTimeUyu', align: END },

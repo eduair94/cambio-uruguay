@@ -177,13 +177,18 @@
                 role="img"
                 :aria-label="`${page.ratingLabel} de 5 según reseñas públicas`"
               >
-                <VIcon v-for="n in stars.full" :key="`f${n}`" size="18" color="amber-darken-3">
-                  mdi-star
-                </VIcon>
-                <VIcon v-if="stars.half" size="18" color="amber-darken-3">mdi-star-half-full</VIcon>
-                <VIcon v-for="n in stars.empty" :key="`e${n}`" size="18" color="grey">
-                  mdi-star-outline
-                </VIcon>
+                <VRating
+                  :model-value="page.rating ?? 0"
+                  readonly
+                  half-increments
+                  density="compact"
+                  active-color="amber-darken-3"
+                  color="grey"
+                >
+                  <template #item="{ icon, color }">
+                    <VIcon :icon="icon" :color="color" size="18" />
+                  </template>
+                </VRating>
               </span>
               <strong>{{ page.ratingLabel }} / 5</strong>
             </div>
@@ -321,7 +326,7 @@
 <script setup lang="ts">
 import { courierEstimate, getCourierPage } from '~/utils/courierPages'
 import { entityIdForSlug } from '~/utils/entityPageSlugs'
-import { starParts } from '~/utils/reviews'
+import { VRating } from 'vuetify/components'
 
 // The slug map is static and import-free, so the guard resolves it directly: an unknown courier
 // is a real 404 before anything renders, never an empty page answered with 200. `validate` is
@@ -338,8 +343,6 @@ const page = computed(() => getCourierPage(String(route.params.courier ?? '')))
 if (!page.value) {
   throw createError({ statusCode: 404, statusMessage: 'Courier no encontrado' })
 }
-
-const stars = computed(() => starParts(page.value?.rating ?? null))
 
 // The calculator: SSR renders the reference parcel; picking another weight reprices it in place.
 const kg = ref(page.value?.reference?.kg ?? 2)

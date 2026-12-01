@@ -111,7 +111,7 @@
         qué cuesta el siguiente no se pueden calcular, y están más abajo.
       </p>
 
-      <VRow dense>
+      <VRow density="compact">
         <VCol cols="12" sm="6" md="4">
           <VSelect
             v-model="visits"
@@ -156,7 +156,9 @@
       </VAlert>
 
       <TableTools>
-        <VTable class="cu-mobile-cards cu-roomy rank-table mt-4" density="comfortable">
+        <!-- A 640 px medía 558 px en 527 (la columna de prosa con los montos al lado): tarjetas
+             hasta 960 px (cu-stack-md); el menú de TableTools ordena igual apilada. -->
+        <VTable class="cu-mobile-cards cu-stack-md cu-roomy rank-table mt-4" density="comfortable">
           <thead>
             <tr>
               <th>Vía</th>
@@ -208,7 +210,9 @@
       </p>
 
       <TableTools>
-        <VTable class="cu-mobile-cards cu-roomy cards-table" density="comfortable">
+        <!-- Cinco columnas con chips y montos medían 733 px: tarjetas hasta 960 px (cu-stack-md), y
+             el orden lo da el menú de TableTools, que sirve igual con la tabla apilada. -->
+        <VTable class="cu-mobile-cards cu-stack-md cu-roomy cards-table" density="comfortable">
           <thead>
             <tr>
               <th>Tarjeta</th>
@@ -303,7 +307,7 @@
     <!-- ── Without a card ── -->
     <section id="sin-tarjeta" class="mb-6">
       <h2 class="section-title">Sin tarjeta premium: comprar, asociarse o canjear</h2>
-      <VRow dense>
+      <VRow density="compact">
         <VCol v-for="route in nonCardRoutes" :key="route.id" cols="12" md="6">
           <VCard variant="outlined" class="pa-4 h-100">
             <div class="d-flex align-start justify-space-between ga-2 mb-1">
@@ -344,7 +348,7 @@
     <!-- ── The lounges ── -->
     <section id="salas" class="mb-6">
       <h2 class="section-title">Las tres salas</h2>
-      <VRow dense>
+      <VRow density="compact">
         <VCol v-for="lounge in LOUNGES" :key="lounge.id" cols="12" md="4">
           <VCard variant="outlined" class="pa-4 h-100">
             <VChip size="x-small" variant="tonal" class="mb-2">
@@ -394,7 +398,7 @@
     </section>
 
     <!-- ── What doesn't work ── -->
-    <VRow dense class="mb-6">
+    <VRow density="compact" class="mb-6">
       <VCol cols="12" md="6">
         <VCard variant="outlined" class="pa-4 h-100">
           <h3 class="text-subtitle-1 font-weight-bold mb-2">

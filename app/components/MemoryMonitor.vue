@@ -23,20 +23,36 @@
           </span>
         </div>
       </div>
-      <button class="gc-button" title="Force Garbage Collection" @click="forceGarbageCollection">
-        🗑️ GC
-      </button>
-      <button class="close-button" title="Hide Monitor" @click="showMonitor = false">✕</button>
+      <div class="d-flex ga-2">
+        <VBtn
+          size="x-small"
+          variant="outlined"
+          prepend-icon="mdi-delete-outline"
+          title="Force Garbage Collection"
+          @click="forceGarbageCollection"
+        >
+          GC
+        </VBtn>
+        <VBtn
+          icon="mdi-close"
+          size="x-small"
+          variant="text"
+          title="Hide Monitor"
+          aria-label="Hide Monitor"
+          @click="showMonitor = false"
+        />
+      </div>
     </div>
   </div>
-  <button
+  <VBtn
     v-else
+    icon="mdi-chart-box-outline"
+    size="small"
     class="show-monitor-button"
     title="Show Memory Monitor"
+    aria-label="Show Memory Monitor"
     @click="showMonitor = true"
-  >
-    📊
-  </button>
+  />
 </template>
 
 <script setup lang="ts">
@@ -184,44 +200,10 @@ onMounted(() => {
   font-weight: bold;
 }
 
-.gc-button,
-.close-button {
-  background: rgba(255, 255, 255, 0.1);
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  color: white;
-  padding: 4px 8px;
-  border-radius: 4px;
-  cursor: pointer;
-  font-size: 10px;
-  transition: background 0.2s;
-}
-
-.gc-button:hover,
-.close-button:hover {
-  background: rgba(255, 255, 255, 0.2);
-}
-
 .show-monitor-button {
   position: fixed;
   top: 10px;
   right: 10px;
-  background: rgba(0, 0, 0, 0.7);
-  border: none;
-  color: white;
-  padding: 8px;
-  border-radius: 50%;
-  cursor: pointer;
-  font-size: 16px;
   z-index: 10000;
-  width: 40px;
-  height: 40px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  backdrop-filter: blur(10px);
-}
-
-.show-monitor-button:hover {
-  background: rgba(0, 0, 0, 0.9);
 }
 </style>

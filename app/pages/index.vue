@@ -145,8 +145,10 @@
                              stack, it sits on a hairline between them with the arrows upright. -->
                         <VCol cols="12" md="2" class="swap-col">
                           <div class="swap-btn_container" data-tour="swap">
-                            <button
-                              type="button"
+                            <VBtn
+                              icon
+                              variant="outlined"
+                              color="link"
                               class="swap-btn"
                               data-testid="swap-btn"
                               :aria-label="t('a11y.swap')"
@@ -160,7 +162,7 @@
                               >
                                 mdi-swap-horizontal
                               </VIcon>
-                            </button>
+                            </VBtn>
                           </div>
                         </VCol>
 
@@ -3252,31 +3254,7 @@ useSeoMeta({
 }
 
 .swap-btn {
-  display: inline-grid;
-  place-items: center;
-  width: 48px;
-  height: 48px;
   flex-shrink: 0;
-  border-radius: 50%;
-  border: 1px solid rgba(var(--v-theme-primary), 0.5);
-  background: var(--surface);
-  color: rgb(var(--v-theme-link));
-  cursor: pointer;
-  transition:
-    background-color 0.14s cubic-bezier(0.2, 0, 0, 1),
-    border-color 0.14s cubic-bezier(0.2, 0, 0, 1),
-    box-shadow 0.14s cubic-bezier(0.2, 0, 0, 1);
-
-  &:hover {
-    background: rgba(var(--v-theme-primary), 0.14);
-    border-color: rgb(var(--v-theme-primary));
-    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25);
-  }
-
-  &:focus-visible {
-    outline: 2px solid rgb(var(--v-theme-primary));
-    outline-offset: 2px;
-  }
 }
 
 .swap-btn__icon {

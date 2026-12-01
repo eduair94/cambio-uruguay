@@ -96,8 +96,9 @@
         más altas que las locales: están en la tabla, en las filas del Point.
       </p>
       <div class="table-wrap">
+        <!-- Cinco columnas: a 640 y 740 px no entraban, así que sigue en tarjetas hasta 960 px. -->
         <TableTools label="la tabla de comisiones">
-          <VTable density="comfortable" class="cu-mobile-cards">
+          <VTable class="cu-mobile-cards cu-stack-md">
             <thead>
               <tr>
                 <th scope="col">Medio</th>

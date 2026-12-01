@@ -35,26 +35,28 @@
         <template v-else>{{ t('helpful.question') }}</template>
       </p>
       <div v-if="!answer" class="page-helpful__choices">
-        <button
-          type="button"
+        <VBtn
+          variant="outlined"
+          size="large"
+          prepend-icon="mdi-thumb-up-outline"
           class="page-helpful__choice"
           data-cta="helpful_yes"
           :disabled="busy"
           @click="choose('yes')"
         >
-          <VIcon size="20" aria-hidden="true">mdi-thumb-up-outline</VIcon>
           {{ t('helpful.yes') }}
-        </button>
-        <button
-          type="button"
+        </VBtn>
+        <VBtn
+          variant="outlined"
+          size="large"
+          prepend-icon="mdi-thumb-down-outline"
           class="page-helpful__choice"
           data-cta="helpful_no"
           :disabled="busy"
           @click="choose('no')"
         >
-          <VIcon size="20" aria-hidden="true">mdi-thumb-down-outline</VIcon>
           {{ t('helpful.no') }}
-        </button>
+        </VBtn>
       </div>
       <VBtn
         v-else
@@ -247,34 +249,6 @@ async function choose(value: HelpfulAnswer) {
 .page-helpful__choices {
   display: flex;
   gap: 8px;
-}
-.page-helpful__choice {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  min-width: 88px;
-  min-height: 44px;
-  padding: 0 16px;
-  justify-content: center;
-  border: 1px solid rgba(var(--v-border-color), 0.28);
-  border-radius: 8px;
-  background: rgb(var(--v-theme-surface));
-  color: rgb(var(--v-theme-on-surface));
-  font: inherit;
-  font-size: 0.9375rem;
-  font-weight: 600;
-  cursor: pointer;
-  transition:
-    background-color 150ms ease-out,
-    border-color 150ms ease-out;
-}
-.page-helpful__choice:hover:not(:disabled) {
-  border-color: rgb(var(--v-theme-primary));
-  background: rgba(var(--v-theme-primary), 0.08);
-}
-.page-helpful__choice:focus-visible {
-  outline: 2px solid rgb(var(--v-theme-link));
-  outline-offset: 2px;
 }
 .page-helpful__close {
   flex: none;

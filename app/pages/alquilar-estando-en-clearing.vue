@@ -1025,8 +1025,12 @@ useHead(() => ({
 .table-scroll th {
   white-space: nowrap;
 }
-.evaluates-cell {
-  min-width: 260px;
+/* Sólo en la tabla: apilada en tarjetas (por debajo de 600 px) el ancho mínimo de 260 px más el
+   relleno de la tarjeta empujaba la celda 3 px fuera de su marco a 360 px. */
+@media (min-width: 600px) {
+  .evaluates-cell {
+    min-width: 260px;
+  }
 }
 
 .pattern-grid {

@@ -1,6 +1,13 @@
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type Locator, type Page } from '@playwright/test'
+import { pickOption } from './support/vuetifySelect'
 import { analyzeRentalMarket, type RentalAnalysisCatalogue } from '../../utils/rentalAnalysis'
 import type { RentalZoneBoundaryCollection, RentalZoneResponse } from '../../utils/rentalZoneTypes'
+
+/** The map's controls are VSelects: their input is the combobox, the option is in the menu. */
+async function choose(scope: Locator, label: string, option: string) {
+  await scope.getByRole('combobox', { name: label, exact: true }).click()
+  await pickOption(scope.page(), option)
+}
 
 test.use({ serviceWorkers: 'block', extraHTTPHeaders: { 'Accept-Language': 'es-UY,es;q=0.9' } })
 test.setTimeout(120_000)
@@ -186,7 +193,7 @@ test('map loads on request and switches same-currency mean, median, services and
   await cordon.press('Enter')
   const detail = page.getByTestId('analysis-map-detail')
   await expect(detail.locator('.analysis-map__value')).toContainText('25.000')
-  await map.locator('select[name="analysis-map-statistic"]').selectOption('median')
+  await choose(map, 'Precio', 'Mediana')
   await expect(detail.locator('.analysis-map__value')).toContainText('20.000')
   await expect(map.locator('path[data-zone-id="test-2"]')).toHaveAttribute('fill', '#d4d9df')
   await detail.getByRole('button', { name: 'Cerrar el panel de la zona' }).click()
@@ -195,11 +202,11 @@ test('map loads on request and switches same-currency mean, median, services and
   await cordon.press('Enter')
   await map.getByRole('button', { name: 'Servicios', exact: true }).click()
   await expect(detail.locator('.analysis-map__value')).toHaveText('11')
-  await map.locator('select[name="analysis-map-service"]').selectOption('pharmacy')
+  await choose(map, 'Servicios registrados', 'Farmacias')
   await expect(detail.locator('.analysis-map__value')).toHaveText('33')
   await map.getByRole('button', { name: 'Denuncias de delitos', exact: true }).click()
   await expect(detail.locator('.analysis-map__value')).toHaveText('110')
-  await map.locator('select[name="analysis-map-offense"]').selectOption('hurto')
+  await choose(map, 'Denuncias que querés ver', 'Hurtos')
   await expect(detail.locator('.analysis-map__value')).toHaveText('60')
   await expect(map.locator('path[data-zone-id="test-1"]')).toHaveAttribute('fill', '#d4d9df')
   await expect(map).not.toContainText(/999[.,]999[.,]999/)

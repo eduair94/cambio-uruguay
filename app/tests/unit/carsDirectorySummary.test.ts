@@ -493,6 +493,12 @@ async function renderMarket(props: Record<string, unknown>): Promise<string> {
       () =>
         vue.h('table', slots.default?.()),
   })
+  app.component('VBtn', {
+    setup:
+      (_, { slots }) =>
+      () =>
+        vue.h('button', { type: 'button' }, slots.default?.()),
+  })
   app.component('NuxtLink', {
     props: { to: { type: String, required: true } },
     setup:

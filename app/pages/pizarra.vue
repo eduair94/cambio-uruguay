@@ -58,30 +58,32 @@
            submitting reloads with ?c=<amount> and the server renders the
            multiplied board. With JS on, the input updates it as you type. -->
       <form class="pz-calc" method="get" action="" @submit.prevent="applyAmount">
-        <label class="pz-calc-label" for="pz-amount">{{ t('pizarra.amountLabel') }}</label>
-        <input
+        <VTextField
           id="pz-amount"
           v-model="amountInput"
           class="pz-input"
+          :label="t('pizarra.amountLabel')"
           type="text"
           inputmode="decimal"
           name="c"
           autocomplete="off"
+          hide-details
           :aria-label="t('pizarra.amountLabel')"
           data-testid="pizarra-amount"
         />
-        <button class="pz-btn" type="submit" data-testid="pizarra-calc">
+        <VBtn color="primary" variant="flat" height="48" type="submit" data-testid="pizarra-calc">
           {{ t('pizarra.calc') }}
-        </button>
-        <button
+        </VBtn>
+        <VBtn
           v-if="amount !== 1"
-          class="pz-btn pz-btn--ghost"
+          variant="outlined"
+          height="48"
           type="button"
           data-testid="pizarra-reset"
           @click="resetAmount"
         >
           {{ t('pizarra.reset') }}
-        </button>
+        </VBtn>
       </form>
 
       <!-- What dolar.uy does not have: the whole market, nothing filtered. -->
@@ -470,46 +472,8 @@ useHead(() => ({
   margin: 16px 0 8px;
 }
 
-.pz-calc-label {
-  font-size: 0.75rem;
-  font-weight: 700;
-  color: var(--pz-soft);
-}
-
 .pz-input {
-  flex: 0 1 152px;
-  background: rgb(var(--v-theme-surface));
-  border: 1px solid var(--pz-line);
-  border-radius: 8px;
-  color: rgb(var(--v-theme-on-surface));
-  padding: 8px 16px;
-  font-size: 1rem;
-  font-variant-numeric: tabular-nums;
-  min-height: 44px;
-}
-
-.pz-input:focus-visible,
-.pz-btn:focus-visible {
-  outline: 2px solid rgb(var(--v-theme-link));
-  outline-offset: 2px;
-}
-
-.pz-btn {
-  background: rgb(var(--v-theme-primary));
-  color: rgb(var(--v-theme-on-primary));
-  border: 0;
-  border-radius: 8px;
-  font-weight: 700;
-  padding: 8px 16px;
-  min-height: 44px;
-  cursor: pointer;
-  font-size: 1rem;
-}
-
-.pz-btn--ghost {
-  background: transparent;
-  color: var(--pz-soft);
-  border: 1px solid var(--pz-line);
+  flex: 0 1 160px;
 }
 
 .pz-full {

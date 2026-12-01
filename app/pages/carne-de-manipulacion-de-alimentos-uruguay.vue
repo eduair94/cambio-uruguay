@@ -45,8 +45,10 @@
       </p>
 
       <VCard variant="flat" class="table-card pa-0">
+        <!-- Cinco columnas con texto: tampoco entran en un teléfono acostado, así que la tabla sigue
+             en tarjetas hasta 960 px (cu-stack-md). -->
         <TableTools>
-          <VTable class="cu-mobile-cards" density="comfortable">
+          <VTable class="cu-mobile-cards cu-stack-md">
             <thead>
               <tr>
                 <th>Departamento</th>
@@ -156,7 +158,7 @@
         el certificado pasan dos esperas de unos 15 días hábiles, con el curso en el medio.
       </p>
 
-      <VRow dense>
+      <VRow density="compact">
         <VCol v-for="step in MVD_STEPS" :key="step.title" cols="12" md="4">
           <VCard variant="flat" class="step-card pa-5 h-100">
             <div class="step-figure">{{ step.when }}</div>

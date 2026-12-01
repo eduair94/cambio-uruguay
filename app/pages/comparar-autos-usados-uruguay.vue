@@ -43,15 +43,14 @@
           <span v-for="(column, index) in data.columns" :key="column.slug" class="bench__pill">
             <CarsCompareKeyMark :index="index" :size="12" />
             <span class="bench__pill-name">{{ column.brand }} {{ column.model }}</span>
-            <button
+            <VBtn
               v-if="data.columns.length > 1"
-              type="button"
-              class="bench__remove"
+              icon="mdi-close"
+              variant="text"
+              size="small"
               :aria-label="`Sacar ${column.brand} ${column.model} de la comparación`"
               @click="removeModel(column.slug)"
-            >
-              <VIcon icon="mdi-close" size="18" />
-            </button>
+            />
           </span>
           <VAutocomplete
             v-if="data.columns.length < CAR_COMPARE_MAX"
@@ -669,21 +668,6 @@ useHead({
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-}
-.bench__remove {
-  display: inline-grid;
-  border: 0;
-  background: transparent;
-  cursor: pointer;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
-  transition: background-color 150ms ease-out;
-}
-.bench__remove:hover {
-  background: rgba(var(--v-theme-on-surface), 0.08);
 }
 .bench__add {
   flex: 1 1 240px;
