@@ -193,6 +193,11 @@
           </NuxtLink>
         </li>
         <li>
+          <NuxtLink :to="localePath('/tarjetas-sin-recibo-de-sueldo-uruguay')">
+            Tarjetas con beneficios sin recibo de sueldo
+          </NuxtLink>
+        </li>
+        <li>
           <NuxtLink :to="localePath('/facturar-en-monotributo-uruguay')">
             Cómo facturar en monotributo
           </NuxtLink>

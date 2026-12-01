@@ -622,6 +622,13 @@
           Declaración de IRPF
         </VBtn>
         <VBtn
+          :to="localePath('/tarjetas-sin-recibo-de-sueldo-uruguay')"
+          variant="tonal"
+          size="small"
+        >
+          Tarjeta sin recibo de sueldo
+        </VBtn>
+        <VBtn
           :to="localePath('/prescripcion-de-deudas-con-el-estado-uruguay')"
           variant="tonal"
           size="small"
