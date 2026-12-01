@@ -276,8 +276,58 @@ const comparisonRows = computed(() => [
         <p v-if="!compared.length" class="saved-empty">{{ t('compareEmpty') }}</p>
         <template v-else>
           <p class="saved-snapshot-note">{{ t('snapshot') }}</p>
-          <p class="saved-scroll-hint">{{ t('scroll') }}</p>
-          <div class="saved-table-scroll" tabindex="0" role="region" :aria-label="t('compare')">
+          <!-- Por debajo de 960 px, una tarjeta por propiedad. La tabla pone cada vivienda en una
+               columna de 190 px: con tres guardadas medía 726 px en una pantalla de 333 y había que
+               deslizarla de costado, que en el teléfono no se hace nunca (app/AGENTS.md). Los datos
+               son los mismos de la tabla, fila por fila. -->
+          <div class="saved-compare-cards d-md-none" role="group" :aria-label="t('compare')">
+            <article v-for="favorite in compared" :key="favorite.key" class="saved-compare-card">
+              <p class="saved-compare-card__title">
+                <NuxtLink :to="rentalPropertyPath(favorite.key)">{{ favorite.title }}</NuxtLink>
+              </p>
+              <dl>
+                <div
+                  v-for="row in comparisonRows"
+                  :key="row.label"
+                  :class="{ 'saved-total-row': row.highlight }"
+                >
+                  <dt>{{ row.label }}</dt>
+                  <dd>{{ row.value(favorite) }}</dd>
+                </div>
+                <div>
+                  <dt>{{ t('source') }}</dt>
+                  <dd>
+                    <a
+                      :href="comparedOffer(favorite).url"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      >{{ RENTAL_SOURCE_LABEL[comparedOffer(favorite).source] }}</a
+                    >
+                  </dd>
+                </div>
+                <div>
+                  <dt>{{ t('allOffers') }}</dt>
+                  <dd>
+                    <ul class="saved-offer-links">
+                      <li v-for="offer in favorite.offers" :key="offer.url">
+                        <a :href="offer.url" target="_blank" rel="noopener noreferrer">
+                          {{ RENTAL_SOURCE_LABEL[offer.source] }} ·
+                          {{ money(offer.price, offer.currency) }}
+                        </a>
+                      </li>
+                    </ul>
+                  </dd>
+                </div>
+              </dl>
+            </article>
+          </div>
+          <p class="saved-scroll-hint d-none d-md-block">{{ t('scroll') }}</p>
+          <div
+            class="saved-table-scroll d-none d-md-block"
+            tabindex="0"
+            role="region"
+            :aria-label="t('compare')"
+          >
             <table class="saved-compare-table">
               <caption class="sr-only">
                 {{
@@ -479,9 +529,57 @@ const comparisonRows = computed(() => [
 .saved-offer-links li + li {
   margin-top: 8px;
 }
-.saved-compare-table a {
+.saved-compare-table a,
+.saved-compare-card a {
   color: rgb(var(--v-theme-link));
   text-underline-offset: 3px;
+}
+.saved-compare-cards {
+  display: grid;
+  gap: 12px;
+  margin-top: 12px;
+}
+.saved-compare-card {
+  min-width: 0;
+  padding: 12px 16px;
+  border: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
+  border-radius: 12px;
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+.saved-compare-card__title {
+  margin: 0 0 8px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.saved-compare-card dl,
+.saved-compare-card dd {
+  margin: 0;
+}
+/* El rótulo a la izquierda y el valor a la derecha mientras entren en un renglón; un valor largo
+   baja debajo de su rótulo y se lee desde la izquierda. */
+.saved-compare-card dl > div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 16px;
+  margin-inline: -16px;
+  padding: 8px 16px;
+  border-top: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
+}
+.saved-compare-card dt {
+  font-weight: 500;
+  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
+}
+.saved-compare-card dd {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.saved-compare-card .saved-total-row dt {
+  color: inherit;
+}
+.saved-compare-card .saved-total-row :is(dt, dd) {
+  font-weight: 700;
 }
 .saved-total-note {
   margin-top: 12px;

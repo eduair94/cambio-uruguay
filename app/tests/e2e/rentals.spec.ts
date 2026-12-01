@@ -1482,20 +1482,24 @@ test.describe('rental directory', () => {
     }
     await page.getByRole('button', { name: 'Guardar o compartir búsqueda', exact: true }).click()
     await page.getByText('Mis guardados (3)', { exact: true }).click()
-    await expect(page.locator('.saved-compare-table')).toBeVisible()
+    // En el teléfono la comparación es una tarjeta por propiedad. La tabla pone cada vivienda en
+    // una columna de 190 px y había que deslizarla de costado; en el teléfono ninguna tabla se
+    // desliza (app/AGENTS.md), así que acá la tabla no se ve y nada se desplaza.
+    const cards = page.locator('.saved-compare-card')
+    await expect(cards).toHaveCount(3)
+    await expect(cards.first()).toBeVisible()
+    await expect(page.locator('.saved-table-scroll')).toBeHidden()
+    await expect(cards.first()).toContainText('Alquiler + gastos comunes')
     await expect
       .poll(() =>
         page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)
       )
       .toBe(true)
-    const comparison = page.locator('.saved-table-scroll')
-    expect(await comparison.evaluate(element => element.scrollWidth > element.clientWidth)).toBe(
-      true
-    )
-    await comparison.focus()
-    await expect(comparison).toBeFocused()
-    await page.keyboard.press('ArrowRight')
-    await expect.poll(() => comparison.evaluate(element => element.scrollLeft)).toBeGreaterThan(0)
+    expect(
+      await page
+        .locator('.saved-compare-cards')
+        .evaluate(element => element.scrollWidth <= element.clientWidth + 1)
+    ).toBe(true)
     await page.screenshot({ path: resolve('..', 'rentals-e2e-mobile-compare.png') })
     await page.setViewportSize({ width: 320, height: 740 })
     await expect
