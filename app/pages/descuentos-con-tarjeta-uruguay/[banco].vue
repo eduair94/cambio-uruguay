@@ -22,24 +22,26 @@
       <h1 class="text-h5 text-sm-h4 font-weight-bold mb-2">{{ page.h1 }}</h1>
       <p class="text-body-1 text-medium-emphasis lead mb-4">{{ page.intro }}</p>
 
-      <!-- Los números NO están escritos en ningún lado: salen de la lectura de este minuto. -->
+      <!-- Los números NO están escritos en ningún lado: salen de la lectura de este minuto.
+           Tres de las cuatro cifras llevan a lo que cuentan: en Clarity (noviembre 2026) la gente
+           las tocaba esperando ir a los locales o a las marcas, y eran clics muertos. -->
       <VRow v-if="data" dense class="mb-2">
         <VCol cols="6" md="3">
-          <VCard variant="tonal" class="pa-3 h-100">
+          <VCard variant="tonal" class="pa-3 h-100" href="#marcas-por-rubro">
             <div class="stat-num">{{ fmt(data.totals.brands) }}</div>
-            <div class="stat-label">marcas con descuento</div>
+            <div class="stat-label">marcas con descuento <span aria-hidden="true">↓</span></div>
           </VCard>
         </VCol>
         <VCol cols="6" md="3">
-          <VCard variant="tonal" class="pa-3 h-100">
+          <VCard variant="tonal" class="pa-3 h-100" :to="mapLink">
             <div class="stat-num">{{ fmt(data.totals.locations) }}</div>
-            <div class="stat-label">locales en el mapa</div>
+            <div class="stat-label">locales en el mapa <span aria-hidden="true">→</span></div>
           </VCard>
         </VCol>
         <VCol cols="6" md="3">
-          <VCard variant="tonal" class="pa-3 h-100">
+          <VCard variant="tonal" class="pa-3 h-100" :to="`${mapLink}&tipo=debito`">
             <div class="stat-num">{{ fmt(slice?.debit ?? 0) }}</div>
-            <div class="stat-label">también con débito</div>
+            <div class="stat-label">también con débito <span aria-hidden="true">→</span></div>
           </VCard>
         </VCol>
         <VCol cols="6" md="3">
@@ -123,7 +125,7 @@
 
       <!-- 2. Las marcas, agrupadas por rubro: un <h3> por rubro es la estructura que la página
            necesita y el enlace interno hacia la página del rubro. -->
-      <section class="mb-8">
+      <section id="marcas-por-rubro" class="mb-8 scroll-anchor">
         <h2 class="text-h6 font-weight-bold mb-1">
           Dónde tenés descuento con {{ bank?.name }}, por rubro
         </h2>
@@ -697,6 +699,9 @@ useHead(() => ({
   height: 10px;
   border-radius: 50%;
   flex: 0 0 auto;
+}
+.scroll-anchor {
+  scroll-margin-top: 80px;
 }
 .stat-num {
   font-size: 1.5rem;

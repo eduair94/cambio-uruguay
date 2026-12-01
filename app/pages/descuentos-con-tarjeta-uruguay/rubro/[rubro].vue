@@ -22,21 +22,25 @@
 
       <VRow v-if="data" dense>
         <VCol cols="6" md="4">
-          <VCard variant="tonal" class="pa-3 h-100">
+          <!-- Las cifras llevan a lo que cuentan: en Clarity (noviembre 2026) se tocaban y eran
+               clics muertos. -->
+          <VCard variant="tonal" class="pa-3 h-100" href="#marcas-del-rubro">
             <div class="stat-num">{{ fmt(data.totals.brands) }}</div>
-            <div class="stat-label">marcas con descuento</div>
+            <div class="stat-label">marcas con descuento <span aria-hidden="true">↓</span></div>
           </VCard>
         </VCol>
         <VCol cols="6" md="4">
-          <VCard variant="tonal" class="pa-3 h-100">
+          <VCard variant="tonal" class="pa-3 h-100" :to="mapLink">
             <div class="stat-num">{{ fmt(data.totals.locations) }}</div>
-            <div class="stat-label">locales en el mapa</div>
+            <div class="stat-label">locales en el mapa <span aria-hidden="true">→</span></div>
           </VCard>
         </VCol>
         <VCol cols="12" md="4">
-          <VCard variant="tonal" class="pa-3 h-100">
+          <VCard variant="tonal" class="pa-3 h-100" href="#emisores-del-rubro">
             <div class="stat-num">{{ fmt(data.banks.length) }}</div>
-            <div class="stat-label">emisores con beneficio en el rubro</div>
+            <div class="stat-label">
+              emisores con beneficio en el rubro <span aria-hidden="true">↓</span>
+            </div>
           </VCard>
         </VCol>
       </VRow>
@@ -106,7 +110,7 @@
       </section>
 
       <!-- 2. Qué dice cada emisor, con el texto sin tocar y deduplicado -->
-      <section class="mb-8">
+      <section id="emisores-del-rubro" class="mb-8 scroll-anchor">
         <h2 class="text-h6 font-weight-bold mb-1">
           Qué ofrece cada emisor en {{ page.label.toLowerCase() }}
         </h2>
@@ -143,7 +147,7 @@
       </section>
 
       <!-- 3. El directorio del rubro -->
-      <section class="mb-8">
+      <section id="marcas-del-rubro" class="mb-8 scroll-anchor">
         <h2 class="text-h6 font-weight-bold mb-1">{{ page.label }} con descuento en Uruguay</h2>
         <p class="text-body-2 text-medium-emphasis mb-3 lead">
           Ordenadas por cantidad de locales en el mapa. Al lado de cada una, los emisores que le dan
@@ -461,6 +465,9 @@ useHead(() => ({
   height: 10px;
   border-radius: 50%;
   flex: 0 0 auto;
+}
+.scroll-anchor {
+  scroll-margin-top: 80px;
 }
 .stat-num {
   font-size: 1.5rem;
