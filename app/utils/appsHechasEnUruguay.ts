@@ -348,7 +348,8 @@ export const HECHAS_EN_UY: readonly HechaEnUy[] = Object.freeze([
     tagline: 'la comunidad para hacer tu primera contribución al código abierto',
     price: 'Sin fines de lucro, con herramientas, materiales y procesos abiertos.',
     uruguayBy: 'domicilio-en-uruguay',
-    origin: 'Su web la presenta como una comunidad de código abierto sin fines de lucro con base en Uruguay.',
+    origin:
+      'Su web la presenta como una comunidad de código abierto sin fines de lucro con base en Uruguay.',
     source: 'https://librecourse.uy/',
     verifiedAt: '2026-12-01',
   },
