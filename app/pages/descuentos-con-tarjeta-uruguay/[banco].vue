@@ -309,6 +309,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import BrandDiscountTable from '~/components/bankos/BrandDiscountTable.vue'
+import { bankosBrandUrl } from '~/utils/bankosSeo'
 import { BANKOS_BANK_BY_ID, BANKOS_CARD_PAGE_ANCHORS } from '~/utils/bankos'
 import type { BrandRow, OfferTier } from '~/utils/bankosBrands'
 import type { BrandTableRow } from '~/utils/bankosBrandTable'
@@ -608,10 +609,12 @@ useHead(() => ({
             '@type': 'ItemList',
             name: page.value?.h1 ?? '',
             numberOfItems: data.value?.totals.brands ?? 0,
+            // Con `url` cuando la marca tiene página propia: el mismo enlace que la tabla.
             itemListElement: (data.value?.brands ?? []).slice(0, 25).map((brand, i) => ({
               '@type': 'ListItem',
               position: i + 1,
               name: brand.name,
+              ...(brand.pageSlug ? { url: bankosBrandUrl(brand.pageSlug) } : {}),
             })),
           },
         ],

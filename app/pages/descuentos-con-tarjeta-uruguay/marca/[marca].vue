@@ -1,14 +1,7 @@
 <template>
   <div class="brand-page">
     <VContainer class="py-6">
-      <VBreadcrumbs
-        class="px-0 pb-2"
-        :items="[
-          { title: 'Inicio', to: localePath('/') },
-          { title: 'Descuentos con tarjeta', to: localePath('/descuentos-con-tarjeta-uruguay') },
-          { title: detail.name, disabled: true },
-        ]"
-      />
+      <VBreadcrumbs class="px-0 pb-2" :items="breadcrumbs" />
 
       <!-- Lo primero: qué es el comercio y cuántos bancos lo descuentan. -->
       <header class="mb-6">
@@ -157,6 +150,15 @@
 <script setup lang="ts">
 import { computed, onMounted, type Ref } from 'vue'
 import { categoryPageForCategory } from '~/utils/bankosPages'
+import {
+  brandPageDescription,
+  brandPageJsonLd,
+  brandPageTitle,
+  bankosBrandUrl,
+  bankosShareImage,
+  locationPageIndexable,
+  resolveLocationAddress,
+} from '~/utils/bankosSeo'
 import type { FaqItem } from '~/utils/faqAnswers'
 import {
   issuerRows,
@@ -296,10 +298,26 @@ const moreSiblings = computed(() => {
   return detail.value.siblings.filter(s => !shown.has(s.slug))
 })
 
-const categoryHref = computed(() => {
+/** La página del rubro de la marca, si existe: migas visibles, migas del JSON-LD y "Seguir". */
+const rubroPage = computed(() => {
   const page = categoryPageForCategory(detail.value.categories[0] || '')
-  return page ? localePath(`/descuentos-con-tarjeta-uruguay/rubro/${page.slug}`) : null
+  return page ? { label: page.label, slug: page.slug } : null
 })
+const categoryHref = computed(() =>
+  rubroPage.value
+    ? localePath(`/descuentos-con-tarjeta-uruguay/rubro/${rubroPage.value.slug}`)
+    : null
+)
+
+// Las mismas migas que el JSON-LD (Inicio › Descuentos con tarjeta › Rubro › Marca).
+const breadcrumbs = computed(() => [
+  { title: 'Inicio', to: localePath('/') },
+  { title: 'Descuentos con tarjeta', to: localePath('/descuentos-con-tarjeta-uruguay') },
+  ...(rubroPage.value && categoryHref.value
+    ? [{ title: rubroPage.value.label, to: categoryHref.value }]
+    : []),
+  { title: detail.value.name, disabled: true },
+])
 
 const faq = computed<FaqItem[]>(() => {
   const d = detail.value
@@ -330,50 +348,125 @@ const faq = computed<FaqItem[]>(() => {
   return items
 })
 
-const title = computed(() => `Descuentos en ${detail.value.name} con tarjeta | Cambio Uruguay`)
-const description = computed(() => {
-  const d = detail.value
-  const issuers = d.offers.map(o => o.bankName).join(', ')
-  return `Qué tarjetas tienen descuento en ${d.name}: ${issuers}. Texto del beneficio, si aplica con débito, días y mapa de los locales.`
-})
-const canonical = computed(
-  () => `https://cambio-uruguay.com/descuentos-con-tarjeta-uruguay/marca/${detail.value.slug}`
+// SEO armado con datos reales y medido contra el presupuesto del sitio (60 con la marca, 155):
+// utils/bankosSeo.ts, testeado en tests/unit/bankosSeo.test.ts con los nombres más largos.
+const seoInput = computed(() => ({
+  name: detail.value.name,
+  categories: detail.value.categories,
+  locations: detail.value.locations,
+  offers: detail.value.offers,
+}))
+const title = computed(() => brandPageTitle(seoInput.value))
+const description = computed(() => brandPageDescription(seoInput.value))
+const canonical = computed(() => bankosBrandUrl(detail.value.slug))
+const h1 = computed(() => `Descuentos en ${detail.value.name} con tarjeta`)
+
+/** Una foto del sitio propio del comercio, si alguna sirve de vista previa; si no, la tarjeta. */
+const shareImage = computed(() => bankosShareImage(info.value?.images))
+const shareImageAlt = computed(() => `${detail.value.name}: foto de su sitio`)
+
+/**
+ * Los locales cuya página se indexa, con la MISMA regla que el `robots` de esa página y que el
+ * sitemap (utils/bankosSeo.ts, `locationPageIndexable`). Van al JSON-LD como `ItemList`.
+ */
+const indexableLocations = computed(() =>
+  detail.value.points.flatMap(p => {
+    const address = resolveLocationAddress({
+      brandLocations: detail.value.locations,
+      brandAddress: info.value?.address,
+      geocodedAddress: p.address,
+    })
+    return address && locationPageIndexable({ brandSummary: summary.value, address })
+      ? [{ locationId: p.locationId, address: address.text }]
+      : []
+  })
 )
+
+// La tarjeta generada queda como respaldo (y para las marcas sin foto utilizable).
+defineOgImageComponent('Cambio', {
+  title: () => h1.value,
+  subtitle: () => summary.value ?? `${detail.value.categories[0] ?? 'Comercio'} en Uruguay`,
+  tag: 'DESCUENTOS',
+})
 
 useSeoMeta({
   title,
   description,
-  ogTitle: title,
+  ogTitle: h1,
   ogDescription: description,
-  ogType: 'article',
+  ogType: 'website',
   ogUrl: canonical,
   twitterCard: 'summary_large_image',
+  twitterTitle: h1,
+  twitterDescription: description,
 })
+// La foto del comercio pisa la tarjeta generada, con la prioridad del módulo de imágenes OG: el
+// mismo patrón que la ficha de alquiler (pages/alquileres/[key].vue), porque el optimizador de
+// useSeoMeta de producción descarta `tagPriority`.
+useHead(
+  () => ({
+    meta: shareImage.value
+      ? [
+          { property: 'og:image', content: shareImage.value },
+          { property: 'og:image:alt', content: shareImageAlt.value },
+          { name: 'twitter:image', content: shareImage.value },
+          { name: 'twitter:image:src', content: shareImage.value },
+          { name: 'twitter:image:alt', content: shareImageAlt.value },
+          { property: 'og:image:type', content: null },
+          { property: 'og:image:width', content: null },
+          { property: 'og:image:height', content: null },
+          { name: 'twitter:image:width', content: null },
+          { name: 'twitter:image:height', content: null },
+        ]
+      : [],
+  }),
+  { tagPriority: 'high' }
+)
 
-// Sin `Offer`: el catálogo publica una FRASE ("hasta 30% Off"), no un precio ni una vigencia, y
-// marcar una oferta sin `price` ni `validThrough` es justo lo que la documentación de resultados
-// enriquecidos desaconseja. Migas y FAQ, que sí se pueden llenar con lo que hay.
-useHead(() => ({
-  link: [{ rel: 'canonical', href: canonical.value }],
-  script: [
-    {
-      type: 'application/ld+json',
-      innerHTML: JSON.stringify({
-        '@context': 'https://schema.org',
-        '@type': 'BreadcrumbList',
-        itemListElement: [
-          {
-            '@type': 'ListItem',
-            position: 1,
-            name: 'Descuentos con tarjeta',
-            item: 'https://cambio-uruguay.com/descuentos-con-tarjeta-uruguay',
-          },
-          { '@type': 'ListItem', position: 2, name: detail.value.name, item: canonical.value },
-        ],
-      }),
-    },
-  ],
-}))
+// El grafo: migas (con el rubro), el comercio como LocalBusiness del subtipo de su rubro (qué es,
+// fotos, sitio e Instagram en `sameAs`, dirección sólo si tiene UN local y la publica) y sus locales
+// indexables. Sin `Offer` (el emisor publica una FRASE, sin precio ni vigencia) y sin
+// `aggregateRating` (la nota del catálogo no trae cuántas opiniones la forman: utils/bankosSeo.ts).
+// El FAQPage lo emite <FaqSection>, que muestra las mismas preguntas en la página.
+useHead(() => {
+  const d = detail.value
+  const only = d.locations === 1 && d.points.length === 1 ? d.points[0]! : null
+  return {
+    link: [{ rel: 'canonical', href: canonical.value }],
+    script: [
+      {
+        type: 'application/ld+json',
+        key: 'bankos-brand-schema',
+        innerHTML: JSON.stringify(
+          brandPageJsonLd({
+            slug: d.slug,
+            name: d.name,
+            categories: d.categories,
+            rubro: rubroPage.value,
+            summary: summary.value,
+            description: info.value?.description,
+            images: info.value?.images,
+            website: info.value?.website,
+            instagram: info.value?.instagram,
+            tags: info.value?.tags,
+            single: only
+              ? {
+                  lat: only.lat,
+                  lng: only.lng,
+                  address: resolveLocationAddress({
+                    brandLocations: 1,
+                    brandAddress: info.value?.address,
+                    geocodedAddress: only.address,
+                  }),
+                }
+              : null,
+            indexableLocations: indexableLocations.value,
+          })
+        ),
+      },
+    ],
+  }
+})
 </script>
 
 <style scoped>

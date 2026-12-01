@@ -71,6 +71,9 @@
         <span v-if="describe(item)" class="bdt-desc text-medium-emphasis">
           {{ describe(item) }}
         </span>
+        <!-- Under 960 px the rows stack: locales, card type and the other issuers fold into this
+             line instead of three labelled rows each (a brand took most of a phone screen). -->
+        <span class="bdt-meta bdt-narrow-only">{{ metaLine(item) }}</span>
       </template>
 
       <template #item.discount="{ item }">
@@ -157,6 +160,24 @@
       class="mt-2"
       aria-label="Páginas de comercios"
     />
+
+    <!-- The table shows 25 rows per page, so the server HTML only links the first 25 brands.
+         Every brand with its own page keeps a link here (the old list linked them all). -->
+    <nav
+      v-if="pageCount > 1 && pagedBrandLinks.length"
+      class="bdt-all-links mt-5"
+      aria-label="Marcas con ficha propia"
+    >
+      <p class="text-body-2 text-medium-emphasis mb-2">Las marcas con ficha propia:</p>
+      <p class="text-body-2 mb-0">
+        <template v-for="(row, i) in pagedBrandLinks" :key="row.brandId">
+          <NuxtLink :to="localePath(`/descuentos-con-tarjeta-uruguay/marca/${row.pageSlug}`)">{{
+            row.name
+          }}</NuxtLink
+          ><span v-if="i < pagedBrandLinks.length - 1" aria-hidden="true"> · </span>
+        </template>
+      </p>
+    </nav>
 
     <!-- Los rubros, cada uno hacia la comparativa entre todos los emisores. Antes eran el
          encabezado de cada grupo de la lista; la tabla los volvió un filtro, y estos enlaces
@@ -247,6 +268,10 @@ const filtered = computed(() =>
   )
 )
 
+/** Every brand of this page that has its own page, alphabetical (not just the filtered ones). */
+const pagedBrandLinks = computed(() =>
+  props.rows.filter(row => row.pageSlug).sort((a, b) => a.name.localeCompare(b.name, 'es'))
+)
 const perPage = computed(() => rowsPerPage(filtered.value.length))
 const pageCount = computed(() =>
   perPage.value < 0 ? 1 : Math.ceil(filtered.value.length / perPage.value)
@@ -355,8 +380,21 @@ const headers = computed(() => {
     sortable: true,
     cellProps: { class: 'cu-cell-title' },
   }
-  const locations = { title: 'Locales', key: 'locations', sortable: true, align: 'end' as const }
-  const kinds = { title: 'Tarjeta', key: 'kinds', sortable: false }
+  // Kept as columns (the mobile sort menu lists sortable columns), hidden by CSS under 960 px,
+  // where metaLine() says the same in one line.
+  const locations = {
+    title: 'Locales',
+    key: 'locations',
+    sortable: true,
+    align: 'end' as const,
+    cellProps: { class: 'bdt-wide-only' },
+  }
+  const kinds = {
+    title: 'Tarjeta',
+    key: 'kinds',
+    sortable: false,
+    cellProps: { class: 'bdt-wide-only' },
+  }
   if (props.mode === 'rubro') {
     return [
       name,
@@ -376,7 +414,7 @@ const headers = computed(() => {
             title: 'También con',
             key: 'others',
             sortable: false,
-            cellProps: { class: 'cu-cell-prose' },
+            cellProps: { class: 'cu-cell-prose bdt-wide-only' },
           },
         ]
       : []),
@@ -437,6 +475,26 @@ function kindsOf(row: BrandTableRow) {
   return { credit: hasCredit(offers), debit: hasDebit(offers) }
 }
 
+/** "45 locales · Crédito y débito · También con BBVA, OCA", for the stacked rows. */
+function metaLine(row: BrandTableRow): string {
+  const parts = [`${fmt(row.locations)} ${row.locations === 1 ? 'local' : 'locales'}`]
+  const kinds = kindsOf(row)
+  const kind =
+    kinds.credit && kinds.debit
+      ? 'Crédito y débito'
+      : kinds.credit
+        ? 'Crédito'
+        : kinds.debit
+          ? 'Débito'
+          : ''
+  if (kind) parts.push(kind)
+  if (props.mode === 'bank') {
+    const others = othersOf(row).map(o => o.name)
+    if (others.length) parts.push(`También con ${others.join(', ')}`)
+  }
+  return parts.join(' · ')
+}
+
 function othersOf(row: BrandTableRow) {
   return (row.otherBankIds ?? [])
     .filter(id => id !== props.bankId)
@@ -477,6 +535,27 @@ function fmt(n: number): string {
 }
 /* Qué es el comercio, en dos renglones como mucho: sin esto, con el nombre solo, no se sabe si
    el descuento sirve. */
+.bdt-meta {
+  display: block;
+  margin-top: 4px;
+  font-size: 0.875rem;
+  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
+}
+.bdt-narrow-only {
+  display: none;
+}
+@media (max-width: 959.98px) {
+  .bdt-narrow-only {
+    display: block;
+  }
+  .bdt-table :deep(.bdt-wide-only) {
+    display: none !important;
+  }
+  /* The sort is required (must-sort): a clear button there only empties the field. */
+  .bdt-table :deep(.v-data-table-headers--mobile .v-field__clearable) {
+    display: none;
+  }
+}
 .bdt-desc {
   display: -webkit-box;
   -webkit-box-orient: vertical;

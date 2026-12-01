@@ -68,9 +68,14 @@ function takeBudget(): boolean {
   return true
 }
 
-/** Las direcciones ya guardadas (memoria y Mongo), sin llamar a Google. Nunca lanza. */
+/**
+ * Las direcciones ya guardadas (memoria y Mongo), sin llamar a Google. Nunca lanza, salvo con
+ * `strict` (el sitemap): ahí una base lenta tiene que ser un error y no "ningún local tiene
+ * dirección", que sacaría del sitemap todas las páginas de local de una vez.
+ */
 export async function cachedBankosAddresses(
-  points: readonly BankosAddressPoint[]
+  points: readonly BankosAddressPoint[],
+  opts: { timeoutMs?: number; strict?: boolean } = {}
 ): Promise<Map<string, BankosAddressEntry>> {
   const out = new Map<string, BankosAddressEntry>()
   const missing: BankosAddressPoint[] = []
@@ -86,7 +91,7 @@ export async function cachedBankosAddresses(
       { locationId: { $in: missing.map(p => p.locationId) } },
       { _id: 0, locationId: 1, lat: 1, lng: 1, status: 1, address: 1, fetchedAt: 1 }
     )
-      .maxTimeMS(DB_TIMEOUT_MS)
+      .maxTimeMS(opts.timeoutMs ?? DB_TIMEOUT_MS)
       .lean()
     const byId = new Map(missing.map(p => [p.locationId, p]))
     for (const doc of docs) {
@@ -103,7 +108,8 @@ export async function cachedBankosAddresses(
         out.set(doc.locationId, entry)
       }
     }
-  } catch {
+  } catch (err) {
+    if (opts.strict) throw err
     /* Mongo lento o caído: la página sigue con coordenadas */
   }
   return out

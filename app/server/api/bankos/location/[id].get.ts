@@ -15,6 +15,13 @@ import {
   nearbyOtherBrands,
   type BrandIssuerOffer,
 } from '../../../../utils/bankosBrandDetail'
+import {
+  locationPageIndexable,
+  resolveLocationAddress,
+  type LocationAddress,
+} from '../../../../utils/bankosSeo'
+import { getBrandInfoPublic } from '../../../utils/bankosBrandInfo'
+import type { BrandInfoPublic } from '../../../../utils/bankosBrandSummary'
 
 export interface BankosLocationNearby {
   brandId: string
@@ -45,6 +52,15 @@ export interface BankosLocationDetail {
   offers: BrandIssuerOffer[]
   /** Dirección aproximada calculada desde el punto; null si no hay. */
   address: string | null
+  /**
+   * La dirección que muestra la página: la del comercio si la marca tiene UN local, si no la
+   * aproximada (utils/bankosSeo.ts, `resolveLocationAddress`).
+   */
+  displayAddress: LocationAddress | null
+  /** La ficha de la marca (qué es, fotos con fuente, sitio), o null si no tiene ficha aceptada. */
+  info: BrandInfoPublic | null
+  /** Si la página se indexa: la MISMA regla que usa el sitemap (`locationPageIndexable`). */
+  indexable: boolean
   nearby: BankosLocationNearby[]
   source: 'live' | 'snapshot' | 'cache'
   generatedAt: string | null
@@ -93,7 +109,16 @@ export default defineEventHandler(async (event): Promise<BankosLocationDetail> =
     }
   })
 
-  const address = await bankosLocationAddress(point)
+  const [address, info] = await Promise.all([
+    bankosLocationAddress(point),
+    // Una base caída no tumba la página: sin ficha, la página sale sin "qué es" y con noindex.
+    getBrandInfoPublic(point.brandId).catch(() => null),
+  ])
+  const displayAddress = resolveLocationAddress({
+    brandLocations: row.locations,
+    brandAddress: info?.address,
+    geocodedAddress: address,
+  })
   const brandRating = index.ratingByBrand.get(point.brandId) ?? null
 
   setResponseHeader(event, 'Cache-Control', 'public, max-age=600, s-maxage=3600')
@@ -111,6 +136,9 @@ export default defineEventHandler(async (event): Promise<BankosLocationDetail> =
     brandLocations: row.locations,
     offers: index.offersByBrand.get(point.brandId) ?? [],
     address,
+    displayAddress,
+    info,
+    indexable: locationPageIndexable({ brandSummary: info?.summary, address: displayAddress }),
     nearby,
     source,
     generatedAt: catalog.generatedAt,

@@ -138,10 +138,18 @@
 
 <script setup lang="ts">
 import { computed, defineAsyncComponent } from 'vue'
+import { categoryPageForCategory } from '~/utils/bankosPages'
+import {
+  bankosLocationUrl,
+  bankosShareImage,
+  locationPageDescription,
+  locationPageJsonLd,
+  locationPageTitle,
+  type LocationAddress,
+} from '~/utils/bankosSeo'
 import {
   BANKOS_LOCATION_ID_RE,
   bankosBrandPath,
-  bankosLocationPath,
   coordsLabel,
   directionsUrl,
   ratingLabel,
@@ -166,6 +174,12 @@ interface LocationDetail {
   brandLocations: number
   offers: BrandIssuerOffer[]
   address: string | null
+  /** La dirección que se muestra: la del comercio (marca de un local) o la aproximada. */
+  displayAddress?: LocationAddress | null
+  /** La ficha de la marca, embebida por la ruta. */
+  info?: unknown
+  /** Lo decide la ruta con `locationPageIndexable`, la misma regla que el sitemap. */
+  indexable?: boolean
   nearby: Array<{
     brandId: string
     name: string
@@ -212,24 +226,23 @@ if (error.value || !data.value || !BANKOS_LOCATION_ID_RE.test(id.value)) {
 }
 const detail = computed(() => data.value as LocationDetail)
 
-// La ficha del comercio (resumen, fotos con su fuente). Opcional: sin ella la página sigue.
-const { data: infoRaw } = await useFetch<unknown>(
-  () => `/api/bankos/brand-info/${encodeURIComponent(detail.value.brandId)}`,
-  { key: `bankos-brand-info-${detail.value.brandId}`, timeout: 4000, default: () => null }
-)
-const info = computed(() => sanitizeBrandInfo(infoRaw.value))
+// La ficha del comercio (resumen, fotos con su fuente) viaja en la misma respuesta: la ruta la
+// necesita igual para decidir si la página se indexa. Opcional: sin ella la página sigue.
+const info = computed(() => sanitizeBrandInfo(detail.value.info))
 
 /**
  * La dirección que publica el propio comercio sólo vale para una marca de UN local (en una cadena
- * es la de la casa central); si no, la aproximada que calcula el servidor desde el punto.
+ * es la de la casa central); si no, la aproximada que calcula el servidor desde el punto. La elige
+ * la ruta con `resolveLocationAddress` (utils/bankosSeo.ts), la misma función que usa el sitemap.
  */
-const address = computed(() =>
-  detail.value.brandLocations === 1 && info.value?.address
-    ? info.value.address
-    : detail.value.address
+const displayAddress = computed<LocationAddress | null>(
+  () =>
+    detail.value.displayAddress ??
+    (detail.value.address ? { text: detail.value.address, approximate: true } : null)
 )
+const address = computed(() => displayAddress.value?.text ?? null)
 const addressNote = computed(() =>
-  detail.value.brandLocations === 1 && info.value?.address
+  displayAddress.value && !displayAddress.value.approximate
     ? 'Dirección que publica el comercio.'
     : 'Dirección aproximada: la calle que Google ubica en el punto del catálogo.'
 )
@@ -239,13 +252,30 @@ const brandHref = computed(() =>
   detail.value.brandSlug ? localePath(bankosBrandPath(detail.value.brandSlug)) : null
 )
 
+/** La página del rubro de la marca, si existe (migas visibles y del JSON-LD). */
+const rubroPage = computed(() => {
+  const page = categoryPageForCategory(detail.value.categories[0] || '')
+  return page ? { label: page.label, slug: page.slug } : null
+})
+
+// Las mismas migas que el JSON-LD: Inicio › Descuentos con tarjeta › Rubro › Marca › Local.
 const breadcrumbs = computed(() => [
   { title: 'Inicio', to: localePath('/') },
   { title: 'Descuentos con tarjeta', to: localePath('/descuentos-con-tarjeta-uruguay') },
+  ...(rubroPage.value
+    ? [
+        {
+          title: rubroPage.value.label,
+          to: localePath(`/descuentos-con-tarjeta-uruguay/rubro/${rubroPage.value.slug}`),
+        },
+      ]
+    : []),
   ...(brandHref.value
-    ? [{ title: detail.value.brandName, to: brandHref.value }]
+    ? [
+        { title: detail.value.brandName, to: brandHref.value },
+        { title: address.value || 'Local', disabled: true },
+      ]
     : [{ title: detail.value.brandName, disabled: true }]),
-  ...(brandHref.value ? [{ title: 'Local', disabled: true }] : []),
 ])
 
 const branches = computed(() => [
@@ -275,30 +305,79 @@ const popupFor = (b: { name: string; address: string; lat: number; lng: number }
   (b.address ? `<br>${esc(b.address)}` : '') +
   `<br><a href="${esc(directionsUrl(b.lat, b.lng))}" target="_blank" rel="noopener">Cómo llegar →</a>`
 
-// SEO: ~4.900 locales serían páginas delgadas casi iguales a la de su marca. Se sirven para quien
-// llega desde el mapa o la página de la marca, con `noindex, follow` y fuera del sitemap; la
+// SEO. ~4.900 locales serían, casi todos, la página de su marca con otra coordenada. Se indexa SÓLO
+// el local con contenido propio: su marca tiene ficha aceptada (qué es, con fuente) y el local tiene
+// dirección. Lo decide la ruta con `locationPageIndexable` (utils/bankosSeo.ts), la MISMA función
+// con la que el sitemap elige qué locales manda, así que una URL del sitemap nunca dice `noindex`.
+// El resto queda `noindex, follow`: sirve a quien llega desde el mapa y pasa sus enlaces. La
 // canónica es la propia URL (no la de la marca: el contenido no es el mismo).
-const title = computed(
-  () => `${detail.value.brandName}: descuentos con tarjeta en este local | Cambio Uruguay`
-)
-const description = computed(() => {
-  const d = detail.value
-  const banks = d.offers.map(o => o.bankName).join(', ')
-  return `Qué tarjetas tienen descuento en ${d.brandName}${d.address ? ` (${d.address})` : ''}: ${banks}. Cómo llegar y otros descuentos a menos de 1 km.`
-})
-const canonical = computed(
-  () => `https://cambio-uruguay.com${bankosLocationPath(detail.value.locationId)}`
-)
+const indexable = computed(() => detail.value.indexable === true)
+const seoInput = computed(() => ({
+  brandName: detail.value.brandName,
+  offers: detail.value.offers,
+  address: displayAddress.value,
+}))
+const title = computed(() => locationPageTitle(seoInput.value))
+const description = computed(() => locationPageDescription(seoInput.value))
+const canonical = computed(() => bankosLocationUrl(detail.value.locationId))
+const shareImage = computed(() => bankosShareImage(info.value?.images))
 
 useSeoMeta({
   title,
   description,
   ogTitle: title,
   ogDescription: description,
+  ogType: 'website',
   ogUrl: canonical,
-  robots: 'noindex, follow',
+  twitterCard: 'summary_large_image',
+  twitterTitle: title,
+  twitterDescription: description,
+  robots: () => (indexable.value ? 'index, follow, max-image-preview:large' : 'noindex, follow'),
 })
-useHead(() => ({ link: [{ rel: 'canonical', href: canonical.value }] }))
+// La foto del sitio del comercio pisa la tarjeta generada (mismo patrón que la página de la marca).
+useHead(
+  () => ({
+    meta: shareImage.value
+      ? [
+          { property: 'og:image', content: shareImage.value },
+          { name: 'twitter:image', content: shareImage.value },
+          { name: 'twitter:image:src', content: shareImage.value },
+          { property: 'og:image:type', content: null },
+          { property: 'og:image:width', content: null },
+          { property: 'og:image:height', content: null },
+          { name: 'twitter:image:width', content: null },
+          { name: 'twitter:image:height', content: null },
+        ]
+      : [],
+  }),
+  { tagPriority: 'high' }
+)
+// El local como LocalBusiness del subtipo de su rubro, con `geo` y la dirección honesta (una
+// aproximada declara sólo localidad, departamento y país: la calle exacta sería precisión falsa) y
+// su marca como `parentOrganization`. Sin `aggregateRating`: la nota del catálogo no trae conteo.
+useHead(() => ({
+  link: [{ rel: 'canonical', href: canonical.value }],
+  script: [
+    {
+      type: 'application/ld+json',
+      key: 'bankos-location-schema',
+      innerHTML: JSON.stringify(
+        locationPageJsonLd({
+          locationId: detail.value.locationId,
+          brandName: detail.value.brandName,
+          brandSlug: detail.value.brandSlug,
+          categories: detail.value.categories,
+          rubro: rubroPage.value,
+          summary: info.value?.summary,
+          images: info.value?.images,
+          lat: detail.value.lat,
+          lng: detail.value.lng,
+          address: displayAddress.value,
+        })
+      ),
+    },
+  ],
+}))
 </script>
 
 <style scoped>

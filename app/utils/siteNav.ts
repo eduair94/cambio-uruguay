@@ -5622,7 +5622,8 @@ export const DYNAMIC_ROUTE_KEYS: Readonly<Record<string, string>> = Object.freez
   // sitemap y con la ruta de la API.
   'descuentos-con-tarjeta-uruguay/marca/[marca]': 'banking',
   // Una página por LOCAL (~4.900): dirección aproximada, cómo llegar y otros descuentos cerca.
-  // Siempre `noindex, follow` y fuera del sitemap; se llega desde la página de su marca.
+  // `noindex, follow` y fuera del sitemap salvo que tenga contenido propio: marca con ficha
+  // aceptada y dirección (`locationPageIndexable`, utils/bankosSeo.ts, compartida con el sitemap).
   'descuentos-con-tarjeta-uruguay/local/[local]': 'banking',
   'cotizacion/[moneda]': 'tools',
   'dolar/[departamento]': 'market',

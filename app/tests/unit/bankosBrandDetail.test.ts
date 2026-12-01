@@ -229,17 +229,20 @@ describe('location URLs', () => {
   })
 })
 
-describe('location pages stay out of the index', () => {
+describe('location pages: robots and sitemap share one rule', () => {
   const read = (rel: string) =>
     readFileSync(fileURLToPath(new URL(`../../${rel}`, import.meta.url)), 'utf8')
 
-  it('declares noindex, follow and a self canonical', () => {
+  it('the page indexes only what the route marks indexable, with a self canonical', () => {
     const page = read('pages/descuentos-con-tarjeta-uruguay/local/[local].vue')
-    expect(page).toMatch(/robots:\s*'noindex, follow'/)
+    expect(page).toMatch(/robots: \(\) => \(indexable\.value \?/)
+    expect(page).toContain("'noindex, follow'")
     expect(page).toContain("rel: 'canonical'")
   })
 
-  it('is not submitted by the sitemap route', () => {
-    expect(read('server/api/__sitemap__/urls.get.ts')).not.toContain('/local/')
+  it('the route and the sitemap both decide with locationPageIndexable', () => {
+    expect(read('server/api/bankos/location/[id].get.ts')).toContain('locationPageIndexable(')
+    expect(read('server/utils/bankosLocationIndex.ts')).toContain('locationPageIndexable(')
+    expect(read('server/api/__sitemap__/urls.get.ts')).toContain('loadIndexableBankosLocationIds(')
   })
 })

@@ -4474,6 +4474,22 @@
         "marcas de motos mas vendidas uruguay"
       ],
       "hypothesis": "Pagina nueva, y no de un tema nuevo: el informe del mercado de motos ya se calculaba todos los dias y la mitad no la leia nadie. sync_motos.ts guarda el informe entero en motomarketsnapshots bajo la clave _informe (PublicMotoReport) y del lado del app solo se leia un recorte, motoMarketSummaryOf, que alimenta el bloque 'El mercado en numeros' del directorio con tres listas (cilindrada, tipo y tramos de presupuesto). Quedaban sin publicar las marcas con su mediana, el combustible, quien vende, la depreciacion por modelo (la pendiente de la mediana por año), los modelos de cada tramo y los caveats que escribe el propio job. Autos tiene su pagina de informe desde el 18/9/2026 y motos no tenia ninguna. La proyeccion es campo por campo (utils/motosReport.ts, con su test): el documento vecino de la misma coleccion es la ficha de un modelo y un select ancho publicaria cosas que esta pagina no reviso; un informe a medio calcular no tira la pagina abajo y una mediana en cero nunca se publica como precio. La pagina conserva la fila 'sin dato' de cilindrada en vez de filtrarla, que es lo que hace el recorte del directorio y lo que la regla de la casa pide: la ausencia del dato se declara, no se reparte entre los demas tramos. Y dice en su encabezado que mide OFERTA y no ventas, porque en Uruguay las transferencias de usados no se publican por modelo. La ruta cuelga del directorio y no es una ruta raiz como su gemela de autos para que nazca en el mismo tramo medido de esa familia (DIRECTORIO_PREFIXES ya tiene /motos-usadas-uruguay/) en vez de caer en 'otro' y valer 1x hasta que alguien la liste a mano. Recibe enlace desde el bloque del mercado del directorio y desde el tema de autos y movilidad. Las consultas son las del mercado y de la decision de compra, distintas de las de compra del directorio (fila del 23/11) y de las de tasacion (fila del 30/11). Pagina nueva: el antes es cero; se mira si entra al indice, con que consultas y en que posicion a 28 dias."
+    },
+    {
+      "id": "descuentos-ficha-de-marca-y-pagina-por-local",
+      "shippedOn": "2026-12-01",
+      "routes": [
+        "/descuentos-con-tarjeta-uruguay/marca/",
+        "/descuentos-con-tarjeta-uruguay/local/"
+      ],
+      "queries": [
+        "descuentos farmashop tarjeta",
+        "descuento itau farmacia",
+        "que tarjeta tiene descuento en",
+        "descuentos con tarjeta cerca de mi",
+        "beneficios brou restaurantes"
+      ],
+      "hypothesis": "La ficha de marca cambia de contenido y de titulo, y nace una pagina por local. Antes la ficha decia que bancos descuentan pero no que es el comercio: el dueño lo planteo como la pregunta que traba la decision (si no conozco el local, como se si me conviene el descuento). Ahora cada ficha dice que es el comercio (job currency-bankos-brands: Gemini con busqueda de Google, publicado solo si las fuentes nombran a la marca), con fotos de su propio sitio y atribucion, la tabla de tarjetas con el texto exacto de cada emisor, los locales en el mapa y comercios parecidos; el titulo pasa a llevar el beneficio textual mas corto que entra (Farmashop: 20% de descuento con Itau) y el JSON-LD el tipo de negocio de schema.org segun el rubro, sin aggregateRating porque Bankos no da cantidad de reseñas. La pagina por local se indexa solo cuando su marca tiene resumen aceptado y hay direccion; la misma funcion decide robots y sitemap. El hub y las paginas de banco y rubro no se declaran: el hub tiene ventana abierta (fila del 20/11) y en banco y rubro el cambio es de interfaz (tabla con filtros), no de lo que el buscador lee arriba. En los locales el antes es cero; en las fichas se mide la porcion de clics a 28 dias."
     }
   ]
 }

@@ -77,8 +77,15 @@
              agregarlo. Y con el rol viene el teclado: Enter y Espacio tienen que alternar, porque
              un <span> no lo hace solo. -->
         <!-- In full screen this block moves into the «Tarjetas» sheet over the map (the same
-             elements, so state and focus survive) and comes back when the sheet closes. -->
-        <Teleport defer to="#fs-sheet-cards" :disabled="fsSheet !== 'cards'">
+             elements, so state and focus survive) and comes back when the sheet closes. `to`
+             changes together with `disabled` on purpose: Vue resolves a Teleport target once, at
+             mount, and the sheet's mount point does not exist yet then; a new `to` makes Vue
+             look it up again. -->
+        <Teleport
+          defer
+          :to="fsSheet === 'cards' ? '#fs-sheet-cards' : 'body'"
+          :disabled="fsSheet !== 'cards'"
+        >
           <div class="card-picker">
             <div
               v-for="(bank, i) in banks"
@@ -180,7 +187,11 @@
     <template v-if="selectedBankIds.length">
       <!-- Controls. The anchor of «Ver en el mapa» in the card selector. -->
       <div id="resultados-descuentos" class="results-anchor" tabindex="-1" />
-      <Teleport defer to="#fs-sheet-filters" :disabled="fsSheet !== 'filters'">
+      <Teleport
+        defer
+        :to="fsSheet === 'filters' ? '#fs-sheet-filters' : 'body'"
+        :disabled="fsSheet !== 'filters'"
+      >
         <div class="filters-block">
           <v-row dense class="mb-2">
             <v-col cols="12" md="6">
@@ -319,18 +330,16 @@
       <!-- Source / counts -->
       <LoadingState v-if="pending" label="Cargando descuentos" class="mb-2" />
       <p v-else class="results-status text-caption text-medium-emphasis mb-3">
-        <span class="results-status__seg">
+        <span class="results-status__line">
           <span class="results-status__dot" :class="`text-${sourceColor}`" aria-hidden="true" />{{
             sourceLabel
-          }}
+          }}<template v-if="generatedAt"
+            >&nbsp;· actualizado {{ formatDate(generatedAt) }}</template
+          >
         </span>
-        <span class="results-status__seg">
-          {{ fmt(filtered.length) }} de {{ fmt(items.length) }} comercios
-        </span>
-        <span class="results-status__seg">{{ fmt(brandsCount) }} marcas</span>
-        <span class="results-status__seg">{{ fmt(todayCount) }} aplican hoy</span>
-        <span v-if="generatedAt" class="results-status__seg">
-          actualizado {{ formatDate(generatedAt) }}
+        <span class="results-status__line">
+          {{ fmt(filtered.length) }} de {{ fmt(items.length) }} comercios&nbsp;·
+          {{ fmt(brandsCount) }} marcas&nbsp;· {{ fmt(todayCount) }} aplican hoy
         </span>
       </p>
 
@@ -376,6 +385,7 @@
                 <v-btn
                   stacked
                   size="small"
+                  variant="text"
                   class="text-none"
                   prepend-icon="mdi-credit-card-multiple-outline"
                   :aria-pressed="fsSheet === 'cards'"
@@ -386,6 +396,7 @@
                 <v-btn
                   stacked
                   size="small"
+                  variant="text"
                   class="text-none"
                   :aria-pressed="fsSheet === 'filters'"
                   @click="fsSheet = 'filters'"
@@ -406,6 +417,7 @@
                   size="small"
                   class="text-none"
                   color="primary"
+                  variant="flat"
                   prepend-icon="mdi-format-list-bulleted"
                   :aria-pressed="fsSheet === 'list'"
                   @click="fsSheet = 'list'"
@@ -458,7 +470,11 @@
           </v-bottom-sheet>
         </v-col>
         <v-col cols="12" md="4" :class="mobileView === 'list' ? undefined : 'd-none d-md-block'">
-          <Teleport defer to="#fs-sheet-list" :disabled="fsSheet !== 'list'">
+          <Teleport
+            defer
+            :to="fsSheet === 'list' ? '#fs-sheet-list' : 'body'"
+            :disabled="fsSheet !== 'list'"
+          >
             <v-card
               variant="outlined"
               class="ranked-panel"
@@ -1878,19 +1894,11 @@ useHead(() => ({
 
 /* «Ver en el mapa» lands on the controls, clear of the sticky app bar. */
 .results-status {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  row-gap: 4px;
+  display: grid;
+  gap: 2px;
 }
-.results-status__seg {
-  display: inline-flex;
-  align-items: center;
-  white-space: nowrap;
-}
-.results-status__seg + .results-status__seg::before {
-  content: '·';
-  margin-inline: 6px;
+.results-status__line {
+  display: block;
 }
 .results-status__dot {
   width: 8px;
@@ -1927,6 +1935,10 @@ useHead(() => ({
 .ranked-panel--sheet {
   max-height: none;
   border: 0;
+}
+/* The sheet already says how many: the panel's own title would repeat it. */
+.ranked-panel--sheet > :deep(.v-card-title) {
+  display: none;
 }
 .results-anchor {
   scroll-margin-top: 80px;
