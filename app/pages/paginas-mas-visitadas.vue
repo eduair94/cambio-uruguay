@@ -73,81 +73,136 @@
           Ordenadas por lo que recibe cada página en una semana normal: la mediana de sus semanas,
           sin la del empujón si lo hubo. Un enlace compartido un día no sube a nadie en esta lista.
         </p>
-        <div class="d-flex flex-wrap ga-2 mb-3" role="group" aria-label="Filtrar por sección">
-          <VChip
-            v-for="section in sectionFilters"
-            :key="section"
-            :variant="sectionFilter === section ? 'flat' : 'outlined'"
-            :color="sectionFilter === section ? 'primary' : undefined"
-            size="small"
-            @click="sectionFilter = sectionFilter === section ? null : section"
+        <!-- Filtros: texto, sección del sitio y estado de la tendencia. Se combinan; el contador
+             dice cuántas quedan y «Limpiar» vuelve a las cien. -->
+        <VCard variant="outlined" class="top-pages__filters pa-3 pa-sm-4 mb-3">
+          <VRow dense>
+            <VCol cols="12" md="7">
+              <VTextField
+                v-model="query"
+                clearable
+                hide-details
+                prepend-inner-icon="mdi-magnify"
+                label="Buscar una página"
+                placeholder="dólar, alquiler, jubilaciones…"
+                data-testid="top-pages-search"
+              />
+            </VCol>
+            <VCol cols="12" md="5">
+              <VSelect
+                v-model="sectionFilter"
+                :items="sectionItems"
+                clearable
+                hide-details
+                label="Sección del sitio"
+                placeholder="Todas"
+                persistent-placeholder
+                data-testid="top-pages-section"
+              />
+            </VCol>
+          </VRow>
+          <VChipGroup
+            v-model="stateFilter"
+            column
+            filter
+            selected-class="text-primary"
+            class="mt-2"
+            aria-label="Filtrar por tendencia"
           >
-            {{ section }}
-          </VChip>
-        </div>
+            <VChip
+              v-for="opt in stateItems"
+              :key="opt.value"
+              :value="opt.value"
+              :disabled="!opt.count"
+              size="small"
+              variant="outlined"
+            >
+              {{ opt.title }} · {{ opt.count }}
+            </VChip>
+          </VChipGroup>
+          <div class="d-flex flex-wrap align-center justify-space-between ga-2 mt-1">
+            <span class="text-body-2 text-medium-emphasis" aria-live="polite">
+              {{ countLabel }}
+            </span>
+            <VBtn
+              v-if="hasFilters"
+              variant="text"
+              size="small"
+              class="text-none"
+              prepend-icon="mdi-filter-remove-outline"
+              @click="clearFilters"
+            >
+              Limpiar filtros
+            </VBtn>
+          </div>
+        </VCard>
 
-        <VTable density="comfortable" class="cu-mobile-cards top-pages__table">
-          <thead>
-            <tr>
-              <th class="text-right">#</th>
-              <th>Página</th>
-              <th class="text-right">Por semana</th>
-              <th class="text-right">28 días</th>
-              <th>Semana a semana</th>
-              <th class="text-right">Tendencia</th>
-              <th class="text-right">Tiempo</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="row in visiblePages" :key="row.path">
-              <td data-label="#" class="text-right text-no-wrap text-medium-emphasis">
-                {{ row.rank }}
-              </td>
-              <td data-label="Página" class="top-pages__subject">
-                <NuxtLink :to="row.path">{{ prLabel(row) }}</NuxtLink>
-                <div class="text-caption text-medium-emphasis">
-                  {{ topics.get(row.path)?.section || row.path }}
-                  <VChip v-if="row.isNew" size="x-small" color="info" variant="tonal" class="ml-1">
-                    Nueva
-                  </VChip>
-                </div>
-              </td>
-              <td data-label="Por semana" class="text-right text-no-wrap font-weight-bold">
-                {{ whole(row.base) }}
-              </td>
-              <td data-label="28 días" class="text-right text-no-wrap">
-                {{ prNumber(row.views) }}
-              </td>
-              <td data-label="Semana a semana">
-                <span
-                  class="top-pages__bars"
-                  role="img"
-                  :aria-label="`Visitas por semana: ${row.weeks.join(', ')}`"
-                >
-                  <span
-                    v-for="(h, i) in prWeekBars(row.weeks)"
-                    :key="i"
-                    class="top-pages__bar"
-                    :style="{ height: h > 0 ? `${Math.round(h * 100)}%` : '1px' }"
-                  />
-                </span>
-              </td>
-              <td data-label="Tendencia" class="text-right text-no-wrap" :class="trendClass(row)">
-                {{ row.isPeak ? 'Pico' : prTrend(row.trend) }}
-              </td>
-              <td data-label="Tiempo" class="text-right text-no-wrap">
-                {{ prSeconds(row.engagementSeconds) }}
-              </td>
-            </tr>
-          </tbody>
-        </VTable>
+        <!-- VDataTable: ordena por cualquier columna numérica (con «Ordenar por» arriba cuando se
+             apila) y bajo 960 px cada página es una tarjeta. Se pagina con «Ver más» y no con el
+             pie: el orden se aplica sobre todas las filtradas y se muestran las primeras `limit`. -->
+        <VDataTable
+          v-model:sort-by="sortBy"
+          initial-sort-order="desc"
+          :headers="pageHeaders"
+          :items="filteredPages"
+          :items-per-page="limit"
+          hide-default-footer
+          item-value="path"
+          no-data-text="Ninguna página coincide con esos filtros."
+          class="top-pages__table"
+          data-testid="top-pages-table"
+        >
+          <template #item.label="{ item: row }">
+            <div class="d-flex align-start ga-3">
+              <span class="top-pages__rank">{{ row.rank }}</span>
+              <div class="top-pages__name">
+                <NuxtLink :to="row.path" class="font-weight-medium">{{ row.label }}</NuxtLink>
+                <div class="text-caption text-medium-emphasis">{{ row.section || row.path }}</div>
+              </div>
+            </div>
+          </template>
+          <template #item.base="{ item: row }">
+            <span class="font-weight-bold">{{ whole(row.base) }}</span>
+          </template>
+          <template #item.views="{ item: row }">{{ prNumber(row.views) }}</template>
+          <template #item.weeks="{ item: row }">
+            <span
+              class="top-pages__bars"
+              role="img"
+              :aria-label="`Visitas por semana: ${row.weeks.join(', ')}`"
+            >
+              <span
+                v-for="(h, i) in prWeekBars(row.weeks)"
+                :key="i"
+                class="top-pages__bar"
+                :style="{ height: h > 0 ? `${Math.round(h * 100)}%` : '1px' }"
+              />
+            </span>
+          </template>
+          <template #item.trendSort="{ item: row }">
+            <VChip
+              v-if="row.state !== 'none'"
+              size="small"
+              variant="tonal"
+              :color="STATE_COLORS[row.state]"
+              class="text-no-wrap"
+            >
+              {{ trendText(row) }}
+            </VChip>
+            <span v-else class="text-medium-emphasis">—</span>
+          </template>
+          <template #item.engagementSeconds="{ item: row }">
+            {{ prSeconds(row.engagementSeconds) }}
+          </template>
+        </VDataTable>
         <div class="d-flex justify-center mt-3">
           <VBtn
-            v-if="visiblePages.length < filteredPages.length"
+            v-if="limit < filteredPages.length"
             variant="tonal"
+            class="text-none"
             @click="limit += STEP"
           >
-            Ver {{ Math.min(STEP, filteredPages.length - visiblePages.length) }} más
+            Ver {{ Math.min(STEP, filteredPages.length - limit) }} más
           </VBtn>
         </div>
       </section>
@@ -232,53 +287,58 @@
           Las páginas agrupadas por plantilla: todos los históricos juntos, todas las guías juntas,
           todas las fichas de alquiler juntas.
         </p>
-        <VTable density="comfortable" class="cu-mobile-cards top-pages__table">
-          <thead>
-            <tr>
-              <th>Tema</th>
-              <th class="text-right">Páginas</th>
-              <th class="text-right">Por semana</th>
-              <th class="text-right">Del total</th>
-              <th>Semana a semana</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="topic in snapshot.topics" :key="topic.family">
-              <td data-label="Tema" class="top-pages__subject">
-                <NuxtLink
-                  v-if="familyTopic(topic.family, t).to"
-                  :to="familyTopic(topic.family, t).to!"
-                >
-                  {{ familyTopic(topic.family, t).label }}
-                </NuxtLink>
-                <span v-else>{{ familyTopic(topic.family, t).label }}</span>
-              </td>
-              <td data-label="Páginas" class="text-right text-no-wrap">
-                {{ prNumber(topic.urls) }}
-              </td>
-              <td data-label="Por semana" class="text-right text-no-wrap font-weight-bold">
-                {{ whole(topic.base) }}
-              </td>
-              <td data-label="Del total" class="text-right text-no-wrap">
-                {{ sharePct(topic.share) }}
-              </td>
-              <td data-label="Semana a semana">
-                <span
-                  class="top-pages__bars"
-                  role="img"
-                  :aria-label="`Visitas por semana: ${topic.weeks.join(', ')}`"
-                >
-                  <span
-                    v-for="(h, i) in prWeekBars(topic.weeks)"
-                    :key="i"
-                    class="top-pages__bar"
-                    :style="{ height: h > 0 ? `${Math.round(h * 100)}%` : '1px' }"
-                  />
-                </span>
-              </td>
-            </tr>
-          </tbody>
-        </VTable>
+        <VDataTable
+          :headers="topicHeaders"
+          :items="topicRows"
+          initial-sort-order="desc"
+          :items-per-page="topicsExpanded ? -1 : TOPICS_STEP"
+          hide-default-footer
+          item-value="family"
+          class="top-pages__table"
+          data-testid="top-pages-topics"
+        >
+          <template #item.label="{ item: topic }">
+            <NuxtLink v-if="topic.to" :to="topic.to" class="font-weight-medium">
+              {{ topic.label }}
+            </NuxtLink>
+            <span v-else class="font-weight-medium">{{ topic.label }}</span>
+          </template>
+          <template #item.urls="{ item: topic }">{{ prNumber(topic.urls) }}</template>
+          <template #item.base="{ item: topic }">
+            <span class="font-weight-bold">{{ whole(topic.base) }}</span>
+          </template>
+          <template #item.share="{ item: topic }">
+            <div class="top-pages__share">
+              <span class="text-no-wrap">{{ sharePct(topic.share) }}</span>
+              <VProgressLinear
+                :model-value="Math.min(100, (topic.share / maxTopicShare) * 100)"
+                color="primary"
+                height="6"
+                rounded
+                aria-hidden="true"
+              />
+            </div>
+          </template>
+          <template #item.weeks="{ item: topic }">
+            <span
+              class="top-pages__bars"
+              role="img"
+              :aria-label="`Visitas por semana: ${topic.weeks.join(', ')}`"
+            >
+              <span
+                v-for="(h, i) in prWeekBars(topic.weeks)"
+                :key="i"
+                class="top-pages__bar"
+                :style="{ height: h > 0 ? `${Math.round(h * 100)}%` : '1px' }"
+              />
+            </span>
+          </template>
+        </VDataTable>
+        <div v-if="topicRows.length > TOPICS_STEP" class="d-flex justify-center mt-3">
+          <VBtn variant="tonal" class="text-none" @click="topicsExpanded = !topicsExpanded">
+            {{ topicsExpanded ? 'Ver menos temas' : `Ver los ${topicRows.length} temas` }}
+          </VBtn>
+        </div>
       </section>
 
       <VRow class="mb-8">
@@ -289,33 +349,25 @@
               Visitas desde Uruguay por semana, según de dónde vienen. Sitio por sitio, en
               <NuxtLink to="/origen-del-trafico">de dónde viene la gente</NuxtLink>.
             </p>
-            <VTable density="compact" class="cu-mobile-cards top-pages__table">
-              <thead>
-                <tr>
-                  <th>Canal</th>
-                  <th v-for="(w, i) in snapshot.weeks" :key="i" class="text-right text-no-wrap">
-                    {{ dayLabel(w.start) }}
-                  </th>
-                  <th class="text-right">Cambio</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr v-for="series in channelRows" :key="series.label">
-                  <td data-label="Canal">{{ prChannelLabel(series.label) }}</td>
-                  <td
-                    v-for="(v, i) in series.weeks"
-                    :key="i"
-                    :data-label="`Semana del ${dayLabel(snapshot.weeks[i]?.start || '')}`"
-                    class="text-right text-no-wrap"
-                  >
-                    {{ prNumber(v) }}
-                  </td>
-                  <td data-label="Cambio" class="text-right text-no-wrap font-weight-bold">
-                    {{ channelDelta(series.weeks) }}
-                  </td>
-                </tr>
-              </tbody>
-            </VTable>
+            <VDataTable
+              :headers="channelHeaders"
+              :items="channelRows"
+              :items-per-page="-1"
+              hide-default-footer
+              item-value="label"
+              density="compact"
+              class="top-pages__table"
+              data-testid="top-pages-channels"
+            >
+              <template #item.label="{ item: series }">
+                <span class="font-weight-medium">{{ prChannelLabel(series.label) }}</span>
+              </template>
+              <template #item.change="{ item: series }">
+                <span class="font-weight-bold" :class="channelClass(series.change)">
+                  {{ series.change === null ? '—' : prTrend(series.change) }}
+                </span>
+              </template>
+            </VDataTable>
           </section>
         </VCol>
         <VCol cols="12" md="5">
@@ -377,6 +429,7 @@
 
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
+import { VDataTable } from 'vuetify/components'
 import {
   prChannelLabel,
   prLabel,
@@ -403,32 +456,144 @@ const snapshot = computed(() => (data.value && data.value.pages?.length ? data.v
 
 const STEP = 25
 const limit = ref(STEP)
+const query = ref<string | null>('')
 const sectionFilter = ref<string | null>(null)
+const stateFilter = ref<TrendState | null>(null)
+const sortBy = ref<{ key: string; order: 'asc' | 'desc' }[]>([])
 
-/** Tema (sección de la navegación) de cada página listada. */
-const topics = computed(() => {
-  const map = new Map<string, { label: string; section: string }>()
-  for (const row of snapshot.value?.pages || []) {
+/**
+ * Estado de la tendencia de una página, para el filtro y el color del chip. Nueva y pico mandan
+ * sobre el número: una página nueva no tiene con qué compararse y un pico no es una suba.
+ * ±15 % separa «estable» de un movimiento que se lee en la lista.
+ */
+type TrendState = 'alza' | 'nueva' | 'estable' | 'baja' | 'pico' | 'none'
+const TREND_STEP = 0.15
+const stateOf = (row: TopPageRow): TrendState =>
+  row.isNew
+    ? 'nueva'
+    : row.isPeak
+      ? 'pico'
+      : row.trend === null
+        ? 'none'
+        : row.trend >= TREND_STEP
+          ? 'alza'
+          : row.trend <= -TREND_STEP
+            ? 'baja'
+            : 'estable'
+const STATE_LABELS: Record<Exclude<TrendState, 'none'>, string> = {
+  alza: 'En alza',
+  nueva: 'Nuevas',
+  estable: 'Estables',
+  baja: 'En baja',
+  pico: 'Pico de un día',
+}
+const STATE_COLORS: Record<TrendState, string | undefined> = {
+  alza: 'success',
+  nueva: 'info',
+  estable: undefined,
+  baja: 'error',
+  pico: 'warning',
+  none: undefined,
+}
+const trendText = (row: TopPageRow & { state: TrendState }) =>
+  row.state === 'nueva' ? 'Nueva' : row.state === 'pico' ? 'Pico' : prTrend(row.trend)
+
+/** Para buscar sin que importen tildes ni mayúsculas. */
+const fold = (x: string) =>
+  x
+    .normalize('NFD')
+    .replace(/[\u0300-\u036F]/g, '')
+    .toLowerCase()
+
+/** Cada página con su nombre, su sección de la navegación y su estado, una sola vez. */
+const pageRows = computed(() =>
+  (snapshot.value?.pages || []).map(row => {
     const topic = topicOf(row.path, t)
-    if (topic) map.set(row.path, topic)
-  }
-  return map
-})
-
-const sectionFilters = computed(() => {
-  const counts = new Map<string, number>()
-  for (const topic of topics.value.values())
-    counts.set(topic.section, (counts.get(topic.section) || 0) + 1)
-  return [...counts.entries()].sort((a, b) => b[1] - a[1]).map(([section]) => section)
-})
-
-const filteredPages = computed(() =>
-  (snapshot.value?.pages || []).filter(
-    row => !sectionFilter.value || topics.value.get(row.path)?.section === sectionFilter.value
-  )
+    const label = prLabel(row)
+    const state = stateOf(row)
+    return {
+      ...row,
+      label,
+      section: topic?.section || '',
+      state,
+      // Orden de «Tendencia»: las nuevas arriba de todo; sin comparación y picos, al fondo.
+      trendSort:
+        state === 'nueva'
+          ? Number.MAX_SAFE_INTEGER
+          : state === 'pico' || row.trend === null
+            ? Number.MIN_SAFE_INTEGER
+            : row.trend,
+      haystack: fold(`${label} ${row.path} ${topic?.section || ''} ${topic?.label || ''}`),
+    }
+  })
 )
-const visiblePages = computed(() => filteredPages.value.slice(0, limit.value))
-watch(sectionFilter, () => (limit.value = STEP))
+
+const sectionItems = computed(() => {
+  const counts = new Map<string, number>()
+  for (const row of pageRows.value)
+    if (row.section) counts.set(row.section, (counts.get(row.section) || 0) + 1)
+  return [...counts.entries()]
+    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+    .map(([section, n]) => ({ title: `${section} (${n})`, value: section }))
+})
+
+/** Las páginas que pasan el texto y la sección: sobre ellas se cuenta cada estado. */
+const matchingPages = computed(() => {
+  const words = fold(query.value || '')
+    .split(/\s+/)
+    .filter(Boolean)
+  return pageRows.value.filter(
+    row =>
+      (!sectionFilter.value || row.section === sectionFilter.value) &&
+      words.every(w => row.haystack.includes(w))
+  )
+})
+const stateItems = computed(() =>
+  (Object.keys(STATE_LABELS) as Exclude<TrendState, 'none'>[]).map(value => ({
+    value,
+    title: STATE_LABELS[value],
+    count: matchingPages.value.filter(row => row.state === value).length,
+  }))
+)
+const filteredPages = computed(() =>
+  matchingPages.value.filter(row => !stateFilter.value || row.state === stateFilter.value)
+)
+const hasFilters = computed(() => !!(query.value || sectionFilter.value || stateFilter.value))
+const countLabel = computed(() => {
+  const all = pageRows.value.length
+  const n = filteredPages.value.length
+  return n === all ? `Las ${all} páginas` : `${n} de ${all} páginas`
+})
+const clearFilters = () => {
+  query.value = ''
+  sectionFilter.value = null
+  stateFilter.value = null
+}
+watch([query, sectionFilter, stateFilter, sortBy], () => (limit.value = STEP), { deep: true })
+
+const END = 'end' as const
+const pageHeaders = [
+  { title: 'Página', key: 'label', cellProps: { class: 'top-pages__subject cu-cell-title' } },
+  { title: 'Por semana', key: 'base', align: END },
+  { title: '28 días', key: 'views', align: END },
+  { title: 'Semana a semana', key: 'weeks', sortable: false },
+  { title: 'Tendencia', key: 'trendSort', align: END },
+  { title: 'Tiempo', key: 'engagementSeconds', align: END },
+]
+
+const TOPICS_STEP = 10
+const topicsExpanded = ref(false)
+const topicRows = computed(() =>
+  (snapshot.value?.topics || []).map(topic => ({ ...topic, ...familyTopic(topic.family, t) }))
+)
+const maxTopicShare = computed(() => Math.max(0.0001, ...topicRows.value.map(x => x.share)))
+const topicHeaders = [
+  { title: 'Tema', key: 'label', cellProps: { class: 'top-pages__subject cu-cell-title' } },
+  { title: 'Páginas', key: 'urls', align: END },
+  { title: 'Por semana', key: 'base', align: END },
+  { title: 'Del total', key: 'share', align: END },
+  { title: 'Semana a semana', key: 'weeks', sortable: false },
+]
 
 const topTenShare = computed(() => {
   const s = snapshot.value
@@ -443,15 +608,34 @@ const topTenShare = computed(() => {
 /** Canales con volumen de verdad: "Otros sitios" con 1 → 5 visitas no es un +400 % que decir. */
 const CHANNEL_MIN_SESSIONS = 40
 const channelRows = computed(() =>
-  (snapshot.value?.totals.weeklyChannels || []).filter(
-    s => s.weeks.reduce((a, b) => a + b, 0) >= CHANNEL_MIN_SESSIONS
-  )
+  (snapshot.value?.totals.weeklyChannels || [])
+    .filter(s => s.weeks.reduce((a, b) => a + b, 0) >= CHANNEL_MIN_SESSIONS)
+    .map(s => ({
+      label: s.label,
+      // Cambio de la primera a la última semana, sólo si la primera semana lo sostiene.
+      change: (s.weeks[0] || 0) >= 20 ? channelChange(s.weeks) : null,
+      ...Object.fromEntries(s.weeks.map((v, i) => [`w${i}`, v])),
+    }))
 )
-/** Cambio de la primera a la última semana, sólo si la primera semana lo sostiene. */
-const channelDelta = (weeks: number[]) => {
-  const change = (weeks[0] || 0) >= 20 ? channelChange(weeks) : null
-  return change === null ? '—' : prTrend(change)
-}
+const channelHeaders = computed(() => [
+  { title: 'Canal', key: 'label', sortable: false, cellProps: { class: 'cu-cell-title' } },
+  ...(snapshot.value?.weeks || []).map((w, i) => ({
+    title: `Sem. ${dayLabel(w.start)}`,
+    key: `w${i}`,
+    align: END,
+    sortable: false,
+    value: (row: Record<string, unknown>) => prNumber(Number(row[`w${i}`]) || 0),
+  })),
+  { title: 'Cambio', key: 'change', align: END, sortable: false },
+])
+const channelClass = (change: number | null) =>
+  change === null
+    ? 'text-medium-emphasis'
+    : change >= TREND_STEP
+      ? 'text-success'
+      : change <= -TREND_STEP
+        ? 'text-error'
+        : ''
 const searchChange = computed(() => {
   const search = snapshot.value?.totals.weeklyChannels.find(s => s.label === 'Organic Search')
   return search ? channelChange(search.weeks) : null
@@ -474,15 +658,6 @@ const whole = (n: number | null) => prNumber(Math.round(n || 0))
 
 /** Un tema chico no es "0 %". */
 const sharePct = (x: number) => (x > 0 && x < 0.005 ? '<1 %' : prPercent(x))
-
-const trendClass = (row: TopPageRow) =>
-  row.isPeak || row.trend === null
-    ? 'text-medium-emphasis'
-    : row.trend <= -0.4
-      ? 'text-error'
-      : row.trend >= 0.5
-        ? 'text-success'
-        : ''
 
 /** `2026-09-01` → `1/9`. */
 const dayLabel = (ymd: string) => {
@@ -602,6 +777,27 @@ useHead(() => ({
 .top-pages__subject {
   max-width: 26rem;
   overflow-wrap: anywhere;
+}
+.top-pages__filters {
+  border-radius: 12px;
+}
+.top-pages__rank {
+  flex: none;
+  min-width: 2rem;
+  padding-top: 1px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
+}
+.top-pages__name {
+  min-width: 0;
+}
+.top-pages__share {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+  width: 6rem;
 }
 .top-pages__bars {
   display: inline-flex;
