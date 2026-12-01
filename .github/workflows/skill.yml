@@ -1,0 +1,109 @@
+name: Agent Skill
+
+# Tests skills/cambio-uruguay and publishes it as a zip on the fixed `skill`
+# release, so this download link never changes:
+# https://github.com/eduair94/cambio-uruguay/releases/download/skill/cambio-uruguay-skill.zip
+#
+# Runs only for the skill, the plugin manifests and this file. None of these
+# paths is in the `app` or `backend` filters of deploy.yml, so a skill-only
+# change never deploys the site or the API.
+
+on:
+  push:
+    branches: [main]
+    paths: ['skills/**', 'plugins/**', '.claude-plugin/**', '.github/workflows/skill.yml']
+  pull_request:
+    paths: ['skills/**', 'plugins/**', '.claude-plugin/**', '.github/workflows/skill.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Python ${{ matrix.python }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ['3.10', '3.13']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Frontmatter
+        run: |
+          python - <<'PY'
+          import re
+          text = open('skills/cambio-uruguay/SKILL.md', encoding='utf-8').read()
+          m = re.match(r'^---\n(.*?)\n---\n', text, re.S)
+          assert m, 'missing frontmatter'
+          fm = m.group(1)
+          name = re.search(r'^name: (.+)$', fm, re.M).group(1).strip()
+          desc = re.search(r'^description: (.+)$', fm, re.M).group(1).strip()
+          assert name == 'cambio-uruguay', name
+          assert len(desc) <= 1024, len(desc)
+          assert len(text.splitlines()) < 500
+          print('ok', name, len(desc), 'chars')
+          PY
+      - name: Script compiles and answers --help
+        working-directory: skills/cambio-uruguay
+        run: |
+          python -m py_compile scripts/cambio-uruguay.py
+          python -I scripts/cambio-uruguay.py --help > /dev/null
+          for c in rates best convert official history changes houses figures fuel usage rentals cars car-prices market search page call; do
+            python -I scripts/cambio-uruguay.py "$c" --help > /dev/null
+          done
+      - name: Live commands (no key)
+        working-directory: skills/cambio-uruguay
+        run: |
+          S="python -I scripts/cambio-uruguay.py --compact"
+          check() { python -c "import json,sys; d=json.load(sys.stdin); $1" ; }
+          # A frozen board must never be named best, in the whole market or in one department.
+          $S best USD --side buy  | check "assert d['rate'] > 0 and not d['house'].get('frozen'), d"
+          $S best USD --side sell | check "assert d['rate'] > 0 and not d['house'].get('frozen'), d"
+          $S best USD --side buy --department Canelones | check "assert not d['house'].get('frozen'), d"
+          $S rates EUR | check "assert d['quotes'] > 5 and d['bestToBuyCurrency'], d"
+          $S convert 100 USD UYU | check "assert d['result'] > 0, d"
+          $S official USD | check "assert d['rates'], d"
+          $S rentals --department Montevideo --per-page 2 | check "assert d['datos']['avisos'][0]['url'].startswith('https://cambio-uruguay.com/'), d"
+          $S cars --max-usd 20000 --per-page 2 | check "assert d['datos']['avisos'], d"
+          $S car-prices chevrolet-onix | check "assert d['datos']['modelos'], d"
+          $S market alquiler --type apartamento --bedrooms 2 --department montevideo | check "assert d['datos']['cohortes'], d"
+          $S search aguinaldo | check "assert d['pages'] or d['content'], d"
+          $S page guias/como-se-calcula-el-aguinaldo-uruguay | check "assert d['text'], d"
+      - name: Errors are JSON with the documented exit codes
+        working-directory: skills/cambio-uruguay
+        run: |
+          set +e
+          python -I scripts/cambio-uruguay.py market alquiler --bedrooms 9 > out.json; code=$?
+          test "$code" = 1 || { echo "usage error exit $code"; exit 1; }
+          CAMBIO_URUGUAY_API_KEY=cu_bogus python -I scripts/cambio-uruguay.py best > out.json; code=$?
+          set -e
+          test "$code" = 2 && python -c "import json; assert 'CAMBIO_URUGUAY_API_KEY' in json.load(open('out.json'))['error']"
+
+  release:
+    name: Publish zip
+    needs: test
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build cambio-uruguay-skill.zip
+        run: |
+          cd skills
+          find cambio-uruguay -name '__pycache__' -prune -exec rm -rf {} +
+          zip -r -X ../cambio-uruguay-skill.zip cambio-uruguay
+          cd .. && unzip -l cambio-uruguay-skill.zip
+      - name: Upload to the `skill` release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if ! gh release view skill > /dev/null 2>&1; then
+            gh release create skill --title "Agent Skill (always current)" --latest=false \
+              --notes "Cambio Uruguay Agent Skill. Download cambio-uruguay-skill.zip and upload it in Claude (Settings > Capabilities > Skills) or any client that accepts skill zips. Rebuilt on every change to skills/."
+          fi
+          gh release upload skill cambio-uruguay-skill.zip --clobber

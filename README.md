@@ -8,7 +8,8 @@ Open-source source code of **[cambio-uruguay.com](https://cambio-uruguay.com)** 
 |---|---|
 | 🌐 Website | https://cambio-uruguay.com |
 | 🔌 Public API (read-only, no key) | https://api.cambio-uruguay.com |
-| 🤖 MCP server (`npx cambio-uruguay-mcp`) | [npm](https://www.npmjs.com/package/cambio-uruguay-mcp) · hosted `https://mcp.cambio-uruguay.com/mcp` · [docs](./mcp/README.md) |
+| 🤖 MCP server (hosted, no key) | `https://mcp.cambio-uruguay.com/mcp` · [docs](./mcp/README.md) |
+| 🧩 Agent Skill + Claude Code plugin | [`skills/cambio-uruguay`](./skills/cambio-uruguay) · [zip](https://github.com/eduair94/cambio-uruguay/releases/download/skill/cambio-uruguay-skill.zip) · [install](#agent-skill) |
 | 💬 Bots (Telegram / Discord / Twitter) | [bots/](./bots) |
 | ✍️ Articles | https://cambio-uruguay.medium.com |
 
@@ -16,13 +17,42 @@ Key pages: [comparador](https://cambio-uruguay.com) · [conversor](https://cambi
 
 ## MCP server for AI assistants
 
-Live Uruguayan exchange-rate data in any [Model Context Protocol](https://modelcontextprotocol.io) client (Claude Desktop, Cursor, Cline):
+34 read-only tools (exchange rates, rentals, used cars, prices, site guides, INE statistics) in any
+[Model Context Protocol](https://modelcontextprotocol.io) client. Use the hosted server, no key:
 
-```json
-{ "mcpServers": { "cambio-uruguay": { "command": "npx", "args": ["-y", "cambio-uruguay-mcp"] } } }
+```bash
+claude mcp add --transport http cambio-uruguay https://mcp.cambio-uruguay.com/mcp
 ```
 
-See [mcp/README.md](./mcp/README.md) for tools (`get_rates`, `best_house`, `convert`, `list_houses`, `get_evolution`, `get_news`, `daily_summary`) and the hosted HTTP endpoint.
+Other clients: point them to `https://mcp.cambio-uruguay.com/mcp` (Streamable HTTP). The npm package
+`cambio-uruguay-mcp` is behind the hosted server (it has only the 7 exchange-rate tools). See
+[mcp/README.md](./mcp/README.md) and [/buscar-con-ia](https://cambio-uruguay.com/buscar-con-ia).
+
+## Agent Skill
+
+[`skills/cambio-uruguay`](./skills/cambio-uruguay) teaches an AI agent to answer money and price
+questions about Uruguay with a small Python script (standard library only, no key): rates and the best
+casa de cambio, BCU official rate, conversions, history, fuel, rentals, median rent by barrio, used
+cars, model prices and the site guides.
+
+| Client | Install |
+|---|---|
+| Claude Code | `/plugin marketplace add eduair94/cambio-uruguay` then `/plugin install cambio-uruguay@cambio-uruguay` |
+| Claude.ai / Claude Desktop | Download [cambio-uruguay-skill.zip](https://github.com/eduair94/cambio-uruguay/releases/download/skill/cambio-uruguay-skill.zip), then Settings → Capabilities → Skills → Upload. Add `api.cambio-uruguay.com` and `cambio-uruguay.com` to the allowed domains. |
+| Codex, Gemini CLI, Cursor, Copilot and other agents | `npx skills add eduair94/cambio-uruguay` |
+| ChatGPT (plans with skills) | Upload the same zip. |
+| Claude API (Skills) | Upload the `skills/cambio-uruguay` folder through the Skills API. |
+
+Standalone, without an agent:
+
+```bash
+python3 skills/cambio-uruguay/scripts/cambio-uruguay.py best USD --side buy --amount 1000
+python3 skills/cambio-uruguay/scripts/cambio-uruguay.py rentals --department Montevideo --neighborhood Pocitos --bedrooms 2 --max 35000
+python3 skills/cambio-uruguay/scripts/cambio-uruguay.py car-prices chevrolet-onix --year 2019
+```
+
+A Markdown-only version that drives the MCP server, for the Claude plugin directory, is in
+[`plugins/cambio-uruguay`](./plugins/cambio-uruguay).
 
 ## Github Page
 

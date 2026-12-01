@@ -1,0 +1,17 @@
+{
+  "name": "cambio-uruguay",
+  "owner": { "name": "Cambio Uruguay", "url": "https://cambio-uruguay.com" },
+  "metadata": {
+    "description": "Cambio Uruguay for Claude Code: exchange rates, rentals, used cars and prices in Uruguay."
+  },
+  "plugins": [
+    {
+      "name": "cambio-uruguay",
+      "source": "./",
+      "description": "Agent Skill: live Uruguayan exchange rates and the best casa de cambio, BCU official rate, conversions, fuel, rentals, used cars and site guides. No key needed.",
+      "version": "1.0.0",
+      "category": "productivity",
+      "homepage": "https://cambio-uruguay.com/desarrolladores"
+    }
+  ]
+}
