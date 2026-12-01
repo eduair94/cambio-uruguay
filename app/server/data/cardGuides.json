@@ -1,0 +1,3303 @@
+[
+ {
+  "id": "prex",
+  "slug": "prex",
+  "kind": "debito",
+  "name": "Prex",
+  "heading": "Prex",
+  "issuer": "Econstar S.A. (Prex)",
+  "issuerShort": "Prex",
+  "officialSite": "https://www.prexcard.com/",
+  "summary": "Prex se pide gratis con tu documento vigente, desde la app de Prex o desde el formulario de su sitio. Los menores la pueden tener con Prex Teen, con un adulto responsable. La tarjeta se retira en un local o llega a tu casa.",
+  "domains": [
+   "prexcard.com"
+  ],
+  "eligibility": [
+   {
+    "text": "Alcanza con tener tu documento vigente para pedirla gratis.",
+    "url": "https://www.prexcard.com/ayuda/2.1"
+   },
+   {
+    "text": "Los menores pueden tenerla a través de Prex Teen desde los 12 años (chicas) o 14 años (chicos).",
+    "url": "https://www.prexcard.com/ayuda/2.1"
+   },
+   {
+    "text": "En el caso de un menor, hace falta además un mayor de 18 años que sea el responsable de la tarjeta.",
+    "url": "https://www.prexcard.com/ayuda/2.1"
+   }
+  ],
+  "channels": [
+   {
+    "type": "app",
+    "label": "Prex Uruguay en Google Play",
+    "href": "https://play.google.com/store/apps/details?id=air.Prex&hl=es_UY",
+    "text": "Prex ofrece pedir la cuenta en minutos desde su app.",
+    "url": "https://www.prexcard.com/solicitarapp"
+   },
+   {
+    "type": "app",
+    "label": "Prex Card en App Store",
+    "href": "https://apps.apple.com/uy/app/prex-card/id927400689?l=es",
+    "text": "En iPhone, la misma solicitud se hace desde la app de Prex del App Store.",
+    "url": "https://www.prexcard.com/solicitarapp"
+   },
+   {
+    "type": "online",
+    "label": "Solicitar Prex (sitio oficial)",
+    "href": "https://www.prexcard.com/solicitud/tarjeta",
+    "text": "El sitio ofrece abrir la cuenta gratis completando un formulario con tus datos.",
+    "url": "https://www.prexcard.com/"
+   }
+  ],
+  "steps": [
+   {
+    "title": "Pedila gratis",
+    "text": "Abrí tu cuenta gratis completando el formulario con tus datos.",
+    "url": "https://www.prexcard.com/"
+   },
+   {
+    "title": "Retirala o recibila",
+    "text": "Elegí retirar la tarjeta en un local o que te la manden a tu casa.",
+    "url": "https://www.prexcard.com/"
+   },
+   {
+    "title": "Cargá saldo",
+    "text": "Cargá pesos o dólares desde cualquier banco o en Abitab y empezá a usarla.",
+    "url": "https://www.prexcard.com/"
+   }
+  ],
+  "costs": [
+   {
+    "label": "Mantenimiento y renovación",
+    "value": "Sin costo",
+    "url": "https://www.prexcard.com/"
+   },
+   {
+    "label": "Solicitud de la tarjeta",
+    "value": "$ 0",
+    "url": "https://www.prexcard.com/html/cartillaUso"
+   },
+   {
+    "label": "Reimpresión del plástico en Uruguay",
+    "value": "$ 170 + IVA por reimpresión",
+    "url": "https://www.prexcard.com/html/cartillaUso"
+   }
+  ],
+  "timing": {
+   "text": "Prex no publica un plazo de entrega exacto; su ayuda trata como demorada una tarjeta que no llegó después de 7 días hábiles.",
+   "url": "https://www.prexcard.com/ayuda/2.2"
+  },
+  "notFound": [
+   "No publica si un extranjero residente puede pedirla ni qué documentos extranjeros acepta: sólo dice «documento vigente».",
+   "No publica ingreso mínimo, constancia de domicilio ni control en el Clearing.",
+   "No publica si el envío a domicilio tiene costo."
+  ],
+  "checkedOn": "2026-12-01",
+  "fichaPath": "/tarjetas-de-debito-uruguay/prex"
+ },
+ {
+  "id": "oca-blue",
+  "slug": "oca-blue",
+  "kind": "debito",
+  "name": "OCA Blue",
+  "heading": "OCA Blue",
+  "issuer": "OCA Dinero Electrónico S.A.",
+  "issuerShort": "OCA",
+  "officialSite": "https://ocablue.uy/",
+  "summary": "OCA Blue la puede abrir quien sea mayor de 18 años, uruguayo o residente, con cédula vigente. La cuenta se pide desde el celular o en una sucursal de OCA, y la tarjeta Visa llega a tu casa o la retirás en la sucursal que elijas.",
+  "domains": [
+   "ocablue.uy",
+   "oca.uy",
+   "oca.com.uy"
+  ],
+  "eligibility": [
+   {
+    "text": "Tenés que ser mayor de 18 años, uruguayo o residente en Uruguay, y tener cédula de identidad vigente.",
+    "url": "https://ocablue.uy/"
+   }
+  ],
+  "channels": [
+   {
+    "type": "online",
+    "label": "Abrir cuenta OCA Blue (formulario oficial)",
+    "href": "https://ocablue.oca.com.uy/#/preparate-bienvenida",
+    "text": "La cuenta y su tarjeta se piden desde el celular en el formulario de alta de OCA Blue.",
+    "url": "https://ocablue.uy/"
+   },
+   {
+    "type": "sucursal",
+    "label": "Sucursales OCA",
+    "href": "https://oca.uy/sucursales.html",
+    "text": "También la podés abrir en una sucursal de OCA.",
+    "url": "https://ocablue.uy/"
+   },
+   {
+    "type": "app",
+    "label": "App OCA en Google Play",
+    "href": "https://play.google.com/store/apps/details?id=uy.com.oca.ocatarjetas",
+    "text": "Con la App OCA gestionás la cuenta y la tarjeta.",
+    "url": "https://ocablue.uy/"
+   }
+  ],
+  "steps": [
+   {
+    "title": "Abrí la cuenta",
+    "text": "Empezá el alta desde el celular o andá a la sucursal más cercana.",
+    "url": "https://ocablue.uy/"
+   },
+   {
+    "title": "Tené la cédula a mano",
+    "text": "Vas a necesitar tu cédula para completar los datos.",
+    "url": "https://ocablue.uy/"
+   },
+   {
+    "title": "Recibí la tarjeta",
+    "text": "Elegí recibirla en tu domicilio o retirarla en una sucursal.",
+    "url": "https://ocablue.uy/"
+   },
+   {
+    "title": "Activala",
+    "text": "Si la retirás en una sucursal OCA ya viene activa; si te llega a domicilio o la retirás en un pick up UES, seguí el paso a paso de activación que muestra el sitio de OCA Blue.",
+    "url": "https://ocablue.uy/"
+   },
+   {
+    "title": "Cargá saldo",
+    "text": "Transferite desde cualquier banco buscando «OCA Blue» o depositá en sucursales OCA o Red Pagos.",
+    "url": "https://ocablue.uy/"
+   }
+  ],
+  "costs": [
+   {
+    "label": "Cuenta y tarjeta",
+    "value": "Sin costo anual",
+    "url": "https://ocablue.uy/"
+   },
+   {
+    "label": "Costo mensual de la tarjeta titular y del mantenimiento de la cuenta",
+    "value": "$ 0 + IVA",
+    "url": "https://oca.uy/download/Cartilla_OCABlue.pdf"
+   },
+   {
+    "label": "Reposición de la tarjeta",
+    "value": "$ 0 hasta la 2ª reposición; UI 65 + IVA desde la 3ª",
+    "url": "https://oca.uy/download/Cartilla_OCABlue.pdf"
+   }
+  ],
+  "timing": null,
+  "notFound": [
+   "No publica en cuánto tiempo llega la tarjeta a domicilio o a la sucursal.",
+   "No publica ingreso mínimo, recibo de sueldo, constancia de domicilio ni control en el Clearing para abrir la cuenta.",
+   "No publica si el envío a domicilio tiene costo."
+  ],
+  "checkedOn": "2026-12-01",
+  "fichaPath": "/tarjetas-de-debito-uruguay/oca-blue"
+ },
+ {
+  "id": "itau-debito",
+  "slug": "itau-debito",
+  "kind": "debito",
+  "name": "Itaú Visa Débito",
+  "heading": "de débito de Itaú",
+  "issuer": "Banco Itaú Uruguay",
+  "issuerShort": "Itaú",
+  "officialSite": "https://www.itau.com.uy/inst/tarjetasDebito.html",
+  "summary": "La tarjeta de débito de Itaú viene con la cuenta, que se pide 100 % online desde el celular con la cédula vigente. La tarjeta llega a tu domicilio sin costo. Si la cuenta va a tener más de un titular, la apertura es en una sucursal.",
+  "domains": [
+   "itau.com.uy"
+  ],
+  "eligibility": [
+   {
+    "text": "Para pedir la cuenta online alcanza con la cédula de identidad vigente.",
+    "url": "https://www.itau.com.uy/inst/abriTuCuenta.html"
+   },
+   {
+    "text": "La solicitud online se hace desde el celular, porque pide usar la cámara.",
+    "url": "https://www.itau.com.uy/inst/abriTuCuentaQR.html"
+   },
+   {
+    "text": "La cuenta U25, sin costo, es para estudiantes universitarios de 18 a 25 años.",
+    "url": "https://www.itau.com.uy/inst/cuentaU25.html"
+   },
+   {
+    "text": "Si no vivís en Uruguay hay una cuenta aparte, que pide documento, comprobante de domicilio y carta de referencia bancaria.",
+    "url": "https://www.itau.com.uy/inst/cuentaNoResidente.html"
+   }
+  ],
+  "channels": [
+   {
+    "type": "online",
+    "label": "Formulario de apertura de cuenta",
+    "href": "https://abrecuentas.itau.com.uy/#/preparate-comienzo",
+    "text": "La cuenta, con su tarjeta de débito, se pide 100 % online desde el celular.",
+    "url": "https://www.itau.com.uy/inst/abriTuCuenta.html"
+   },
+   {
+    "type": "sucursal",
+    "label": "Sucursales Itaú",
+    "href": "https://www.itau.com.uy/inst/sucursales.html",
+    "text": "Si la cuenta va a tener más de un titular, la apertura se hace en una sucursal.",
+    "url": "https://www.itau.com.uy/inst/abriTuCuenta.html"
+   }
+  ],
+  "steps": [
+   {
+    "title": "Entrá desde el celular",
+    "text": "Escaneá el código QR de la página con tu celular y seguí los pasos.",
+    "url": "https://www.itau.com.uy/inst/abriTuCuenta.html"
+   },
+   {
+    "title": "Tené la cédula a mano",
+    "text": "Iniciá la solicitud con tu cédula de identidad vigente.",
+    "url": "https://www.itau.com.uy/inst/abriTuCuenta.html"
+   },
+   {
+    "title": "Validá tu identidad con la cámara",
+    "text": "El proceso online usa la cámara de fotos de tu celular.",
+    "url": "https://www.itau.com.uy/inst/abriTuCuentaQR.html"
+   },
+   {
+    "title": "Recibí la tarjeta en tu casa",
+    "text": "La tarjeta de débito se envía a tu domicilio sin costo.",
+    "url": "https://www.itau.com.uy/inst/abriTuCuenta.html"
+   },
+   {
+    "title": "Obtené tu contraseña",
+    "text": "Para obtener la contraseña de los canales digitales, ingresá tu documento de identidad.",
+    "url": "https://www.itau.com.uy/inst/abriTuCuenta.html"
+   }
+  ],
+  "costs": [
+   {
+    "label": "Mantenimiento",
+    "value": "Costo mensual por la tarjeta de débito, según tarifario",
+    "url": "https://www.itau.com.uy/inst/abriTuCuenta.html"
+   },
+   {
+    "label": "Tarjeta Full (tarifario)",
+    "value": "UI 150 por mes si la cuenta es en pesos; US$ 20 si es en dólares",
+    "url": "https://www.itau.com.uy/inst/aci/docs/tarifario.pdf"
+   },
+   {
+    "label": "Tarjeta U25",
+    "value": "Sin costo de 18 a 25 años; 50 % de la Full de 26 a 30",
+    "url": "https://www.itau.com.uy/inst/aci/docs/tarifario.pdf"
+   },
+   {
+    "label": "Envío",
+    "value": "Sin costo",
+    "url": "https://www.itau.com.uy/inst/abriTuCuenta.html"
+   },
+   {
+    "label": "Cuenta para no residentes",
+    "value": "US$ 40 por mes",
+    "url": "https://www.itau.com.uy/inst/cuentaNoResidente.html"
+   }
+  ],
+  "timing": null,
+  "notFound": [
+   "Itaú no publica cuánto tarda en llegar la tarjeta de débito.",
+   "No publica edad mínima ni requisito de residencia para la cuenta Itaú Volar común (sí para U25 y para la cuenta de no residentes).",
+   "No publica un ingreso mínimo para la cuenta sola; los paquetes con tarjeta de crédito sí lo piden."
+  ],
+  "checkedOn": "2026-12-01",
+  "fichaPath": "/tarjetas-de-debito-uruguay/itau-debito"
+ },
+ {
+  "id": "bbva-debito",
+  "slug": "bbva-debito",
+  "kind": "debito",
+  "name": "BBVA Visa Débito",
+  "heading": "de débito de BBVA",
+  "issuer": "BBVA Uruguay",
+  "issuerShort": "BBVA",
+  "officialSite": "https://www.bbva.com.uy/personas/productos/tarjetas/tarjeta-de-debito.html",
+  "summary": "La tarjeta de débito Visa de BBVA viene incluida con la cuenta, que se abre 100 % online desde la app de BBVA con cédula vigente. Al final firmás el contrato con un código que te llega por SMS.",
+  "domains": [
+   "bbva.com.uy"
+  ],
+  "eligibility": [
+   {
+    "text": "La tarjeta de débito Visa viene incluida con la cuenta de BBVA.",
+    "url": "https://www.bbva.com.uy/personas/productos/cuentas.html"
+   },
+   {
+    "text": "Para abrir la cuenta pide cédula vigente y conexión a internet.",
+    "url": "https://www.bbva.com.uy/personas/productos/cuentas.html"
+   },
+   {
+    "text": "De 18 a 25 años la cuenta no tiene costo de mantenimiento.",
+    "url": "https://www.bbva.com.uy/personas/productos/cuentas.html"
+   }
+  ],
+  "channels": [
+   {
+    "type": "app",
+    "label": "App BBVA (Google Play)",
+    "href": "https://play.google.com/store/apps/details?id=com.bbva.glomo.uy",
+    "text": "Si todavía no sos cliente, descargás la app BBVA y abrís la cuenta desde ahí.",
+    "url": "https://www.bbva.com.uy/personas/productos/cuentas.html"
+   },
+   {
+    "type": "app",
+    "label": "App BBVA (App Store)",
+    "href": "https://itunes.apple.com/uy/app/bbva-uruguay/id1383614279?mt=8",
+    "text": "La apertura es 100 % online, desde la app.",
+    "url": "https://www.bbva.com.uy/personas/productos/cuentas.html"
+   }
+  ],
+  "steps": [
+   {
+    "title": "Descargá la app",
+    "text": "Bajá la app BBVA y elegí la opción \"No soy cliente\".",
+    "url": "https://www.bbva.com.uy/personas/productos/cuentas.html"
+   },
+   {
+    "title": "Completá tus datos",
+    "text": "La app te guía paso a paso; tené tu documento a mano.",
+    "url": "https://www.bbva.com.uy/personas/productos/cuentas.html"
+   },
+   {
+    "title": "Elegí la cuenta",
+    "text": "Elegí la cuenta que mejor se adapte a vos; después quedan unos pocos pasos.",
+    "url": "https://www.bbva.com.uy/personas/productos/cuentas.html"
+   },
+   {
+    "title": "Firmá con el SMS",
+    "text": "Al final firmás el contrato con el código que te llega por SMS.",
+    "url": "https://www.bbva.com.uy/personas/productos/cuentas.html"
+   },
+   {
+    "title": "Activá la tarjeta con el PIN",
+    "text": "Cuando la recibas, activala en un cajero Banred o en un comercio con lector de chip ingresando un PIN de 4 dígitos.",
+    "url": "https://www.bbva.com.uy/personas/productos/cuentas.html"
+   }
+  ],
+  "costs": [
+   {
+    "label": "Tarjeta del titular",
+    "value": "Sin costo en los paquetes nuevos",
+    "url": "https://www.bbva.com.uy/content/dam/public-web/uruguay/documents/NuevoTarifario2024.pdf"
+   },
+   {
+    "label": "Tarjeta adicional",
+    "value": "Una adicional sin costo",
+    "url": "https://www.bbva.com.uy/personas/productos/tarjetas/tarjeta-de-debito.html"
+   },
+   {
+    "label": "Mantenimiento de la cuenta",
+    "value": "Gratis si acreditás sueldo, jubilación, honorarios o servicios personales (y de 18 a 25 años); si no, otras opciones con costo mensual",
+    "url": "https://www.bbva.com.uy/personas/productos/cuentas.html"
+   },
+   {
+    "label": "Otras opciones de cuenta",
+    "value": "Con costo mensual",
+    "url": "https://www.bbva.com.uy/personas/productos/cuentas.html"
+   },
+   {
+    "label": "Reimpresión (cuentas nómina)",
+    "value": "Dos reimpresiones gratis",
+    "url": "https://www.bbva.com.uy/content/dam/public-web/uruguay/documents/NuevoTarifario2024.pdf"
+   }
+  ],
+  "timing": {
+   "text": "La tarjeta queda activa desde las 8 de la mañana del día siguiente a que te la entregan.",
+   "url": "https://www.bbva.com.uy/personas/productos/cuentas.html"
+  },
+  "notFound": [
+   "BBVA no publica la edad mínima para abrir la cuenta.",
+   "No publica si un extranjero residente puede abrirla online ni qué documento sirve además de la cédula.",
+   "No publica en cuánto tiempo se entrega la tarjeta ni cómo se envía.",
+   "No publica el costo mensual de las dos opciones de cuenta con costo en la página de cuentas."
+  ],
+  "checkedOn": "2026-12-01",
+  "fichaPath": "/tarjetas-de-debito-uruguay/bbva-debito"
+ },
+ {
+  "id": "midinero",
+  "slug": "midinero",
+  "kind": "debito",
+  "name": "Midinero",
+  "heading": "Midinero",
+  "issuer": "Findarin S.A. (Midinero)",
+  "issuerShort": "Midinero",
+  "officialSite": "https://www.midinero.com.uy/productos/midinero-tarjeta-prepaga-uruguay/",
+  "summary": "Midinero se pide con cédula o documento vigente de Uruguay, Argentina, Brasil o Paraguay, en cualquier local Redpagos o desde Midinero App. En Redpagos te la entregan en el momento. Desde los 12 años se puede sacar presentando también el documento del padre, la madre o el tutor.",
+  "domains": [
+   "midinero.com.uy",
+   "redpagos.com.uy"
+  ],
+  "eligibility": [
+   {
+    "text": "Alcanza con la cédula o documento de identidad vigente de Uruguay, Argentina, Brasil o Paraguay.",
+    "url": "https://www.midinero.com.uy/preguntas-frecuentes/"
+   },
+   {
+    "text": "Si sos menor (desde los 12 años), presentás tu documento y el de tu padre, madre o tutor.",
+    "url": "https://www.midinero.com.uy/preguntas-frecuentes/"
+   },
+   {
+    "text": "Se puede sacar sin historial crediticio: al ser prepaga, sólo usás el dinero que tiene cargado.",
+    "url": "https://www.midinero.com.uy/preguntas-frecuentes/"
+   }
+  ],
+  "channels": [
+   {
+    "type": "sucursal",
+    "label": "Buscador de locales Redpagos",
+    "href": "https://www.redpagos.com.uy/buscador-de-locales-18#/initial-search",
+    "text": "Se pide en cualquier local Redpagos del país.",
+    "url": "https://www.midinero.com.uy/preguntas-frecuentes/"
+   },
+   {
+    "type": "app",
+    "label": "Midinero App en Google Play",
+    "href": "https://play.google.com/store/apps/details?id=com.midinero.mobile.myapp&hl=es_UY",
+    "text": "También se pide desde Midinero App, con la opción «Solicitá tu Midinero».",
+    "url": "https://www.midinero.com.uy/pedi-tu-tarjeta-midinero-desde-la-app/"
+   },
+   {
+    "type": "app",
+    "label": "Midinero App en App Store",
+    "href": "https://apps.apple.com/uy/app/midinero-mi-app/id1263494371",
+    "text": "En iPhone, la misma app está en el App Store.",
+    "url": "https://www.midinero.com.uy/pedi-tu-tarjeta-midinero-desde-la-app/"
+   }
+  ],
+  "steps": [
+   {
+    "title": "Elegí dónde pedirla",
+    "text": "Pedila en Midinero App o en el local Redpagos más cercano.",
+    "url": "https://www.midinero.com.uy/productos/midinero-tarjeta-prepaga-uruguay/"
+   },
+   {
+    "title": "Si es por la app, registrate",
+    "text": "Abrí Midinero App y elegí «Solicitá tu Midinero».",
+    "url": "https://www.midinero.com.uy/pedi-tu-tarjeta-midinero-desde-la-app/"
+   },
+   {
+    "title": "Presentá tu documento",
+    "text": "Llevá tu cédula o documento vigente; si sos menor, también el de tu padre, madre o tutor.",
+    "url": "https://www.midinero.com.uy/productos/midinero-tarjeta-prepaga-uruguay/"
+   },
+   {
+    "title": "Llevátela en el momento",
+    "text": "En Redpagos te entregan la tarjeta en minutos.",
+    "url": "https://www.midinero.com.uy/productos/midinero-tarjeta-prepaga-uruguay/"
+   },
+   {
+    "title": "Cargala",
+    "text": "Cargale pesos o dólares por transferencia o en Redpagos.",
+    "url": "https://www.midinero.com.uy/"
+   }
+  ],
+  "costs": [
+   {
+    "label": "Emisión y primer año",
+    "value": "Sin costo; después $ 297 + IVA por año",
+    "url": "https://www.midinero.com.uy/preguntas-frecuentes/"
+   },
+   {
+    "label": "Reposición",
+    "value": "Cargo por reimpresión a partir de la 3ª reposición",
+    "url": "https://www.midinero.com.uy/preguntas-frecuentes/"
+   },
+   {
+    "label": "Renovación al vencer",
+    "value": "Gratis, en cualquier Redpagos",
+    "url": "https://www.midinero.com.uy/preguntas-frecuentes/"
+   }
+  ],
+  "timing": {
+   "text": "Si la pedís en Redpagos te la entregan en el momento.",
+   "url": "https://www.midinero.com.uy/preguntas-frecuentes/"
+  },
+  "notFound": [
+   "No explica cómo llega el plástico cuando la pedís por la app (envío o retiro) ni en cuánto tiempo.",
+   "No pide ingreso mínimo ni constancia de domicilio según lo publicado; no aclara si exige residencia en Uruguay además del documento.",
+   "Una tarjeta asociada a pasaporte no se puede pedir en Redpagos como las demás (caso de pago de sueldos)."
+  ],
+  "checkedOn": "2026-12-01",
+  "fichaPath": "/tarjetas-de-debito-uruguay/midinero"
+ },
+ {
+  "id": "brou-debito",
+  "slug": "brou-debito",
+  "kind": "debito",
+  "name": "BROU Débito",
+  "heading": "de débito del BROU",
+  "issuer": "Banco de la República Oriental del Uruguay (BROU)",
+  "issuerShort": "el BROU",
+  "officialSite": "https://www.brou.com.uy/web/guest/personas/tarjetas/redbrou-visa/visa-institucional",
+  "summary": "La tarjeta de débito del BROU va asociada a una cuenta en el banco. La Visa Débito se pide por WhatsApp o por eBROU, y la Mastercard Débito por eBROU o en cualquier sucursal. La Visa Débito llega en 6 días hábiles a la sucursal que elijas.",
+  "domains": [
+   "brou.com.uy"
+  ],
+  "eligibility": [
+   {
+    "text": "Es una tarjeta asociada a tu cuenta en el BROU, así que primero necesitás tener una cuenta en el banco.",
+    "url": "https://www.brou.com.uy/web/guest/personas/tarjetas/debito-mastercard/brou-mastercard-debito"
+   },
+   {
+    "text": "Para operar con el banco presentás tu documento de identidad (original y fotocopia).",
+    "url": "https://www.brou.com.uy/personas/requisitos-para-operar-con-el-banco"
+   },
+   {
+    "text": "El banco puede pedirte un comprobante de ingresos o de tu actividad.",
+    "url": "https://www.brou.com.uy/personas/requisitos-para-operar-con-el-banco"
+   },
+   {
+    "text": "Los clientes nuevos extranjeros no residentes tienen que contratar un plazo fijo de al menos US$ 5.000, a 181 días como mínimo.",
+    "url": "https://www.brou.com.uy/personas/requisitos-para-operar-con-el-banco"
+   }
+  ],
+  "channels": [
+   {
+    "type": "whatsapp",
+    "label": "WhatsApp del BROU",
+    "href": "https://wa.me/59821996000",
+    "text": "La ficha de la Visa Débito ofrece pedirla por WhatsApp al 2 1996 000.",
+    "url": "https://www.brou.com.uy/web/guest/personas/tarjetas/redbrou-visa/visa-institucional"
+   },
+   {
+    "type": "online",
+    "label": "eBROU (banca por internet)",
+    "href": "https://www.brou.com.uy/ebrou",
+    "text": "En eBROU se pide con el botón «Contacto», arriba a la derecha: completás los datos y te llama el Centro de Contacto.",
+    "url": "https://www.asistencia.brou.com.uy/preguntas/categoria/tarjetas"
+   },
+   {
+    "type": "sucursal",
+    "label": "Sucursales y cajeros",
+    "href": "https://www.brou.com.uy/web/guest/institucional/sucursales-cajeros",
+    "text": "La Mastercard Débito se pide por eBROU o en cualquier sucursal.",
+    "url": "https://www.brou.com.uy/web/guest/personas/tarjetas/debito-mastercard/brou-mastercard-debito"
+   },
+   {
+    "type": "app",
+    "label": "App eBROU",
+    "href": "https://www.brou.com.uy/personas/app-ebrou",
+    "text": "Si la pedís a domicilio, la activás y le asignás el PIN desde la app eBROU.",
+    "url": "https://www.asistencia.brou.com.uy/preguntas/categoria/tarjetas"
+   }
+  ],
+  "steps": [
+   {
+    "title": "Abrí una cuenta en el BROU",
+    "text": "Si todavía no sos cliente, abrí una cuenta presentando tu documento de identidad.",
+    "url": "https://www.brou.com.uy/personas/requisitos-para-operar-con-el-banco"
+   },
+   {
+    "title": "Pedí la tarjeta",
+    "text": "Pedila por WhatsApp o por eBROU desde el botón «Contacto».",
+    "url": "https://www.asistencia.brou.com.uy/preguntas/categoria/tarjetas"
+   },
+   {
+    "title": "Completá los datos",
+    "text": "Completá el formulario y esperá que el Centro de Contacto te llame para cerrar el trámite.",
+    "url": "https://www.asistencia.brou.com.uy/preguntas/categoria/tarjetas"
+   },
+   {
+    "title": "Retirala en la sucursal",
+    "text": "La Visa Débito llega en 6 días hábiles a la sucursal que elegiste y queda ahí 60 días para que la retires.",
+    "url": "https://www.asistencia.brou.com.uy/preguntas/categoria/tarjetas"
+   },
+   {
+    "title": "Activala y asigná el PIN",
+    "text": "Si te llegó a domicilio, activala y asignale el PIN desde la app eBROU.",
+    "url": "https://www.asistencia.brou.com.uy/preguntas/categoria/tarjetas"
+   }
+  ],
+  "costs": [
+   {
+    "label": "Emisión Visa Débito",
+    "value": "45 UI",
+    "url": "https://www.asistencia.brou.com.uy/preguntas/categoria/tarjetas"
+   },
+   {
+    "label": "Tenencia Visa Débito",
+    "value": "20 UI por mes",
+    "url": "https://www.brou.com.uy/web/guest/personas/tarjetas/redbrou-visa/visa-institucional"
+   },
+   {
+    "label": "Renovación Visa Débito",
+    "value": "45 UI",
+    "url": "https://www.brou.com.uy/web/guest/personas/tarjetas/redbrou-visa/visa-institucional"
+   },
+   {
+    "label": "Emisión Mastercard Débito",
+    "value": "45 UI a partir del 4º plástico",
+    "url": "https://www.brou.com.uy/web/guest/personas/tarjetas/debito-mastercard/brou-mastercard-debito"
+   },
+   {
+    "label": "Tenencia y renovación Mastercard Débito",
+    "value": "Sin costo",
+    "url": "https://www.brou.com.uy/web/guest/personas/tarjetas/debito-mastercard/brou-mastercard-debito"
+   }
+  ],
+  "timing": {
+   "text": "La Visa Débito demora 6 días hábiles en llegar a la sucursal que elegiste, y queda ahí 60 días.",
+   "url": "https://www.asistencia.brou.com.uy/preguntas/categoria/tarjetas"
+  },
+  "notFound": [
+   "El BROU publica dos números de WhatsApp distintos para pedirla: 2 1996 000 (ficha de la Visa Débito) y 092 00 1996 (preguntas frecuentes).",
+   "No publica una edad mínima ni un ingreso mínimo para la tarjeta de débito; el comprobante de ingresos es «a requerimiento» del banco.",
+   "No publica un formulario web propio para pedir la tarjeta: el trámite en línea pasa por el botón «Contacto» de eBROU (requiere usuario).",
+   "No publica el plazo de entrega a domicilio de la Mastercard Débito."
+  ],
+  "checkedOn": "2026-12-01",
+  "fichaPath": "/tarjetas-de-debito-uruguay/brou-debito"
+ },
+ {
+  "id": "scotiabank-debito",
+  "slug": "scotiabank-debito",
+  "kind": "debito",
+  "name": "Scotiabank Visa Débito",
+  "heading": "de débito de Scotiabank",
+  "issuer": "Scotiabank Uruguay",
+  "issuerShort": "Scotiabank",
+  "officialSite": "https://www.scotiabank.com.uy/Personas/Cuentas/Productos/onboarding",
+  "summary": "La tarjeta de débito de Scotiabank viene con la cuenta, que se pide online con la cédula y el celular. Hay que ser mayor de 18 años, con documento uruguayo y residencia en Uruguay. La tarjeta llega en 72 horas al Redpagos que elijas.",
+  "domains": [
+   "scotiabank.com.uy",
+   "scotiabank.cl"
+  ],
+  "eligibility": [
+   {
+    "text": "Hay que ser mayor de 18 años, tener documento uruguayo y vivir en Uruguay.",
+    "url": "https://www.scotiabank.com.uy/Personas/Cuentas/Productos/cuenta-digital"
+   },
+   {
+    "text": "La Cuenta Digital pide un ingreso mínimo de $ 20.000 líquidos.",
+    "url": "https://www.scotiabank.com.uy/Personas/Cuentas/Productos/cuenta-digital"
+   },
+   {
+    "text": "No piden recibo de sueldo: en el formulario declarás tus ingresos.",
+    "url": "https://www.scotiabank.com.uy/Personas/Cuentas/Productos/cuenta-digital"
+   },
+   {
+    "text": "La Cuenta Go es para jóvenes de 18 a 30 años con documento uruguayo y residencia en Uruguay.",
+    "url": "https://www.scotiabank.com.uy/Personas/Cuentas/Cuentas-para-Jovenes/cuenta-go"
+   },
+   {
+    "text": "La apertura queda sujeta a la evaluación del banco.",
+    "url": "https://www.scotiabank.com.uy/Personas/Cuentas/Productos/cuenta-digital"
+   }
+  ],
+  "channels": [
+   {
+    "type": "online",
+    "label": "Formulario Hacete cliente",
+    "href": "https://banco.scotiabank.cl/mfe/uyonb/mfe-onboarding-unico-wpub-uy/",
+    "text": "La cuenta se pide online con la cédula y el celular.",
+    "url": "https://www.scotiabank.com.uy/Personas/Cuentas/Productos/onboarding"
+   },
+   {
+    "type": "sucursal",
+    "label": "Sucursales Scotiabank",
+    "href": "https://www.scotiabank.com.uy/Acerca-de/canales-de-atencion/sucursales",
+    "text": "Para abrir la cuenta junto a otro titular hay que ir a una sucursal.",
+    "url": "https://www.scotiabank.com.uy/Personas/Cuentas/Productos/cuenta-digital"
+   }
+  ],
+  "steps": [
+   {
+    "title": "Prepará cédula y celular",
+    "text": "Tené a mano la cédula vigente y el celular.",
+    "url": "https://www.scotiabank.com.uy/Personas/Cuentas/Productos/onboarding"
+   },
+   {
+    "title": "Completá el formulario",
+    "text": "Declará tus ingresos líquidos y el movimiento que esperás tener en la cuenta.",
+    "url": "https://www.scotiabank.com.uy/Personas/Cuentas/Productos/onboarding"
+   },
+   {
+    "title": "Esperá la evaluación",
+    "text": "El banco decide el tipo de cuenta según su evaluación y tus ingresos.",
+    "url": "https://www.scotiabank.com.uy/Personas/Cuentas/Productos/onboarding"
+   },
+   {
+    "title": "Creá contraseña y PIN",
+    "text": "Al terminar la solicitud creás la contraseña y el PIN para los canales digitales.",
+    "url": "https://www.scotiabank.com.uy/Personas/Cuentas/Productos/cuenta-digital"
+   },
+   {
+    "title": "Retirá la tarjeta en Redpagos",
+    "text": "La tarjeta llega al local de Redpagos que elegiste y te avisan por SMS.",
+    "url": "https://www.scotiabank.com.uy/Personas/Cuentas/Productos/cuenta-digital"
+   }
+  ],
+  "costs": [
+   {
+    "label": "Cuenta Digital",
+    "value": "Sin costo fijo; UI 13 si el saldo promedio baja de $ 5.000",
+    "url": "https://www.scotiabank.com.uy/Personas/Cuentas/Productos/cuenta-digital"
+   },
+   {
+    "label": "Cuenta Go (18 a 30 años)",
+    "value": "Sin costo fijo mensual",
+    "url": "https://www.scotiabank.com.uy/Personas/Cuentas/Cuentas-para-Jovenes/cuenta-go"
+   },
+   {
+    "label": "Tarjeta adicional",
+    "value": "UI 35 por mes",
+    "url": "https://www.scotiabank.com.uy/Personas/Cuentas/Productos/cuenta-digital"
+   }
+  ],
+  "timing": {
+   "text": "La tarjeta se envía al Redpagos que elijas en un plazo de 72 horas y te avisan por SMS.",
+   "url": "https://www.scotiabank.com.uy/Personas/Cuentas/Productos/cuenta-digital"
+  },
+  "notFound": [
+   "Scotiabank no tiene una página propia de la tarjeta de débito: se informa dentro de cada paquete de cuenta.",
+   "No admite abrir la cuenta online sin documento uruguayo ni sin residencia en Uruguay.",
+   "No publica si consulta el Clearing de informes."
+  ],
+  "checkedOn": "2026-12-01",
+  "fichaPath": "/tarjetas-de-debito-uruguay/scotiabank-debito"
+ },
+ {
+  "id": "santander-debito",
+  "slug": "santander-debito",
+  "kind": "debito",
+  "name": "Santander Visa Débito",
+  "heading": "de débito de Santander",
+  "issuer": "Banco Santander Uruguay",
+  "issuerShort": "Santander",
+  "officialSite": "https://www.santander.com.uy/todas-las-cuentas/soy-santander",
+  "summary": "La tarjeta de débito de Santander viene con la cuenta Soy Santander, para personas mayores de 18 años que cumplan las condiciones de aprobación del banco. Se pide online y te la mandan donde quieras; con cédula con chip también la podés imprimir en un Tótem del banco.",
+  "domains": [
+   "santander.com.uy"
+  ],
+  "eligibility": [
+   {
+    "text": "La cuenta Soy Santander es para personas físicas mayores de 18 años.",
+    "url": "https://www.santander.com.uy/todas-las-cuentas/soy-santander"
+   },
+   {
+    "text": "Hay que cumplir las condiciones de aprobación del banco.",
+    "url": "https://www.santander.com.uy/todas-las-cuentas/soy-santander"
+   },
+   {
+    "text": "La cartilla de la Cuenta Plus exige ser residente en Uruguay y no tener antecedentes.",
+    "url": "https://www.santander.com.uy/sites/default/files/2025-12/418%20y%20419%20-%20CARTILLA%20CUENTA%20PLUS%20-%20diciembre2025.pdf"
+   }
+  ],
+  "channels": [
+   {
+    "type": "online",
+    "label": "Solicitud de cuenta Soy",
+    "href": "https://misolicitud.santander.com.uy/vb/?productType=OBD",
+    "text": "La cuenta, con su tarjeta, se pide online y la tarjeta te la mandan donde quieras.",
+    "url": "https://www.santander.com.uy/todas-las-cuentas/soy-santander"
+   },
+   {
+    "type": "telefono",
+    "label": "Atención telefónica 132",
+    "href": "https://www.santander.com.uy/puntos-de-atencion",
+    "text": "Para consultas, Santander atiende en el 132 (desde el exterior, +598 2915 4411).",
+    "url": "https://www.santander.com.uy/todas-las-cuentas/soy-santander"
+   },
+   {
+    "type": "sucursal",
+    "label": "Tótem de emisión instantánea",
+    "href": "https://www.santander.com.uy/canales-de-atencion/Santander-Totem",
+    "text": "Con cédula con chip podés imprimir la tarjeta en un Tótem del banco.",
+    "url": "https://www.santander.com.uy/canales-de-atencion/Santander-Totem"
+   }
+  ],
+  "steps": [
+   {
+    "title": "Pedí la cuenta",
+    "text": "Completá la solicitud online de la cuenta Soy.",
+    "url": "https://www.santander.com.uy/todas-las-cuentas/soy-santander"
+   },
+   {
+    "title": "Esperá la aprobación",
+    "text": "El banco revisa que cumplas sus condiciones de aprobación.",
+    "url": "https://www.santander.com.uy/todas-las-cuentas/soy-santander"
+   },
+   {
+    "title": "Retirala en un Tótem (opcional)",
+    "text": "Si tenés cédula con chip, podés imprimirla en un Tótem; tu identidad se verifica con la huella dactilar.",
+    "url": "https://www.santander.com.uy/canales-de-atencion/Santander-Totem"
+   },
+   {
+    "title": "Llevate la tarjeta",
+    "text": "En el Tótem la tarjeta sale en el momento, lista para usar.",
+    "url": "https://www.santander.com.uy/canales-de-atencion/Santander-Totem"
+   }
+  ],
+  "costs": [
+   {
+    "label": "Clientes jóvenes",
+    "value": "Cuenta y tarjeta de débito gratis hasta los 26 años",
+    "url": "https://www.santander.com.uy/joven"
+   },
+   {
+    "label": "Después de la exoneración",
+    "value": "Costo bonificado si cobrás el sueldo o sos joven",
+    "url": "https://www.santander.com.uy/todas-las-cuentas/soy-santander"
+   },
+   {
+    "label": "Mantenimiento Cuenta Plus (manual de tarifas)",
+    "value": "1er año sin costo; después UI 120 por mes (UI 60 jóvenes o nómina)",
+    "url": "https://www.santander.com.uy/manual-de-tarifas"
+   }
+  ],
+  "timing": {
+   "text": "Si la imprimís en un Tótem, te la llevás en el momento.",
+   "url": "https://www.santander.com.uy/canales-de-atencion/Santander-Totem"
+  },
+  "notFound": [
+   "Fuera del formulario en línea, Santander no publica qué documentos pide para abrir la cuenta Soy.",
+   "El manual de tarifas no nombra la cuenta Soy Santander: el costo publicado es el de la Cuenta Plus.",
+   "No publica el plazo de entrega a domicilio de la tarjeta."
+  ],
+  "checkedOn": "2026-12-01",
+  "fichaPath": "/tarjetas-de-debito-uruguay/santander-debito"
+ },
+ {
+  "id": "mercado-pago",
+  "slug": "mercado-pago",
+  "kind": "debito",
+  "name": "Tarjeta prepaga Mercado Pago",
+  "heading": "de Mercado Pago",
+  "issuer": "MercadoPago Uruguay S.R.L.",
+  "issuerShort": "Mercado Pago",
+  "officialSite": "https://www.mercadopago.com.uy/cuenta",
+  "summary": "La tarjeta prepaga de Mercado Pago la piden quienes ya son usuarios de Mercado Pago: la cuenta se abre desde la app del celular. Al otorgártela tenés la tarjeta virtual en la app y la física se envía al domicilio que declaraste.",
+  "domains": [
+   "mercadopago.com.uy"
+  ],
+  "eligibility": [
+   {
+    "text": "La pueden pedir las personas y las empresas que ya son usuarias de Mercado Pago: primero necesitás tener cuenta.",
+    "url": "https://www.mercadopago.com.uy/ayuda/49992"
+   },
+   {
+    "text": "Los menores de edad no pueden registrarse en Mercado Pago.",
+    "url": "https://www.mercadopago.com.uy/ayuda/terminos-y-condiciones-uy_194"
+   },
+   {
+    "text": "Los datos que cargás al pedirla tienen que ser verdaderos, exactos y actualizados.",
+    "url": "https://www.mercadopago.com.uy/ayuda/49992"
+   }
+  ],
+  "channels": [
+   {
+    "type": "app",
+    "label": "Mercado Pago en Google Play",
+    "href": "https://play.google.com/store/apps/details?id=com.mercadopago.wallet",
+    "text": "La cuenta se abre desde la app de Mercado Pago en el celular; desde ahí pedís la tarjeta.",
+    "url": "https://www.mercadopago.com.uy/cuenta"
+   },
+   {
+    "type": "online",
+    "label": "Abrir cuenta gratis (registro web)",
+    "href": "https://www.mercadopago.com.uy/hub/registration/landing",
+    "text": "El sitio de Mercado Pago ofrece abrir la cuenta gratis.",
+    "url": "https://www.mercadopago.com.uy/cuenta"
+   }
+  ],
+  "steps": [
+   {
+    "title": "Abrí tu cuenta",
+    "text": "Registrate en Mercado Pago desde el celular.",
+    "url": "https://www.mercadopago.com.uy/cuenta"
+   },
+   {
+    "title": "Pedí la tarjeta",
+    "text": "Al pedirla accedés a la tarjeta virtual y a la física.",
+    "url": "https://www.mercadopago.com.uy/ayuda/49992"
+   },
+   {
+    "title": "Usá la virtual",
+    "text": "La virtual queda disponible en la app apenas te otorgan la tarjeta.",
+    "url": "https://www.mercadopago.com.uy/ayuda/49992"
+   },
+   {
+    "title": "Recibí la física",
+    "text": "La física se envía al domicilio que declaraste.",
+    "url": "https://www.mercadopago.com.uy/ayuda/49992"
+   },
+   {
+    "title": "Cargá saldo",
+    "text": "Cada compra se descuenta del saldo de tu cuenta Mercado Pago: si no alcanza, se rechaza.",
+    "url": "https://www.mercadopago.com.uy/ayuda/49992"
+   }
+  ],
+  "costs": [
+   {
+    "label": "Emisión y anualidad",
+    "value": "Gratis",
+    "url": "https://www.mercadopago.com.uy/cuenta"
+   },
+   {
+    "label": "Emisión y mantenimiento (tabla oficial)",
+    "value": "$ 0 la emisión y $ 0 el mantenimiento",
+    "url": "https://www.mercadopago.com.uy/ayuda/26442"
+   }
+  ],
+  "timing": null,
+  "notFound": [
+   "No publica en cuánto tiempo llega la tarjeta física al domicilio.",
+   "No publica requisitos de documento (cédula, residencia) para pedir la tarjeta: sólo exige ser usuario y cargar datos verdaderos."
+  ],
+  "checkedOn": "2026-12-01",
+  "fichaPath": "/tarjetas-de-debito-uruguay/mercado-pago"
+ },
+ {
+  "id": "brou-recompensa",
+  "slug": "brou-recompensa",
+  "kind": "credito",
+  "name": "BROU Recompensa Mastercard",
+  "heading": "BROU Recompensa",
+  "issuer": "Banco República (BROU)",
+  "issuerShort": "el BROU",
+  "officialSite": "https://www.brou.com.uy/web/guest/personas/tarjetas/mastercard/brou-recompensa",
+  "summary": "La BROU Recompensa la pide quien es mayor de 18 años, cobra al menos $ 15.000 líquidos por mes y es aceptado como cliente del BROU. Se pide por WhatsApp o en una sucursal, con cédula, comprobante de ingresos y constancia de domicilio.",
+  "domains": [
+   "brou.com.uy"
+  ],
+  "eligibility": [
+   {
+    "text": "Tenés que ser mayor de 18 años y cobrar al menos $ 15.000 líquidos por mes.",
+    "url": "https://www.brou.com.uy/web/guest/personas/tarjetas/master/productos"
+   },
+   {
+    "text": "Tenés que ser aceptado como cliente del BROU.",
+    "url": "https://www.brou.com.uy/web/guest/personas/tarjetas/master/productos"
+   },
+   {
+    "text": "Si sos empleado, necesitás 6 meses seguidos en tu trabajo actual.",
+    "url": "https://www.brou.com.uy/web/guest/personas/tarjetas/master/productos"
+   },
+   {
+    "text": "Si sos independiente, te piden 12 meses seguidos en la actividad.",
+    "url": "https://www.brou.com.uy/web/guest/personas/tarjetas/master/productos"
+   },
+   {
+    "text": "Si sos jubilado o pensionista, no te piden antigüedad.",
+    "url": "https://www.brou.com.uy/web/guest/personas/tarjetas/master/productos"
+   },
+   {
+    "text": "Tenés que presentar tu documento de identidad.",
+    "url": "https://www.brou.com.uy/web/guest/personas/tarjetas/master/productos"
+   },
+   {
+    "text": "Empleados, jubilados y pensionistas justifican ingresos con el último recibo.",
+    "url": "https://www.brou.com.uy/web/guest/personas/tarjetas/master/productos"
+   },
+   {
+    "text": "Independientes, profesionales y titulares de empresas presentan una certificación de ingresos firmada por contador.",
+    "url": "https://www.brou.com.uy/web/guest/personas/tarjetas/master/productos"
+   },
+   {
+    "text": "Constancia de domicilio: un estado de cuenta o factura de un servicio a tu nombre.",
+    "url": "https://www.brou.com.uy/web/guest/personas/tarjetas/master/productos"
+   },
+   {
+    "text": "Según el límite y lo que ya debas en el BROU, te pueden pedir el Estado de Responsabilidad.",
+    "url": "https://www.brou.com.uy/web/guest/personas/tarjetas/master/productos"
+   },
+   {
+    "text": "La aprobación depende de la evaluación crediticia y el banco puede pedir más documentos.",
+    "url": "https://www.brou.com.uy/web/guest/personas/tarjetas/master/productos"
+   }
+  ],
+  "channels": [
+   {
+    "type": "whatsapp",
+    "label": "WhatsApp del BROU (2 1996 000)",
+    "href": "https://api.whatsapp.com/send/?phone=59821996000&text=recompensa",
+    "text": "La ficha de la tarjeta ofrece pedirla por WhatsApp; el botón abre el chat del BROU.",
+    "url": "https://www.brou.com.uy/web/guest/personas/tarjetas/mastercard/brou-recompensa"
+   },
+   {
+    "type": "sucursal",
+    "label": "Sucursales del BROU",
+    "href": "https://www.brou.com.uy/web/guest/institucional/sucursales-cajeros",
+    "text": "Si no podés pedirla por canales digitales, andá a una sucursal con cédula, justificación de ingresos y constancia de domicilio.",
+    "url": "https://recompensa.brou.com.uy/credito-descubrila"
+   },
+   {
+    "type": "telefono",
+    "label": "Consultas al 1996 o por eBROU",
+    "href": "https://www.brou.com.uy/web/guest/personas/tarjetas/master/productos",
+    "text": "Si tu situación laboral no entra en los casos de antigüedad publicados, el BROU pide consultar por eBROU o al 1996.",
+    "url": "https://www.brou.com.uy/web/guest/personas/tarjetas/master/productos"
+   }
+  ],
+  "steps": [
+   {
+    "title": "Juntá los papeles",
+    "text": "Prepará cédula, justificación de ingresos y constancia de domicilio a tu nombre.",
+    "url": "https://www.brou.com.uy/web/guest/personas/tarjetas/master/productos"
+   },
+   {
+    "title": "Si no sos cliente, vinculate",
+    "text": "Completá la Solicitud de vinculación comercial del BROU.",
+    "url": "https://www.brou.com.uy/web/guest/personas/tarjetas/master/productos"
+   },
+   {
+    "title": "Pedila",
+    "text": "Hacé la solicitud por WhatsApp o, si no podés por canales digitales, en una sucursal.",
+    "url": "https://www.brou.com.uy/web/guest/personas/tarjetas/mastercard/brou-recompensa"
+   },
+   {
+    "title": "Esperá la aprobación",
+    "text": "El BROU evalúa tu crédito y puede pedirte documentos extra.",
+    "url": "https://www.brou.com.uy/web/guest/personas/tarjetas/master/productos"
+   },
+   {
+    "title": "Retirala en persona",
+    "text": "Si la pediste por canales digitales, la retirás en el corresponsal que elegiste al pedirla, que después no se puede cambiar.",
+    "url": "https://recompensa.brou.com.uy/credito-descubrila"
+   },
+   {
+    "title": "Habilitala",
+    "text": "La que pediste en sucursal ya viene habilitada; la pedida por canales digitales se habilita llamando al 2904 1901 antes del primer uso.",
+    "url": "https://recompensa.brou.com.uy/credito-habilitala"
+   },
+   {
+    "title": "Empezá a sumar puntos",
+    "text": "No hay que adherirse al programa: con la tarjeta BROU Recompensa ya generás puntos.",
+    "url": "https://www.asistencia.brou.com.uy/preguntas/categoria/programa-de-puntos-brou-recompensa"
+   }
+  ],
+  "costs": [
+   {
+    "label": "Emisión y primer año",
+    "value": "Sin costo ($ 0)",
+    "url": "https://www.brou.com.uy/personas/tarjetas/costos-y-exoneraciones-visa-y-master/credito"
+   },
+   {
+    "label": "Cargo anual Internacional",
+    "value": "$ 1.200 + IVA ($ 1.464 con IVA)",
+    "url": "https://www.brou.com.uy/personas/tarjetas/costos-y-exoneraciones-visa-y-master/credito"
+   },
+   {
+    "label": "Cargo anual Oro",
+    "value": "$ 2.700 + IVA ($ 3.294 con IVA)",
+    "url": "https://www.brou.com.uy/personas/tarjetas/costos-y-exoneraciones-visa-y-master/credito"
+   },
+   {
+    "label": "Forma de cobro",
+    "value": "En 3 cuotas mensuales iguales",
+    "url": "https://www.brou.com.uy/personas/tarjetas/costos-y-exoneraciones-visa-y-master/credito"
+   },
+   {
+    "label": "Bonificación por consumo",
+    "value": "Internacional y Oro: 50 % con consumo promedio de $ 25.000 a $ 35.000 por mes, 100 % desde $ 35.000",
+    "url": "https://www.brou.com.uy/personas/tarjetas/costos-y-exoneraciones-visa-y-master/credito"
+   },
+   {
+    "label": "Tarjetas adicionales",
+    "value": "Sin costo",
+    "url": "https://www.brou.com.uy/personas/tarjetas/costos-y-exoneraciones-visa-y-master/credito"
+   }
+  ],
+  "timing": null,
+  "notFound": [
+   "El BROU no publica cuánto demora en emitir una tarjeta de crédito (sólo publica plazos para la de débito).",
+   "No hay formulario web de solicitud: la página de la tarjeta lleva a WhatsApp, que es la vía digital.",
+   "No publica si acepta extranjeros residentes ni documentos distintos de la cédula."
+  ],
+  "checkedOn": "2026-12-01",
+  "fichaPath": "/tarjetas-de-credito-uruguay/brou-recompensa"
+ },
+ {
+  "id": "club-tienda-inglesa-puntos",
+  "slug": "tienda-inglesa-puntos",
+  "kind": "credito",
+  "name": "Tienda Inglesa Puntos",
+  "heading": "de Tienda Inglesa",
+  "issuer": "Scotiabank Uruguay",
+  "issuerShort": "Scotiabank",
+  "officialSite": "https://www.scotiabank.com.uy/Personas/Tarjetas/Programas-de-premios/club-card",
+  "summary": "La tarjeta de crédito de Tienda Inglesa es la Club Card que emite Scotiabank: se pide en el formulario online del banco, eligiendo Club Card como programa de fidelidad. La Visa Internacional pide un ingreso mínimo de $ 30.000, la Platinum $ 50.000 y la Infinite $ 100.000.",
+  "domains": [
+   "scotiabank.com.uy"
+  ],
+  "eligibility": [
+   {
+    "text": "Para la Visa Internacional Club Card piden un ingreso mínimo de $ 30.000.",
+    "url": "https://www.scotiabank.com.uy/Personas/Tarjetas/Programas-de-premios/club-card"
+   },
+   {
+    "text": "La Visa Platinum Club Card pide $50.000 de ingreso mínimo.",
+    "url": "https://www.scotiabank.com.uy/Personas/Tarjetas/Programas-de-premios/club-card"
+   },
+   {
+    "text": "La Visa Infinite Club Card pide $100.000 de ingreso mínimo.",
+    "url": "https://www.scotiabank.com.uy/Personas/Tarjetas/Programas-de-premios/club-card"
+   },
+   {
+    "text": "El formulario pide ser mayor de 18 años.",
+    "url": "https://www.scotiabank.com.uy/Personas/Tarjetas/solicitud"
+   }
+  ],
+  "channels": [
+   {
+    "type": "online",
+    "label": "Formulario de solicitud de tarjeta de crédito",
+    "href": "https://www.scotiabank.com.uy/Personas/Tarjetas/solicitud",
+    "text": "Completás tus datos y elegís Club Card como programa de fidelidad.",
+    "url": "https://www.scotiabank.com.uy/Personas/Tarjetas/solicitud"
+   }
+  ],
+  "steps": [
+   {
+    "title": "Elegí la Club Card",
+    "text": "Con las tarjetas Club Card de Scotiabank, tus compras en Tienda Inglesa generan puntos dobles todos los días.",
+    "url": "https://www.scotiabank.com.uy/Personas/Tarjetas/Programas-de-premios/club-card"
+   },
+   {
+    "title": "Completá el formulario",
+    "text": "Completá el formulario con tus datos personales (nombre, apellido, cédula, fecha de nacimiento y correo) y elegí Club Card como programa de fidelidad.",
+    "url": "https://www.scotiabank.com.uy/Personas/Tarjetas/solicitud"
+   },
+   {
+    "title": "Esperá la aprobación",
+    "text": "El banco evalúa tu solicitud; la tarjeta queda sujeta a aprobación crediticia.",
+    "url": "https://www.scotiabank.com.uy/Personas/Tarjetas/solicitud"
+   },
+   {
+    "title": "Empezá a sumar puntos",
+    "text": "Si tu tarjeta es Club Card, ya estás adherido al programa.",
+    "url": "https://www.scotiabank.com.uy/Personas/Tarjetas/Programas-de-premios/club-card"
+   }
+  ],
+  "costs": [
+   {
+    "label": "Primer año",
+    "value": "Gratis el primer año",
+    "url": "https://www.scotiabank.com.uy/Personas/Tarjetas/Programas-de-premios/club-card"
+   }
+  ],
+  "timing": null,
+  "notFound": [
+   "Tienda Inglesa no publica en su propio sitio cómo pedir la tarjeta: la solicitud es del banco emisor, Scotiabank.",
+   "No publica el costo anual a partir del segundo año en la página de Club Card.",
+   "No publica cuánto tarda la aprobación ni la entrega.",
+   "No publica requisitos de antigüedad laboral ni de residencia para extranjeros."
+  ],
+  "checkedOn": "2026-12-01",
+  "fichaPath": "/tarjetas-de-credito-uruguay/tienda-inglesa-puntos"
+ },
+ {
+  "id": "scotia-puntos",
+  "slug": "scotia-puntos",
+  "kind": "credito",
+  "name": "Scotia Puntos",
+  "heading": "Scotia Puntos",
+  "issuer": "Scotiabank Uruguay",
+  "issuerShort": "Scotiabank",
+  "officialSite": "https://www.scotiabank.com.uy/Personas/ScotiaPuntos/home",
+  "summary": "Scotia Puntos se elige al pedir una tarjeta de crédito de Scotiabank en su formulario online. La Visa o Mastercard Internacional pide un ingreso mínimo de $ 30.000, la Platinum $ 50.000 y la Infinite $ 100.000, y la tarjeta queda sujeta a aprobación crediticia.",
+  "domains": [
+   "scotiabank.com.uy",
+   "scotiabank.com"
+  ],
+  "eligibility": [
+   {
+    "text": "El formulario pide ser mayor de 18 años.",
+    "url": "https://arm9.scotiabank.com/LF004AB394U/UY"
+   },
+   {
+    "text": "Pide un ingreso mínimo de $ 30.000 para la Visa o Mastercard Internacional.",
+    "url": "https://www.scotiabank.com.uy/Personas/ScotiaPuntos/home"
+   },
+   {
+    "text": "Para la Visa Platinum el ingreso mínimo es $ 50.000.",
+    "url": "https://www.scotiabank.com.uy/Personas/ScotiaPuntos/home"
+   },
+   {
+    "text": "Para la Visa Infinite el ingreso mínimo es $ 100.000.",
+    "url": "https://www.scotiabank.com.uy/Personas/ScotiaPuntos/home"
+   },
+   {
+    "text": "Está sujeta a aprobación crediticia: el banco evalúa tu solicitud antes de emitirla.",
+    "url": "https://arm9.scotiabank.com/LF004AB394U/UY"
+   },
+   {
+    "text": "Con la Visa Internacional podés optar por Scotia Puntos o por Club Card.",
+    "url": "https://www.scotiabank.com.uy/Personas/Tarjetas/Tipos-de-tarjetas/visa/visa-internacional"
+   }
+  ],
+  "channels": [
+   {
+    "type": "online",
+    "label": "Formulario de solicitud de tarjeta",
+    "href": "https://arm9.scotiabank.com/LF004AB394U/UY",
+    "text": "Es el formulario de solicitud de tarjetas de crédito de Scotiabank; ahí elegís Scotiapuntos como programa de fidelidad.",
+    "url": "https://arm9.scotiabank.com/LF004AB394U/UY"
+   }
+  ],
+  "steps": [
+   {
+    "title": "Elegí la tarjeta",
+    "text": "Elegí la tarjeta de crédito y el programa de puntos que más se adapte a vos.",
+    "url": "https://www.scotiabank.com.uy/Personas/Tarjetas/Programas-de-premios/home-tarjetas"
+   },
+   {
+    "title": "Completá el formulario",
+    "text": "Completá el formulario con tus datos personales (nombre, apellido, cédula, fecha de nacimiento y correo) y elegí el programa de fidelidad.",
+    "url": "https://arm9.scotiabank.com/LF004AB394U/UY"
+   },
+   {
+    "title": "Esperá la aprobación",
+    "text": "La tarjeta queda sujeta a aprobación crediticia.",
+    "url": "https://arm9.scotiabank.com/LF004AB394U/UY"
+   },
+   {
+    "title": "Usá la App Scotia Móvil",
+    "text": "Con la tarjeta emitida, los puntos se consultan y se canjean desde la app Scotia Móvil.",
+    "url": "https://www.scotiabank.com.uy/Personas/ScotiaPuntos/home"
+   }
+  ],
+  "costs": [
+   {
+    "label": "Cargo anual (primer año)",
+    "value": "Sin costo el primer año",
+    "url": "https://cdn.aglty.io/scotiabank-uruguay/cartillas-condiciones-de-productos/bp/2026/11-noviembre/10-actualizacion-cartillas/F2540_20261111_TARJETAS_DE_CREDITO_PERSONAS_FISICAS.pdf"
+   },
+   {
+    "label": "Cargo anual Visa y Mastercard (cartilla)",
+    "value": "Internacional UI 1.000, Platinum UI 1.250 e Infinite UI 1.600, IVA incluido; el primer año sin costo",
+    "url": "https://cdn.aglty.io/scotiabank-uruguay/cartillas-condiciones-de-productos/bp/2026/11-noviembre/10-actualizacion-cartillas/F2540_20261111_TARJETAS_DE_CREDITO_PERSONAS_FISICAS.pdf"
+   },
+   {
+    "label": "Adicionales",
+    "value": "Sin costo",
+    "url": "https://www.scotiabank.com.uy/Personas/Tarjetas/Tipos-de-tarjetas/visa/visa-internacional"
+   }
+  ],
+  "timing": null,
+  "notFound": [
+   "Scotiabank no publica qué documentos pide (comprobante de domicilio, recibo de sueldo) ni la antigüedad laboral mínima.",
+   "No publica si hace falta ser cliente o tener cuenta en el banco para pedir la tarjeta.",
+   "No publica cuánto demora la respuesta ni la entrega de la tarjeta, ni cómo se entrega.",
+   "No publica si acepta extranjeros residentes ni qué documento de identidad sirve además de la cédula.",
+   "La página de Scotia Puntos no publica un costo de emisión aparte del cargo anual de la cartilla."
+  ],
+  "checkedOn": "2026-12-01",
+  "fichaPath": "/tarjetas-de-credito-uruguay/scotia-puntos"
+ },
+ {
+  "id": "santander-soy-santander-puntos",
+  "slug": "soy-santander-puntos",
+  "kind": "credito",
+  "name": "Soy Santander",
+  "heading": "Soy Santander",
+  "issuer": "Banco Santander Uruguay",
+  "issuerShort": "Santander",
+  "officialSite": "https://www.santander.com.uy/todas-las-tarjetas/tarjeta-soy-santander",
+  "summary": "La tarjeta de crédito Soy Santander es para personas mayores de 18 años que cumplan las condiciones de aprobación del banco; la Platinum pide ingresos de más de $ 70.000 por mes. Se pide online o al 132, y con cédula con chip la imprimís en un tótem.",
+  "domains": [
+   "santander.com.uy"
+  ],
+  "eligibility": [
+   {
+    "text": "Es para personas físicas mayores de 18 años al momento de otorgarla.",
+    "url": "https://www.santander.com.uy/todas-las-tarjetas/tarjeta-soy-santander"
+   },
+   {
+    "text": "Tenés que cumplir las condiciones de aprobación del banco.",
+    "url": "https://www.santander.com.uy/todas-las-tarjetas/tarjeta-soy-santander"
+   },
+   {
+    "text": "La Soy Platinum pide ingresos líquidos de más de $ 70.000 por mes.",
+    "url": "https://www.santander.com.uy/todas-las-tarjetas/tarjeta-soy-santander"
+   },
+   {
+    "text": "Para imprimirla en un tótem, tu identidad se verifica con la huella dactilar.",
+    "url": "https://www.santander.com.uy/canales-de-atencion/Santander-Totem"
+   }
+  ],
+  "channels": [
+   {
+    "type": "online",
+    "label": "Solicitud online de la tarjeta Soy",
+    "href": "https://misolicitud.santander.com.uy/vb/?productType=OBT&affinity=1",
+    "text": "Es el destino del botón «Solicitar tarjeta Soy»; después la retirás en un tótem o te la mandan donde quieras.",
+    "url": "https://www.santander.com.uy/todas-las-tarjetas/tarjeta-soy-santander"
+   },
+   {
+    "type": "telefono",
+    "label": "Pedido por teléfono al 132",
+    "href": "https://www.santander.com.uy/canales-de-atencion/Santander-Totem",
+    "text": "También la podés pedir llamando al 132 y, si tenés cédula con chip, imprimirla en el tótem más cercano.",
+    "url": "https://www.santander.com.uy/canales-de-atencion/Santander-Totem"
+   },
+   {
+    "type": "sucursal",
+    "label": "Tótems y puntos de atención",
+    "href": "https://www.santander.com.uy/puntos-de-atencion",
+    "text": "En los tótems de emisión podés pedir tu tarjeta de crédito o débito e imprimirla sin esperas, en horario extendido.",
+    "url": "https://www.santander.com.uy/canales-de-atencion/Santander-Totem"
+   }
+  ],
+  "steps": [
+   {
+    "title": "Pedila online o al 132",
+    "text": "Completá la solicitud desde el botón «Solicitar tarjeta Soy» o llamá al 132.",
+    "url": "https://www.santander.com.uy/canales-de-atencion/Santander-Totem"
+   },
+   {
+    "title": "Esperá la aprobación",
+    "text": "El banco revisa que cumplas sus condiciones de aprobación.",
+    "url": "https://www.santander.com.uy/todas-las-tarjetas/tarjeta-soy-santander"
+   },
+   {
+    "title": "Buscá un tótem",
+    "text": "Si tenés cédula con chip, andá al tótem más cercano: una tarjeta pedida online también se imprime ahí.",
+    "url": "https://www.santander.com.uy/canales-de-atencion/Santander-Totem"
+   },
+   {
+    "title": "Identificate con cédula y huella",
+    "text": "En el tótem ingresá la cédula y tu huella digital y seguí las instrucciones.",
+    "url": "https://www.santander.com.uy/canales-de-atencion/Santander-Totem"
+   },
+   {
+    "title": "Llevátela en el momento",
+    "text": "La tarjeta sale impresa en el momento, lista para usar.",
+    "url": "https://www.santander.com.uy/canales-de-atencion/Santander-Totem"
+   }
+  ],
+  "costs": [
+   {
+    "label": "Primer año y adicionales",
+    "value": "Primer año gratis; adicionales sin costo",
+    "url": "https://www.santander.com.uy/todas-las-tarjetas/tarjeta-soy-santander"
+   },
+   {
+    "label": "Modalidad de cobro",
+    "value": "El cargo anual se cobra en 3 cuotas seguidas sin recargo",
+    "url": "https://www.santander.com.uy/manual-de-tarifas"
+   },
+   {
+    "label": "Administración anual Internacional",
+    "value": "UI 895 IVA incluido",
+    "url": "https://www.santander.com.uy/manual-de-tarifas"
+   },
+   {
+    "label": "Administración anual Platinum",
+    "value": "UI 1085 IVA incluido",
+    "url": "https://www.santander.com.uy/manual-de-tarifas"
+   },
+   {
+    "label": "Internacional Soy (manual de tarifas)",
+    "value": "Primer año sin costo; desde la renovación, 50 % del costo anual",
+    "url": "https://www.santander.com.uy/manual-de-tarifas"
+   }
+  ],
+  "timing": {
+   "text": "Si la imprimís en un tótem, la tarjeta puede tardar hasta una hora en quedar disponible después de pedir la impresión.",
+   "url": "https://www.santander.com.uy/canales-de-atencion/Santander-Totem"
+  },
+  "notFound": [
+   "Santander no publica la lista de documentos que pide (comprobante de domicilio, recibo de sueldo) ni la antigüedad laboral mínima.",
+   "No publica un ingreso mínimo para la Soy Internacional (sólo para la Platinum).",
+   "No publica si hay que abrir una cuenta en el banco para obtener la tarjeta.",
+   "No publica cuánto demora la aprobación ni el envío a domicilio.",
+   "No publica si acepta extranjeros residentes."
+  ],
+  "checkedOn": "2026-12-01",
+  "fichaPath": "/tarjetas-de-credito-uruguay/soy-santander-puntos"
+ },
+ {
+  "id": "bbva-puntos-bbva",
+  "slug": "puntos-bbva",
+  "kind": "credito",
+  "name": "Puntos BBVA",
+  "heading": "de crédito de BBVA",
+  "issuer": "BBVA Uruguay",
+  "issuerShort": "BBVA",
+  "officialSite": "https://www.bbva.com.uy/personas/productos/tarjetas/programa-de-beneficios.html",
+  "summary": "Todas las tarjetas de crédito Visa y Mastercard de BBVA suman Puntos BBVA, salvo excepciones como las corporativas. La Visa Internacional pide tener de 18 a 79 años, un ingreso líquido de $ 10.000 y no tener antecedentes negativos en el Clearing. Se pide online sin ser cliente, por teléfono o en una sucursal.",
+  "domains": [
+   "bbva.com.uy"
+  ],
+  "eligibility": [
+   {
+    "text": "Para la Visa Internacional tenés que tener entre 18 y 79 años.",
+    "url": "https://www.bbva.com.uy/personas/productos/tarjetas/tarjeta-de-credito/tarjetas-visa/visa-internacional.html"
+   },
+   {
+    "text": "No tenés que tener antecedentes negativos en el Clearing ni en el BCU, ni ser deudor alimentario.",
+    "url": "https://www.bbva.com.uy/personas/productos/tarjetas/tarjeta-de-credito/tarjetas-visa/visa-internacional.html"
+   },
+   {
+    "text": "La Visa Internacional pide un ingreso líquido mínimo de $ 10.000.",
+    "url": "https://www.bbva.com.uy/personas/productos/tarjetas/tarjeta-de-credito/tarjetas-visa/visa-internacional.html"
+   },
+   {
+    "text": "Pide un año de antigüedad laboral si sos dependiente o profesional, y tres si sos independiente.",
+    "url": "https://www.bbva.com.uy/personas/productos/tarjetas/tarjeta-de-credito/tarjetas-visa/visa-internacional.html"
+   },
+   {
+    "text": "Piden constancia de domicilio sin multas ni recargos (de un ente público, TV cable, sociedad médica o estado de cuenta de otro banco).",
+    "url": "https://www.bbva.com.uy/personas/productos/tarjetas/tarjeta-de-credito/tarjetas-visa/visa-internacional.html"
+   },
+   {
+    "text": "Si tus ingresos son variables, te piden los últimos tres recibos de sueldo (si son fijos, el último).",
+    "url": "https://www.bbva.com.uy/personas/productos/tarjetas/tarjeta-de-credito/tarjetas-visa/visa-internacional.html"
+   },
+   {
+    "text": "Los independientes presentan un certificado de ingresos firmado por contador o escribano.",
+    "url": "https://www.bbva.com.uy/personas/productos/tarjetas/tarjeta-de-credito/tarjetas-visa/visa-internacional.html"
+   },
+   {
+    "text": "Como alternativa para acreditar ingresos aceptan el estado de cuenta de otra tarjeta bancaria o un depósito en garantía.",
+    "url": "https://www.bbva.com.uy/personas/productos/tarjetas/tarjeta-de-credito/tarjetas-visa/visa-internacional.html"
+   },
+   {
+    "text": "La Mastercard Black, la de mayor categoría, pide $ 100.000 de ingreso mínimo.",
+    "url": "https://www.bbva.com.uy/personas/productos/tarjetas/tarjeta-de-credito/tarjetas-mastercard-/mastercard-black.html"
+   },
+   {
+    "text": "Suman Puntos BBVA todas las tarjetas de crédito Visa y Mastercard de BBVA, salvo excepciones como las corporativas.",
+    "url": "https://www.bbva.com.uy/personas/productos/tarjetas/programa-de-beneficios.html"
+   }
+  ],
+  "channels": [
+   {
+    "type": "online",
+    "label": "Solicitud online de tarjeta de crédito",
+    "href": "https://bbvanet.bbva.com.uy/WebInst/Ticket/Ticket/SolicitudTDC_CI/?ruta=&from=PuntosBBVA",
+    "text": "El botón «Quiero una tarjeta» de la página de Puntos BBVA abre esta solicitud; también se pide desde la web sin ser cliente.",
+    "url": "https://www.bbva.com.uy/personas/productos/tarjetas/tarjeta-de-credito.html"
+   },
+   {
+    "type": "app",
+    "label": "App BBVA Uruguay (clientes)",
+    "href": "https://play.google.com/store/apps/details?id=com.bbva.glomo.uy",
+    "text": "Si ya sos cliente, la pedís desde la app o BBVA net: en Posición Global, «contratar producto», tarjeta de crédito.",
+    "url": "https://www.bbva.com.uy/personas/productos/tarjetas/tarjeta-de-credito.html"
+   },
+   {
+    "type": "telefono",
+    "label": "Solicitud telefónica 0800 2288",
+    "href": "https://www.bbva.com.uy/personas/productos/tarjetas/tarjeta-de-credito/tarjetas-visa/visa-internacional.html",
+    "text": "También se pide por teléfono al 0800 2288, de lunes a viernes de 9 a 21 y los sábados de 9 a 13.",
+    "url": "https://www.bbva.com.uy/personas/productos/tarjetas/tarjeta-de-credito/tarjetas-visa/visa-internacional.html"
+   },
+   {
+    "type": "sucursal",
+    "label": "Sucursales BBVA",
+    "href": "https://www.bbva.com.uy/personas/atencion-al-cliente/oficinas-y-cajeros.html",
+    "text": "En una sucursal un ejecutivo de cuenta recibe la documentación y procesa la solicitud.",
+    "url": "https://www.bbva.com.uy/personas/productos/tarjetas/tarjeta-de-credito/tarjetas-visa/visa-internacional.html"
+   }
+  ],
+  "steps": [
+   {
+    "title": "Reuní la documentación",
+    "text": "Tené a mano cédula, constancia de domicilio y recibo de sueldo o certificado de ingresos.",
+    "url": "https://www.bbva.com.uy/personas/productos/tarjetas/tarjeta-de-credito/tarjetas-visa/visa-internacional.html"
+   },
+   {
+    "title": "Completá la solicitud",
+    "text": "En la web entrá a Tarjetas, Solicitar tarjeta, completá los datos y confirmá; o pedila en una sucursal.",
+    "url": "https://www.bbva.com.uy/personas/productos/tarjetas/tarjeta-de-credito/tarjetas-visa/visa-internacional.html"
+   },
+   {
+    "title": "Esperá la aprobación",
+    "text": "La tarjeta está sujeta a aprobación crediticia y al cumplimiento de condiciones.",
+    "url": "https://www.bbva.com.uy/personas/productos/tarjetas/tarjeta-de-credito/tarjetas-visa/visa-internacional.html"
+   },
+   {
+    "title": "Recibila en tu domicilio",
+    "text": "La tarjeta llega a tu casa; la puede recibir cualquier mayor de 18 en la dirección original de envío.",
+    "url": "https://www.bbva.com.uy/personas/productos/tarjetas/tarjeta-de-credito/tarjetas-visa/visa-internacional.html"
+   },
+   {
+    "title": "Activala por teléfono",
+    "text": "Llamá al 1929, opción 1 (tarjetas de crédito) y luego opción 3 (activación).",
+    "url": "https://www.bbva.com.uy/personas/productos/tarjetas/tarjeta-de-credito/tarjetas-visa/visa-internacional.html"
+   },
+   {
+    "title": "Sumás puntos sin trámite",
+    "text": "El programa es gratis y no hay que adherirse: con la tarjeta ya acumulás.",
+    "url": "https://www.bbva.com.uy/personas/productos/tarjetas/programa-de-beneficios.html"
+   }
+  ],
+  "costs": [
+   {
+    "label": "Emisión",
+    "value": "Gratis (primer año sin costo)",
+    "url": "https://www.bbva.com.uy/content/dam/public-web/uruguay/documents/NuevoTarifario2024.pdf"
+   },
+   {
+    "label": "Costo anual Visa Internacional",
+    "value": "743 UI IVA incluido después del primer año",
+    "url": "https://www.bbva.com.uy/personas/productos/tarjetas/tarjeta-de-credito/tarjetas-visa/visa-internacional.html"
+   },
+   {
+    "label": "Costo anual si cobrás el sueldo en BBVA",
+    "value": "372 UI IVA incluido (Visa Internacional)",
+    "url": "https://www.bbva.com.uy/personas/productos/tarjetas/tarjeta-de-credito/tarjetas-visa/visa-internacional.html"
+   },
+   {
+    "label": "Adicionales",
+    "value": "De 2 a 9 sin costo",
+    "url": "https://www.bbva.com.uy/personas/productos/tarjetas/tarjeta-de-credito/tarjetas-visa/visa-internacional.html"
+   },
+   {
+    "label": "Programa de puntos",
+    "value": "Gratis",
+    "url": "https://www.bbva.com.uy/personas/productos/tarjetas/programa-de-beneficios.html"
+   }
+  ],
+  "timing": null,
+  "notFound": [
+   "BBVA no publica en cuántos días aprueba la solicitud ni en cuántos días llega la tarjeta a domicilio.",
+   "No publica si acepta extranjeros residentes ni con qué documento, más allá de «Cédula de Identidad».",
+   "La página de solicitud no lista requisitos propios: los requisitos citados son los de la Visa Internacional (y el ingreso de la Mastercard Black)."
+  ],
+  "checkedOn": "2026-12-01",
+  "fichaPath": "/tarjetas-de-credito-uruguay/puntos-bbva"
+ },
+ {
+  "id": "bbva-comunidad-plus",
+  "slug": "bbva-comunidad-plus",
+  "kind": "credito",
+  "name": "BBVA Comunidad Plus",
+  "heading": "BBVA Comunidad Plus",
+  "issuer": "BBVA Uruguay (con GDN Uruguay: TaTa, BAS y Multi Ahorro Hogar)",
+  "issuerShort": "BBVA",
+  "officialSite": "https://www.bbva.com/es/uy/economia-y-finanzas/bbva-y-gdn-uruguay-lanzan-una-tarjeta-de-credito-con-beneficios-especiales/",
+  "summary": "La BBVA Comunidad Plus se pide con la cédula vigente, desde la app de BBVA o en un local de TaTa, BAS o Multi Ahorro Hogar, y se retira en esos mismos locales.",
+  "domains": [
+   "bbva.com.uy",
+   "bbva.com"
+  ],
+  "eligibility": [
+   {
+    "text": "Se pide con la cédula de identidad vigente y en buen estado.",
+    "url": "https://www.bbva.com/es/uy/economia-y-finanzas/bbva-y-gdn-uruguay-lanzan-una-tarjeta-de-credito-con-beneficios-especiales/"
+   },
+   {
+    "text": "Para las tarjetas de crédito de BBVA en general, no tenés que tener antecedentes negativos en el Clearing ni en el BCU, ni ser deudor alimentario.",
+    "url": "https://www.bbva.com.uy/personas/productos/tarjetas/tarjeta-de-credito/tarjetas-visa/visa-internacional.html"
+   }
+  ],
+  "channels": [
+   {
+    "type": "app",
+    "label": "App BBVA Uruguay",
+    "href": "https://play.google.com/store/apps/details?id=com.bbva.glomo.uy",
+    "text": "Se puede pedir desde la aplicación de BBVA.",
+    "url": "https://www.bbva.com/es/uy/economia-y-finanzas/bbva-y-gdn-uruguay-lanzan-una-tarjeta-de-credito-con-beneficios-especiales/"
+   },
+   {
+    "type": "sucursal",
+    "label": "Locales TaTa, BAS y Multi Ahorro Hogar",
+    "href": "https://www.bbva.com/es/uy/economia-y-finanzas/bbva-y-gdn-uruguay-lanzan-una-tarjeta-de-credito-con-beneficios-especiales/",
+    "text": "También se pide en cualquier local de TaTa, BAS o Multi Ahorro Hogar, y se retira en esos mismos locales.",
+    "url": "https://www.bbva.com/es/uy/economia-y-finanzas/bbva-y-gdn-uruguay-lanzan-una-tarjeta-de-credito-con-beneficios-especiales/"
+   },
+   {
+    "type": "online",
+    "label": "Solicitud de tarjeta en la web de BBVA",
+    "href": "https://www.bbva.com.uy/personas/productos/tarjetas/tarjeta-de-credito/solicitar-tarjeta.html",
+    "text": "Sin ser cliente, se pide desde cualquier botón «Solicitar tarjeta» de la web de BBVA.",
+    "url": "https://www.bbva.com.uy/personas/productos/tarjetas/tarjeta-de-credito.html"
+   }
+  ],
+  "steps": [
+   {
+    "title": "Tené la cédula vigente",
+    "text": "Lo único que BBVA menciona para pedirla es la cédula de identidad vigente y en buen estado.",
+    "url": "https://www.bbva.com/es/uy/economia-y-finanzas/bbva-y-gdn-uruguay-lanzan-una-tarjeta-de-credito-con-beneficios-especiales/"
+   },
+   {
+    "title": "Pedila en la app o en un local",
+    "text": "Hacé la solicitud en la app de BBVA o en un local de TaTa, BAS o Multi Ahorro Hogar.",
+    "url": "https://www.bbva.com/es/uy/economia-y-finanzas/bbva-y-gdn-uruguay-lanzan-una-tarjeta-de-credito-con-beneficios-especiales/"
+   },
+   {
+    "title": "Retirala en un local",
+    "text": "Una vez aprobada, queda disponible para retirar en cualquier local de esas cadenas.",
+    "url": "https://www.bbva.com/es/uy/economia-y-finanzas/bbva-y-gdn-uruguay-lanzan-una-tarjeta-de-credito-con-beneficios-especiales/"
+   },
+   {
+    "title": "Activala por teléfono",
+    "text": "Las tarjetas de crédito de BBVA se activan llamando al 2 1929, opción 1 y después opción 3.",
+    "url": "https://www.bbva.com.uy/personas/productos/tarjetas/tarjeta-de-credito.html"
+   }
+  ],
+  "costs": [
+   {
+    "label": "Emisión y mantenimiento el primer año",
+    "value": "Bonificados",
+    "url": "https://www.bbva.com/es/uy/economia-y-finanzas/bbva-y-gdn-uruguay-lanzan-una-tarjeta-de-credito-con-beneficios-especiales/"
+   },
+   {
+    "label": "Descuento por cobrar el sueldo en BBVA",
+    "value": "No aplica: las tarjetas co-branding pagan el 100 % del costo anual estándar",
+    "url": "https://www.bbva.com.uy/content/dam/public-web/uruguay/documents/NuevoTarifario2024.pdf"
+   }
+  ],
+  "timing": null,
+  "notFound": [
+   "BBVA no tiene una página de producto propia de la Comunidad Plus: los datos para pedirla salen de la noticia de lanzamiento de BBVA (julio de 2024) y de las páginas de beneficios.",
+   "No publica edad mínima, ingreso mínimo ni documentos propios de esta tarjeta (los requisitos generales de BBVA están en la Visa Internacional).",
+   "No publica el costo anual de la Comunidad Plus por nombre ni en qué categoría (Internacional, Oro) se emite.",
+   "No publica cuánto demora la aprobación ni el retiro en los locales."
+  ],
+  "checkedOn": "2026-12-01",
+  "fichaPath": "/tarjetas-de-credito-uruguay/bbva-comunidad-plus"
+ },
+ {
+  "id": "itau-volar",
+  "slug": "itau-volar",
+  "kind": "credito",
+  "name": "Itaú Volar Internacional",
+  "heading": "Itaú Volar",
+  "issuer": "Banco Itaú Uruguay",
+  "issuerShort": "Itaú",
+  "officialSite": "https://www.itau.com.uy/inst/tarjetaVolar.html",
+  "summary": "La Itaú Volar Internacional pide un ingreso mínimo de $ 26.000 y no hace falta ser cliente: la Visa se pide completando el formulario de solicitud en la web de Itaú, y la Mastercard en una sucursal. Queda sujeta a aprobación crediticia.",
+  "domains": [
+   "itau.com.uy"
+  ],
+  "eligibility": [
+   {
+    "text": "Itaú pide un ingreso mínimo de $ 26.000 para la Visa Volar Internacional.",
+    "url": "https://www.itau.com.uy/inst/tarjetaVolar.html"
+   },
+   {
+    "text": "La Mastercard Volar Internacional pide el mismo ingreso mínimo de $ 26.000.",
+    "url": "https://www.itau.com.uy/inst/tarjetaVolar.html"
+   },
+   {
+    "text": "No hace falta ser cliente: el menú de Itaú ofrece pedir la tarjeta de crédito a quien todavía no lo es.",
+    "url": "https://www.itau.com.uy/inst/tarjetaVolar.html"
+   },
+   {
+    "text": "El límite lo fija el banco y la tarjeta está sujeta a aprobación crediticia.",
+    "url": "https://www.itau.com.uy/inst/tarjetaVolar.html"
+   }
+  ],
+  "channels": [
+   {
+    "type": "online",
+    "label": "Formulario de solicitud (Visa Volar Internacional)",
+    "href": "https://www.itau.com.uy/inst/tarjetas.html?grupo=volar&tipo=internacional",
+    "text": "La ficha de las tarjetas Volar ofrece pedir la Visa Volar Internacional completando el formulario de solicitud.",
+    "url": "https://www.itau.com.uy/inst/tarjetaVolar.html"
+   },
+   {
+    "type": "sucursal",
+    "label": "Buscar sucursal (Mastercard Volar Internacional)",
+    "href": "https://www.itau.com.uy/inst/sucursales.html",
+    "text": "Para la Mastercard Volar Internacional la ficha muestra el botón «Buscar sucursal».",
+    "url": "https://www.itau.com.uy/inst/tarjetaVolar.html"
+   },
+   {
+    "type": "online",
+    "label": "Pasarte a Volar si ya tenés tarjeta Itaú",
+    "href": "https://www.itau.com.uy/inst/tarjetaVolar.html",
+    "text": "Si ya tenés otra tarjeta de crédito Itaú, podés cambiarla a Volar en sucursal o por la web, sin costo.",
+    "url": "https://www.itau.com.uy/inst/tarjetaVolar.html"
+   },
+   {
+    "type": "online",
+    "label": "Paquete Light (cuenta + Visa internacional Volar)",
+    "href": "https://www.itau.com.uy/inst/paquetes.html",
+    "text": "La Visa internacional Volar también viene en el Paquete Light de Itaú, junto con la tarjeta de débito.",
+    "url": "https://www.itau.com.uy/inst/paquetes.html"
+   }
+  ],
+  "steps": [
+   {
+    "title": "Completá el formulario",
+    "text": "Elegí la Visa Volar Internacional, tocá «La quiero» y completá la solicitud online.",
+    "url": "https://www.itau.com.uy/inst/tarjetaVolar.html"
+   },
+   {
+    "title": "Esperá la validación",
+    "text": "En la emisión automática el sistema valida tus datos sin pedir recibos de sueldo (Itaú lo explica en la ficha de las tarjetas Volar, nombrando a la Visa Regional).",
+    "url": "https://www.itau.com.uy/inst/tarjetaVolar.html"
+   },
+   {
+    "title": "Aprobación crediticia",
+    "text": "Itaú define el límite según sus políticas y aprueba o no la solicitud.",
+    "url": "https://www.itau.com.uy/inst/tarjetaVolar.html"
+   },
+   {
+    "title": "Recibila en tu casa",
+    "text": "Si tus datos validan, la tarjeta queda aprobada y te la mandan a domicilio.",
+    "url": "https://www.itau.com.uy/inst/tarjetaVolar.html"
+   },
+   {
+    "title": "Hacé la primera compra",
+    "text": "Con la primera compra se activa el bono de 2.500 millas Itaú para tarjetas nuevas, que se acredita con el primer estado de cuenta.",
+    "url": "https://www.itau.com.uy/inst/tarjetaVolar.html"
+   }
+  ],
+  "costs": [
+   {
+    "label": "Primer año y luego",
+    "value": "Primer año sin costo; después, UI 864 por año",
+    "url": "https://www.itau.com.uy/inst/tarjetaVolar.html"
+   },
+   {
+    "label": "Condición del primer año gratis",
+    "value": "Sólo si es tu primera tarjeta de crédito Itaú o la volvés a pedir tras dos años de baja; un cambio de categoría no lo da",
+    "url": "https://www.itau.com.uy/inst/tarjetaVolar.html"
+   },
+   {
+    "label": "Forma de cobro de la renovación",
+    "value": "En 3 cuotas en pesos, IVA incluido",
+    "url": "https://www.itau.com.uy/inst/aci/docs/Cartilla_tarjetas_de_credito.pdf"
+   },
+   {
+    "label": "Tarjetas adicionales",
+    "value": "La primera sin cargo; desde la segunda, 50 % del costo de la titular",
+    "url": "https://www.itau.com.uy/inst/tarjetaVolar.html"
+   },
+   {
+    "label": "Tarifa anual Visa (tarifario)",
+    "value": "Regional UI 471, Internacional UI 864, Oro UI 961, Platinum UI 1.058, Infinite UI 1.454",
+    "url": "https://www.itau.com.uy/inst/aci/docs/tarifario.pdf"
+   },
+   {
+    "label": "Paquete Light (alternativa)",
+    "value": "Ingreso líquido mínimo $ 40.000 por mes",
+    "url": "https://www.itau.com.uy/inst/paquetes.html"
+   }
+  ],
+  "timing": {
+   "text": "Itaú dice que, con emisión automática y si tus datos validan, te envía la tarjeta en 48 horas; el texto está en la ficha de las tarjetas Volar y nombra a la Visa Regional, así que tomalo como referencia.",
+   "url": "https://www.itau.com.uy/inst/tarjetaVolar.html"
+  },
+  "notFound": [
+   "Itaú no publica en texto la edad mínima ni si acepta extranjeros residentes: esas preguntas sólo aparecen dentro del formulario online.",
+   "No publica en una página la lista de documentos para las tarjetas de emisión automática (el formulario pide recibos o certificado de ingresos según el caso).",
+   "No encontramos que se pueda pedir la tarjeta de crédito desde la app de Itaú ni por WhatsApp.",
+   "La Mastercard Volar Internacional no tiene solicitud online publicada: sólo el botón para buscar sucursal."
+  ],
+  "checkedOn": "2026-12-01",
+  "fichaPath": "/tarjetas-de-credito-uruguay/itau-volar"
+ },
+ {
+  "id": "itau-volar-platinum",
+  "slug": "itau-volar-platinum",
+  "kind": "credito",
+  "name": "Itaú Volar Visa Platinum",
+  "heading": "Itaú Volar Platinum",
+  "issuer": "Banco Itaú Uruguay",
+  "issuerShort": "Itaú",
+  "officialSite": "https://www.itau.com.uy/inst/tarjetaVolar.html",
+  "summary": "La Itaú Volar Visa Platinum tiene un límite mínimo de $ 125.000 y no es de emisión automática: se pide online y hay que enviar documentación para que la aprueben.",
+  "domains": [
+   "itau.com.uy"
+  ],
+  "eligibility": [
+   {
+    "text": "El límite mínimo de la tarjeta es $ 125.000.",
+    "url": "https://www.itau.com.uy/inst/tarjetaVolar.html"
+   },
+   {
+    "text": "Hay que mandar documentación para que aprueben la solicitud.",
+    "url": "https://www.itau.com.uy/inst/tarjetaVolar.html"
+   },
+   {
+    "text": "No hace falta ser cliente: el menú de Itaú ofrece pedir la tarjeta de crédito a quien todavía no lo es.",
+    "url": "https://www.itau.com.uy/inst/tarjetaVolar.html"
+   },
+   {
+    "text": "El límite lo fija el banco y la tarjeta está sujeta a aprobación crediticia.",
+    "url": "https://www.itau.com.uy/inst/tarjetaVolar.html"
+   }
+  ],
+  "channels": [
+   {
+    "type": "online",
+    "label": "Formulario de solicitud (Visa Volar Platinum)",
+    "href": "https://www.itau.com.uy/inst/tarjetas.html?grupo=volar&tipo=platinum",
+    "text": "El botón «La quiero» abre la solicitud online; la documentación también se manda online.",
+    "url": "https://www.itau.com.uy/inst/tarjetaVolar.html"
+   },
+   {
+    "type": "online",
+    "label": "Paquete Full (cuenta + Visa Platinum Volar)",
+    "href": "https://www.itau.com.uy/inst/paquetes.html",
+    "text": "La Visa Platinum Volar también viene en el Paquete Full de Itaú, junto con la tarjeta de débito Volar.",
+    "url": "https://www.itau.com.uy/inst/paquetes.html"
+   }
+  ],
+  "steps": [
+   {
+    "title": "Pedila online",
+    "text": "Tocá «La quiero» en la Visa Volar Platinum y completá la solicitud.",
+    "url": "https://www.itau.com.uy/inst/tarjetaVolar.html"
+   },
+   {
+    "title": "Mandá la documentación",
+    "text": "La Platinum no es de emisión automática: tenés que enviar documentación para que la aprueben.",
+    "url": "https://www.itau.com.uy/inst/tarjetaVolar.html"
+   },
+   {
+    "title": "Aprobación crediticia",
+    "text": "Itaú define el límite según sus políticas.",
+    "url": "https://www.itau.com.uy/inst/tarjetaVolar.html"
+   },
+   {
+    "title": "Hacé la primera compra",
+    "text": "La primera compra activa el bono de 3.500 millas Itaú para tarjetas nuevas.",
+    "url": "https://www.itau.com.uy/inst/tarjetaVolar.html"
+   }
+  ],
+  "costs": [
+   {
+    "label": "Primer año y luego",
+    "value": "Primer año sin costo; después, UI 1.058 por año",
+    "url": "https://www.itau.com.uy/inst/tarjetaVolar.html"
+   },
+   {
+    "label": "Condición del primer año gratis",
+    "value": "Sólo si es tu primera tarjeta de crédito Itaú o la volvés a pedir tras dos años de baja; un cambio de categoría no lo da",
+    "url": "https://www.itau.com.uy/inst/tarjetaVolar.html"
+   },
+   {
+    "label": "Forma de cobro de la renovación",
+    "value": "En 3 cuotas en pesos, IVA incluido",
+    "url": "https://www.itau.com.uy/inst/aci/docs/Cartilla_tarjetas_de_credito.pdf"
+   },
+   {
+    "label": "Tarjetas adicionales",
+    "value": "La primera sin cargo; desde la segunda, 50 % del costo de la titular",
+    "url": "https://www.itau.com.uy/inst/tarjetaVolar.html"
+   },
+   {
+    "label": "Tarifa anual Visa (tarifario)",
+    "value": "Regional UI 471, Internacional UI 864, Oro UI 961, Platinum UI 1.058, Infinite UI 1.454",
+    "url": "https://www.itau.com.uy/inst/aci/docs/tarifario.pdf"
+   },
+   {
+    "label": "Paquete Full (alternativa)",
+    "value": "Ingreso líquido mínimo $ 62.500 por mes",
+    "url": "https://www.itau.com.uy/inst/paquetes.html"
+   }
+  ],
+  "timing": null,
+  "notFound": [
+   "Itaú no publica un ingreso mínimo para la Visa Volar Platinum suelta (sólo el límite mínimo de $ 125.000).",
+   "No publica qué documentación hay que enviar ni cuánto tarda la aprobación de una Platinum.",
+   "Itaú no publica en texto la edad mínima ni si acepta extranjeros residentes: esas preguntas sólo aparecen dentro del formulario online.",
+   "No encontramos que se pueda pedir la tarjeta de crédito desde la app de Itaú ni por WhatsApp."
+  ],
+  "checkedOn": "2026-12-01",
+  "fichaPath": "/tarjetas-de-credito-uruguay/itau-volar-platinum"
+ },
+ {
+  "id": "itau-latam-pass-platinum",
+  "slug": "itau-latam-pass-platinum",
+  "kind": "credito",
+  "name": "Itaú Visa LATAM Pass Platinum",
+  "heading": "Itaú LATAM Pass Platinum",
+  "issuer": "Banco Itaú Uruguay",
+  "issuerShort": "Itaú",
+  "officialSite": "https://www.itau.com.uy/inst/tarjetaLatam.html",
+  "summary": "La Itaú Visa LATAM Pass Platinum tiene un crédito mínimo de $ 125.000, que puede ser mayor según tu ingreso. Se pide online y hay que enviar documentación para que la aprueben.",
+  "domains": [
+   "itau.com.uy"
+  ],
+  "eligibility": [
+   {
+    "text": "El crédito mínimo es $ 125.000 y puede ser mayor si tu ingreso lo es.",
+    "url": "https://www.itau.com.uy/inst/tarjetaLatam.html"
+   },
+   {
+    "text": "Hay que mandar documentación para que aprueben la solicitud.",
+    "url": "https://www.itau.com.uy/inst/tarjetaLatam.html"
+   },
+   {
+    "text": "No hace falta ser cliente: el menú de Itaú ofrece pedir la tarjeta de crédito a quien todavía no lo es.",
+    "url": "https://www.itau.com.uy/inst/tarjetaLatam.html"
+   }
+  ],
+  "channels": [
+   {
+    "type": "online",
+    "label": "Formulario de solicitud (Visa LATAM Pass Platinum)",
+    "href": "https://www.itau.com.uy/inst/tarjetas.html?grupo=latam&tipo=platinum",
+    "text": "El botón «La quiero» abre la solicitud online; la documentación también se manda online.",
+    "url": "https://www.itau.com.uy/inst/tarjetaLatam.html"
+   },
+   {
+    "type": "online",
+    "label": "Paquete Full (cuenta + Visa Platinum LATAM Pass)",
+    "href": "https://www.itau.com.uy/inst/paquetes.html",
+    "text": "La Visa Platinum LATAM Pass también viene en el Paquete Full de Itaú, junto con la tarjeta de débito Volar.",
+    "url": "https://www.itau.com.uy/inst/paquetes.html"
+   }
+  ],
+  "steps": [
+   {
+    "title": "Pedila online",
+    "text": "Tocá «La quiero» en la Visa LATAM Pass Platinum y completá la solicitud.",
+    "url": "https://www.itau.com.uy/inst/tarjetaLatam.html"
+   },
+   {
+    "title": "Mandá la documentación",
+    "text": "Tenés que enviar documentación para que aprueben la solicitud.",
+    "url": "https://www.itau.com.uy/inst/tarjetaLatam.html"
+   },
+   {
+    "title": "Aprobación y límite",
+    "text": "El crédito arranca en $ 125.000 y sube si tu ingreso es mayor.",
+    "url": "https://www.itau.com.uy/inst/tarjetaLatam.html"
+   },
+   {
+    "title": "Hacé la primera compra",
+    "text": "La primera compra activa el bono de bienvenida de 3.500 millas LATAM Pass para tarjetas nuevas.",
+    "url": "https://www.itau.com.uy/inst/tarjetaLatam.html"
+   }
+  ],
+  "costs": [
+   {
+    "label": "Primer año y luego",
+    "value": "Primer año sin costo; después, UI 1.058 por año",
+    "url": "https://www.itau.com.uy/inst/tarjetaLatam.html"
+   },
+   {
+    "label": "Primer año",
+    "value": "Sin costo",
+    "url": "https://www.itau.com.uy/inst/aci/docs/Cartilla_tarjetas_de_credito.pdf"
+   },
+   {
+    "label": "Forma de cobro de la renovación",
+    "value": "En 3 cuotas en pesos, IVA incluido",
+    "url": "https://www.itau.com.uy/inst/aci/docs/Cartilla_tarjetas_de_credito.pdf"
+   },
+   {
+    "label": "Tarjetas adicionales",
+    "value": "La primera sin cargo; desde la segunda, 50 % del costo de la titular",
+    "url": "https://www.itau.com.uy/inst/tarjetaLatam.html"
+   },
+   {
+    "label": "Para mantener los beneficios",
+    "value": "Sumar 15.625 millas en consumos en el año calendario siguiente al de activación",
+    "url": "https://www.itau.com.uy/inst/tarjetaLatam.html"
+   },
+   {
+    "label": "Paquete Full (alternativa)",
+    "value": "Ingreso líquido mínimo $ 62.500 por mes",
+    "url": "https://www.itau.com.uy/inst/paquetes.html"
+   }
+  ],
+  "timing": null,
+  "notFound": [
+   "Itaú no publica qué documentación hay que enviar ni cuánto tarda la aprobación de la Platinum.",
+   "No publica si hay que ser socio de LATAM Pass antes de pedirla.",
+   "Itaú no publica en texto la edad mínima ni si acepta extranjeros residentes: esas preguntas sólo aparecen dentro del formulario online.",
+   "No encontramos que se pueda pedir la tarjeta de crédito desde la app de Itaú ni por WhatsApp."
+  ],
+  "checkedOn": "2026-12-01",
+  "fichaPath": "/tarjetas-de-credito-uruguay/itau-latam-pass-platinum"
+ },
+ {
+  "id": "itau-volar-black",
+  "slug": "itau-volar-black",
+  "kind": "credito",
+  "name": "Itaú Volar Mastercard Black",
+  "heading": "Itaú Volar Black",
+  "issuer": "Banco Itaú Uruguay",
+  "issuerShort": "Itaú",
+  "officialSite": "https://www.itau.com.uy/inst/tarjetaVolar.html",
+  "summary": "La Itaú Volar Mastercard Black requiere envío de documentación offline e Itaú no publica el crédito mínimo: indica consultarlo. Queda sujeta a aprobación crediticia.",
+  "domains": [
+   "itau.com.uy"
+  ],
+  "eligibility": [
+   {
+    "text": "Itaú no publica el crédito mínimo: pide consultarlo.",
+    "url": "https://www.itau.com.uy/inst/tarjetaVolar.html"
+   },
+   {
+    "text": "Itaú indica que requiere envío de documentación offline.",
+    "url": "https://www.itau.com.uy/inst/tarjetaVolar.html"
+   },
+   {
+    "text": "El límite lo fija el banco y la tarjeta está sujeta a aprobación crediticia.",
+    "url": "https://www.itau.com.uy/inst/tarjetaVolar.html"
+   }
+  ],
+  "channels": [
+   {
+    "type": "sucursal",
+    "label": "Buscar sucursal",
+    "href": "https://www.itau.com.uy/inst/sucursales.html",
+    "text": "La Mastercard Volar Black requiere envío de documentación offline; la ficha muestra el botón «Buscar sucursal».",
+    "url": "https://www.itau.com.uy/inst/tarjetaVolar.html"
+   }
+  ],
+  "steps": [
+   {
+    "title": "Buscá una sucursal",
+    "text": "La Black requiere envío de documentación offline: buscá una sucursal de Itaú.",
+    "url": "https://www.itau.com.uy/inst/tarjetaVolar.html"
+   },
+   {
+    "title": "Consultá el crédito mínimo",
+    "text": "Itaú no publica el crédito mínimo: te lo informan en la consulta.",
+    "url": "https://www.itau.com.uy/inst/tarjetaVolar.html"
+   },
+   {
+    "title": "Aprobación crediticia",
+    "text": "Itaú define el límite según sus políticas.",
+    "url": "https://www.itau.com.uy/inst/tarjetaVolar.html"
+   },
+   {
+    "title": "Hacé la primera compra",
+    "text": "La primera compra activa el bono de 3.500 millas de bienvenida.",
+    "url": "https://www.itau.com.uy/inst/tarjetaVolar.html"
+   }
+  ],
+  "costs": [
+   {
+    "label": "Costo anual",
+    "value": "UI 1.454",
+    "url": "https://www.itau.com.uy/inst/tarjetaVolar.html"
+   },
+   {
+    "label": "Primer año",
+    "value": "Sin costo",
+    "url": "https://www.itau.com.uy/inst/aci/docs/Cartilla_tarjetas_de_credito.pdf"
+   },
+   {
+    "label": "Condición del primer año gratis",
+    "value": "Sólo si es tu primera tarjeta de crédito Itaú o la volvés a pedir tras dos años de baja; un cambio de categoría no lo da",
+    "url": "https://www.itau.com.uy/inst/tarjetaVolar.html"
+   },
+   {
+    "label": "Forma de cobro de la renovación",
+    "value": "En 3 cuotas en pesos, IVA incluido",
+    "url": "https://www.itau.com.uy/inst/aci/docs/Cartilla_tarjetas_de_credito.pdf"
+   },
+   {
+    "label": "Tarjetas adicionales",
+    "value": "La primera sin cargo; las siguientes con 50 % de bonificación",
+    "url": "https://www.itau.com.uy/inst/aci/docs/Cartilla_tarjetas_de_credito.pdf"
+   }
+  ],
+  "timing": null,
+  "notFound": [
+   "Itaú no publica ingreso ni crédito mínimo para la Mastercard Black: dice «Consultar».",
+   "No publica qué documentación se presenta ni cuánto demora la emisión.",
+   "No hay formulario online ni solicitud por app o WhatsApp para esta tarjeta."
+  ],
+  "checkedOn": "2026-12-01",
+  "fichaPath": "/tarjetas-de-credito-uruguay/itau-volar-black"
+ },
+ {
+  "id": "scotia-puntos-american-express",
+  "slug": "scotiabank-american-express",
+  "kind": "credito",
+  "name": "Scotiabank American Express",
+  "heading": "American Express de Scotiabank",
+  "issuer": "Scotiabank Uruguay",
+  "issuerShort": "Scotiabank",
+  "officialSite": "https://www.scotiabank.com.uy/Personas/Tarjetas/Tipos-de-tarjetas/american-express/amex-internacional",
+  "summary": "Las American Express de Scotiabank son para personas físicas mayores de 18 años y se piden en el formulario online del banco. La Green pide un ingreso mínimo de $ 30.000, la Gold $ 50.000 y la Platinum $ 100.000, y la tarjeta queda sujeta a aprobación crediticia.",
+  "domains": [
+   "scotiabank.com.uy",
+   "scotiabank.com"
+  ],
+  "eligibility": [
+   {
+    "text": "Es para personas físicas mayores de 18 años.",
+    "url": "https://www.scotiabank.com.uy/Personas/Tarjetas/Tipos-de-tarjetas/american-express/amex-internacional"
+   },
+   {
+    "text": "La Amex Green (Internacional) pide un ingreso mínimo de $ 30.000.",
+    "url": "https://www.scotiabank.com.uy/Personas/Tarjetas/Programas-de-premios/membership-rewards"
+   },
+   {
+    "text": "La Amex Gold (The Gold Card) pide $ 50.000 de ingreso mínimo.",
+    "url": "https://www.scotiabank.com.uy/Personas/Tarjetas/Programas-de-premios/membership-rewards"
+   },
+   {
+    "text": "La Amex Platinum (The Platinum Card) pide $ 100.000 de ingreso mínimo.",
+    "url": "https://www.scotiabank.com.uy/Personas/Tarjetas/Programas-de-premios/membership-rewards"
+   },
+   {
+    "text": "Está sujeta a aprobación crediticia: el banco evalúa tu solicitud antes de emitirla.",
+    "url": "https://arm9.scotiabank.com/LF004AB394U/UY"
+   },
+   {
+    "text": "El límite de crédito se fija según tu perfil crediticio y tu capacidad de pago.",
+    "url": "https://www.scotiabank.com.uy/Personas/Tarjetas/Tipos-de-tarjetas/american-express/amex-internacional"
+   }
+  ],
+  "channels": [
+   {
+    "type": "online",
+    "label": "Formulario de solicitud de tarjeta",
+    "href": "https://arm9.scotiabank.com/LF004AB394U/UY",
+    "text": "Es el formulario de solicitud de tarjetas de crédito de Scotiabank; en «Programa de fidelidad» elegís el programa.",
+    "url": "https://arm9.scotiabank.com/LF004AB394U/UY"
+   }
+  ],
+  "steps": [
+   {
+    "title": "Elegí la Amex y su programa",
+    "text": "Con la American Express podés optar por Membership Rewards o por ConnectMiles de Copa Airlines.",
+    "url": "https://www.scotiabank.com.uy/Personas/Tarjetas/Tipos-de-tarjetas/american-express/amex-internacional"
+   },
+   {
+    "title": "Completá el formulario",
+    "text": "Completá el formulario con tus datos personales (nombre, apellido, cédula, fecha de nacimiento y correo) y elegí el programa de fidelidad.",
+    "url": "https://arm9.scotiabank.com/LF004AB394U/UY"
+   },
+   {
+    "title": "Esperá la aprobación",
+    "text": "El banco evalúa tu perfil crediticio y tu capacidad de pago y, si aprueba, te asigna el límite.",
+    "url": "https://www.scotiabank.com.uy/Personas/Tarjetas/Tipos-de-tarjetas/american-express/amex-internacional"
+   }
+  ],
+  "costs": [
+   {
+    "label": "Cargo anual (primer año)",
+    "value": "Sin costo el primer año",
+    "url": "https://cdn.aglty.io/scotiabank-uruguay/cartillas-condiciones-de-productos/bp/2026/11-noviembre/10-actualizacion-cartillas/F2540_20261111_TARJETAS_DE_CREDITO_PERSONAS_FISICAS.pdf"
+   },
+   {
+    "label": "Adicionales",
+    "value": "Sin costo",
+    "url": "https://www.scotiabank.com.uy/Personas/Tarjetas/Tipos-de-tarjetas/american-express/amex-internacional"
+   },
+   {
+    "label": "Amex Blue Box ScotiaPuntos (cartilla atada al Seguro Automotor)",
+    "value": "Sin cargo anual mientras pagues con ella el Seguro Automotor contratado con el banco; después, 660 UI IVA incluido al renovar",
+    "url": "https://cdn.aglty.io/scotiabank-uruguay/cartillas-condiciones-de-productos/bp/2026/01-enero/13-actualizadas/F2363_20260101_TRS-TARJ._CRED._AMEX_B.BOX_SC.PTOS.-SEG.AUTOM-P.FIS._SIN_DB_CTA.pdf"
+   }
+  ],
+  "timing": null,
+  "notFound": [
+   "Scotiabank no publica qué documentos pide (comprobante de domicilio, recibo de sueldo) ni la antigüedad laboral mínima.",
+   "No publica si hace falta ser cliente o tener cuenta en el banco para pedir la tarjeta.",
+   "No publica cuánto demora la respuesta ni la entrega de la tarjeta, ni cómo se entrega.",
+   "No publica si acepta extranjeros residentes ni qué documento de identidad sirve además de la cédula.",
+   "La página de Scotia Puntos lista sólo Visa y Mastercard: no ofrece una American Express con Scotia Puntos para pedir en la web.",
+   "La única Amex con Scotia Puntos publicada es la «Blue Box ScotiaPuntos» de una cartilla atada al Seguro Automotor del banco; no hay una página que explique cómo pedirla."
+  ],
+  "checkedOn": "2026-12-01",
+  "fichaPath": "/tarjetas-de-credito-uruguay/scotiabank-american-express"
+ },
+ {
+  "id": "scotia-connectmiles",
+  "slug": "copa-connectmiles",
+  "kind": "credito",
+  "name": "Copa ConnectMiles American Express",
+  "heading": "Copa ConnectMiles",
+  "issuer": "Scotiabank Uruguay",
+  "issuerShort": "Scotiabank",
+  "officialSite": "https://www.scotiabank.com.uy/Personas/Tarjetas/Programas-de-premios/connectmiles",
+  "summary": "La American Express ConnectMiles de Scotiabank se pide en el formulario online del banco, para personas físicas mayores de 18 años. La Clásica pide un ingreso mínimo de $ 30.000, la Gold $ 50.000 y la Platinum $ 100.000. Al sacarla quedás inscripto en ConnectMiles.",
+  "domains": [
+   "scotiabank.com.uy",
+   "scotiabank.com"
+  ],
+  "eligibility": [
+   {
+    "text": "Es para personas físicas mayores de 18 años.",
+    "url": "https://www.scotiabank.com.uy/Personas/Tarjetas/Tipos-de-tarjetas/american-express/amex-internacional"
+   },
+   {
+    "text": "La Amex Clásica ConnectMiles pide un ingreso mínimo de $ 30.000.",
+    "url": "https://www.scotiabank.com.uy/Personas/Tarjetas/Programas-de-premios/connectmiles"
+   },
+   {
+    "text": "La Amex Gold ConnectMiles pide $ 50.000 de ingreso mínimo.",
+    "url": "https://www.scotiabank.com.uy/Personas/Tarjetas/Programas-de-premios/connectmiles"
+   },
+   {
+    "text": "La Amex Platinum ConnectMiles pide $ 100.000 de ingreso mínimo.",
+    "url": "https://www.scotiabank.com.uy/Personas/Tarjetas/Programas-de-premios/connectmiles"
+   },
+   {
+    "text": "Está sujeta a aprobación crediticia: el banco evalúa tu solicitud antes de emitirla.",
+    "url": "https://arm9.scotiabank.com/LF004AB394U/UY"
+   },
+   {
+    "text": "No hace falta ser socio de ConnectMiles antes: al sacar la tarjeta la inscripción es automática.",
+    "url": "https://www.scotiabank.com.uy/Personas/Tarjetas/Programas-de-premios/connectmiles"
+   }
+  ],
+  "channels": [
+   {
+    "type": "online",
+    "label": "Formulario de solicitud ConnectMiles",
+    "href": "https://www.scotiabank.com.uy/Personas/Tarjetas/solicitud?segment=connectmiles",
+    "text": "Es el enlace «Solicitala aquí» de la página de ConnectMiles; lleva al formulario de tarjetas de crédito de Scotiabank.",
+    "url": "https://arm9.scotiabank.com/LF004AB394U/UY"
+   },
+   {
+    "type": "telefono",
+    "label": "Cambio de programa por el 1991",
+    "href": "https://www.scotiabank.com.uy/Personas/Tarjetas/Programas-de-premios/connectmiles",
+    "text": "Si ya tenés una tarjeta Scotiabank con otro programa, podés pasarla a ConnectMiles por teléfono o en una sucursal, sin costo.",
+    "url": "https://www.scotiabank.com.uy/Personas/Tarjetas/Programas-de-premios/connectmiles"
+   },
+   {
+    "type": "sucursal",
+    "label": "Cambio de programa en sucursal",
+    "href": "https://www.scotiabank.com.uy/Acerca-de/canales-de-atencion/sucursales",
+    "text": "El cambio de programa también se hace en cualquier sucursal completando una cartilla.",
+    "url": "https://www.scotiabank.com.uy/Personas/Tarjetas/Programas-de-premios/connectmiles"
+   }
+  ],
+  "steps": [
+   {
+    "title": "Elegí la tarjeta",
+    "text": "Elegí la American Express de Scotiabank con ConnectMiles de Copa Airlines.",
+    "url": "https://www.scotiabank.com.uy/Personas/Tarjetas/Programas-de-premios/connectmiles"
+   },
+   {
+    "title": "Completá el formulario",
+    "text": "Completá el formulario con tus datos personales (nombre, apellido, cédula, fecha de nacimiento y correo) y elegí el programa de fidelidad.",
+    "url": "https://arm9.scotiabank.com/LF004AB394U/UY"
+   },
+   {
+    "title": "Esperá la aprobación",
+    "text": "La tarjeta queda sujeta a aprobación crediticia.",
+    "url": "https://arm9.scotiabank.com/LF004AB394U/UY"
+   },
+   {
+    "title": "Quedás inscripto en ConnectMiles",
+    "text": "Si ya sos socio mantenés tu número; si no, la afiliación sale con la tarjeta.",
+    "url": "https://www.scotiabank.com.uy/Personas/Tarjetas/Programas-de-premios/connectmiles"
+   },
+   {
+    "title": "Canjeá antes de cambiar de programa",
+    "text": "Si pasás desde otro programa, canjeá primero los puntos que tengas para no perderlos.",
+    "url": "https://www.scotiabank.com.uy/Personas/Tarjetas/Programas-de-premios/connectmiles"
+   }
+  ],
+  "costs": [
+   {
+    "label": "Cargo anual (primer año)",
+    "value": "Sin costo el primer año",
+    "url": "https://cdn.aglty.io/scotiabank-uruguay/cartillas-condiciones-de-productos/bp/2026/11-noviembre/10-actualizacion-cartillas/F2540_20261111_TARJETAS_DE_CREDITO_PERSONAS_FISICAS.pdf"
+   },
+   {
+    "label": "Adicionales",
+    "value": "Sin costo, y acumulan millas para tu cuenta",
+    "url": "https://www.scotiabank.com.uy/Personas/Tarjetas/Programas-de-premios/connectmiles"
+   },
+   {
+    "label": "Cargo anual (cartilla, American Express Blue Box ConnectMiles)",
+    "value": "Internacional y Gold UI 1.250; Platinum UI 1.600; IVA incluido, el primer año sin costo",
+    "url": "https://cdn.aglty.io/scotiabank-uruguay/cartillas-condiciones-de-productos/bp/2026/11-noviembre/10-actualizacion-cartillas/F2540_20261111_TARJETAS_DE_CREDITO_PERSONAS_FISICAS.pdf"
+   },
+   {
+    "label": "Status Prefer Member Silver (opcional, para clientes Amex Copa Platinum)",
+    "value": "USD 60 por año",
+    "url": "https://www.scotiabank.com.uy/Personas/Tarjetas/Programas-de-premios/connectmiles"
+   }
+  ],
+  "timing": null,
+  "notFound": [
+   "Scotiabank no publica qué documentos pide (comprobante de domicilio, recibo de sueldo) ni la antigüedad laboral mínima.",
+   "No publica si hace falta ser cliente o tener cuenta en el banco para pedir la tarjeta.",
+   "No publica cuánto demora la respuesta ni la entrega de la tarjeta, ni cómo se entrega.",
+   "No publica si acepta extranjeros residentes ni qué documento de identidad sirve además de la cédula."
+  ],
+  "checkedOn": "2026-12-01",
+  "fichaPath": "/tarjetas-de-credito-uruguay/copa-connectmiles"
+ },
+ {
+  "id": "itau-latam-pass-internacional",
+  "slug": "itau-latam-pass-internacional",
+  "kind": "credito",
+  "name": "Itaú Visa LATAM Pass Internacional",
+  "heading": "Itaú LATAM Pass Internacional",
+  "issuer": "Banco Itaú Uruguay",
+  "issuerShort": "Itaú",
+  "officialSite": "https://www.itau.com.uy/inst/tarjetaLatam.html",
+  "summary": "La Itaú Visa LATAM Pass Internacional pide un ingreso mínimo de $ 26.000 y no hace falta ser cliente: se pide con el formulario de solicitud de la web de Itaú y queda sujeta a aprobación crediticia.",
+  "domains": [
+   "itau.com.uy"
+  ],
+  "eligibility": [
+   {
+    "text": "Itaú pide un ingreso mínimo de $ 26.000.",
+    "url": "https://www.itau.com.uy/inst/tarjetaLatam.html"
+   },
+   {
+    "text": "No hace falta ser cliente: el menú de Itaú ofrece pedir la tarjeta de crédito a quien todavía no lo es.",
+    "url": "https://www.itau.com.uy/inst/tarjetaLatam.html"
+   },
+   {
+    "text": "El límite lo fija el banco y la tarjeta está sujeta a aprobación crediticia.",
+    "url": "https://www.itau.com.uy/inst/tarjetaLatam.html"
+   }
+  ],
+  "channels": [
+   {
+    "type": "online",
+    "label": "Formulario de solicitud (Visa LATAM Pass Internacional)",
+    "href": "https://www.itau.com.uy/inst/tarjetas.html?grupo=latam&tipo=internacional",
+    "text": "La ficha de las tarjetas LATAM Pass ofrece pedir la Visa LATAM Pass Internacional, que pide un ingreso mínimo de $ 26.000.",
+    "url": "https://www.itau.com.uy/inst/tarjetaLatam.html"
+   },
+   {
+    "type": "online",
+    "label": "Paquete Light (cuenta + Visa internacional LATAM Pass)",
+    "href": "https://www.itau.com.uy/inst/paquetes.html",
+    "text": "La Visa internacional LATAM Pass también viene en el Paquete Light de Itaú, junto con la tarjeta de débito.",
+    "url": "https://www.itau.com.uy/inst/paquetes.html"
+   }
+  ],
+  "steps": [
+   {
+    "title": "Pedila online",
+    "text": "Desde la ficha de la Visa LATAM Pass Internacional, completá la solicitud.",
+    "url": "https://www.itau.com.uy/inst/tarjetaLatam.html"
+   },
+   {
+    "title": "Aprobación crediticia",
+    "text": "Itaú define el límite según sus políticas y aprueba o no la solicitud.",
+    "url": "https://www.itau.com.uy/inst/tarjetaLatam.html"
+   },
+   {
+    "title": "Hacé la primera compra",
+    "text": "La primera compra activa el bono de bienvenida de 2.500 millas LATAM Pass para tarjetas nuevas.",
+    "url": "https://www.itau.com.uy/inst/tarjetaLatam.html"
+   }
+  ],
+  "costs": [
+   {
+    "label": "Primer año y luego",
+    "value": "Primer año sin costo; después, UI 864 por año",
+    "url": "https://www.itau.com.uy/inst/tarjetaLatam.html"
+   },
+   {
+    "label": "Primer año",
+    "value": "Sin costo",
+    "url": "https://www.itau.com.uy/inst/aci/docs/Cartilla_tarjetas_de_credito.pdf"
+   },
+   {
+    "label": "Forma de cobro de la renovación",
+    "value": "En 3 cuotas en pesos, IVA incluido",
+    "url": "https://www.itau.com.uy/inst/aci/docs/Cartilla_tarjetas_de_credito.pdf"
+   },
+   {
+    "label": "Tarjetas adicionales",
+    "value": "La primera sin cargo; desde la segunda, 50 % del costo de la titular",
+    "url": "https://www.itau.com.uy/inst/tarjetaLatam.html"
+   },
+   {
+    "label": "Tarifa anual Visa (tarifario)",
+    "value": "Regional UI 471, Internacional UI 864, Oro UI 961, Platinum UI 1.058, Infinite UI 1.454",
+    "url": "https://www.itau.com.uy/inst/aci/docs/tarifario.pdf"
+   },
+   {
+    "label": "Paquete Light (alternativa)",
+    "value": "Ingreso líquido mínimo $ 40.000 por mes",
+    "url": "https://www.itau.com.uy/inst/paquetes.html"
+   }
+  ],
+  "timing": null,
+  "notFound": [
+   "Itaú no publica cuánto tarda en llegar la Visa LATAM Pass Internacional (el plazo de 48 horas aparece sólo en la ficha de Volar).",
+   "No publica si hay que ser socio de LATAM Pass antes de pedirla.",
+   "Itaú no publica en texto la edad mínima ni si acepta extranjeros residentes: esas preguntas sólo aparecen dentro del formulario online.",
+   "No publica en una página la lista de documentos para las tarjetas de emisión automática (el formulario pide recibos o certificado de ingresos según el caso).",
+   "No encontramos que se pueda pedir la tarjeta de crédito desde la app de Itaú ni por WhatsApp."
+  ],
+  "checkedOn": "2026-12-01",
+  "fichaPath": "/tarjetas-de-credito-uruguay/itau-latam-pass-internacional"
+ },
+ {
+  "id": "oca-oca-blue",
+  "slug": "oca-metraje",
+  "kind": "credito",
+  "name": "Tarjeta de crédito OCA",
+  "heading": "de crédito OCA",
+  "issuer": "OCA S.A.",
+  "issuerShort": "OCA",
+  "officialSite": "https://oca.uy/tarjeta-de-credito/",
+  "summary": "La tarjeta de crédito de OCA la pide quien es mayor de 18 años, no figura en el Clearing y tiene ingresos de al menos $ 15.000. Se pide online, con aprobación en el momento, o en cualquier sucursal de OCA con cédula, recibo de sueldo y constancia de domicilio.",
+  "domains": [
+   "oca.uy",
+   "oca.com.uy"
+  ],
+  "eligibility": [
+   {
+    "text": "Tenés que ser mayor de 18 años, no figurar en el Clearing y tener ingresos de al menos $15.000.",
+    "url": "https://oca.uy/preguntas-frecuentes.html"
+   },
+   {
+    "text": "El ingreso mínimo que pide OCA es de $15.000.",
+    "url": "https://oca.uy/preguntas-frecuentes.html"
+   },
+   {
+    "text": "En sucursal te piden cédula, recibo de sueldo actualizado y constancia de domicilio (factura de UTE, ANTEL, OSE u otra).",
+    "url": "https://oca.uy/preguntas-frecuentes.html"
+   },
+   {
+    "text": "Como comprobante de ingresos aceptan recibo de sueldo, certificado de contador o el número de RUT de tu empresa.",
+    "url": "https://oca.uy/tarjeta-de-credito/seguimiento-de-solicitud.html"
+   },
+   {
+    "text": "OCA decide según el tipo de ingreso, cómo lo certificás y tus referencias comerciales.",
+    "url": "https://oca.uy/preguntas-frecuentes.html"
+   }
+  ],
+  "channels": [
+   {
+    "type": "online",
+    "label": "Solicitud online (OCA Mastercard)",
+    "href": "https://solicitatuoca.oca.com.uy/solicitud?origen=OcaE2E&card=oca",
+    "text": "Pedís la tarjeta desde la web completando tus datos, con aprobación en el momento.",
+    "url": "https://oca.uy/preguntas-frecuentes.html"
+   },
+   {
+    "type": "online",
+    "label": "Solicitud online (Visa de OCA)",
+    "href": "https://solicitatuoca.oca.com.uy/solicitud?origen=OcaE2E&card=visa",
+    "text": "La versión Visa también se pide en el formulario online, con aprobación inmediata.",
+    "url": "https://oca.uy/preguntas-frecuentes.html"
+   },
+   {
+    "type": "sucursal",
+    "label": "Sucursales OCA",
+    "href": "https://oca.uy/sucursales.html",
+    "text": "También la podés pedir en cualquier sucursal llevando cédula, recibo de sueldo y constancia de domicilio.",
+    "url": "https://oca.uy/preguntas-frecuentes.html"
+   }
+  ],
+  "steps": [
+   {
+    "title": "Completá la solicitud",
+    "text": "Completá el formulario online; el número de solicitud te llega por mail.",
+    "url": "https://oca.uy/tarjeta-de-credito/seguimiento-de-solicitud.html"
+   },
+   {
+    "title": "Mandá tu cédula",
+    "text": "Enviá foto de la cédula de frente y dorso para que verifiquen tu identidad.",
+    "url": "https://oca.uy/tarjeta-de-credito/seguimiento-de-solicitud.html"
+   },
+   {
+    "title": "Esperá la evaluación",
+    "text": "Si falta documentación, OCA te avisa por correo electrónico o WhatsApp para continuar.",
+    "url": "https://oca.uy/tarjeta-de-credito/seguimiento-de-solicitud.html"
+   },
+   {
+    "title": "Recibí la tarjeta",
+    "text": "Si la aprueban, te la envían al domicilio que indicaste.",
+    "url": "https://oca.uy/tarjeta-de-credito/seguimiento-de-solicitud.html"
+   },
+   {
+    "title": "Seguí tu solicitud",
+    "text": "Con tu cédula y el número de solicitud podés ver en qué estado está el trámite.",
+    "url": "https://oca.uy/tarjeta-de-credito/seguimiento-de-solicitud.html"
+   }
+  ],
+  "costs": [
+   {
+    "label": "Primer año",
+    "value": "Gratis",
+    "url": "https://oca.uy/tarjeta-de-credito/"
+   },
+   {
+    "label": "Seguro sobre saldo",
+    "value": "Incluido; se cobra cada mes en el estado de cuenta",
+    "url": "https://oca.uy/preguntas-frecuentes.html"
+   }
+  ],
+  "timing": {
+   "text": "Online la aprueban en el momento y te la mandan a tu casa.",
+   "url": "https://oca.uy/tarjeta-de-credito/"
+  },
+  "notFound": [
+   "No publica si un extranjero residente sin cédula uruguaya puede pedirla.",
+   "No publica cuántos días tarda el envío de la tarjeta a domicilio.",
+   "El costo después del primer año figura sólo en la cartilla PDF de OCA."
+  ],
+  "checkedOn": "2026-12-01",
+  "fichaPath": "/tarjetas-de-credito-uruguay/oca-metraje"
+ },
+ {
+  "id": "scotia-club-card-tienda-inglesa",
+  "slug": "club-card-tienda-inglesa",
+  "kind": "credito",
+  "name": "Club Card de Tienda Inglesa",
+  "heading": "Club Card de Tienda Inglesa",
+  "issuer": "Scotiabank Uruguay",
+  "issuerShort": "Scotiabank",
+  "officialSite": "https://www.scotiabank.com.uy/Personas/Tarjetas/Programas-de-premios/club-card",
+  "summary": "La Club Card de crédito la emite Scotiabank y se pide en su formulario online, eligiendo Club Card como programa de fidelidad. La Visa Internacional pide un ingreso mínimo de $ 30.000, la Platinum $ 50.000 y la Infinite $ 100.000.",
+  "domains": [
+   "scotiabank.com.uy",
+   "scotiabank.com"
+  ],
+  "eligibility": [
+   {
+    "text": "El formulario pide ser mayor de 18 años.",
+    "url": "https://arm9.scotiabank.com/LF004AB394U/UY"
+   },
+   {
+    "text": "La Visa Internacional Club Card pide un ingreso mínimo de $ 30.000.",
+    "url": "https://www.scotiabank.com.uy/Personas/Tarjetas/Programas-de-premios/club-card"
+   },
+   {
+    "text": "La Visa Platinum Club Card pide $ 50.000 de ingreso mínimo.",
+    "url": "https://www.scotiabank.com.uy/Personas/Tarjetas/Programas-de-premios/club-card"
+   },
+   {
+    "text": "La Visa Infinite Club Card pide $ 100.000 de ingreso mínimo.",
+    "url": "https://www.scotiabank.com.uy/Personas/Tarjetas/Programas-de-premios/club-card"
+   },
+   {
+    "text": "Está sujeta a aprobación crediticia: el banco evalúa tu solicitud antes de emitirla.",
+    "url": "https://arm9.scotiabank.com/LF004AB394U/UY"
+   }
+  ],
+  "channels": [
+   {
+    "type": "online",
+    "label": "Formulario de solicitud de tarjeta",
+    "href": "https://arm9.scotiabank.com/LF004AB394U/UY",
+    "text": "Es el formulario de solicitud de tarjetas de crédito de Scotiabank; en «Programa de fidelidad» elegís Club Card.",
+    "url": "https://arm9.scotiabank.com/LF004AB394U/UY"
+   }
+  ],
+  "steps": [
+   {
+    "title": "Elegí la Club Card",
+    "text": "Con las tarjetas Club Card de Scotiabank, tus compras en Tienda Inglesa generan puntos dobles todos los días.",
+    "url": "https://www.scotiabank.com.uy/Personas/Tarjetas/Programas-de-premios/club-card"
+   },
+   {
+    "title": "Completá el formulario",
+    "text": "Completá el formulario con tus datos personales (nombre, apellido, cédula, fecha de nacimiento y correo) y elegí el programa de fidelidad.",
+    "url": "https://arm9.scotiabank.com/LF004AB394U/UY"
+   },
+   {
+    "title": "Esperá la aprobación",
+    "text": "La tarjeta queda sujeta a aprobación crediticia.",
+    "url": "https://arm9.scotiabank.com/LF004AB394U/UY"
+   },
+   {
+    "title": "Quedás adherido al programa",
+    "text": "Si tu tarjeta es Club Card, ya estás adherido al programa.",
+    "url": "https://www.scotiabank.com.uy/Personas/Tarjetas/Programas-de-premios/club-card"
+   }
+  ],
+  "costs": [
+   {
+    "label": "Primer año",
+    "value": "Gratis",
+    "url": "https://www.scotiabank.com.uy/Personas/Tarjetas/Programas-de-premios/club-card"
+   },
+   {
+    "label": "Cargo anual Visa (cartilla)",
+    "value": "Internacional UI 1.000, Platinum UI 1.250 e Infinite UI 1.600, IVA incluido, desde el segundo año",
+    "url": "https://cdn.aglty.io/scotiabank-uruguay/cartillas-condiciones-de-productos/bp/2026/11-noviembre/10-actualizacion-cartillas/F2540_20261111_TARJETAS_DE_CREDITO_PERSONAS_FISICAS.pdf"
+   }
+  ],
+  "timing": null,
+  "notFound": [
+   "Scotiabank no publica qué documentos pide (comprobante de domicilio, recibo de sueldo) ni la antigüedad laboral mínima.",
+   "No publica si hace falta ser cliente o tener cuenta en el banco para pedir la tarjeta.",
+   "No publica cuánto demora la respuesta ni la entrega de la tarjeta, ni cómo se entrega.",
+   "No publica si acepta extranjeros residentes ni qué documento de identidad sirve además de la cédula.",
+   "No publica si hace falta estar registrado en Club Card de Tienda Inglesa antes de pedir la tarjeta."
+  ],
+  "checkedOn": "2026-12-01",
+  "fichaPath": "/tarjetas-de-credito-uruguay/club-card-tienda-inglesa"
+ },
+ {
+  "id": "pronto-visa",
+  "slug": "pronto-visa",
+  "kind": "credito",
+  "name": "Visa Pronto+",
+  "heading": "Visa Pronto+",
+  "issuer": "Pronto+ (Bautzen S.A.)",
+  "issuerShort": "Pronto+",
+  "officialSite": "https://www.pronto.com.uy/beneficios-generales-tarjetas/",
+  "summary": "Pronto+ no publica requisitos para su tarjeta Visa: sólo aclara que sus productos están sujetos a aprobación crediticia. Se pide desde su sitio, por WhatsApp (la Premium) o en una de sus sucursales, y se entrega o se envía al domicilio del titular.",
+  "domains": [
+   "pronto.com.uy"
+  ],
+  "eligibility": [
+   {
+    "text": "Pronto+ no publica requisitos para la tarjeta; sólo aclara que todos sus productos están sujetos a aprobación crediticia.",
+    "url": "https://www.pronto.com.uy/quiero-que-me-llamen/"
+   }
+  ],
+  "channels": [
+   {
+    "type": "online",
+    "label": "Solicitud en el sitio de Pronto+",
+    "href": "https://www.pronto.com.uy/",
+    "text": "La portada de Pronto+ ofrece solicitar un préstamo o una tarjeta.",
+    "url": "https://www.pronto.com.uy/"
+   },
+   {
+    "type": "whatsapp",
+    "label": "WhatsApp (Visa Pronto+ Premium)",
+    "href": "https://wa.me/59891017800?text=Me%20gustar%C3%ADa%20solicitar%20la%20tarjeta%20Visa%20Pronto%2B%20Premium",
+    "text": "La versión Premium se pide por WhatsApp al 091 017 800.",
+    "url": "https://www.pronto.com.uy/tarjeta-premium/"
+   },
+   {
+    "type": "sucursal",
+    "label": "Sucursales Pronto+",
+    "href": "https://www.pronto.com.uy/sucursales/",
+    "text": "Pronto+ tiene 39 sucursales propias en los 19 departamentos.",
+    "url": "https://www.pronto.com.uy/quiero-que-me-llamen/"
+   }
+  ],
+  "steps": [
+   {
+    "title": "Empezá la solicitud",
+    "text": "Pedila desde el sitio de Pronto+, por WhatsApp o en una sucursal.",
+    "url": "https://www.pronto.com.uy/"
+   },
+   {
+    "title": "Recibí la cartilla por SMS",
+    "text": "Antes de firmar te mandan por SMS un enlace con la cartilla de costos y condiciones.",
+    "url": "https://www.pronto.com.uy/wp-content/uploads/2026/06/Contrato-VISA-Pronto-2026.pdf"
+   },
+   {
+    "title": "Recibí la tarjeta en tu casa",
+    "text": "La tarjeta y sus adicionales se entregan o envían al domicilio del titular.",
+    "url": "https://www.pronto.com.uy/wp-content/uploads/2026/06/Contrato-VISA-Pronto-2026.pdf"
+   }
+  ],
+  "costs": [
+   {
+    "label": "Emisión anual",
+    "value": "Cargo anual de emisión (monto no publicado en la web; va en la cartilla por SMS)",
+    "url": "https://www.pronto.com.uy/wp-content/uploads/2026/06/Contrato-VISA-Pronto-2026.pdf"
+   },
+   {
+    "label": "Adicionales",
+    "value": "Hasta 3 adicionales",
+    "url": "https://www.pronto.com.uy/beneficios-generales-tarjetas/"
+   }
+  ],
+  "timing": null,
+  "notFound": [
+   "No publica edad mínima, ingresos mínimos ni documentos requeridos para la tarjeta (sólo para préstamos).",
+   "No publica el monto del cargo anual ni una cartilla de costos de la tarjeta en la web: la manda por SMS al solicitar.",
+   "No publica cuánto tarda en llegar la tarjeta."
+  ],
+  "checkedOn": "2026-12-01",
+  "fichaPath": "/tarjetas-de-credito-uruguay/pronto-visa"
+ },
+ {
+  "id": "mas-grupo-disco-sumaclub",
+  "slug": "hipermas-programa-mas",
+  "kind": "credito",
+  "name": "Hipermás Santander",
+  "heading": "Hipermás",
+  "issuer": "Banco Santander Uruguay",
+  "issuerShort": "Santander",
+  "officialSite": "https://www.santander.com.uy/todas-las-tarjetas/hipermas",
+  "summary": "La tarjeta Hipermás, con descuentos en Disco, Devoto, Géant y Fresh Market, la emite Santander para personas mayores de 18 años que cumplan sus condiciones de aprobación. Se pide online, y la retirás en un tótem de Santander o te la mandan donde quieras.",
+  "domains": [
+   "santander.com.uy"
+  ],
+  "eligibility": [
+   {
+    "text": "La pueden pedir personas físicas mayores de 18 años.",
+    "url": "https://www.santander.com.uy/todas-las-tarjetas/hipermas"
+   },
+   {
+    "text": "Tenés que pasar la aprobación crediticia de Santander.",
+    "url": "https://www.santander.com.uy/todas-las-tarjetas/hipermas"
+   }
+  ],
+  "channels": [
+   {
+    "type": "online",
+    "label": "Solicitud online Hipermás",
+    "href": "https://misolicitud.santander.com.uy/vb/?productType=OBT&affinity=2",
+    "text": "La página de Hipermás de Santander ofrece pedirla online.",
+    "url": "https://www.santander.com.uy/todas-las-tarjetas/hipermas"
+   },
+   {
+    "type": "telefono",
+    "label": "Atención telefónica 132",
+    "href": "https://www.santander.com.uy/todas-las-tarjetas/hipermas",
+    "text": "Podés consultar al 132 (desde el exterior, +598 2915 4411).",
+    "url": "https://www.santander.com.uy/todas-las-tarjetas/hipermas"
+   },
+   {
+    "type": "sucursal",
+    "label": "Puntos de atención Santander",
+    "href": "https://www.santander.com.uy/puntos-de-atencion",
+    "text": "Santander tiene sucursales, puntos de atención virtual y cajeros.",
+    "url": "https://www.santander.com.uy/todas-las-tarjetas/hipermas"
+   }
+  ],
+  "steps": [
+   {
+    "title": "Pedila online",
+    "text": "Entrá a la página de Hipermás de Santander y completá la solicitud online.",
+    "url": "https://www.santander.com.uy/todas-las-tarjetas/hipermas"
+   },
+   {
+    "title": "Esperá la aprobación",
+    "text": "Santander evalúa la solicitud con sus condiciones de aprobación.",
+    "url": "https://www.santander.com.uy/todas-las-tarjetas/hipermas"
+   },
+   {
+    "title": "Retirala o recibila",
+    "text": "La retirás en un tótem de Santander o te la mandan a donde elijas.",
+    "url": "https://www.santander.com.uy/todas-las-tarjetas/hipermas"
+   }
+  ],
+  "costs": [
+   {
+    "label": "Costo anual",
+    "value": "Según el manual de tarifas de Santander",
+    "url": "https://www.santander.com.uy/todas-las-tarjetas/hipermas"
+   },
+   {
+    "label": "Adicionales",
+    "value": "Sin costo",
+    "url": "https://www.santander.com.uy/todas-las-tarjetas/hipermas"
+   }
+  ],
+  "timing": null,
+  "notFound": [
+   "No publica ingreso mínimo ni documentos requeridos.",
+   "La página de Hipermás no publica el costo: remite al manual de tarifas de Santander.",
+   "No publica cuánto tarda la aprobación ni la entrega.",
+   "Disco, Devoto y Géant no tienen una página propia de solicitud: la tarjeta la emite Santander."
+  ],
+  "checkedOn": "2026-12-01",
+  "fichaPath": "/tarjetas-de-credito-uruguay/hipermas-programa-mas"
+ },
+ {
+  "id": "creditel-credipuntos",
+  "slug": "creditel-credipuntos",
+  "kind": "credito",
+  "name": "Creditel Mastercard",
+  "heading": "Creditel",
+  "issuer": "Creditel",
+  "issuerShort": "Creditel",
+  "officialSite": "https://www.creditel.com.uy/tarjeta",
+  "summary": "Creditel no publica requisitos para su tarjeta Mastercard: el pedido empieza en un formulario de contacto con tus datos, y un agente te llama para concretar la solicitud.",
+  "domains": [
+   "creditel.com.uy"
+  ],
+  "eligibility": [],
+  "channels": [
+   {
+    "type": "online",
+    "label": "Formulario «Solicitar tarjeta»",
+    "href": "https://www.creditel.com.uy/tarjeta/solicitar",
+    "text": "Completás cédula, celular, nombre, apellido, mail y departamento, y un agente te llama.",
+    "url": "https://www.creditel.com.uy/tarjeta/solicitar?c=7&s=168&t=9&a=22"
+   },
+   {
+    "type": "sucursal",
+    "label": "Sucursales Creditel",
+    "href": "https://www.creditel.com.uy/centro-ayuda/sucursales",
+    "text": "Creditel tiene un buscador de sucursales por departamento.",
+    "url": "https://www.creditel.com.uy/centro-ayuda/sucursales"
+   }
+  ],
+  "steps": [
+   {
+    "title": "Dejá tus datos",
+    "text": "Completá tus datos en el formulario de Creditel y un agente te contacta.",
+    "url": "https://www.creditel.com.uy/"
+   },
+   {
+    "title": "Esperá la llamada",
+    "text": "Un agente de Creditel te llama para concretar la solicitud.",
+    "url": "https://www.creditel.com.uy/tarjeta/solicitar?c=7&s=168&t=9&a=22"
+   }
+  ],
+  "costs": [],
+  "timing": null,
+  "notFound": [
+   "Creditel no publica en su página edad mínima, ingresos mínimos ni documentos.",
+   "No publica en su página el costo anual de la tarjeta.",
+   "No publica cuánto tarda la aprobación ni la entrega.",
+   "El formulario pregunta si estás en el Clearing, pero no dice si eso impide obtener la tarjeta."
+  ],
+  "checkedOn": "2026-12-01",
+  "fichaPath": "/tarjetas-de-credito-uruguay/creditel-credipuntos"
+ },
+ {
+  "id": "passcard-puntos-pass",
+  "slug": "passcard",
+  "kind": "credito",
+  "name": "Passcard",
+  "heading": "Passcard",
+  "issuer": "Pass Card S.A.",
+  "issuerShort": "Passcard",
+  "officialSite": "https://www.passcard.com.uy/",
+  "summary": "Passcard la pide quien tiene entre 18 y 80 años, trabaja y tiene cédula uruguaya vigente, con constancia de domicilio y comprobante de ingresos. Se pide en el formulario web o en las sucursales Cash, y aprobada se retira en una sucursal Cash o en la casa central.",
+  "domains": [
+   "passcard.com.uy"
+  ],
+  "eligibility": [
+   {
+    "text": "Tenés que tener entre 18 y 80 años.",
+    "url": "https://www.passcard.com.uy/tarjeta/preguntas-frecuentes"
+   },
+   {
+    "text": "Tenés que estar trabajando al momento de pedirla.",
+    "url": "https://www.passcard.com.uy/tarjeta/preguntas-frecuentes"
+   },
+   {
+    "text": "Piden cédula uruguaya vigente y en buen estado.",
+    "url": "https://www.passcard.com.uy/tarjeta/preguntas-frecuentes"
+   },
+   {
+    "text": "Piden constancia de domicilio (factura de UTE, OSE, ANTEL, estado de cuenta de tarjeta, etc.).",
+    "url": "https://www.passcard.com.uy/tarjeta/preguntas-frecuentes"
+   },
+   {
+    "text": "Piden el último recibo de sueldo o algún comprobante de ingresos (certificación contable, notarial, etc.).",
+    "url": "https://www.passcard.com.uy/tarjeta/preguntas-frecuentes"
+   },
+   {
+    "text": "Hay una versión Like para estudiantes de 18 a 29 años.",
+    "url": "https://www.passcard.com.uy/"
+   }
+  ],
+  "channels": [
+   {
+    "type": "online",
+    "label": "Formulario de solicitud Passcard",
+    "href": "https://www.passcard.com.uy/tarjeta/solicitud?tipo=1",
+    "text": "El formulario web es para quienes todavía no tienen Passcard.",
+    "url": "https://www.passcard.com.uy/tarjeta/solicitud?tipo=1"
+   },
+   {
+    "type": "sucursal",
+    "label": "Sucursales Cash y casa central",
+    "href": "https://www.passcard.com.uy/tarjeta/preguntas-frecuentes",
+    "text": "También se pide en las sucursales Cash de todo el país o en la casa central (Yaguarón 1403).",
+    "url": "https://www.passcard.com.uy/tarjeta/preguntas-frecuentes"
+   },
+   {
+    "type": "whatsapp",
+    "label": "Consultas por WhatsApp o teléfono",
+    "href": "https://api.whatsapp.com/send?phone=59891018965",
+    "text": "Para dudas sobre los requisitos podés llamar al 2901 8965 o escribir al 091 018 965.",
+    "url": "https://www.passcard.com.uy/tarjeta/preguntas-frecuentes"
+   }
+  ],
+  "steps": [
+   {
+    "title": "Completá la solicitud",
+    "text": "Llená el formulario web con tus datos y tu actividad.",
+    "url": "https://www.passcard.com.uy/tarjeta/solicitud?tipo=1"
+   },
+   {
+    "title": "Sumá tu comprobante de ingresos",
+    "text": "Si tenés comprobante de ingresos presentalo: te pueden dar una línea de crédito mejor.",
+    "url": "https://www.passcard.com.uy/tarjeta/solicitud?tipo=1"
+   },
+   {
+    "title": "Esperá el mensaje de aprobación",
+    "text": "Si te la aprueban recibís un mensaje y la retirás en una sucursal Cash o en la casa central.",
+    "url": "https://www.passcard.com.uy/tarjeta/preguntas-frecuentes"
+   },
+   {
+    "title": "Retirala con tus papeles",
+    "text": "Al retirarla llevá cédula vigente, constancia de domicilio y certificado de ingresos.",
+    "url": "https://www.passcard.com.uy/tarjeta/preguntas-frecuentes"
+   }
+  ],
+  "costs": [
+   {
+    "label": "Primer año",
+    "value": "Gratis el primer año",
+    "url": "https://www.passcard.com.uy/tarjeta/preguntas-frecuentes"
+   },
+   {
+    "label": "Costo del grupo de afinidad (cartilla)",
+    "value": "$ 133,75 + IVA por mes; el primer año sin costo",
+    "url": "https://www.passcard.com.uy/uploads/images/ckeditor/2026_11_13%20-%20Cartilla%20Afinidad%20PassCard.pdf"
+   },
+   {
+    "label": "Adicionales",
+    "value": "Gratis de por vida, desde los 15 años",
+    "url": "https://www.passcard.com.uy/tarjeta/preguntas-frecuentes"
+   }
+  ],
+  "timing": null,
+  "notFound": [
+   "La cifra exacta de ingresos mínimos figura como «mayores a ($ 10 mil)»; no publica otra.",
+   "No publica cuánto tarda la aprobación ni desde cuándo se puede retirar la tarjeta.",
+   "No publica si un extranjero sin cédula uruguaya puede pedirla (pide cédula uruguaya)."
+  ],
+  "checkedOn": "2026-12-01",
+  "fichaPath": "/tarjetas-de-credito-uruguay/passcard"
+ },
+ {
+  "id": "tarjeta-anda",
+  "slug": "tarjeta-anda",
+  "kind": "credito",
+  "name": "Tarjeta ANDA",
+  "heading": "ANDA",
+  "issuer": "ANDA (Asociación Nacional de Afiliados)",
+  "issuerShort": "ANDA",
+  "officialSite": "https://anda.com.uy/tarjeta-de-credito/",
+  "summary": "La tarjeta de crédito ANDA es para afiliados: te afiliás a ANDA y en una sucursal la pedís con tu último recibo de sueldo y la cédula vigente. Si te la aprueban, te la entregan en el momento. Se puede tener aun estando en el Clearing, a veces presentando una garantía.",
+  "domains": [
+   "anda.com.uy"
+  ],
+  "eligibility": [
+   {
+    "text": "Piden el último recibo de sueldo y cédula de identidad vigente, y la tarjeta queda sujeta a aprobación crediticia.",
+    "url": "https://anda.com.uy/tarjeta-de-credito/"
+   },
+   {
+    "text": "Podés afiliarte y acceder a la tarjeta aunque estés en el Clearing; según tus antecedentes, te pueden pedir una garantía.",
+    "url": "https://anda.com.uy/tarjeta-de-credito/"
+   },
+   {
+    "text": "La tarjeta es para afiliados: primero te afiliás a ANDA.",
+    "url": "https://anda.com.uy/socios/"
+   }
+  ],
+  "channels": [
+   {
+    "type": "sucursal",
+    "label": "Sucursales ANDA",
+    "href": "https://anda.com.uy/institucional/sucursales/",
+    "text": "Vas a una sucursal con recibo de sueldo y cédula y te la entregan en el momento.",
+    "url": "https://anda.com.uy/tarjeta-de-credito/"
+   },
+   {
+    "type": "online",
+    "label": "Formulario de solicitud de afiliación",
+    "href": "https://anda.com.uy/socios/",
+    "text": "Si todavía no sos socio, completás el formulario de afiliación (con recibo de sueldo) y ANDA te contacta.",
+    "url": "https://anda.com.uy/socios/"
+   },
+   {
+    "type": "telefono",
+    "label": "Teléfono 2400 0714",
+    "href": "https://anda.com.uy/socios/",
+    "text": "Por otros planes de socio podés consultar en sucursales o al 2400 0714.",
+    "url": "https://anda.com.uy/socios/"
+   }
+  ],
+  "steps": [
+   {
+    "title": "Afiliate a ANDA",
+    "text": "Completá el formulario de afiliación; para afiliarte de verdad tenés que firmar la documentación.",
+    "url": "https://anda.com.uy/socios/"
+   },
+   {
+    "title": "Andá a una sucursal",
+    "text": "Llevá tu último recibo de sueldo y la cédula vigente.",
+    "url": "https://anda.com.uy/tarjeta-de-credito/"
+   },
+   {
+    "title": "Pasá la aprobación",
+    "text": "La tarjeta queda sujeta a aprobación crediticia; si estás en el Clearing te pueden pedir garantía.",
+    "url": "https://anda.com.uy/tarjeta-de-credito/"
+   },
+   {
+    "title": "Si ya tenés la ANDA común",
+    "text": "Para cambiarla por la ANDA VISA vas a una sucursal con cédula y último recibo de sueldo.",
+    "url": "https://anda.com.uy/tarjeta-de-credito/"
+   }
+  ],
+  "costs": [
+   {
+    "label": "Costo anual",
+    "value": "Sin costo anual",
+    "url": "https://anda.com.uy/tarjeta-de-credito/"
+   },
+   {
+    "label": "Adicionales",
+    "value": "Sin cargo, aun sin vínculo familiar, para mayores de 15 años",
+    "url": "https://anda.com.uy/tarjeta-de-credito/"
+   },
+   {
+    "label": "Cuota social",
+    "value": "Socio Integral $831; socio suscriptor (financiero) 50 UI",
+    "url": "https://anda.com.uy/socios/"
+   }
+  ],
+  "timing": {
+   "text": "En la sucursal te la entregan en el momento, si te la aprueban.",
+   "url": "https://anda.com.uy/tarjeta-de-credito/"
+  },
+  "notFound": [
+   "No publica edad mínima del titular ni ingreso mínimo.",
+   "No ofrece solicitud 100 % online de la tarjeta: online sólo está el formulario de afiliación.",
+   "No aclara qué categoría de socio hace falta para tener la tarjeta."
+  ],
+  "checkedOn": "2026-12-01",
+  "fichaPath": "/tarjetas-de-credito-uruguay/tarjeta-anda"
+ },
+ {
+  "id": "cabal-uruguay",
+  "slug": "cabal",
+  "kind": "credito",
+  "name": "Cabal",
+  "heading": "Cabal",
+  "issuer": "Cabal Uruguay (a través de sus emisores)",
+  "issuerShort": "Cabal",
+  "officialSite": "https://www.cabal.com.uy/categoria/usuarios/tarjeta-de-credito/",
+  "summary": "Cabal no publica requisitos propios: su formulario de solicitud te hace elegir uno de sus emisores (Bandes, CrediCompras, CrediYi, Fastcred o Fucerep) y dejar tus datos.",
+  "domains": [
+   "cabal.com.uy"
+  ],
+  "eligibility": [
+   {
+    "text": "La solicitud de Cabal se hace a través de uno de sus emisores: Bandes, CrediCompras, CrediYi, Fastcred o Fucerep.",
+    "url": "https://www.cabal.com.uy/solicite-tarjeta/"
+   }
+  ],
+  "channels": [
+   {
+    "type": "online",
+    "label": "Formulario «Solicite tarjeta»",
+    "href": "https://www.cabal.com.uy/solicite-tarjeta/",
+    "text": "Elegís el emisor y dejás nombre, cédula, fecha de nacimiento, teléfono y mail.",
+    "url": "https://www.cabal.com.uy/solicite-tarjeta/"
+   },
+   {
+    "type": "telefono",
+    "label": "Consultas al 2712 3333",
+    "href": "https://www.cabal.com.uy/categoria/usuarios/tarjeta-de-credito/",
+    "text": "Cabal atiende consultas al 2712 3333 de lunes a viernes de 10 a 18.",
+    "url": "https://www.cabal.com.uy/categoria/usuarios/tarjeta-de-credito/"
+   }
+  ],
+  "steps": [
+   {
+    "title": "Elegí un emisor",
+    "text": "En el formulario de Cabal seleccioná el emisor (Bandes, CrediCompras, CrediYi, Fastcred o Fucerep).",
+    "url": "https://www.cabal.com.uy/solicite-tarjeta/"
+   },
+   {
+    "title": "Dejá tus datos",
+    "text": "Completá nombre, cédula, fecha de nacimiento, teléfono y correo.",
+    "url": "https://www.cabal.com.uy/solicite-tarjeta/"
+   },
+   {
+    "title": "Pedí tus adicionales",
+    "text": "Una vez que tengas la tarjeta, las adicionales se piden en la entidad emisora.",
+    "url": "https://www.cabal.com.uy/categoria/usuarios/tarjeta-de-credito/"
+   }
+  ],
+  "costs": [
+   {
+    "label": "Adicionales",
+    "value": "Sin cargo de emisión",
+    "url": "https://www.cabal.com.uy/categoria/usuarios/tarjeta-de-credito/"
+   }
+  ],
+  "timing": null,
+  "notFound": [
+   "Cabal no publica requisitos (edad, ingresos, documentos): dependen de cada emisor.",
+   "Cabal no publica costos de emisión ni anuales del titular: los fija cada emisor (directorio de emisores con dirección y teléfono en https://www.cabal.com.uy/categoria/acerca-de-cabal/nuestros-emisores/).",
+   "No publica cuánto tarda la respuesta ni la entrega."
+  ],
+  "checkedOn": "2026-12-01",
+  "fichaPath": "/tarjetas-de-credito-uruguay/cabal"
+ },
+ {
+  "id": "tarjeta-lider",
+  "slug": "tarjeta-lider",
+  "kind": "credito",
+  "name": "Tarjeta Líder (Italmundo)",
+  "heading": "Líder de Italmundo",
+  "issuer": "Italmundo (Verendy S.A.)",
+  "issuerShort": "Italmundo",
+  "officialSite": "https://italmundo.com.uy/tarjetas/",
+  "summary": "Italmundo apunta también a quien tiene dificultades con el crédito tradicional o no tiene historial. La tarjeta de sello Líder se pide online; la Plata con pago anticipado lleva un pago único de activación, y cuando está lista te avisan por WhatsApp para retirarla en Redpagos.",
+  "domains": [
+   "italmundo.com.uy"
+  ],
+  "eligibility": [
+   {
+    "text": "Italmundo apunta también a quienes tienen dificultades con el crédito tradicional o no tienen historial.",
+    "url": "https://italmundo.com.uy/tarjetas/"
+   },
+   {
+    "text": "La Plata con pago anticipado está pensada para quien no tiene historial o tuvo atrasos con financieras.",
+    "url": "https://italmundo.com.uy/preguntas-frecuentes/"
+   }
+  ],
+  "channels": [
+   {
+    "type": "online",
+    "label": "Solicitud online «Quiero mi tarjeta»",
+    "href": "https://mitarjeta.italmundo.com.uy/",
+    "text": "Desde la página de tarjetas de Italmundo se pide online la tarjeta Nacional de sello Líder.",
+    "url": "https://italmundo.com.uy/tarjetas/"
+   },
+   {
+    "type": "telefono",
+    "label": "Centro de Atención 2902 1200",
+    "href": "https://italmundo.com.uy/preguntas-frecuentes/",
+    "text": "Italmundo atiende en su Centro de Atención al Cliente, 2902 1200, y por WhatsApp al 097 051 530.",
+    "url": "https://italmundo.com.uy/preguntas-frecuentes/"
+   }
+  ],
+  "steps": [
+   {
+    "title": "Pedila online",
+    "text": "Entrá a la página de tarjetas de Italmundo y pedí online la tarjeta de sello Líder.",
+    "url": "https://italmundo.com.uy/tarjetas/"
+   },
+   {
+    "title": "Hacé el pago de activación",
+    "text": "Para la Plata con pago anticipado pagás una sola vez la activación; si no te aprueban, te lo devuelven.",
+    "url": "https://italmundo.com.uy/preguntas-frecuentes/"
+   },
+   {
+    "title": "Esperá el aviso por WhatsApp",
+    "text": "Cuando la tarjeta esté lista te avisan por WhatsApp.",
+    "url": "https://italmundo.com.uy/preguntas-frecuentes/"
+   },
+   {
+    "title": "Retirala en Redpagos",
+    "text": "La retirás en el Redpagos que elegiste y desde ese momento ya está activa para comprar.",
+    "url": "https://italmundo.com.uy/preguntas-frecuentes/"
+   }
+  ],
+  "costs": [
+   {
+    "label": "Pago de activación (Plata)",
+    "value": "Pago único de activación; se devuelve si no te aprueban",
+    "url": "https://italmundo.com.uy/tarjetas/"
+   },
+   {
+    "label": "Costo mensual, sello Líder (tabla de costos)",
+    "value": "12 cuotas de $ 329 + IVA",
+    "url": "https://italmundo.com.uy/wp-content/uploads/2026/11/Tasas_de_Intereses_Italmundo_2026.xlsx-Tasas-e-Intereses.pdf"
+   },
+   {
+    "label": "Adicionales",
+    "value": "Hasta 4 sin costo, para mayores de 15 años",
+    "url": "https://italmundo.com.uy/preguntas-frecuentes/"
+   }
+  ],
+  "timing": {
+   "text": "La podés retirar desde 5 días hábiles después de aprobada la solicitud.",
+   "url": "https://italmundo.com.uy/preguntas-frecuentes/"
+  },
+  "notFound": [
+   "No publica edad mínima, ingresos mínimos ni documentos para pedirla.",
+   "No publica en su página de tarjetas el monto del pago de activación de la Plata.",
+   "Las tarjetas Oro y Platino de Italmundo no dicen en su página si son sello Líder o Mastercard."
+  ],
+  "checkedOn": "2026-12-01",
+  "fichaPath": "/tarjetas-de-credito-uruguay/tarjeta-lider"
+ },
+ {
+  "id": "btg-uruguay-tdc",
+  "slug": "btg-pactual",
+  "kind": "credito",
+  "name": "BTG Pactual",
+  "heading": "BTG Pactual",
+  "issuer": "Banco BTG Pactual Uruguay S.A.",
+  "issuerShort": "BTG Pactual",
+  "officialSite": "https://www.btgpactual.uy/tarifas-y-cartillas",
+  "summary": "La tarjeta de crédito de BTG Pactual (ex HSBC) va asociada a una cuenta en el banco: primero abrís la cuenta. Piden un ingreso de $ 25.000 nominales por mes ($ 15.000 si cobrás el sueldo en el banco), documento, constancia de domicilio y comprobante de ingresos.",
+  "domains": [
+   "btgpactual.uy",
+   "btgpactual.com"
+  ],
+  "eligibility": [
+   {
+    "text": "Para clientes nuevos y existentes el ingreso mínimo es de $25.000 nominales por mes; para clientes con cuenta sueldo (nómina), $15.000.",
+    "url": "https://static.btgpactual.com/media/tarjetas-de-credito.pdf"
+   },
+   {
+    "text": "El límite de crédito te lo informan después de abierta la cuenta.",
+    "url": "https://static.btgpactual.com/media/tarjetas-de-credito.pdf"
+   },
+   {
+    "text": "Para abrir la cuenta piden documento de identidad vigente; los no residentes pueden usar DNI argentino, cédula del Mercosur o pasaporte.",
+    "url": "https://static.btgpactual.com/media/documentacion-legal-requerida.pdf"
+   },
+   {
+    "text": "Piden comprobante de domicilio de no más de 3 meses.",
+    "url": "https://static.btgpactual.com/media/documentacion-legal-requerida.pdf"
+   },
+   {
+    "text": "Piden comprobante de ingresos: el último recibo de sueldo si sos dependiente, o un certificado de contador si sos independiente.",
+    "url": "https://static.btgpactual.com/media/documentacion-legal-requerida.pdf"
+   }
+  ],
+  "channels": [
+   {
+    "type": "online",
+    "label": "Apertura de cuenta online",
+    "href": "https://digital.btgpactual.uy/BTGLanding/",
+    "text": "BTG Pactual ofrece abrir la cuenta online.",
+    "url": "https://www.btgpactual.uy/personas/cuentas/excellence"
+   },
+   {
+    "type": "telefono",
+    "label": "Centro de Atención +598 2915 1010",
+    "href": "https://www.btgpactual.uy/canales-de-atencion",
+    "text": "El Centro de Atención al Cliente atiende al +598 2915 1010 de lunes a viernes de 9 a 20 y los sábados de 9 a 14; por WhatsApp, al mismo número, las 24 horas.",
+    "url": "https://www.btgpactual.uy/canales-de-atencion"
+   },
+   {
+    "type": "sucursal",
+    "label": "Sucursales BTG Pactual",
+    "href": "https://www.btgpactual.uy/canales-de-atencion",
+    "text": "BTG Pactual publica dónde están sus sucursales, buzoneras y cajeros.",
+    "url": "https://www.btgpactual.uy/canales-de-atencion"
+   }
+  ],
+  "steps": [
+   {
+    "title": "Abrí tu cuenta",
+    "text": "Abrí una cuenta en BTG Pactual, online o con tu ejecutivo.",
+    "url": "https://static.btgpactual.com/media/documentacion-legal-requerida.pdf"
+   },
+   {
+    "title": "Presentá la documentación",
+    "text": "Presentá la documentación que pide el banco; si falta algo, tu ejecutivo de cuentas te contacta.",
+    "url": "https://static.btgpactual.com/media/documentacion-legal-requerida.pdf"
+   },
+   {
+    "title": "Conocé tu límite",
+    "text": "El límite te lo informa el ejecutivo, el Centro de Atención o el primer estado de cuenta.",
+    "url": "https://static.btgpactual.com/media/tarjetas-de-credito.pdf"
+   }
+  ],
+  "costs": [
+   {
+    "label": "Precio de la tarjeta (cartilla)",
+    "value": "Visa Classic USD 85 + IVA, Oro USD 100 + IVA e Infinite USD 120 + IVA; Mastercard Platinum $ 6.014 + IVA para residentes; sin costo de emisión el primer año",
+    "url": "https://static.btgpactual.com/media/tarjetas-de-credito.pdf"
+   },
+   {
+    "label": "Costo mensual (cartilla)",
+    "value": "$ 43 + IVA; no se cobra si la tarjeta no tiene movimientos en el mes",
+    "url": "https://static.btgpactual.com/media/tarjetas-de-credito.pdf"
+   }
+  ],
+  "timing": null,
+  "notFound": [
+   "BTG Pactual no tiene una página de producto ni formulario para pedir la tarjeta de crédito: sólo publica la cartilla y la apertura de cuenta.",
+   "No publica edad mínima.",
+   "No publica cuánto tarda la emisión ni la entrega.",
+   "No dice si la tarjeta se puede pedir desde la app iBanca."
+  ],
+  "checkedOn": "2026-12-01",
+  "fichaPath": "/tarjetas-de-credito-uruguay/btg-pactual"
+ }
+]

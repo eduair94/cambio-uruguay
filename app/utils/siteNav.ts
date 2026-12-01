@@ -5529,6 +5529,8 @@ export const UNLISTED_ROUTES: ReadonlyArray<{ to: string; priority: number; chan
   Object.freeze([
     { to: '/buscar', priority: 0.5, changefreq: 'monthly' },
     { to: '/reclamo-sodimac-compra-cancelada', priority: 0.7, changefreq: 'weekly' },
+    // El índice de las guías «Cómo sacar la tarjeta X»: lo alcanzan las fichas de cada tarjeta.
+    { to: '/como-sacar-tarjeta', priority: 0.6, changefreq: 'monthly' },
   ])
 
 /**
@@ -5562,6 +5564,8 @@ export const DYNAMIC_ROUTE_KEYS: Readonly<Record<string, string>> = Object.freez
   'couriers-uruguay/[courier]': 'imports',
   'tarjetas-de-credito-uruguay/[programa]': 'banking',
   'tarjetas-de-debito-uruguay/[tarjeta]': 'banking',
+  // «Cómo sacar la tarjeta X»: una guía por ficha, en el mismo slug (utils/entityPageSlugs.ts).
+  'como-sacar-tarjeta/[tarjeta]': 'banking',
   'casas-de-cambio/[tipo]': 'houses',
   // Una página por institución del tarifario IAMC del MSP (/mutualista/casmu, /mutualista/comepa…).
   // Los slugs son los del propio archivo (utils/mutualistaPages.ts), el mismo mapa puro que leen el

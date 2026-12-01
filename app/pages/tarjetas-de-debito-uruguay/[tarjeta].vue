@@ -36,6 +36,16 @@
             </div>
             <h1 class="text-h4 text-md-h3 font-weight-bold mb-3">{{ page.heading }}</h1>
             <p class="text-body-1 entity-lead mb-0">{{ page.lead }}</p>
+            <VBtn
+              :to="localePath(guidePath)"
+              color="primary"
+              variant="tonal"
+              size="small"
+              append-icon="mdi-arrow-right"
+              class="mt-4"
+            >
+              Cómo sacarla
+            </VBtn>
             <ShareButtons class="mt-4" :url="canonicalUrl" :text="page.heading" />
           </header>
 
@@ -308,7 +318,7 @@
 
 <script setup lang="ts">
 import { DEBIT_EXAMPLE_USD, getDebitCardPage } from '~/utils/debitCardPages'
-import { entityIdForSlug } from '~/utils/entityPageSlugs'
+import { cardGuidePath, entityIdForSlug } from '~/utils/entityPageSlugs'
 import { formatUsd } from '~/utils/entityPages'
 
 // The slug map is static and import-free, so the guard resolves it directly: an unknown card is a
@@ -320,6 +330,9 @@ definePageMeta({
 
 const localePath = useLocalePath()
 const route = useRoute()
+
+// La guía «Cómo sacar la tarjeta» vive en el mismo slug que la ficha.
+const guidePath = computed(() => cardGuidePath(String(route.params.tarjeta ?? '')))
 
 const page = computed(() => getDebitCardPage(String(route.params.tarjeta ?? '')))
 
