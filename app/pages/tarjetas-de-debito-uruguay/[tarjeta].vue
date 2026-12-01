@@ -36,17 +36,21 @@
             </div>
             <h1 class="text-h4 text-md-h3 font-weight-bold mb-3">{{ page.heading }}</h1>
             <p class="text-body-1 entity-lead mb-0">{{ page.lead }}</p>
-            <VBtn
-              :to="localePath(guidePath)"
-              color="primary"
-              variant="tonal"
-              size="small"
-              append-icon="mdi-arrow-right"
-              class="mt-4"
-            >
-              Cómo sacarla
-            </VBtn>
-            <ShareButtons class="mt-4" :url="canonicalUrl" :text="page.heading" />
+            <!-- Las dos acciones de la ficha en una fila, a la misma altura (44 px, el alto de toque
+                 del botón de compartir); en el teléfono bajan una debajo de la otra si no entran. -->
+            <div class="d-flex flex-wrap align-center ga-3 mt-4">
+              <VBtn
+                :to="localePath(guidePath)"
+                color="primary"
+                variant="tonal"
+                size="small"
+                height="44"
+                append-icon="mdi-arrow-right"
+              >
+                Cómo sacarla
+              </VBtn>
+              <ShareButtons :url="canonicalUrl" :text="page.heading" />
+            </div>
           </header>
 
           <!-- What it costs abroad, field by field -->
