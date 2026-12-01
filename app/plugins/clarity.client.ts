@@ -15,6 +15,15 @@ export default defineNuxtPlugin(nuxtApp => {
   const config = useRuntimeConfig().public
   const projectId = String(config.clarityId || '').trim()
   if (!projectId) return
+  // One of our own browsers (utils/automatedClient.ts, INTERNAL_BROWSER_KEY): its sessions are
+  // audits, not readers, and they filled the recordings on 2026-11-30. Read in place: this plugin
+  // imports nothing (tests/unit/clarityPlugin.test.ts), so the key is a literal kept equal to
+  // that constant by tests/unit/automatedClient.test.ts.
+  try {
+    if (window.localStorage?.getItem('cu_internal') === '1') return
+  } catch {
+    // No storage: not marked.
+  }
 
   const router = useRouter()
   const begin = () =>

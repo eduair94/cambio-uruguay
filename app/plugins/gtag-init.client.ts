@@ -8,7 +8,11 @@
 // request) and /widget (an iframe inside somebody else's page) were both still
 // pulling googletagmanager.com. Caught by the /pizarra e2e network assertion.
 import { hasAnalyticsUnsafeQuery } from '~/utils/analyticsUrl'
-import { MEASURE_AUTOMATION_KEY, isAutomatedClient } from '~/utils/automatedClient'
+import {
+  MEASURE_AUTOMATION_KEY,
+  isAutomatedClient,
+  isMarkedInternal,
+} from '~/utils/automatedClient'
 import { isBareRoute } from '~/utils/bareRoutes'
 
 /** How long GA waits for a sign-in hand-off to leave the address bar before skipping the view. */
@@ -25,7 +29,9 @@ export default defineNuxtPlugin(nuxtApp => {
   } catch {
     // No storage: an automated browser stays unmeasured, which is the safe default.
   }
-  if (isAutomatedClient(window.navigator, measureAutomation)) return
+  // …and neither is one of our own browsers, marked once with `cu_internal` (same file).
+  const internal = isMarkedInternal(window.localStorage)
+  if (isAutomatedClient(window.navigator, measureAutomation, internal)) return
 
   const { initialize } = useGtag()
   let started = false

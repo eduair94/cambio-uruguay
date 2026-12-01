@@ -21,12 +21,38 @@
 /** localStorage: esta sesión automatizada SÍ quiere ver salir los hits (para probar la medición). */
 export const MEASURE_AUTOMATION_KEY = 'cu_measure_automation'
 
+/**
+ * localStorage: este navegador es NUESTRO y no es una visita (`'1'`).
+ *
+ * El hueco que deja `navigator.webdriver`: un Chrome de verdad manejado por CDP (el del dueño en la
+ * OMEN 15, el del servidor que usan los agentes por `chrome-devtools-mcp`) no lo pone, y su
+ * User-Agent es el de un Chrome cualquiera. El 30/11/2026 eso sumó ~4.000 "visitas" uruguayas en
+ * Cloudflare y GA4 —Chrome en Windows, Montevideo, ventanas de 390×844 y 1536×864, ~80 páginas
+ * por sesión—, que eran auditorías propias. La marca se pone UNA vez por perfil de navegador
+ * (consola: `localStorage.cu_internal = '1'` en cambio-uruguay.com) y el ayudante
+ * `~/.claude/tools/cdp-own-window.mjs` la inyecta en cada documento. Saca de la medición también
+ * las visitas del dueño desde ese perfil, que tampoco son lectores.
+ */
+export const INTERNAL_BROWSER_KEY = 'cu_internal'
+
 const OWN_AUTOMATION = /HeadlessChrome|cu-seo-audit|cambio-uruguay-audit/i
 
 export function isAutomatedClient(
   client: { webdriver?: boolean; userAgent?: string } | null | undefined,
-  optedIn = false
+  optedIn = false,
+  internal = false
 ): boolean {
-  if (!client || optedIn) return false
+  if (optedIn) return false
+  if (internal) return true
+  if (!client) return false
   return client.webdriver === true || OWN_AUTOMATION.test(client.userAgent || '')
+}
+
+/** Lee la marca de navegador interno; sin almacenamiento, no es interno. */
+export function isMarkedInternal(storage: Pick<Storage, 'getItem'> | null | undefined): boolean {
+  try {
+    return storage?.getItem(INTERNAL_BROWSER_KEY) === '1'
+  } catch {
+    return false
+  }
 }
