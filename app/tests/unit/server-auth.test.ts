@@ -37,6 +37,8 @@ describe('requireUser', () => {
       email: 'a@b.com',
       emailVerified: false,
       anonymous: false,
+      signInProvider: null,
+      googleSubs: [],
     })
   })
 })
