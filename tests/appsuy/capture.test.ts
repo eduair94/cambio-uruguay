@@ -29,6 +29,7 @@ describe("isBlankCapture", () => {
     expect(isBlankCapture(5000, "Subtitio")).toBe(true);
     expect(isBlankCapture(90000, "Just a moment...")).toBe(true);
     expect(isBlankCapture(90000, "Attention Required! | Cloudflare")).toBe(true);
+    expect(isBlankCapture(10000, "Your browser is not supported (406)")).toBe(true);
   });
   it("una página real sirve", () => {
     expect(isBlankCapture(90000, "Subtitio")).toBe(false);

@@ -269,9 +269,15 @@ function capitalize(text: string): string {
 const canonicalUrl = `${SITE}${BASE_PATH}/${slug}`
 const title = fichaTitle(app.value)
 const description = fichaDescription(app.value)
-const ogImage = desktopShot.value ? `${SITE}${desktopShot.value.src}` : undefined
-
-if (!ogImage) {
+// La captura de escritorio es la imagen al compartir. Con `defineOgImage({ url })`, como los avisos
+// de autos: un `ogImage` en useSeoMeta lo pisa nuxt-og-image con su tarjeta por defecto.
+if (desktopShot.value) {
+  defineOgImage({
+    url: desktopShot.value.src,
+    width: desktopShot.value.w,
+    height: desktopShot.value.h,
+  })
+} else {
   defineOgImageComponent('Cambio', {
     title: app.value.name,
     subtitle: capitalize(app.value.tagline),
@@ -286,7 +292,6 @@ useSeoMeta({
   ogDescription: description,
   ogType: 'website',
   ogUrl: canonicalUrl,
-  ...(ogImage ? { ogImage, twitterImage: ogImage } : {}),
   twitterCard: 'summary_large_image',
   twitterTitle: title,
   twitterDescription: description,
