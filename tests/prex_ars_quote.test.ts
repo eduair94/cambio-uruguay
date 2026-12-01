@@ -84,6 +84,41 @@ describe("Prex ARS quote", () => {
     expect(await new CambioPrex("prex").get_ars_buy("tok")).toBeNull();
   });
 
+  it("BRL: withdrawal es la compra y deposit la venta", async () => {
+    const get = vi.spyOn(axios, "get").mockResolvedValue({
+      status: 200,
+      headers: http_enc,
+      data: encryptForTest(
+        {
+          deposit: { BRL_to_UYU: 7.8144, UYU_to_BRL: 0.12796897724 },
+          withdrawal: { BRL_to_UYU: 7.13227513213, UYU_to_BRL: 0.14020771515 },
+        },
+        PREX_UY_DECRYPT_AES_FOR_TEST,
+      ),
+    } as any);
+
+    const prex = new CambioPrex("prex");
+    expect(await prex.get_brl_rates("tok")).toEqual({ buy: 7.13227513213, sell: 7.8144 });
+    expect(await prex.get_brl_buy("tok")).toBeCloseTo(7.13227513213, 10);
+    expect(get).toHaveBeenCalledTimes(2);
+  });
+
+  it("BRL: null si falta un lado o la compra no es menor que la venta", async () => {
+    vi.spyOn(axios, "get").mockResolvedValue({
+      status: 200,
+      headers: http_enc,
+      data: encryptForTest({ deposit: { BRL_to_UYU: 7 }, withdrawal: { BRL_to_UYU: 8 } }, PREX_UY_DECRYPT_AES_FOR_TEST),
+    } as any);
+    expect(await new CambioPrex("prex").get_brl_rates("tok")).toBeNull();
+
+    vi.spyOn(axios, "get").mockResolvedValue({
+      status: 200,
+      headers: http_enc,
+      data: encryptForTest({ deposit: { BRL_to_UYU: 7.8 }, withdrawal: {} }, PREX_UY_DECRYPT_AES_FOR_TEST),
+    } as any);
+    expect(await new CambioPrex("prex").get_brl_rates("tok")).toBeNull();
+  });
+
   it("null sin token, sin id o con la cotización rechazada", async () => {
     const prex = new CambioPrex("prex");
     expect(await prex.get_ars_buy("")).toBeNull();

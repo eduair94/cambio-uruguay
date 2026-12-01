@@ -693,6 +693,33 @@ class CambioPrex extends Cambio {
     }
   }
 
+  /**
+   * Cotización BRL→UYU de Prex Brasil (pantalla "¿Cuánto querés devolver?").
+   * "Devolver" es retirar reales de la cuenta brasileña a Uruguay: Prex compra
+   * el real con su bloque `withdrawal`, que es la compra de la fila BRL.
+   * "Cargar" usa `deposit` y es la venta. Se exige compra < venta.
+   */
+  async get_brl_rates(token: string): Promise<{ buy: number; sell: number } | null> {
+    if (!token) return null;
+    try {
+      const res = await this.prexGet(`${PREX_API_UY}/pix/exchange-rate`, token, false);
+      if (res.status !== 200) return null;
+      const buy = Number(res.data?.withdrawal?.BRL_to_UYU);
+      const sell = Number(res.data?.deposit?.BRL_to_UYU);
+      if (!Number.isFinite(buy) || !Number.isFinite(sell) || buy <= 0 || sell <= 0 || buy >= sell) return null;
+      return { buy, sell };
+    } catch (e) {
+      console.warn("Prex BRL quote error:", (e as Error).message);
+      return null;
+    }
+  }
+
+  /** Compra del real: UYU por 1 BRL. Espejo de get_ars_buy(). */
+  async get_brl_buy(token: string): Promise<number | null> {
+    const rates = await this.get_brl_rates(token);
+    return rates ? rates.buy : null;
+  }
+
   async get_data(): Promise<CambioObj[]> {
     return withDolarAhoraFallback("prex", "Prex", () => this.scrape_data());
   }
@@ -744,6 +771,18 @@ class CambioPrex extends Cambio {
 
     const arsRow = ar ? prexArsRow(ar.cotArg, ar.cotUy) : null;
     if (arsRow) f.push(arsRow);
+
+    // BRL sólo existe en la API móvil (la pública es UY→BR). Una sesión nueva
+    // por corrida: sin dispositivo autorizado devuelve 409 y la fila se omite.
+    try {
+      const mobile = await this.loginMobile();
+      if (mobile && "token" in mobile) {
+        const brl = await this.get_brl_rates(mobile.token);
+        if (brl) f.push({ code: "BRL", type: "", name: "", buy: brl.buy, sell: brl.sell });
+      }
+    } catch (error) {
+      console.error("Error fetching Prex BRL from API:", error);
+    }
 
     return f;
   }
