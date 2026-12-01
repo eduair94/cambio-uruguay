@@ -13,18 +13,17 @@ import type { RentalZoneResponse } from '../../utils/rentalZoneTypes'
 /** The page's selects are VSelect/VAutocomplete: their input is the combobox, the option is in
  *  the menu that opens from it. */
 async function choose(scope: Locator, label: string, option: string) {
-  await openSelect(scope, scope.getByRole('combobox', { name: label, exact: true }))
+  // `has` is resolved inside each candidate, so the inner locator starts at the page, not at the
+  // scope (a scope-rooted one would look for the scope again inside the select and never match).
+  const combobox = scope.page().getByRole('combobox', { name: label, exact: true })
+  await openSelect(scope.locator('.v-select, .v-autocomplete').filter({ has: combobox }))
   await pickOption(scope.page(), option)
 }
 
 /** Opens a VSelect from its arrow: the combobox input sits under the chosen text, which takes the
  *  click (Playwright reports it as intercepted). */
-async function openSelect(scope: Locator, combobox: Locator) {
-  await scope
-    .locator('.v-select, .v-autocomplete')
-    .filter({ has: combobox })
-    .locator('.v-field__append-inner')
-    .click()
+async function openSelect(select: Locator) {
+  await select.locator('.v-field__append-inner').click()
 }
 
 test.use({ serviceWorkers: 'block', extraHTTPHeaders: { 'Accept-Language': 'es-UY,es;q=0.9' } })
@@ -570,7 +569,7 @@ for (const [locale, heading] of [
     })
     const estimator = page.getByTestId('rental-price-estimator')
     // Department first, neighborhood second, whatever the language of their labels.
-    await openSelect(estimator, estimator.getByRole('combobox').nth(1))
+    await openSelect(estimator.locator('.v-select, .v-autocomplete').nth(1))
     await pickOption(page, 'Cordón')
     await estimator.locator('input[name="estimator-area"]').fill('50')
     await estimator.locator('input[name="estimator-asking"]').fill('30000')
