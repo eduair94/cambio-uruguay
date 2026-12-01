@@ -17,6 +17,7 @@ import { tmpdir } from "os";
 import { dirname, join } from "path";
 import { appConnection, appDbConfigured } from "./classes/appdb";
 import { fetchUsdUyuRate } from "./classes/chairs/catalog";
+import { previousUsdUyu } from "./classes/autos/rateFallback";
 import { HOLD_MAX_UYU, buildComputerCatalog, notebookRefKey, readListings, usageOf, usedPartObservations } from "./classes/computadoras/catalog";
 import { isBareCase, buildPartTable, partIdentityOf } from "./classes/computadoras/parts";
 import { buildPresets } from "./classes/computadoras/presets";
@@ -189,12 +190,22 @@ async function main(): Promise<void> {
   if (db) await appConnection().asPromise();
   const now = new Date();
   const day = dayOf(now);
-  const usdUyu = await fetchUsdUyuRate();
+  const previousMeta = db ? await loadMeta<ComputerMeta>(COMPUTER_META_ID) : null;
+  let usdUyu = await fetchUsdUyuRate();
+  if (!(usdUyu > 0)) {
+    // La API de cotizaciones no contestó: la cotización de la última publicación, si es reciente
+    // (la misma regla que autos, `classes/autos/rateFallback.ts`). Sin esto la horaria salía con 1
+    // cada vez que la API tardaba (CAMBIO-URUGUAY-BACKEND-22, seis veces entre el 24/11 y el 1/12).
+    const previous = previousUsdUyu(previousMeta, now);
+    if (previous) {
+      console.warn(`[computadoras] sin cotización en vivo; se usa la de la última publicación: ${previous.rate} (${previous.at})`);
+      usdUyu = previous.rate;
+    }
+  }
   if (!(usdUyu > 0)) {
     console.error("[computadoras] sin cotización del dólar: no se puede convertir ningún precio. No se corre.");
     process.exit(1);
   }
-  const previousMeta = db ? await loadMeta<ComputerMeta>(COMPUTER_META_ID) : null;
   const sources: SourceRun[] = [];
 
   // 1. Lo que hay hoy.
