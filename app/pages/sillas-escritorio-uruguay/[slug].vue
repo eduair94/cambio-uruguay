@@ -883,7 +883,7 @@ useHead(() => ({
 }
 
 .price-panel__lead {
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
 }
 
 .detail-block {
@@ -983,7 +983,7 @@ useHead(() => ({
   display: block;
   width: 100%;
   height: 120px;
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
 }
 
 .sparkline-bound {
@@ -1141,7 +1141,7 @@ useHead(() => ({
 }
 
 .reddit-evidence footer a {
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
   font-weight: 600;
   text-decoration: none;
 }

@@ -842,12 +842,7 @@ useHead(() => ({
 .tone-plain {
   background: rgba(124, 58, 237, 0.14);
   /* The semantic ink token (critical.css): raw Action Blue measured 3.65:1 on this tint, dark. */
-  color: rgb(var(--v-theme-primary));
-  color: color-mix(
-    in srgb,
-    rgb(var(--v-theme-primary)) var(--cu-ink-primary, 100%),
-    rgb(var(--v-theme-on-surface))
-  );
+  color: var(--cu-primary-ink);
 }
 /* The score's hue says green-to-red; on the light canvas the lime and amber steps measured 2.78:1
    even at 30px (large text needs 3:1), so light deepens the same hue toward ink. */

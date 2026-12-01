@@ -529,7 +529,7 @@ useHead(() => {
   font-weight: 700;
   letter-spacing: 0.18em;
   text-transform: uppercase;
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
 }
 /* Content Title: el nombre del modelo es contenido, no un rótulo nuestro (DESIGN.md). */
 .modelo-hero__title {

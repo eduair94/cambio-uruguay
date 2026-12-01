@@ -1214,7 +1214,7 @@ useHead(() => ({
   display: flex;
   align-items: center;
   font-size: 0.82rem;
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
   font-weight: 600;
   margin: 10px 0 0;
 }
@@ -1551,7 +1551,7 @@ useHead(() => ({
   margin-bottom: 5px;
 }
 .sources-list a {
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
 }
 .cross-link {
   border: 1px solid rgba(var(--v-border-color), 0.14);
@@ -1686,7 +1686,7 @@ useHead(() => ({
   display: inline-flex;
   align-items: center;
   font-size: 0.75rem;
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
   background: rgba(var(--v-theme-primary), 0.1);
   border-radius: 999px;
   padding: 2px 9px;

@@ -321,7 +321,7 @@ useHead({
 }
 
 .publicidad-contact__mail {
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
   text-decoration: none;
   font-weight: 700;
   word-break: break-all;

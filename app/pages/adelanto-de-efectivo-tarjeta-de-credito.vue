@@ -1349,7 +1349,7 @@ function fmtDate(iso: string): string {
   color: rgb(var(--v-theme-error));
 }
 .src-link {
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
   text-decoration: none;
   font-size: 0.82rem;
 }
@@ -1493,7 +1493,7 @@ function fmtDate(iso: string): string {
   overflow-wrap: anywhere;
 }
 .sources-list a {
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
   text-decoration: none;
 }
 .sources-list a:hover {

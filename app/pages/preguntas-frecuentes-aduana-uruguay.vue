@@ -385,7 +385,7 @@ useHead(() => ({
 }
 
 .faq-kicker {
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
   font-size: 0.75rem;
   font-weight: 800;
   letter-spacing: 0.1em;
@@ -480,7 +480,7 @@ useHead(() => ({
 .result-count {
   flex: 0 0 auto;
   padding-top: 3px;
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
   font-size: 0.82rem;
   font-weight: 800;
 }

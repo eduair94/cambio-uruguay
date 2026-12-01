@@ -285,7 +285,7 @@ function onSelect(event: MouseEvent, patch: Partial<ProductosVidaState>) {
   display: none;
 }
 .vida-menu__icon {
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
 }
 .vida-menu__current {
   flex: 1;

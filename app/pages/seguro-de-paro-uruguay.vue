@@ -658,7 +658,7 @@ useHead(() => ({
   border-radius: 999px;
   font-weight: 700;
   background: rgba(var(--v-theme-primary), 0.16);
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
 }
 
 .causal-grid {

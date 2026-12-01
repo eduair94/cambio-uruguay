@@ -683,7 +683,7 @@ useHead(() => ({
   font-weight: 700;
   font-size: 0.9rem;
   background: rgba(var(--v-theme-primary), 0.16);
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
 }
 
 /* Paso `display` del sistema. `tabular-nums` porque el número se recalcula mientras se tipea y
@@ -693,7 +693,7 @@ useHead(() => ({
   font-weight: 800;
   line-height: 1.1;
   letter-spacing: -0.02em;
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
   font-variant-numeric: tabular-nums;
 }
 
@@ -702,7 +702,7 @@ useHead(() => ({
 }
 .cardebt-steps li::marker {
   font-weight: 700;
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
 }
 
 .cardebt-covers,
@@ -748,6 +748,6 @@ useHead(() => ({
   line-height: 1.7;
 }
 .sources-list a {
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
 }
 </style>

@@ -141,11 +141,11 @@ watch(() => [props.propertyKey, props.listingId], load)
   font-size: 0.875rem;
 }
 .rental-photo-facts__list .v-icon {
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
 }
 .rental-photo-facts__link {
   font-size: 0.8rem;
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
   text-decoration: var(--cu-link-line);
 }
 .rental-photo-facts__thanks {

@@ -514,7 +514,7 @@ useHead(() => ({
   font-size: 1.9rem;
   font-weight: 700;
   line-height: 1.15;
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
   font-variant-numeric: tabular-nums;
 }
 

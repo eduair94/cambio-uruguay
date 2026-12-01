@@ -180,7 +180,7 @@ defineOgImageComponent('Cambio', {
   font-weight: 700;
   letter-spacing: 0.0333em;
   text-transform: uppercase;
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
 }
 .nov-title {
   /* Rol Display de DESIGN.md. */
@@ -227,7 +227,7 @@ defineOgImageComponent('Cambio', {
 }
 .nov-kind--nuevo {
   background: rgba(var(--v-theme-primary), 0.14);
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
 }
 .nov-kind--mejora {
   background: rgba(var(--v-theme-success), 0.16);

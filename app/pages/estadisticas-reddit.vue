@@ -573,7 +573,7 @@ useHead({
   font-variant-numeric: tabular-nums;
 }
 .metric-card--hero .metric-value {
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
 }
 .metric-label {
   font-size: 0.8rem;

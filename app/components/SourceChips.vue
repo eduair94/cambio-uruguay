@@ -55,7 +55,7 @@ const KIND_ICON: Record<SourceKind, string> = {
 /* Norma: el respaldo más fuerte. */
 .source-chip--norma {
   background: rgba(var(--v-theme-primary), 0.12);
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
   border-color: rgba(var(--v-theme-primary), 0.25);
 }
 

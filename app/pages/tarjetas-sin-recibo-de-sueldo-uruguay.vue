@@ -651,7 +651,7 @@ useHead({
   height: 2rem;
   border-radius: 50%;
   background: rgba(var(--v-theme-primary), 0.12);
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }

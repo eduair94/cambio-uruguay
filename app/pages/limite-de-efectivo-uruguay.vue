@@ -488,7 +488,7 @@ useHead(() => ({
   margin-top: 0;
 }
 .calc-cell__value.is-cash {
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
 }
 
 .quiebres-table :deep(th) {
@@ -509,7 +509,7 @@ useHead(() => ({
   margin-top: 0;
 }
 .derogado__note a {
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
 }
 
 .excepciones {
@@ -558,6 +558,6 @@ useHead(() => ({
   line-height: 1.5;
 }
 .sources-list a {
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
 }
 </style>

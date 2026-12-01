@@ -945,7 +945,7 @@ h3 {
 }
 .step-links .active {
   border-bottom-color: rgb(var(--v-theme-primary));
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
   font-weight: 700;
 }
 .step-links .active span {

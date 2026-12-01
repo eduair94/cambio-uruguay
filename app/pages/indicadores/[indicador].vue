@@ -721,7 +721,7 @@ useHead({
   font-variant-numeric: tabular-nums;
 }
 .indicador-note a {
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
 }
 .indicador-sources {
   margin-top: 0;
@@ -729,7 +729,7 @@ useHead({
   line-height: 1.7;
 }
 .indicador-sources a {
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
 }
 .indicador-legal {
   margin: 0;

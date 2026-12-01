@@ -264,7 +264,7 @@ useHead(() => ({
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
   margin-bottom: 8px;
 }
 

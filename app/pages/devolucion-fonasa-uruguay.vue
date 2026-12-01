@@ -710,7 +710,7 @@ useHead(() => ({
   font-size: 0.72rem;
   font-weight: 800;
   letter-spacing: 0.08em;
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
   margin-bottom: 6px;
 }
 .formula {
@@ -727,7 +727,7 @@ useHead(() => ({
 }
 .formula .term.is-law {
   border-color: rgba(var(--v-theme-primary), 0.5);
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
 }
 .formula .term.is-result {
   background: rgba(var(--v-theme-primary), 0.12);

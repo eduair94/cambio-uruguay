@@ -2117,7 +2117,7 @@ h1 {
   flex: 0 0 auto;
   align-items: center;
   gap: 5px;
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
   font-weight: 800;
   opacity: 1;
   text-transform: uppercase;

@@ -599,7 +599,7 @@ useHead(() => ({
   letter-spacing: 0.08em;
   font-size: 0.75rem;
   font-weight: 700;
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
 }
 /* Paso `display` de DESIGN.md, tal cual: el resto de las páginas todavía usa una
  * escala propia, pero acá no hay motivo para salirse de la documentada. */
@@ -646,7 +646,7 @@ useHead(() => ({
 }
 .answer-list::marker,
 .answer-list li::marker {
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
   font-weight: 700;
 }
 /* Lo que dijo otra persona, marcado como cita ajena: mismo tratamiento que la
@@ -659,7 +659,7 @@ useHead(() => ({
   font-style: italic;
 }
 .vector-icon {
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
 }
 .panel {
   border-radius: 8px;
@@ -698,7 +698,7 @@ useHead(() => ({
   font-size: 0.85rem;
   font-weight: 700;
   background: rgba(var(--v-theme-primary), 0.14);
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
 }
 .control-row + .control-row {
   border-top: 1px solid rgba(var(--v-border-color), 0.14);
@@ -710,7 +710,7 @@ useHead(() => ({
   padding: 0;
   font: inherit;
   font-weight: 700;
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
   cursor: pointer;
   text-align: left;
 }

@@ -401,7 +401,7 @@ useHead(() => ({
 .weekend-tile-sunday {
   font-size: 0.78rem;
   font-weight: 600;
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
 }
 
 .weekend-section {

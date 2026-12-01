@@ -816,7 +816,7 @@ useHead(() => ({
   letter-spacing: 0.08em;
   font-size: 0.75rem;
   font-weight: 700;
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
 }
 .hero-title {
   font-size: clamp(1.5rem, 4vw, 2.25rem);

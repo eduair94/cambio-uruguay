@@ -474,7 +474,7 @@ useHead(() => ({
 .regime__points {
   font-size: 2rem;
   font-weight: 800;
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
 }
 .regime__unit {
   font-size: 0.75rem;

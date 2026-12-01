@@ -616,7 +616,7 @@ useHead(() => ({
   font-weight: 800;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
   margin-bottom: 4px;
 }
 .section-heading {
@@ -676,7 +676,7 @@ useHead(() => ({
   font-weight: 800;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
 }
 .cost-figure {
   font-size: 1.6rem;
@@ -711,7 +711,7 @@ useHead(() => ({
   font-weight: 800;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
 }
 .step-title {
   font-size: 0.98rem;

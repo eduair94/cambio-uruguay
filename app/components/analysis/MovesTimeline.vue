@@ -190,7 +190,7 @@ const pctClass = (direction: 'up' | 'down' | 'flat') =>
 }
 
 .headline-link {
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
   text-decoration: none;
 }
 

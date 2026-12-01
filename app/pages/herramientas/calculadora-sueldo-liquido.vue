@@ -720,7 +720,7 @@ const faq = [
 .head-box--main {
   background: rgba(var(--v-theme-primary), 0.1);
   border-color: rgba(var(--v-theme-primary), 0.5);
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
 }
 .v-theme--light .head-box--main {
   color: #0d47a1;

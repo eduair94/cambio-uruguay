@@ -794,7 +794,7 @@ useHead({
 .smn-aviso__titulo {
   min-width: 0;
   overflow-wrap: anywhere;
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
   text-decoration: none;
   display: -webkit-box;
   -webkit-box-orient: vertical;

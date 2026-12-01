@@ -555,7 +555,7 @@ defineOgImageComponent('Cambio', {
   padding: 5px 8px;
   border: 1px solid rgba(var(--v-theme-primary), 0.26);
   border-radius: 8px;
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
   font-size: 0.75rem;
   font-weight: 700;
 }
@@ -565,7 +565,7 @@ defineOgImageComponent('Cambio', {
   padding: 5px 9px;
   border-radius: 8px;
   background: rgba(var(--v-theme-primary), 0.1);
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
   font-size: 0.75rem;
 }
 
@@ -633,7 +633,7 @@ defineOgImageComponent('Cambio', {
 }
 
 .house-link {
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
   text-decoration: none;
 }
 

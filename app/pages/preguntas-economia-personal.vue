@@ -435,7 +435,7 @@ useHead(() => ({
 
 .faq-kicker,
 .faq-group__eyebrow {
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
   font-size: 0.75rem;
   font-weight: 800;
   letter-spacing: 0.09em;
@@ -573,7 +573,7 @@ useHead(() => ({
   padding: 5px 10px;
   border: 1px solid rgba(var(--v-theme-primary), 0.35);
   border-radius: 999px;
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
   font-size: 0.75rem;
   font-weight: 800;
   white-space: nowrap;
@@ -637,7 +637,7 @@ useHead(() => ({
 }
 
 .evidence-label--dato-oficial {
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
 }
 
 .evidence-label--criterio {
@@ -686,7 +686,7 @@ useHead(() => ({
   display: inline-flex;
   gap: 5px;
   align-items: center;
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
   font-size: 0.78rem;
   font-weight: 750;
   text-decoration: none;
@@ -736,7 +736,7 @@ useHead(() => ({
 
 .source-index__list a:hover span,
 .source-index__list a:focus-visible span {
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
   text-decoration: var(--cu-link-hover, underline);
 }
 

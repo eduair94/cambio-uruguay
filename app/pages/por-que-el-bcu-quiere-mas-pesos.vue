@@ -618,7 +618,7 @@ defineOgImageComponent('Cambio', {
   letter-spacing: 0.08em;
   font-size: 0.75rem;
   font-weight: 700;
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
 }
 .hero-title {
   font-size: clamp(1.6rem, 4.5vw, 2.5rem);
@@ -641,7 +641,7 @@ defineOgImageComponent('Cambio', {
   font-size: clamp(1.25rem, 3vw, 1.7rem);
   font-weight: 800;
   line-height: 1.1;
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
 }
 .src-link {
   color: rgb(var(--v-theme-link));
@@ -653,7 +653,7 @@ defineOgImageComponent('Cambio', {
   text-decoration: var(--cu-link-hover, underline);
 }
 .src-num {
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
   font-weight: 800;
   font-size: 0.8rem;
   margin-right: 0.5rem;

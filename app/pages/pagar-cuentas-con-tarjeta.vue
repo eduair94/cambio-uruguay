@@ -529,7 +529,7 @@ useHead(() => ({
   text-align: right;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
 }
 .calc-result {
   border-radius: 12px;

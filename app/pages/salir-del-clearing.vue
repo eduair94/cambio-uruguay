@@ -862,7 +862,7 @@ useHead(() => ({
 .plan-box--main {
   background: rgba(var(--v-theme-primary), 0.1);
   border-color: rgba(var(--v-theme-primary), 0.5);
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
 }
 .v-theme--light .plan-box--main {
   color: #0d47a1;
@@ -899,7 +899,7 @@ useHead(() => ({
   font-weight: 800;
   font-size: 0.75rem;
   background: rgba(var(--v-theme-primary), 0.16);
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
 }
 .v-theme--light .order-num {
   color: #0d47a1;
@@ -926,7 +926,7 @@ useHead(() => ({
   margin-bottom: 5px;
 }
 .sources-list a {
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
 }
 .v-theme--light .sources-list a {
   color: #0d47a1;

@@ -408,7 +408,7 @@ useHead({
 
 .is-free {
   font-weight: 600;
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
 }
 
 .table-alert {
@@ -418,7 +418,7 @@ useHead({
 .step-figure {
   font-size: 1.1rem;
   font-weight: 700;
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
   margin-bottom: 6px;
 }
 

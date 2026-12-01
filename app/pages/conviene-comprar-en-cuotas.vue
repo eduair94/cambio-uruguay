@@ -1160,7 +1160,7 @@ useHead(() => ({
   font-weight: 800;
   line-height: 1;
   letter-spacing: -0.03em;
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
 }
 .mc-stats {
   display: grid;

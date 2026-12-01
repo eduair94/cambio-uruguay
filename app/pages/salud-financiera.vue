@@ -567,7 +567,7 @@ useHead(() => ({
   font-size: 1.25rem;
   font-weight: 800;
   font-variant-numeric: tabular-nums;
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
 }
 
 .salud-page {

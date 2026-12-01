@@ -1205,7 +1205,7 @@ useHead(() => ({
   margin-top: 0.25rem;
 }
 .mp-boost {
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
 }
 .mp-task-title {
   display: flex;

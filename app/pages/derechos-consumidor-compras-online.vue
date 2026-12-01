@@ -600,7 +600,7 @@ useHead(() => ({
   font-weight: 800;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
   margin-bottom: 4px;
 }
 .section-heading {
@@ -627,7 +627,7 @@ useHead(() => ({
   font-size: 0.98rem;
   font-weight: 800;
   line-height: 1.25;
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
 }
 .figure-label {
   font-size: 0.75rem;
@@ -832,7 +832,7 @@ useHead(() => ({
 .step-when {
   font-size: 0.875rem;
   font-weight: 800;
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
   line-height: 1.4;
 }
 .step-detail {

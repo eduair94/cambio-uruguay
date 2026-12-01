@@ -647,7 +647,7 @@ useHead(() => ({
   line-height: 1.4;
   letter-spacing: 0.18em;
   text-transform: uppercase;
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
 }
 .traffic__title {
   font-size: clamp(1.55rem, 4.4vw, 2.5rem);

@@ -262,10 +262,12 @@ slabs use the shared `.on-dark` treatment.
 
 **The Link Token Rule.** Blue text below 16px uses `rgb(var(--v-theme-link))`. `--v-theme-primary`
 is for fills, strokes, and focus rings — as small text on a tinted panel it fails AA.
-Where a component still writes it as text (`color="primary"` on an outlined chip, a text button,
-an icon), `.text-primary` and `.text-error` are mixed toward the surface's own ink by a ratio set on
-each theme element (`--cu-ink-primary` / `--cu-ink-error` in `critical.css`): raw, they measured
-3.76:1 and 3.65:1 on the navy surface (axe, 2026-11-30). `.text-disabled` is quiet text here, not a
+When blue LETTERS are wanted (a step number on a tint, a badge, a rank) a page writes
+`color: var(--cu-primary-ink)`: Action Blue mixed toward the surface's own ink by a ratio set on
+each theme element (`--cu-ink-primary`, `critical.css`). `.text-primary` uses the same token, and
+`.text-error` its sibling ratio. Raw, they measured 3.76:1 and 3.65:1 on the navy surface (axe,
+2026-11-30); 231 page rules painted text with the raw token until that day, and
+`tests/unit/primaryInkToken.test.ts` keeps a new one out. `.text-disabled` is quiet text here, not a
 disabled control, and sits at 60 % of the ink.
 
 **The Map Ramp Is Data Rule.** The map shades, Map No Data and Map Ink are the only literals allowed

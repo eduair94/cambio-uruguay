@@ -742,7 +742,7 @@ watch(
   padding: 0 8px;
   border-radius: 999px;
   background: rgba(var(--v-theme-primary), 0.12);
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
   font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.0333em;

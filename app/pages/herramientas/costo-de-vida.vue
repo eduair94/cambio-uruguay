@@ -922,7 +922,7 @@ const faq = computed(() => [
   font-size: 0.9rem;
   font-weight: 800;
   letter-spacing: 0.02em;
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
   margin-bottom: 8px;
 }
 .cv-label {
@@ -1147,7 +1147,7 @@ const faq = computed(() => [
   font-weight: 800;
   line-height: 1.1;
   font-variant-numeric: tabular-nums;
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
 }
 .cv-basket-label {
   font-size: 0.78rem;

@@ -911,7 +911,7 @@ function fmtDate(iso: string): string {
   align-items: center;
   gap: 0.3rem;
   font-size: 0.85rem;
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
   text-decoration: none;
 }
 .src-link:hover {
