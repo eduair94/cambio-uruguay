@@ -182,8 +182,8 @@ const KEEP: Readonly<Record<Kind, Readonly<Record<string, readonly [number, stri
       'Asa arrastrable con role="slider" dibujada sobre el gráfico.',
     ],
     'components/Footer.vue': [
-      2,
-      'Encabezado desplegable de una sección del pie, dentro de un <h2> cuya tipografía hereda, y el enlace de texto «cookies» de la línea del copyright (polishTargets lo fija nativo y de 44 px).',
+      1,
+      'El enlace de texto «cookies» de la línea del copyright (polishTargets lo fija nativo y de 44 px).',
     ],
     'components/listing/PresentationButton.vue': [
       1,
