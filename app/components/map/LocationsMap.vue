@@ -1,8 +1,38 @@
 <template>
   <client-only>
-    <!-- Masked for session recordings: the map centres on the visitor or on the reference point
-         they chose, and every tile URL is a position. -->
-    <div ref="el" class="locations-map" :style="{ height }" data-clarity-mask="true" />
+    <!-- Cooperative gestures (2026-12-01, owner: "al scrollear en mobile se queda trancado en el
+         mapa"): a 70vh map that took every one-finger drag and every wheel turn swallowed the
+         page scroll. Now one finger / a plain wheel scroll the PAGE and show a hint; two fingers,
+         Ctrl+wheel or the full-screen mode move the map. Same contract as Google Maps embeds. -->
+    <!-- Full screen moves the frame to <body>: an ancestor with a transform (a lifted card) would
+         otherwise turn position:fixed into position:absolute inside it. -->
+    <Teleport to="body" :disabled="!fullscreen">
+      <div
+        class="locations-map-frame"
+        :class="{ 'locations-map-frame--fullscreen': fullscreen }"
+        :style="{ height: fullscreen ? undefined : height }"
+        @wheel.capture="onWheel"
+        @touchstart.passive="onTouchStart"
+        @touchmove.passive="onTouchMove"
+      >
+        <!-- Masked for session recordings: the map centres on the visitor or on the reference
+           point they chose, and every tile URL is a position. -->
+        <div ref="el" class="locations-map" data-clarity-mask="true" />
+        <div v-if="hint" class="locations-map-hint" aria-hidden="true">
+          <span>{{ hint === 'touch' ? text.touchHint : text.wheelHint }}</span>
+        </div>
+        <v-btn
+          class="locations-map-fs"
+          :icon="fullscreen ? 'mdi-fullscreen-exit' : 'mdi-fullscreen'"
+          :aria-label="fullscreen ? text.exitFullscreen : text.fullscreen"
+          :aria-pressed="fullscreen"
+          size="small"
+          variant="elevated"
+          color="surface"
+          @click="toggleFullscreen"
+        />
+      </div>
+    </Teleport>
     <template #fallback>
       <div
         class="locations-map locations-map--loading"
@@ -16,7 +46,7 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted, onBeforeUnmount, ref, watch } from 'vue'
+import { computed, nextTick, onMounted, onBeforeUnmount, ref, watch } from 'vue'
 import type { BranchFieldSources } from '~/utils/branchCorrections'
 import { MAP_TILE_REFERRER_POLICY, MAP_TILE_URL_FALLBACK } from '~/utils/mapTiles'
 import { mapContainerAvailable } from '~/utils/mapContainer'
@@ -133,6 +163,82 @@ let initStarted = false
 let lifecycle = 0
 /** Ya se encuadró sobre los datos: sólo se hace en el primer render con marcadores. */
 let hasFitted = false
+// --- Cooperative gestures and full screen --------------------------------------------------------
+const MAP_TEXT = {
+  es: {
+    touchHint: 'Usá dos dedos para mover el mapa',
+    wheelHint: 'Usá Ctrl + rueda para acercar el mapa',
+    fullscreen: 'Ver el mapa en pantalla completa',
+    exitFullscreen: 'Salir de pantalla completa',
+  },
+  en: {
+    touchHint: 'Use two fingers to move the map',
+    wheelHint: 'Use Ctrl + scroll to zoom the map',
+    fullscreen: 'View the map full screen',
+    exitFullscreen: 'Exit full screen',
+  },
+  pt: {
+    touchHint: 'Use dois dedos para mover o mapa',
+    wheelHint: 'Use Ctrl + roda para aproximar o mapa',
+    fullscreen: 'Ver o mapa em tela cheia',
+    exitFullscreen: 'Sair da tela cheia',
+  },
+} as const
+const { locale } = useI18n()
+const text = computed(
+  () =>
+    MAP_TEXT[(locale.value as keyof typeof MAP_TEXT) in MAP_TEXT ? (locale.value as 'es') : 'es']
+)
+const fullscreen = ref(false)
+const hint = ref<'touch' | 'wheel' | null>(null)
+let hintTimer: ReturnType<typeof setTimeout> | null = null
+let resizeObserver: ResizeObserver | null = null
+/** Touch-first device: one finger scrolls the page, so Leaflet's one-finger drag stays off. */
+let coarse = false
+
+function showHint(kind: 'touch' | 'wheel') {
+  hint.value = kind
+  if (hintTimer) clearTimeout(hintTimer)
+  resizeObserver?.disconnect()
+  resizeObserver = null
+  hintTimer = setTimeout(() => (hint.value = null), 1400)
+}
+function onWheel(event: WheelEvent) {
+  // Trackpad pinch arrives as ctrl+wheel: it zooms, like Ctrl+wheel does.
+  if (fullscreen.value || event.ctrlKey || event.metaKey) {
+    hint.value = null
+    return
+  }
+  // Captured on the frame, so the event never reaches Leaflet and the PAGE scrolls.
+  event.stopPropagation()
+  showHint('wheel')
+}
+let oneFinger = false
+function onTouchStart(event: TouchEvent) {
+  oneFinger = coarse && !fullscreen.value && event.touches.length === 1
+  if (event.touches.length > 1) hint.value = null
+}
+function onTouchMove(event: TouchEvent) {
+  if (oneFinger && event.touches.length === 1) showHint('touch')
+}
+function onKeydown(event: KeyboardEvent) {
+  if (event.key === 'Escape' && fullscreen.value) toggleFullscreen()
+}
+async function toggleFullscreen() {
+  fullscreen.value = !fullscreen.value
+  hint.value = null
+  // CSS full screen, not the Fullscreen API: iPhone Safari only grants that API to <video>.
+  document.documentElement.classList.toggle('locations-map-lock', fullscreen.value)
+  if (fullscreen.value) window.addEventListener('keydown', onKeydown)
+  else window.removeEventListener('keydown', onKeydown)
+  if (map && coarse) {
+    if (fullscreen.value) map.dragging.enable()
+    else map.dragging.disable()
+  }
+  await nextTick()
+  map?.invalidateSize()
+}
+
 const markersById = new Map<string, any>()
 const branchById = new Map<string, Branch>()
 let currentHighlightId: string | null = null
@@ -214,7 +320,13 @@ async function init() {
     return
   }
 
-  map = L.map(container, { scrollWheelZoom: true }).setView(props.center, props.zoom)
+  coarse = window.matchMedia('(pointer: coarse)').matches
+  // On a touch screen one finger belongs to the page; two fingers pan and zoom through
+  // touchZoom, which follows the pinch's midpoint. The wheel is filtered in onWheel.
+  map = L.map(container, { scrollWheelZoom: true, dragging: !coarse }).setView(
+    props.center,
+    props.zoom
+  )
   map.on('click', (event: { originalEvent?: MouseEvent; latlng: { lat: number; lng: number } }) => {
     const target = event.originalEvent?.target
     // A cluster zoom, marker selection or map control must not dismiss the page's panel.
@@ -245,6 +357,12 @@ async function init() {
 
   renderUser()
   renderReference()
+  // A map created inside a hidden column (the phone's list view) has no size; recompute it when
+  // its box changes: shown again, rotated, or full screen.
+  if (typeof ResizeObserver !== 'undefined') {
+    resizeObserver = new ResizeObserver(() => map?.invalidateSize())
+    resizeObserver.observe(container)
+  }
   emit('ready')
 }
 
@@ -527,6 +645,9 @@ watch(el, () => {
 })
 onBeforeUnmount(() => {
   lifecycle++
+  if (hintTimer) clearTimeout(hintTimer)
+  window.removeEventListener('keydown', onKeydown)
+  if (fullscreen.value) document.documentElement.classList.remove('locations-map-lock')
   if (map) {
     map.remove()
     map = null
@@ -579,13 +700,52 @@ watch(
 </script>
 
 <style scoped>
-.locations-map {
+.locations-map-frame {
+  position: relative;
   width: 100%;
   border-radius: 8px;
   overflow: hidden;
+}
+.locations-map {
+  width: 100%;
+  height: 100%;
   z-index: 0;
 }
+/* Above the app bar and the bottom navigation; below Vuetify dialogs and snackbars. */
+.locations-map-frame--fullscreen {
+  position: fixed;
+  inset: 0;
+  z-index: 1900;
+  border-radius: 0;
+  padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px)
+    env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
+  background: rgb(var(--v-theme-surface));
+}
+.locations-map-fs {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 2;
+}
+.locations-map-frame--fullscreen .locations-map-fs {
+  top: calc(12px + env(safe-area-inset-top, 0px));
+  right: calc(12px + env(safe-area-inset-right, 0px));
+}
+.locations-map-hint {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgba(0, 0, 0, 0.45);
+  color: #fff;
+  font-weight: 600;
+  text-align: center;
+  pointer-events: none;
+}
 .locations-map--loading {
+  border-radius: 8px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -619,5 +779,13 @@ watch(
 .locations-map :deep(.location-zone-pin:focus-visible) {
   outline: 3px solid #123f65;
   outline-offset: 3px;
+}
+</style>
+
+<style>
+/* Full-screen map: the page behind it must not scroll (iOS scrolls the body under a fixed layer). */
+html.locations-map-lock,
+html.locations-map-lock body {
+  overflow: hidden;
 }
 </style>

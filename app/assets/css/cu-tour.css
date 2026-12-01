@@ -1,0 +1,93 @@
+/* driver.js popover theming for the site's guided tours (components/SiteTour.vue on the home and
+   the discounts tour on /descuentos-con-tarjeta-uruguay). The popover is appended to <body>,
+   outside the Vuetify theme container, so the dark rules key on the <html data-theme> the theme
+   composable sets. Loaded only with the tour (a dynamic import or a component that only mounts
+   where a tour exists). */
+/* driver.css resets the popover (`all: unset`) and types it in its own Helvetica stack through
+   --driver-popover-font-family: point that hook at the site's face. */
+.driver-popover.cu-tour {
+  --driver-popover-font-family: 'Open Sans', sans-serif;
+}
+.driver-popover.cu-tour {
+  max-width: min(340px, calc(100vw - 24px));
+  border-radius: 12px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.35);
+}
+/* The step's engraving: navy ink on the light popover, inverted to a soft light on the dark one. */
+.driver-popover.cu-tour .cu-tour__art {
+  display: block;
+  width: auto;
+  max-width: 160px;
+  height: 88px;
+  object-fit: contain;
+  margin: 0 auto 12px;
+  opacity: 0.85;
+}
+html[data-theme='dark'] .driver-popover.cu-tour .cu-tour__art {
+  filter: brightness(0) invert(1);
+  opacity: 0.55;
+}
+.driver-popover.cu-tour .driver-popover-title {
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+.driver-popover.cu-tour .driver-popover-description {
+  line-height: 1.5;
+}
+/* 44 px targets: the tour is mostly used on a phone. */
+.driver-popover.cu-tour .driver-popover-navigation-btns button {
+  min-height: 44px;
+  padding: 8px 14px;
+  font-size: 0.9rem;
+}
+.driver-popover.cu-tour .driver-popover-next-btn,
+.driver-popover.cu-tour .driver-popover-done-btn {
+  background: rgb(var(--v-theme-primary, 25 118 210));
+  color: #fff;
+  text-shadow: none;
+  border: none;
+  border-radius: 8px;
+}
+.driver-popover.cu-tour .driver-popover-prev-btn {
+  border-radius: 8px;
+  text-shadow: none;
+}
+html[data-theme='dark'] .driver-popover.cu-tour {
+  background: #1a2233;
+  color: #e7ecf5;
+}
+html[data-theme='dark'] .driver-popover.cu-tour .driver-popover-title {
+  color: #fff;
+}
+html[data-theme='dark'] .driver-popover.cu-tour .driver-popover-description {
+  color: #aeb9cc;
+}
+/* Driver's own "back" button is a white slab; on the dark popover it reads as the primary. */
+html[data-theme='dark'] .driver-popover.cu-tour .driver-popover-prev-btn {
+  background: transparent;
+  color: #e7ecf5;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+}
+html[data-theme='dark'] .driver-popover.cu-tour .driver-popover-close-btn {
+  color: #aeb9cc;
+}
+html[data-theme='dark']
+  .driver-popover.cu-tour
+  .driver-popover-arrow-side-top.driver-popover-arrow {
+  border-top-color: #1a2233;
+}
+html[data-theme='dark']
+  .driver-popover.cu-tour
+  .driver-popover-arrow-side-bottom.driver-popover-arrow {
+  border-bottom-color: #1a2233;
+}
+html[data-theme='dark']
+  .driver-popover.cu-tour
+  .driver-popover-arrow-side-left.driver-popover-arrow {
+  border-left-color: #1a2233;
+}
+html[data-theme='dark']
+  .driver-popover.cu-tour
+  .driver-popover-arrow-side-right.driver-popover-arrow {
+  border-right-color: #1a2233;
+}
