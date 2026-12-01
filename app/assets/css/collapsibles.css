@@ -74,8 +74,9 @@
     transform: rotate(180deg);
   }
 
+  /* 8px bajo el título: con 2px el cuerpo arrancaba pegado a la franja del encabezado abierto. */
   .v-expansion-panel-text__wrapper {
-    padding: 2px 20px 18px;
+    padding: 8px 20px 20px;
     line-height: 1.6;
   }
 

@@ -680,8 +680,10 @@ const otherCurrencies = computed(() =>
 </script>
 
 <style scoped>
-/* Dos intervalos y sólo dos (DESIGN.md, The Two Intervals Rule): 8px dentro de un grupo y 24px
-   entre grupos. Los bloques de texto llegan sin margen y cada uno declara el suyo. */
+/* Tres intervalos: 4–8px entre un rótulo y su dato, 16px entre los ítems de un grupo y 24px entre
+   grupos. Hasta el 30/11/2026 eran dos (8 y 24) y el dato quedaba pegado a su rótulo y cada ítem
+   al siguiente: la lista de costos se leía como un solo bloque (reportado por el dueño). Los
+   bloques de texto llegan sin margen y cada uno declara el suyo. */
 .chw {
   border: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
   border-radius: 12px;
@@ -725,12 +727,12 @@ const otherCurrencies = computed(() =>
 .chw__glance {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
+  gap: 12px;
   margin-top: 16px;
 }
 .chw__tile {
   min-width: 0;
-  padding: 12px;
+  padding: 14px 16px;
   border: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
   border-radius: 8px;
 }
@@ -743,7 +745,7 @@ const otherCurrencies = computed(() =>
   color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
 }
 .chw__tile-a {
-  margin-top: 4px;
+  margin-top: 8px;
   font-size: 0.95rem;
   line-height: 1.5;
 }
@@ -778,7 +780,7 @@ const otherCurrencies = computed(() =>
 }
 .chw__text,
 .chw__note {
-  margin-top: 8px;
+  margin-top: 12px;
   max-width: 72ch;
   line-height: 1.5;
 }
@@ -913,7 +915,7 @@ const otherCurrencies = computed(() =>
 
 .chw__steps {
   display: grid;
-  gap: 8px;
+  gap: 12px;
   margin-top: 8px;
   max-width: 72ch;
   padding-left: 24px;
@@ -923,7 +925,7 @@ const otherCurrencies = computed(() =>
 .chw__facts,
 .chw__costs {
   display: grid;
-  gap: 8px;
+  gap: 16px;
   max-width: 72ch;
 }
 .chw__facts {
@@ -936,12 +938,17 @@ const otherCurrencies = computed(() =>
 }
 .chw__fact dd,
 .chw__cost dd {
+  margin-top: 4px;
   font-size: 0.95rem;
   line-height: 1.5;
 }
 /* Dos datos del mismo tema son dos oraciones, no un párrafo. */
 .chw__fact dd + dd {
-  margin-top: 4px;
+  margin-top: 8px;
+}
+/* Lo que sigue a la lista de costos (notas, fuente) es otro grupo. */
+.chw__costs + .chw__note {
+  margin-top: 20px;
 }
 
 /* Sucursales: nombre y estado en una línea, dirección, horario, y las dos acciones. */
@@ -993,7 +1000,7 @@ const otherCurrencies = computed(() =>
 
 .chw__points {
   display: grid;
-  gap: 16px;
+  gap: 24px;
 }
 .chw__points-title {
   font-size: 0.875rem;
@@ -1001,8 +1008,8 @@ const otherCurrencies = computed(() =>
 }
 .chw__list {
   display: grid;
-  gap: 4px;
-  margin-top: 4px;
+  gap: 8px;
+  margin-top: 8px;
   padding-left: 20px;
   font-size: 0.95rem;
   line-height: 1.5;
