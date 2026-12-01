@@ -1180,6 +1180,19 @@ module.exports = {
       log_date_format: "YYYY-MM-DD HH:mm Z",
     },
     {
+      // Fichas de /apps-hechas-en-uruguay/<slug>: salud de la web de cada proyecto y capturas webp
+      // (escritorio + celular) con el Chrome del VPS (launchChrome). Escribe `hechasenuyapps`
+      // (health, shots) y `hechasenuyshots` (bytes) en la base del APP; nunca el contenido, que carga
+      // `npm run apps_uy_upsert`. Semanal, martes 06:25 UTC: ningún otro consumidor de Chrome a esa
+      // hora. Necesita APP_MONGO_URI.
+      name: "currency-apps-uy",
+      autorestart: false,
+      exec_mode: "fork",
+      script: "dist/sync_apps_uy.js",
+      cron_restart: "25 6 * * 2",
+      log_date_format: "YYYY-MM-DD HH:mm Z",
+    },
+    {
       // Armadores de muebles (/armadores-de-muebles-montevideo): relevamiento editorial + Google
       // Places por el proxy :2221 (semanal, cuota) + Facebook Marketplace (Chrome del perfil por
       // CDP, puente :9657 de respaldo; lee la ficha de los avisos nuevos) + MercadoLibre Servicios

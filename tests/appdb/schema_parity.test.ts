@@ -60,6 +60,8 @@ import { EmprendimientoListingModel } from "../../classes/models/EmprendimientoL
 import { EmprendimientoMetaModel } from "../../classes/models/EmprendimientoMeta";
 import { EmprendimientoSuggestionModel } from "../../classes/models/EmprendimientoSuggestion";
 import { EmprendimientoOptOutModel } from "../../classes/models/EmprendimientoOptOut";
+import { AppUyModel } from "../../classes/models/AppUy";
+import { AppUyShotModel } from "../../classes/models/AppUyShot";
 
 const appModel = (name: string): string =>
   fs.readFileSync(path.join(__dirname, "..", "..", "app", "server", "models", `${name}.ts`), "utf8");
@@ -499,5 +501,17 @@ describe("app-Mongo schema parity", () => {
       appFields(appModel("ArmadorSnapshot")).sort()
     );
     expect(ArmadorSnapshotModel.collection.name).toBe("armadorsnapshots");
+  });
+  // /apps-hechas-en-uruguay/<slug>: el script y el job escriben fichas y capturas; el app las lee.
+  it("AppUy declares exactly the app's top-level fields", () => {
+    expect(Object.keys(AppUyModel.schema.obj).sort()).toEqual(appFields(appModel("AppUy")).sort());
+    expect(AppUyModel.collection.name).toBe("hechasenuyapps");
+    expect(appModel("AppUy")).toContain("'hechasenuyapps'");
+  });
+
+  it("AppUyShot declares exactly the app's top-level fields", () => {
+    expect(Object.keys(AppUyShotModel.schema.obj).sort()).toEqual(appFields(appModel("AppUyShot")).sort());
+    expect(AppUyShotModel.collection.name).toBe("hechasenuyshots");
+    expect(appModel("AppUyShot")).toContain("'hechasenuyshots'");
   });
 });
