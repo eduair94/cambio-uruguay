@@ -769,19 +769,28 @@ class CambioPrex extends Cambio {
       console.warn("Prex: skipping USD — no valid rate (web login + API fallback both failed; check PREX_LOGIN_* / PREX_OTP_URL)");
     }
 
-    const arsRow = ar ? prexArsRow(ar.cotArg, ar.cotUy) : null;
-    if (arsRow) f.push(arsRow);
-
-    // BRL sólo existe en la API móvil (la pública es UY→BR). Una sesión nueva
-    // por corrida: sin dispositivo autorizado devuelve 409 y la fila se omite.
+    // Una sola sesión móvil por corrida sirve para la compra del ARS y para el
+    // BRL (que no existe del lado público). Sin dispositivo autorizado (409) la
+    // corrida sigue con lo de siempre: ARS sin compra y sin fila BRL.
+    let mobileToken: string | null = null;
     try {
       const mobile = await this.loginMobile();
-      if (mobile && "token" in mobile) {
-        const brl = await this.get_brl_rates(mobile.token);
-        if (brl) f.push({ code: "BRL", type: "", name: "", buy: brl.buy, sell: brl.sell });
-      }
+      if (mobile && "token" in mobile) mobileToken = mobile.token;
     } catch (error) {
-      console.error("Error fetching Prex BRL from API:", error);
+      console.error("Error logging into the Prex mobile API:", error);
+    }
+
+    const arsRow = ar ? prexArsRow(ar.cotArg, ar.cotUy) : null;
+    if (arsRow && mobileToken) {
+      const arsBuy = await this.get_ars_buy(mobileToken);
+      // rate_plausibility exige compra < venta; la compra móvil siempre lo es.
+      if (arsBuy && (!arsRow.sell || arsBuy < arsRow.sell)) arsRow.buy = Math.round(arsBuy * 10000) / 10000;
+    }
+    if (arsRow) f.push(arsRow);
+
+    if (mobileToken) {
+      const brl = await this.get_brl_rates(mobileToken);
+      if (brl) f.push({ code: "BRL", type: "", name: "", buy: brl.buy, sell: brl.sell });
     }
 
     return f;
