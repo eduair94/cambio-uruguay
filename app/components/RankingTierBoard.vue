@@ -5,18 +5,19 @@
       <div class="ranking-tier-content">
         <p class="ranking-tier-blurb">{{ tier.blurb }}</p>
         <div class="ranking-tier-items">
-          <a
+          <component
+            :is="item.href.startsWith('/') ? NuxtLink : 'a'"
             v-for="item in itemsFor(tier.id)"
             :key="item.id"
             class="ranking-tier-item"
-            :href="item.href"
+            v-bind="item.href.startsWith('/') ? { to: item.href } : { href: item.href }"
           >
             <span class="ranking-tier-mono" :style="monoStyle(item.brandId ?? item.id)">
               {{ monogram(item.name) }}
             </span>
             <span class="ranking-tier-name">{{ item.name }}</span>
             <span class="ranking-tier-score">{{ item.score }}</span>
-          </a>
+          </component>
           <span v-if="!itemsFor(tier.id).length" class="ranking-tier-empty">Sin opciones</span>
         </div>
       </div>
@@ -26,6 +27,8 @@
 
 <script setup lang="ts">
 import { monogram, monoStyle, readableOn } from '~/utils/brandColors'
+// A path goes through the router (a page of its own); an `#anchor` stays a plain link.
+const NuxtLink = resolveComponent('NuxtLink')
 import { RANKING_TIERS, rankingTierForScore, type RankingTierId } from '~/utils/rankingTiers'
 
 export interface RankingTierItem {
@@ -93,9 +96,8 @@ function tierStyle(tier: RankingTierId): Record<string, string> {
 
 .ranking-tier-blurb {
   margin: 0 0 9px;
-  color: rgb(var(--v-theme-on-surface));
+  color: rgba(var(--v-theme-on-surface), 0.72);
   font-size: 0.75rem;
-  opacity: 0.66;
 }
 
 .ranking-tier-items {
@@ -161,9 +163,9 @@ function tierStyle(tier: RankingTierId): Record<string, string> {
 
 .ranking-tier-empty {
   padding: 8px 2px;
-  color: rgb(var(--v-theme-on-surface));
+  /* 0.42 measured ~3:1 on the dark surface; small text needs 4.5:1. */
+  color: rgba(var(--v-theme-on-surface), 0.62);
   font-size: 0.75rem;
-  opacity: 0.42;
 }
 
 @media (max-width: 599px) {

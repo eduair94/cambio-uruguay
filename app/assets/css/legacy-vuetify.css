@@ -456,3 +456,28 @@
 :where(.v-chip--density-compact) {
   min-height: calc(var(--v-chip-height) - 8px);
 }
+
+/* A chip that wraps still has to look like a chip.
+ *
+ * The rule above lets a long label wrap instead of clipping, and Vuetify gives a chip
+ * `padding: 0 Npx` — horizontal only, because its fixed height used to centre the one line.
+ * A wrapped chip then pressed its two or three lines flat against its own top and bottom
+ * edge, inside a 9999px pill that turned into an oval (owner, «Sin papeles (validación
+ * online)» in a table of /tarjetas-sin-recibo-de-sueldo-uruguay, 2026-11-30):
+ *
+ * - `padding-block: 0.25em` is the room a wrapped label needs, and it fits inside every
+ *   size's own height (x-small: 15px line + 2 × 2.5px = 20px), so a one-line chip keeps
+ *   its exact size.
+ * - The radius is half the chip's OWN height token instead of 9999px, so two lines read as a
+ *   rounded rectangle, not an oval. That rule needs a cascade layer and this file stays
+ *   layer-free (tests/unit/breadcrumbsCss.test.ts), so it lives in critical.css.
+ * - `text-wrap: balance` splits the label into even lines rather than one word alone.
+ * - Inside an element that asked for `text-no-wrap` (a table cell), the chip does not wrap.
+ */
+:where(.v-chip) {
+  padding-block: 0.25em;
+  text-wrap: balance;
+}
+:where(.text-no-wrap) :where(.v-chip) {
+  white-space: nowrap;
+}

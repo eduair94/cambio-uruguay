@@ -53,6 +53,20 @@ describe('la línea de un enlace en reposo', () => {
     )
   })
 
+  it('la línea de un enlace nunca se anima (el dueño, 30/11/2026: «se ve horrible»)', () => {
+    const css = readFileSync(resolve(appRoot, 'assets/css/critical.css'), 'utf8').replace(
+      /\/\*[\s\S]*?\*\//g,
+      ''
+    )
+    expect(css).not.toMatch(/@keyframes\s+cu-ink/)
+    // Ninguna animación ni transición toca la decoración del texto.
+    expect(css).not.toMatch(/(?:animation|transition)[^;{}]*(?:text-decoration|underline|ink)/)
+    // La línea del hover es fija: un pelo, 72 % del color del texto.
+    expect(css).toMatch(
+      /text-decoration-color: color-mix\(in srgb, currentColor 72%, transparent\) !important;/
+    )
+  })
+
   it('ninguna regla subraya en reposo sin pasar por el token', async () => {
     const files = await glob('{components,pages,layouts,assets}/**/*.{vue,css}', {
       cwd: appRoot,

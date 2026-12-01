@@ -236,6 +236,15 @@ ins.adsbygoogle {
   :where(p, h1, h2, h3, h4, h5, h6, ul, ol, dl, blockquote, pre, figure):first-child {
     margin-block-start: 0;
   }
+
+  /* A VCard renders a hidden `.v-card__loader` BEFORE its slot, so the title of every padded
+     card was never a `:first-child` and kept the browser's 16px on top: the card read with
+     twice the air above its title as below its last line (owner,
+     /tarjetas-sin-recibo-de-sueldo-uruguay, 2026-11-30; ten cards on that page alone). */
+  :where(.v-card__loader):first-child
+    + :where(p, h1, h2, h3, h4, h5, h6, ul, ol, dl, blockquote, pre, figure) {
+    margin-block-start: 0;
+  }
 }
 
 /* The centred head of an index page — eyebrow chip, h1, lead — on a phone.
@@ -468,7 +477,7 @@ button:focus-visible,
 }
 
 /* ------------------------------------------------------------------ */
-/* Links: the line is inked in, it does not pop                        */
+/* Links: a still hairline, never an animated one                      */
 /* ------------------------------------------------------------------ */
 
 /* A link that carries no line at rest answers the pointer with a hairline in its
@@ -481,14 +490,15 @@ button:focus-visible,
       after the tap and left the title of a card underlined under the finger.
       198 rules wrote a bare `underline` before; tests/unit/linkHoverToken.test.ts
       keeps a new one from coming back.
-   2. `cu-ink-in` draws the line: it starts low and transparent and settles one
-      pixel thick, in the text's own colour at 72 %. It is an animation, not a
-      transition, because the pages write the `text-decoration` shorthand, which
-      resets colour and thickness in both states: animated values sit above every
-      declaration, so this one rule styles the line of all of them. It also runs
-      on a link underlined at rest, which re-inks under the pointer. The rule
-      lives in Vuetify's lowest layer: whatever already animates inside a link (a
-      spinner in a button) declares its own `animation` and keeps it.
+   2. The line itself is fixed here, STILL: one pixel, the text's own colour at
+      72 %, 0.2em under the baseline, appearing at once. Until 2026-11-30 it was an
+      animation (`cu-ink-in`) that slid the line up from below while fading it in;
+      the owner found it ugly on every link of the site and it is gone for good
+      (tests/unit/linkRestToken.test.ts fails if a `@keyframes` comes back for a
+      link). The pages write the `text-decoration` shorthand, which resets colour
+      and thickness, so the hover values are `!important` inside the LOWEST layer:
+      a layered important declaration beats every normal one, and there is no
+      motion to win the cascade with any more.
    3. On touch the answer is the press: the browser's tap highlight, in Action
       Blue instead of its stock grey. */
 :root {
@@ -526,16 +536,13 @@ button:focus-visible,
   }
 }
 
-@keyframes cu-ink-in {
-  from {
-    text-decoration-color: transparent;
-    text-decoration-thickness: 1px;
-    text-underline-offset: 0.5em;
-  }
-  to {
-    text-decoration-color: color-mix(in srgb, currentColor 72%, transparent);
-    text-decoration-thickness: 1px;
-    text-underline-offset: 0.22em;
+/* A chip's corners are half of its OWN height token, not Vuetify's 9999px: the same pill on one
+   line, a rounded rectangle when a long label wraps (legacy-vuetify.css lets it wrap rather than
+   clip; at 9999px a three-line chip was an oval, 2026-11-30). In the overrides layer: it beats
+   Vuetify's component CSS and loses to the `rounded-*` utilities; `label` chips keep their 4px. */
+@layer vuetify-overrides.cu-chips {
+  .v-chip:not(.v-chip--label) {
+    border-radius: calc(var(--v-chip-height, 2em) / 2);
   }
 }
 
@@ -554,7 +561,9 @@ button:focus-visible,
   @media (hover: hover) {
     :is(a, button, summary, [role='button'], [role='link']):is(:hover, :focus-visible),
     :is(a, button, summary, [role='button'], [role='link']):is(:hover, :focus-visible) * {
-      animation: cu-ink-in 0.24s cubic-bezier(0.2, 0, 0, 1) both;
+      text-decoration-thickness: 1px !important;
+      text-decoration-color: color-mix(in srgb, currentColor 72%, transparent) !important;
+      text-underline-offset: 0.2em !important;
     }
   }
 }
