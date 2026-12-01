@@ -18,4 +18,5 @@ Without `--demo-url` the ZIP has no `demo_recording_url`; the review needs one.
 Before the upload, the OpenAI organization needs a verified developer identity (Settings → General →
 Verifications), and the portal asks for a default payment method first. After the upload, the portal
 gives a domain-challenge token: serve it as plain text at
-`https://cambio-uruguay.com/.well-known/openai-apps-challenge` (a parent domain of the MCP host).
+`https://cambio-uruguay.com/.well-known/openai-apps-challenge` (a parent domain of the MCP host). It lives in
+`app/public/.well-known/openai-apps-challenge`, served as `text/plain` by a route rule in `app/nuxt.config.ts`.
