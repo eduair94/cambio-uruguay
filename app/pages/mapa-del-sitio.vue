@@ -12,7 +12,13 @@
         </p>
       </header>
 
-      <section v-for="section in sections" :key="section.id" class="mb-10">
+      <!-- `seccion-<id>`: the footer's "see all" link of each section lands here (utils/footerNav.ts). -->
+      <section
+        v-for="section in sections"
+        :id="sitemapSectionAnchor(section.id)"
+        :key="section.id"
+        class="mb-10 sitemap-page__section"
+      >
         <h2 class="text-h6 font-weight-bold mb-4 d-flex align-center">
           <VIcon start color="primary">mdi-folder-outline</VIcon>
           {{ $t(section.titleKey) }}
@@ -47,6 +53,7 @@
 </template>
 
 <script setup lang="ts">
+import { sitemapSectionAnchor } from '~/utils/footerNav'
 import { CASAS_REPUTATION } from '~/utils/casasDirectory'
 import { convertEntries, convertTitle } from '~/utils/convert'
 import {
@@ -175,6 +182,11 @@ useHead({
 </script>
 
 <style scoped lang="scss">
+// Below the sticky app bar when the footer's "see all" link scrolls here.
+.sitemap-page__section {
+  scroll-margin-top: 80px;
+}
+
 .sitemap-page__intro {
   max-width: 640px;
 }
