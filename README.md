@@ -24,8 +24,8 @@ Key pages: [comparador](https://cambio-uruguay.com) · [conversor](https://cambi
 claude mcp add --transport http cambio-uruguay https://mcp.cambio-uruguay.com/mcp
 ```
 
-Other clients: point them to `https://mcp.cambio-uruguay.com/mcp` (Streamable HTTP). The npm package
-`cambio-uruguay-mcp` is behind the hosted server (it has only the 7 exchange-rate tools). See
+Other clients: point them to `https://mcp.cambio-uruguay.com/mcp` (Streamable HTTP), or run it locally
+over stdio with `npx -y cambio-uruguay-mcp` (same 34 tools). See
 [mcp/README.md](./mcp/README.md) and [/buscar-con-ia](https://cambio-uruguay.com/buscar-con-ia).
 
 ## Agent Skill
