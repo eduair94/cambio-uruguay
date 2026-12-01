@@ -51,19 +51,12 @@
                 </h2>
 
                 <!-- Loading State -->
-                <div
+                <LoadingState
                   v-if="initialLoading"
-                  class="d-flex flex-column align-center justify-center py-12"
-                >
-                  <VProgressCircular
-                    indeterminate
-                    color="primary"
-                    size="64"
-                    width="6"
-                    class="mb-4"
-                  />
-                  <span class="text-body-1 text-grey-lighten-1">{{ t('loading') }}...</span>
-                </div>
+                  variant="block"
+                  min-height="232px"
+                  :label="`${t('loading')}…`"
+                />
 
                 <!-- Loaded Content -->
                 <template v-else>

@@ -71,8 +71,13 @@ describe('aria-progressbar-name', () => {
     }
   })
 
+  // Since 2026-12-01 /noticias shows its loading state through LoadingState, whose spinner is the
+  // one that has to stay hidden (the label next to it says it is loading).
   it('el spinner de /noticias está oculto: el texto de al lado ya dice que carga', () => {
-    const spinners = templateElements('pages/noticias.vue').filter(
+    const page = templateElements('pages/noticias.vue')
+    expect(page.some(n => n.tag === 'LoadingState')).toBe(true)
+    expect(page.filter(n => n.tag === 'VProgressCircular')).toEqual([])
+    const spinners = templateElements('components/LoadingState.vue').filter(
       n => n.tag === 'VProgressCircular'
     )
     expect(spinners.length).toBeGreaterThan(0)

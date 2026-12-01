@@ -27,9 +27,12 @@
         </VCol>
       </VRow>
 
-      <VAlert v-if="pending" type="info" variant="tonal" class="mt-4" density="comfortable">
-        Cargando cotización en vivo…
-      </VAlert>
+      <LoadingState
+        v-if="pending"
+        variant="block"
+        class="mt-4"
+        label="Cargando cotización en vivo…"
+      />
 
       <template v-else>
         <VDivider class="my-6" />

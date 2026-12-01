@@ -715,6 +715,21 @@ module.exports = {
       log_date_format: "YYYY-MM-DD HH:mm Z",
     },
     {
+      // Qué es cada comercio de /descuentos-con-tarjeta-uruguay: una línea, descripción, etiquetas,
+      // sitio, Instagram y fotos del sitio propio, preguntado a Gemini CON búsqueda de Google y
+      // aceptado sólo si las fuentes nombran a la marca (classes/bankosbrands/). Lee la lista del
+      // snapshot de currency-bankos (ninguna llamada a Bankos) y escribe APP DB `bankosbrandinfos`.
+      // Hasta BANKOS_BRANDS_MAX (400) preguntas por corrida, de 2 en 2; tres vacías seguidas
+      // (cuota) cortan con 0. 01:49 UTC: lejos de los jobs que gastan Gemini (09:xx–10:xx, rag-index
+      // 04:20, content-gaps 05:35) y de emprendimientos (02:28), que también busca con Gemini.
+      name: "currency-bankos-brands",
+      autorestart: false,
+      exec_mode: "fork",
+      script: "dist/sync_bankos_brands.js",
+      cron_restart: "49 1 * * *",
+      log_date_format: "YYYY-MM-DD HH:mm Z",
+    },
+    {
       // Public site-analytics snapshot for /estadisticas-del-sitio: GA4 Data API → the NUXT APP's
       // database (`siteanalyticssnapshots`). Aggregate only — totals, day buckets, top-N
       // breakdowns, page paths without their query string. Daily 10:51 UTC ≈ 07:51

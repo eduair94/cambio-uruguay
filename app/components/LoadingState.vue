@@ -10,7 +10,7 @@
     tests/unit/loadingStateOnly.test.ts fails a plain-text "Cargando…" anywhere else.
   -->
   <div
-    :class="['loading-state', `loading-state--${variant}`]"
+    :class="['loading-state', `loading-state--${variant}`, { 'loading-state--on-dark': onDark }]"
     role="status"
     aria-live="polite"
     :style="minHeight ? { minHeight } : undefined"
@@ -21,7 +21,7 @@
     <template v-else>
       <VProgressCircular
         indeterminate
-        color="primary"
+        :color="onDark ? 'white' : 'primary'"
         :size="variant === 'block' ? 32 : 18"
         :width="variant === 'block' ? 3 : 2"
         aria-hidden="true"
@@ -46,8 +46,10 @@ withDefaults(
     type?: string
     /** Reserved height, so the page does not jump when the data replaces the loader. */
     minHeight?: string
+    /** Over a photo, a video or a dark gradient: white spinner and text. */
+    onDark?: boolean
   }>(),
-  { variant: 'inline', type: 'list-item-two-line@3', minHeight: undefined }
+  { variant: 'inline', type: 'list-item-two-line@3', minHeight: undefined, onDark: false }
 )
 </script>
 
@@ -55,6 +57,9 @@ withDefaults(
 .loading-state {
   animation: loading-state-in 0.2s ease-out 0.15s both;
   color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
+}
+.loading-state--on-dark {
+  color: rgba(255, 255, 255, 0.92);
 }
 .loading-state--inline {
   display: flex;

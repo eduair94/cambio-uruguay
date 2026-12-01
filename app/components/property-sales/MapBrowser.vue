@@ -11,10 +11,7 @@
       {{ t('error') }}
       <VBtn variant="text" @click="refresh()">{{ t('retry') }}</VBtn>
     </VAlert>
-    <div v-else-if="pending" class="sale-map__loading" role="status">
-      <VProgressCircular indeterminate color="primary" />
-      <span>{{ t('loading') }}</span>
-    </div>
+    <LoadingState v-else-if="pending" variant="block" min-height="250px" :label="t('loading')" />
     <template v-else-if="data">
       <div
         v-if="data.points.length || data.zones?.length"
@@ -46,10 +43,12 @@
             <h2>{{ t('facts') }}</h2>
             <VBtn icon="mdi-close" variant="text" :aria-label="t('close')" @click="closeDetail()" />
           </header>
-          <div v-if="detailPending" class="sale-map__loading" role="status">
-            <VProgressCircular indeterminate color="primary" />
-            {{ t('detailsLoading') }}
-          </div>
+          <LoadingState
+            v-if="detailPending"
+            variant="block"
+            min-height="250px"
+            :label="t('detailsLoading')"
+          />
           <VAlert
             v-else-if="detailError"
             type="error"
@@ -237,14 +236,6 @@ onBeforeUnmount(() => controller?.abort())
 }
 .sale-map h2 {
   font-size: 1.05rem;
-}
-.sale-map__loading {
-  min-height: 250px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
-  flex-wrap: wrap;
 }
 .sale-map .sale-map__precision {
   font-size: 0.78rem;

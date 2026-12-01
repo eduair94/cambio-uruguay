@@ -43,7 +43,7 @@
         rel="noopener noreferrer"
         >GOOGLE MAPS</v-btn
       >
-      <div v-if="!loaded" class="px-4 pt-3 text-h5">{{ t('cargando') }}...</div>
+      <LoadingState v-if="!loaded" variant="block" class="px-4" :label="`${t('cargando')}…`" />
       <div v-else-if="message">
         <p class="ma-0 pa-3 text-h5">
           {{ message }}

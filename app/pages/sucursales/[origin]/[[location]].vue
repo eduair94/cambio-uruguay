@@ -73,12 +73,12 @@
     </v-row>
 
     <!-- Loading State -->
-    <v-row v-else-if="pending">
-      <v-col cols="12" class="text-center">
-        <v-progress-circular indeterminate color="primary" size="64" />
-        <p class="mt-4 text-h6">{{ $t('cargandoSucursales') }}</p>
-      </v-col>
-    </v-row>
+    <LoadingState
+      v-else-if="pending"
+      variant="block"
+      min-height="240px"
+      :label="$t('cargandoSucursales')"
+    />
 
     <!-- Error State -->
     <v-row v-else-if="error">

@@ -10,129 +10,122 @@
         ]"
       />
 
-      <h1 class="text-h5 text-md-h4 font-weight-bold mb-2">
-        Descuentos en {{ detail.name }} con tarjeta
-      </h1>
+      <!-- Lo primero: qué es el comercio y cuántos bancos lo descuentan. -->
+      <header class="mb-6">
+        <h1 class="text-h5 text-md-h4 font-weight-bold mb-2">
+          Descuentos en {{ detail.name }} con tarjeta
+        </h1>
+        <div class="d-flex flex-wrap align-center ga-2 mb-3">
+          <VChip
+            v-for="cat in detail.categories.slice(0, 3)"
+            :key="cat"
+            size="small"
+            variant="tonal"
+            color="primary"
+          >
+            {{ cat }}
+          </VChip>
+          <span v-if="avgRatingText" class="text-body-2">
+            <VIcon icon="mdi-star" size="small" color="amber-darken-2" aria-hidden="true" />
+            {{ avgRatingText }} promedio de sus locales
+          </span>
+          <span class="text-body-2 text-medium-emphasis">
+            {{ detail.locations === 1 ? '1 local' : `${detail.locations} locales` }} ·
+            {{ detail.offers.length === 1 ? '1 banco' : `${detail.offers.length} bancos` }} con
+            descuento
+          </span>
+        </div>
+        <p v-if="summary" class="text-body-1 mt-0 mb-2 brand-page__prose">{{ summary }}</p>
+        <p class="text-body-1 text-medium-emphasis mt-0 mb-0 brand-page__prose">{{ intro }}</p>
+      </header>
 
-      <p class="text-body-1 text-medium-emphasis mb-4" style="max-width: 68ch">
-        {{ intro }}
-      </p>
-
-      <!-- El veredicto. Es lo primero porque es la única pregunta que trae a alguien acá: si la
-           tarjeta que tengo en el bolsillo sirve en esta marca. Client-only: la selección vive en
-           localStorage y en el servidor no existe. -->
+      <!-- El veredicto: si la tarjeta que tengo en el bolsillo sirve en esta marca. Client-only:
+           la selección vive en localStorage y en el servidor no existe. -->
       <ClientOnly>
         <VAlert
           v-if="myCards.length"
-          :type="myOffers.length ? 'success' : 'info'"
-          variant="tonal"
-          class="mb-5"
+          :type="myRows.length ? 'success' : 'info'"
+          class="mb-6"
           density="comfortable"
         >
           <div class="text-subtitle-1 font-weight-bold mb-1">
             {{
-              myOffers.length
+              myRows.length
                 ? `Sí: tenés descuento en ${detail.name}`
                 : `Con tus tarjetas no hay descuento en ${detail.name}`
             }}
           </div>
-          <div v-if="myOffers.length" class="text-body-2">
-            <div v-for="offer in myOffers" :key="offer.bankId" class="mb-1">
-              <strong>{{ offer.bankName }}</strong>
-              <span v-if="offer.credit"> · crédito: {{ offer.credit }}</span>
-              <span v-if="offer.debit"> · débito: {{ offer.debit }}</span>
-              <span v-if="dayLabel(offer.days)" class="text-medium-emphasis">
-                ({{ dayLabel(offer.days) }})</span
-              >
+          <div v-if="myRows.length" class="text-body-2">
+            <div v-for="row in myRows" :key="row.id" class="mb-1">
+              <strong>{{ row.bankName }} · {{ row.kindLabel }}</strong
+              >: {{ row.text }}
+              <span class="text-medium-emphasis">({{ row.daysLabel }})</span>
             </div>
           </div>
           <div v-else-if="detail.offers.length" class="text-body-2">
-            Sí lo dan
-            {{ detail.offers.map(o => o.bankName).join(', ') }}. Si tenés alguna de esas, agregala
-            arriba en el mapa.
+            Sí lo dan {{ detail.offers.map(o => o.bankName).join(', ') }}. Si tenés alguna de esas,
+            agregala en el mapa.
           </div>
           <NuxtLink :to="localePath('/descuentos-con-tarjeta-uruguay')" class="cu-link text-body-2">
             Cambiar mis tarjetas
           </NuxtLink>
         </VAlert>
-        <VAlert v-else type="info" variant="tonal" class="mb-5" density="comfortable">
+        <VAlert v-else type="info" class="mb-6" density="comfortable">
           <span class="text-body-2">
             Elegí tus tarjetas en
             <NuxtLink :to="localePath('/descuentos-con-tarjeta-uruguay')" class="cu-link">
               el mapa de descuentos</NuxtLink
             >
-            y esta página te dice de una si tenés descuento acá.
+            y esta página te marca cuáles te sirven acá.
           </span>
         </VAlert>
       </ClientOnly>
 
+      <BrandDetailAbout :info="info" :name="detail.name" class="mb-8" />
+
       <!-- Quién lo da y cuánto. El texto va TAL CUAL lo publica el emisor: "hasta 30% Off" y
            "30% de descuento" no son lo mismo y no hay regex que sepa la diferencia. -->
-      <h2 class="text-h6 font-weight-bold mb-2">Qué emisor da descuento en {{ detail.name }}</h2>
-      <div class="table-wrap mb-6">
-        <VTable density="comfortable" class="cu-mobile-cards">
-          <thead>
-            <tr>
-              <th>Emisor</th>
-              <th>Con crédito</th>
-              <th>Con débito</th>
-              <th>Días</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="offer in detail.offers" :key="offer.bankId">
-              <td data-label="Emisor">
-                <span class="bank-dot" :style="{ background: offer.color }" aria-hidden="true" />
-                <NuxtLink :to="bankHref(offer.bankId)" class="cu-link font-weight-medium">
-                  {{ offer.bankName }}
-                </NuxtLink>
-              </td>
-              <td data-label="Con crédito">{{ offer.credit || '—' }}</td>
-              <td data-label="Con débito">{{ offer.debit || '—' }}</td>
-              <td data-label="Días">{{ dayLabel(offer.days) || 'Todos los días' }}</td>
-            </tr>
-          </tbody>
-        </VTable>
-      </div>
-
-      <template v-if="detail.points.length">
-        <h2 class="text-h6 font-weight-bold mb-1">Dónde están los locales de {{ detail.name }}</h2>
-        <p class="text-body-2 text-medium-emphasis mb-3">
-          {{ detail.points.length }}
-          {{ detail.points.length === 1 ? 'local en el mapa' : 'locales en el mapa' }} de Uruguay.
-          El catálogo publica la ubicación, no la dirección postal: tocá un punto y abrí "Cómo
-          llegar".
-        </p>
-        <!-- El mapa se pide sólo cuando el visitante llega hasta acá: Leaflet no tiene por qué
-             pesar en el primer pintado de una página que se lee. -->
-        <ClientOnly>
-          <LocationsMap
-            v-if="branches.length"
-            :branches="branches"
-            height="52vh"
-            :zoom="detail.points.length > 20 ? 7 : 11"
-            :center="mapCenter"
-            class="mb-6"
-          />
-          <template #fallback>
-            <VSkeletonLoader type="image" height="52vh" class="mb-6" />
-          </template>
-        </ClientOnly>
-      </template>
-
-      <template v-if="detail.siblings.length">
-        <h2 class="text-h6 font-weight-bold mb-2">
-          Otras marcas con descuento en {{ primaryCategory }}
+      <section class="mb-8" aria-labelledby="brand-issuers-title">
+        <h2 id="brand-issuers-title" class="text-h6 font-weight-bold mb-1">
+          Qué tarjetas tienen descuento en {{ detail.name }}
         </h2>
-        <div class="d-flex flex-wrap ga-2 mb-6">
-          <NuxtLink
-            v-for="sib in detail.siblings"
+        <p class="text-body-2 text-medium-emphasis mt-0 mb-3">
+          Un renglón por banco y medio de pago, el que más promete arriba. Si guardaste tus tarjetas
+          en el mapa, las tuyas aparecen marcadas.
+        </p>
+        <BrandDetailIssuerTable :offers="detail.offers" />
+      </section>
+
+      <BrandDetailHowToDecide
+        :name="detail.name"
+        :has-info="!!info"
+        :rating="avgRatingText"
+        class="mb-8"
+      />
+
+      <BrandDetailLocations
+        :name="detail.name"
+        :brand-id="detail.brandId"
+        :points="detail.points"
+        class="mb-8"
+      />
+
+      <BrandDetailSimilar :items="detail.similar || []" class="mb-8" />
+
+      <template v-if="moreSiblings.length">
+        <h2 class="text-h6 font-weight-bold mb-2">
+          Más marcas con descuento en {{ primaryCategory }}
+        </h2>
+        <div class="d-flex flex-wrap ga-2 mb-8">
+          <VChip
+            v-for="sib in moreSiblings"
             :key="sib.slug"
             :to="localePath(`/descuentos-con-tarjeta-uruguay/marca/${sib.slug}`)"
-            class="sibling-chip"
+            variant="outlined"
+            size="small"
           >
             {{ sib.name }}
-          </NuxtLink>
+          </VChip>
         </div>
       </template>
 
@@ -155,45 +148,56 @@
         Datos del catálogo público de descuentos, leídos
         {{ detail.source === 'snapshot' ? 'de la última copia guardada' : 'en vivo' }}. El texto de
         cada beneficio es el que publica el emisor; las condiciones las fija él y pueden cambiar sin
-        aviso.
+        aviso. Las fotos y la descripción del comercio salen de su propio sitio, con su fuente.
       </p>
     </VContainer>
   </div>
 </template>
 
 <script setup lang="ts">
-import { computed, defineAsyncComponent } from 'vue'
-import { dayRestrictionLabel, BANKOS_CARDS } from '~/utils/bankos'
-import { BANKOS_BANK_PAGES, categoryPageForCategory } from '~/utils/bankosPages'
+import { computed, onMounted, type Ref } from 'vue'
+import { categoryPageForCategory } from '~/utils/bankosPages'
 import type { FaqItem } from '~/utils/faqAnswers'
+import {
+  issuerRows,
+  ratingLabel,
+  rowsForCards,
+  sanitizeBrandInfo,
+  type BrandIssuerOffer,
+  type SimilarBrand,
+} from '~/utils/bankosBrandDetail'
 import { useBankosCardsStore } from '~/stores/bankosCards'
+import BrandDetailAbout from '~/components/bankos/BrandDetailAbout.vue'
+import BrandDetailIssuerTable from '~/components/bankos/BrandDetailIssuerTable.vue'
+import BrandDetailHowToDecide from '~/components/bankos/BrandDetailHowToDecide.vue'
+import BrandDetailLocations from '~/components/bankos/BrandDetailLocations.vue'
+import BrandDetailSimilar from '~/components/bankos/BrandDetailSimilar.vue'
 
-interface BrandOfferDetail {
-  bankId: string
-  bankName: string
-  color: string
-  credit: string | null
-  debit: string | null
-  days: number[] | null
-}
 interface BrandDetail {
   slug: string
   brandId: string
   name: string
   categories: string[]
   locations: number
+  avgRating?: number | null
   rationale: string
-  offers: BrandOfferDetail[]
-  points: { locationId: string; lat: number; lng: number; rating: number | null }[]
+  offers: BrandIssuerOffer[]
+  points: {
+    locationId: string
+    lat: number
+    lng: number
+    rating: number | null
+    address?: string | null
+  }[]
   siblings: { slug: string; name: string; locations: number; issuers: number }[]
+  similar?: SimilarBrand[]
+  /** Una línea de qué es el comercio (aunque no haya ficha completa). */
+  summary?: string | null
+  /** La ficha del comercio (/api/bankos/brand-info), embebida por la ruta de la marca. */
+  info?: unknown
   source: string
   generatedAt: string | null
 }
-
-// Explícito y perezoso: components/map/ no está en el namespace plano de auto-imports (un
-// `<LocationsMap>` suelto renderizaría como elemento desconocido, en silencio), y Leaflet no tiene
-// por qué entrar en el primer pintado de una página que se lee.
-const LocationsMap = defineAsyncComponent(() => import('~/components/map/LocationsMap.vue'))
 
 // El 404 se decide ACÁ y no con un createError adentro del setup.
 //
@@ -246,6 +250,22 @@ if (error.value || !data.value) {
 }
 const detail = computed(() => data.value as BrandDetail)
 
+// Qué es el comercio (resumen, descripción, fotos con su fuente). La escribe un job del backend y
+// no todas las marcas la tienen: un 404 o una ficha sin resumen no rompen la página, sólo no se
+// dibuja esa parte. En el HTML del servidor, porque es justo el contenido que le faltaba.
+// /api/bankos/marca ya la trae en `info`; si una versión de la ruta no la trae, se pide aparte.
+const infoRaw: Ref<unknown> = computed(() => detail.value.info ?? null)
+if (!('info' in detail.value)) {
+  const { data: fetched } = await useFetch<unknown>(
+    () => `/api/bankos/brand-info/${encodeURIComponent(detail.value.brandId)}`,
+    { key: `bankos-brand-info-${detail.value.brandId}`, timeout: 4000, default: () => null }
+  )
+  infoRaw.value = fetched
+}
+const info = computed(() => sanitizeBrandInfo(infoRaw.value))
+const summary = computed(() => info.value?.summary ?? detail.value.summary ?? null)
+const avgRatingText = computed(() => ratingLabel(detail.value.avgRating))
+
 const primaryCategory = computed(() => detail.value.categories[0] || 'esta categoría')
 
 const intro = computed(() => {
@@ -263,54 +283,22 @@ const intro = computed(() => {
 })
 
 const cardsStore = useBankosCardsStore()
+// La selección guardada se lee al montar: sin esto la página sólo la veía si el visitante había
+// pasado antes por el mapa en la misma pestaña.
+onMounted(() => cardsStore.loadLocal())
 const myCards = computed(() => cardsStore.cards)
-/** Emisores de la marca para los que el visitante tiene alguna tarjeta guardada. */
-const myBankIds = computed(
-  () => new Set(BANKOS_CARDS.filter(c => myCards.value.includes(c.id)).map(c => c.bankId))
-)
-const myOffers = computed(() => detail.value.offers.filter(o => myBankIds.value.has(o.bankId)))
+/** Los renglones (banco + medio de pago) que coinciden con una tarjeta guardada del visitante. */
+const myRows = computed(() => rowsForCards(issuerRows(detail.value.offers), myCards.value))
 
-const dayLabel = (days: number[] | null) => dayRestrictionLabel(days)
-
-const bankHref = (bankId: string) => {
-  const page = BANKOS_BANK_PAGES.find(p => p.bankId === bankId)
-  return localePath(
-    page
-      ? `/descuentos-con-tarjeta-uruguay/${page.slug}`
-      : `/descuentos-con-tarjeta-uruguay?banco=${bankId}`
-  )
-}
+/** Las marcas del rubro que no están ya entre los comercios parecidos. */
+const moreSiblings = computed(() => {
+  const shown = new Set((detail.value.similar ?? []).map(s => s.slug))
+  return detail.value.siblings.filter(s => !shown.has(s.slug))
+})
 
 const categoryHref = computed(() => {
   const page = categoryPageForCategory(detail.value.categories[0] || '')
   return page ? localePath(`/descuentos-con-tarjeta-uruguay/rubro/${page.slug}`) : null
-})
-
-/** Los puntos, en la forma que espera el mapa compartido. Sin dirección: el catálogo no la trae. */
-const branches = computed(() =>
-  detail.value.points.map(p => ({
-    origin: detail.value.brandId,
-    id: p.locationId,
-    name: detail.value.name,
-    dept: '',
-    locality: '',
-    address: '',
-    phone: '',
-    hours: '',
-    lat: p.lat,
-    lng: p.lng,
-    mapUrl: `https://www.google.com/maps/search/?api=1&query=${p.lat},${p.lng}`,
-    source: 'bankos',
-  }))
-)
-
-/** Centro en la media de los puntos: una cadena de Maldonado no se ve bien centrada en Montevideo. */
-const mapCenter = computed<[number, number]>(() => {
-  const pts = detail.value.points
-  if (!pts.length) return [-34.9011, -56.1645]
-  const lat = pts.reduce((s, p) => s + p.lat, 0) / pts.length
-  const lng = pts.reduce((s, p) => s + p.lng, 0) / pts.length
-  return [lat, lng]
 })
 
 const faq = computed<FaqItem[]>(() => {
@@ -389,16 +377,8 @@ useHead(() => ({
 </script>
 
 <style scoped>
-.table-wrap {
-  overflow-x: auto;
-}
-.bank-dot {
-  display: inline-block;
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  margin-right: 8px;
-  vertical-align: middle;
+.brand-page__prose {
+  max-width: 68ch;
 }
 .cu-link {
   color: rgb(var(--v-theme-link));
@@ -407,17 +387,5 @@ useHead(() => ({
 }
 .cu-link:hover {
   text-decoration: var(--cu-link-hover, underline);
-}
-.sibling-chip {
-  display: inline-block;
-  padding: 4px 12px;
-  border: 1px solid rgba(var(--v-border-color), 0.3);
-  border-radius: 999px;
-  font-size: 0.875rem;
-  color: rgb(var(--v-theme-link));
-  text-decoration: none;
-}
-.sibling-chip:hover {
-  border-color: rgb(var(--v-theme-link));
 }
 </style>

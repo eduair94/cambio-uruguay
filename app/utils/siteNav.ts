@@ -5621,6 +5621,9 @@ export const DYNAMIC_ROUTE_KEYS: Readonly<Record<string, string>> = Object.freez
   // conviene" (>= 2 emisores). El corte vive en utils/bankosBrandPage.ts, compartido con el
   // sitemap y con la ruta de la API.
   'descuentos-con-tarjeta-uruguay/marca/[marca]': 'banking',
+  // Una página por LOCAL (~4.900): dirección aproximada, cómo llegar y otros descuentos cerca.
+  // Siempre `noindex, follow` y fuera del sitemap; se llega desde la página de su marca.
+  'descuentos-con-tarjeta-uruguay/local/[local]': 'banking',
   'cotizacion/[moneda]': 'tools',
   'dolar/[departamento]': 'market',
   'frontera/[ruta]': 'houses',

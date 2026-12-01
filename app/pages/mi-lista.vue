@@ -11,14 +11,7 @@
       </p>
     </header>
 
-    <VAlert
-      v-if="pending"
-      type="info"
-      variant="tonal"
-      density="comfortable"
-      class="mb-5"
-      text="Cargando el mercado de hoy…"
-    />
+    <LoadingState v-if="pending" class="mb-5" label="Cargando el mercado de hoy…" />
 
     <!-- Shared list arriving through ?l= -->
     <VAlert v-if="sharedPending" type="info" variant="tonal" class="mb-5">

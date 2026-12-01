@@ -18,13 +18,12 @@
       />
     </header>
     <div ref="body" class="rental-map-detail__body" tabindex="0" :aria-label="t('mapProperty')">
-      <div v-if="pending" class="rental-map-detail__loading" role="status">
-        <p>{{ t('mapLoading') }}</p>
+      <div v-if="pending" class="rental-map-detail__loading">
         <p v-if="point" class="rental-map-detail__price">
           {{ money(point.price, point.currency) }}
         </p>
         <p v-if="point?.neighborhood">{{ point.neighborhood }}</p>
-        <VSkeletonLoader type="image, paragraph" />
+        <LoadingState variant="skeleton" type="image, paragraph" :label="t('mapLoading')" />
       </div>
       <div v-else-if="error" class="rental-map-detail__error" role="alert">
         <VIcon size="32">mdi-home-search-outline</VIcon>

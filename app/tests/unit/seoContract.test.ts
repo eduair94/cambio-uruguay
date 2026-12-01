@@ -224,6 +224,9 @@ const NOINDEXED = [
   'cuenta/sin-publicidad.vue',
   // La herramienta "¿tengo descuento acá?": la respuesta depende de la ubicación de quien la abre.
   'descuentos-con-tarjeta-uruguay/cerca-de-mi.vue',
+  // La página de cada LOCAL del catálogo de descuentos (~4.900): casi igual a la de su marca, así
+  // que siempre `noindex, follow`; la que se indexa es la de la marca.
+  'descuentos-con-tarjeta-uruguay/local/[local].vue',
   // La lista del lector vive en su navegador: nada que indexar. Los dos directorios de avisos de
   // equipar se indexan en su URL limpia; cada combinación de filtros se sale, como autos.
   // El asesor de vivienda se indexa en su URL; cada combinación de respuestas se sale.

@@ -24,17 +24,7 @@
               {{ t('noticias.aiBadge') }}
             </VChip>
           </div>
-          <div v-if="aiPending" class="d-flex align-center text-grey-lighten-1 text-body-2">
-            <VProgressCircular
-              indeterminate
-              size="20"
-              width="2"
-              color="primary"
-              class="mr-3"
-              aria-hidden="true"
-            />
-            {{ t('noticias.aiLoading') }}
-          </div>
+          <LoadingState v-if="aiPending" :label="t('noticias.aiLoading')" />
           <!-- eslint-disable-next-line vue/no-v-html -->
           <div v-else class="ai-pulse-content" v-html="aiHtml" />
         </VCard>

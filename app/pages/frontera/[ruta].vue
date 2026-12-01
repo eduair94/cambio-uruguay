@@ -76,12 +76,12 @@
     </v-row>
 
     <!-- Loading -->
-    <v-row v-if="pending">
-      <v-col cols="12" class="text-center py-10">
-        <v-progress-circular indeterminate color="primary" size="64" />
-        <p class="mt-4 text-h6">{{ $t('frontera.loading') }}</p>
-      </v-col>
-    </v-row>
+    <LoadingState
+      v-if="pending"
+      variant="block"
+      min-height="240px"
+      :label="$t('frontera.loading')"
+    />
 
     <!-- Quotes table -->
     <template v-else>

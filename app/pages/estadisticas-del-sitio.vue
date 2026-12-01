@@ -87,9 +87,7 @@
       </div>
     </VCard>
 
-    <div v-if="pending" class="text-center py-12">
-      <VProgressCircular indeterminate color="primary" size="48" />
-    </div>
+    <LoadingState v-if="pending" variant="block" min-height="240px" :label="`${t('cargando')}…`" />
 
     <VAlert
       v-else-if="!snapshot"

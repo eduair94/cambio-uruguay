@@ -26,10 +26,7 @@
               {{ t('economia.aiBadge') }}
             </VChip>
           </div>
-          <div v-if="aiPending" class="d-flex align-center text-grey-lighten-1 text-body-2">
-            <VProgressCircular indeterminate size="20" width="2" color="primary" class="mr-3" />
-            {{ t('economia.aiLoading') }}
-          </div>
+          <LoadingState v-if="aiPending" :label="t('economia.aiLoading')" />
           <!-- eslint-disable-next-line vue/no-v-html -->
           <div v-else class="ai-briefing-content" v-html="aiHtml" />
         </VCard>

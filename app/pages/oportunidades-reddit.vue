@@ -138,8 +138,8 @@
     </div>
 
     <p class="text-caption text-medium-emphasis mb-3" aria-live="polite">
-      <template v-if="loading && !items.length">Cargando…</template>
-      <template v-else>
+      <!-- While the first page loads, the skeleton cards below are the loader (LoadingState). -->
+      <template v-if="!(loading && !items.length)">
         {{ total }} {{ total === 1 ? 'hilo' : 'hilos' }}
         <template v-if="startPage > 1"> · desde la página {{ startPage }}</template>
       </template>
@@ -158,7 +158,11 @@
 
     <VRow v-if="loading && !items.length">
       <VCol v-for="n in 6" :key="n" cols="12" sm="6" lg="4">
-        <VSkeletonLoader type="article, actions" class="ro-skeleton" />
+        <VSkeletonLoader
+          type="article, actions"
+          class="ro-skeleton"
+          loading-text="Cargando hilos…"
+        />
       </VCol>
     </VRow>
 

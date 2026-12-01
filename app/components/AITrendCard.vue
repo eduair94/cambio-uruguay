@@ -28,10 +28,7 @@
       </div>
 
       <!-- Loading state -->
-      <div v-if="loading" class="text-center py-6">
-        <v-progress-circular indeterminate color="primary" size="40" class="mb-3" />
-        <p class="text-body-2 text-grey">{{ t('ai.generating') }}</p>
-      </div>
+      <LoadingState v-if="loading" variant="block" :label="t('ai.generating')" />
 
       <!-- Error state -->
       <v-alert v-if="error && !loading" type="error" variant="tonal" class="mb-2">

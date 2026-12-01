@@ -240,9 +240,7 @@
             :dark="isDark"
             @select="select"
           />
-          <div v-else class="text-body-2 text-grey-lighten-1 text-center py-8">
-            Cargando el ranking en vivo…
-          </div>
+          <LoadingState v-else variant="block" label="Cargando el ranking en vivo…" />
           <template #fallback>
             <VSkeletonLoader type="image" class="map-skeleton" />
           </template>

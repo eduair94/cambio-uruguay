@@ -91,10 +91,7 @@ not decorative charts. On phones the chart rows recompose and the form stays in 
         />
       </div>
       <div :aria-busy="loading" aria-live="polite" class="rental-analysis__results">
-        <div v-if="loading" class="rental-analysis__state" role="status">
-          <VProgressCircular indeterminate color="primary" size="24" />
-          <p>{{ t('loading') }}</p>
-        </div>
+        <LoadingState v-if="loading" variant="block" :label="t('loading')" />
         <div v-else-if="error" class="rental-analysis__state" role="alert">
           <h3>{{ t(staleCatalogue ? 'stale' : 'failed') }}</h3>
           <p v-if="staleCatalogue">{{ t('staleHint') }}</p>

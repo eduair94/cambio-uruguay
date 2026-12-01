@@ -146,29 +146,22 @@
         </div>
       </section>
 
-      <!-- 3. El directorio del rubro -->
+      <!-- 3. El directorio del rubro: una tabla con buscador y filtros
+           (components/bankos/BrandDiscountTable.vue). Era una lista de 566 renglones en
+           Restaurantes, sin forma de buscar un local ni de quedarse con un emisor. -->
       <section id="marcas-del-rubro" class="mb-8 scroll-anchor">
         <h2 class="text-h6 font-weight-bold mb-1">{{ page.label }} con descuento en Uruguay</h2>
         <p class="text-body-2 text-medium-emphasis mb-3 lead">
-          Ordenadas por cantidad de locales en el mapa. Al lado de cada una, los emisores que le dan
-          beneficio hoy.
+          Buscá un comercio por nombre o por lo que vende, o quedate con los de tu emisor. Cada fila
+          dice qué es el local, qué emisores le dan beneficio hoy y en cuántos locales del mapa.
         </p>
-        <ul class="brand-list">
-          <li v-for="brand in data.brands" :key="brand.brandId">
-            <NuxtLink
-              v-if="brand.pageSlug"
-              :to="localePath(`/descuentos-con-tarjeta-uruguay/marca/${brand.pageSlug}`)"
-              class="brand-name brand-link"
-            >
-              {{ brand.name }}
-            </NuxtLink>
-            <span v-else class="brand-name">{{ brand.name }}</span>
-            <span class="brand-meta">
-              {{ brand.locations }} local{{ brand.locations === 1 ? '' : 'es' }} ·
-              {{ offerSummary(brand) }}
-            </span>
-          </li>
-        </ul>
+        <BrandDiscountTable
+          mode="rubro"
+          :rows="data.brands"
+          :tiers="data.tiers"
+          :category="category"
+          :aria-label="`${page.label} con descuento`"
+        />
       </section>
     </template>
 
@@ -238,8 +231,10 @@
 
 <script setup lang="ts">
 import { computed } from 'vue'
-import { BANKOS_BANK_BY_ID, dayRestrictionLabel } from '~/utils/bankos'
-import type { BankSlice, BrandRow, OfferTier } from '~/utils/bankosBrands'
+import BrandDiscountTable from '~/components/bankos/BrandDiscountTable.vue'
+import { BANKOS_BANK_BY_ID } from '~/utils/bankos'
+import type { BankSlice, OfferTier } from '~/utils/bankosBrands'
+import type { BrandTableRow } from '~/utils/bankosBrandTable'
 import {
   BANKOS_BANK_PAGES,
   BANKOS_CATEGORY_PAGES,
@@ -269,7 +264,7 @@ const category = page.value.category
 
 interface BrandsResponse {
   /** Cada marca con el slug de su página, o null si no tiene (el 85 % del catálogo). */
-  brands: Array<BrandRow & { pageSlug: string | null }>
+  brands: BrandTableRow[]
   categories: { category: string; brands: number; locations: number }[]
   tiers: OfferTier[]
   banks: BankSlice[]
@@ -314,23 +309,6 @@ const tiersByBank = computed(() => {
     })
     .filter(group => group.tiers.length)
 })
-
-/**
- * Los emisores que descuentan esta marca, cada uno con SU restricción de días.
- *
- * La atribución no es cosmética: acá una marca puede tener beneficio de varios emisores y el día
- * lo declara cada beneficio por separado. Mostrar "solo lunes y martes" suelto, tomado del primer
- * emisor que traiga días, le colgaría esa restricción a los otros dos.
- */
-function offerSummary(brand: BrandRow): string {
-  return brand.offers
-    .map(offer => {
-      const name = BANKOS_BANK_BY_ID[offer.bankId]?.name ?? offer.bankId
-      const days = dayRestrictionLabel(offer.days ?? null)
-      return days ? `${name} (${days})` : name
-    })
-    .join(' · ')
-}
 
 const siblings = computed(() => BANKOS_CATEGORY_PAGES.filter(p => p.slug !== slug.value))
 
@@ -483,32 +461,6 @@ useHead(() => ({
   font-size: 0.95rem;
   line-height: 1.5;
 }
-.brand-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  columns: 2;
-  column-gap: 24px;
-}
-@media (max-width: 599.98px) {
-  .brand-list {
-    columns: 1;
-  }
-}
-.brand-list li {
-  break-inside: avoid;
-  padding: 3px 0;
-  font-size: 0.875rem;
-  line-height: 1.4;
-}
-.brand-name {
-  font-weight: 600;
-}
-.brand-meta {
-  display: block;
-  font-size: 0.75rem;
-  color: rgba(var(--v-theme-on-surface), 0.65);
-}
 .table-scroll {
   overflow-x: auto;
 }
@@ -551,15 +503,5 @@ h3 a:focus-visible {
 .related li {
   margin-bottom: 6px;
   font-size: 0.9rem;
-}
-
-/* La marca es un enlace sólo cuando tiene página propia; el resto queda como texto. Token de
-   link y no primary: en tema oscuro primary da 4,01:1 sobre la tarjeta y no llega a AA. */
-.brand-link {
-  color: rgb(var(--v-theme-link));
-  text-decoration: none;
-}
-.brand-link:hover {
-  text-decoration: var(--cu-link-hover, underline);
 }
 </style>

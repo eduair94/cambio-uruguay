@@ -75,15 +75,17 @@
 
       <div v-if="selection.layer === 'prices'" class="analysis-map__layer-note">
         <p>{{ t('priceMapScope') }}</p>
-        <p v-if="loading" role="status">{{ t('priceLoading') }}</p>
+        <LoadingState v-if="loading" :label="t('priceLoading')" />
         <p v-else-if="!pricesReady" role="status">{{ t('priceUnavailable') }}</p>
         <p v-else-if="analysis?.generatedAt" class="analysis-map__meta">
           {{ t('updated', { date: date(analysis.generatedAt) }) }}
         </p>
       </div>
-      <div v-else-if="contextPending" class="analysis-map__notice" role="status">
-        {{ t('contextLoading') }}
-      </div>
+      <LoadingState
+        v-else-if="contextPending"
+        class="analysis-map__notice"
+        :label="t('contextLoading')"
+      />
       <div v-else-if="contextError" class="analysis-map__notice" role="status">
         <p>{{ t('contextError') }}</p>
         <VBtn variant="text" @click="loadContext(true)">{{ t('retryContext') }}</VBtn>
@@ -99,14 +101,13 @@
       </p>
       <p v-if="selection.layer !== 'prices'" class="analysis-map__meta">{{ t('contextScope') }}</p>
 
-      <div
+      <LoadingState
         v-if="boundaryPending"
+        variant="block"
         class="analysis-map__loading"
-        role="status"
-        :aria-label="t('mapLoading')"
-      >
-        <p>{{ t('mapLoading') }}</p>
-      </div>
+        min-height="300px"
+        :label="t('mapLoading')"
+      />
       <div v-else-if="boundaryError || !boundaries" class="analysis-map__notice" role="status">
         <p>{{ t('mapError') }}</p>
         <VBtn variant="outlined" @click="loadBoundaries(true)">{{ t('retryMap') }}</VBtn>
@@ -128,11 +129,14 @@
                 @select="selectRow"
                 @failed="rendererError = true"
               />
-              <template #fallback
-                ><div class="analysis-map__loading" role="status">
-                  {{ t('mapLoading') }}
-                </div></template
-              >
+              <template #fallback>
+                <LoadingState
+                  variant="block"
+                  class="analysis-map__loading"
+                  min-height="300px"
+                  :label="t('mapLoading')"
+                />
+              </template>
             </ClientOnly>
             <div v-if="rendererError" class="analysis-map__notice" role="status">
               <p>{{ t('mapUnavailable') }}</p>

@@ -727,9 +727,8 @@ onBeforeUnmount(() => {
         :height="PRESENTATION_SIZE[format].height"
         @click="toggle"
       />
-      <div v-if="status === 'loading'" class="presentation__overlay" aria-live="polite">
-        <VProgressCircular indeterminate color="white" />
-        <span>Preparando la presentación…</span>
+      <div v-if="status === 'loading'" class="presentation__overlay">
+        <LoadingState on-dark label="Preparando la presentación…" />
       </div>
       <button
         v-else-if="status !== 'playing'"
