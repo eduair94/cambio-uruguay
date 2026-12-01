@@ -17,6 +17,25 @@
 
     <!-- Las páginas de tarjetas y bancos están en la barra "En esta sección" (utils/familiaNav.ts). -->
 
+    <!-- La guía de tres pasos. Abierta mientras no hay tarjetas (es lo primero que ve alguien que
+         llega de Google), y a mano después: Bankos tiene un tutorial que se puede volver a ver. -->
+    <v-card v-if="!selectedBankIds.length || showGuide" class="guide mb-4">
+      <v-card-item>
+        <v-card-title tag="h2" class="text-subtitle-1 text-wrap">Cómo se usa</v-card-title>
+      </v-card-item>
+      <v-card-text>
+        <StepList :steps="GUIDE_STEPS" />
+        <div v-if="!selectedBankIds.length" class="d-flex flex-wrap align-center ga-2 mt-2">
+          <v-btn color="primary" prepend-icon="mdi-cards-outline" @click="selectAll">
+            Ver con todas las tarjetas
+          </v-btn>
+          <span class="text-caption text-medium-emphasis">
+            Si no sabés cuáles tenés, empezá por todas y después sacá las que no.
+          </span>
+        </div>
+      </v-card-text>
+    </v-card>
+
     <!-- Card selector -->
     <v-card variant="outlined" class="mb-4">
       <v-card-item class="pb-1">
@@ -80,35 +99,54 @@
             </v-chip>
           </div>
         </div>
+        <!-- Lo que cambió al tocar una tarjeta. El mapa y la lista quedan debajo de diez filas de
+             bancos: en el celular, tocar «Crédito» no cambiaba nada a la vista, y en Clarity
+             (noviembre 2026) hay quien lo tocó tres veces seguidas antes de irse. -->
+        <div
+          v-if="selectedBankIds.length"
+          class="results-jump d-flex flex-wrap align-center ga-2 mt-3"
+          aria-live="polite"
+        >
+          <span class="text-body-2">
+            <template v-if="pending">Buscando descuentos para tus tarjetas…</template>
+            <template v-else>
+              <strong>{{ fmt(items.length) }}</strong> comercios con descuento con tus tarjetas
+            </template>
+          </span>
+          <v-btn
+            v-if="!pending && items.length"
+            variant="text"
+            color="primary"
+            append-icon="mdi-arrow-down"
+            class="ml-n2"
+            @click="scrollToResults"
+          >
+            Ver en el mapa
+          </v-btn>
+        </div>
+
         <!-- La pregunta de alguien parado en la caja no se contesta con un mapa de 4.000 puntos.
-             Va arriba de los otros controles porque es el atajo, no una función más. -->
+             El texto entra en un renglón a 320 px: VBtn no parte texto, y la versión larga
+             («… Ver los de esta cuadra») se cortaba en dos renglones dentro de un botón de 36 px. -->
         <div class="mt-3">
           <v-btn
             :to="localePath('/descuentos-con-tarjeta-uruguay/cerca-de-mi')"
             color="primary"
             variant="flat"
+            size="large"
             prepend-icon="mdi-crosshairs-gps"
             block
           >
-            ¿Tengo descuento acá? Ver los de esta cuadra
+            ¿Tengo descuento acá?
           </v-btn>
+          <p class="text-caption text-medium-emphasis mt-1 mb-0">
+            Te muestra los comercios de la cuadra donde estás, con tus tarjetas.
+          </p>
         </div>
 
-        <div class="d-flex flex-wrap align-center ga-2 mt-3">
-          <v-btn
-            v-if="isLoggedIn"
-            :color="cardsStore.notify ? 'primary' : undefined"
-            :variant="cardsStore.notify ? 'flat' : 'outlined'"
-            size="small"
-            :loading="alertBusy"
-            :prepend-icon="cardsStore.notify ? 'mdi-bell-check' : 'mdi-bell-outline'"
-            @click="toggleAlerts"
-          >
-            {{ cardsStore.notify ? 'Avisos activados' : 'Avisarme de descuentos nuevos' }}
-          </v-btn>
-          <span v-if="alertMsg" class="text-caption">{{ alertMsg }}</span>
-        </div>
-        <div class="text-caption text-medium-emphasis mt-2 d-flex align-center flex-wrap ga-1">
+        <BankosDiscountAlertsDialog class="mt-4" :card-count="selectedCards.length" />
+
+        <div class="text-caption text-medium-emphasis mt-3 d-flex align-center flex-wrap ga-1">
           <v-icon size="x-small">{{
             isLoggedIn ? 'mdi-cloud-check-outline' : 'mdi-laptop'
           }}</v-icon>
@@ -118,24 +156,23 @@
             <NuxtLink :to="localePath('/conectar')">Iniciá sesión</NuxtLink> para sincronizarlas en
             tus dispositivos.
           </span>
+          <v-btn
+            v-if="selectedBankIds.length"
+            variant="text"
+            size="small"
+            class="cu-trail"
+            :aria-expanded="showGuide"
+            @click="showGuide = !showGuide"
+          >
+            {{ showGuide ? 'Ocultar la guía' : '¿Cómo se usa?' }}
+          </v-btn>
         </div>
       </v-card-text>
     </v-card>
 
-    <!-- Empty state -->
-    <v-alert
-      v-if="!selectedBankIds.length"
-      type="info"
-      variant="tonal"
-      density="comfortable"
-      class="mb-4"
-    >
-      Agregá al menos una tarjeta arriba para ver los comercios con descuento en el mapa.
-    </v-alert>
-
-    <template v-else>
-      <!-- Controls -->
-      <v-row dense class="mb-2">
+    <template v-if="selectedBankIds.length">
+      <!-- Controls. The anchor of «Ver en el mapa» in the card selector. -->
+      <v-row id="resultados-descuentos" dense class="mb-2 results-anchor" tabindex="-1">
         <v-col cols="12" sm="6" md="4">
           <v-text-field
             v-model="search"
@@ -305,26 +342,32 @@
                       @click.stop="favoritesStore.toggle(item.locationId)"
                     />
                   </template>
-                  <v-list-item-title class="d-flex align-center">
-                    {{ item.brandName }}
-                    <span v-if="item.rating >= 4.5" class="ml-1 text-amber">★</span>
+                  <!-- Name, rating and issuers on one line that wraps: the issuer chip used to sit
+                       alone on a second line with the whole row's width free beside the name. -->
+                  <v-list-item-title class="comercio-title d-flex align-center flex-wrap ga-1">
+                    <span class="comercio-name">{{ item.brandName }}</span>
+                    <span
+                      v-if="item.rating >= 4.5"
+                      class="text-amber"
+                      role="img"
+                      aria-label="Mejor puntuado"
+                      >★</span
+                    >
+                    <v-chip
+                      v-for="b in item.banks"
+                      :key="b.bankId"
+                      size="x-small"
+                      label
+                      :style="{ background: b.color, color: readableText(b.color) }"
+                      >{{ b.bankName }}</v-chip
+                    >
                     <span
                       v-if="item.distanceKm != null"
-                      class="text-caption text-medium-emphasis ml-auto"
+                      class="text-caption text-medium-emphasis cu-trail"
                     >
                       {{ item.distanceKm.toFixed(1) }} km
                     </span>
                   </v-list-item-title>
-                  <v-list-item-subtitle>
-                    <span v-for="b in item.banks" :key="b.bankId" class="mr-1">
-                      <v-chip
-                        size="x-small"
-                        label
-                        :style="{ background: b.color, color: readableText(b.color) }"
-                        >{{ b.bankName }}</v-chip
-                      >
-                    </span>
-                  </v-list-item-subtitle>
                   <div class="text-caption text-medium-emphasis mt-1">{{ bestDiscount(item) }}</div>
                   <div v-if="dayNote(item)" class="text-caption mt-1">
                     <v-icon size="x-small" class="mr-1">mdi-calendar-clock</v-icon
@@ -644,6 +687,7 @@
 import { VSlider } from 'vuetify/components'
 import { computed, onMounted, ref, watch } from 'vue'
 import LocationsMap from '~/components/map/LocationsMap.vue'
+import BankosDiscountAlertsDialog from '~/components/bankos/DiscountAlertsDialog.vue'
 import {
   BANKOS_BANKS,
   BANKOS_CARD_PAGE_ANCHORS,
@@ -809,35 +853,29 @@ const ivaNineActive = computed(() => {
 /** Las tarjetas de emisor que tienen ancla en la grilla: la tabla sólo enlaza a ésas. */
 const cardBankIds = new Set(banks.map(b => b.id))
 
-// Push alerts: the PWA service worker already carries the FCM handler, so enabling them is
-// permission + token + opt-in flag. Account-only, because a push needs a device to send to.
-const { enablePush } = usePushNotifications()
-const alertBusy = ref(false)
-const alertMsg = ref('')
+// La guía de tres pasos (StepList). Abierta sin tarjetas; con tarjetas, a pedido.
+const GUIDE_STEPS = [
+  {
+    title: 'Marcá tus tarjetas',
+    text: 'Tocá Débito o Crédito en cada banco que tengas. Quedan guardadas para la próxima vez.',
+  },
+  {
+    title: 'Mirá dónde tenés descuento',
+    text: 'El mapa y la lista muestran los comercios. «Hoy» deja sólo los descuentos que aplican hoy y «Cerca mío» los ordena por distancia.',
+  },
+  {
+    title: 'Enterate de los nuevos',
+    text: 'Con «Avisarme de descuentos nuevos» te escribimos o te mandamos una notificación cuando aparece uno para tus tarjetas.',
+  },
+] as const
+const showGuide = ref(false)
 
-async function toggleAlerts() {
-  alertMsg.value = ''
-  if (cardsStore.notify) {
-    alertBusy.value = true
-    await cardsStore.setNotify(false)
-    alertBusy.value = false
-    alertMsg.value = 'Avisos desactivados.'
-    return
-  }
-  alertBusy.value = true
-  try {
-    const state = await enablePush()
-    if (state === 'granted') {
-      await cardsStore.setNotify(true)
-      alertMsg.value = 'Te avisamos cuando aparezcan descuentos para tus tarjetas.'
-    } else if (state === 'denied') {
-      alertMsg.value = 'El navegador bloqueó las notificaciones. Habilitalas y probá de nuevo.'
-    } else {
-      alertMsg.value = 'Este navegador no soporta notificaciones push.'
-    }
-  } finally {
-    alertBusy.value = false
-  }
+function scrollToResults() {
+  const el = document.getElementById('resultados-descuentos')
+  if (!el) return
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  el.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' })
+  el.focus({ preventScroll: true })
 }
 
 onMounted(() => {
@@ -1403,6 +1441,23 @@ useHead(() => ({
    `size="small"` se conserva para no agrandar la tipografía. */
 .card-chip {
   min-height: 44px;
+}
+
+/* «Ver en el mapa» lands on the controls, clear of the sticky app bar. */
+.results-anchor {
+  scroll-margin-top: 80px;
+}
+.results-anchor:focus {
+  outline: none;
+}
+/* A store's name wraps instead of being cut with an ellipsis (VListItemTitle's default): the name
+   is what the reader looks for, and the issuer chips share its line now. */
+.comercio-title {
+  white-space: normal;
+  line-height: 1.35;
+}
+.comercio-name {
+  overflow-wrap: anywhere;
 }
 
 .brand-pill {

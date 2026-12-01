@@ -1,0 +1,340 @@
+<!--
+  «Avisarme de descuentos nuevos» de /descuentos-con-tarjeta-uruguay: el botón y su diálogo.
+
+  Hasta el 2026-12-01 era un botón que sólo veía quien ya tenía sesión, mandaba sólo push y guardaba
+  la preferencia de rebote en la sincronización de tarjetas, que se tragaba los errores: podía decir
+  «Avisos activados» sin haber guardado nada. Tres meses en producción: 26 cuentas con tarjetas
+  guardadas y cero suscriptos. Ahora lo ve todo el mundo, ofrece correo y notificación por separado
+  (cada canal es un consentimiento distinto) y cada cambio muestra lo que el servidor GUARDÓ, o el
+  motivo por el que no.
+-->
+<template>
+  <div class="discount-alerts">
+    <VBtn
+      :id="triggerId"
+      :prepend-icon="active ? 'mdi-bell-check' : 'mdi-bell-outline'"
+      :variant="active ? 'tonal' : 'outlined'"
+      :color="active ? 'primary' : undefined"
+      data-cta="bankos-alerts-open"
+      @click="open = true"
+    >
+      {{ active ? 'Avisos activados' : 'Avisarme de descuentos nuevos' }}
+    </VBtn>
+    <p v-if="active && activeLabel" class="text-caption text-medium-emphasis mt-1 mb-0">
+      {{ activeLabel }}
+    </p>
+
+    <VDialog
+      v-model="open"
+      max-width="520"
+      scrollable
+      :aria-labelledby="headingId"
+      @after-leave="restoreFocus"
+    >
+      <VCard>
+        <VCardItem>
+          <VCardTitle :id="headingId" tag="h2" class="text-h6 text-wrap">
+            Avisos de descuentos nuevos
+          </VCardTitle>
+          <template #append>
+            <VBtn icon="mdi-close" variant="text" aria-label="Cerrar" @click="open = false" />
+          </template>
+        </VCardItem>
+        <VCardText>
+          <p class="mb-4">
+            Una vez por día revisamos el catálogo. Si aparece un comercio nuevo con descuento para
+            alguna de tus tarjetas, te avisamos con el nombre del comercio y el descuento.
+          </p>
+
+          <VAlert v-if="!cardCount" type="info" class="mb-4">
+            Primero marcá tus tarjetas en la lista de arriba: el aviso es sólo para los bancos que
+            tenés.
+          </VAlert>
+
+          <template v-if="!auth.user">
+            <p class="mb-3">
+              Para avisarte necesitamos saber a dónde: entrá con tu cuenta (gratis, con Google o con
+              tu correo). Tus tarjetas marcadas se guardan en la cuenta.
+            </p>
+            <VBtn color="primary" data-cta="bankos-alerts-login" @click="auth.openDialog()">
+              Entrar para activar los avisos
+            </VBtn>
+          </template>
+
+          <template v-else>
+            <p v-if="loading" role="status" class="text-medium-emphasis">Cargando tus avisos…</p>
+            <template v-else-if="prefs">
+              <VAlert v-if="!prefs.capabilities.accountEligible" type="info" class="mb-4">
+                Los avisos necesitan una cuenta con correo o Google, no una sesión de invitado.
+                <VBtn variant="text" @click="auth.openDialog()">Cambiar de cuenta</VBtn>
+              </VAlert>
+              <fieldset v-else class="discount-alerts__channels">
+                <legend class="text-subtitle-2 mb-1">¿Cómo te avisamos?</legend>
+
+                <VSwitch
+                  :model-value="prefs.email"
+                  :loading="saving === 'email'"
+                  :disabled="saving !== null || (!prefs.email && !emailReady)"
+                  hide-details
+                  inset
+                  data-cta="bankos-alerts-email"
+                  @update:model-value="setChannel('email', !!$event)"
+                >
+                  <template #label>
+                    <span>
+                      Por correo
+                      <span
+                        v-if="prefs.capabilities.email"
+                        class="d-block text-caption text-medium-emphasis"
+                        >{{ prefs.capabilities.email }}</span
+                      >
+                    </span>
+                  </template>
+                </VSwitch>
+                <p
+                  v-if="prefs.capabilities.email && !prefs.capabilities.emailVerified"
+                  class="text-caption mb-2"
+                >
+                  Tu correo todavía no está verificado.
+                  <VBtn variant="text" size="small" :loading="verifying" @click="verifyEmail">
+                    Mandarme el enlace
+                  </VBtn>
+                </p>
+                <p v-else-if="!prefs.capabilities.emailAvailable" class="text-caption mb-2">
+                  El correo no está disponible en este momento.
+                </p>
+
+                <VSwitch
+                  :model-value="prefs.push"
+                  :loading="saving === 'push'"
+                  :disabled="saving !== null || (!prefs.push && pushBlocked)"
+                  hide-details
+                  inset
+                  data-cta="bankos-alerts-push"
+                  @update:model-value="setChannel('push', !!$event)"
+                >
+                  <template #label>
+                    <span>
+                      Notificación en este dispositivo
+                      <span class="d-block text-caption text-medium-emphasis">
+                        Te avisa aunque no tengas la página abierta.
+                      </span>
+                    </span>
+                  </template>
+                </VSwitch>
+                <p v-if="pushHint" class="text-caption mb-2">{{ pushHint }}</p>
+              </fieldset>
+            </template>
+          </template>
+
+          <VAlert v-if="saved" type="success" class="mt-4" role="status">{{ saved }}</VAlert>
+          <VAlert v-if="error" type="error" class="mt-4" role="alert">{{ error }}</VAlert>
+        </VCardText>
+        <VCardActions>
+          <VSpacer />
+          <VBtn variant="text" @click="open = false">Listo</VBtn>
+        </VCardActions>
+      </VCard>
+    </VDialog>
+  </div>
+</template>
+
+<script setup lang="ts">
+defineProps<{
+  /** How many cards the visitor has marked: alerts follow their issuers. */
+  cardCount: number
+}>()
+
+interface Prefs {
+  email: boolean
+  push: boolean
+  cards: number
+  capabilities: {
+    accountEligible: boolean
+    email: string | null
+    emailAvailable: boolean
+    emailVerified: boolean
+    pushAvailable: boolean
+    pushRegistered: boolean
+  }
+}
+
+const auth = useAuthStore()
+const { enablePush, getPushSupport } = usePushNotifications()
+const headingId = useId()
+const triggerId = useId()
+const open = ref(false)
+const prefs = ref<Prefs | null>(null)
+const loading = ref(false)
+const saving = ref<'email' | 'push' | null>(null)
+const verifying = ref(false)
+const error = ref('')
+const saved = ref('')
+const support = ref<Awaited<ReturnType<typeof getPushSupport>> | null>(null)
+const needsInstall = ref(false)
+
+const active = computed(() => Boolean(prefs.value && (prefs.value.email || prefs.value.push)))
+const activeLabel = computed(() => {
+  if (!prefs.value) return ''
+  const channels = [prefs.value.email && 'correo', prefs.value.push && 'notificación'].filter(
+    Boolean
+  )
+  return channels.length ? `Te avisamos por ${channels.join(' y ')}.` : ''
+})
+const emailReady = computed(() =>
+  Boolean(
+    prefs.value?.capabilities.email &&
+    prefs.value.capabilities.emailAvailable &&
+    prefs.value.capabilities.emailVerified
+  )
+)
+const pushBlocked = computed(
+  () =>
+    !prefs.value?.capabilities.pushAvailable ||
+    support.value?.permission === 'denied' ||
+    (support.value !== null && !support.value.supported)
+)
+const pushHint = computed(() => {
+  if (!prefs.value || prefs.value.push) return ''
+  if (!prefs.value.capabilities.pushAvailable) return 'Las notificaciones no están disponibles.'
+  if (support.value?.permission === 'denied')
+    return 'El navegador tiene bloqueadas las notificaciones de este sitio: habilitalas en la configuración del sitio y volvé a intentar.'
+  if (support.value && !support.value.supported)
+    return needsInstall.value
+      ? 'En iPhone las notificaciones funcionan con el sitio instalado: Compartir → «Agregar a inicio», y activalas desde ahí.'
+      : 'Este navegador no admite notificaciones. Probá con el correo.'
+  return ''
+})
+
+const ERRORS: Record<string, string> = {
+  auth_required: 'Tu sesión venció: volvé a entrar.',
+  account_required: 'Los avisos necesitan una cuenta con correo o Google.',
+  email_unverified: 'Verificá tu correo para recibir los avisos ahí.',
+  email_unavailable: 'El correo no está disponible en este momento.',
+  push_unavailable: 'Las notificaciones no están disponibles.',
+  push_not_registered: 'No pudimos registrar este dispositivo. Probá de nuevo.',
+}
+
+function errorCode(cause: unknown): string {
+  const c = cause as { data?: { data?: { code?: string }; code?: string; statusMessage?: string } }
+  return c?.data?.data?.code || c?.data?.code || c?.data?.statusMessage || ''
+}
+
+async function call(method: 'GET' | 'PUT', body?: Record<string, boolean>): Promise<Prefs> {
+  const token = await auth.getToken()
+  if (!token) throw Object.assign(new Error('auth'), { data: { code: 'auth_required' } })
+  return $fetch<Prefs>('/api/me/bankos-alerts', {
+    method,
+    body,
+    headers: { Authorization: `Bearer ${token}` },
+  })
+}
+
+async function load() {
+  if (!auth.user) {
+    prefs.value = null
+    return
+  }
+  loading.value = true
+  try {
+    needsInstall.value =
+      (/iPad|iPhone|iPod/.test(navigator.userAgent) ||
+        (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) &&
+      !window.matchMedia('(display-mode: standalone)').matches
+    const [current, pushSupport] = await Promise.all([call('GET'), getPushSupport()])
+    prefs.value = current
+    support.value = pushSupport
+  } catch (cause) {
+    error.value = ERRORS[errorCode(cause)] || 'No pudimos leer tus avisos. Probá de nuevo.'
+  } finally {
+    loading.value = false
+  }
+}
+
+async function setChannel(channel: 'email' | 'push', value: boolean) {
+  if (saving.value) return
+  error.value = ''
+  saved.value = ''
+  saving.value = channel
+  try {
+    // The permission prompt must come straight from the tap (iOS drops it after an await of ours).
+    if (channel === 'push' && value) {
+      const state = await enablePush()
+      if (state !== 'granted') {
+        support.value = await getPushSupport()
+        error.value =
+          state === 'denied'
+            ? 'El navegador bloqueó las notificaciones. Habilitalas en la configuración del sitio y probá de nuevo.'
+            : needsInstall.value
+              ? 'En iPhone, instalá el sitio (Compartir → «Agregar a inicio») para recibir notificaciones.'
+              : 'Este navegador no admite notificaciones. Probá con el correo.'
+        return
+      }
+    }
+    prefs.value = await call('PUT', { [channel]: value })
+    const stored = prefs.value[channel]
+    if (stored !== value) {
+      error.value = 'No se guardó el cambio. Probá de nuevo.'
+      return
+    }
+    saved.value = value
+      ? channel === 'email'
+        ? `Listo: te escribimos a ${prefs.value.capabilities.email} cuando aparezca un descuento nuevo.`
+        : 'Listo: te avisamos en este dispositivo cuando aparezca un descuento nuevo.'
+      : channel === 'email'
+        ? 'Listo: no te mandamos más correos.'
+        : 'Listo: no te mandamos más notificaciones.'
+  } catch (cause) {
+    error.value = ERRORS[errorCode(cause)] || 'No pudimos guardar el cambio. Probá de nuevo.'
+  } finally {
+    saving.value = null
+  }
+}
+
+async function verifyEmail() {
+  verifying.value = true
+  error.value = ''
+  try {
+    if (await auth.verifyEmail())
+      saved.value = 'Te mandamos el enlace. Cuando lo abras, volvé y activá el correo.'
+    else error.value = 'No pudimos mandar el enlace. Probá de nuevo.'
+  } catch {
+    error.value = 'No pudimos mandar el enlace. Probá de nuevo.'
+  } finally {
+    verifying.value = false
+  }
+}
+
+function restoreFocus() {
+  if (auth.dialogOpen) return
+  document.getElementById(triggerId)?.focus({ preventScroll: true })
+}
+
+watch(open, value => {
+  if (!value) return
+  error.value = ''
+  saved.value = ''
+  // A verification link opened in another tab changes the account: re-read it on every open.
+  void (auth.user ? auth.refreshUser().catch(() => {}) : Promise.resolve()).then(load)
+})
+// Logging in from the dialog (it stays open under the login one): show the channels right away.
+watch(
+  () => auth.user?.uid,
+  uid => {
+    if (uid) void load()
+    else prefs.value = null
+  }
+)
+onMounted(() => {
+  if (auth.user) void load()
+})
+</script>
+
+<style scoped>
+.discount-alerts__channels {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-inline-size: 0;
+}
+</style>
