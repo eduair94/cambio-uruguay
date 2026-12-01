@@ -7,6 +7,7 @@ FORM: A portal-style property page (Mercado Libre / InfoCasas grammar) with the 
 -->
 <script setup lang="ts">
 import RentalPhotoFacts from '~/components/rentals/RentalPhotoFacts.vue'
+import RentalReactionVideos from '~/components/rentals/RentalReactionVideos.vue'
 import BudgetPlanner from '~/components/rentals/BudgetPlanner.vue'
 import PropertyGallery from '~/components/rentals/PropertyGallery.vue'
 import { rentalPageMessages } from '~/utils/rentalPageMessages'
@@ -857,6 +858,10 @@ useHead(() => ({
                una IA (utils/photoFactsPublic.ts). Lo pide el navegador: no cambia el HTML de la ficha. -->
           <RentalPhotoFacts :property-key="propertyKey" :listing-id="selectedOffer.listingId" />
         </section>
+        <!-- Los videos de canales que comentan alquileres donde apareció este aviso, confirmado
+             comparando cuadros del video con sus fotos (docs/app/RENTAL_REACTIONS.md). Lo pide el
+             navegador: no cambia el HTML de la ficha. -->
+        <RentalReactionVideos :property-key="propertyKey" />
         <!-- La variación del AVISO elegido, no de la vivienda: la misma vivienda publicada en tres
              portales tiene tres precios pedidos, y promediarlos sería un número que nadie publicó. -->
         <section

@@ -266,10 +266,11 @@
                 <strong>Contenido de otros sitios:</strong> las fotos de los avisos se cargan desde
                 los servidores de cada portal (Mercado Libre, Meta, TikTok, InfoCasas y las
                 tiendas); las miniaturas de los videos, desde YouTube, y su reproductor
-                (youtube-nocookie.com) recién cuando le das reproducir; las opiniones de la portada
-                vienen en un recuadro que carga fotos de Trustpilot; y la documentación de la API
-                usa tipografías de Scalar. Tu navegador les pide ese contenido directamente, así que
-                reciben tu IP.
+                (youtube-nocookie.com) recién cuando le das reproducir; el reproductor de TikTok de
+                los videos que comentan alquileres, también recién cuando le das reproducir; las
+                opiniones de la portada vienen en un recuadro que carga fotos de Trustpilot; y la
+                documentación de la API usa tipografías de Scalar. Tu navegador les pide ese
+                contenido directamente, así que reciben tu IP.
               </li>
             </ul>
             <p class="legal-prose text-body-1 text-grey-lighten-1 mt-3">
@@ -511,7 +512,7 @@
 const { t, locale } = useI18n()
 const localePath = useLocalePath()
 
-const LAST_UPDATED = '2026-11-28'
+const LAST_UPDATED = '2026-12-01'
 const rentalAlertPrivacy = computed(() => {
   if (locale.value.startsWith('en'))
     return 'Search alerts (rentals, homes for sale, used cars and motorcycles) are optional. We store your chosen filters, frequency, channels, whether you want price drops, your verified email address and delivery records to avoid repeating notifications. To detect price drops we keep the last and lowest price of each public listing, with no data about you. Push uses a device registration identifier. You can pause or delete an alert in your account; deleting it also removes its delivery history. Each email includes a link to unsubscribe from that alert’s emails independently of push notifications.'
