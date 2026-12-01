@@ -1287,6 +1287,10 @@ export function buildRentalFilter(
     }
   }
   if (Object.keys(offer).length) nonLocation.offers = { $elemMatch: offer }
+  // `offers` is rewritten by `rentalPublicStages`, so the $elemMatch above never reaches its first
+  // $match and an agency page scanned the whole collection. The raw-array condition is necessary
+  // (public offers are a subset of the stored ones), survives the prefilter and uses its index.
+  if (query.agency) nonLocation['offers.agency.key'] = query.agency
   // Cheap index prefilter. A minimum must stay on the offer: another portal may advertise less.
   if (query.priceMax !== null) {
     nonLocation.priceUyu = {

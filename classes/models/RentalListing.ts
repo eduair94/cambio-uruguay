@@ -67,5 +67,7 @@ RentalListingSchema.index({ freshAt: -1, key: 1 });
 RentalListingSchema.index({ lastSeen: -1, priceUyu: 1 });
 RentalListingSchema.index({ department: 1, neighborhood: 1, priceUyu: 1 });
 RentalListingSchema.index({ department: 1, propertyType: 1, bedrooms: 1, priceUyu: 1 });
+// Mirrors app/server/models/RentalListing.ts: the agency pages filter on it.
+RentalListingSchema.index({ "offers.agency.key": 1 });
 
 export const RentalListingModel = appModel<RentalProperty>("RentalListing", RentalListingSchema, "rentallistings");

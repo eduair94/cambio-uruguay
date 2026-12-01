@@ -2,7 +2,7 @@
 
 exports[`rentalPublicStages: key insertion order > everything, with excluded adverts 1`] = `
 [
-  "$[0].$match: lastSeen, propertyType, freshAt, priceDrop.at, bedrooms, bathrooms, area, officialZone.zone, $or, $and, latitude, longitude, department, neighborhood",
+  "$[0].$match: lastSeen, propertyType, freshAt, priceDrop.at, bedrooms, bathrooms, area, officialZone.zone, offers.agency.key, $or, $and, latitude, longitude, department, neighborhood",
   "$[0].$match.area: $type, $gte, $lte",
   "$[0].$match.$and[0].offers.details.amenities: $regex, $options",
   "$[0].$match.$and[1].offers.details.amenities: $regex, $options",
@@ -23,7 +23,7 @@ exports[`rentalPublicStages: key insertion order > everything, with excluded adv
   "$[3].$set.guarantees.$reduce: input, initialValue, in",
   "$[3].$set.matchingOffer.$reduce: input, initialValue, in",
   "$[4].$set: priceUyu, price, currency",
-  "$[5].$match: lastSeen, propertyType, freshAt, priceDrop.at, bedrooms, bathrooms, area, sources.1, officialZone.zone, petsAllowed, parkingSpaces, furnished, guarantees, offers, priceUyu, $expr, $or, $and, latitude, longitude, department, neighborhood",
+  "$[5].$match: lastSeen, propertyType, freshAt, priceDrop.at, bedrooms, bathrooms, area, sources.1, officialZone.zone, petsAllowed, parkingSpaces, furnished, guarantees, offers, offers.agency.key, priceUyu, $expr, $or, $and, latitude, longitude, department, neighborhood",
   "$[5].$match.area: $type, $gte, $lte",
   "$[5].$match.offers.$elemMatch: source, stayPriceSuspect, currency, ownerDirect.declared, agency.key, petsAllowed, furnished, $or, parkingSpaces, guarantees, commonExpenses, priceUyu",
   "$[5].$match.offers.$elemMatch.parkingSpaces: $type, $gte, $lte",
@@ -67,7 +67,7 @@ exports[`rentalPublicStages: key insertion order > everything, with excluded adv
 
 exports[`rentalPublicStages: key insertion order > everything, without excluded adverts 1`] = `
 [
-  "$[0].$match: lastSeen, propertyType, freshAt, priceDrop.at, bedrooms, bathrooms, area, officialZone.zone, $or, $and, latitude, longitude, department, neighborhood",
+  "$[0].$match: lastSeen, propertyType, freshAt, priceDrop.at, bedrooms, bathrooms, area, officialZone.zone, offers.agency.key, $or, $and, latitude, longitude, department, neighborhood",
   "$[0].$match.area: $type, $gte, $lte",
   "$[0].$match.$and[0].offers.details.amenities: $regex, $options",
   "$[0].$match.$and[1].offers.details.amenities: $regex, $options",
@@ -84,7 +84,7 @@ exports[`rentalPublicStages: key insertion order > everything, without excluded 
   "$[3].$set.guarantees.$reduce: input, initialValue, in",
   "$[3].$set.matchingOffer.$reduce: input, initialValue, in",
   "$[4].$set: priceUyu, price, currency",
-  "$[5].$match: lastSeen, propertyType, freshAt, priceDrop.at, bedrooms, bathrooms, area, sources.1, officialZone.zone, petsAllowed, parkingSpaces, furnished, guarantees, offers, priceUyu, $expr, $or, $and, latitude, longitude, department, neighborhood",
+  "$[5].$match: lastSeen, propertyType, freshAt, priceDrop.at, bedrooms, bathrooms, area, sources.1, officialZone.zone, petsAllowed, parkingSpaces, furnished, guarantees, offers, offers.agency.key, priceUyu, $expr, $or, $and, latitude, longitude, department, neighborhood",
   "$[5].$match.area: $type, $gte, $lte",
   "$[5].$match.offers.$elemMatch: source, stayPriceSuspect, currency, ownerDirect.declared, agency.key, petsAllowed, furnished, $or, parkingSpaces, guarantees, commonExpenses, priceUyu",
   "$[5].$match.offers.$elemMatch.parkingSpaces: $type, $gte, $lte",
@@ -536,20 +536,24 @@ exports[`rentalPublicStages: prefilter and final match, filter by filter > agenc
             "agency.key": "infocasas:inmo-pocitos",
           },
         },
+        "offers.agency.key": "infocasas:inmo-pocitos",
       },
     },
     "prefilterKeys": [
       "lastSeen",
+      "offers.agency.key",
     ],
   },
   "nonLocation": {
     "prefilterKeys": [
       "lastSeen",
+      "offers.agency.key",
     ],
   },
   "withoutNeighborhood": {
     "prefilterKeys": [
       "lastSeen",
+      "offers.agency.key",
     ],
   },
 }
@@ -2511,6 +2515,7 @@ exports[`rentalPublicStages: prefilter and final match, filter by filter > every
             },
           },
         },
+        "offers.agency.key": "infocasas:inmo-pocitos",
         "officialZone.zone": {
           "$in": [
             "montevideo:pocitos",
@@ -2547,6 +2552,7 @@ exports[`rentalPublicStages: prefilter and final match, filter by filter > every
       "bathrooms",
       "area",
       "officialZone.zone",
+      "offers.agency.key",
       "$or",
       "$and",
       "latitude",
@@ -2565,6 +2571,7 @@ exports[`rentalPublicStages: prefilter and final match, filter by filter > every
       "bathrooms",
       "area",
       "officialZone.zone",
+      "offers.agency.key",
       "$or",
       "$and",
       "latitude",
@@ -2581,6 +2588,7 @@ exports[`rentalPublicStages: prefilter and final match, filter by filter > every
       "bathrooms",
       "area",
       "officialZone.zone",
+      "offers.agency.key",
       "$or",
       "$and",
       "latitude",
