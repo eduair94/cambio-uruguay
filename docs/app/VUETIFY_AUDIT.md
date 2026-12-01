@@ -151,7 +151,7 @@ Qué se hizo con las 31 páginas donde algo se deslizaba o se cortaba:
 
 `/tiendas-online-uruguay` se probó como `VDataTable` y se devolvió a `TableTools` con
 `cu-stack-md`: `VDataTable` trae búsqueda y orden, pero no los filtros por columna que la página ya
-ofrecía. Un `VDataTable` con esos filtros es trabajo aparte (ver 6).
+ofrecía. Un `VDataTable` con esos filtros es trabajo aparte (ver 7).
 
 Dos causas que no eran una tabla: `/privacidad` se ensanchaba 14 px por una URL escrita como texto de
 un enlace (una palabra sin punto de corte), y las celdas cortadas de monotributo y de sueldo líquido
