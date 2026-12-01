@@ -253,7 +253,7 @@ watch(
   overflow-wrap: anywhere;
 }
 .rental-alert-panel__active {
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
   font-weight: 700;
 }
 .rental-alert-panel__summary {

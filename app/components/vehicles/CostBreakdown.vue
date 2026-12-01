@@ -187,7 +187,7 @@ const uyu = (value: number): string => `$ ${Math.round(value).toLocaleString('es
   gap: 12px;
 }
 .vehicle-costs__chip--on {
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
   border-color: rgb(var(--v-theme-primary));
   font-weight: 700;
 }

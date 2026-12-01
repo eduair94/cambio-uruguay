@@ -229,7 +229,7 @@ const modelPath = computed(() =>
 }
 .eq-badge--new {
   background: rgba(var(--v-theme-primary), 0.14);
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
 }
 .eq-badge--used {
   /* amber-signal de DESIGN.md como tinte de fondo; el texto es el de la superficie, en los dos temas. */

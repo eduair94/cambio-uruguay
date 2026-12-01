@@ -1377,7 +1377,7 @@ useHead(() => ({
   padding: 1px 7px;
   border-radius: 999px;
   background: rgba(var(--v-theme-primary), 0.14);
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
   font-size: 0.75rem;
   font-weight: 800;
 }
@@ -1733,7 +1733,7 @@ useHead(() => ({
 }
 
 .src-list a {
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
   text-decoration: none;
 }
 
@@ -1746,13 +1746,13 @@ useHead(() => ({
 }
 
 .loantier-link {
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
   font-weight: 600;
 }
 
 .check-title {
   margin-bottom: 4px;
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
   font-size: 0.8rem;
   font-weight: 800;
 }

@@ -820,7 +820,7 @@ useHead(() => ({
 }
 .live-eyebrow {
   border-color: rgba(var(--v-theme-primary), 0.35);
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
 }
 .live-spark__bars {
   display: flex;
@@ -890,7 +890,7 @@ useHead(() => ({
   padding-bottom: 12px;
 }
 .stats-link {
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
   font-weight: 600;
   text-decoration: none;
 }

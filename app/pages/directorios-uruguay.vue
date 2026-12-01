@@ -296,7 +296,7 @@ useHead(() => ({
   gap: 10px;
 }
 .directorio-card__icon {
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
   flex: none;
 }
 .directorio-card__title {

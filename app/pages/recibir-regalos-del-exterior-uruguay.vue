@@ -903,7 +903,7 @@ useHead(() => ({
   font-weight: 800;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
   margin-bottom: 10px;
 }
 .page-title {
@@ -1096,7 +1096,7 @@ useHead(() => ({
   font-weight: 800;
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
   margin-bottom: 6px;
 }
 .ex {

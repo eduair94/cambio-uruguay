@@ -461,7 +461,7 @@ useHead({
   font-size: 1.5rem;
   font-weight: 700;
   line-height: 1.1;
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
 }
 
 .price-pesos,
@@ -508,6 +508,6 @@ useHead({
 .sources-list a,
 .rule-source a,
 .extra-concept a {
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
 }
 </style>

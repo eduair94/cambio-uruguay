@@ -1674,7 +1674,7 @@ useHead(() => ({
   font-size: 0.875rem;
 }
 .rental-page__amenities .v-icon {
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
 }
 .rental-page__description {
   margin-top: 12px;
@@ -2005,7 +2005,7 @@ useHead(() => ({
 }
 .rental-page__gone-copy-title .v-icon {
   flex-shrink: 0;
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
 }
 .rental-page__gone-title {
   margin-top: 40px;

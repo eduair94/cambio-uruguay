@@ -80,7 +80,7 @@ function onClick() {
   color: rgb(var(--v-theme-on-surface));
 }
 .assistant-cta__icon {
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
   flex: none;
 }
 .assistant-cta__body {

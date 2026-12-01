@@ -969,7 +969,7 @@ useHead(() => ({
   padding: 4px 16px;
 }
 .route-step span {
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
   display: block;
   font-size: 0.75rem;
   font-weight: 800;
@@ -1016,7 +1016,7 @@ useHead(() => ({
   padding: 14px;
 }
 .budget-formula span {
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
   font-size: 0.75rem;
   font-weight: 800;
 }
@@ -1047,7 +1047,7 @@ useHead(() => ({
   margin-top: 10px;
   font-size: 0.78rem;
   font-weight: 700;
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
   text-decoration: none;
 }
 .v-theme--light .faq-source {
@@ -1162,7 +1162,7 @@ useHead(() => ({
   color: rgba(var(--v-theme-on-surface), 0.62);
 }
 .inline-link {
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
   font-weight: 700;
   text-decoration: var(--cu-link-line);
 }

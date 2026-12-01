@@ -301,7 +301,7 @@ useHead(() => ({
   font-weight: 800;
   font-size: 0.78rem;
   background: rgba(var(--v-theme-primary), 0.16);
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
   flex: 0 0 auto;
 }
 .v-theme--light .topic-rank {
@@ -323,7 +323,7 @@ useHead(() => ({
   margin-bottom: 10px;
 }
 .topic-count strong {
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
   font-size: 1rem;
 }
 .thread-list {
@@ -343,7 +343,7 @@ useHead(() => ({
   font-weight: 600;
 }
 .thread-list a:hover {
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
   text-decoration: var(--cu-link-hover, underline);
 }
 .thread-meta {

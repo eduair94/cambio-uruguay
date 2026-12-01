@@ -144,7 +144,7 @@ useHead({
   line-height: 1.7;
 }
 .contact-email {
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
   text-decoration: none;
   font-weight: 700;
   word-break: break-all;

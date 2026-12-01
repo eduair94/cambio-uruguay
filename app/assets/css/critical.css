@@ -675,7 +675,7 @@ textarea {
 .v-card--variant-tonal.text-primary,
 .v-alert--variant-tonal.text-primary,
 .v-chip--variant-tonal.text-primary {
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
 }
 
 /* Dark: the tonal fill is nearly black, so the hue is lifted toward white. */
@@ -758,13 +758,22 @@ textarea {
   --cu-ink-primary: 86%;
   --cu-ink-error: 100%;
 }
-.text-primary {
-  color: rgb(var(--v-theme-primary));
-  color: color-mix(
+/* `--cu-primary-ink` is Action Blue as TEXT: the one value a page writes when it wants blue
+   letters (`color: var(--cu-primary-ink)`), never the raw `rgb(var(--v-theme-primary))`, which
+   is for fills, strokes and rings (DESIGN.md, The Link Token Rule). Declared on each theme
+   element, so it resolves against that theme's own primary and ink. 231 page rules wrote the raw
+   token as text until 2026-11-30; tests/unit/primaryInkToken.test.ts keeps a new one out. */
+:root,
+.v-theme--dark,
+.v-theme--light {
+  --cu-primary-ink: color-mix(
     in srgb,
     rgb(var(--v-theme-primary)) var(--cu-ink-primary, 100%),
     rgb(var(--v-theme-on-surface))
   );
+}
+.text-primary {
+  color: var(--cu-primary-ink);
 }
 .text-error {
   color: rgb(var(--v-theme-error));

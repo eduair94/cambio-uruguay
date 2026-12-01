@@ -529,7 +529,7 @@ useHead(() => ({
   font-size: 1.5rem;
   font-weight: 700;
   line-height: 1.25;
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
 }
 
 .answer-card,
@@ -577,7 +577,7 @@ useHead(() => ({
   line-height: 1.5;
 }
 .sources-list a {
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
   text-decoration: none;
 }
 .sources-list a:hover {

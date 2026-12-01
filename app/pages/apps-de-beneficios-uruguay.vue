@@ -657,7 +657,7 @@ useHead(() => ({
 }
 
 .benefits-source--calculado {
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
 }
 
 .benefits-anchor {

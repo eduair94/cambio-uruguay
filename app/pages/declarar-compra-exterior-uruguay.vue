@@ -786,7 +786,7 @@ useHead(() => ({
 }
 
 .platform-icon.managed {
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
   background: rgba(var(--v-theme-primary), 0.1);
 }
 

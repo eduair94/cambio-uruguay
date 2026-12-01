@@ -800,7 +800,7 @@ function fmtDate(iso: string): string {
   font-size: 1.6rem;
   font-weight: 800;
   font-variant-numeric: tabular-nums;
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
 }
 /* El desglose es un VTable compacto: el relleno y las líneas son los de la biblioteca. */
 .breakdown .num {
@@ -849,7 +849,7 @@ function fmtDate(iso: string): string {
   align-items: center;
   gap: 0.3rem;
   font-size: 0.85rem;
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
   text-decoration: none;
 }
 .src-link:hover {

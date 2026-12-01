@@ -502,6 +502,6 @@ useHead(() => ({
 }
 
 .sources-list a {
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
 }
 </style>

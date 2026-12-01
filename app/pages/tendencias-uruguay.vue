@@ -436,7 +436,7 @@ useHead(() => ({
   letter-spacing: 0.08em;
   font-size: 0.75rem;
   font-weight: 700;
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
   margin-bottom: 0.35rem;
 }
 
@@ -475,7 +475,7 @@ useHead(() => ({
   justify-content: center;
   border-radius: 50%;
   background: rgba(var(--v-theme-primary), 0.12);
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
   font-weight: 700;
   font-size: 0.9rem;
 }

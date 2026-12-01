@@ -47,7 +47,7 @@ const link = computed(() => linkFor(props.id, route.path.replace(/^\/(en|pt)(?=\
   padding: 10px 16px;
   border: 1px solid rgba(var(--v-theme-primary), 0.4);
   border-radius: 8px;
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
   text-decoration: none;
   min-height: 44px;
 }

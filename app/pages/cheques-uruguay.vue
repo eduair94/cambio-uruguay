@@ -462,7 +462,7 @@ useHead(() => ({
   font-size: 2rem;
   font-weight: 700;
   line-height: 1.1;
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
 }
 .deadline-unit {
   font-size: 0.95rem;
@@ -474,7 +474,7 @@ useHead(() => ({
 
 .offence-penalty {
   font-weight: 600;
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
 }
 
 .kind-table :deep(th) {
@@ -485,7 +485,7 @@ useHead(() => ({
 .offence-card a,
 .step-article,
 .sources-list a {
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
 }
 
 .side-heading {

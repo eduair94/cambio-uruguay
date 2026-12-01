@@ -128,7 +128,7 @@ const { smAndDown } = useDisplay()
   min-width: 0;
 }
 .presentation-launch__text strong {
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
   font-size: 0.975rem;
 }
 .presentation-launch__text span {

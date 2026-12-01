@@ -951,7 +951,7 @@ useHead(() => ({
   border-color: rgba(var(--v-theme-primary), 0.8);
 }
 .case-link .text-overline {
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
   line-height: 1.6;
   margin-bottom: 0.25rem;
 }

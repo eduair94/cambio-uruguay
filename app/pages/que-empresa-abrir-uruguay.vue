@@ -2257,7 +2257,7 @@ useHead(() => ({
   font-weight: 800;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
   margin-bottom: 8px;
 }
 .v-theme--light .q-title {
@@ -2354,7 +2354,7 @@ useHead(() => ({
 .cost-box--main {
   background: rgba(var(--v-theme-primary), 0.12);
   border-color: rgba(var(--v-theme-primary), 0.5);
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
 }
 .v-theme--light .cost-box--main {
   color: #0d47a1;
@@ -2418,7 +2418,7 @@ useHead(() => ({
   opacity: 0.9;
 }
 .norm-link {
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
   font-weight: 600;
   font-size: 0.8rem;
   white-space: nowrap;
@@ -2439,7 +2439,7 @@ useHead(() => ({
   font-weight: 800;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
 }
 .v-theme--light .cell-price {
   color: #0d47a1;
@@ -2584,7 +2584,7 @@ useHead(() => ({
   margin-bottom: 6px;
 }
 .sources-list a {
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
   font-weight: 600;
 }
 .v-theme--light .sources-list a,

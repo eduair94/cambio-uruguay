@@ -69,7 +69,7 @@ const sameOfferLine = computed(() => (copy.value ? sameOfferCopy(props.sameOffer
   font-weight: 800;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
   margin: 0 0 4px;
 }
 .market-trend__title {

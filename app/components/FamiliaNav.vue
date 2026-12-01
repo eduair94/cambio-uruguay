@@ -291,7 +291,7 @@ function trackClick(destination: string, placement: string) {
   display: none;
 }
 .familia-nav__summary-icon {
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
 }
 .familia-nav__summary-text {
   display: flex;
@@ -363,7 +363,7 @@ function trackClick(destination: string, placement: string) {
   font-weight: 600;
 }
 .familia-nav__row--current .v-icon {
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
 }
 @media (prefers-reduced-motion: reduce) {
   .familia-nav__chevron {

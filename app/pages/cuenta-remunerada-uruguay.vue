@@ -1365,7 +1365,7 @@ function fmtDate(iso: string): string {
 .estimator-num--key {
   font-size: 1.35rem;
   opacity: 1;
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
 }
 .estimator-arrow {
   opacity: 0.45;

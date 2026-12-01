@@ -1082,7 +1082,7 @@ function fmtPesos(n: number): string {
 .calc-pill-num {
   font-size: 1.5rem;
   font-weight: 800;
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
   line-height: 1;
 }
 .calc-pill-lbl {
@@ -1165,7 +1165,7 @@ function fmtPesos(n: number): string {
 .rubric-weight {
   margin-left: auto;
   font-weight: 800;
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
 }
 .rubric-what {
   font-size: 0.82rem;
@@ -1181,7 +1181,7 @@ function fmtPesos(n: number): string {
 .podium-score {
   font-size: 1.5rem;
   font-weight: 800;
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
 }
 .podium--1 {
   outline: 2px solid rgba(255, 193, 7, 0.5);
@@ -1212,7 +1212,7 @@ function fmtPesos(n: number): string {
 .rank-score-num {
   font-size: 1.3rem;
   font-weight: 800;
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
 }
 .rank-score-den {
   font-size: 0.8rem;
@@ -1276,7 +1276,7 @@ function fmtPesos(n: number): string {
   gap: 3px;
   font-size: 0.75rem;
   margin-right: 12px;
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
   text-decoration: none;
 }
 
@@ -1331,7 +1331,7 @@ function fmtPesos(n: number): string {
   margin-bottom: 6px;
 }
 .sources a {
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
 }
 
 /* The card name links to its own page; it keeps the heading colour so the ranking still reads as

@@ -382,7 +382,7 @@ useHead(() => ({
   letter-spacing: 0.04em;
   margin-top: 0;
   margin-bottom: 8px;
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
 }
 
 .feriados-table :deep(th) {
@@ -401,6 +401,6 @@ useHead(() => ({
   line-height: 1.5;
 }
 .sources-list a {
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
 }
 </style>

@@ -730,7 +730,7 @@ useHead(() => ({
 }
 .free-cost {
   font-weight: 700;
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
 }
 .rule-article {
   font-size: 0.6875rem;

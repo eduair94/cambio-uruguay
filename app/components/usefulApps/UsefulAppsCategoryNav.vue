@@ -151,7 +151,7 @@ function onSelect(event: MouseEvent, tab: UsefulAppsTab) {
   display: none;
 }
 .ua-tabs__summary-icon {
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
 }
 .ua-tabs__summary-text {
   display: flex;

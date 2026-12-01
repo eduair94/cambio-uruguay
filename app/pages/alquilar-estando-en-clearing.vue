@@ -913,7 +913,7 @@ useHead(() => ({
   font-weight: 800;
   font-size: 0.85rem;
   background: rgba(var(--v-theme-primary), 0.16);
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
 }
 .v-theme--light .route-rank {
   color: #0d47a1;
@@ -978,7 +978,7 @@ useHead(() => ({
 .source-link,
 .route-detail-source a {
   font-weight: 700;
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
 }
 .v-theme--light .answer-link,
 .v-theme--light .source-link,
@@ -1102,7 +1102,7 @@ useHead(() => ({
 }
 .sources-list a {
   font-weight: 700;
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
 }
 .v-theme--light .sources-list a {
   color: #0d47a1;

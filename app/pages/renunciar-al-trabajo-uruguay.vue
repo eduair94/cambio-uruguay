@@ -505,7 +505,7 @@ useHead(() => ({
   height: 28px;
   border-radius: 50%;
   background: rgba(var(--v-theme-primary), 0.15);
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
   font-weight: 700;
   font-size: 0.85rem;
 }
@@ -549,7 +549,7 @@ useHead(() => ({
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   font-size: 0.95rem;
   font-weight: 600;
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
   margin-top: 0;
   line-height: 1.5;
 }
@@ -599,7 +599,7 @@ useHead(() => ({
 }
 
 .source a {
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
   text-decoration: none;
 }
 

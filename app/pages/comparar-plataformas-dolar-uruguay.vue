@@ -489,7 +489,7 @@ useHead(() => ({
   align-items: center;
   gap: 8px;
   margin-bottom: 18px;
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
   font-size: 0.78rem;
   font-weight: 800;
   letter-spacing: 0.08em;
@@ -545,7 +545,7 @@ useHead(() => ({
   gap: 4px;
   padding-bottom: 18px;
   border-bottom: 1px solid var(--comparison-line);
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
 }
 
 .audit-ledger__stamp span {
@@ -586,7 +586,7 @@ useHead(() => ({
 }
 
 .audit-ledger dt {
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
   font-size: 0.75rem;
   font-weight: 800;
 }
@@ -765,7 +765,7 @@ useHead(() => ({
 }
 
 .criterion-sources a:hover {
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
   text-decoration: var(--cu-link-hover, underline);
 }
 
@@ -799,7 +799,7 @@ useHead(() => ({
 }
 
 .status-cell--available {
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
 }
 
 .status-cell--limited {
@@ -823,7 +823,7 @@ useHead(() => ({
 }
 
 .platform-profile__index {
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
   font-size: 0.78rem;
   font-weight: 800;
 }
@@ -836,7 +836,7 @@ useHead(() => ({
 .platform-profile strong {
   display: block;
   margin-bottom: 8px;
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
 }
 
 .platform-profile p {
@@ -905,7 +905,7 @@ useHead(() => ({
 }
 
 .method-copy li::marker {
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
   font-weight: 800;
 }
 
@@ -952,7 +952,7 @@ useHead(() => ({
 }
 
 .source-register__groups a:hover {
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
   text-decoration: var(--cu-link-hover, underline);
 }
 

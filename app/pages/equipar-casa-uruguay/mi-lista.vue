@@ -474,7 +474,7 @@ useHead({
 }
 .eq-line__tier[data-tier='S'] {
   background: rgba(var(--v-theme-primary), 0.16);
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
 }
 .eq-line__title {
   font-size: 0.95rem;
