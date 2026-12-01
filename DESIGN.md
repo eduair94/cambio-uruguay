@@ -741,14 +741,16 @@ slot machine.
   press answers with the browser's tap highlight, tinted Action Blue.
 - **Keyboard:** the same line plus the global 2px focus ring.
 
-**The Ink Line Rule.** A page declares *which* element takes the line and nothing about the line:
-its hover rule is `text-decoration: var(--cu-link-hover, underline)`, one declaration. The token
-(`underline` with a pointer, `none` on touch), the line's thickness, colour and offset, and the tap
-highlight live once in `critical.css`, as `!important` declarations in the lowest cascade layer, so
-they sit above every declaration a page could write. Before 2026-11-30 the site had 198 hover rules,
-one per page, each switching on a bare `underline`; `tests/unit/linkHoverToken.test.ts` fails on a
-new one. The same holds at rest with `--cu-link-line` and `tests/unit/linkRestToken.test.ts`, which
-also fails if a link's line is ever animated again.
+**The Ink Line Rule.** No underline appears under the pointer (since 2026-12-01; the hover line
+was called horrible twice, first sliding in and then still). A page's hover rule still writes the
+token, `text-decoration: var(--cu-link-hover, underline)`, and the token is `none`, so the decision
+lives once in `critical.css`. A link that wears the hairline at rest keeps it under the pointer and
+inks it to 72 %, at once and without moving (`!important` declarations in the lowest cascade layer,
+so they sit above every declaration a page could write); on touch the answer is the Action Blue tap
+highlight. Before 2026-11-30 the site had 198 hover rules, one per page, each switching on a bare
+`underline`; `tests/unit/linkHoverToken.test.ts` fails on a new one. The same holds at rest with
+`--cu-link-line` and `tests/unit/linkRestToken.test.ts`, which also fails if a link's line is ever
+animated again.
 
 ### Cards / Containers
 
