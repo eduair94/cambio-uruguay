@@ -1,6 +1,12 @@
 <template>
   <VFooter class="cu-footer">
-    <div class="cu-footer__inner">
+    <!-- `google-side-rail-overlap="false"`: el riel lateral de Auto Ads (formato superpuesto, sólo
+         en pantallas anchas) se pegaba al borde derecho ENCIMA de las columnas del directorio, en
+         gris mientras cargaba (reportado el 1/12/2026). Es el atributo que documenta Google para
+         que un riel no tape una sección (support.google.com/adsense/answer/16531757). Va en el
+         contenedor centrado y no en el <footer> a todo el ancho: con el ancho entero el riel no
+         encuentra lugar al llegar al pie y aparece y desaparece al scrollear. -->
+    <div class="cu-footer__inner" google-side-rail-overlap="false">
       <!-- Top zone: a fixed brand rail beside the dense link directory. This
            two-column split is what replaces the old full-width stacked blocks
            (copyright / icon strip / sitemap / credits), each of which used to

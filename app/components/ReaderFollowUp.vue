@@ -126,8 +126,11 @@ watch(
 </script>
 
 <style scoped>
+/* Abajo también: es lo último de la página cuando no hay anuncio de cierre (sin relleno, sin
+   anuncios o en rutas sin anuncios), y sin margen la tarjeta quedaba pegada al pie. Con el anuncio
+   detrás los márgenes colapsan y el aire entre los dos sigue siendo el del anuncio. */
 .reader-followup {
-  margin-top: 32px;
+  margin-block: 32px 40px;
 }
 .reader-followup-share {
   display: flex;
