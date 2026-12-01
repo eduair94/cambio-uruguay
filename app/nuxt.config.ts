@@ -1670,6 +1670,10 @@ export default defineNuxtConfig({
     // so a process.env read would be undefined in prod. UNSET MEANS THE ROUTE 503s, on purpose:
     // the failure mode of an open default is publishing every query the site ranks for.
     adminEmails: process.env.NUXT_ADMIN_EMAILS || '',
+    // The admin gate also pins WHO signed in, not just the address the token claims: the Google `sub`
+    // of the owner's account(s), comma-separated. The Firebase Admin key of this project leaked on
+    // 2026-11-30 and can forge everything else (server/utils/requireAdmin.ts). Unset -> 503.
+    adminGoogleSubs: process.env.NUXT_ADMIN_GOOGLE_SUBS || '',
     // Accounts that browse without ads without paying (the site's owners), on top of the admin
     // allowlist above, which already gets it. Separate so an owner account can skip the ads without
     // getting the private dashboards. server/utils/adFreeOwners.ts.

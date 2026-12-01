@@ -8,6 +8,10 @@ export interface AuthedUser {
   emailVerified: boolean
   /** Sesión de invitado (Firebase anónimo): no identifica a nadie. */
   anonymous: boolean
+  /** Cómo se inició ESTA sesión (`google.com`, `password`, `custom`, `anonymous`…), según Firebase. */
+  signInProvider: string | null
+  /** Los `sub` de Google vinculados a la cuenta, tal como los firma Firebase en el token. */
+  googleSubs: string[]
 }
 
 export async function requireUser(event: H3Event): Promise<AuthedUser> {
@@ -23,6 +27,8 @@ export async function requireUser(event: H3Event): Promise<AuthedUser> {
       email: decoded.email ?? null,
       emailVerified: decoded.email_verified === true,
       anonymous: decoded.firebase?.sign_in_provider === 'anonymous',
+      signInProvider: decoded.firebase?.sign_in_provider ?? null,
+      googleSubs: ((decoded.firebase?.identities?.['google.com'] as unknown[]) || []).map(String),
     }
   } catch {
     throw createError({ statusCode: 401, statusMessage: 'Invalid token' })
