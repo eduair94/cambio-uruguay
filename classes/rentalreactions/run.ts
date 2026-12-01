@@ -4,7 +4,7 @@
 import type { ReactionChannel } from "./channels";
 import type { ChannelRead, ChannelVideo } from "./embed";
 import { titleFromCaption } from "./embed";
-import { candidateQuery, normalizeListings, rankCandidates, type Candidate, type CandidateRow, type VideoListing } from "./match";
+import { candidateQuery, listingDepartment, normalizeListings, rankCandidates, type Candidate, type CandidateRow, type VideoListing } from "./match";
 import type { CompareVerdict } from "./schema";
 import { READ_SCHEMA_VERSION } from "./schema";
 import { isDue, type StoredSegment, type VideoDoc, type VideoState } from "./store";
@@ -106,7 +106,7 @@ async function segmentFor(
     confirmed: 0,
     matches: [],
   };
-  const query = candidateQuery(listing, channel.department, videoDate);
+  const query = candidateQuery(listing, listingDepartment(listing, channel.department), videoDate);
   if (!query) return { segment, costUsd: 0 };
   const rows = await deps.findRows(query);
   const candidates = rankCandidates(listing, rows);

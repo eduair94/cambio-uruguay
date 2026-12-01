@@ -63,7 +63,8 @@ function harness(over: Partial<ReactionDeps> = {}, states = new Map<string, Vide
   return { deps, saved, failed, compared, confirmedKeys };
 }
 
-const options = { channels: REACTION_CHANNELS, now: NOW, layout: DEFAULT_LAYOUT, maxVideos: 5, budgetUsd: 1, perVideoUsd: 0.1 };
+// Un solo canal: el lector falso devuelve los mismos videos para cualquier usuario.
+const options = { channels: REACTION_CHANNELS.filter(channel => channel.id === "camilanesas"), now: NOW, layout: DEFAULT_LAYOUT, maxVideos: 5, budgetUsd: 1, perVideoUsd: 0.1 };
 
 describe("runReactions", () => {
   it("reads only the rental segment, oldest first, and links only what the photos confirm", async () => {

@@ -63,6 +63,11 @@ describe("REACTION_CHANNELS", () => {
     expect(camila.captionMatch.test("SEGMENTO SUFRIMIENTO COLECTIVO: ALQUILERES EN MONTEVIDEO | PARTE 8")).toBe(true);
     expect(camila.captionMatch.test("SEGMENTO SUFRIMIENTO COLECTIVO: versión alquileres")).toBe(true);
     expect(camila.captionMatch.test("Si ponemos todos $1 capaz llegamos")).toBe(false);
+    const nick = REACTION_CHANNELS.find(channel => channel.id === "nickhunds")!;
+    expect(nick.captionMatch.test("La sección más aclamada por la crítica. ALQUILERES DE MIERDA. #uruguay #Humor")).toBe(true);
+    expect(nick.captionMatch.test("Volvemos con otro capítulo de \"VIVIR ES UN LUJO PERO NO PARA VOS\" #uruguay #Humor #alquiler")).toBe(true);
+    expect(nick.captionMatch.test("cómo van a alquilar eso? dormís ahí y la llorona te pide que le reces")).toBe(true);
+    expect(nick.captionMatch.test("dale, no podés ser mas sorora #amigas #fyp")).toBe(false);
   });
   it("flags broken entries", () => {
     expect(
