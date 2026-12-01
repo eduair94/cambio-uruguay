@@ -131,11 +131,30 @@ Your previous scene was refused because it contained something the engraver ` +
 
 export const monthKey = (d = new Date()): string => d.toISOString().slice(0, 7);
 
-export async function fetchRequests(base: string): Promise<BackgroundRequest[]> {
-  const res = await fetch(`${base}/api/social/backgrounds`, {
-    headers: { "user-agent": "CambioUruguayBot/1.0 (+https://cambio-uruguay.com)" },
-    signal: AbortSignal.timeout(60_000),
-  });
+/** Esperas entre intentos de leer la lista. Un `fetch failed` en ~1 s es el sitio que no
+ * atiende (el 1/12 a las 19:34 UTC cayó en medio del deploy del app, que recarga el SSR): 15 s y
+ * 45 s cubren esa ventana. Un error HTTP no se reintenta: el sitio contestó. */
+export const FETCH_RETRY_DELAYS_MS = [15_000, 45_000];
+
+export async function fetchRequests(
+  base: string,
+  delays: readonly number[] = FETCH_RETRY_DELAYS_MS,
+  fetchImpl: typeof fetch = fetch,
+): Promise<BackgroundRequest[]> {
+  let res: Response | undefined;
+  for (let attempt = 0; ; attempt++) {
+    try {
+      res = await fetchImpl(`${base}/api/social/backgrounds`, {
+        headers: { "user-agent": "CambioUruguayBot/1.0 (+https://cambio-uruguay.com)" },
+        signal: AbortSignal.timeout(60_000),
+      });
+      break;
+    } catch (err) {
+      if (attempt >= delays.length) throw err;
+      console.warn(`[social-images] la lista no respondió (intento ${attempt + 1}); reintento`);
+      await new Promise((r) => setTimeout(r, delays[attempt]));
+    }
+  }
   if (!res.ok) throw new Error(`/api/social/backgrounds respondió ${res.status}`);
   const json = (await res.json()) as { items?: BackgroundRequest[] };
   const items = Array.isArray(json.items) ? json.items : [];

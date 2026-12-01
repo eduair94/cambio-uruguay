@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { imagePrompt, requestHash, validScene } from "../../classes/socialcards/backgrounds";
+import { fetchRequests, imagePrompt, requestHash, validScene } from "../../classes/socialcards/backgrounds";
 
 describe("validScene", () => {
   it("keeps one drawable scene, flattened to one line", () => {
@@ -45,5 +45,42 @@ describe("requestHash", () => {
     expect(requestHash({ key: "x-guia:a", text: "uno" })).toBe(a);
     expect(requestHash({ key: "x-guia:a", text: "dos" })).not.toBe(a);
     expect(requestHash({ key: "dato:dolar:0", scene: "A counter." })).not.toBe(a);
+  });
+});
+
+describe("fetchRequests reintenta un fetch caído (CAMBIO-URUGUAY-BACKEND-2B)", () => {
+  const okBody = { items: [{ key: "guide:abc", kind: "guide", text: "x" }] };
+  const ok = () => new Response(JSON.stringify(okBody), { status: 200 });
+
+  it("se recupera si el sitio vuelve antes del último intento", async () => {
+    let calls = 0;
+    const fake = (async () => {
+      calls++;
+      if (calls < 3) throw new TypeError("fetch failed");
+      return ok();
+    }) as unknown as typeof fetch;
+    const items = await fetchRequests("https://x", [0, 0], fake);
+    expect(calls).toBe(3);
+    expect(items.map((i) => i.key)).toEqual(["guide:abc"]);
+  });
+
+  it("falla después del último intento", async () => {
+    let calls = 0;
+    const fake = (async () => {
+      calls++;
+      throw new TypeError("fetch failed");
+    }) as unknown as typeof fetch;
+    await expect(fetchRequests("https://x", [0, 0], fake)).rejects.toThrow("fetch failed");
+    expect(calls).toBe(3);
+  });
+
+  it("no reintenta una respuesta HTTP de error", async () => {
+    let calls = 0;
+    const fake = (async () => {
+      calls++;
+      return new Response("no", { status: 500 });
+    }) as unknown as typeof fetch;
+    await expect(fetchRequests("https://x", [0, 0], fake)).rejects.toThrow("500");
+    expect(calls).toBe(1);
   });
 });
