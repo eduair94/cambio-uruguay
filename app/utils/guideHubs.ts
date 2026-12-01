@@ -80,6 +80,13 @@ export const guideHubs: readonly GuideHub[] = [
       'documentos-para-cambiar-dolares-uruguay',
       'horarios-casas-de-cambio-uruguay',
       'cambiar-dolares-aeropuerto-carrasco',
+      // Las dos del visitante que llega con plata de afuera. Entran acá y no al hub de bancos
+      // porque el lector de las dos no tiene cuenta uruguaya: su alternativa al cajero ES la casa
+      // de cambio, y el beneficio de IVA se pierde justamente si paga en efectivo. Los TRES
+      // enlaces de contenido que recibían salían de este hub (`pagar-en-dolares-o-pesos-uruguay`,
+      // `documentos-para-cambiar-dolares-uruguay` y `cambiar-dolares-aeropuerto-carrasco`).
+      'cajeros-automaticos-uruguay-turistas',
+      'devolucion-iva-turistas-uruguay',
       'dolares-para-viajar',
     ],
     resources: [
