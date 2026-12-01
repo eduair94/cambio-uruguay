@@ -736,6 +736,11 @@ MOBILE: Results first; persistent filters open a right-side drawer with fixed ac
         </section>
       </div>
     </div>
+    <!-- Canales que comentan alquileres de Montevideo y los avisos de sus videos que este
+         directorio tiene (docs/app/RENTAL_REACTIONS.md). Sólo en el cliente: no cambia el HTML. -->
+    <ClientOnly>
+      <RentalReactionChannels />
+    </ClientOnly>
     <section id="rental-coverage" class="rentals-notes">
       <h2>{{ t('methodology') }}</h2>
       <p>{{ t('methodText') }}</p>
@@ -813,6 +818,7 @@ import SavedPanel from '~/components/rentals/SavedPanel.vue'
 import MapPropertyDetail from '~/components/rentals/MapPropertyDetail.vue'
 import RentalAlertButton from '~/components/rentals/RentalAlertButton.vue'
 import RentalAlertDialogHost from '~/components/rentals/RentalAlertDialogHost.vue'
+import RentalReactionChannels from '~/components/rentals/RentalReactionChannels.vue'
 import { rentalMessages } from '~/utils/rentalMessages'
 import {
   rentalCardPhotoRefs,

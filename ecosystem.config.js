@@ -540,6 +540,18 @@ module.exports = {
       log_date_format: "YYYY-MM-DD HH:mm Z",
     },
     {
+      // The TikTok channels that COMMENT on rentals (classes/rentalreactions/channels.ts): reads their
+      // new videos of the segment, finds each listing they show in /alquileres-uruguay and keeps only
+      // what Claude confirms against the listing's photos (docs/app/RENTAL_REACTIONS.md). Daily at
+      // 22:27 UTC (19:27 in Uruguay): the channel posts weekly, and the embed shows its last ~10 videos.
+      name: "currency-rental-reactions",
+      autorestart: false,
+      exec_mode: "fork",
+      script: "dist/sync_rental_reactions.js",
+      cron_restart: "27 22 * * *",
+      log_date_format: "YYYY-MM-DD HH:mm Z",
+    },
+    {
       // Mercado Libre's price guide for the model-years the directory holds: the version catalogue
       // and a second opinion where our own sample is thin (it is ML's median, not a valuation).
       name: "currency-autos-guide",
