@@ -1,45 +1,44 @@
 <template>
   <div class="rental-reference-address" data-clarity-mask="true">
     <div ref="anchor" class="rental-reference-address__input">
-      <VTextField
-        :id="listId + '-input'"
-        ref="field"
-        :model-value="address"
-        :label="t('referenceAddress')"
-        :placeholder="t('referenceAddressExample')"
-        persistent-placeholder
-        class="rental-address-field"
-        data-testid="rental-reference-address"
-        type="text"
-        maxlength="180"
-        autocomplete="off"
-        spellcheck="false"
-        role="combobox"
-        aria-autocomplete="list"
-        aria-haspopup="listbox"
-        :aria-expanded="String(open)"
-        :aria-controls="open ? listId : undefined"
-        :aria-activedescendant="open && active >= 0 ? listId + '-' + active : undefined"
-        :aria-describedby="listId + '-hint'"
-        :aria-busy="pending"
-        hide-details
-        @update:model-value="editAddress"
-        @focus="focusInput"
-        @blur="focused = false"
-        @keydown="onKeydown"
-        @compositionstart="composing = true"
-        @compositionend="compositionEnd"
-      >
-        <template v-if="address" #append-inner>
-          <VBtn
-            icon="mdi-close"
-            variant="text"
-            size="small"
+      <div class="rental-address-field" data-testid="rental-reference-address">
+        <label :for="listId + '-input'">{{ t('referenceAddress') }}</label>
+        <div class="rental-address-field__control">
+          <input
+            :id="listId + '-input'"
+            ref="field"
+            :value="address"
+            :placeholder="t('referenceAddressExample')"
+            type="text"
+            maxlength="180"
+            autocomplete="off"
+            spellcheck="false"
+            role="combobox"
+            aria-autocomplete="list"
+            aria-haspopup="listbox"
+            :aria-expanded="String(open)"
+            :aria-controls="open ? listId : undefined"
+            :aria-activedescendant="open && active >= 0 ? listId + '-' + active : undefined"
+            :aria-describedby="listId + '-hint'"
+            :aria-busy="pending"
+            @input="editAddress(($event.target as HTMLInputElement).value)"
+            @focus="focusInput"
+            @blur="focused = false"
+            @keydown="onKeydown"
+            @compositionstart="composing = true"
+            @compositionend="compositionEnd"
+          />
+          <button
+            v-if="address"
+            type="button"
+            class="rental-reference-address__clear"
             :aria-label="t('clearAddress')"
             @click="clearAddress"
-          />
-        </template>
-      </VTextField>
+          >
+            <VIcon size="20">mdi-close</VIcon>
+          </button>
+        </div>
+      </div>
       <VBtn
         type="button"
         color="primary"
@@ -135,7 +134,7 @@ const emit = defineEmits<{ select: [point: RentalGeocodeItem]; edit: [] }>()
 const { t } = useI18n({ useScope: 'local', messages: rentalMessages })
 const listId = 'rental-address-' + useId()
 const anchor = ref<HTMLElement | null>(null)
-const field = ref<{ $el?: HTMLElement } | null>(null)
+const field = ref<HTMLInputElement | null>(null)
 const address = ref('')
 const options = ref<AddressOption[]>([])
 const pending = ref(false)
@@ -151,7 +150,7 @@ let timer: ReturnType<typeof setTimeout> | undefined
 let activeQuery = ''
 let completedQuery = ''
 function inputElement() {
-  return field.value?.$el?.querySelector<HTMLInputElement>('input') ?? null
+  return field.value
 }
 function cancelSearch() {
   clearTimeout(timer)
@@ -302,6 +301,44 @@ async function onKeydown(event: KeyboardEvent) {
   flex: 1;
   min-width: 0;
 }
+.rental-address-field label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 0.875rem;
+  line-height: 1.4;
+}
+.rental-address-field__control {
+  display: flex;
+  align-items: center;
+  min-height: 48px;
+  border: 1px solid rgba(var(--v-theme-on-surface), 0.55);
+  border-radius: 4px;
+  background: rgb(var(--v-theme-surface));
+  color: rgb(var(--v-theme-on-surface));
+}
+.rental-address-field__control:focus-within {
+  outline: 2px solid rgb(var(--v-theme-primary));
+  outline-offset: -1px;
+}
+.rental-address-field input {
+  flex: 1;
+  min-width: 0;
+  width: 100%;
+  height: 46px;
+  padding: 10px 12px;
+  outline: none;
+  border: 0;
+  border-radius: 4px;
+  appearance: none;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 16px;
+}
+.rental-address-field input::placeholder {
+  color: rgba(var(--v-theme-on-surface), 0.75);
+  opacity: 1;
+}
 .rental-reference-address__input .v-btn {
   min-height: 48px;
   text-transform: none;
@@ -309,6 +346,21 @@ async function onKeydown(event: KeyboardEvent) {
 }
 .rental-reference-address__search-label {
   margin-inline-start: 6px;
+}
+.rental-reference-address__clear {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  appearance: none;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
 }
 .rental-reference-address p {
   margin: 8px 0 0;
@@ -358,6 +410,13 @@ async function onKeydown(event: KeyboardEvent) {
 .rental-address-options li:hover,
 .rental-address-options__active {
   background: rgba(var(--v-theme-primary), 0.1);
+}
+.rental-reference-address__clear:focus-visible {
+  outline: 2px solid rgb(var(--v-theme-link));
+  outline-offset: -2px;
+}
+.rental-reference-address :deep(input) {
+  font-size: 16px;
 }
 @media (max-width: 599px) {
   .rental-reference-address__input > .v-btn {

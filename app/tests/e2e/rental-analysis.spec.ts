@@ -13,11 +13,16 @@ import type { RentalZoneResponse } from '../../utils/rentalZoneTypes'
 /** The page's selects are VSelect/VAutocomplete: their input is the combobox, the option is in
  *  the menu that opens from it. */
 async function choose(scope: Locator, label: string, option: string) {
+  await openSelect(selectOf(scope, label))
+  await pickOption(scope.page(), option)
+}
+
+/** The VSelect/VAutocomplete whose combobox carries that label. */
+function selectOf(scope: Locator, label: string) {
   // `has` is resolved inside each candidate, so the inner locator starts at the page, not at the
   // scope (a scope-rooted one would look for the scope again inside the select and never match).
   const combobox = scope.page().getByRole('combobox', { name: label, exact: true })
-  await openSelect(scope.locator('.v-select, .v-autocomplete').filter({ has: combobox }))
-  await pickOption(scope.page(), option)
+  return scope.locator('.v-select, .v-autocomplete').filter({ has: combobox })
 }
 
 /** Opens a VSelect from its arrow: the combobox input sits under the chosen text, which takes the
@@ -274,7 +279,7 @@ test('estimator shares pending parent facets and fetches only a separately selec
   expect(requests).toHaveLength(1)
   await choose(estimator, 'Departamento', 'Canelones')
   await expect(neighborhood).toBeEnabled()
-  await neighborhood.click()
+  await openSelect(selectOf(estimator, 'Barrio o zona'))
   await expect(options).toHaveCount(1)
   await pickOption(page, 'El Pinar')
   expect(requests).toHaveLength(2)
@@ -282,7 +287,7 @@ test('estimator shares pending parent facets and fetches only a separately selec
   expect(requests[1]!.searchParams.has('type')).toBe(false)
   await choose(estimator, 'Departamento', 'Montevideo')
   await expect(neighborhood).toHaveValue('')
-  await neighborhood.click()
+  await openSelect(selectOf(estimator, 'Barrio o zona'))
   await expect(options).toHaveCount(3)
   await page.keyboard.press('Escape')
   expect(requests).toHaveLength(2)
@@ -377,7 +382,7 @@ test('mobile estimator handles supported, insufficient, stale and failed respons
   await estimator.locator('input[name="estimator-area"]').fill('50')
   await estimator.locator('input[name="estimator-asking"]').fill('999')
   await estimator.getByRole('button', { name: 'Comparar con avisos similares' }).click()
-  await expect(estimator.locator('[role="alert"]')).toBeVisible()
+  await expect(estimator.locator('.rent-estimator__error')).toBeVisible()
   await expect(result).toHaveCount(0)
   await expect(estimator.getByRole('button', { name: /intentar/ })).toBeVisible()
 })

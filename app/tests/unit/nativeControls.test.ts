@@ -127,6 +127,10 @@ const KEEP: Readonly<Record<Kind, Readonly<Record<string, readonly [number, stri
   select: {},
   textarea: {},
   input: {
+    'components/rentals/ReferenceAddress.vue': [
+      1,
+      'Combobox ARIA propio de la dirección de referencia (aria-activedescendant sobre una lista propia). VTextField pone el role también en su envoltorio: quedaban dos combobox, uno sin aria-expanded.',
+    ],
     'components/emprendimientos/EmprendimientosForm.vue': [
       1,
       'Campo trampa para bots (name="website", tabindex="-1", oculto): una persona nunca lo ve ni lo llena.',
@@ -157,6 +161,10 @@ const KEEP: Readonly<Record<Kind, Readonly<Record<string, readonly [number, stri
     ],
   },
   button: {
+    'components/rentals/ReferenceAddress.vue': [
+      1,
+      'La ✕ que limpia la dirección, dentro del marco del combobox propio de arriba.',
+    ],
     'components/analysis/MovesTimeline.vue': [
       1,
       'Encabezado clickeable de un evento de la línea de tiempo (fecha y variación) que lo elige en el gráfico.',
