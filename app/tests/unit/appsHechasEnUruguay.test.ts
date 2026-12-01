@@ -53,11 +53,14 @@ const PUBLISHERS_ALLOWED: Record<string, string> = {
  * - El mapa en clave (25/11/2026): su web dice «Mateína · Noticias y entretenimiento de Uruguay» y no
  *   dice quién la hace; el propio mensaje con que la mandaron pidió no dar por acreditado de dónde
  *   son sus desarrolladores. `para-uruguay`.
+ * - LibreCourseUY (1/12/2026): su web dice «A non-profit FOSS community from Uruguay» y «Non-profit FOSS
+ *   community based in Uruguay». La ubica la portada y no unos términos: `domicilio-en-uruguay` admite
+ *   «su web» además de términos o ficha.
  * Subir una entrada de escalón exige pasar por esta lista a propósito.
  */
 const ORIGIN_ALLOWED: Record<string, readonly string[]> = {
   'hecha-por-uruguayos': ['carpincho'],
-  'domicilio-en-uruguay': ['gymapp', 'clara-bienestar-digital'],
+  'domicilio-en-uruguay': ['gymapp', 'clara-bienestar-digital', 'librecourseuy'],
   'para-uruguay': ['luce', 'kiosko', 'mapa-en-clave', 'datosuruguay', 'firmauy'],
 }
 
@@ -209,7 +212,7 @@ describe('módulo de apps hechas en Uruguay', () => {
           break
         case 'domicilio-en-uruguay':
           expect(line, item.id).toMatch(/Uruguay/)
-          expect(line, item.id).toMatch(/términos|ficha/)
+          expect(line, item.id).toMatch(/términos|ficha|Su web/)
           break
         case 'para-uruguay':
           expect(line, item.id).toMatch(/de Uruguay/)
@@ -365,8 +368,8 @@ describe('la página dibuja el módulo', () => {
 
   it('el "seis más" de la descripción es lo que queda después de nombrar tres', () => {
     const description = PAGE_SRC.match(/const description =\s*'([^']+)'/)?.[1] ?? ''
-    expect(description).toContain('y ocho más')
-    expect(HECHAS_EN_UY.length - 3).toBe(8)
+    expect(description).toContain('y nueve más')
+    expect(HECHAS_EN_UY.length - 3).toBe(9)
     for (const named of ['Luce', 'Subtitio', 'Kiosko']) {
       expect(description).toContain(named)
       expect(HECHAS_EN_UY.some(item => item.name.startsWith(named))).toBe(true)
