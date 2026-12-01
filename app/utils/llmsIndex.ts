@@ -340,6 +340,11 @@ function renderDatosAbiertos(
       `${site}/buscar-con-ia`,
       'cómo conectar Claude, ChatGPT o un editor al servidor MCP.'
     ),
+    item(
+      'Agent Skill',
+      'https://github.com/eduair94/cambio-uruguay/tree/main/skills/cambio-uruguay',
+      'skill para Claude, Codex, Gemini CLI o Cursor con un script en Python sin clave ni dependencias: cotizaciones y la mejor casa de cambio, BCU, alquileres, autos, nafta y las guías del sitio. En Claude Code: /plugin marketplace add eduair94/cambio-uruguay; en otros agentes: npx skills add eduair94/cambio-uruguay; zip en https://github.com/eduair94/cambio-uruguay/releases/download/skill/cambio-uruguay-skill.zip.'
+    ),
   ])
 }
 

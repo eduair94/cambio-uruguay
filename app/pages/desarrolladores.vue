@@ -167,6 +167,41 @@ npm run dev</code></pre>
         </div>
       </VCard>
 
+      <!-- Agent Skill: skills/cambio-uruguay (script) y plugins/cambio-uruguay (directorio). -->
+      <VCard variant="tonal" color="teal" class="pa-4 mt-4">
+        <div class="d-flex align-center ga-2 mb-1">
+          <VIcon>mdi-puzzle-outline</VIcon>
+          <h2 class="text-subtitle-1 font-weight-bold">Agent Skill para Claude y otros agentes</h2>
+        </div>
+        <p class="text-body-2 mb-3">
+          Un skill con un script en Python, sin clave ni dependencias: le enseña a Claude, Codex,
+          Gemini CLI o Cursor a contestar cotizaciones y la mejor casa de cambio, la oficial del
+          BCU, alquileres, autos, nafta y las guías del sitio, con los mismos datos de esta página.
+        </p>
+        <pre
+          class="dev-codeblock mb-3"
+        ><code>/plugin marketplace add eduair94/cambio-uruguay   # Claude Code
+npx skills add eduair94/cambio-uruguay           # Codex, Gemini CLI, Cursor…</code></pre>
+        <div class="d-flex flex-wrap ga-2">
+          <VBtn :href="SKILL_ZIP_URL" color="teal" variant="flat" prepend-icon="mdi-download">
+            Descargar el .zip
+          </VBtn>
+          <VBtn
+            href="https://github.com/eduair94/cambio-uruguay/tree/main/skills/cambio-uruguay"
+            target="_blank"
+            rel="noopener noreferrer"
+            variant="text"
+            prepend-icon="mdi-github"
+          >
+            Ver en GitHub
+          </VBtn>
+        </div>
+        <p class="text-caption text-medium-emphasis mt-2 mb-0">
+          En Claude.ai o Claude Desktop: Configuración → Capacidades → Skills → subir el .zip, y
+          permitir los dominios api.cambio-uruguay.com y cambio-uruguay.com.
+        </p>
+      </VCard>
+
       <!-- Casos reales: quién ya muestra estos datos (utils/dataShowcase.ts). -->
       <VCard variant="tonal" color="indigo" class="pa-4 mt-4">
         <div class="d-flex flex-column flex-md-row align-md-center ga-3">
@@ -282,6 +317,8 @@ const API_BASE = (config.public as { apiBase?: string }).apiBase || 'https://api
 const SITE_URL = (config.public as { siteUrl?: string }).siteUrl || 'https://cambio-uruguay.com'
 const SPEC_URL = `${SITE_URL}/openapi.json`
 const PREFERENTIAL_URL = `${API_BASE}/preferential-rates?provider=santander&currency=USD&amount=5000`
+// Lo reconstruye .github/workflows/skill.yml en cada cambio de skills/: la URL no cambia nunca.
+const SKILL_ZIP_URL = `${REPO_URL}/releases/download/skill/cambio-uruguay-skill.zip`
 
 // Seed Scalar's dark mode from the site theme. Scalar keeps its own toggle
 // afterwards; SSR default is dark, matching the site's dark-first default.

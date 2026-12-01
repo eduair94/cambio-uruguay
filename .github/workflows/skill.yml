@@ -12,11 +12,17 @@ on:
   push:
     branches: [main]
     paths: ['skills/**', 'plugins/**', '.claude-plugin/**', '.github/workflows/skill.yml']
-  # `closed` too: the automerge job merges with the GITHUB_TOKEN, and a push made with that token
-  # never triggers `on: push`, so the zip is published when the PR closes merged.
   pull_request:
-    types: [opened, synchronize, reopened, closed]
     paths: ['skills/**', 'plugins/**', '.claude-plugin/**', '.github/workflows/skill.yml']
+  # The automerge job merges with the GITHUB_TOKEN: neither that push nor the PR's `closed` event
+  # creates a run. It then starts "CI / Deploy" with workflow_dispatch (the one event that token can
+  # trigger), so rebuild after that run, and once a day as a fallback. The upload is idempotent.
+  workflow_run:
+    workflows: ['CI / Deploy']
+    types: [completed]
+    branches: [main]
+  schedule:
+    - cron: '17 6 * * *'
   workflow_dispatch:
 
 permissions:
@@ -92,11 +98,7 @@ jobs:
   release:
     name: Publish zip
     needs: test
-    if: >-
-      (github.event_name == 'push' && github.ref == 'refs/heads/main') ||
-      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') ||
-      (github.event_name == 'pull_request' && github.event.action == 'closed' &&
-       github.event.pull_request.merged == true && github.event.pull_request.base.ref == 'main')
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
       contents: write
