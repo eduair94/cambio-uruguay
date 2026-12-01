@@ -10,7 +10,8 @@ export const APPS_UY_STALE_DAYS = 14;
 /** Una captura real de una web pesa decenas de KB; menos de esto es una página en blanco o un error. */
 export const APPS_UY_MIN_SHOT_BYTES = 8192;
 
-const CHALLENGE_TITLE = /just a moment|attention required|access denied|un momento|checking your browser/i;
+// «Your browser is not supported (406)»: lo que Carpincho (superapp.uy) le sirve al Chrome headless.
+const CHALLENGE_TITLE = /just a moment|attention required|access denied|un momento|checking your browser|not supported|\(406\)/i;
 
 export const APPS_UY_VIEWPORTS: Readonly<Record<AppUyShotKind, { width: number; height: number; isMobile: boolean; deviceScaleFactor: number }>> =
   Object.freeze({
