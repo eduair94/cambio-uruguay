@@ -1,5 +1,10 @@
 <template>
-  <ToolShell slug="calculadora-prestamo" :faq="faq" content-layout="below">
+  <ToolShell
+    slug="calculadora-prestamo"
+    :faq="faq"
+    seo-title="Simulador de préstamos con cada prestamista | Cambio Uruguay"
+    content-layout="below"
+  >
     <VCard variant="elevated" class="pa-4 pa-sm-6">
       <VRow class="g-input">
         <VCol cols="12" sm="6">

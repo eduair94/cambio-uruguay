@@ -1902,6 +1902,7 @@
     "teletrabajo": "Teletrabalho (Uruguai)",
     "usedCarRisks": "Carros com dívida ou batidos",
     "usedCarMarketReport": "Relatório do mercado de carros",
+    "motoMarketReport": "Relatório do mercado de motos",
     "usedCarValuation": "Quanto vale meu carro?",
     "patenteCalculator": "Calculadora de patente",
     "valuationComparison": "Comparativo de avaliadores de carros",
@@ -1993,7 +1994,7 @@
     "sell": "Venda",
     "empty": "Ainda não há mudanças que correspondam a estes filtros.",
     "error": "Não foi possível atualizar as últimas mudanças. Tentaremos novamente automaticamente.",
-    "metaTitle": "Últimas mudanças de cotação no Uruguai, ao vivo",
+    "metaTitle": "Últimas mudanças de cotação, ao vivo",
     "metaDescription": "Acompanhe mudanças reais de compra e venda em bancos e casas de câmbio do Uruguai, atualizadas automaticamente."
   },
   "rateAnalytics": {
@@ -2071,7 +2072,7 @@
     "housesCount": "casas",
     "empty": "Não há séries disponíveis para esta combinação de filtros.",
     "error": "Não foi possível carregar as análises. Verifique os filtros e tente novamente.",
-    "metaTitle": "Análises do dólar e cotações por hora no Uruguai",
+    "metaTitle": "Análises do dólar: cotações por hora",
     "metaDescription": "Analise cotações por hora e período, compare casas de câmbio por departamento e calcule a evolução do seu poder de compra."
   },
   "chairMarket": {

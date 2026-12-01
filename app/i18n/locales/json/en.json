@@ -1909,6 +1909,7 @@
     "teletrabajo": "Remote work law (Uruguay)",
     "usedCarRisks": "Cars with debt or crash damage",
     "usedCarMarketReport": "Used-car market report",
+    "motoMarketReport": "Used-motorbike market report",
     "usedCarValuation": "What is my car worth?",
     "patenteCalculator": "Vehicle tax calculator",
     "valuationComparison": "Car valuation tools compared",
@@ -2000,7 +2001,7 @@
     "sell": "Sell",
     "empty": "No changes match these filters yet.",
     "error": "We could not refresh the latest changes. We will retry automatically.",
-    "metaTitle": "Latest exchange-rate changes in Uruguay, live",
+    "metaTitle": "Latest exchange-rate changes, live",
     "metaDescription": "Follow real buy and sell rate changes from banks and exchange houses in Uruguay, refreshed automatically."
   },
   "rateAnalytics": {
@@ -2078,7 +2079,7 @@
     "housesCount": "houses",
     "empty": "No series are available for this filter combination.",
     "error": "We could not load analytics. Check the filters and try again.",
-    "metaTitle": "Dollar analytics and hourly exchange rates in Uruguay",
+    "metaTitle": "Dollar analytics: hourly exchange rates",
     "metaDescription": "Analyze hourly and period exchange rates, compare houses by department and calculate how your purchasing power evolves."
   },
   "chairMarket": {

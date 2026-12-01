@@ -4,6 +4,8 @@
     content-layout="below"
     :faq="faq"
     :sources="sources"
+    seo-title="Costo real de invertir afuera | Cambio Uruguay"
+    seo-description="Dólares en un ETF del exterior, ida y vuelta: giros, corresponsales, comisión del bróker, retención de EE.UU. e IRPF uruguayo, y el rendimiento efectivo."
   >
     <VCard variant="elevated" class="pa-4 pa-sm-6">
       <!-- ── La operación ──────────────────────────────────────────────────── -->

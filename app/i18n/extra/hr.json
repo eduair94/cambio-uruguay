@@ -1920,6 +1920,7 @@
     "teletrabajo": "Zakon o radu na daljinu (Urugvaj)",
     "usedCarRisks": "Automobili s dugom ili oštećenjima od sudara",
     "usedCarMarketReport": "Izvješće o tržištu rabljenih automobila",
+    "motoMarketReport": "Izvješće o tržištu rabljenih motocikala",
     "usedCarValuation": "Koliko vrijedi moj auto?",
     "patenteCalculator": "Kalkulator poreza na vozila",
     "valuationComparison": "Usporedba alata za procjenu vrijednosti automobila",
@@ -2011,7 +2012,7 @@
     "sell": "Prodavati",
     "empty": "Još nema promjena koje odgovaraju ovim filterima.",
     "error": "Nismo mogli osvježiti najnovije promjene. Pokušat ćemo ponovno automatski.",
-    "metaTitle": "Najnovije promjene tečaja u Urugvaju, uživo",
+    "metaTitle": "Najnovije promjene tečaja, uživo",
     "metaDescription": "Pratite stvarne promjene tečajeva kupnje i prodaje iz banaka i mjenjačnica u Urugvaju, automatski osvježavane."
   },
   "rateAnalytics": {
@@ -2089,7 +2090,7 @@
     "housesCount": "kuće",
     "empty": "Za ovu kombinaciju filtera nema dostupnih serija.",
     "error": "Nismo mogli učitati analitiku. Provjerite filtere i pokušajte ponovno.",
-    "metaTitle": "Analitika dolara i tečajevi po satu u Urugvaju",
+    "metaTitle": "Analitika dolara: tečajevi po satu",
     "metaDescription": "Analizirajte satne i periodne tečajeve, usporedite kuće po odjelima i izračunajte kako se razvija vaša kupovna moć."
   },
   "chairMarket": {

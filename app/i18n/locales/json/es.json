@@ -1920,6 +1920,7 @@
     "teletrabajo": "Teletrabajo",
     "usedCarRisks": "Autos con deuda o chocados",
     "usedCarMarketReport": "Informe del mercado de autos",
+    "motoMarketReport": "Informe del mercado de motos",
     "usedCarValuation": "¿Cuánto vale mi auto?",
     "patenteCalculator": "Calculadora de patente",
     "valuationComparison": "Comparativa de tasadores de autos",
@@ -2011,7 +2012,7 @@
     "sell": "Venta",
     "empty": "Todavía no hay cambios que coincidan con estos filtros.",
     "error": "No pudimos actualizar los últimos cambios. Reintentaremos automáticamente.",
-    "metaTitle": "Últimos cambios de cotización en Uruguay, en vivo",
+    "metaTitle": "Últimos cambios de cotización, en vivo",
     "metaDescription": "Seguí los cambios reales de compra y venta de monedas en bancos y casas de cambio de Uruguay, actualizados automáticamente."
   },
   "rateAnalytics": {
@@ -2089,7 +2090,7 @@
     "housesCount": "casas",
     "empty": "No hay series disponibles para esta combinación de filtros.",
     "error": "No pudimos cargar las analíticas. Revisá los filtros e intentá nuevamente.",
-    "metaTitle": "Analíticas del dólar y cotizaciones por hora en Uruguay",
+    "metaTitle": "Analítica del dólar: cotizaciones por hora",
     "metaDescription": "Analizá cotizaciones por hora y período, compará casas de cambio por departamento y calculá la evolución de tu poder de compra."
   },
   "chairMarket": {

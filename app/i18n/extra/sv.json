@@ -1920,6 +1920,7 @@
     "teletrabajo": "Lag om distansarbete (Uruguay)",
     "usedCarRisks": "Bilar med skulder eller kraschskador",
     "usedCarMarketReport": "Rapport om marknaden för begagnade bilar",
+    "motoMarketReport": "Marknadsrapport för begagnade motorcyklar",
     "usedCarValuation": "Vad är min bil värd?",
     "patenteCalculator": "Fordonsskattekalkylator",
     "valuationComparison": "Jämförelse av verktyg för bilvärdering",
@@ -2011,7 +2012,7 @@
     "sell": "Sälja",
     "empty": "Inga ändringar matchar dessa filter ännu.",
     "error": "Vi kunde inte uppdatera de senaste ändringarna. Vi försöker igen automatiskt.",
-    "metaTitle": "Senaste växelkursförändringarna i Uruguay, live",
+    "metaTitle": "Senaste växelkursförändringarna, live",
     "metaDescription": "Följ faktiska köp- och säljkursförändringar från banker och växlingshus i Uruguay, uppdaterade automatiskt."
   },
   "rateAnalytics": {
@@ -2089,7 +2090,7 @@
     "housesCount": "hus",
     "empty": "Inga serier finns tillgängliga för denna filterkombination.",
     "error": "Vi kunde inte ladda analyserna. Kontrollera filtren och försök igen.",
-    "metaTitle": "Dollaranalys och timkurser i Uruguay",
+    "metaTitle": "Dollaranalys: timkurser",
     "metaDescription": "Analysera tim- och periodvisa växelkurser, jämför hus per avdelning och beräkna hur din köpkraft utvecklas."
   },
   "chairMarket": {

@@ -1920,6 +1920,7 @@
     "teletrabajo": "Uzaktan çalışma yasası (Uruguay)",
     "usedCarRisks": "Borçlu veya kaza hasarlı araçlar",
     "usedCarMarketReport": "İkinci el otomobil piyasası raporu",
+    "motoMarketReport": "İkinci el motosiklet pazarı raporu",
     "usedCarValuation": "Arabamın değeri ne kadar?",
     "patenteCalculator": "Araç vergisi hesaplayıcısı",
     "valuationComparison": "Araç değerleme araçlarının karşılaştırılması",
@@ -2011,7 +2012,7 @@
     "sell": "Satmak",
     "empty": "Henüz bu filtrelerle eşleşen bir değişiklik bulunamadı.",
     "error": "Son değişiklikleri yenileyemedik. Otomatik olarak tekrar deneyeceğiz.",
-    "metaTitle": "Uruguay'daki son döviz kuru değişiklikleri, canlı olarak.",
+    "metaTitle": "En son döviz kuru değişiklikleri, canlı",
     "metaDescription": "Uruguay'daki bankalar ve döviz bürolarından gelen gerçek zamanlı alış ve satış kuru değişikliklerini takip edin, veriler otomatik olarak güncellenir."
   },
   "rateAnalytics": {
@@ -2089,7 +2090,7 @@
     "housesCount": "evler",
     "empty": "Bu filtre kombinasyonu için hiçbir seri mevcut değil.",
     "error": "Analiz verilerini yükleyemedik. Filtreleri kontrol edip tekrar deneyin.",
-    "metaTitle": "Uruguay'da dolar analizi ve saatlik döviz kurları",
+    "metaTitle": "Dolar analizi: saatlik döviz kurları",
     "metaDescription": "Saatlik ve dönemlik döviz kurlarını analiz edin, evleri departmanlarına göre karşılaştırın ve satın alma gücünüzün nasıl geliştiğini hesaplayın."
   },
   "chairMarket": {

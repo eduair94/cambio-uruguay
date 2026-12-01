@@ -1920,6 +1920,7 @@
     "teletrabajo": "Luật làm việc từ xa (Uruguay)",
     "usedCarRisks": "Xe có nợ hoặc bị hư hỏng do tai nạn",
     "usedCarMarketReport": "Báo cáo thị trường xe hơi đã qua sử dụng",
+    "motoMarketReport": "Báo cáo thị trường xe máy cũ",
     "usedCarValuation": "Xe của tôi trị giá bao nhiêu?",
     "patenteCalculator": "Máy tính thuế xe",
     "valuationComparison": "So sánh các công cụ định giá xe hơi",
@@ -2011,7 +2012,7 @@
     "sell": "Bán",
     "empty": "Hiện chưa có thay đổi nào phù hợp với các bộ lọc này.",
     "error": "Chúng tôi không thể cập nhật những thay đổi mới nhất. Chúng tôi sẽ tự động thử lại.",
-    "metaTitle": "Cập nhật tỷ giá hối đoái mới nhất tại Uruguay, trực tiếp",
+    "metaTitle": "Cập nhật tỷ giá hối đoái mới nhất, trực tiếp",
     "metaDescription": "Theo dõi sự thay đổi tỷ giá mua và bán thực tế từ các ngân hàng và công ty đổi ngoại tệ tại Uruguay, được cập nhật tự động."
   },
   "rateAnalytics": {
@@ -2089,7 +2090,7 @@
     "housesCount": "nhà",
     "empty": "Hiện không có dòng sản phẩm nào phù hợp với sự kết hợp bộ lọc này.",
     "error": "Không thể tải dữ liệu phân tích. Vui lòng kiểm tra lại các bộ lọc và thử lại.",
-    "metaTitle": "Phân tích đô la và tỷ giá hối đoái hàng giờ tại Uruguay",
+    "metaTitle": "Phân tích đô la: tỷ giá hối đoái hàng giờ",
     "metaDescription": "Phân tích tỷ giá hối đoái theo giờ và theo kỳ, so sánh các căn nhà theo từng khu vực và tính toán sự thay đổi sức mua của bạn."
   },
   "chairMarket": {

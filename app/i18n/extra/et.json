@@ -1920,6 +1920,7 @@
     "teletrabajo": "Kaugtöö seadus (Uruguay)",
     "usedCarRisks": "Võlgade või avariikahjustustega autod",
     "usedCarMarketReport": "Kasutatud autode turu aruanne",
+    "motoMarketReport": "Kasutatud mootorrataste turu aruanne",
     "usedCarValuation": "Kui palju mu auto väärt on?",
     "patenteCalculator": "Sõidukimaksu kalkulaator",
     "valuationComparison": "Autode hindamise tööriistade võrdlus",
@@ -2011,7 +2012,7 @@
     "sell": "Müüa",
     "empty": "Nendele filtritele ei vasta veel ükski muudatus.",
     "error": "Me ei saanud viimaseid muudatusi värskendada. Proovime automaatselt uuesti.",
-    "metaTitle": "Viimased vahetuskursi muutused Uruguays, reaalajas",
+    "metaTitle": "Viimased vahetuskursi muutused reaalajas",
     "metaDescription": "Jälgige Uruguay pankade ja valuutavahetusasutuste tegelikke ostu- ja müügikursside muutusi, mida värskendatakse automaatselt."
   },
   "rateAnalytics": {
@@ -2089,7 +2090,7 @@
     "housesCount": "majad",
     "empty": "Selle filtrikombinatsiooni jaoks pole ühtegi seeriat saadaval.",
     "error": "Analüütikat ei õnnestunud laadida. Kontrollige filtreid ja proovige uuesti.",
-    "metaTitle": "Dollari analüüs ja tunnikursid Uruguays",
+    "metaTitle": "Dollari analüüs: tunnikursid",
     "metaDescription": "Analüüsi tunni- ja perioodipõhiseid vahetuskursse, võrdle maju osakondade kaupa ja arvuta, kuidas sinu ostujõud areneb."
   },
   "chairMarket": {

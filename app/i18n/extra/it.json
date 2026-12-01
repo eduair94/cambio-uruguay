@@ -1920,6 +1920,7 @@
     "teletrabajo": "Legge sul lavoro a distanza (Uruguay)",
     "usedCarRisks": "Auto con debiti o danni da incidente",
     "usedCarMarketReport": "Rapporto sul mercato delle auto usate",
+    "motoMarketReport": "Rapporto sul mercato delle motociclette usate",
     "usedCarValuation": "Quanto vale la mia auto?",
     "patenteCalculator": "Calcolatore della tassa di circolazione",
     "valuationComparison": "Confronto tra strumenti di valutazione automobilistica",
@@ -2011,7 +2012,7 @@
     "sell": "Vendere",
     "empty": "Al momento non sono state riscontrate modifiche corrispondenti a questi filtri.",
     "error": "Non è stato possibile aggiornare le ultime modifiche. Riproveremo automaticamente.",
-    "metaTitle": "Ultime variazioni del tasso di cambio in Uruguay, in tempo reale",
+    "metaTitle": "Ultime variazioni del tasso di cambio, in tempo reale",
     "metaDescription": "Segui le variazioni reali dei tassi di acquisto e vendita fornite da banche e borse valori in Uruguay, con aggiornamento automatico."
   },
   "rateAnalytics": {
@@ -2089,7 +2090,7 @@
     "housesCount": "case",
     "empty": "Per questa combinazione di filtri non sono disponibili serie specifiche.",
     "error": "Impossibile caricare i dati analitici. Controlla i filtri e riprova.",
-    "metaTitle": "Analisi del dollaro e tassi di cambio orari in Uruguay",
+    "metaTitle": "Analisi del dollaro: tassi di cambio orari",
     "metaDescription": "Analizza i tassi di cambio orari e periodici, confronta le case per quartiere e calcola come si evolve il tuo potere d'acquisto."
   },
   "chairMarket": {

@@ -1920,6 +1920,7 @@
     "teletrabajo": "Wetgeving inzake werken op afstand (Uruguay)",
     "usedCarRisks": "Auto's met schulden of schade door een aanrijding",
     "usedCarMarketReport": "Marktrapport voor gebruikte auto's",
+    "motoMarketReport": "Marktrapport voor gebruikte motorfietsen",
     "usedCarValuation": "Wat is mijn auto waard?",
     "patenteCalculator": "Voertuigbelastingcalculator",
     "valuationComparison": "Vergelijking van tools voor autowaardering",
@@ -2011,7 +2012,7 @@
     "sell": "Verkopen",
     "empty": "Er zijn nog geen wijzigingen die aan deze filters voldoen.",
     "error": "Het lukte ons niet om de meest recente wijzigingen te laden. We proberen het automatisch opnieuw.",
-    "metaTitle": "De meest recente wisselkoerswijzigingen in Uruguay, live.",
+    "metaTitle": "De meest recente wisselkoerswijzigingen, live.",
     "metaDescription": "Volg de actuele koop- en verkoopkoersen van banken en wisselkantoren in Uruguay, die automatisch worden bijgewerkt."
   },
   "rateAnalytics": {
@@ -2089,7 +2090,7 @@
     "housesCount": "huizen",
     "empty": "Er zijn geen series beschikbaar voor deze filtercombinatie.",
     "error": "We konden de analyses niet laden. Controleer de filters en probeer het opnieuw.",
-    "metaTitle": "Dollaranalyse en uurlijkse wisselkoersen in Uruguay",
+    "metaTitle": "Dollaranalyse: wisselkoersen per uur",
     "metaDescription": "Analyseer de wisselkoersen per uur en per periode, vergelijk huizen per afdeling en bereken hoe uw koopkracht zich ontwikkelt."
   },
   "chairMarket": {

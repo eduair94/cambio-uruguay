@@ -924,6 +924,10 @@
           "label": "Motos usadas"
         },
         {
+          "to": "/motos-usadas-uruguay/mercado",
+          "label": "El mercado de motos usadas"
+        },
+        {
           "to": "/conviene-auto-moto-o-omnibus-uruguay",
           "label": "¿Auto, moto u ómnibus?"
         }

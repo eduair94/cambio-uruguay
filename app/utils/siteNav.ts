@@ -4905,6 +4905,26 @@ export const NAV_SECTIONS: readonly NavSection[] = Object.freeze([
         ],
       },
       {
+        // El informe del mercado de motos: el equivalente del de autos. El job ya calculaba el
+        // informe entero y el app leía un recorte (tres listas en el bloque del directorio); esta
+        // página publica las marcas, el motor, quién vende, la depreciación por modelo y los
+        // modelos de cada tramo de presupuesto. Mide OFERTA, no ventas.
+        to: '/motos-usadas-uruguay/mercado',
+        labelKey: 'nav.motoMarketReport',
+        icon: 'mdi-chart-box-outline',
+        priority: 0.8,
+        changefreq: 'daily',
+        fresh: true,
+        keywords: [
+          'mercado de motos usadas uruguay',
+          'precios motos usadas uruguay',
+          'que moto comprar uruguay',
+          'depreciacion motos uruguay',
+          'marcas de motos mas vendidas uruguay',
+          'informe mercado de motos',
+        ],
+      },
+      {
         // El tasador de motos: cuánto se pide por una moto como la tuya (modelo, o marca y
         // cilindrada), si lo que te piden está caro y lo que cuesta tenerla. Ver docs/app/TASADOR.md.
         to: '/cuanto-vale-mi-moto-uruguay',

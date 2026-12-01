@@ -1920,6 +1920,7 @@
     "teletrabajo": "Loi sur le travail à distance (Uruguay)",
     "usedCarRisks": "Voitures endommagées par un accident ou ayant subi des dettes.",
     "usedCarMarketReport": "Rapport sur le marché des véhicules d'occasion",
+    "motoMarketReport": "Rapport sur le marché des motos d'occasion",
     "usedCarValuation": "Quelle est la valeur de ma voiture ?",
     "patenteCalculator": "Calculateur de taxe automobile",
     "valuationComparison": "Comparaison des outils d'évaluation automobile",
@@ -2011,7 +2012,7 @@
     "sell": "Vendre",
     "empty": "Aucune modification ne correspond encore à ces filtres.",
     "error": "Impossible d'actualiser les dernières modifications. Nouvelle tentative automatique.",
-    "metaTitle": "Dernières variations du taux de change en Uruguay, en direct",
+    "metaTitle": "Dernières variations des taux de change, en direct",
     "metaDescription": "Suivez en temps réel les variations des taux d'achat et de vente des banques et des bureaux de change en Uruguay, mises à jour automatiquement."
   },
   "rateAnalytics": {
@@ -2089,7 +2090,7 @@
     "housesCount": "maisons",
     "empty": "Aucune série n'est disponible pour cette combinaison de filtres.",
     "error": "Impossible de charger les données analytiques. Veuillez vérifier vos filtres et réessayer.",
-    "metaTitle": "Analyse du dollar et taux de change horaires en Uruguay",
+    "metaTitle": "Analyse du dollar : taux de change horaires",
     "metaDescription": "Analysez les taux de change horaires et périodiques, comparez les maisons par département et calculez l'évolution de votre pouvoir d'achat."
   },
   "chairMarket": {

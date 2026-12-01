@@ -1920,6 +1920,7 @@
     "teletrabajo": "Zákon o práci na dálku (Uruguay)",
     "usedCarRisks": "Vozidla s dluhy nebo poškozením po nehodě",
     "usedCarMarketReport": "Zpráva o trhu s ojetými vozy",
+    "motoMarketReport": "Zpráva o trhu s ojetými motocykly",
     "usedCarValuation": "Jakou má moje auto hodnotu?",
     "patenteCalculator": "Kalkulačka daně z vozidel",
     "valuationComparison": "Porovnání nástrojů pro oceňování automobilů",
@@ -2011,7 +2012,7 @@
     "sell": "Prodat",
     "empty": "Těmto filtrům zatím neodpovídají žádné změny.",
     "error": "Nepodařilo se nám aktualizovat poslední změny. Zkusíme to automaticky znovu.",
-    "metaTitle": "Nejnovější změny směnných kurzů v Uruguayi, aktuální informace",
+    "metaTitle": "Nejnovější změny směnných kurzů, živě",
     "metaDescription": "Sledujte skutečné změny nákupních a prodejních kurzů od bank a směnáren v Uruguayi, které se aktualizují automaticky."
   },
   "rateAnalytics": {
@@ -2089,7 +2090,7 @@
     "housesCount": "domy",
     "empty": "Pro tuto kombinaci filtrů nejsou k dispozici žádné série.",
     "error": "Nepodařilo se nám načíst analytické údaje. Zkontrolujte filtry a zkuste to znovu.",
-    "metaTitle": "Analýza dolaru a hodinové směnné kurzy v Uruguayi",
+    "metaTitle": "Analýza dolaru: hodinové směnné kurzy",
     "metaDescription": "Analyzujte hodinové a periodické směnné kurzy, porovnávejte domy podle oddělení a vypočítávejte, jak se vyvíjí vaše kupní síla."
   },
   "chairMarket": {

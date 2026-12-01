@@ -1920,6 +1920,7 @@
     "teletrabajo": "Undang-undang kerja jarak jauh (Uruguay)",
     "usedCarRisks": "Kereta yang mengalami hutang atau kerosakan akibat kemalangan",
     "usedCarMarketReport": "Laporan pasaran kereta terpakai",
+    "motoMarketReport": "Laporan pasaran motosikal terpakai",
     "usedCarValuation": "Berapakah nilai kereta saya?",
     "patenteCalculator": "Kalkulator cukai kenderaan",
     "valuationComparison": "Alat penilaian kereta dibandingkan",
@@ -2011,7 +2012,7 @@
     "sell": "Jual",
     "empty": "Tiada perubahan yang sepadan dengan penapis ini lagi.",
     "error": "Kami tidak dapat memuat semula perubahan terkini. Kami akan mencuba semula secara automatik.",
-    "metaTitle": "Perubahan kadar pertukaran terkini di Uruguay, secara langsung",
+    "metaTitle": "Perubahan kadar pertukaran terkini, secara langsung",
     "metaDescription": "Ikuti perubahan kadar jual beli sebenar daripada bank dan rumah pertukaran di Uruguay, yang dikemas kini secara automatik."
   },
   "rateAnalytics": {
@@ -2089,7 +2090,7 @@
     "housesCount": "rumah-rumah",
     "empty": "Tiada siri tersedia untuk kombinasi penapis ini.",
     "error": "Kami tidak dapat memuatkan analitik. Semak penapis dan cuba lagi.",
-    "metaTitle": "Analisis dolar dan kadar pertukaran setiap jam di Uruguay",
+    "metaTitle": "Analisis dolar: kadar pertukaran setiap jam",
     "metaDescription": "Analisis kadar pertukaran setiap jam dan tempoh, bandingkan rumah mengikut jabatan dan hitung bagaimana kuasa beli anda berkembang."
   },
   "chairMarket": {

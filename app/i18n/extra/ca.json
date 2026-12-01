@@ -1920,6 +1920,7 @@
     "teletrabajo": "Llei de treball remot (Uruguai)",
     "usedCarRisks": "Cotxes amb deute o danys per accident",
     "usedCarMarketReport": "Informe del mercat de cotxes usats",
+    "motoMarketReport": "Informe del mercat de motocicletes usades",
     "usedCarValuation": "Quant val el meu cotxe?",
     "patenteCalculator": "Calculadora d'impostos de vehicles",
     "valuationComparison": "Eines de valoració de cotxes comparades",
@@ -2011,7 +2012,7 @@
     "sell": "Vendre",
     "empty": "Encara no hi ha canvis que coincideixin amb aquests filtres.",
     "error": "No hem pogut actualitzar els darrers canvis. Ho tornarem a intentar automàticament.",
-    "metaTitle": "Últims canvis del tipus de canvi a l'Uruguai, en directe",
+    "metaTitle": "Últims canvis del tipus de canvi, en directe",
     "metaDescription": "Segueix els canvis reals dels tipus de canvi de compra i venda dels bancs i cases de canvi a l'Uruguai, actualitzats automàticament."
   },
   "rateAnalytics": {
@@ -2089,7 +2090,7 @@
     "housesCount": "cases",
     "empty": "No hi ha cap sèrie disponible per a aquesta combinació de filtres.",
     "error": "No s'han pogut carregar les anàlisis. Revisa els filtres i torna-ho a provar.",
-    "metaTitle": "Analítica del dòlar i tipus de canvi per hora a l'Uruguai",
+    "metaTitle": "Analítica del dòlar: tipus de canvi per hora",
     "metaDescription": "Analitza els tipus de canvi per hora i per període, compara cases per departament i calcula com evoluciona el teu poder adquisitiu."
   },
   "chairMarket": {

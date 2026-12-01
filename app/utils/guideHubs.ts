@@ -1049,6 +1049,12 @@ export const guideHubs: readonly GuideHub[] = [
         to: '/motos-usadas-uruguay',
       },
       {
+        label: 'El mercado de motos usadas',
+        description:
+          'Qué cilindrada y qué marca se ofrece, cuánto pierde por año cada modelo y qué compra cada presupuesto.',
+        to: '/motos-usadas-uruguay/mercado',
+      },
+      {
         label: '¿Auto, moto u ómnibus?',
         description: 'Cuánto sale por mes cada modo y en cuántos meses se paga.',
         to: '/conviene-auto-moto-o-omnibus-uruguay',

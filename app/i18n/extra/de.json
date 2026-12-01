@@ -1920,6 +1920,7 @@
     "teletrabajo": "Fernarbeitsgesetz (Uruguay)",
     "usedCarRisks": "Autos mit Schulden oder Unfallschäden",
     "usedCarMarketReport": "Gebrauchtwagenmarktbericht",
+    "motoMarketReport": "Marktbericht für gebrauchte Motorräder",
     "usedCarValuation": "Was ist mein Auto wert?",
     "patenteCalculator": "Fahrzeugsteuerrechner",
     "valuationComparison": "Vergleich von Fahrzeugbewertungstools",
@@ -2011,7 +2012,7 @@
     "sell": "Verkaufen",
     "empty": "Bisher wurden keine Änderungen gefunden, die diesen Filtern entsprechen.",
     "error": "Die neuesten Änderungen konnten nicht aktualisiert werden. Wir versuchen es automatisch erneut.",
-    "metaTitle": "Aktuelle Wechselkursänderungen in Uruguay, live",
+    "metaTitle": "Aktuelle Wechselkursänderungen, live",
     "metaDescription": "Verfolgen Sie die aktuellen An- und Verkaufskurse von Banken und Wechselstuben in Uruguay – die Aktualisierung erfolgt automatisch."
   },
   "rateAnalytics": {
@@ -2089,7 +2090,7 @@
     "housesCount": "Häuser",
     "empty": "Für diese Filterkombination sind keine Serien verfügbar.",
     "error": "Die Analysedaten konnten nicht geladen werden. Bitte überprüfen Sie die Filter und versuchen Sie es erneut.",
-    "metaTitle": "Dollar-Analysen und stündliche Wechselkurse in Uruguay",
+    "metaTitle": "Dollar-Analyse: stündliche Wechselkurse",
     "metaDescription": "Analysieren Sie stündliche und periodische Wechselkurse, vergleichen Sie Häuser nach Abteilung und berechnen Sie, wie sich Ihre Kaufkraft entwickelt."
   },
   "chairMarket": {

@@ -4,6 +4,7 @@
     :faq="faq"
     :sources="sources"
     seo-title="Calculadora de impuestos sobre inversiones | Cambio Uruguay"
+    seo-description="Cuánto IRPF pagás por un plazo fijo, un dividendo, un alquiler, la venta de acciones o un bróker del exterior, y tu rendimiento neto de impuestos."
   >
     <VCard variant="elevated" class="pa-4 pa-sm-6">
       <VTabs v-model="tab" class="mb-4" grow>

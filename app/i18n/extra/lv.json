@@ -1920,6 +1920,7 @@
     "teletrabajo": "Attālinātā darba likums (Urugvaja)",
     "usedCarRisks": "Automašīnas ar parādiem vai avārijas bojājumiem",
     "usedCarMarketReport": "Lietotu automašīnu tirgus pārskats",
+    "motoMarketReport": "Lietotu motociklu tirgus pārskats",
     "usedCarValuation": "Cik vērts ir mans auto?",
     "patenteCalculator": "Transportlīdzekļa nodokļa kalkulators",
     "valuationComparison": "Automašīnu novērtēšanas rīku salīdzinājums",
@@ -2011,7 +2012,7 @@
     "sell": "Pārdot",
     "empty": "Vēl nav nevienas izmaiņas, kas atbilstu šiem filtriem.",
     "error": "Nevarēja atsvaidzināt jaunākās izmaiņas. Mēģināsim vēlreiz automātiski.",
-    "metaTitle": "Jaunākās valūtas kursa izmaiņas Urugvajā, tiešraidē",
+    "metaTitle": "Jaunākās valūtas kursa izmaiņas tiešraidē",
     "metaDescription": "Sekojiet līdzi reālajām pirkšanas un pārdošanas kursu izmaiņām bankās un valūtas maiņas punktos Urugvajā, kas tiek atjauninātas automātiski."
   },
   "rateAnalytics": {
@@ -2089,7 +2090,7 @@
     "housesCount": "mājas",
     "empty": "Šai filtru kombinācijai nav pieejamas sērijas.",
     "error": "Nevarēja ielādēt analītiku. Pārbaudiet filtrus un mēģiniet vēlreiz.",
-    "metaTitle": "Dolāra analīze un stundas valūtas kursi Urugvajā",
+    "metaTitle": "Dolāra analītika: stundas valūtas kursi",
     "metaDescription": "Analizējiet stundas un perioda valūtas kursus, salīdziniet mājas pa nodaļām un aprēķiniet, kā mainās jūsu pirktspēja."
   },
   "chairMarket": {

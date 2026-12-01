@@ -1920,6 +1920,7 @@
     "teletrabajo": "Prawo dotyczące pracy zdalnej (Urugwaj)",
     "usedCarRisks": "Samochody z długami lub uszkodzeniami po wypadku",
     "usedCarMarketReport": "Raport o rynku samochodów używanych",
+    "motoMarketReport": "Raport o rynku używanych motocykli",
     "usedCarValuation": "Ile jest wart mój samochód?",
     "patenteCalculator": "Kalkulator podatku od pojazdów",
     "valuationComparison": "Porównanie narzędzi do wyceny samochodów",
@@ -2011,7 +2012,7 @@
     "sell": "Sprzedać",
     "empty": "Nie wprowadzono jeszcze żadnych zmian odpowiadających tym filtrom.",
     "error": "Nie udało się odświeżyć najnowszych zmian. Spróbujemy ponownie automatycznie.",
-    "metaTitle": "Najnowsze zmiany kursów walut w Urugwaju, na żywo",
+    "metaTitle": "Najnowsze zmiany kursów walut, na żywo",
     "metaDescription": "Śledź rzeczywiste zmiany kursów kupna i sprzedaży w bankach i kantorach wymiany walut w Urugwaju, aktualizowane automatycznie."
   },
   "rateAnalytics": {
@@ -2089,7 +2090,7 @@
     "housesCount": "domy",
     "empty": "Dla tej kombinacji filtrów nie ma dostępnych serii.",
     "error": "Nie udało się załadować danych analitycznych. Sprawdź filtry i spróbuj ponownie.",
-    "metaTitle": "Analiza dolara i godzinowe kursy wymiany w Urugwaju",
+    "metaTitle": "Analityka dolara: godzinowe kursy wymiany",
     "metaDescription": "Analizuj kursy walut w poszczególnych godzinach i okresach, porównuj domy według działów i obliczaj, jak zmienia się Twoja siła nabywcza."
   },
   "chairMarket": {

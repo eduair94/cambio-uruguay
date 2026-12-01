@@ -176,7 +176,9 @@ idioma, aunque la ruta exista bajo /en/ y /pt/ por `prefix_except_default`.
       <h2 id="motos-mercado">El mercado en números</h2>
       <p class="section-note">
         Sobre {{ market.adverts.toLocaleString('es-UY') }} avisos vigentes sin riesgo declarado. Son
-        medianas de lo que se pide, en dólares. Tocá una fila para ver esos avisos.
+        medianas de lo que se pide, en dólares. Tocá una fila para ver esos avisos. Las marcas, el
+        motor, quién vende y cuánto pierde por año cada modelo están en
+        <NuxtLink :to="localePath(MOTO_REPORT_PATH)">el informe del mercado de motos</NuxtLink>.
       </p>
       <div class="market-grid">
         <div v-if="market.displacements.length" class="market-block">
@@ -392,6 +394,7 @@ import {
   type MotoQuery,
   type MotoSort,
 } from '~/utils/motos'
+import { MOTO_REPORT_PATH } from '~/utils/motosReport'
 
 // Directorio: filtros + grilla con el ancho del marco, como autos (`.container_custom--wide`).
 definePageMeta({ wide: true })

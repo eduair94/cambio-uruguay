@@ -4,6 +4,7 @@
     :faq="faq"
     :sources="sources"
     seo-title="Calculadora de impuestos de importación | Cambio Uruguay"
+    seo-description="Cuánto pagás al comprar online del exterior: régimen courier con la franquicia anual de USD 800, y régimen general con IVA, arancel y tasa consular."
     content-layout="below"
   >
     <VCard variant="elevated" class="pa-4 pa-sm-6">

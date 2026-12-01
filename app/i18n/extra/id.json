@@ -1920,6 +1920,7 @@
     "teletrabajo": "Hukum kerja jarak jauh (Uruguay)",
     "usedCarRisks": "Mobil dengan hutang atau kerusakan akibat kecelakaan",
     "usedCarMarketReport": "Laporan pasar mobil bekas",
+    "motoMarketReport": "Laporan pasar sepeda motor bekas",
     "usedCarValuation": "Berapa nilai mobil saya?",
     "patenteCalculator": "Kalkulator pajak kendaraan",
     "valuationComparison": "Perbandingan alat penilaian mobil",
@@ -2011,7 +2012,7 @@
     "sell": "Menjual",
     "empty": "Belum ada perubahan yang sesuai dengan filter ini.",
     "error": "Kami tidak dapat memperbarui perubahan terbaru. Kami akan mencoba lagi secara otomatis.",
-    "metaTitle": "Perubahan nilai tukar terbaru di Uruguay, secara langsung.",
+    "metaTitle": "Perubahan nilai tukar terbaru, langsung",
     "metaDescription": "Ikuti perubahan kurs beli dan jual riil dari bank dan lembaga penukaran mata uang di Uruguay, yang diperbarui secara otomatis."
   },
   "rateAnalytics": {
@@ -2089,7 +2090,7 @@
     "housesCount": "rumah",
     "empty": "Tidak ada seri yang tersedia untuk kombinasi filter ini.",
     "error": "Kami tidak dapat memuat analitik. Periksa filter dan coba lagi.",
-    "metaTitle": "Analisis dolar dan nilai tukar per jam di Uruguay",
+    "metaTitle": "Analisis dolar: nilai tukar per jam",
     "metaDescription": "Analisis kurs per jam dan per periode, bandingkan rumah berdasarkan departemen, dan hitung bagaimana daya beli Anda berkembang."
   },
   "chairMarket": {

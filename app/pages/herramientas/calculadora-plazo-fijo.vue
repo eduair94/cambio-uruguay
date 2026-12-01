@@ -1,5 +1,11 @@
 <template>
-  <ToolShell slug="calculadora-plazo-fijo" :faq="faq" :sources="sources" content-layout="below">
+  <ToolShell
+    slug="calculadora-plazo-fijo"
+    :faq="faq"
+    :sources="sources"
+    seo-title="Simulador de plazo fijo BROU en dólares | Cambio Uruguay"
+    content-layout="below"
+  >
     <VCard variant="elevated" class="pa-4 pa-sm-6">
       <VRow class="g-input">
         <VCol cols="12" sm="6">

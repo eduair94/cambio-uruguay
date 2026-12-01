@@ -1920,6 +1920,7 @@
     "teletrabajo": "Nuotolinio darbo įstatymas (Urugvajus)",
     "usedCarRisks": "Automobiliai su skolomis arba avarijos padaryta žala",
     "usedCarMarketReport": "Naudotų automobilių rinkos ataskaita",
+    "motoMarketReport": "Naudotų motociklų rinkos ataskaita",
     "usedCarValuation": "Kiek vertas mano automobilis?",
     "patenteCalculator": "Transporto priemonės mokesčio skaičiuoklė",
     "valuationComparison": "Automobilių vertinimo įrankių palyginimas",
@@ -2011,7 +2012,7 @@
     "sell": "Parduoti",
     "empty": "Kol kas nėra šių filtrų atitinkančių pakeitimų.",
     "error": "Nepavyko atnaujinti naujausių pakeitimų. Bandysime dar kartą automatiškai.",
-    "metaTitle": "Naujausi valiutos kurso pokyčiai Urugvajuje, tiesiogiai",
+    "metaTitle": "Naujausi valiutos kurso pokyčiai tiesiogiai",
     "metaDescription": "Sekite realius pirkimo ir pardavimo kursų pokyčius iš bankų ir keityklų Urugvajuje, atnaujinamus automatiškai."
   },
   "rateAnalytics": {
@@ -2089,7 +2090,7 @@
     "housesCount": "namai",
     "empty": "Šiam filtrų deriniui nėra galimų serijų.",
     "error": "Nepavyko įkelti analizės. Patikrinkite filtrus ir bandykite dar kartą.",
-    "metaTitle": "Dolerio analizė ir valandiniai valiutų kursai Urugvajuje",
+    "metaTitle": "Dolerio analizė: valandiniai valiutų kursai",
     "metaDescription": "Analizuokite valandinius ir periodinius valiutų kursus, palyginkite namus pagal departamentus ir apskaičiuokite, kaip kinta jūsų perkamoji galia."
   },
   "chairMarket": {

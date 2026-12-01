@@ -1920,6 +1920,7 @@
     "teletrabajo": "Távmunka törvénye (Uruguay)",
     "usedCarRisks": "Adósságokkal vagy baleseti károkkal küzdő autók",
     "usedCarMarketReport": "Használt autó piaci jelentés",
+    "motoMarketReport": "Használt motorkerékpár-piaci jelentés",
     "usedCarValuation": "Mennyit ér az autóm?",
     "patenteCalculator": "Gépjárműadó-kalkulátor",
     "valuationComparison": "Autóértékelési eszközök összehasonlítása",
@@ -2011,7 +2012,7 @@
     "sell": "Elad",
     "empty": "Még nincsenek ezeknek a szűrőknek megfelelő módosítások.",
     "error": "Nem tudtuk frissíteni a legújabb módosításokat. Automatikusan újrapróbálkozunk.",
-    "metaTitle": "Legfrissebb árfolyamváltozások Uruguayban, élőben",
+    "metaTitle": "Legfrissebb árfolyamváltozások, élőben",
     "metaDescription": "Kövesse az uruguayi bankok és pénzváltók valós vételi és eladási árfolyamváltozásait, automatikusan frissülve."
   },
   "rateAnalytics": {
@@ -2089,7 +2090,7 @@
     "housesCount": "házak",
     "empty": "Ehhez a szűrőkombinációhoz nem állnak rendelkezésre sorozatok.",
     "error": "Nem sikerült betölteni az elemzéseket. Ellenőrizze a szűrőket, és próbálja újra.",
-    "metaTitle": "Dollárelemzések és óránkénti árfolyamok Uruguayban",
+    "metaTitle": "Dollárelemzés: óránkénti árfolyamok",
     "metaDescription": "Elemezze az óránkénti és időszaki árfolyamokat, hasonlítsa össze a házakat részlegenként, és számítsa ki, hogyan alakul a vásárlóereje."
   },
   "chairMarket": {

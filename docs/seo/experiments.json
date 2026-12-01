@@ -4428,6 +4428,52 @@
         "como sacar tarjeta de credito uruguay"
       ],
       "hypothesis": "Paginas nuevas: una guia por cada tarjeta con ficha (9 de debito y 23 programas de credito) y su indice. Las fichas comparaban lo que cuesta y rinde cada tarjeta pero no decian como pedirla, y es la pregunta siguiente. El angulo propio es la trazabilidad: cada requisito, paso y costo enlaza a la pagina oficial de donde salio (formulario, preguntas frecuentes, cartilla en PDF), relevado el 1/12/2026 con la cita literal guardada en docs/app/data/card-guides-research.json, y cada guia dice lo que el emisor NO publica (ingreso minimo, plazos, residencia). Reciben enlace desde cada ficha (boton Como sacarla). Pagina nueva: el antes es cero; se mira si entran al indice, con que consultas y en que posicion a 28 dias."
+    },
+    {
+      "id": "snippets-de-herramienta-y-catalogo-que-el-serp-cortaba",
+      "shippedOn": "2026-12-01",
+      "routes": [
+        "/herramientas/calculadora-plazo-fijo",
+        "/herramientas/calculadora-prestamo",
+        "/herramientas/costo-real-de-invertir-afuera",
+        "/herramientas/calculadora-presupuesto-viaje",
+        "/herramientas/calculadora-propinas",
+        "/herramientas/calculadora-impuestos-importacion",
+        "/herramientas/calculadora-impuestos-inversiones",
+        "/analiticas",
+        "/ultimos-cambios",
+        "/tarjetas-de-credito-uruguay"
+      ],
+      "queries": [
+        "simulador de plazo fijo brou",
+        "simulador plazo fijo en dolares",
+        "simulador de prestamos",
+        "calculadora de prestamos",
+        "calculadora de propinas",
+        "cuantos dolares llevar de viaje",
+        "costo de invertir en el exterior desde uruguay",
+        "impuestos importacion uruguay",
+        "irpf inversiones",
+        "analiticas del dolar uruguay",
+        "cotizaciones por hora uruguay",
+        "ultimos cambios de cotizacion uruguay",
+        "mejores tarjetas de credito uruguay",
+        "anualidad tarjeta de credito uruguay"
+      ],
+      "hypothesis": "Diez snippets que el SERP cortaba, de dos pozos que nacieron el 20/11/2026 con su deuda entera y recien hoy tienen las ventanas cerradas. Cinco titulos de herramienta que se heredan del catalogo utils/tools.ts y nadie media, porque la pagina no tiene useSeoMeta y el titulo lo arma ToolShell con la marca (plazo fijo 75 caracteres, invertir afuera 73, prestamos 70, presupuesto de viaje 63, propinas 61): se arreglan con un seo-title en el ToolShell y NO tocando el catalogo, porque tool.title es tambien el H1, la tarjeta del hub y el texto de compartir, y los dos titulos largos son los que el experimento del 31/10 escribio a proposito para nombrar la pizarra de cada banco y la cuota de cada prestamista. Lo que el SERP cortaba era la linea, no la promesa de la pagina. Tres descripciones de herramienta pasadas de 155 (invertir afuera 212, importacion 179, inversiones 176) se acortan igual, con seo-description, sin perder ni una cifra: la franquicia anual de USD 800 con su fuente, el IVA, el arancel y la tasa consular, y los instrumentos del IRPF de rentas de capital. Y tres de catalogo i18n: los titulos de /analiticas (72/70/65 con la marca) y /ultimos-cambios (66/62/64), que gastaban en 'en Uruguay' lo que la marca ya dice dos palabras mas adelante y quedan en 59/56/53 y 55/51/53 (las dos estan en NAV_SECTIONS, o sea en el sitemap y en los tres idiomas, y /analiticas tambien en POPULAR); y la descripcion de /tarjetas-de-credito-uruguay (170/181/178), que traia las tres cifras de su propia tabla y gastaba 26 caracteres en el andamio que las presenta ('contra cada tarifario'), asi que el SERP cortaba antes de 'OCA 1 Metro cada $120', la mas concreta de las tres. Queda en 148/153/149 con las 23 tarjetas, la fecha de reverificacion y las tres cifras enteras, atadas a cardRewards.test.ts. No se toco H1, cuerpo, URL, canonical, tema, enlace ni anuncio en ninguna de las diez. Se esperan mas clics desde la misma posicion; el ranking no deberia moverse. Se mide por cuota de clics del sitio con 28 dias archivados antes y despues, sin el dia del deploy. Las diez rutas estaban libres: 30 y 31 dias desde su ultima fila las de tarjetas, impuestos y las dos de finanzas, y /analiticas, /ultimos-cambios, invertir afuera, presupuesto de viaje y propinas no tienen ninguna."
+    },
+    {
+      "id": "mercado-de-motos-informe-pagina-nueva",
+      "shippedOn": "2026-12-01",
+      "routes": ["/motos-usadas-uruguay/mercado"],
+      "queries": [
+        "mercado de motos usadas uruguay",
+        "precios motos usadas uruguay",
+        "depreciacion motos uruguay",
+        "que moto conviene comprar uruguay",
+        "marcas de motos mas vendidas uruguay"
+      ],
+      "hypothesis": "Pagina nueva, y no de un tema nuevo: el informe del mercado de motos ya se calculaba todos los dias y la mitad no la leia nadie. sync_motos.ts guarda el informe entero en motomarketsnapshots bajo la clave _informe (PublicMotoReport) y del lado del app solo se leia un recorte, motoMarketSummaryOf, que alimenta el bloque 'El mercado en numeros' del directorio con tres listas (cilindrada, tipo y tramos de presupuesto). Quedaban sin publicar las marcas con su mediana, el combustible, quien vende, la depreciacion por modelo (la pendiente de la mediana por año), los modelos de cada tramo y los caveats que escribe el propio job. Autos tiene su pagina de informe desde el 18/9/2026 y motos no tenia ninguna. La proyeccion es campo por campo (utils/motosReport.ts, con su test): el documento vecino de la misma coleccion es la ficha de un modelo y un select ancho publicaria cosas que esta pagina no reviso; un informe a medio calcular no tira la pagina abajo y una mediana en cero nunca se publica como precio. La pagina conserva la fila 'sin dato' de cilindrada en vez de filtrarla, que es lo que hace el recorte del directorio y lo que la regla de la casa pide: la ausencia del dato se declara, no se reparte entre los demas tramos. Y dice en su encabezado que mide OFERTA y no ventas, porque en Uruguay las transferencias de usados no se publican por modelo. La ruta cuelga del directorio y no es una ruta raiz como su gemela de autos para que nazca en el mismo tramo medido de esa familia (DIRECTORIO_PREFIXES ya tiene /motos-usadas-uruguay/) en vez de caer en 'otro' y valer 1x hasta que alguien la liste a mano. Recibe enlace desde el bloque del mercado del directorio y desde el tema de autos y movilidad. Las consultas son las del mercado y de la decision de compra, distintas de las de compra del directorio (fila del 23/11) y de las de tasacion (fila del 30/11). Pagina nueva: el antes es cero; se mira si entra al indice, con que consultas y en que posicion a 28 dias."
     }
   ]
 }

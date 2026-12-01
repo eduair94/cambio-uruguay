@@ -324,25 +324,32 @@ const DEUDA_TITULO_MENSAJE = [
   // la fecha de cada uno y el promedio del período, sobre el dólar billete del BCU.
   // `tests/unit/dolarRecordsWindow.test.ts` ata las tres copias a la constante.
   //
-  // Las cuatro que quedan no se tocaron. `/alquilar-estando-en-clearing` (68 en inglés, 70 en
-  // portugués: el español entra) está reservada hasta el 2026-12-19, y `/analiticas`, `/conectar` y
-  // `/ultimos-cambios` están libres pero ninguna es una página de contenido que busque a nadie.
-  // `npm run seo_debt` dice cuál se puede tocar hoy.
+  // 4 → 2 el 2026-12-01: `/analiticas` (72/70/65 con la marca) y `/ultimos-cambios` (66/62/64). Las
+  // dos quedaron en la lista el 11-23 y el 11-29 anotadas como páginas que «no buscan a nadie», y
+  // eso no es cierto de ninguna de las dos: las dos están en `NAV_SECTIONS`, así que las dos están
+  // en el sitemap y en los tres idiomas, y `/analiticas` está además en `POPULAR`. Lo que las dos
+  // gastaban era «en Uruguay» / «in Uruguay» / «no Uruguai» dentro del título, que la marca ya dice
+  // dos palabras más adelante: `/analiticas` pasa a «Analítica del dólar: cotizaciones por hora»
+  // (59 con la marca) y `/ultimos-cambios` a «Últimos cambios de cotización, en vivo» (55), sin
+  // perder ni la consulta ni lo que cada página tiene. Quedan en 59/56/53 y 55/51/53.
+  //
+  // Las dos que quedan sí son las que el comentario de arriba describe.
+  // `/alquilar-estando-en-clearing` (68 en inglés, 70 en portugués: el español entra) está reservada
+  // hasta el 2026-12-19, y `/conectar` es área de cuenta. `npm run seo_debt` dice cuál se puede
+  // tocar hoy.
   //
   // El comentario va DENTRO de la lista por lo que `DEUDA_SIN_ENLACE` en `enlacesDeContexto.test.ts`
   // deja escrito: `classes/revenueplan/debtFree.ts::parseStringList` corta en el primer `\n]`, y
   // prettier aplasta a una sola línea cualquier array que entre en 100 columnas salvo los que llevan
   // un comentario.
   '/alquilar-estando-en-clearing',
-  '/analiticas',
   '/conectar',
-  '/ultimos-cambios',
 ]
 
 // Igual a la lista de arriba, a propósito: un presupuesto más alto que la deuda real es holgura, y
 // la holgura de un trinquete absorbe en silencio la página nueva que se publica sin snippet. Estuvo
 // en 10 sobre una deuda de 7 hasta el 2026-11-23.
-const MESSAGE_TITLE_OVER_BUDGET = 4
+const MESSAGE_TITLE_OVER_BUDGET = 2
 
 /** Lo mismo para las descripciones, contra 155. **SÓLO PUEDE BAJAR**, y la lista es exacta. */
 const DEUDA_DESCRIPCION_MENSAJE = [
@@ -417,17 +424,26 @@ const DEUDA_DESCRIPCION_MENSAJE = [
   // (`redditStats.metaDescription`), el subtítulo queda intacto y la descripción nombra las tres
   // métricas que la página publica. Ninguna de las tres cifras es nueva ni inventada.
   //
-  // De las tres que quedan, `/tarjetas-de-credito-uruguay` se libera el 2026-11-30 y `/conectar` es
-  // área de cuenta y no busca a nadie. `/autos-usados-uruguay/comparar` es `noindex, follow` a
-  // propósito (lo declara su propia `useSeoMeta`), así que su descripción no llega a ningún SERP:
-  // es deuda de forma y no un defecto de clic, y por eso no se curó antes que las tres de arriba.
+  // 3 → 2 el 2026-12-01: `/tarjetas-de-credito-uruguay` (170/181/178), el primer día en que su
+  // ventana está cerrada (`tarjetas-mejores-vuelve-al-titulo`, 11-01, 30 días). Es la única de las
+  // tres que el comentario de arriba dejaba pendiente por la reserva y no por el destino de la
+  // página. No le faltaban datos —es justo lo contrario de las de noviembre—: traía las tres cifras
+  // de su propia tabla y gastaba 26 caracteres en el andamio que las presenta («contra cada
+  // tarifario» / «against each issuer tariff» / «em cada tarifário»), así que el SERP cortaba antes
+  // de «OCA 1 Metro cada $120», que es la última y la más concreta. Se va el andamio y nada más: las
+  // 23 tarjetas, la fecha de reverificación y las tres cifras quedan enteras y siguen atadas a
+  // `cardRewards.test.ts`. Quedan en 148/153/149.
+  //
+  // De las dos que quedan, `/conectar` es área de cuenta y no busca a nadie.
+  // `/autos-usados-uruguay/comparar` es `noindex, follow` a propósito (lo declara su propia
+  // `useSeoMeta`), así que su descripción no llega a ningún SERP: es deuda de forma y no un defecto
+  // de clic, y por eso no se curó antes que las de arriba.
   '/autos-usados-uruguay/comparar',
   '/conectar',
-  '/tarjetas-de-credito-uruguay',
 ]
 
 /** Igual a la lista, por el mismo motivo que el de los títulos. Estuvo en 13 sobre una deuda de 11. */
-const MESSAGE_DESCRIPTION_OVER_BUDGET = 3
+const MESSAGE_DESCRIPTION_OVER_BUDGET = 2
 
 // El conteo real del 2026-11-20, por el mismo motivo que `MEASURABLE` en `seoTitleBudget.test.ts`:
 // si el piso fuera más bajo, una página podría dejar de leerse acá sin poner nada en rojo.

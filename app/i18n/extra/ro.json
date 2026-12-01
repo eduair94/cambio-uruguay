@@ -1920,6 +1920,7 @@
     "teletrabajo": "Legea privind munca la distanță (Uruguay)",
     "usedCarRisks": "Mașini cu datorii sau daune provocate de accidente",
     "usedCarMarketReport": "Raportul pieței de mașini second-hand",
+    "motoMarketReport": "Raport de piață pentru motociclete second-hand",
     "usedCarValuation": "Cât valorează mașina mea?",
     "patenteCalculator": "Calculator de impozit pe vehicule",
     "valuationComparison": "Instrumente de evaluare auto comparate",
@@ -2011,7 +2012,7 @@
     "sell": "Vinde",
     "empty": "Nicio modificare nu corespunde încă acestor filtre.",
     "error": "Nu am putut actualiza cele mai recente modificări. Vom încerca din nou automat.",
-    "metaTitle": "Cele mai recente modificări ale cursului de schimb valutar din Uruguay, în timp real",
+    "metaTitle": "Cele mai recente modificări ale cursului de schimb, în timp real",
     "metaDescription": "Urmărește modificările reale ale cursurilor de cumpărare și vânzare de la bănci și case de schimb valutar din Uruguay, actualizate automat."
   },
   "rateAnalytics": {
@@ -2089,7 +2090,7 @@
     "housesCount": "case",
     "empty": "Nu sunt disponibile serii pentru această combinație de filtre.",
     "error": "Nu am putut încărca datele analitice. Verificați filtrele și încercați din nou.",
-    "metaTitle": "Analiza dolarului și cursurile de schimb orare în Uruguay",
+    "metaTitle": "Analiza dolarului: cursuri de schimb orare",
     "metaDescription": "Analizează ratele de schimb orare și pe perioade, compară casele pe departamente și calculează cum evoluează puterea ta de cumpărare."
   },
   "chairMarket": {

@@ -1920,6 +1920,7 @@
     "teletrabajo": "Etätyölaki (Uruguay)",
     "usedCarRisks": "Autot, joissa on velkaa tai kolarivaurioita",
     "usedCarMarketReport": "Käytettyjen autojen markkinaraportti",
+    "motoMarketReport": "Käytettyjen moottoripyörien markkinaraportti",
     "usedCarValuation": "Paljonko autoni on arvoinen?",
     "patenteCalculator": "Ajoneuvoverolaskuri",
     "valuationComparison": "Autojen arviointityökalujen vertailu",
@@ -2011,7 +2012,7 @@
     "sell": "Myydä",
     "empty": "Näitä suodattimia vastaavia muutoksia ei vielä ole.",
     "error": "Emme voineet päivittää viimeisimpiä muutoksia. Yritämme uudelleen automaattisesti.",
-    "metaTitle": "Viimeisimmät valuuttakurssimuutokset Uruguayssa, reaaliajassa",
+    "metaTitle": "Viimeisimmät valuuttakurssimuutokset reaaliajassa",
     "metaDescription": "Seuraa Uruguayn pankkien ja valuutanvaihtopaikkojen todellisia osto- ja myyntikurssien muutoksia, jotka päivittyvät automaattisesti."
   },
   "rateAnalytics": {
@@ -2089,7 +2090,7 @@
     "housesCount": "talot",
     "empty": "Tälle suodatinyhdistelmälle ei ole saatavilla sarjoja.",
     "error": "Analytiikan lataaminen epäonnistui. Tarkista suodattimet ja yritä uudelleen.",
-    "metaTitle": "Dollarin analytiikka ja tuntikohtaiset valuuttakurssit Uruguayssa",
+    "metaTitle": "Dollarin analytiikka: tuntikohtaiset valuuttakurssit",
     "metaDescription": "Analysoi tunti- ja jaksokohtaisia valuuttakursseja, vertaile taloja osastojen mukaan ja laske ostovoimasi kehitys."
   },
   "chairMarket": {

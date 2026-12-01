@@ -132,35 +132,48 @@ function readTools(): ToolReading {
 
 /**
  * Las herramientas cuyo título pasa de 60 con la marca. **SÓLO PUEDE BAJAR**, y la lista es exacta.
+ *
+ * PAGADO EL 2026-12-01, los cinco. El pozo nació el 2026-11-20 con su deuda entera porque
+ * `utils/tools.ts` lo editaba otra rama ese día, y las cinco redacciones quedaron escritas en el
+ * comentario de arriba esperando que venciera la reserva de las dos de finanzas (2026-11-29). Las
+ * cinco se arreglaron con un `seo-title` en el `<ToolShell>` y NO tocando el catálogo: `tool.title`
+ * es también el `<h1>`, la tarjeta del hub y el texto de compartir, y los dos títulos largos
+ * —plazo fijo y préstamos— son los que el experimento del 2026-10-31 escribió a propósito para
+ * nombrar la pizarra de cada banco y la cuota de cada prestamista. Lo que el SERP cortaba era la
+ * línea, no la promesa de la página, así que se acortó la línea y la página quedó igual.
+ *
+ * El comentario va DENTRO de la lista por lo que `DEUDA_SIN_ENLACE` en `enlacesDeContexto.test.ts`
+ * deja escrito: `classes/revenueplan/debtFree.ts::parseStringList` corta en el primer `\n]`, y
+ * prettier aplasta a una sola línea cualquier array que entre en 100 columnas salvo los que llevan
+ * un comentario.
  */
 const DEUDA_TITULO_HERRAMIENTA = [
-  // Nació el 2026-11-20 con su deuda entera: `utils/tools.ts` lo editaba otra rama ese día. Los
-  // títulos propuestos están en el comentario de arriba. Las dos primeras están reservadas hasta el
-  // 2026-11-29; las otras tres, libres.
+  // POZO PAGADO el 2026-12-01: ninguna herramienta hereda del catálogo un título que el SERP corte.
   //
-  // El comentario va DENTRO de la lista por lo que `DEUDA_SIN_ENLACE` en `enlacesDeContexto.test.ts`
-  // deja escrito: `classes/revenueplan/debtFree.ts::parseStringList` corta en el primer `\n]`, y
-  // prettier aplasta a una sola línea cualquier array que entre en 100 columnas salvo los que llevan
-  // un comentario.
-  '/herramientas/calculadora-plazo-fijo',
-  '/herramientas/calculadora-prestamo',
-  '/herramientas/costo-real-de-invertir-afuera',
-  '/herramientas/calculadora-presupuesto-viaje',
-  '/herramientas/calculadora-propinas',
+  // Esa marca literal es la que `classes/revenueplan/debtFree.ts::parseStringList` busca para
+  // distinguir «este pozo se terminó» de su propio modo de fallar, que es devolver `[]` cuando no
+  // entiende la forma de la lista: sin la marca, una lista vacía sigue tirando excepción, porque un
+  // `const` renombrado tiene que romper el informe y no vaciarlo en silencio. Y el nombre va sin
+  // anotación de tipo a propósito: ese lector busca `const <NOMBRE> = [` literal.
 ]
 
-const TOOL_TITLE_OVER_BUDGET = 5
+const TOOL_TITLE_OVER_BUDGET = 0
 
-/** Lo mismo para las descripciones, contra 155. */
+/**
+ * Lo mismo para las descripciones, contra 155.
+ *
+ * PAGADO EL 2026-12-01, las tres, con un `seo-description` en el `<ToolShell>` por el mismo motivo:
+ * `tool.description` es además el subtítulo de la tarjeta y el párrafo bajo el `<h1>`, donde no hay
+ * límite de 155 y el texto largo informa. Ninguna de las tres redacciones nuevas agrega una cifra:
+ * son el mismo dato que ya publicaba cada página (la franquicia anual de USD 800 con su fuente, el
+ * IVA/arancel/tasa consular, los instrumentos del IRPF de rentas de capital), dicho más corto.
+ */
 const DEUDA_DESCRIPCION_HERRAMIENTA = [
-  // Nació el 2026-11-20 con su deuda entera, por el mismo motivo. Las dos de impuestos están
-  // reservadas hasta el 2026-11-30; `costo-real-de-invertir-afuera` está libre.
-  '/herramientas/calculadora-impuestos-importacion',
-  '/herramientas/calculadora-impuestos-inversiones',
-  '/herramientas/costo-real-de-invertir-afuera',
+  // POZO PAGADO el 2026-12-01: ninguna herramienta hereda del catálogo una descripción pasada de
+  // 155 caracteres. La marca y la falta de anotación de tipo son por lo mismo que arriba.
 ]
 
-const TOOL_DESCRIPTION_OVER_BUDGET = 3
+const TOOL_DESCRIPTION_OVER_BUDGET = 0
 
 // El conteo real del 2026-11-20: una herramienta que pasa a un `:seo-title=` dinámico sale de este
 // pozo, y el número lo delata si nadie la mide en otro lado.
