@@ -13,8 +13,18 @@ import type { RentalZoneResponse } from '../../utils/rentalZoneTypes'
 /** The page's selects are VSelect/VAutocomplete: their input is the combobox, the option is in
  *  the menu that opens from it. */
 async function choose(scope: Locator, label: string, option: string) {
-  await scope.getByRole('combobox', { name: label, exact: true }).click()
+  await openSelect(scope, scope.getByRole('combobox', { name: label, exact: true }))
   await pickOption(scope.page(), option)
+}
+
+/** Opens a VSelect from its arrow: the combobox input sits under the chosen text, which takes the
+ *  click (Playwright reports it as intercepted). */
+async function openSelect(scope: Locator, combobox: Locator) {
+  await scope
+    .locator('.v-select, .v-autocomplete')
+    .filter({ has: combobox })
+    .locator('.v-field__append-inner')
+    .click()
 }
 
 test.use({ serviceWorkers: 'block', extraHTTPHeaders: { 'Accept-Language': 'es-UY,es;q=0.9' } })
@@ -218,7 +228,7 @@ test('filters, chart drilldown, currency and local income comparison stay consis
   await expect(
     estimator.getByRole('combobox', { name: 'Barrio o zona', exact: true })
   ).toBeDisabled()
-  await expect(estimator.getByRole('alert')).toHaveCount(0)
+  await expect(estimator.locator('.rent-estimator__field-error')).toHaveCount(0)
   expect(analysisRequests.every(url => url.searchParams.get('type') === 'apartamento')).toBe(true)
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
     'href',
@@ -291,7 +301,9 @@ test('estimator surfaces and retries a parent facet failure without a duplicate 
   })
   const estimator = page.getByTestId('rental-price-estimator')
   const neighborhood = estimator.getByRole('combobox', { name: 'Barrio o zona', exact: true })
-  await expect(estimator.getByRole('alert')).toContainText('No pudimos cargar las zonas')
+  await expect(estimator.locator('.rent-estimator__field-error')).toContainText(
+    'No pudimos cargar las zonas'
+  )
   await expect(neighborhood).toBeDisabled()
   await expect(
     estimator.getByRole('button', { name: 'Comparar con avisos similares' })
@@ -299,7 +311,7 @@ test('estimator surfaces and retries a parent facet failure without a duplicate 
   fail = false
   await estimator.getByRole('button', { name: 'Reintentar', exact: true }).click()
   await expect(page.locator('.rental-analysis__provenance')).toContainText('36 viviendas')
-  await expect(estimator.getByRole('alert')).toHaveCount(0)
+  await expect(estimator.locator('.rent-estimator__field-error')).toHaveCount(0)
   await expect(neighborhood).toBeEnabled()
   expect(requests.every(url => url.searchParams.get('type') === 'apartamento')).toBe(true)
 })
@@ -558,7 +570,7 @@ for (const [locale, heading] of [
     })
     const estimator = page.getByTestId('rental-price-estimator')
     // Department first, neighborhood second, whatever the language of their labels.
-    await estimator.getByRole('combobox').nth(1).click()
+    await openSelect(estimator, estimator.getByRole('combobox').nth(1))
     await pickOption(page, 'Cordón')
     await estimator.locator('input[name="estimator-area"]').fill('50')
     await estimator.locator('input[name="estimator-asking"]').fill('30000')

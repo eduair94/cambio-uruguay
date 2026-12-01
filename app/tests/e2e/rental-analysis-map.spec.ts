@@ -5,8 +5,18 @@ import type { RentalZoneBoundaryCollection, RentalZoneResponse } from '../../uti
 
 /** The map's controls are VSelects: their input is the combobox, the option is in the menu. */
 async function choose(scope: Locator, label: string, option: string) {
-  await scope.getByRole('combobox', { name: label, exact: true }).click()
+  await openSelect(scope, scope.getByRole('combobox', { name: label, exact: true }))
   await pickOption(scope.page(), option)
+}
+
+/** Opens a VSelect from its arrow: the combobox input sits under the chosen text, which takes the
+ *  click (Playwright reports it as intercepted). */
+async function openSelect(scope: Locator, combobox: Locator) {
+  await scope
+    .locator('.v-select, .v-autocomplete')
+    .filter({ has: combobox })
+    .locator('.v-field__append-inner')
+    .click()
 }
 
 test.use({ serviceWorkers: 'block', extraHTTPHeaders: { 'Accept-Language': 'es-UY,es;q=0.9' } })
