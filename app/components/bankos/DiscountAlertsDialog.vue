@@ -10,15 +10,20 @@
 -->
 <template>
   <div class="discount-alerts">
+    <!-- One variant and full width in both states: switching outlined→tonal and a shorter label
+         made the button change size under the finger (owner, 2026-12-01). -->
     <VBtn
       :id="triggerId"
       :prepend-icon="active ? 'mdi-bell-check' : 'mdi-bell-outline'"
-      :variant="active ? 'tonal' : 'outlined'"
+      variant="outlined"
       :color="active ? 'primary' : undefined"
+      size="large"
+      block
+      class="text-none"
       data-cta="bankos-alerts-open"
       @click="open = true"
     >
-      {{ active ? 'Avisos activados' : 'Avisarme de descuentos nuevos' }}
+      {{ active ? 'Avisos activados' : 'Avisos de descuentos nuevos' }}
     </VBtn>
     <p v-if="active && activeLabel" class="text-caption text-medium-emphasis mt-1 mb-0">
       {{ activeLabel }}
@@ -29,11 +34,18 @@
       max-width="520"
       scrollable
       :aria-labelledby="headingId"
+      @after-enter="heading?.focus({ preventScroll: true })"
       @after-leave="restoreFocus"
     >
       <VCard>
         <VCardItem>
-          <VCardTitle :id="headingId" tag="h2" class="text-h6 text-wrap">
+          <VCardTitle
+            :id="headingId"
+            ref="headingRef"
+            tag="h2"
+            tabindex="-1"
+            class="discount-alerts__heading text-h6 text-wrap"
+          >
             Avisos de descuentos nuevos
           </VCardTitle>
           <template #append>
@@ -62,7 +74,9 @@
           </template>
 
           <template v-else>
-            <p v-if="loading" role="status" class="text-medium-emphasis">Cargando tus avisos…</p>
+            <p v-if="loading && !prefs" role="status" class="text-medium-emphasis">
+              Cargando tus avisos…
+            </p>
             <template v-else-if="prefs">
               <VAlert v-if="!prefs.capabilities.accountEligible" type="info" class="mb-4">
                 Los avisos necesitan una cuenta con correo o Google, no una sesión de invitado.
@@ -73,8 +87,7 @@
 
                 <VSwitch
                   :model-value="prefs.email"
-                  :loading="saving === 'email'"
-                  :disabled="saving !== null || (!prefs.email && !emailReady)"
+                  :disabled="!prefs.email && !emailReady"
                   hide-details
                   inset
                   data-cta="bankos-alerts-email"
@@ -106,8 +119,7 @@
 
                 <VSwitch
                   :model-value="prefs.push"
-                  :loading="saving === 'push'"
-                  :disabled="saving !== null || (!prefs.push && pushBlocked)"
+                  :disabled="!prefs.push && pushBlocked"
                   hide-details
                   inset
                   data-cta="bankos-alerts-push"
@@ -123,11 +135,21 @@
                   </template>
                 </VSwitch>
                 <p v-if="pushHint" class="text-caption mb-2">{{ pushHint }}</p>
+                <!-- Quiet save state instead of a spinner inside the switch: the switch already
+                     moved, this only confirms it stuck. -->
+                <p
+                  class="discount-alerts__status text-caption text-medium-emphasis"
+                  aria-live="polite"
+                >
+                  <template v-if="savingCount">Guardando…</template>
+                  <template v-else-if="saved">
+                    <VIcon size="x-small" color="success" class="mr-1">mdi-check</VIcon>{{ saved }}
+                  </template>
+                </p>
               </fieldset>
             </template>
           </template>
 
-          <VAlert v-if="saved" type="success" class="mt-4" role="status">{{ saved }}</VAlert>
           <VAlert v-if="error" type="error" class="mt-4" role="alert">{{ error }}</VAlert>
         </VCardText>
         <VCardActions>
@@ -162,11 +184,21 @@ interface Prefs {
 const auth = useAuthStore()
 const { enablePush, getPushSupport } = usePushNotifications()
 const headingId = useId()
+// Focus lands on the title when the dialog opens (as in RentalAlertDialog): left on the overlay it
+// drew a focus ring around the whole card.
+const headingRef = ref<{ $el?: HTMLElement } | null>(null)
+const heading = computed(() => headingRef.value?.$el ?? null)
 const triggerId = useId()
 const open = ref(false)
 const prefs = ref<Prefs | null>(null)
 const loading = ref(false)
-const saving = ref<'email' | 'push' | null>(null)
+/** Writes in flight. Never disables a switch: each channel's writes queue in order. */
+const savingCount = ref(0)
+const queues: Record<'email' | 'push', Promise<unknown>> = {
+  email: Promise.resolve(),
+  push: Promise.resolve(),
+}
+const latest: Record<'email' | 'push', number> = { email: 0, push: 0 }
 const verifying = ref(false)
 const error = ref('')
 const saved = ref('')
@@ -251,43 +283,65 @@ async function load() {
   }
 }
 
+/**
+ * Optimistic: the switch moves at once, the write queues behind the channel's previous one, and
+ * only the answer to the LAST tap decides what stays on screen. A failure puts the switch back.
+ */
 async function setChannel(channel: 'email' | 'push', value: boolean) {
-  if (saving.value) return
+  if (!prefs.value) return
   error.value = ''
   saved.value = ''
-  saving.value = channel
-  try {
-    // The permission prompt must come straight from the tap (iOS drops it after an await of ours).
-    if (channel === 'push' && value) {
-      const state = await enablePush()
-      if (state !== 'granted') {
-        support.value = await getPushSupport()
-        error.value =
-          state === 'denied'
-            ? 'El navegador bloqueó las notificaciones. Habilitalas en la configuración del sitio y probá de nuevo.'
+  const before = prefs.value[channel]
+  prefs.value = { ...prefs.value, [channel]: value }
+  const ticket = ++latest[channel]
+
+  // The permission prompt must come straight from the tap (iOS drops it after an await of ours).
+  if (channel === 'push' && value) {
+    let state: Awaited<ReturnType<typeof enablePush>> | 'error'
+    try {
+      state = await enablePush()
+    } catch {
+      state = 'error'
+    }
+    if (state !== 'granted') {
+      if (ticket === latest[channel] && prefs.value) prefs.value = { ...prefs.value, push: before }
+      support.value = await getPushSupport().catch(() => support.value)
+      error.value =
+        state === 'denied'
+          ? 'El navegador bloqueó las notificaciones. Habilitalas en la configuración del sitio y probá de nuevo.'
+          : state === 'error'
+            ? 'No pudimos registrar este dispositivo. Probá de nuevo.'
             : needsInstall.value
               ? 'En iPhone, instalá el sitio (Compartir → «Agregar a inicio») para recibir notificaciones.'
               : 'Este navegador no admite notificaciones. Probá con el correo.'
-        return
-      }
+      return
     }
-    prefs.value = await call('PUT', { [channel]: value })
-    const stored = prefs.value[channel]
-    if (stored !== value) {
+  }
+
+  savingCount.value++
+  const write = queues[channel].then(() => call('PUT', { [channel]: value }))
+  queues[channel] = write.catch(() => {})
+  try {
+    const stored = await write
+    if (ticket !== latest[channel]) return
+    prefs.value = stored
+    if (stored[channel] !== value) {
       error.value = 'No se guardó el cambio. Probá de nuevo.'
       return
     }
     saved.value = value
       ? channel === 'email'
-        ? `Listo: te escribimos a ${prefs.value.capabilities.email} cuando aparezca un descuento nuevo.`
-        : 'Listo: te avisamos en este dispositivo cuando aparezca un descuento nuevo.'
+        ? `Te escribimos a ${stored.capabilities.email}.`
+        : 'Te avisamos en este dispositivo.'
       : channel === 'email'
-        ? 'Listo: no te mandamos más correos.'
-        : 'Listo: no te mandamos más notificaciones.'
+        ? 'Sin correos.'
+        : 'Sin notificaciones.'
   } catch (cause) {
+    if (ticket !== latest[channel]) return
+    if (prefs.value) prefs.value = { ...prefs.value, [channel]: before }
     error.value = ERRORS[errorCode(cause)] || 'No pudimos guardar el cambio. Probá de nuevo.'
   } finally {
-    saving.value = null
+    savingCount.value--
   }
 }
 
@@ -331,6 +385,13 @@ onMounted(() => {
 </script>
 
 <style scoped>
+.discount-alerts__heading:focus {
+  outline: none;
+}
+.discount-alerts__status {
+  min-height: 1.5em;
+  margin: 8px 0 0;
+}
 .discount-alerts__channels {
   border: 0;
   margin: 0;
