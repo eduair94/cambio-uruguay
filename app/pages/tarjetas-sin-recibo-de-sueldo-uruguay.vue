@@ -92,42 +92,42 @@
         Ninguna pide comprobante de ingresos. Todas devuelven 2 puntos de IVA en compras en Uruguay;
         lo que las separa es si suman puntos y cuánto cuestan.
       </p>
-      <VCard variant="outlined">
-        <VTable class="cu-mobile-cards np-cards__table" density="comfortable">
-          <thead>
-            <tr>
-              <th>Tarjeta</th>
-              <th>Qué piden</th>
-              <th>Costo</th>
-              <th>Puntos</th>
-              <th>Beneficio fijo</th>
-              <th>Ojo con</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="p in NO_PAYSLIP_PREPAIDS" :key="p.id">
-              <td data-label="Tarjeta" class="font-weight-medium">
-                <NuxtLink
-                  v-if="debitPath(p.debitCardId)"
-                  :to="localePath(debitPath(p.debitCardId)!)"
-                  >{{ p.name }}</NuxtLink
-                >
-                <template v-else>{{ p.name }}</template>
-                <div class="text-caption">
-                  <a :href="p.sourceUrl" target="_blank" rel="noopener noreferrer nofollow">{{
-                    p.sourceLabel
-                  }}</a>
-                </div>
-              </td>
-              <td data-label="Qué piden">{{ p.requisitos }}</td>
-              <td data-label="Costo">{{ p.costo }}</td>
-              <td data-label="Puntos">{{ p.puntos }}</td>
-              <td data-label="Beneficio fijo">{{ p.beneficioFijo }}</td>
-              <td data-label="Ojo con">{{ p.ojo }}</td>
-            </tr>
-          </tbody>
-        </VTable>
-      </VCard>
+      <div class="np-records">
+        <VCard
+          v-for="p in NO_PAYSLIP_PREPAIDS"
+          :key="p.id"
+          variant="outlined"
+          class="pa-4 pa-sm-5 np-card"
+          tag="article"
+        >
+          <h3 class="text-subtitle-1 font-weight-bold mb-3">
+            <NuxtLink v-if="debitPath(p.debitCardId)" :to="localePath(debitPath(p.debitCardId)!)">{{
+              p.name
+            }}</NuxtLink>
+            <template v-else>{{ p.name }}</template>
+          </h3>
+          <dl class="np-dl text-body-2">
+            <dt>Qué piden</dt>
+            <dd>{{ p.requisitos }}</dd>
+            <dt>Costo</dt>
+            <dd>{{ p.costo }}</dd>
+            <dt>Puntos</dt>
+            <dd>{{ p.puntos }}</dd>
+            <dt>Beneficio fijo</dt>
+            <dd>{{ p.beneficioFijo }}</dd>
+          </dl>
+          <p class="np-warn text-body-2">
+            <VIcon size="18" color="warning" aria-hidden="true">mdi-alert-circle-outline</VIcon>
+            <span><strong>Ojo:</strong> {{ p.ojo }}</span>
+          </p>
+          <p class="np-source text-caption">
+            Fuente:
+            <a :href="p.sourceUrl" target="_blank" rel="noopener noreferrer nofollow">{{
+              p.sourceLabel
+            }}</a>
+          </p>
+        </VCard>
+      </div>
       <p class="text-body-2 mt-3 mb-0">
         Las prepagas de bancos (BBVA, AlfaBROU) cobran emisión o anualidad y no publican un programa
         de beneficios propio. Si querés que el saldo rinda mientras tanto, está
@@ -256,46 +256,44 @@
         Qué acepta cada emisor en lugar del recibo, de lo que pide menos a lo que pide más. Todas
         quedan sujetas a la aprobación del emisor.
       </p>
-      <VCard variant="outlined">
-        <VTable class="cu-mobile-cards np-cards__table" density="comfortable">
-          <thead>
-            <tr>
-              <th>Tarjeta</th>
-              <th>En lugar del recibo</th>
-              <th>Qué acepta</th>
-              <th>Mínimos</th>
-              <th>Costo</th>
-              <th>Puntos</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="c in NO_PAYSLIP_CREDITS" :key="c.id">
-              <td data-label="Tarjeta" class="font-weight-medium">
-                <NuxtLink
-                  v-if="creditPath(c.programId)"
-                  :to="localePath(creditPath(c.programId)!)"
-                  >{{ c.name }}</NuxtLink
-                >
-                <template v-else>{{ c.name }}</template>
-                <div class="text-caption">
-                  <a :href="c.sourceUrl" target="_blank" rel="noopener noreferrer nofollow">{{
-                    c.sourceLabel
-                  }}</a>
-                </div>
-              </td>
-              <td data-label="En lugar del recibo" class="text-no-wrap">
-                <VChip size="x-small" variant="tonal" :color="routeColor(c.route)">{{
-                  CREDIT_ROUTE_LABELS[c.route]
-                }}</VChip>
-              </td>
-              <td data-label="Qué acepta">{{ c.acepta }}</td>
-              <td data-label="Mínimos">{{ c.minimos }}</td>
-              <td data-label="Costo">{{ c.costo }}</td>
-              <td data-label="Puntos">{{ c.puntos }}</td>
-            </tr>
-          </tbody>
-        </VTable>
-      </VCard>
+      <div class="np-records">
+        <VCard
+          v-for="c in NO_PAYSLIP_CREDITS"
+          :key="c.id"
+          variant="outlined"
+          class="pa-4 pa-sm-5 np-card"
+          tag="article"
+        >
+          <div class="d-flex flex-wrap align-center justify-space-between ga-2 mb-3">
+            <h3 class="text-subtitle-1 font-weight-bold mb-0">
+              <NuxtLink v-if="creditPath(c.programId)" :to="localePath(creditPath(c.programId)!)">{{
+                c.name
+              }}</NuxtLink>
+              <template v-else>{{ c.name }}</template>
+            </h3>
+            <VChip size="small" variant="tonal" :color="routeColor(c.route)">
+              <VIcon start size="16" aria-hidden="true">{{ routeIcon(c.route) }}</VIcon
+              >{{ CREDIT_ROUTE_LABELS[c.route] }}
+            </VChip>
+          </div>
+          <dl class="np-dl text-body-2">
+            <dt>Qué acepta</dt>
+            <dd>{{ c.acepta }}</dd>
+            <dt>Mínimos</dt>
+            <dd>{{ c.minimos }}</dd>
+            <dt>Costo</dt>
+            <dd>{{ c.costo }}</dd>
+            <dt>Puntos</dt>
+            <dd>{{ c.puntos }}</dd>
+          </dl>
+          <p class="np-source text-caption">
+            Fuente:
+            <a :href="c.sourceUrl" target="_blank" rel="noopener noreferrer nofollow">{{
+              c.sourceLabel
+            }}</a>
+          </p>
+        </VCard>
+      </div>
       <p class="text-body-2 mt-3 mb-0">
         El certificado de ingresos lo firma un contador público con tus facturas del último año; si
         todavía cobrás sin facturar, el primer paso es
@@ -343,36 +341,33 @@
         El top de tarjetas de débito, y cómo sacarlas sin sueldo
       </h2>
       <p class="text-body-2 text-medium-emphasis mb-3">
-        Las primeras {{ topDebit.length }} del
+        El mismo tier list del
         <NuxtLink :to="localePath('/tarjetas-de-debito-uruguay')"
           >ranking de tarjetas de débito</NuxtLink
-        >, que las ordena por lo que cuesta comprar en dólares, con lo que te piden si no cobrás
-        sueldo.
+        >, que las ordena por lo que cuesta comprar en dólares. Debajo, qué te piden por cada una de
+        las {{ topDebit.length }} primeras si no cobrás sueldo.
       </p>
-      <VCard variant="outlined">
-        <VTable class="cu-mobile-cards np-cards__table" density="comfortable">
-          <thead>
-            <tr>
-              <th>#</th>
-              <th>Tarjeta</th>
-              <th class="text-right">Puntaje</th>
-              <th>Sin sueldo</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="c in topDebit" :key="c.id">
-              <td data-label="#">{{ c.rank }}</td>
-              <td data-label="Tarjeta" class="font-weight-medium">
-                <NuxtLink :to="localePath(debitPath(c.id) || '/tarjetas-de-debito-uruguay')">{{
-                  c.name
-                }}</NuxtLink>
-              </td>
-              <td data-label="Puntaje" class="text-right">{{ c.overall }}/100</td>
-              <td data-label="Sin sueldo">{{ c.access }}</td>
-            </tr>
-          </tbody>
-        </VTable>
-      </VCard>
+      <RankingTierBoard :items="tierItems" aria-label="Tier list de tarjetas de débito" />
+      <h3 class="text-subtitle-1 font-weight-bold mt-6 mb-3">
+        Cómo sacar las {{ topDebit.length }} primeras sin sueldo
+      </h3>
+      <ol class="np-top">
+        <li v-for="c in topDebit" :key="c.id" class="np-top__row">
+          <span class="np-top__rank">{{ c.rank }}</span>
+          <div class="np-top__body">
+            <NuxtLink
+              class="np-top__name"
+              :to="localePath(debitPath(c.id) || '/tarjetas-de-debito-uruguay')"
+              >{{ c.name }}</NuxtLink
+            >
+            <span class="np-top__access text-body-2">{{ c.access }}</span>
+          </div>
+          <span class="np-top__score text-body-2"
+            ><strong>{{ c.overall }}</strong
+            ><span class="text-medium-emphasis">/100</span></span
+          >
+        </li>
+      </ol>
       <div class="mt-3">
         <VBtn :to="localePath('/tarjetas-de-debito-uruguay')" color="primary" variant="tonal">
           <VIcon start>mdi-trophy-outline</VIcon>Ver el ranking completo de débito
@@ -450,6 +445,7 @@ import {
   type CreditRoute,
   type ProfileId,
 } from '~/utils/cardsNoPayslip'
+import { DEBIT_REDDIT_ENTITY } from '~/utils/debitCards'
 import { cardProgramPagePath, debitCardPagePath } from '~/utils/entityPageSlugs'
 import type { FaqItem } from '~/utils/faqAnswers'
 
@@ -497,6 +493,15 @@ const debitPath = (id: string | null): string | undefined =>
 const creditPath = (id: string | null): string | undefined =>
   id ? cardProgramPagePath(id) : undefined
 
+// Every ranked card for the tier board, linked to its own page instead of the ranking's anchor.
+const tierItems = debitTop(Number.POSITIVE_INFINITY).map(c => ({
+  id: c.id,
+  name: c.name,
+  score: c.overall,
+  href: localePath(debitPath(c.id) || '/tarjetas-de-debito-uruguay'),
+  brandId: DEBIT_REDDIT_ENTITY[c.id],
+}))
+
 const ROUTE_COLORS: Record<CreditRoute, string> = {
   'sin-papeles': 'success',
   'comprobante-simple': 'success',
@@ -505,6 +510,15 @@ const ROUTE_COLORS: Record<CreditRoute, string> = {
   'no-publicado': 'grey',
 }
 const routeColor = (r: CreditRoute): string => ROUTE_COLORS[r]
+// The route is said in words and with an icon, never by the chip's colour alone.
+const ROUTE_ICONS: Record<CreditRoute, string> = {
+  'sin-papeles': 'mdi-cellphone-check',
+  'comprobante-simple': 'mdi-file-document-check-outline',
+  certificado: 'mdi-stamper',
+  garantia: 'mdi-shield-lock-outline',
+  'no-publicado': 'mdi-help-circle-outline',
+}
+const routeIcon = (r: CreditRoute): string => ROUTE_ICONS[r]
 
 const faq = computed<FaqItem[]>(() =>
   buildNoPayslipCardsFaq({
@@ -586,6 +600,80 @@ useHead({
 }
 .np-cards__table {
   font-variant-numeric: tabular-nums;
+}
+/* Records: one card per tarjeta, the same shape as the bank accounts below. A table of six
+   columns of sentences made every row a wall (owner, 2026-11-30); a record reads top to bottom. */
+.np-records {
+  display: grid;
+  gap: 12px;
+}
+.np-warn {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 12px 0 0;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: rgba(var(--v-theme-warning), 0.08);
+  line-height: 1.55;
+}
+.np-warn .v-icon {
+  margin-top: 2px;
+  flex-shrink: 0;
+}
+.np-source {
+  margin: 12px 0 0;
+  color: rgba(var(--v-theme-on-surface), 0.72);
+}
+/* The first five of the ranking, with what each one asks without a payslip. */
+.np-top {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
+  border-radius: 12px;
+  overflow: hidden;
+}
+.np-top__row {
+  display: grid;
+  grid-template-columns: 2rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px 16px;
+  padding: 14px 16px;
+}
+.np-top__row + .np-top__row {
+  border-top: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
+}
+.np-top__rank {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  background: rgba(var(--v-theme-primary), 0.12);
+  color: rgb(var(--v-theme-primary));
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.np-top__body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.np-top__name {
+  font-weight: 600;
+  text-decoration: none;
+}
+.np-top__name:hover {
+  text-decoration: var(--cu-link-hover, underline);
+}
+.np-top__access {
+  color: rgba(var(--v-theme-on-surface), 0.72);
+}
+.np-top__score {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 .np-steps,
 .np-list {

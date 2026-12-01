@@ -707,10 +707,11 @@ slot machine.
   bare `underline`, whose shorthand resets the line to a thick full-colour bar.
 - **Icons:** a link's line never runs under its icons. Inside a link a `.v-icon` is an
   inline-block, which a propagated line does not reach; Vuetify's own flex icon received it.
-- **Pointer:** the line is inked in. A hairline one pixel thick, in the text's own colour at 72 %,
-  starts a few pixels low and transparent and settles under the text in 0.24 s on `EASE_FEEDBACK`.
-  It is the engraving's register applied to type: a fine line that arrives, never the browser's
-  underline switched on. A link already underlined re-inks the same way.
+- **Pointer:** a still hairline. One pixel thick, in the text's own colour at 72 %, 0.2em under
+  the baseline, there the moment the pointer arrives. No motion: until 2026-11-30 the line slid up
+  and faded in (`cu-ink-in`), and the owner found it ugly on every link of the site. A link already
+  underlined at rest just darkens its line. A link that stands on its own as a whole row (a list of
+  "Seguí leyendo") takes no line at all: the row tints and its arrow steps forward.
 - **Touch:** nothing sticks. `:hover` stays applied after a tap, which left the title of a card
   underlined under the finger; on a screen without hover the line is not drawn at all and the
   press answers with the browser's tap highlight, tinted Action Blue.
@@ -718,12 +719,12 @@ slot machine.
 
 **The Ink Line Rule.** A page declares *which* element takes the line and nothing about the line:
 its hover rule is `text-decoration: var(--cu-link-hover, underline)`, one declaration. The token
-(`underline` with a pointer, `none` on touch), the drawing (`@keyframes cu-ink-in`) and the tap
-highlight live once in `critical.css`. Before 2026-11-30 the site had 198 hover rules, one per
-page, each switching on a bare `underline`; `tests/unit/linkHoverToken.test.ts` fails on a new
-one. The same holds at rest with `--cu-link-line` and `tests/unit/linkRestToken.test.ts`.
-Thickness, offset and colour are not a page's to set on hover — the animation holds them, and
-it sits above every declaration a page could write.
+(`underline` with a pointer, `none` on touch), the line's thickness, colour and offset, and the tap
+highlight live once in `critical.css`, as `!important` declarations in the lowest cascade layer, so
+they sit above every declaration a page could write. Before 2026-11-30 the site had 198 hover rules,
+one per page, each switching on a bare `underline`; `tests/unit/linkHoverToken.test.ts` fails on a
+new one. The same holds at rest with `--cu-link-line` and `tests/unit/linkRestToken.test.ts`, which
+also fails if a link's line is ever animated again.
 
 ### Cards / Containers
 
