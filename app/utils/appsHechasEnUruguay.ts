@@ -131,7 +131,7 @@ export const HECHAS_EN_UY_CATEGORIES: readonly HechaEnUyCategory[] = Object.free
   {
     id: 'codigo-abierto',
     label: 'Código abierto',
-    blurb: 'Para quien programa: se usa dentro de otra aplicación.',
+    blurb: 'Para quien programa: bibliotecas, herramientas y una comunidad donde contribuir.',
     icon: 'mdi-code-braces',
   },
 ])
@@ -335,6 +335,22 @@ export const HECHAS_EN_UY: readonly HechaEnUy[] = Object.freeze([
     source: 'https://pypi.org/project/firmauy/',
     verifiedAt: '2026-12-01',
     note: 'No está certificada por AGESIC: el propio proyecto pide verificar cada firma en firma.gub.uy.',
+  },
+  {
+    id: 'librecourseuy',
+    name: 'LibreCourseUY',
+    // Una comunidad y no una app: entra en «Código abierto» porque lo que ofrece es dónde y cómo
+    // contribuir. Sin el GitHub de la organización ni el Discord: la tarjeta va a su web, que los enlaza.
+    url: 'https://librecourse.uy/',
+    platforms: ['web'],
+    category: 'codigo-abierto',
+    what: 'Comunidad de código abierto sin fines de lucro para hacer la primera contribución: un directorio de proyectos y organizaciones, tareas para empezar y Gitsion, su tablero con las novedades, issues y pull requests de los proyectos de la comunidad.',
+    tagline: 'la comunidad para hacer tu primera contribución al código abierto',
+    price: 'Sin fines de lucro, con herramientas, materiales y procesos abiertos.',
+    uruguayBy: 'domicilio-en-uruguay',
+    origin: 'Su web la presenta como una comunidad de código abierto sin fines de lucro con base en Uruguay.',
+    source: 'https://librecourse.uy/',
+    verifiedAt: '2026-12-01',
   },
 ])
 
