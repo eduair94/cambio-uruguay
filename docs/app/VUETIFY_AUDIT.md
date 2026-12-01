@@ -68,8 +68,8 @@ los reemplazos.
 |---|---|---|---|
 | `<select>` | 20 | 0 | `VSelect`; `VAutocomplete` donde la lista es larga (comparación de barrios) |
 | `<textarea>` | 2 | 0 | `VTextarea` |
-| `<input>` | 40 | 9 | `VTextField`, `VCheckbox`, `VRadioGroup`. Los 9 que quedan son 8 campos trampa para bots y el combobox de la paleta de búsqueda |
-| `<button>` | 100 | 43 | `VBtn`; `VChipGroup` o `VBtnToggle` donde era un grupo con uno elegido. 42 se quedan con motivo (ver 4) y 1 falta |
+| `<input>` | 40 | 10 | `VTextField`, `VCheckbox`, `VRadioGroup`. Los 10 que quedan son 8 campos trampa para bots y dos combobox propios (la paleta de búsqueda y la dirección de referencia) |
+| `<button>` | 100 | 44 | `VBtn`; `VChipGroup` o `VBtnToggle` donde era un grupo con uno elegido. 43 se quedan con motivo (ver 4) y 1 falta |
 | `<table>` | 126 | 105 | 21 pasaron a `VTable` o `VDataTable`. Las demás ya se apilan con `cu-mobile-cards`: son deuda de marcado, no de comportamiento |
 | estrellas dibujadas | 9 lugares | 0 | `VRating` de sólo lectura, con medias estrellas |
 | `<meter>`, pestañas, esqueletos a mano | 4 | 0 | `VProgressLinear`, `VTabs`, `VSkeletonLoader` |
@@ -151,14 +151,47 @@ Qué se hizo con las 31 páginas donde algo se deslizaba o se cortaba:
 
 `/tiendas-online-uruguay` se probó como `VDataTable` y se devolvió a `TableTools` con
 `cu-stack-md`: `VDataTable` trae búsqueda y orden, pero no los filtros por columna que la página ya
-ofrecía. Un `VDataTable` con esos filtros es trabajo aparte (ver 6).
+ofrecía. Un `VDataTable` con esos filtros es trabajo aparte (ver 7).
 
 Dos causas que no eran una tabla: `/privacidad` se ensanchaba 14 px por una URL escrita como texto de
 un enlace (una palabra sin punto de corte), y las celdas cortadas de monotributo y de sueldo líquido
 eran rótulos de tarjeta más anchos que la tarjeta; se acortó el rótulo, el encabezado de la columna
 conserva el texto entero.
 
-## 6. Qué falta
+## 6. Lo que encontró la suite e2e después del merge
+
+La suite e2e (Playwright) no bloquea el merge y termina unos 25 minutos después. El barrido pasó
+lint, los tests unitarios y una pasada en navegador por las 73 páginas tocadas, se publicó, y la
+suite le encontró después nueve fallas nuevas. Cuatro eran defectos de la página; las otras, specs
+que seguían buscando el control de antes. Todo quedó arreglado el mismo día (#514, #515, #519), y
+la suite terminó con menos fallas que antes del barrido (16 contra 21, ninguna atribuible).
+
+Los cuatro defectos, que son las cuatro cosas a mirar en el próximo reemplazo:
+
+- **Un `VSelect` con modelo `''` esconde su placeholder.** Para Vuetify una cadena vacía ya es una
+  elección. El estimador de alquileres dejó de mostrar «Elegí un barrio» y «Cargando zonas…»; el
+  `<select>` nativo lo mostraba con su `<option value="">`. El modelo vacío se pasa como `null`.
+- **Tres `VBtn size="large"` en fila no bajan de unos 82 px cada uno.** A 320 px las respuestas de
+  la encuesta de `/alquileres-uruguay` hacían la tarjeta 16 px más ancha que su columna. La pasada
+  en navegador medía a 390 px y no lo vio; el spec mide a 320.
+- **`VTextField` pone el `role` en el `<input>` y también en su envoltorio.** El campo «Dirección
+  o esquina», un combobox ARIA propio, quedó con dos combobox, uno sin `aria-expanded`. Volvió a
+  ser un `<input>` nativo y está en `KEEP`.
+- **Una tabla que sólo existe con datos del visitante no la ve ninguna medición.** La comparación
+  de «Mis guardados» (una columna de 190 px por vivienda: 726 px en una pantalla de 333) no entra
+  en el test de plantillas, porque sus columnas salen de un `v-for`, ni en el rastreo de
+  producción, porque sólo aparece al guardar propiedades. Ahora es una tarjeta por propiedad por
+  debajo de 960 px.
+
+Por eso un cambio de controles o de disposición en páginas con spec e2e se abre en borrador: el
+borrador corre la suite y no se mergea solo. Se comparan sus fallas con las de la corrida anterior
+(la suite tiene fallas viejas, así que el total no dice nada) y recién entonces se pasa a listo.
+
+Para ver una página como la ve un visitante nuevo, y no con las preferencias guardadas de quien
+mide, sirve un contexto de navegador limpio (incógnito): ahí aparece la encuesta que el propio
+perfil tiene pospuesta, y se pueden guardar propiedades sin tocar los datos de nadie.
+
+## 7. Qué falta
 
 - **105 `<table>` nativas** en 67 archivos. Casi todas ya llevan `cu-mobile-cards` y se apilan bien;
   pasarlas a `VTable` es parejar el marcado (relleno, líneas, densidad). Las de registros largos
