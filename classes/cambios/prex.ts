@@ -773,11 +773,18 @@ class CambioPrex extends Cambio {
     // BRL (que no existe del lado público). Sin dispositivo autorizado (409) la
     // corrida sigue con lo de siempre: ARS sin compra y sin fila BRL.
     let mobileToken: string | null = null;
-    try {
-      const mobile = await this.loginMobile();
-      if (mobile && "token" in mobile) mobileToken = mobile.token;
-    } catch (error) {
-      console.error("Error logging into the Prex mobile API:", error);
+    // Prex bloquea países: un proxy sorteado en un país bloqueado contesta 403
+    // (o 1015 si está gastado). Se reintenta con otro proxy; un 409 no cambia
+    // porque es el dispositivo el que necesita autorización.
+    for (let attempt = 0; attempt < 4 && !mobileToken; attempt++) {
+      if (attempt > 0) await this.resolveProxy();
+      try {
+        const mobile = await this.loginMobile();
+        if (mobile && "token" in mobile) mobileToken = mobile.token;
+        else if (mobile) break;
+      } catch (error) {
+        console.error("Error logging into the Prex mobile API:", error);
+      }
     }
 
     const arsRow = ar ? prexArsRow(ar.cotArg, ar.cotUy) : null;
