@@ -2,6 +2,8 @@
 // No Vue, no I/O, no Firebase — the scheduled task (server/tasks/bankos/alerts.ts) supplies the
 // catalog, the stored state and the sender, so every decision here is unit-testable.
 
+import { renderEmail, type EmailBlock } from './emailTemplate'
+
 /** Stable identity of one discount: an issuer discounting a brand. */
 export function discountPairKey(bankId: string, brandId: string): string {
   return `${bankId}::${brandId}`
@@ -138,15 +140,6 @@ export function emailGroups(
     .filter(g => g.items.length > 0)
 }
 
-function esc(value: string): string {
-  return value
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#39;')
-}
-
 /** Bounded, single-line text out of catalog data (third-party input). */
 function plainText(value: string, max = 240): string {
   const flat = value.replace(/\s+/g, ' ').trim()
@@ -174,51 +167,41 @@ export function bankosAlertEmail(
   const pageUrl = `${origin}${BANKOS_ALERT_PAGE}`
   const bankUrl = (bankId: string) => `${pageUrl}?banco=${encodeURIComponent(bankId)}`
 
-  const htmlGroups = groups
-    .map(g => {
-      const rows = g.items
-        .map(
-          i =>
-            `<li style="margin:0 0 8px"><strong>${esc(plainText(i.brand, 80))}</strong>${
-              i.text ? `<br><span style="color:#444">${esc(plainText(i.text))}</span>` : ''
-            }</li>`
-        )
-        .join('')
-      const more = g.more ? `<p style="margin:0 0 8px">Y ${g.more} más.</p>` : ''
-      return (
-        `<h2 style="font-size:18px;margin:24px 0 8px">${esc(g.bankName)}</h2>` +
-        `<ul style="padding-left:20px;margin:0 0 8px">${rows}</ul>${more}` +
-        `<p style="margin:0"><a href="${esc(bankUrl(g.bankId))}">Ver los descuentos de ${esc(g.bankName)} en el mapa</a></p>`
-      )
-    })
-    .join('')
-
+  const lead =
+    'Aparecieron descuentos que ayer no estaban, para tarjetas que marcaste en Cambio Uruguay.'
   const intro =
-    'Aparecieron descuentos que ayer no estaban, para tarjetas que marcaste en Cambio Uruguay. ' +
+    `${lead} ` +
     'El texto de cada descuento es el que publica el emisor: confirmá condiciones y topes antes de pagar.'
-  const html =
-    `<!doctype html><html lang="es"><body style="font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;line-height:1.5;color:#111;max-width:600px;margin:0 auto;padding:16px">` +
-    `<h1 style="font-size:22px;margin:0 0 8px">${esc(subject)}</h1><p style="margin:0 0 8px">${esc(intro)}</p>${htmlGroups}` +
-    `<hr style="margin:24px 0;border:0;border-top:1px solid #ddd"><p style="font-size:13px;color:#555;margin:0">` +
-    `Recibís este correo porque activaste los avisos de descuentos nuevos en <a href="${esc(pageUrl)}">cambio-uruguay.com</a>. ` +
-    `<a href="${esc(unsubscribeUrl)}">Dejar de recibir estos correos</a>.</p></body></html>`
-
-  const text = [
-    subject,
-    '',
+  const blocks: EmailBlock[] = groups.flatMap((g): EmailBlock[] => [
+    { type: 'heading', text: g.bankName },
+    {
+      type: 'list',
+      items: g.items.map(i => {
+        const brand = { text: plainText(i.brand, 80), strong: true }
+        return i.text ? [brand, `: ${plainText(i.text)}`] : [brand]
+      }),
+    },
+    ...(g.more ? [{ type: 'paragraph' as const, content: `Y ${g.more} más.` }] : []),
+    {
+      type: 'paragraph',
+      content: { text: `Ver los descuentos de ${g.bankName} en el mapa`, href: bankUrl(g.bankId) },
+    },
+  ])
+  const { html, text } = renderEmail({
+    lang: 'es',
+    preheader: lead,
+    title: subject,
     intro,
-    ...groups.flatMap(g => [
-      '',
-      g.bankName.toUpperCase(),
-      ...g.items.map(i =>
-        i.text ? `- ${plainText(i.brand, 80)}: ${plainText(i.text)}` : `- ${plainText(i.brand, 80)}`
-      ),
-      ...(g.more ? [`Y ${g.more} más.`] : []),
-      bankUrl(g.bankId),
-    ]),
-    '',
-    `Dejar de recibir estos correos: ${unsubscribeUrl}`,
-  ].join('\n')
+    blocks,
+    footer: {
+      reason: [
+        'Recibís este correo porque activaste los avisos de descuentos nuevos en ',
+        { text: 'cambio-uruguay.com', href: pageUrl },
+        '.',
+      ],
+      unsubscribe: { href: unsubscribeUrl, label: 'Dejar de recibir estos correos' },
+    },
+  })
 
   return { subject, html, text, listUnsubscribeUrl: unsubscribeUrl }
 }

@@ -8,6 +8,8 @@
 //     llegaba: el dominio no estaba autenticado. Este correo es el que hay que ver en la bandeja de
 //     admin@ una vez por mes; si deja de aparecer, el correo del sitio está roto aunque el job diga 0.
 
+import { renderEmail } from "../email/template";
+
 export interface MailHealthMessage {
   subject: string;
   text: string;
@@ -39,6 +41,18 @@ export function mailHealthMessage(now: Date): MailHealthMessage {
     "Lo manda una vez por mes el job currency-mail-health (sync_mail_health.ts).",
   ];
   const text = lines.join("\n");
-  const html = lines.map((line) => (line ? `<p>${line}</p>` : "")).join("");
+  // El HTML lo dibuja la plantilla única de los correos del sitio: esta prueba es además la muestra
+  // mensual de cómo se ve un correo del sitio en la bandeja.
+  const { html } = renderEmail({
+    lang: "es",
+    preheader: `${lines[0]} ${lines[1]}`,
+    title: "Prueba mensual del correo del sitio",
+    intro: `${lines[0]} ${lines[1]}`,
+    blocks: [
+      { type: "paragraph", content: lines[3] },
+      { type: "list", ordered: true, items: lines.slice(4, 7).map((line) => line.replace(/^\d+\.\s*/, "")) },
+    ],
+    footer: { reason: lines[8] },
+  });
   return { subject, text, html };
 }

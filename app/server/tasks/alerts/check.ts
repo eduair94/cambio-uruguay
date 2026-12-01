@@ -8,14 +8,9 @@ import { sendTelegram } from '../../utils/telegram'
 import { adminAuth } from '../../utils/firebaseAdmin'
 import { runAlertsCheck } from '../../utils/alertRunner'
 import { rateAlertUnsubscribeToken } from '../../utils/rateAlertUnsubscribe'
+import { rateAlertEmail } from '../../../utils/transactionalEmails'
 
 const ORIGIN = 'https://cambio-uruguay.com'
-// Same entities as the rental-alert emails (rentalAlertDelivery.ts).
-const escapeHtml = (value: string) =>
-  value.replace(
-    /[&<>"']/g,
-    char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]!
-  )
 
 export default defineTask({
   meta: { name: 'alerts:check', description: 'Evaluate rate alerts and notify (push + email)' },
@@ -62,12 +57,15 @@ export default defineTask({
       email: async (to, subject, text, alertId) => {
         const token = await rateAlertUnsubscribeToken(alertId).catch(() => null)
         const cancelUrl = token ? `${ORIGIN}/api/alerts/unsubscribe?token=${token}` : null
-        const account = `${ORIGIN}/cuenta?tab=alerts`
+        const mail = rateAlertEmail({
+          subject,
+          body: text,
+          accountUrl: `${ORIGIN}/cuenta?tab=alerts`,
+          cancelUrl,
+        })
         await sendMail({
           to,
-          subject,
-          text: `${text}\n\nVer mis alertas: ${account}${cancelUrl ? `\nDejar de recibir esta alerta por correo: ${cancelUrl}` : ''}`,
-          html: `<p>${escapeHtml(text)}</p><p><a href="${account}">Ver mis alertas</a></p>${cancelUrl ? `<p><a href="${cancelUrl}">Dejar de recibir esta alerta por correo</a></p>` : ''}`,
+          ...mail,
           ...(cancelUrl ? { listUnsubscribeUrl: cancelUrl } : {}),
         })
       },

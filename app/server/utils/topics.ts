@@ -11,6 +11,7 @@ import {
   type AumJub2027,
   type AumJubEstado,
 } from '../../utils/aumentoJubilaciones'
+import { renderEmail } from '../../utils/emailTemplate'
 import type { BuiltEmail, NewsletterLang } from './newsletter'
 
 export const TOPIC_IDS = ['aumento-jubilaciones-2027'] as const
@@ -49,14 +50,6 @@ export function localePrefix(lang: NewsletterLang): string {
   return lang === 'en' || lang === 'pt' ? `/${lang}` : ''
 }
 
-function esc(s: string): string {
-  return s
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-}
-
 const TOPIC_NAME: Record<TopicId, Record<NewsletterLang, string>> = {
   'aumento-jubilaciones-2027': {
     es: 'el aumento de las jubilaciones de 2027',
@@ -67,41 +60,29 @@ const TOPIC_NAME: Record<TopicId, Record<NewsletterLang, string>> = {
 
 const CONFIRM: Record<
   NewsletterLang,
-  { subject: string; body: string; cta: string; ignore: string }
+  { subject: string; heading: string; body: string; cta: string; ignore: string }
 > = {
   es: {
     subject: 'Confirmá el aviso — Cambio Uruguay',
+    heading: 'Confirmá el aviso',
     body: 'Confirmá y te escribimos una sola vez cuando salga {topic}. No te suscribe al newsletter.',
     cta: 'Confirmar el aviso',
     ignore: 'Si no fuiste vos, ignorá este correo: sin confirmar no te escribimos.',
   },
   en: {
     subject: 'Confirm your notice — Cambio Uruguay',
+    heading: 'Confirm your notice',
     body: 'Confirm and we will email you once when {topic} is published. This does not subscribe you to the newsletter.',
     cta: 'Confirm the notice',
     ignore: "If this wasn't you, ignore this email: without confirmation we won't write.",
   },
   pt: {
     subject: 'Confirme o aviso — Cambio Uruguay',
+    heading: 'Confirme o aviso',
     body: 'Confirme e escrevemos uma única vez quando sair {topic}. Não inscreve você na newsletter.',
     cta: 'Confirmar o aviso',
     ignore: 'Se não foi você, ignore este e-mail: sem confirmação não escrevemos.',
   },
-}
-
-function frame(lang: NewsletterLang, inner: string): string {
-  return `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"></head>
-<body style="margin:0;background:#f4f5f7;font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="padding:24px 0;"><tr><td align="center">
-<table role="presentation" width="560" cellpadding="0" cellspacing="0" style="max-width:560px;background:#fff;border-radius:12px;overflow:hidden;">
-  <tr><td style="background:linear-gradient(135deg,#16c784,#2f81f7);padding:20px 24px;color:#fff;font-size:20px;font-weight:800;letter-spacing:1px;">CAMBIO $ URUGUAY</td></tr>
-  <tr><td style="padding:28px 24px;color:#333;">${inner}</td></tr>
-</table>
-</td></tr></table></body></html>`
-}
-
-function button(url: string, label: string): string {
-  return `<div style="text-align:center;margin:22px 0 0;"><a href="${esc(url)}" style="display:inline-block;background:#16c784;color:#fff;text-decoration:none;padding:13px 28px;border-radius:8px;font-weight:700;">${esc(label)}</a></div>`
 }
 
 export function buildTopicConfirmEmail(
@@ -111,12 +92,15 @@ export function buildTopicConfirmEmail(
 ): BuiltEmail {
   const C = CONFIRM[lang] ?? CONFIRM.es
   const body = C.body.replace('{topic}', TOPIC_NAME[topic][lang])
-  const html = frame(
+  const { html, text } = renderEmail({
     lang,
-    `<p style="font-size:15px;line-height:1.6;margin:0;">${esc(body)}</p>${button(confirmUrl, C.cta)}
-    <p style="font-size:12px;color:#999;margin:24px 0 0;">${esc(C.ignore)}</p>`
-  )
-  return { subject: C.subject, html, text: `${body}\n\n${confirmUrl}\n\n${C.ignore}` }
+    preheader: body,
+    title: C.heading,
+    intro: body,
+    cta: { href: confirmUrl, label: C.cta },
+    footer: { reason: C.ignore },
+  })
+  return { subject: C.subject, html, text }
 }
 
 /** El correo del dato. Los números salen del mismo catálogo que la guía. */
@@ -172,14 +156,13 @@ export function buildTopicNoticeEmail(
     },
   }[lang]
   void topic
-  const html = frame(
+  const { html, text } = renderEmail({
     lang,
-    `<p style="font-size:15px;line-height:1.6;margin:0;">${esc(copy.body)}</p>${button(pageUrl, copy.cta)}
-    <p style="font-size:12px;color:#999;margin:24px 0 0;">${esc(copy.foot)} <a href="${esc(unsubUrl)}" style="color:#999;">${esc(copy.unsub)}</a></p>`
-  )
-  return {
-    subject: copy.subject,
-    html,
-    text: `${copy.body}\n\n${pageUrl}\n\n${copy.foot}\n${copy.unsub}: ${unsubUrl}`,
-  }
+    preheader: copy.body,
+    title: copy.subject,
+    intro: copy.body,
+    cta: { href: pageUrl, label: copy.cta },
+    footer: { reason: copy.foot, unsubscribe: { href: unsubUrl, label: copy.unsub } },
+  })
+  return { subject: copy.subject, html, text }
 }

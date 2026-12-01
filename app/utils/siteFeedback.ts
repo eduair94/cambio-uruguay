@@ -14,6 +14,7 @@
 // the private message. See `reviewAskFor`.
 
 import { adDensityForPath, normalizeAdPath } from './ads'
+import { renderEmail } from './emailTemplate'
 
 export const FEEDBACK_KINDS = ['suggestion', 'bug', 'praise', 'helpful'] as const
 export type FeedbackKind = (typeof FEEDBACK_KINDS)[number]
@@ -260,14 +261,6 @@ const KIND_LABEL: Record<FeedbackKind, string> = {
   helpful: 'Respuesta a "¿Te sirvió?"',
 }
 
-const escapeHtml = (text: string) =>
-  text
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#39;')
-
 /** The email the owner receives. Plain data, escaped: the message is untrusted input. */
 export function feedbackEmail(
   record: FeedbackRecord,
@@ -300,15 +293,21 @@ export function feedbackEmail(
       ['Navegador', (opts.userAgent ?? '—').slice(0, 300)]
     )
   }
-  const text = `${record.message}\n\n${rows.map(([k, v]) => `${k}: ${v}`).join('\n')}\n`
-  const html = `<div style="font-family:system-ui,sans-serif;font-size:15px;line-height:1.5;color:#111">
-<p style="white-space:pre-wrap;margin:0 0 20px">${escapeHtml(record.message)}</p>
-<table style="border-collapse:collapse;font-size:13px;color:#333">${rows
-    .map(
-      ([k, v]) =>
-        `<tr><td style="padding:2px 12px 2px 0;color:#666;vertical-align:top">${escapeHtml(k)}</td><td style="padding:2px 0">${escapeHtml(v)}</td></tr>`
-    )
-    .join('')}</table>
-</div>`
+  // The message is untrusted input: the template escapes it (and every fact) and keeps its lines.
+  const { html, text } = renderEmail({
+    lang: 'es',
+    preheader: record.message.replace(/\s+/g, ' ').trim().slice(0, 140) || url,
+    title: `${label}${helpful}`,
+    blocks: [
+      ...(record.message
+        ? [{ type: 'paragraph' as const, content: record.message, preserveLines: true }]
+        : []),
+      { type: 'facts', rows },
+    ],
+    footer: {
+      reason:
+        'Te llega porque alguien dejó un mensaje en el buzón de opiniones de cambio-uruguay.com.',
+    },
+  })
   return { subject, text, html }
 }

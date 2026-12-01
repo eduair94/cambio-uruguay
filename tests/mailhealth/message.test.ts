@@ -18,7 +18,10 @@ describe("prueba mensual del correo del sitio", () => {
     const { text, html } = mailHealthMessage(new Date("2026-12-01T13:23:00Z"));
     expect(text).toMatch(/90 días/);
     expect(text).toMatch(/DKIM/);
-    expect(html).toContain("<p>");
+    // El HTML es el de la plantilla única de los correos del sitio (classes/email/template.ts).
+    expect(html).toContain('class="cu-container"');
+    expect(html).toContain("90 días");
+    expect(html).toContain("<ol ");
   });
 
   // Brevo vence la clave tras 90 días sin enviar: el envío tiene que ser al menos mensual, y el job
