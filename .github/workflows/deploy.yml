@@ -527,6 +527,15 @@ jobs:
         run: |
           gh pr merge "$PR" --repo "$GITHUB_REPOSITORY" --squash --delete-branch \
             --match-head-commit "$HEAD_SHA"
+      # El merge con el GITHUB_TOKEN no dispara `on: push` ni `workflow_run`, así que skill.yml no
+      # se enteraba y el .zip del Agent Skill quedaba viejo hasta el cron diario (1/12/2026).
+      # workflow_dispatch es lo único que ese token puede lanzar.
+      - name: Dispatch Agent Skill zip
+        run: |
+          if gh pr diff "$PR" --repo "$GITHUB_REPOSITORY" --name-only \
+            | grep -qE '^(skills/|plugins/|\.claude-plugin/|\.github/workflows/skill\.yml$)'; then
+            gh workflow run skill.yml --repo "$GITHUB_REPOSITORY" --ref main
+          fi
       # El grupo `production-deploy` admite UN run pendiente: el que llega después reemplaza al que
       # espera. Pasó el mismo día en que nació este job: los dispatch de #38 y #35 quedaron en cola
       # y un push de otra sesión que sólo tocaba el backend los canceló, así que el frontend no se
