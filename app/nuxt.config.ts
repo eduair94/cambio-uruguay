@@ -1665,6 +1665,9 @@ export default defineNuxtConfig({
     // Token compartido con la API (`API_ADMIN_TOKEN` del backend) para las rutas /admin/* de las
     // claves de empresas (server/utils/apiAdmin.ts). Sólo servidor; se hornea en el build.
     apiAdminToken: process.env.NUXT_API_ADMIN_TOKEN || '',
+    // Firma de la prueba de trabajo de los formularios públicos que mandan correo (alertas sin
+    // cuenta, server/utils/proofOfWork.ts). Sin valor propio se deriva de apiAdminToken.
+    botCheckSecret: process.env.NUXT_BOT_CHECK_SECRET || '',
     // Comma-separated emails allowed to read /api/search-console (the private Search Console
     // dashboard). Baked from .env at build like everything else here — pm2's runtime env is empty,
     // so a process.env read would be undefined in prod. UNSET MEANS THE ROUTE 503s, on purpose:

@@ -13,6 +13,19 @@ export interface AlertDoc {
   lastFiredAt: Date | null
   /** One-click email unsubscribe (RFC 8058). Minted with the first email; never sent to clients. */
   unsubscribeToken?: string
+  /**
+   * Alerta sin cuenta (server/utils/guestAlerts.ts): el correo que la pidió y confirmó. `uid` es
+   * entonces `email:<hash>`, que ningún uid de Firebase puede tomar. Nunca sale a un cliente.
+   */
+  guestEmail?: string
+  /** Enlace de la doble confirmación. Queda después de confirmar, para que el enlace diga "listo". */
+  confirmToken?: string
+  /** Una alerta sin cuenta que nadie confirmó se borra sola a esta hora (índice TTL). */
+  pendingExpiresAt?: Date | null
+  confirmSentAt?: Date | null
+  confirmedAt?: Date | null
+  /** Idioma de la página donde se pidió (correo y página de confirmación). */
+  language?: string
 }
 
 const AlertSchema = new Schema<AlertDoc>(
@@ -32,6 +45,12 @@ const AlertSchema = new Schema<AlertDoc>(
     armed: { type: Boolean, default: true },
     lastFiredAt: { type: Date, default: null },
     unsubscribeToken: { type: String, select: false },
+    guestEmail: { type: String, select: false, lowercase: true, trim: true },
+    confirmToken: { type: String, select: false },
+    pendingExpiresAt: { type: Date, default: undefined },
+    confirmSentAt: { type: Date, default: undefined },
+    confirmedAt: { type: Date, default: undefined },
+    language: { type: String, default: undefined },
   },
   { timestamps: true }
 )
@@ -40,6 +59,13 @@ AlertSchema.index(
   { unsubscribeToken: 1 },
   { unique: true, partialFilterExpression: { unsubscribeToken: { $type: 'string' } } }
 )
+
+AlertSchema.index(
+  { confirmToken: 1 },
+  { unique: true, partialFilterExpression: { confirmToken: { $type: 'string' } } }
+)
+// Sólo las alertas sin cuenta pendientes llevan la fecha: las demás no vencen nunca.
+AlertSchema.index({ pendingExpiresAt: 1 }, { expireAfterSeconds: 0 })
 
 export const AlertModel: Model<AlertDoc> =
   (mongoose.models.Alert as Model<AlertDoc>) || mongoose.model<AlertDoc>('Alert', AlertSchema)

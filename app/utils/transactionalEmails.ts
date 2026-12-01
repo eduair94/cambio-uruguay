@@ -19,15 +19,19 @@ export function rateAlertEmail(opts: {
   body: string
   accountUrl: string
   cancelUrl: string | null
+  /** Alerta sin cuenta (server/utils/guestAlerts.ts): no hay panel de alertas al que mandarla. */
+  guest?: boolean
 }): TransactionalEmail {
   const { html, text } = renderEmail({
     lang: 'es',
     preheader: opts.body,
     title: opts.subject,
     intro: opts.body,
-    cta: { href: opts.accountUrl, label: 'Ver mis alertas' },
+    cta: { href: opts.accountUrl, label: opts.guest ? 'Ver la cotización' : 'Ver mis alertas' },
     footer: {
-      reason: 'Recibís este correo porque creaste esta alerta de cotización en cambio-uruguay.com.',
+      reason: opts.guest
+        ? 'Recibís este correo porque pediste y confirmaste esta alerta de cotización en cambio-uruguay.com.'
+        : 'Recibís este correo porque creaste esta alerta de cotización en cambio-uruguay.com.',
       ...(opts.cancelUrl
         ? {
             unsubscribe: {

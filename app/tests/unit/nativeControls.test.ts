@@ -143,6 +143,10 @@ const KEEP: Readonly<Record<Kind, Readonly<Record<string, readonly [number, stri
       1,
       'Campo trampa para bots (name="website", tabindex="-1", oculto): una persona nunca lo ve ni lo llena.',
     ],
+    'components/GuestRateAlert.vue': [
+      1,
+      'Campo trampa para bots (name="website", fuera de pantalla y con tabindex="-1"): una persona nunca lo ve ni lo llena.',
+    ],
     'components/rentals/feedback/MicroSurvey.vue': [
       3,
       'Campos trampa para bots (name="website", ocultos, tabindex="-1"), uno por cada formulario de la encuesta.',
