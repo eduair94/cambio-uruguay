@@ -5603,6 +5603,9 @@ export const DYNAMIC_ROUTE_KEYS: Readonly<Record<string, string>> = Object.freez
   'tiendas-online-uruguay/[tienda]': 'consumer',
   // /emprendimientos-de-instagram-uruguay: una página por rubro de la taxonomía
   // (utils/emprendimientos.ts) y una ficha por cuenta publicada (noindex). Misma sección que el hub.
+  // Una ficha por proyecto de /apps-hechas-en-uruguay (1/12/2026, colección `hechasenuyapps`);
+  // misma sección que el hub.
+  'apps-hechas-en-uruguay/[slug]': 'tools',
   'emprendimientos-de-instagram-uruguay/[rubro]': 'consumer',
   'emprendimientos-de-instagram-uruguay/cuenta/[handle]': 'consumer',
   // Una página por modelo de celular (marca+familia+almacenamiento) de /celulares-uruguay. El slug
