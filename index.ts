@@ -11,6 +11,7 @@ import { loadBriefing } from "./classes/banks/store";
 import BCU_Details from "./classes/bcu_details";
 import { cambio_info } from "./classes/cambioInfo";
 import CambioFortex from "./classes/cambios/fortex";
+import CambioPrex from "./classes/cambios/prex";
 import { MongooseServer, mongoose } from "./classes/database";
 import server from "./classes/Express/ExpressSetup";
 import { emptyLiveCosts } from "./classes/costs/refresh";
@@ -2285,6 +2286,47 @@ const main = async () => {
   server.getApp().post("/cache/flush", adminAuth(), async (_req: Request, res: Response) => {
     const deleted = await redisCache.flushAll();
     res.json({ flushed: true, keysDeleted: deleted });
+  });
+
+  /**
+   * @openapi
+   * /rates/prex:
+   *   post:
+   *     tags:
+   *       - Exchange Data
+   *     summary: Empujar las cotizaciones de Prex desde el minipc
+   *     description: |
+   *       Prex bloquea los países desde donde sale el VPS, así que la sesión
+   *       móvil vive en el minipc de la casa y empuja acá su USD, ARS y BRL.
+   *       Pasa por las mismas guardas que un scrape (buy < sell, bandas).
+   *       Requiere la cabecera X-Admin-Token.
+   *     responses:
+   *       200:
+   *         description: Filas guardadas
+   *       400:
+   *         description: Sin ninguna cotización válida
+   */
+  server.getApp().post("/rates/prex", adminAuth(), async (req: Request, res: Response) => {
+    const rows: { code: string; buy: number; sell: number }[] = [];
+    for (const code of ["USD", "ARS", "BRL"] as const) {
+      const pair = req.body?.[code.toLowerCase()];
+      const buy = Number(pair?.buy);
+      const sell = Number(pair?.sell);
+      if (Number.isFinite(buy) && Number.isFinite(sell) && buy > 0 && sell > 0) {
+        rows.push({ code, buy, sell });
+      }
+    }
+    if (rows.length === 0) return res.status(400).json({ saved: 0 });
+
+    // El ARS se publica sin compra en la web; acá la compra móvil es válida.
+    const cambio = new CambioPrex("prex");
+    cambio.set_pushed_rows(rows.map((r) => ({ code: r.code, type: "", name: "", buy: r.buy, sell: r.sell })));
+    try {
+      await cambio.sync_data();
+    } catch (error) {
+      return res.status(500).json({ saved: 0, error: (error as Error).message });
+    }
+    res.json({ saved: rows.length });
   });
 
   /**
