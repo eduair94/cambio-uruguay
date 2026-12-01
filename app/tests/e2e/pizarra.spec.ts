@@ -139,10 +139,15 @@ test('the calculator scales the whole board and is shareable', async ({ page }) 
   const one = await readUsdSell()
   expect(one).toBeGreaterThan(0)
 
-  await page.locator('[data-testid="pizarra-amount"] input').fill('100')
-  await page.locator('[data-testid="pizarra-calc"]').click()
-
-  await expect(page).toHaveURL(/c=100/, { timeout: 15_000 })
+  // Escribir y calcular, reintentando: si el clic llega antes de que la página hidrate, Vue le
+  // devuelve al campo el «1» de su modelo y el cálculo sale con 1 (pasaba una corrida de cada dos).
+  const amountField = page.locator('[data-testid="pizarra-amount"] input')
+  await expect(async () => {
+    await amountField.fill('100')
+    await expect(amountField).toHaveValue('100')
+    await page.locator('[data-testid="pizarra-calc"]').click()
+    await expect(page).toHaveURL(/c=100/, { timeout: 4_000 })
+  }).toPass({ timeout: 30_000 })
   await expect(async () => {
     expect(await readUsdSell()).toBeCloseTo(one * 100, 0)
   }).toPass({ timeout: 15_000 })
