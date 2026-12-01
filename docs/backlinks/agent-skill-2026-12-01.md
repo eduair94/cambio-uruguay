@@ -29,16 +29,24 @@ PRs del repo: #524 (skill, marketplace, plugin, CI), #525 y #531 (CI del zip), #
 - **Clonar el plugin de la raíz baja el repo entero (~76 MB).** En las listas que lo permiten se
   usa `git-subdir` sobre `plugins/cambio-uruguay`, que pesa 34 kB.
 
+- **El script no lee ninguna clave ni variable de entorno (1.1.0, #534).** SkillSpector, que corre
+  en la CI de claude-code-templates, puntúa CRÍTICO (regla TT3) cualquier variable de entorno que
+  llegue a `urlopen`: la clave opcional sólo subía un límite de 600/min que un agente no alcanza.
+  Con eso pasó de 74 (HIGH) a 15 (LOW). `skill.yml` falla si vuelve `os.environ` al script.
+
 ## Fijado a un sha
 
-buildwithclaude y claude-code-templates apuntan a `652165db25255972d95d11770936dc56a86ff410`.
+buildwithclaude apunta a `652165db25255972d95d11770936dc56a86ff410` (plugin 1.0.0, sin cambios desde
+entonces) y claude-code-templates a `c987da445ba5d0e239dfe141b3a6eaaad002b040` (skill 1.1.0).
 Cuando cambie el skill o el plugin: subir `version` en el `plugin.json` correspondiente y abrir un
 PR en cada lista con el sha nuevo. El directorio de Anthropic sigue `main` solo (cada ~6 h, o en
 minutos con la Claude GitHub App conectada).
 
 ## Queda del lado del dueño
 
-- claudeai.directory y claudemarketplaces.com: piden login (Google / GitHub).
+- Enviados el mismo día sin pedir nada al dueño: claudeai.directory (skill y MCP),
+  claudemarketplaces.com (marketplace; la sesión de GitHub ya estaba en el Chrome del servidor) y
+  mcp.directory (skill).
 - Publicar `cambio-uruguay-mcp` en npm (0.1.0 con 7 tools contra 0.3.1 con 34): el README ya
   recomienda el servidor alojado, pero `McpConfigCard` y los espejos siguen mostrando el paquete.
 - Directorio de ChatGPT: el MCP ya es remoto y sin clave; falta verificar el dominio
