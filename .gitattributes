@@ -13,3 +13,6 @@
 *.ttf -text
 *.eot -text
 *.zip -text
+
+# Batch files de Windows necesitan CRLF
+*.cmd text eol=crlf
