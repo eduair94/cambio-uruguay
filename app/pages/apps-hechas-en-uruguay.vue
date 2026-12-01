@@ -258,9 +258,9 @@ const taskLinks = [
 // 37 + 17 de « | Cambio Uruguay» = 54: la consulta de cabeza y el ángulo que la separa de apps útiles.
 const title = 'Apps uruguayas de devs independientes'
 // Abre con tres proyectos concretos (cada dato sale de su propia web) y no con Carpincho, que hace
-// lo mismo que este sitio. «siete más» = HECHAS_EN_UY.length − 3: lo ata el test de la página.
+// lo mismo que este sitio. «ocho más» = HECHAS_EN_UY.length − 3: lo ata el test de la página.
 const description =
-  'Luce (ropa de más de 400 tiendas uruguayas), Subtitio (subtítulos con IA), Kiosko.uy (caja para almacenes) y siete más, hechos por desarrolladores de acá.'
+  'Luce (ropa de más de 400 tiendas uruguayas), Subtitio (subtítulos con IA), Kiosko.uy (caja para almacenes) y ocho más, hechos por desarrolladores de acá.'
 
 defineOgImageComponent('Cambio', {
   title: 'Apps hechas en Uruguay',

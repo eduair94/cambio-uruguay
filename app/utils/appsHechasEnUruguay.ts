@@ -93,7 +93,7 @@ export interface HechaEnUy {
  * tarjeta lleva el suyo (`verifiedAt`): las ocho primeras se abrieron el 20/11/2026 y las que llegan
  * después por la invitación de la página, el día en que se revisaron.
  */
-export const HECHAS_EN_UY_VERIFIED_AT = '2026-11-30'
+export const HECHAS_EN_UY_VERIFIED_AT = '2026-12-01'
 
 /** La única referencia a Reddit de la página: el hilo, con su fecha. Sin usuarios ni citas. */
 export const HECHAS_EN_UY_THREAD = Object.freeze({
@@ -316,6 +316,25 @@ export const HECHAS_EN_UY: readonly HechaEnUy[] = Object.freeze([
       'Su página en GitHub no dice de dónde es; la compartió en el hilo de r/CharruaDevs alguien que trabaja en el proyecto.',
     source: 'https://github.com/python-social-auth/social-core',
     verifiedAt: '2026-11-20',
+  },
+  {
+    id: 'firmauy',
+    name: 'FirmaUY',
+    // Su código vive en una cuenta personal de GitHub, y esta página nunca enlaza un perfil personal
+    // (test «el único GitHub…»): la tarjeta va a su ficha de PyPI, que enlaza el repositorio.
+    url: 'https://pypi.org/project/firmauy/',
+    urlLabel: 'Ficha en PyPI',
+    platforms: ['biblioteca'],
+    category: 'codigo-abierto',
+    what: 'Firma y verifica documentos PDF, XML y cualquier archivo con la cédula uruguaya desde la terminal o desde Python, y revisa la cadena de confianza en la propia computadora. Tiene app de escritorio y un servidor MCP de sólo lectura.',
+    tagline: 'para firmar con la cédula desde la terminal',
+    price: 'Código abierto, con licencia Apache 2.0.',
+    uruguayBy: 'para-uruguay',
+    origin:
+      'Su ficha en PyPI explica cómo firmar con la cédula de Uruguay, pero no dice quién la hace; su autor aceptó sumarla cuando le escribimos.',
+    source: 'https://pypi.org/project/firmauy/',
+    verifiedAt: '2026-12-01',
+    note: 'No está certificada por AGESIC: el propio proyecto pide verificar cada firma en firma.gub.uy.',
   },
 ])
 

@@ -58,7 +58,7 @@ const PUBLISHERS_ALLOWED: Record<string, string> = {
 const ORIGIN_ALLOWED: Record<string, readonly string[]> = {
   'hecha-por-uruguayos': ['carpincho'],
   'domicilio-en-uruguay': ['gymapp', 'clara-bienestar-digital'],
-  'para-uruguay': ['luce', 'kiosko', 'mapa-en-clave', 'datosuruguay'],
+  'para-uruguay': ['luce', 'kiosko', 'mapa-en-clave', 'datosuruguay', 'firmauy'],
 }
 
 /**
@@ -365,8 +365,8 @@ describe('la página dibuja el módulo', () => {
 
   it('el "seis más" de la descripción es lo que queda después de nombrar tres', () => {
     const description = PAGE_SRC.match(/const description =\s*'([^']+)'/)?.[1] ?? ''
-    expect(description).toContain('y siete más')
-    expect(HECHAS_EN_UY.length - 3).toBe(7)
+    expect(description).toContain('y ocho más')
+    expect(HECHAS_EN_UY.length - 3).toBe(8)
     for (const named of ['Luce', 'Subtitio', 'Kiosko']) {
       expect(description).toContain(named)
       expect(HECHAS_EN_UY.some(item => item.name.startsWith(named))).toBe(true)
