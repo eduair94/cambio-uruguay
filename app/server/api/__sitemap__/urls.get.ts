@@ -41,6 +41,8 @@ import { storeIndexable, type StorePublicProfile } from '../../../utils/storePro
 import { ChairCatalogProductModel } from '../../models/ChairCatalogProduct'
 import { EquiparItemModel } from '../../models/EquiparItem'
 import { EmprendimientoListingModel } from '../../models/EmprendimientoListing'
+import { AppUyModel } from '../../models/AppUy'
+import { isAppStale } from '../../utils/appsHechas'
 import {
   EMPRENDIMIENTOS_RUBRO_MIN_INDEX,
   isEmprendimientoRubro,
@@ -459,6 +461,28 @@ export async function buildSitemapUrls(): Promise<{ urls: SitemapUrl[]; complete
     } catch (emprendimientosError) {
       complete = false
       console.warn('Failed to add emprendimientos rubro pages to sitemap:', emprendimientosError)
+    }
+
+    // --- /apps-hechas-en-uruguay/<slug>: one page per published project (`hechasenuyapps`) ---
+    // A project whose site has been down for more than 14 days stays out (its page is `noindex`).
+    // Spanish only, like the index. Own try.
+    try {
+      const apps = await AppUyModel.find(
+        { status: 'published' },
+        { _id: 0, slug: 1, updatedAt: 1, health: 1 }
+      ).lean<{ slug: string; updatedAt?: string; health?: { downSince: string | null } | null }[]>()
+      for (const app of apps) {
+        if (isAppStale(app.health ?? null)) continue
+        urls.push({
+          loc: `/apps-hechas-en-uruguay/${app.slug}`,
+          lastmod: String(app.updatedAt || '').slice(0, 10) || undefined,
+          changefreq: 'weekly',
+          priority: 0.5,
+        })
+      }
+    } catch (appsHechasError) {
+      complete = false
+      console.warn('Failed to add apps-hechas pages to sitemap:', appsHechasError)
     }
 
     // --- /tiendas-online-uruguay/<slug>: one page per store profile the backend HAS written ---

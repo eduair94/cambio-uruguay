@@ -1,0 +1,153 @@
+// Semanal (pm2 `currency-apps-uy`): salud y capturas de las fichas de /apps-hechas-en-uruguay.
+//
+// Por cada ficha publicada con web propia: un GET a su `url` (salud: `health.downSince` se fija al
+// primer fallo y se limpia al primer éxito; con más de 14 días caída el app la saca del sitemap y la
+// pasa a noindex) y, si hace falta (sin captura, más de 30 días o la web cambió de `<title>`), dos
+// capturas webp con el Chrome del VPS (`launchChrome`, el que sí arranca en CentOS 7): escritorio
+// 1280×800 y celular 390×844. Una captura en blanco o de un desafío anti-bot NO reemplaza la anterior.
+// Los bytes van a `hechasenuyshots`; la ficha guarda sólo sus metadatos. Nunca toca el contenido.
+//
+// Una Chrome por corrida, cerrada en `finally`, con tope de 15 minutos. Sale con 1 si ninguna web
+// contestó (la red o el VPS, no los proyectos). `--dry-run` no escribe; `--only=<slug>` una sola.
+import "./sentry_job";
+import "dotenv/config";
+
+import axios from "axios";
+import { appConnection, appDbConfigured } from "./classes/appdb";
+import {
+  APPS_UY_HIDE_BANNERS_CSS,
+  APPS_UY_VIEWPORTS,
+  isBlankCapture,
+  needsCapture,
+  nextHealth,
+  shotHash,
+} from "./classes/apps-uy/capture";
+import type { AppUy, AppUyShotKind, AppUyShotMeta } from "./classes/apps-uy/types";
+import { AppUyModel } from "./classes/models/AppUy";
+import { AppUyShotModel } from "./classes/models/AppUyShot";
+import { launchChrome, sleep } from "./classes/rentals/sources/social/chrome";
+
+const RUN_BUDGET_MS = 15 * 60_000;
+const UA =
+  "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36 (+https://cambio-uruguay.com/apps-hechas-en-uruguay)";
+
+async function checkSite(url: string): Promise<{ ok: boolean; status: number; title: string | null }> {
+  try {
+    const res = await axios.get<string>(url, {
+      timeout: 20_000,
+      maxRedirects: 5,
+      responseType: "text",
+      validateStatus: () => true,
+      headers: { "user-agent": UA, "accept-language": "es-UY,es;q=0.9" },
+    });
+    const title = /<title[^>]*>([^<]*)<\/title>/i.exec(String(res.data ?? ""))?.[1]?.trim() || null;
+    // Un 403 de un WAF a nuestra UA no es "caída": el sitio contesta. Caída = sin respuesta o 5xx/404/410.
+    const ok = res.status < 400 || res.status === 403 || res.status === 429;
+    return { ok, status: res.status, title };
+  } catch {
+    return { ok: false, status: 0, title: null };
+  }
+}
+
+async function main(): Promise<number> {
+  const dryRun = process.argv.includes("--dry-run");
+  const only = process.argv.find(a => a.startsWith("--only="))?.slice("--only=".length);
+  if (!appDbConfigured()) {
+    console.error("[apps-uy] APP_MONGO_URI no está: las fichas viven en la base del app.");
+    return 1;
+  }
+  const started = Date.now();
+  const filter: Record<string, unknown> = { status: "published" };
+  if (only) filter.slug = only;
+  const apps = await AppUyModel.find(filter, { history: 0 }).lean<AppUy[]>();
+  console.log(`[apps-uy] ${apps.length} ficha(s)${dryRun ? " (dry-run)" : ""}`);
+
+  let answered = 0;
+  let checked = 0;
+  const toShoot: { app: AppUy; kinds: AppUyShotKind[] }[] = [];
+
+  for (const app of apps) {
+    if (!app.url) continue;
+    checked++;
+    const now = new Date();
+    const site = await checkSite(app.url);
+    if (site.status > 0) answered++;
+    const health = nextHealth(app.health, site.ok, site.status, now.toISOString());
+    console.log(`[apps-uy] ${app.slug}: ${site.status || "sin respuesta"}${health.downSince ? ` (caída desde ${health.downSince.slice(0, 10)})` : ""}`);
+    if (!dryRun) await AppUyModel.updateOne({ slug: app.slug }, { $set: { health } });
+    if (!site.ok) continue;
+    const kinds = (["desktop", "mobile"] as AppUyShotKind[]).filter(kind => needsCapture(app, kind, site.title, now));
+    if (kinds.length) toShoot.push({ app, kinds });
+  }
+
+  if (toShoot.length) {
+    const chrome = await launchChrome(null, "apps-uy");
+    if (!chrome) {
+      console.warn("[apps-uy] Chrome no arrancó: sin capturas esta corrida.");
+    } else {
+      try {
+        const { browser, page } = chrome;
+        for (const { app, kinds } of toShoot) {
+          for (const kind of kinds) {
+            if (Date.now() - started > RUN_BUDGET_MS) {
+              console.warn("[apps-uy] tope de 15 minutos: el resto queda para la próxima.");
+              break;
+            }
+            const vp = APPS_UY_VIEWPORTS[kind];
+            try {
+              await page.setViewport(vp);
+              await page.goto(app.url!, { waitUntil: "networkidle2", timeout: 45_000 });
+              await page.addStyleTag({ content: APPS_UY_HIDE_BANNERS_CSS }).catch(() => undefined);
+              await sleep(2000);
+              const title = (await page.title()).trim();
+              const webp = Buffer.from(await page.screenshot({ type: "webp", quality: 70 }));
+              if (isBlankCapture(webp.length, title)) {
+                console.warn(`[apps-uy] ${app.slug} ${kind}: captura descartada (${webp.length} B, «${title}»)`);
+                continue;
+              }
+              const meta: AppUyShotMeta = {
+                kind,
+                hash: shotHash(webp),
+                w: vp.width * vp.deviceScaleFactor,
+                h: vp.height * vp.deviceScaleFactor,
+                capturedAt: new Date().toISOString(),
+                alt: title || app.name,
+              };
+              console.log(`[apps-uy] ${app.slug} ${kind}: ${Math.round(webp.length / 1024)} KB`);
+              if (dryRun) continue;
+              await AppUyShotModel.replaceOne(
+                { slug: app.slug, kind },
+                { slug: app.slug, kind, hash: meta.hash, webp, w: meta.w, h: meta.h, capturedAt: meta.capturedAt },
+                { upsert: true },
+              );
+              const shots = [...(app.shots ?? []).filter(s => s.kind !== kind), meta];
+              app.shots = shots;
+              await AppUyModel.updateOne({ slug: app.slug }, { $set: { shots } });
+            } catch (error) {
+              console.warn(`[apps-uy] ${app.slug} ${kind}: ${(error as Error).message}`);
+            }
+          }
+        }
+        await browser.close().catch(() => undefined);
+      } finally {
+        await chrome.browser.close().catch(() => undefined);
+      }
+    }
+  }
+
+  if (checked > 0 && answered === 0) {
+    console.error("[apps-uy] ninguna web contestó: el problema es la red, no los proyectos.");
+    return 1;
+  }
+  return 0;
+}
+
+main()
+  .then(async code => {
+    if (appDbConfigured()) await appConnection().close().catch(() => undefined);
+    process.exit(code);
+  })
+  .catch(error => {
+    console.error(error);
+    process.exit(1);
+  });

@@ -4474,6 +4474,39 @@
         "marcas de motos mas vendidas uruguay"
       ],
       "hypothesis": "Pagina nueva, y no de un tema nuevo: el informe del mercado de motos ya se calculaba todos los dias y la mitad no la leia nadie. sync_motos.ts guarda el informe entero en motomarketsnapshots bajo la clave _informe (PublicMotoReport) y del lado del app solo se leia un recorte, motoMarketSummaryOf, que alimenta el bloque 'El mercado en numeros' del directorio con tres listas (cilindrada, tipo y tramos de presupuesto). Quedaban sin publicar las marcas con su mediana, el combustible, quien vende, la depreciacion por modelo (la pendiente de la mediana por año), los modelos de cada tramo y los caveats que escribe el propio job. Autos tiene su pagina de informe desde el 18/9/2026 y motos no tenia ninguna. La proyeccion es campo por campo (utils/motosReport.ts, con su test): el documento vecino de la misma coleccion es la ficha de un modelo y un select ancho publicaria cosas que esta pagina no reviso; un informe a medio calcular no tira la pagina abajo y una mediana en cero nunca se publica como precio. La pagina conserva la fila 'sin dato' de cilindrada en vez de filtrarla, que es lo que hace el recorte del directorio y lo que la regla de la casa pide: la ausencia del dato se declara, no se reparte entre los demas tramos. Y dice en su encabezado que mide OFERTA y no ventas, porque en Uruguay las transferencias de usados no se publican por modelo. La ruta cuelga del directorio y no es una ruta raiz como su gemela de autos para que nazca en el mismo tramo medido de esa familia (DIRECTORIO_PREFIXES ya tiene /motos-usadas-uruguay/) en vez de caer en 'otro' y valer 1x hasta que alguien la liste a mano. Recibe enlace desde el bloque del mercado del directorio y desde el tema de autos y movilidad. Las consultas son las del mercado y de la decision de compra, distintas de las de compra del directorio (fila del 23/11) y de las de tasacion (fila del 30/11). Pagina nueva: el antes es cero; se mira si entra al indice, con que consultas y en que posicion a 28 dias."
+    },
+    {
+      "id": "apps-hechas-fichas",
+      "shippedOn": "2026-12-01",
+      "routes": [
+        "/apps-hechas-en-uruguay/luce",
+        "/apps-hechas-en-uruguay/carpincho",
+        "/apps-hechas-en-uruguay/datosuruguay",
+        "/apps-hechas-en-uruguay/clara-bienestar-digital",
+        "/apps-hechas-en-uruguay/subtitio",
+        "/apps-hechas-en-uruguay/your-starry-map",
+        "/apps-hechas-en-uruguay/mapa-en-clave",
+        "/apps-hechas-en-uruguay/kiosko",
+        "/apps-hechas-en-uruguay/gymapp",
+        "/apps-hechas-en-uruguay/python-social-auth",
+        "/apps-hechas-en-uruguay/firmauy",
+        "/apps-hechas-en-uruguay/librecourseuy"
+      ],
+      "queries": [
+        "luce uruguay",
+        "carpincho app",
+        "datos uruguay api",
+        "clara bienestar digital",
+        "subtitio",
+        "your starry map",
+        "el mapa en clave",
+        "kiosko.uy",
+        "gymapp uruguay",
+        "python social auth",
+        "firmauy",
+        "librecourseuy"
+      ],
+      "hypothesis": "Paginas nuevas: una ficha por proyecto de /apps-hechas-en-uruguay, con como funciona en pasos, que ofrece, para quien, precio solo si el proyecto lo publica, de donde sale lo de hecho en Uruguay, fuentes fechadas y capturas propias de escritorio y celular. Hasta ahora cada proyecto era una tarjeta con un ancla del indice, y una consulta por el nombre de una app uruguaya chica no tenia en el sitio una URL que la contestara. Los datos pasan a la coleccion hechasenuyapps de la base del app (carga validada, job semanal de salud y capturas) y el indice lee la misma API, sin tocar su titulo ni su descripcion hasta el 2026-12-19 porque su fila apps-hechas-en-uruguay-pagina-propia mide hasta ese dia; por eso esta fila declara las doce fichas una por una y no la familia. Consultas por nombre de proyecto, ninguna de las cuatro del indice. Paginas nuevas: el antes es cero; se mira si entran al indice, con que consultas y en que posicion a 28 dias, sin el dia del deploy."
     }
   ]
 }
