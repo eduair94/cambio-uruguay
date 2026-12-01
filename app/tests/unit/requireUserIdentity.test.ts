@@ -20,6 +20,8 @@ describe('requireUser: identidad de la sesión', () => {
       email: null,
       emailVerified: false,
       anonymous: true,
+      signInProvider: 'anonymous',
+      googleSubs: [],
     })
   })
 
@@ -35,6 +37,8 @@ describe('requireUser: identidad de la sesión', () => {
       email: 'ana@empresa.uy',
       emailVerified: true,
       anonymous: false,
+      signInProvider: 'google.com',
+      googleSubs: [],
     })
   })
 })
