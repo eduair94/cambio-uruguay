@@ -62,26 +62,58 @@ const items = computed(() => relatedInlineItems(route.path, route.query))
   list-style: none;
 }
 
+/* Un renglón entero es el enlace: ícono, título y flecha. No lleva subrayado (el dueño, 30/11/2026:
+   la línea que se entintaba bajo cada título «se ve horrible»); lo marcan el color del enlace y la
+   flecha, y bajo el puntero el renglón se tiñe y la flecha avanza. El margen negativo deja el texto
+   alineado con el rótulo y el tinte llega hasta el borde del recuadro. */
 .related-inline-link {
   display: flex;
   align-items: center;
   gap: 10px;
   min-height: 44px;
-  padding-block: 8px;
+  margin-inline: -8px;
+  padding: 8px;
+  border-radius: 8px;
   color: rgb(var(--v-theme-link));
   font-weight: 600;
   line-height: 1.4;
-  text-decoration: var(--cu-link-line);
+  text-decoration: none;
   overflow-wrap: anywhere;
+  transition: background-color 0.16s cubic-bezier(0.2, 0, 0, 1);
+}
+
+.related-inline-list li + li {
+  border-top: 1px solid rgba(var(--v-theme-on-surface), 0.06);
 }
 
 .related-inline-link:focus-visible {
   outline: 2px solid rgb(var(--v-theme-link));
-  outline-offset: 4px;
+  outline-offset: 2px;
+  background-color: rgba(var(--v-theme-link), 0.08);
 }
 
 .related-inline-arrow {
   margin-inline-start: auto;
   flex-shrink: 0;
+  opacity: 0.7;
+  transition:
+    transform 0.2s cubic-bezier(0.2, 0, 0, 1),
+    opacity 0.2s cubic-bezier(0.2, 0, 0, 1);
+}
+
+.related-inline-link:focus-visible .related-inline-arrow {
+  opacity: 1;
+  transform: translateX(3px);
+}
+
+@media (hover: hover) {
+  .related-inline-link:hover {
+    background-color: rgba(var(--v-theme-link), 0.08);
+  }
+
+  .related-inline-link:hover .related-inline-arrow {
+    opacity: 1;
+    transform: translateX(3px);
+  }
 }
 </style>
