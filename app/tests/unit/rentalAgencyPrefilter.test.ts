@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { RentalListingModel } from '../../server/models/RentalListing'
 import { buildRentalFilter, normalizeRentalQuery, rentalPublicStages } from '../../utils/rentals'
+import { RENTAL_QUERY_INDEXES } from '../../scripts/rental-query-indexes.mjs'
 
 /**
  * El filtro por inmobiliaria viajaba sólo dentro de `offers: { $elemMatch }`, y `offers` es un campo
@@ -35,5 +36,18 @@ describe('agency filter reaches the index before offers are derived', () => {
   it('rentallistings declares the index that serves it', () => {
     const keys = RentalListingModel.schema.indexes().map(([key]) => JSON.stringify(key))
     expect(keys).toContain(JSON.stringify({ 'offers.agency.key': 1 }))
+  })
+
+  // The directory runs under RENTAL_COLLATION ('es'): a simple-collation index cannot bound a string
+  // predicate there, so after #506 the planner still chose COLLSCAN (mongod log, 01/12/2026 01:09).
+  it('the es-collation twin is in the explicit index migration', () => {
+    const twin = (RENTAL_QUERY_INDEXES as Array<Record<string, any>>).find(
+      index => index.name === 'rental_agency_es_v1'
+    )
+    expect(twin).toMatchObject({
+      key: { 'offers.agency.key': 1 },
+      unique: false,
+      collation: { locale: 'es', strength: 1 },
+    })
   })
 })
