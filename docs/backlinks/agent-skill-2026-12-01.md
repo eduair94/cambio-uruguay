@@ -47,8 +47,13 @@ minutos con la Claude GitHub App conectada).
 - Enviados el mismo día sin pedir nada al dueño: claudeai.directory (skill y MCP),
   claudemarketplaces.com (marketplace; la sesión de GitHub ya estaba en el Chrome del servidor) y
   mcp.directory (skill).
-- Publicar `cambio-uruguay-mcp` en npm (0.1.0 con 7 tools contra 0.3.1 con 34): el README ya
-  recomienda el servidor alojado, pero `McpConfigCard` y los espejos siguen mostrando el paquete.
-- Directorio de ChatGPT: el MCP ya es remoto y sin clave; falta verificar el dominio
-  (`/.well-known/openai-apps-challenge` en mcp.cambio-uruguay.com), el video de demostración y
-  aceptar los términos de OpenAI.
+- ~~Publicar `cambio-uruguay-mcp` en npm~~: hecho el 1/12, 0.3.1 con las 34 tools (`npx -y
+  cambio-uruguay-mcp`), y el registro oficial de MCP (`io.github.eduair94/cambio-uruguay`) en 0.3.1.
+  Desde una terminal sin TTY `npm publish` corta en EOTP y tapa la URL: se pide el `authUrl` con un PUT
+  vacío al registry (cabecera `npm-auth-type: web`), el dueño aprueba, el `doneUrl` devuelve el token
+  y va como `--otp`.
+- Directorio de ChatGPT: el paquete está en `integrations/chatgpt-plugin/` (manifiesto validado contra
+  el esquema de Agent Plugins 1.0.0). Bloqueado en el portal: subir un plugin exige una identidad de
+  desarrollador verificada, y la verificación pide primero un medio de pago por defecto en la
+  organización de OpenAI (hoy sin tarjeta). Después: token de dominio en
+  `cambio-uruguay.com/.well-known/openai-apps-challenge` y el video de demostración.
