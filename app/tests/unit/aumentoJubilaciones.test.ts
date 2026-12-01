@@ -14,6 +14,7 @@ import {
   AUMJUB_FAQ,
   AUMJUB_HISTORIA,
   AUMJUB_IMSN_REFERENCIA,
+  AUMJUB_SNIPPET_REFERENCIA,
   AUMJUB_INE_PROXIMOS,
   AUMJUB_MINIMA_BPC,
   AUMJUB_MINIMA_DIFERENCIAL_2026,
@@ -38,7 +39,9 @@ import { AJUSTE_PASIVIDADES_2026_PCT, JUBILACION_MINIMA_2026 } from '../../utils
 import type { Guide } from '../../utils/guides'
 import {
   AUMENTO_JUBILACIONES_SLUG,
+  aumentoJubilacionesDescription,
   aumentoJubilacionesGuide,
+  aumentoJubilacionesTitle,
   buildAumentoJubilacionesGuide,
 } from '../../utils/guideVeranoAumentoJubilaciones'
 import { BPC_2026 } from '../../utils/irpfCasos'
@@ -128,6 +131,24 @@ describe('las constantes salen de la fuente y no de una cuenta', () => {
     expect(AUMJUB_IMSN_REFERENCIA.url).toMatch(/^https:\/\/www5\.ine\.gub\.uy\//)
     expect(AUMJUB_IMSN_REFERENCIA.publicadoEl > `${AUMJUB_IMSN_REFERENCIA.mes}-28`).toBe(true)
     expect(AUMJUB_IMSN_REFERENCIA.imsnAcumuladoPct).not.toBe(AUMJUB_IMSN_REFERENCIA.imsAcumuladoPct)
+  })
+
+  // La ruta está en ventana de medición desde el 2026-11-22 (cierra el 2026-12-20): un informe
+  // nuevo del INE actualiza el cuerpo y las fuentes, pero no el snippet. Pasada la ventana, este
+  // test y `AUMJUB_SNIPPET_REFERENCIA` se borran juntos.
+  it('un informe nuevo del IMSN no mueve el título ni la descripción mientras 2027 está pendiente', () => {
+    const pendiente = {
+      pct: null,
+      provisorioPct: null,
+      norma: null,
+      fecha: null,
+      url: null,
+    }
+    expect(aumentoJubilacionesTitle(pendiente)).toBe('Jubilaciones 2027: cuánto y cuándo aumentan')
+    expect(aumentoJubilacionesDescription(pendiente)).toBe(
+      'Todavía no hay cifra: el aumento de 2027 sale del IMSN de 2026, que el INE publica a fin de enero. A setiembre iba 5,36 %; en 2026 fue 5,97 %.'
+    )
+    expect(AUMJUB_SNIPPET_REFERENCIA.mes <= AUMJUB_IMSN_REFERENCIA.mes).toBe(true)
   })
 
   it('los próximos informes del INE están en orden y después de la referencia', () => {
@@ -288,7 +309,7 @@ describe('la guía que se publica', () => {
   it('tiene el slug, la fecha y la etiqueta de la casa', () => {
     expect(guide.slug).toBe(AUMENTO_JUBILACIONES_SLUG)
     expect(guide.slug).toBe('aumento-de-jubilaciones-uruguay')
-    expect(guide.updatedAt).toBe('2026-11-22')
+    expect(guide.updatedAt).toBe('2026-12-01')
     expect(guide.tag).toMatch(/^[A-ZÁÉÍÓÚÑ ]{2,16}$/)
   })
 

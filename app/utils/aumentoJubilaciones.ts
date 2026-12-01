@@ -231,19 +231,31 @@ export interface AumJubReferencia {
 }
 
 /**
- * INE, «Índice Medio de Salarios — Setiembre 2026» (versión IN-ECO-IMS-2026-M-09-v1.0, publicada el
- * 30/10/2026): IMSN mensual 0,15 %, acumulado en el año 5,36 %, últimos 12 meses 6,16 %; IMS
- * acumulado 5,24 %. Actualizarlo cuando salga el de octubre (30/11/2026) y el de noviembre
- * (30/12/2026): el test exige que no tenga más de 75 días mientras 2027 siga pendiente.
+ * INE, «Índice Medio de Salarios — Octubre 2026» (versión IN-ECO-IMS-2026-M-10-v1.0, publicada el
+ * 30/11/2026 según el calendario de actividades; leída el 2026-12-01): IMSN mensual 0,11 %,
+ * acumulado en el año 5,47 %, últimos 12 meses 6,12 %; IMS acumulado 5,36 %. El anterior era el de
+ * setiembre (30/10/2026): IMSN 5,36 % en el año y 6,16 % en 12 meses. Actualizarlo cuando salga el
+ * de noviembre (30/12/2026): el test exige que no tenga más de 75 días mientras 2027 siga pendiente.
  */
 export const AUMJUB_IMSN_REFERENCIA: AumJubReferencia = Object.freeze({
-  mes: '2026-09',
-  imsnAcumuladoPct: 5.36,
-  imsnDoceMesesPct: 6.16,
-  imsAcumuladoPct: 5.24,
-  publicadoEl: '2026-10-30',
-  url: 'https://www5.ine.gub.uy/documents/Estad%C3%ADsticasecon%C3%B3micas/HTML/IMS/2026/IMS%20Setiembre%202026.html',
+  mes: '2026-10',
+  imsnAcumuladoPct: 5.47,
+  imsnDoceMesesPct: 6.12,
+  imsAcumuladoPct: 5.36,
+  publicadoEl: '2026-11-30',
+  url: 'https://www5.ine.gub.uy/documents/Estad%C3%ADsticasecon%C3%B3micas/HTML/IMS/2026/IMS%20Octubre%202026.html',
 })
+
+/**
+ * La referencia que cita la DESCRIPCIÓN del snippet mientras 2027 está pendiente, congelada en el
+ * informe de setiembre (IMSN 5,36 % en el año, publicado el 30/10/2026). La ruta está en ventana de
+ * medición desde el 2026-11-22 (`guia-aumento-de-jubilaciones-2027` en `docs/seo/experiments.json`,
+ * 28 días: cierra el 2026-12-20) y cambiar la descripción a mitad de ventana ensucia la medición.
+ * La frase sigue siendo cierta («a setiembre iba 5,36 %»); el cuerpo y las fuentes sí citan el
+ * último informe. Pasada la ventana, apuntar la descripción a `AUMJUB_IMSN_REFERENCIA` y borrar esto.
+ */
+export const AUMJUB_SNIPPET_REFERENCIA: Pick<AumJubReferencia, 'mes' | 'imsnAcumuladoPct'> =
+  Object.freeze({ mes: '2026-09', imsnAcumuladoPct: 5.36 })
 
 /** Los próximos informes del IMS en el calendario del INE (leído el 2026-11-22). */
 export interface AumJubProximo {

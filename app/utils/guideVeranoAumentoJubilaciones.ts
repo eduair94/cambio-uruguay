@@ -4,7 +4,9 @@
 // suelto de tres páginas. Verificado el 2026-11-22 contra el BPS (noticias 23862, 24396, 23206 y
 // 18932, página de montos 6182 y la FAQ 12728 del recibo), IMPO (Constitución art. 67, Ley 17.649,
 // Decretos 188/020, 189/025, 183/026, 213/026 y 11/026) y el INE (informes del IMS de noviembre y
-// diciembre de 2024 y 2025, el de setiembre de 2026 y el calendario de actividades).
+// diciembre de 2024 y 2025, el de setiembre de 2026 y el calendario de actividades). El 2026-12-01
+// la referencia pasó al informe de octubre de 2026; la descripción sigue citando setiembre hasta
+// que cierre la ventana de medición (ver `AUMJUB_SNIPPET_REFERENCIA`).
 //
 // La guía NO lleva ninguna cifra escrita a mano: todo sale de `utils/aumentoJubilaciones.ts` (y de
 // `bpsFigures2026.ts`/`irpfCasos.ts` para lo que ya vivía ahí). Y está escrita en tres versiones
@@ -17,6 +19,7 @@ import {
   AUMJUB_2027,
   AUMJUB_HISTORIA,
   AUMJUB_IMSN_REFERENCIA,
+  AUMJUB_SNIPPET_REFERENCIA,
   AUMJUB_INE_PROXIMOS,
   AUMJUB_MINIMA_ADICIONAL_2025_PCT,
   AUMJUB_MINIMA_ADICIONAL_2026_DESDE,
@@ -67,7 +70,8 @@ export function aumentoJubilacionesTitle(state: AumJub2027 = AUMJUB_2027): strin
 
 /** La descripción del snippet: arranca por la respuesta que hay en cada momento. */
 export function aumentoJubilacionesDescription(state: AumJub2027 = AUMJUB_2027): string {
-  const ref = AUMJUB_IMSN_REFERENCIA
+  // Congelada en setiembre hasta que cierre la ventana de medición: ver `AUMJUB_SNIPPET_REFERENCIA`.
+  const ref = AUMJUB_SNIPPET_REFERENCIA
   switch (aumJubEstado(state)) {
     case 'definitivo':
       return `Las jubilaciones y pensiones del BPS suben ${pct(state.pct!)} en 2027, la suba del IMSN de 2026. Cuándo se cobra, quién recibe menos y por qué la mínima va aparte.`
@@ -236,7 +240,7 @@ export function buildAumentoJubilacionesGuide(state: AumJub2027 = AUMJUB_2027): 
     title: aumentoJubilacionesTitle(state),
     description: aumentoJubilacionesDescription(state),
     tag: 'JUBILADOS',
-    updatedAt: '2026-11-22',
+    updatedAt: '2026-12-01',
     widget: 'aumento-jubilaciones',
     sections,
     steps: [
