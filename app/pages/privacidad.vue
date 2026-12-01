@@ -602,6 +602,9 @@ useHead(() => ({
   color: rgb(var(--v-theme-link));
   text-decoration: none;
   font-weight: 600;
+  /* Algunos enlaces muestran la dirección entera (policies.google.com/technologies/partner-sites):
+     sin un punto de corte, a 360 px esa palabra única ensanchaba la página 14 px. */
+  overflow-wrap: anywhere;
 }
 .legal-link:hover {
   text-decoration: var(--cu-link-hover, underline);

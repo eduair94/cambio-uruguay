@@ -95,7 +95,7 @@
         pide y cuánto sale ese mismo pasaje en pesos. La división es el valor de tu milla. No el
         valor en abstracto: el que compra en el canje que vos harías.
       </p>
-      <VRow dense>
+      <VRow density="compact">
         <VCol cols="12" sm="6">
           <VTextField
             v-model.number="redemptionPrice"
@@ -171,7 +171,7 @@
         anualidad. Las dos cosas juntas suben mucho el umbral.
       </p>
 
-      <VRow dense>
+      <VRow density="compact">
         <VCol cols="12" sm="6" md="3">
           <VTextField
             v-model.number="monthlySpend"
@@ -239,7 +239,7 @@
       </VRow>
 
       <div class="calc-result mt-4">
-        <table class="breakdown">
+        <VTable density="compact" class="breakdown">
           <tbody>
             <tr>
               <td>Millas que juntás por mes</td>
@@ -287,7 +287,7 @@
               </td>
             </tr>
           </tbody>
-        </table>
+        </VTable>
 
         <VAlert
           :type="result.verdict === 'conviene' ? 'success' : 'warning'"
@@ -332,28 +332,26 @@
         → Itaú es gratis, así que moverla más seguido no cuesta nada y baja el umbral en proporción
         directa.
       </p>
-      <div class="table-scroll">
-        <table class="lever cu-mobile-cards">
-          <thead>
-            <tr>
-              <th scope="col">Cada cuánto pasás plata</th>
-              <th scope="col">Queda parado</th>
-              <th scope="col">Rendimiento perdido</th>
-              <th scope="col">Tu milla tiene que valer</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="row in leverRows" :key="row.label">
-              <td data-label="Cada cuánto pasás plata">{{ row.label }}</td>
-              <td data-label="Queda parado">$ {{ fmtPesos(row.idle) }}</td>
-              <td data-label="Rendimiento perdido">$ {{ fmtPesos(row.lost) }} / mes</td>
-              <td data-label="Tu milla tiene que valer">
-                <strong>${{ fmtMile(row.breakEven) }}</strong>
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
+      <VTable class="lever cu-mobile-cards">
+        <thead>
+          <tr>
+            <th scope="col">Cada cuánto pasás plata</th>
+            <th scope="col">Queda parado</th>
+            <th scope="col">Rendimiento perdido</th>
+            <th scope="col">Tu milla tiene que valer</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr v-for="row in leverRows" :key="row.label">
+            <td data-label="Cada cuánto pasás plata">{{ row.label }}</td>
+            <td data-label="Queda parado">$ {{ fmtPesos(row.idle) }}</td>
+            <td data-label="Rendimiento perdido">$ {{ fmtPesos(row.lost) }} / mes</td>
+            <td data-label="Tu milla tiene que valer">
+              <strong>${{ fmtMile(row.breakEven) }}</strong>
+            </td>
+          </tr>
+        </tbody>
+      </VTable>
       <p class="text-caption text-medium-emphasis mt-3 mb-0">
         Sobre el gasto y el dólar que pusiste arriba. El límite práctico no es económico sino de
         paciencia: nadie transfiere antes de cada compra.
@@ -363,7 +361,7 @@
     <!-- Fine print -->
     <VCard variant="flat" class="pa-4 pa-sm-5 mb-5">
       <h2 class="text-h6 font-weight-bold mb-3">La letra chica que mueve la cuenta</h2>
-      <VRow dense>
+      <VRow density="compact">
         <VCol v-for="f in FINEPRINT" :key="f.title" cols="12" md="6">
           <div class="fine-item">
             <VIcon size="18" color="primary" class="mr-2">{{ f.icon }}</VIcon>
@@ -804,15 +802,7 @@ function fmtDate(iso: string): string {
   font-variant-numeric: tabular-nums;
   color: rgb(var(--v-theme-primary));
 }
-.breakdown {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 0.92rem;
-}
-.breakdown td {
-  padding: 0.5rem 0.4rem;
-  border-bottom: 1px solid rgba(var(--v-border-color), 0.16);
-}
+/* El desglose es un VTable compacto: el relleno y las líneas son los de la biblioteca. */
 .breakdown .num {
   text-align: right;
   font-variant-numeric: tabular-nums;
@@ -820,13 +810,9 @@ function fmtDate(iso: string): string {
 }
 .breakdown .total td {
   font-weight: 700;
-  font-size: 1.02rem;
-  border-bottom: none;
 }
 .breakdown .year-row td {
-  border-bottom: none;
   border-top: 1px dashed rgba(var(--v-border-color), 0.4);
-  padding-top: 0.7rem;
 }
 .breakdown .muted {
   opacity: 0.65;
@@ -839,26 +825,8 @@ function fmtDate(iso: string): string {
   color: rgb(var(--v-theme-error));
 }
 
-/* Lever table */
-.table-scroll {
-  overflow-x: auto;
-}
-.lever {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 0.88rem;
-}
-.lever th,
-.lever td {
-  text-align: left;
-  vertical-align: top;
-  padding: 0.6rem 0.7rem;
-  border-bottom: 1px solid rgba(var(--v-border-color), 0.16);
-}
-.lever th {
-  font-weight: 700;
-  white-space: nowrap;
-}
+/* Lever table: un VTable con tarjetas en el teléfono. Los encabezados parten renglón (con
+   `nowrap` medía 675 px y se deslizaba de costado entre 600 y 960 px, 30/11/2026). */
 
 /* Fine print */
 .fine-item {

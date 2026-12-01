@@ -185,7 +185,9 @@
             {{ prNumber(activeChartMonth.total) }} visitas — {{ readoutParts(activeChartMonth) }}
           </p>
           <CollapsibleSection class="mt-2" title="Ver los números en una tabla">
-            <VTable density="compact" class="cu-mobile-cards traffic__table">
+            <!-- Siete columnas de números: entre 600 y 650 px no entraban (584 px en 569); tarjetas
+                   hasta 960 px (cu-stack-md). Es el texto del gráfico, en orden de mes: no se ordena. -->
+            <VTable density="compact" class="cu-mobile-cards cu-stack-md traffic__table">
               <thead>
                 <tr>
                   <th>Mes</th>
@@ -241,87 +243,77 @@
             {{ KIND_LABELS[k] }}
           </VChip>
         </div>
-        <VTable density="comfortable" class="cu-mobile-cards traffic__table">
-          <thead>
-            <tr>
-              <th>Fuente</th>
-              <th class="text-right text-no-wrap">90 días</th>
-              <th class="text-right text-no-wrap">24 meses</th>
-              <th class="text-right">Con interacción</th>
-              <th>Cómo trae gente</th>
-              <th>Adónde llegan</th>
-              <th>Mes a mes</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="row in sourceRows" :key="row.id">
-              <td data-label="Fuente" class="traffic__subject">
-                <a
-                  v-if="row.kind === 'sitio' && linkableHost(row.id)"
-                  :href="`https://${row.id}`"
-                  target="_blank"
-                  rel="nofollow noopener noreferrer"
-                  class="font-weight-medium"
-                  >{{ row.label }}</a
-                >
-                <span v-else class="font-weight-medium">{{ row.label }}</span>
-                <div class="text-caption text-medium-emphasis">{{ KIND_LABELS[row.kind] }}</div>
-              </td>
-              <td data-label="90 días" class="text-right text-no-wrap font-weight-bold">
-                {{ prNumber(row.recent) }}
-              </td>
-              <td data-label="24 meses" class="text-right text-no-wrap">
-                {{ prNumber(row.total) }}
-              </td>
-              <td data-label="Con interacción" class="text-right text-no-wrap">
-                {{ rateLabel(row.rate) }}
-              </td>
-              <td data-label="Cómo trae gente" class="text-no-wrap">
-                <template v-if="row.pattern">
-                  <VChip size="x-small" :color="patternColor(row.pattern)" variant="tonal">
-                    {{ PATTERN_LABELS[row.pattern] }}
-                  </VChip>
-                  <div v-if="row.pattern === 'pico' && row.peak" class="text-caption">
-                    {{ prNumber(row.peak.sessions) }} el {{ dayLabel(row.peak.day) }}
-                  </div>
-                  <div v-else-if="row.activeDays" class="text-caption text-medium-emphasis">
-                    {{ prNumber(row.activeDays) }} días con visitas
-                  </div>
-                </template>
-                <span v-else class="text-medium-emphasis">—</span>
-              </td>
-              <td data-label="Adónde llegan" class="traffic__landing">
-                <NuxtLink v-if="row.landings[0]" :to="row.landings[0].path">
-                  {{ pathLabel(row.landings[0].path) }}
-                </NuxtLink>
-                <span v-else class="text-medium-emphasis">—</span>
-                <div
-                  v-if="row.landings[0] && row.landingShare !== null"
-                  class="text-caption text-medium-emphasis"
-                >
-                  {{ prPercent(row.landingShare) }} de sus visitas
-                </div>
-              </td>
-              <td data-label="Mes a mes">
-                <span
-                  class="traffic__bars"
-                  role="img"
-                  :aria-label="`Visitas por mes: ${row.monthly.join(', ')}`"
-                >
-                  <span
-                    v-for="(h, i) in prWeekBars(row.monthly)"
-                    :key="i"
-                    class="traffic__bar"
-                    :style="{ height: h > 0 ? `${Math.max(8, Math.round(h * 100))}%` : '1px' }"
-                  />
-                </span>
-              </td>
-            </tr>
-          </tbody>
-        </VTable>
-        <p v-if="!sourceRows.length" class="text-body-2 text-medium-emphasis mt-2">
-          No hay fuentes de este tipo con visitas suficientes.
-        </p>
+        <!-- Siete columnas: un VDataTable, que por debajo de 960 px apila cada fuente con el rótulo
+             de cada columna y ofrece arriba su «Ordenar por». Llega ordenada por lo que trajo en
+             24 meses; las columnas de texto no se ordenan. -->
+        <VDataTable
+          :headers="sourceHeaders"
+          :items="sourceRows"
+          :items-per-page="-1"
+          hide-default-footer
+          item-value="id"
+          class="traffic__table"
+          data-testid="traffic-sources"
+        >
+          <template #item.label="{ item: row }">
+            <a
+              v-if="row.kind === 'sitio' && linkableHost(row.id)"
+              :href="`https://${row.id}`"
+              target="_blank"
+              rel="nofollow noopener noreferrer"
+              class="font-weight-medium"
+              >{{ row.label }}</a
+            >
+            <span v-else class="font-weight-medium">{{ row.label }}</span>
+            <div class="text-caption text-medium-emphasis">{{ KIND_LABELS[row.kind] }}</div>
+          </template>
+          <template #item.recent="{ item: row }">
+            <span class="font-weight-bold">{{ prNumber(row.recent) }}</span>
+          </template>
+          <template #item.total="{ item: row }">{{ prNumber(row.total) }}</template>
+          <template #item.rate="{ item: row }">{{ rateLabel(row.rate) }}</template>
+          <template #item.pattern="{ item: row }">
+            <template v-if="row.pattern">
+              <VChip size="x-small" :color="patternColor(row.pattern)" variant="tonal">
+                {{ PATTERN_LABELS[row.pattern] }}
+              </VChip>
+              <div v-if="row.pattern === 'pico' && row.peak" class="text-caption">
+                {{ prNumber(row.peak.sessions) }} el {{ dayLabel(row.peak.day) }}
+              </div>
+              <div v-else-if="row.activeDays" class="text-caption text-medium-emphasis">
+                {{ prNumber(row.activeDays) }} días con visitas
+              </div>
+            </template>
+            <span v-else class="text-medium-emphasis">—</span>
+          </template>
+          <template #item.landing="{ item: row }">
+            <NuxtLink v-if="row.landings[0]" :to="row.landings[0].path">
+              {{ pathLabel(row.landings[0].path) }}
+            </NuxtLink>
+            <span v-else class="text-medium-emphasis">—</span>
+            <div
+              v-if="row.landings[0] && row.landingShare !== null"
+              class="text-caption text-medium-emphasis"
+            >
+              {{ prPercent(row.landingShare) }} de sus visitas
+            </div>
+          </template>
+          <template #item.monthly="{ item: row }">
+            <span
+              class="traffic__bars"
+              role="img"
+              :aria-label="`Visitas por mes: ${row.monthly.join(', ')}`"
+            >
+              <span
+                v-for="(h, i) in prWeekBars(row.monthly)"
+                :key="i"
+                class="traffic__bar"
+                :style="{ height: h > 0 ? `${Math.max(8, Math.round(h * 100))}%` : '1px' }"
+              />
+            </span>
+          </template>
+          <template #no-data>No hay fuentes de este tipo con visitas suficientes.</template>
+        </VDataTable>
       </section>
 
       <section v-if="snapshot.referrers.length" class="mb-8" aria-labelledby="referrers-title">
@@ -401,6 +393,7 @@
 
 <script setup lang="ts">
 import { computed, ref } from 'vue'
+import { VDataTable } from 'vuetify/components'
 import { prNumber, prPercent, prWeekBars } from '~/utils/pageRanking'
 import {
   CHART_SERIES,
@@ -534,6 +527,29 @@ const sourceRows = computed(() =>
     .sort((a, b) => b.total - a.total || b.recent - a.recent || a.label.localeCompare(b.label))
 )
 
+// Las columnas de la tabla de fuentes. Los números ordenan por su valor crudo; «Cómo trae gente»,
+// «Adónde llegan» y «Mes a mes» no tienen un orden que sirva.
+const END = 'end' as const
+const sourceHeaders = [
+  { title: 'Fuente', key: 'label', cellProps: { class: 'traffic__subject cu-cell-title' } },
+  { title: '90 días', key: 'recent', align: END },
+  { title: '24 meses', key: 'total', align: END },
+  { title: 'Con interacción', key: 'rate', align: END },
+  {
+    title: 'Cómo trae gente',
+    key: 'pattern',
+    sortable: false,
+    cellProps: { class: 'cu-cell-prose' },
+  },
+  {
+    title: 'Adónde llegan',
+    key: 'landing',
+    sortable: false,
+    cellProps: { class: 'traffic__landing' },
+  },
+  { title: 'Mes a mes', key: 'monthly', sortable: false },
+]
+
 const patternColor = (p: SourcePattern) =>
   p === 'pico' ? 'warning' : p === 'en-alza' ? 'success' : p === 'constante' ? 'info' : undefined
 
@@ -648,11 +664,13 @@ useHead(() => ({
 .traffic__answer li {
   margin-bottom: 0.45rem;
 }
-.traffic__subject {
+.traffic__subject,
+.traffic__table :deep(td.traffic__subject) {
   max-width: 24rem;
   overflow-wrap: anywhere;
 }
 .traffic__landing,
+.traffic__table :deep(td.traffic__landing),
 .traffic__url {
   overflow-wrap: anywhere;
 }

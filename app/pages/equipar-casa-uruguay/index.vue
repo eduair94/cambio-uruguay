@@ -191,14 +191,23 @@ planner is client state only and never persists.
       <p class="section-intro">{{ c.calcIntro }}</p>
 
       <div class="calc-controls">
-        <label class="calc-budget">
-          <span>{{ c.calcBudget }}</span>
-          <input v-model="budgetInput" type="number" inputmode="numeric" min="0" step="1000" />
-        </label>
-        <label class="calc-toggle">
-          <input v-model="acceptUsed" type="checkbox" />
-          <span>{{ c.calcAcceptUsed }}</span>
-        </label>
+        <VTextField
+          v-model.number="budgetInput"
+          class="calc-budget"
+          :label="c.calcBudget"
+          type="number"
+          inputmode="numeric"
+          min="0"
+          step="1000"
+          hide-details
+        />
+        <VCheckbox
+          v-model="acceptUsed"
+          class="calc-toggle"
+          :label="c.calcAcceptUsed"
+          color="primary"
+          hide-details
+        />
         <VBtn variant="text" :disabled="!budgetInput && !owned.length" @click="resetPlan">
           {{ c.reset }}
         </VBtn>
@@ -208,10 +217,14 @@ planner is client state only and never persists.
         <p class="owned-hint">{{ c.calcOwnedHint }}</p>
         <ul class="owned-list">
           <li v-for="category in categories" :key="category.key">
-            <label>
-              <input v-model="owned" type="checkbox" :value="category.key" />
-              <span>{{ category.label }}</span>
-            </label>
+            <VCheckbox
+              v-model="owned"
+              :value="category.key"
+              :label="category.label"
+              color="primary"
+              density="compact"
+              hide-details
+            />
           </li>
         </ul>
       </CollapsibleSection>
@@ -915,31 +928,16 @@ useHead(() => ({
 .calc-controls {
   display: flex;
   flex-wrap: wrap;
-  align-items: flex-end;
-  gap: 16px;
+  align-items: center;
+  gap: 8px 16px;
   margin-top: 18px;
 }
 .calc-budget {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  font-size: 0.875rem;
-}
-.calc-budget input {
-  width: 190px;
-  padding: 8px 12px;
-  border: 1px solid rgba(var(--v-border-color), 0.4);
-  border-radius: 8px;
-  background: transparent;
-  color: inherit;
-  font-size: 1rem;
+  flex: 0 0 220px;
+  max-width: 100%;
 }
 .calc-toggle {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 44px;
-  font-size: 0.875rem;
+  flex: 0 0 auto;
 }
 .owned {
   margin-top: 18px;
@@ -949,34 +947,14 @@ useHead(() => ({
   font-size: 0.875rem;
   opacity: 0.75;
 }
+/* Each row is a VCheckbox (compact = 32 px tall, the whole label is the target: WCAG 2.5.8). */
 .owned-list {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
-  gap: 6px 16px;
+  gap: 0 16px;
   margin: 10px 0 0;
   padding: 0;
   list-style: none;
-}
-/*
- * The label IS the target. A bare checkbox renders at 13x13 here, and there are thirty-four of
- * them: WCAG 2.5.8 asks for 24x24, and a list of tick boxes you mis-tap is worse than no list.
- * Making the whole row clickable costs nothing and gives every one of them 32px.
- */
-.owned-list label {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 32px;
-  padding: 2px 0;
-  cursor: pointer;
-  font-size: 0.875rem;
-}
-.owned-list input,
-.calc-toggle input {
-  width: 18px;
-  height: 18px;
-  flex: 0 0 18px;
-  cursor: pointer;
 }
 .plan {
   margin-top: 20px;

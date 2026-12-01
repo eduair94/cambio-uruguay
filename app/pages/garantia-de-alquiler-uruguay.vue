@@ -38,7 +38,7 @@
           el valor de la UR de hoy </NuxtLink
         >y multiplicalo por la cantidad de la tabla.
       </p>
-      <VRow dense>
+      <VRow density="compact">
         <VCol v-for="b in UR_BENCHMARKS" :key="b.id" cols="12" sm="6" md="4">
           <div class="benchmark pa-3 h-100">
             <div class="text-caption text-medium-emphasis">{{ b.label }}</div>
@@ -70,12 +70,12 @@
         </thead>
         <tbody>
           <tr v-for="o in GUARANTEE_OPTIONS" :key="o.id">
-            <td data-label="Opción" class="font-weight-medium" style="min-width: 190px">
+            <td data-label="Opción" class="font-weight-medium">
               {{ o.name }}
               <div class="text-caption text-medium-emphasis">{{ issuerLabel(o.issuer) }}</div>
             </td>
-            <td data-label="Para quién" style="min-width: 220px">{{ o.who }}</td>
-            <td data-label="Tope de alquiler" style="min-width: 160px">
+            <td data-label="Para quién">{{ o.who }}</td>
+            <td data-label="Tope de alquiler">
               <template v-if="o.maxRentUr != null">
                 <span class="font-weight-medium">
                   {{ urText(o.maxRentUr) }} UR<template v-if="urKnown">
@@ -365,9 +365,8 @@ useHead(() => ({
 </script>
 
 <style scoped>
-.table-wrap {
-  overflow-x: auto;
-}
+/* Las tablas no se deslizan de costado: la de opciones llevaba anchos mínimos por celda (190, 220 y
+   160 px) que la hacían medir 754 px y deslizarse entre 600 y 960 px (30/11/2026). */
 .intro {
   margin-top: 0;
 }

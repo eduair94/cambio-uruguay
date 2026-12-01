@@ -157,19 +157,20 @@
           :aria-labelledby="titleId"
           :aria-describedby="hintId"
         >
-          <button
+          <VBtn
             v-for="option in FOUND_OPTIONS"
             :key="option.value"
-            type="button"
+            :variant="found === option.value ? 'tonal' : 'outlined'"
+            :color="found === option.value ? 'primary' : undefined"
+            size="large"
             :aria-busy="busy && found === option.value"
             :disabled="busy"
             :data-cta="`rental-feedback-${option.value}`"
             class="rental-feedback__choice"
-            :class="{ 'is-on': found === option.value }"
             @click="choose(option.value)"
           >
             {{ option.label }}
-          </button>
+          </VBtn>
         </div>
         <!-- Honeypot for the one-tap answer too: it posts without a form. -->
         <input
@@ -184,16 +185,11 @@
         <p v-if="failed" class="rental-feedback__error" role="alert">
           No pudimos guardar tu respuesta. Probá de nuevo en un momento.
         </p>
-        <p class="rental-feedback__more">
-          <button
-            type="button"
-            class="rental-feedback__link"
-            data-cta="rental-feedback-box"
-            @click="openBox"
-          >
+        <div class="rental-feedback__more">
+          <VBtn variant="text" color="primary" data-cta="rental-feedback-box" @click="openBox">
             Dejar una sugerencia
-          </button>
-        </p>
+          </VBtn>
+        </div>
       </template>
 
       <form v-else class="rental-feedback__form" @submit.prevent="submitBox">
@@ -564,8 +560,7 @@ async function submitBox() {
   line-height: 1.5;
   color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
 }
-.rental-feedback__text a,
-.rental-feedback__link {
+.rental-feedback__text a {
   color: rgb(var(--v-theme-link));
 }
 .rental-feedback__choices {
@@ -576,38 +571,6 @@ async function submitBox() {
 }
 .rental-feedback__choice {
   flex: 1 1 0;
-  min-height: 44px;
-  padding: 0 12px;
-  white-space: nowrap;
-  border: 1px solid rgba(var(--v-border-color), 0.24);
-  border-radius: 8px;
-  background: rgb(var(--v-theme-surface));
-  color: rgb(var(--v-theme-on-surface));
-  font: inherit;
-  font-size: 0.95rem;
-  font-weight: 600;
-  cursor: pointer;
-  transition:
-    background-color 150ms ease-out,
-    border-color 150ms ease-out;
-}
-.rental-feedback__choice:hover:not(:disabled) {
-  border-color: rgb(var(--v-theme-primary));
-}
-.rental-feedback__choice.is-on {
-  border-color: rgb(var(--v-theme-primary));
-  background: rgba(var(--v-theme-primary), 0.12);
-}
-.rental-feedback__choice:disabled {
-  cursor: progress;
-}
-.rental-feedback__choice:disabled:not(.is-on) {
-  opacity: 0.6;
-}
-.rental-feedback__choice:focus-visible,
-.rental-feedback__link:focus-visible {
-  outline: 2px solid rgb(var(--v-theme-primary));
-  outline-offset: 2px;
 }
 .rental-feedback__form {
   display: grid;
@@ -643,16 +606,6 @@ async function submitBox() {
   font-size: 0.875rem;
   color: rgb(var(--v-theme-error));
 }
-.rental-feedback__link {
-  min-height: 44px;
-  padding: 0;
-  border: 0;
-  background: none;
-  font: inherit;
-  font-weight: 600;
-  text-decoration: var(--cu-link-line);
-  cursor: pointer;
-}
 .rental-feedback__trap {
   position: absolute;
   left: -9999px;
@@ -666,11 +619,6 @@ async function submitBox() {
   }
   .rental-feedback__close {
     margin-right: -8px;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .rental-feedback__choice {
-    transition: none;
   }
 }
 </style>

@@ -125,28 +125,26 @@
         <p class="text-subtitle-1 font-weight-bold mb-3">
           Literal {{ table.bracket }}) — valor en aduana {{ table.label }}
         </p>
-        <div class="table-wrap">
-          <table class="cu-mobile-cards matrix-table">
-            <thead>
-              <tr>
-                <th scope="col">Fila</th>
-                <th scope="col">Eléctrico</th>
-                <th scope="col">Híbrido a) enchufable</th>
-                <th scope="col">Híbrido b) sin enchufe</th>
-                <th scope="col">Híbrido c) mild hybrid</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr v-for="row in table.rows" :key="row.label">
-                <td data-label="Fila" class="font-weight-bold">{{ row.label }}</td>
-                <td data-label="Eléctrico">{{ row.electric }}</td>
-                <td data-label="Híbrido a) enchufable">{{ row.a }}</td>
-                <td data-label="Híbrido b) sin enchufe">{{ row.b }}</td>
-                <td data-label="Híbrido c) mild hybrid">{{ row.c }}</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
+        <VTable class="cu-mobile-cards matrix-table">
+          <thead>
+            <tr>
+              <th scope="col">Fila</th>
+              <th scope="col">Eléctrico</th>
+              <th scope="col">Híbrido a) enchufable</th>
+              <th scope="col">Híbrido b) sin enchufe</th>
+              <th scope="col">Híbrido c) mild hybrid</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="row in table.rows" :key="row.label">
+              <td data-label="Fila" class="font-weight-bold">{{ row.label }}</td>
+              <td data-label="Eléctrico">{{ row.electric }}</td>
+              <td data-label="Híbrido a) enchufable">{{ row.a }}</td>
+              <td data-label="Híbrido b) sin enchufe">{{ row.b }}</td>
+              <td data-label="Híbrido c) mild hybrid">{{ row.c }}</td>
+            </tr>
+          </tbody>
+        </VTable>
       </VCard>
     </section>
 
@@ -159,28 +157,26 @@
       </p>
 
       <VCard variant="flat" class="matrix-card pa-4 pa-sm-5 mb-4">
-        <div class="table-wrap">
-          <table class="cu-mobile-cards matrix-table">
-            <thead>
-              <tr>
-                <th scope="col">Fila</th>
-                <th scope="col">Eléctrico</th>
-                <th scope="col">Híbrido a) enchufable</th>
-                <th scope="col">Híbrido b) sin enchufe</th>
-                <th scope="col">Híbrido c) mild hybrid</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr v-for="row in todayRows" :key="row.label">
-                <td data-label="Fila" class="font-weight-bold">{{ row.label }}</td>
-                <td data-label="Eléctrico">{{ row.electric }}</td>
-                <td data-label="Híbrido a) enchufable">{{ row.a }}</td>
-                <td data-label="Híbrido b) sin enchufe">{{ row.b }}</td>
-                <td data-label="Híbrido c) mild hybrid">{{ row.c }}</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
+        <VTable class="cu-mobile-cards matrix-table">
+          <thead>
+            <tr>
+              <th scope="col">Fila</th>
+              <th scope="col">Eléctrico</th>
+              <th scope="col">Híbrido a) enchufable</th>
+              <th scope="col">Híbrido b) sin enchufe</th>
+              <th scope="col">Híbrido c) mild hybrid</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="row in todayRows" :key="row.label">
+              <td data-label="Fila" class="font-weight-bold">{{ row.label }}</td>
+              <td data-label="Eléctrico">{{ row.electric }}</td>
+              <td data-label="Híbrido a) enchufable">{{ row.a }}</td>
+              <td data-label="Híbrido b) sin enchufe">{{ row.b }}</td>
+              <td data-label="Híbrido c) mild hybrid">{{ row.c }}</td>
+            </tr>
+          </tbody>
+        </VTable>
       </VCard>
 
       <VAlert type="info" variant="tonal" density="comfortable" icon="mdi-lightbulb-on-outline">
@@ -693,24 +689,11 @@ useHead(() => ({
   font-size: 0.9rem;
   line-height: 1.6;
 }
-.table-wrap {
-  overflow-x: auto;
-}
-.matrix-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 0.875rem;
-}
-.matrix-table th,
+/* Las matrices son VTable con tarjetas en el teléfono (responsive-tables.css). Los encabezados
+   parten renglón: con `nowrap` cada matriz medía 711 px y se deslizaba de costado entre 600 y
+   960 px (30/11/2026). */
 .matrix-table td {
-  text-align: left;
   vertical-align: top;
-  padding: 10px 12px;
-  border-bottom: 1px solid rgba(var(--v-border-color), 0.14);
-}
-.matrix-table th {
-  font-weight: 800;
-  white-space: nowrap;
 }
 .sources-list {
   list-style: none;
@@ -720,33 +703,5 @@ useHead(() => ({
   flex-direction: column;
   gap: 6px;
   font-size: 0.85rem;
-}
-
-/* Mobile card layout for wide tables, matching the site's cu-mobile-cards pattern */
-@media (max-width: 599px) {
-  .cu-mobile-cards thead {
-    display: none;
-  }
-  .cu-mobile-cards tbody tr {
-    display: block;
-    border: 1px solid rgba(var(--v-border-color), 0.14);
-    border-radius: 10px;
-    margin-bottom: 10px;
-    padding: 4px 0;
-  }
-  .cu-mobile-cards tbody td {
-    display: flex;
-    justify-content: space-between;
-    gap: 12px;
-    border-bottom: 1px solid rgba(var(--v-border-color), 0.08);
-  }
-  .cu-mobile-cards tbody td:last-child {
-    border-bottom: none;
-  }
-  .cu-mobile-cards tbody td::before {
-    content: attr(data-label);
-    font-weight: 700;
-    color: rgba(var(--v-theme-on-surface), 0.6);
-  }
 }
 </style>

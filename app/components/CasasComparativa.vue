@@ -242,25 +242,18 @@
                     role="img"
                     :aria-label="`${r.googleRating} / 5 (${r.googleReviewCount})`"
                   >
-                    <!-- eslint-disable vue/max-attributes-per-line -->
-                    <VIcon
-                      v-for="n in starParts(r.googleRating).full"
-                      :key="`f${n}`"
-                      size="14"
-                      color="amber"
-                      >mdi-star</VIcon
-                    >
-                    <VIcon v-if="starParts(r.googleRating).half" size="14" color="amber"
-                      >mdi-star-half-full</VIcon
-                    >
-                    <VIcon
-                      v-for="n in starParts(r.googleRating).empty"
-                      :key="`e${n}`"
-                      size="14"
+                    <VRating
+                      :model-value="r.googleRating"
+                      readonly
+                      half-increments
+                      density="compact"
+                      active-color="amber"
                       color="grey"
-                      >mdi-star-outline</VIcon
                     >
-                    <!-- eslint-enable vue/max-attributes-per-line -->
+                      <template #item="{ icon, color }">
+                        <VIcon :icon="icon" :color="color" size="14" />
+                      </template>
+                    </VRating>
                   </span>
                   <span class="text-caption ms-1"
                     >{{ r.googleRating.toFixed(1) }} ({{ r.googleReviewCount }})</span
@@ -370,25 +363,18 @@
               role="img"
               :aria-label="`${r.googleRating} / 5 (${r.googleReviewCount})`"
             >
-              <!-- eslint-disable vue/max-attributes-per-line -->
-              <VIcon
-                v-for="n in starParts(r.googleRating).full"
-                :key="`f${n}`"
-                size="14"
-                color="amber"
-                >mdi-star</VIcon
-              >
-              <VIcon v-if="starParts(r.googleRating).half" size="14" color="amber"
-                >mdi-star-half-full</VIcon
-              >
-              <VIcon
-                v-for="n in starParts(r.googleRating).empty"
-                :key="`e${n}`"
-                size="14"
+              <VRating
+                :model-value="r.googleRating"
+                readonly
+                half-increments
+                density="compact"
+                active-color="amber"
                 color="grey"
-                >mdi-star-outline</VIcon
               >
-              <!-- eslint-enable vue/max-attributes-per-line -->
+                <template #item="{ icon, color }">
+                  <VIcon :icon="icon" :color="color" size="14" />
+                </template>
+              </VRating>
             </span>
             <span class="text-caption ms-1"
               >{{ r.googleRating.toFixed(1) }} ({{ r.googleReviewCount }})</span
@@ -698,7 +684,7 @@ import { frozenAheadIn } from '~/utils/marketOutlier'
 import { dedupeDepartmentNames, slugifyDepartment } from '~/utils/departments'
 import { DIRECTORIOS_HUB, directoriosHubListItem } from '~/utils/directorios'
 import { servesDepartment } from '~/utils/exchangeChannel'
-import { starParts } from '~/utils/reviews'
+import { VRating } from 'vuetify/components'
 
 /**
  * The comparison table, shared by `/casas-de-cambio` and its per-type slices.

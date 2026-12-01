@@ -223,16 +223,18 @@
                     v-if="i === messages.length - 1 && !busy && m.followUps?.length"
                     class="follow-ups"
                   >
-                    <button
+                    <VBtn
                       v-for="question in m.followUps"
                       :key="question"
-                      type="button"
-                      class="follow-up"
+                      variant="outlined"
+                      color="link"
+                      rounded="pill"
+                      append-icon="mdi-arrow-right"
+                      class="text-none"
                       @click="send(question)"
                     >
                       {{ question }}
-                      <VIcon icon="mdi-arrow-right" size="14" />
-                    </button>
+                    </VBtn>
                   </div>
                 </div>
               </div>
@@ -1077,27 +1079,6 @@ onMounted(async () => {
   gap: 8px;
   margin-top: 8px;
 }
-.follow-up {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  min-height: 40px;
-  padding: 8px 16px;
-  border: 1px solid rgba(var(--v-theme-primary), 0.4);
-  border-radius: 999px;
-  background: transparent;
-  color: rgb(var(--v-theme-link));
-  font-size: 0.875rem;
-  font-weight: 600;
-  line-height: 1.4;
-  text-align: left;
-  cursor: pointer;
-  transition: background-color 160ms ease-out;
-}
-.follow-up:hover {
-  background: rgba(var(--v-theme-primary), 0.08);
-}
-
 .chat-error {
   margin-top: 16px;
 }
@@ -1222,9 +1203,6 @@ onMounted(async () => {
   }
   .turn-body {
     padding-top: 0;
-  }
-  .follow-up {
-    min-height: 44px;
   }
 }
 @media (prefers-reduced-motion: reduce) {

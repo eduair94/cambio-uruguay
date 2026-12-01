@@ -265,14 +265,16 @@
               @click="onRankingRowClick($event, row.origin)"
             >
               <td data-label="Destino">
-                <button
-                  type="button"
-                  class="pick-dest"
+                <VBtn
+                  variant="text"
+                  size="small"
+                  color="link"
+                  class="text-none"
                   :aria-pressed="row.origin === via"
                   @click="pickVia(row.origin)"
                 >
                   {{ row.label }}
-                </button>
+                </VBtn>
                 <VChip v-if="row.origin === via" size="x-small" color="primary" class="ml-1">
                   elegido
                 </VChip>
@@ -871,20 +873,6 @@ useHead(() => ({
 .pick-row:hover,
 .pick-row.is-picked {
   background: rgba(var(--v-theme-primary), 0.06);
-}
-.pick-dest {
-  padding: 0;
-  border: 0;
-  background: none;
-  font: inherit;
-  color: rgb(var(--v-theme-link));
-  text-align: left;
-  text-decoration: var(--cu-link-line);
-  cursor: pointer;
-}
-.pick-dest:focus-visible {
-  outline: 2px solid rgb(var(--v-theme-primary));
-  outline-offset: 2px;
 }
 .band-list {
   padding-left: 1.1rem;

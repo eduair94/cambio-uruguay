@@ -532,56 +532,43 @@
           </VChip>
         </div>
 
-        <VTable density="default" class="cu-mobile-cards analytics-table">
-          <thead>
-            <tr>
-              <th>{{ t('rateAnalytics.house') }}</th>
-              <th>{{ t('rateAnalytics.branchesShort') }}</th>
-              <th class="text-end">{{ t('rateAnalytics.buy') }}</th>
-              <th class="text-end">{{ t('rateAnalytics.sell') }}</th>
-              <th class="text-end">{{ t('rateAnalytics.change') }}</th>
-              <th class="text-end">{{ t('rateAnalytics.powerShort') }}</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="row in houseRows" :key="row.origin">
-              <td :data-label="t('rateAnalytics.house')">
-                <span class="analytics-house-identity">
-                  <span>
-                    <NuxtLink :to="localePath(`/casa/${row.origin}`)" class="house-link">
-                      {{ row.houseName }}
-                    </NuxtLink>
-                    <span v-if="row.type" class="text-caption text-medium-emphasis ms-1">
-                      · {{ row.type }}
-                    </span>
-                  </span>
-                  <span class="analytics-category">
-                    {{ categoryLabel(row.origin) }}
-                  </span>
+        <!-- VDataTable: por debajo de 960 px cada casa es una tarjeta con el rótulo de cada columna, y
+             en la pantalla ancha la tabla ordena por compra, venta o variación. -->
+        <VDataTable
+          :headers="houseHeaders"
+          :items="houseTableRows"
+          :items-per-page="-1"
+          item-value="origin"
+          density="default"
+          hide-default-footer
+          class="analytics-table"
+        >
+          <template #item.houseName="{ item }">
+            <span class="analytics-house-identity">
+              <span>
+                <NuxtLink :to="localePath(`/casa/${item.origin}`)" class="house-link">
+                  {{ item.houseName }}
+                </NuxtLink>
+                <span v-if="item.type" class="text-caption text-medium-emphasis ms-1">
+                  · {{ item.type }}
                 </span>
-              </td>
-              <td :data-label="t('rateAnalytics.branchesShort')">
-                {{ branchCount(row.origin) }}
-              </td>
-              <td class="text-end" :data-label="t('rateAnalytics.buy')">
-                {{ formatUYU(row.buy) }}
-              </td>
-              <td class="text-end" :data-label="t('rateAnalytics.sell')">
-                {{ formatUYU(row.sell) }}
-              </td>
-              <td
-                class="text-end"
-                :class="row.sellChangePct >= 0 ? 'text-success' : 'text-error'"
-                :data-label="t('rateAnalytics.change')"
-              >
-                {{ formatPct(row.sellChangePct) }}
-              </td>
-              <td class="text-end" :data-label="t('rateAnalytics.powerShort')">
-                {{ formatForeign(row.purchasingPower) }}
-              </td>
-            </tr>
-          </tbody>
-        </VTable>
+              </span>
+              <span class="analytics-category">
+                {{ categoryLabel(item.origin) }}
+              </span>
+            </span>
+          </template>
+          <template #item.buy="{ item }">{{ formatUYU(item.buy) }}</template>
+          <template #item.sell="{ item }">{{ formatUYU(item.sell) }}</template>
+          <template #item.sellChangePct="{ item }">
+            <span :class="item.sellChangePct >= 0 ? 'text-success' : 'text-error'">
+              {{ formatPct(item.sellChangePct) }}
+            </span>
+          </template>
+          <template #item.purchasingPower="{ item }">
+            {{ formatForeign(item.purchasingPower) }}
+          </template>
+        </VDataTable>
       </VCard>
     </template>
 
@@ -595,7 +582,7 @@
 </template>
 
 <script setup lang="ts">
-import { VAutocomplete } from 'vuetify/components'
+import { VAutocomplete, VDataTable } from 'vuetify/components'
 import { useTheme } from 'vuetify'
 import LineChart from '~/components/charts/LineChart.vue'
 import type { RateAnalyticsInterval, RateAnalyticsResponse } from '~/types/api'
@@ -1057,6 +1044,19 @@ const formatDateTime = (value: string) =>
 const branchCount = (origin: string) => {
   return eligibleBranches.value.filter(branch => branch.origin === origin).length
 }
+// Cada columna ordenable lleva su número en la fila; los slots de la tabla lo formatean.
+const END = 'end' as const
+const houseHeaders = computed(() => [
+  { title: t('rateAnalytics.house'), key: 'houseName', cellProps: { class: 'cu-cell-title' } },
+  { title: t('rateAnalytics.branchesShort'), key: 'branches' },
+  { title: t('rateAnalytics.buy'), key: 'buy', align: END },
+  { title: t('rateAnalytics.sell'), key: 'sell', align: END },
+  { title: t('rateAnalytics.change'), key: 'sellChangePct', align: END },
+  { title: t('rateAnalytics.powerShort'), key: 'purchasingPower', align: END },
+])
+const houseTableRows = computed(() =>
+  houseRows.value.map(row => ({ ...row, branches: branchCount(row.origin) }))
+)
 
 const canonical = 'https://cambio-uruguay.com/analiticas'
 useSeoMeta({
@@ -1450,10 +1450,6 @@ defineOgImageComponent('Cambio', {
   text-decoration: var(--cu-link-hover, underline);
 }
 
-.analytics-table th {
-  white-space: nowrap;
-}
-
 .analytics-house-identity {
   display: inline-flex;
   align-items: center;
@@ -1540,54 +1536,6 @@ defineOgImageComponent('Cambio', {
 
   .analytics-table-heading .v-chip {
     max-width: 100%;
-  }
-
-  .analytics-table.v-table :deep(.v-table__wrapper) {
-    width: 100%;
-    max-width: 100%;
-    overflow: visible !important;
-  }
-
-  .analytics-table :deep(.v-table__wrapper > table) {
-    display: block;
-    width: 100% !important;
-    min-width: 0 !important;
-  }
-
-  .analytics-table tbody {
-    display: grid;
-    width: 100%;
-    gap: 12px;
-  }
-
-  .analytics-table tbody tr {
-    display: grid;
-    width: 100%;
-    min-width: 0;
-    max-width: 100%;
-    margin: 0;
-    padding: 0;
-    overflow: hidden;
-  }
-
-  .analytics-table tbody tr:hover {
-    background: rgb(var(--v-theme-surface));
-  }
-
-  .analytics-table tbody td {
-    display: grid;
-    grid-template-columns: minmax(88px, 0.85fr) minmax(0, 1.15fr);
-    align-items: center;
-    gap: 12px;
-    width: 100% !important;
-    min-width: 0;
-    padding: 11px 12px !important;
-  }
-
-  .analytics-table tbody td::before {
-    min-width: 0;
-    margin: 0;
-    overflow-wrap: anywhere;
   }
 
   .analytics-house-identity {
@@ -1740,24 +1688,9 @@ defineOgImageComponent('Cambio', {
 }
 
 @media (max-width: 360px) {
-  .analytics-table tbody td:first-child {
-    grid-template-columns: 1fr;
-    align-items: start;
-  }
-
   .analytics-house-identity {
     align-items: flex-start;
     text-align: start;
-  }
-}
-
-@media (hover: hover) and (min-width: 600px) {
-  .analytics-table tbody tr {
-    transition: background-color 140ms ease;
-  }
-
-  .analytics-table tbody tr:hover {
-    background: rgba(var(--v-theme-primary), 0.045);
   }
 }
 

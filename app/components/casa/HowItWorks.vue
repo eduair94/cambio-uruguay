@@ -95,39 +95,35 @@
     <div v-if="active" class="chw__group" data-testid="casa-how-calc">
       <h3 class="chw__subtitle">{{ t('calc.title') }}</h3>
       <div class="chw__calc">
-        <div class="chw__field">
-          <label :for="amountId" class="chw__field-label">{{ t('calc.amount') }}</label>
-          <input
-            :id="amountId"
-            class="chw__input"
-            type="number"
-            inputmode="decimal"
-            min="0"
-            step="any"
-            :value="amountText"
-            @input="onAmount"
-          />
-        </div>
+        <VTextField
+          :id="amountId"
+          class="chw__amount"
+          :model-value="amountText"
+          :label="t('calc.amount')"
+          type="number"
+          inputmode="decimal"
+          min="0"
+          step="any"
+          hide-details
+          @update:model-value="onAmount"
+        />
         <div class="chw__field">
           <span :id="unitId" class="chw__field-label">{{ t('calc.unitLabel') }}</span>
-          <div class="chw__seg" role="group" :aria-labelledby="unitId">
-            <button
-              type="button"
-              class="chw__seg-btn"
-              :aria-pressed="unit === 'foreign'"
-              @click="setUnit('foreign')"
-            >
+          <VBtnToggle
+            v-model="unit"
+            role="group"
+            :aria-labelledby="unitId"
+            color="primary"
+            density="default"
+            mandatory
+          >
+            <VBtn value="foreign" :aria-pressed="unit === 'foreign'">
               {{ t('calc.unitForeign', { code: currencyCode }) }}
-            </button>
-            <button
-              type="button"
-              class="chw__seg-btn"
-              :aria-pressed="unit === 'pesos'"
-              @click="setUnit('pesos')"
-            >
+            </VBtn>
+            <VBtn value="pesos" :aria-pressed="unit === 'pesos'">
               {{ t('calc.unitPesos') }}
-            </button>
-          </div>
+            </VBtn>
+          </VBtnToggle>
         </div>
         <dl v-if="results" class="chw__results" aria-live="polite">
           <div class="chw__result">
@@ -636,11 +632,8 @@ const defaultAmount = computed(() => {
 })
 const amountText = computed(() => typed.value ?? String(defaultAmount.value))
 const amount = computed(() => Number(amountText.value))
-const onAmount = (event: Event) => {
-  typed.value = (event.target as HTMLInputElement).value
-}
-const setUnit = (next: AmountUnit) => {
-  unit.value = next
+const onAmount = (value: string) => {
+  typed.value = value
 }
 
 const results = computed(() => {
@@ -897,41 +890,9 @@ const otherCurrencies = computed(() =>
   gap: 4px;
   min-width: 0;
 }
-.chw__input {
-  width: 9rem;
+.chw__amount {
+  flex: 0 0 10rem;
   max-width: 100%;
-  /* 44px de alto: se toca con el dedo. */
-  min-height: 44px;
-  padding: 8px 12px;
-  border: 1px solid rgba(var(--v-theme-on-surface), 0.38);
-  border-radius: 8px;
-  background: rgb(var(--v-theme-surface));
-  color: inherit;
-  font: inherit;
-  font-variant-numeric: tabular-nums;
-}
-.chw__seg {
-  display: inline-flex;
-  border: 1px solid rgba(var(--v-theme-on-surface), 0.38);
-  border-radius: 8px;
-  overflow: hidden;
-}
-.chw__seg-btn {
-  min-height: 44px;
-  padding: 8px 12px;
-  border: 0;
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  font-size: 0.875rem;
-  cursor: pointer;
-}
-.chw__seg-btn + .chw__seg-btn {
-  border-left: 1px solid rgba(var(--v-theme-on-surface), 0.38);
-}
-.chw__seg-btn[aria-pressed='true'] {
-  background: rgba(var(--v-theme-link), 0.12);
-  font-weight: 700;
 }
 /* Las dos respuestas van juntas, a la derecha del monto: separadas a lo ancho no se leen como
    la misma cuenta. */

@@ -267,7 +267,8 @@
       </p>
 
       <VCard variant="flat" class="results-card pa-0">
-        <VTable class="cu-mobile-cards cu-roomy" density="comfortable">
+        <!-- Dos columnas de prosa: a 640 px medía 578 px en 567. Tarjetas hasta 960 px. -->
+        <VTable class="cu-mobile-cards cu-stack-md cu-roomy" density="comfortable">
           <thead>
             <tr>
               <th>Puesto</th>
@@ -367,7 +368,7 @@
       </p>
 
       <VCard variant="flat" class="results-card pa-0 mb-4">
-        <VTable class="cu-mobile-cards cu-roomy arreglos-table" density="comfortable">
+        <VTable class="cu-mobile-cards cu-stack-md cu-roomy arreglos-table" density="comfortable">
           <thead>
             <tr>
               <th>Arreglo</th>
@@ -551,7 +552,7 @@
       </p>
 
       <VCard variant="flat" class="calc-card pa-5 pa-md-6 mb-6">
-        <VRow dense>
+        <VRow density="compact">
           <VCol cols="6" md="3">
             <VSelect
               v-model.number="menores"
@@ -1689,9 +1690,11 @@ useHead(() => ({
 }
 
 /* La primera columna es el nombre de la fila: manda, y necesita medida propia para no partir
-   «En pareja o con un hijo, trabajando uno solo» en cinco líneas. Abajo de 600px las filas ya son
-   tarjetas (cu-mobile-cards), así que un ancho mínimo ahí sólo podría desbordar un teléfono. */
-@media (min-width: 600px) {
+   «En pareja o con un hijo, trabajando uno solo» en cinco líneas. Abajo de 960px las filas ya son
+   tarjetas (cu-mobile-cards + cu-stack-md: seis columnas con ese ancho mínimo medían 729 px y se
+   deslizaban de costado entre 600 y 960 px, 30/11/2026), así que un ancho mínimo ahí sólo podría
+   desbordar la pantalla. */
+@media (min-width: 960px) {
   .arreglos-table :deep(th:first-child),
   .arreglos-table :deep(td:first-child) {
     min-width: 250px;

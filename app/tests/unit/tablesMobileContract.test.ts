@@ -209,7 +209,9 @@ describe('las tablas barridas el 2026-11-30', () => {
     }
     const dataTables = [...template.matchAll(DATA_TABLE)]
     for (const match of dataTables) {
-      expect(match[2]).toMatch(/:mobile="smAndDown"/)
+      // Se apila sola: el modo de teléfono es el valor por defecto del sitio. Lo que no puede
+      // hacer es apagarlo.
+      expect(match[2]).not.toMatch(/:mobile="false"/)
       expect(match[2]).toMatch(/hide-default-footer/)
       expect(match[2]).toMatch(/:items-per-page="-1"/)
     }
@@ -286,7 +288,9 @@ describe('las páginas del tasador y de la comparativa', () => {
     const dataTables = [...template.matchAll(DATA_TABLE)]
     expect(dataTables.length).toBeGreaterThan(0)
     for (const match of dataTables) {
-      expect(match[2]).toMatch(/:mobile="smAndDown"/)
+      // Se apila sola: el modo de teléfono es el valor por defecto del sitio. Lo que no puede
+      // hacer es apagarlo.
+      expect(match[2]).not.toMatch(/:mobile="false"/)
       expect(match[2]).toMatch(/hide-default-footer/)
       expect(match[2]).toMatch(/:items-per-page="-1"/)
     }

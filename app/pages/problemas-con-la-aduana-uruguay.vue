@@ -227,14 +227,13 @@
         <ul v-if="purchases.length" class="purchase-list mb-4">
           <li v-for="(p, i) in purchases" :key="i">
             <span>Compra {{ i + 1 }} — US$ {{ p.valueUsd }}</span>
-            <button
-              type="button"
-              class="remove-btn"
+            <VBtn
+              icon="mdi-close"
+              variant="text"
+              size="x-small"
               aria-label="Quitar compra"
               @click="removePurchase(i)"
-            >
-              <VIcon size="16">mdi-close</VIcon>
-            </button>
+            />
           </li>
         </ul>
 
@@ -1291,17 +1290,6 @@ useHead(() => ({
   padding: 6px 10px;
   background: rgba(var(--v-border-color), 0.06);
   border-radius: 8px;
-}
-.remove-btn {
-  background: transparent;
-  border: none;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  opacity: 0.6;
-}
-.remove-btn:hover {
-  opacity: 1;
 }
 .franchise-stats .stat {
   display: flex;

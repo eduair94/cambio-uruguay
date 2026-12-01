@@ -64,37 +64,54 @@
         se reordena.
       </p>
 
-      <div class="d-flex flex-wrap ga-2 mb-4">
-        <button
+      <!-- Perfiles: ninguno queda elegido si los criterios no coinciden con uno, así que el grupo no
+           es `mandatory` y tocar el elegido no lo apaga (onPreset lo ignora). -->
+      <VChipGroup
+        :model-value="activePresetId"
+        column
+        filter
+        selected-class="text-primary"
+        class="mb-3"
+        aria-label="Perfiles"
+        @update:model-value="onPreset"
+      >
+        <VChip
           v-for="p in LOAN_PROFILE_PRESETS"
           :key="p.id"
-          type="button"
-          class="preset-chip"
-          :class="{ 'preset-chip--on': activePresetId === p.id }"
+          :value="p.id"
+          variant="outlined"
+          :prepend-icon="p.icon"
+          role="button"
           :aria-pressed="activePresetId === p.id"
-          @click="applyPreset(p)"
         >
-          <VIcon size="16" class="mr-1">{{ p.icon }}</VIcon>
           {{ p.label }}
-        </button>
-      </div>
+        </VChip>
+      </VChipGroup>
 
-      <div class="criteria-grid mb-2">
-        <button
+      <!-- Criterios: el último prendido no se apaga (onDims ignora la lista vacía). -->
+      <VChipGroup
+        :model-value="activeDims"
+        multiple
+        column
+        filter
+        selected-class="text-primary"
+        class="mb-1"
+        aria-label="Criterios"
+        @update:model-value="onDims"
+      >
+        <VChip
           v-for="dim in LOAN_RUBRIC"
           :key="dim.id"
-          type="button"
-          class="crit-chip"
-          :class="{ 'crit-chip--off': !activeDims.includes(dim.id) }"
+          :value="dim.id"
+          variant="outlined"
+          :prepend-icon="dim.icon"
+          role="button"
           :aria-pressed="activeDims.includes(dim.id)"
-          :disabled="activeDims.length === 1 && activeDims.includes(dim.id)"
-          @click="toggleDim(dim.id)"
         >
-          <VIcon size="15" class="mr-1">{{ dim.icon }}</VIcon>
-          <span>{{ dim.short }}</span>
-          <span class="crit-weight">{{ dim.weight }}</span>
-        </button>
-      </div>
+          {{ dim.short }}
+          <span class="crit-weight ms-2">{{ dim.weight }}</span>
+        </VChip>
+      </VChipGroup>
 
       <p class="active-hint">
         <VIcon size="15" class="mr-1" color="primary">mdi-eye-outline</VIcon>
@@ -103,27 +120,41 @@
 
       <div class="d-flex flex-wrap align-center ga-2 mt-3">
         <span class="text-caption text-medium-emphasis mr-1">Mostrar:</span>
-        <button
-          v-for="opt in segmentOptions"
-          :key="opt.value"
-          type="button"
-          class="kind-chip"
-          :class="{ 'kind-chip--on': segmentFilter === opt.value }"
-          @click="segmentFilter = opt.value"
+        <VChipGroup
+          v-model="segmentFilter"
+          mandatory
+          column
+          filter
+          selected-class="text-primary"
+          aria-label="Mostrar"
         >
-          {{ opt.label }}
-        </button>
+          <VChip
+            v-for="opt in segmentOptions"
+            :key="opt.value"
+            :value="opt.value"
+            variant="outlined"
+          >
+            {{ opt.label }}
+          </VChip>
+        </VChipGroup>
         <VDivider vertical class="mx-1 d-none d-sm-block" />
-        <button
-          type="button"
-          class="kind-chip kind-chip--flag"
-          :class="{ 'kind-chip--on': onlyClearing }"
-          :aria-pressed="onlyClearing"
-          @click="onlyClearing = !onlyClearing"
+        <!-- Un interruptor de una sola opción: elegido = sólo los que prestan con clearing. -->
+        <VChipGroup
+          :model-value="onlyClearing ? 'clearing' : null"
+          filter
+          selected-class="text-primary"
+          @update:model-value="v => (onlyClearing = v === 'clearing')"
         >
-          <VIcon size="14" class="mr-1">mdi-account-alert-outline</VIcon>
-          Solo los que prestan con clearing
-        </button>
+          <VChip
+            value="clearing"
+            variant="outlined"
+            prepend-icon="mdi-account-alert-outline"
+            role="button"
+            :aria-pressed="onlyClearing"
+          >
+            Solo los que prestan con clearing
+          </VChip>
+        </VChipGroup>
       </div>
     </VCard>
 
@@ -247,9 +278,15 @@
           class="clearing-table"
         >
           <template #item.name="{ item }">
-            <button type="button" class="linkish" @click="openFicha(item.id)">
+            <VBtn
+              variant="text"
+              size="small"
+              color="primary"
+              class="text-none cu-btn-flush"
+              @click="openFicha(item.id)"
+            >
               {{ item.name }}
-            </button>
+            </VBtn>
             <span class="d-block text-caption text-medium-emphasis">
               {{ SEGMENT_LABELS[item.segment] }}
             </span>
@@ -753,18 +790,20 @@ const segmentOptions = [
   { value: 'fintech' as const, label: 'Fintech' },
 ]
 
-function toggleDim(id: LoanDimId) {
-  const i = activeDims.value.indexOf(id)
-  if (i === -1) {
-    activeDims.value = LOAN_DIM_IDS.filter(d => d === id || activeDims.value.includes(d))
-  } else if (activeDims.value.length > 1) {
-    activeDims.value = activeDims.value.filter(d => d !== id)
-  }
+// The chip group hands back the new selection: keep rubric order for a stable hint, and never
+// let the last criterion go (an empty board ranks nothing).
+function onDims(value: unknown) {
+  const picked: unknown[] = Array.isArray(value) ? value : []
+  const next = LOAN_DIM_IDS.filter(d => picked.includes(d))
+  if (next.length) activeDims.value = next
 }
-
 function applyPreset(p: LoanProfilePreset) {
   activeDims.value = [...p.dims]
   onlyClearing.value = !!p.onlyClearing
+}
+function onPreset(id: unknown) {
+  const preset = LOAN_PROFILE_PRESETS.find(p => p.id === id)
+  if (preset) applyPreset(preset)
 }
 
 const activePresetId = computed(() => matchPreset(activeDims.value, onlyClearing.value)?.id ?? null)
@@ -1334,49 +1373,7 @@ useHead(() => ({
   border-radius: 16px;
 }
 
-.preset-chip,
-.crit-chip,
-.kind-chip {
-  display: inline-flex;
-  align-items: center;
-  padding: 6px 12px;
-  border: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
-  border-radius: 999px;
-  background: rgba(var(--v-theme-surface), 0.6);
-  color: rgb(var(--v-theme-on-surface));
-  font-size: 0.8rem;
-  font-weight: 600;
-  cursor: pointer;
-  transition:
-    border-color 140ms ease,
-    background 140ms ease;
-}
-
-.preset-chip--on,
-.kind-chip--on {
-  border-color: rgb(var(--v-theme-primary));
-  background: rgba(var(--v-theme-primary), 0.14);
-  color: rgb(var(--v-theme-primary));
-}
-
-.criteria-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
-  gap: 8px;
-}
-
-.crit-chip {
-  justify-content: space-between;
-  width: 100%;
-  border-radius: 12px;
-}
-
-.crit-chip--off {
-  opacity: 0.42;
-}
-
 .crit-weight {
-  margin-left: auto;
   padding: 1px 7px;
   border-radius: 999px;
   background: rgba(var(--v-theme-primary), 0.14);
@@ -1590,20 +1587,6 @@ useHead(() => ({
 .clearing-pill--desconocido {
   background: rgba(148, 163, 184, 0.2);
   color: #64748b;
-}
-
-.linkish {
-  padding: 0;
-  border: 0;
-  background: none;
-  color: rgb(var(--v-theme-primary));
-  font: inherit;
-  cursor: pointer;
-  text-align: left;
-}
-
-.linkish:hover {
-  text-decoration: var(--cu-link-hover, underline);
 }
 
 /* Fichas ---------------------------------------------------------------- */

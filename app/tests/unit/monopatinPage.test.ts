@@ -92,7 +92,8 @@ describe('lo compartido con equipar', () => {
 describe('la tabla de modelos agrupados (4/11/2026)', () => {
   it('lee el catálogo de modelos y enlaza cada fila a la página del modelo', () => {
     expect(page).toContain("useFetch<MonopatinModelListResponse>('/api/movilidad/modelos'")
-    expect(page).toContain('`/monopatines-electricos-uruguay/${model.slug}`')
+    // La fila es un slot de VDataTable desde el 30/11/2026: el modelo llega como `item`.
+    expect(page).toContain('`/monopatines-electricos-uruguay/${item.slug}`')
     expect(page).toContain('<MovilidadCompareTray')
   })
 

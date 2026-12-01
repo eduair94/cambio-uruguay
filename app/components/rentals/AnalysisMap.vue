@@ -14,42 +14,58 @@
       <VBtn variant="outlined" @click="emit('montevideo')">{{ t('montevideo') }}</VBtn>
     </div>
     <template v-else>
-      <div class="analysis-map__layers" role="group" :aria-label="t('layer')">
-        <button
+      <VChipGroup
+        v-model="selection.layer"
+        class="analysis-map__layers"
+        role="group"
+        :aria-label="t('layer')"
+        mandatory
+        column
+      >
+        <VChip
           v-for="item in layers"
           :key="item.value"
-          type="button"
+          :value="item.value"
+          :prepend-icon="item.icon"
           :aria-pressed="selection.layer === item.value"
-          @click="selection.layer = item.value"
+          tag="button"
+          type="button"
+          color="primary"
+          variant="outlined"
+          size="large"
+          filter
         >
-          <VIcon :icon="item.icon" size="20" aria-hidden="true" />
-          <span>{{ t(item.label) }}</span>
-        </button>
-      </div>
+          {{ t(item.label) }}
+        </VChip>
+      </VChipGroup>
       <div class="analysis-map__controls">
-        <label v-if="selection.layer === 'prices'">
-          {{ t('priceStatistic') }}
-          <select v-model="selection.statistic" name="analysis-map-statistic">
-            <option value="mean">{{ t('meanChoice') }}</option>
-            <option value="median">{{ t('medianChoice') }}</option>
-          </select>
-        </label>
-        <label v-else-if="selection.layer === 'services'">
-          {{ t('services') }}
-          <select v-model="selection.service" name="analysis-map-service">
-            <option v-for="category in serviceCategories" :key="category" :value="category">
-              {{ t(category) }}
-            </option>
-          </select>
-        </label>
-        <label v-else>
-          {{ t('offense') }}
-          <select v-model="selection.offense" name="analysis-map-offense">
-            <option v-for="offense in offenses" :key="offense.value" :value="offense.value">
-              {{ t(offense.label) }}
-            </option>
-          </select>
-        </label>
+        <VSelect
+          v-if="selection.layer === 'prices'"
+          v-model="selection.statistic"
+          :items="statisticItems"
+          :label="t('priceStatistic')"
+          name="analysis-map-statistic"
+          class="analysis-map__control"
+          hide-details
+        />
+        <VSelect
+          v-else-if="selection.layer === 'services'"
+          v-model="selection.service"
+          :items="serviceItems"
+          :label="t('services')"
+          name="analysis-map-service"
+          class="analysis-map__control"
+          hide-details
+        />
+        <VSelect
+          v-else
+          v-model="selection.offense"
+          :items="offenseItems"
+          :label="t('offense')"
+          name="analysis-map-offense"
+          class="analysis-map__control"
+          hide-details
+        />
         <p v-if="selection.layer === 'prices'" class="analysis-map__scope">{{ cohortLabel }}</p>
         <p v-else-if="selection.layer === 'crime'" class="analysis-map__scope">
           {{ t('crimeShort') }}
@@ -159,14 +175,12 @@
           >
             <div class="analysis-map__detail-heading">
               <h3>{{ selectedRow.name }}</h3>
-              <button
-                type="button"
-                class="analysis-map__close"
+              <VBtn
+                icon="mdi-close"
+                variant="text"
                 :aria-label="t('closeDetail')"
                 @click="closeDetail"
-              >
-                <VIcon icon="mdi-close" size="22" aria-hidden="true" />
-              </button>
+              />
             </div>
             <p class="analysis-map__meta">{{ selectedRow.department }}</p>
             <p class="analysis-map__metric-label">{{ metricLabel }}</p>
@@ -219,13 +233,14 @@
                 ><span>{{ selectedSource.name }} ↗</span></a
               >
             </p>
-            <button
-              type="button"
-              class="analysis-map__link"
+            <VBtn
+              variant="text"
+              color="primary"
+              class="mt-2"
               @click="emit('explore', selectedRow.rental?.name ?? selectedRow.name)"
             >
               {{ t('exploreAnalysis') }}
-            </button>
+            </VBtn>
           </aside>
         </div>
         <p v-if="!selectedRow" class="analysis-map__choose">{{ t('chooseDetail') }}</p>
@@ -400,6 +415,16 @@ const offenses = [
   { value: 'violencia-domestica', label: 'domesticViolence' },
   { value: 'abigeato', label: 'livestockTheft' },
 ]
+const statisticItems = computed(() => [
+  { title: t('meanChoice'), value: 'mean' },
+  { title: t('medianChoice'), value: 'median' },
+])
+const serviceItems = computed(() =>
+  serviceCategories.map(category => ({ title: t(category), value: category }))
+)
+const offenseItems = computed(() =>
+  offenses.map(offense => ({ title: t(offense.label), value: offense.value }))
+)
 const boundaries = shallowRef<RentalZoneBoundaryCollection | null>(null)
 const boundaryPending = ref(false)
 const boundaryError = ref(false)
@@ -663,35 +688,8 @@ onBeforeUnmount(() => {
   line-height: 1.6;
 }
 .analysis-map__layers {
-  display: flex;
-  gap: 8px;
   margin-top: 22px;
   max-width: 700px;
-}
-.analysis-map__layers button {
-  display: flex;
-  flex: 1;
-  justify-content: center;
-  align-items: center;
-  gap: 8px;
-  min-height: 48px;
-  padding: 10px 12px;
-  border: 1px solid rgba(var(--v-theme-on-surface), 0.35);
-  border-radius: 4px;
-  color: rgb(var(--v-theme-on-surface));
-  background: rgb(var(--v-theme-surface));
-  font-size: 0.875rem;
-  line-height: 1.4;
-  cursor: pointer;
-}
-.analysis-map__layers button:hover {
-  background: rgba(var(--v-theme-primary), 0.05);
-}
-.analysis-map__layers button[aria-pressed='true'] {
-  border-color: rgb(var(--v-theme-link));
-  color: rgb(var(--v-theme-link));
-  background: rgba(var(--v-theme-primary), 0.08);
-  font-weight: 700;
 }
 .analysis-map__controls {
   display: flex;
@@ -699,24 +697,8 @@ onBeforeUnmount(() => {
   gap: 18px;
   margin-top: 18px;
 }
-.analysis-map__controls label {
-  display: flex;
+.analysis-map__control {
   flex: 0 1 330px;
-  flex-direction: column;
-  gap: 6px;
-  font-size: 0.8rem;
-  font-weight: 600;
-}
-.analysis-map__controls select {
-  width: 100%;
-  min-height: 44px;
-  padding: 8px 10px;
-  border: 1px solid rgba(var(--v-theme-on-surface), 0.4);
-  border-radius: 4px;
-  color: rgb(var(--v-theme-on-surface));
-  background: rgb(var(--v-theme-surface));
-  font: inherit;
-  appearance: auto;
 }
 .analysis-map p.analysis-map__scope {
   margin: 0 0 8px;
@@ -805,21 +787,6 @@ onBeforeUnmount(() => {
   align-items: start;
   gap: 12px;
 }
-.analysis-map__close {
-  display: grid;
-  place-items: center;
-  flex: 0 0 44px;
-  width: 44px;
-  height: 44px;
-  border: 0;
-  border-radius: 4px;
-  background: transparent;
-  color: rgb(var(--v-theme-on-surface));
-  cursor: pointer;
-}
-.analysis-map__close:hover {
-  background: rgba(var(--v-theme-on-surface), 0.08);
-}
 .analysis-map p.analysis-map__meta {
   font-size: 0.75rem;
   margin-top: 8px;
@@ -873,7 +840,7 @@ onBeforeUnmount(() => {
 .analysis-map__link:hover {
   text-decoration-thickness: 2px;
 }
-.analysis-map :is(button, select, a):focus-visible {
+.analysis-map :is(button, a):focus-visible {
   outline: 3px solid rgb(var(--v-theme-link));
   outline-offset: 3px;
 }
@@ -936,21 +903,12 @@ onBeforeUnmount(() => {
   .analysis-map h2 {
     font-size: 1.25rem;
   }
-  .analysis-map__layers {
-    gap: 5px;
-  }
-  .analysis-map__layers button {
-    flex-direction: column;
-    padding: 9px 5px;
-    gap: 5px;
-    font-size: 0.76rem;
-  }
   .analysis-map__controls {
     flex-direction: column;
     align-items: stretch;
     gap: 10px;
   }
-  .analysis-map__controls label {
+  .analysis-map__control {
     flex: none;
   }
   .analysis-map p.analysis-map__scope {

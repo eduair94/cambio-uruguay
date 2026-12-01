@@ -34,9 +34,9 @@
         >
           {{ t('review.cta') }}
         </VBtn>
-        <button type="button" class="review-ask__later" @click="dismiss">
+        <VBtn variant="text" @click="dismiss">
           {{ t('review.later') }}
-        </button>
+        </VBtn>
       </div>
       <p class="review-ask__share">{{ t('review.share') }}</p>
       <ShareButtons label variant="outlined" color="link" />
@@ -129,22 +129,10 @@ function dismiss() {
   align-items: center;
   gap: 8px 16px;
 }
-.review-ask__later {
-  min-height: 44px;
-  padding: 0 4px;
-  border: 0;
-  background: none;
-  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
-  font: inherit;
-  font-size: 0.9375rem;
-  text-decoration: var(--cu-link-line);
-  cursor: pointer;
-}
 .review-ask__quiet a {
   color: rgb(var(--v-theme-link));
   font-weight: 600;
 }
-.review-ask__later:focus-visible,
 .review-ask__quiet a:focus-visible {
   outline: 2px solid rgb(var(--v-theme-link));
   outline-offset: 2px;

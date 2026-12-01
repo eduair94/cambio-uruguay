@@ -19,15 +19,16 @@
           class="rental-photo-facts__link"
           >{{ t('seePhoto') }}</a
         >
-        <button
+        <VBtn
           v-if="!reported.has(item.fact)"
-          type="button"
-          class="rental-photo-facts__report"
+          variant="text"
+          size="small"
+          density="compact"
           :aria-label="t('reportLabel', { fact: t(item.fact) })"
           @click="report(item.fact)"
         >
           {{ t('report') }}
-        </button>
+        </VBtn>
         <span v-else class="rental-photo-facts__thanks" role="status">{{ t('thanks') }}</span>
       </li>
     </ul>
@@ -142,18 +143,10 @@ watch(() => [props.propertyKey, props.listingId], load)
 .rental-photo-facts__list .v-icon {
   color: rgb(var(--v-theme-primary));
 }
-.rental-photo-facts__link,
-.rental-photo-facts__report {
+.rental-photo-facts__link {
   font-size: 0.8rem;
   color: rgb(var(--v-theme-primary));
   text-decoration: var(--cu-link-line);
-  background: none;
-  border: 0;
-  padding: 0;
-  cursor: pointer;
-}
-.rental-photo-facts__report {
-  color: rgba(var(--v-theme-on-surface), 0.72);
 }
 .rental-photo-facts__thanks {
   font-size: 0.8rem;

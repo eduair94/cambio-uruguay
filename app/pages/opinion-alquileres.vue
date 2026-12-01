@@ -42,69 +42,52 @@
               <span v-if="question.hint" class="opinion__hint">{{ question.hint }}</span>
             </legend>
 
-            <div
+            <VRadioGroup
               v-if="question.kind === 'single'"
-              class="opinion__options"
-              role="radiogroup"
+              v-model="answers[question.id]"
+              :name="question.id"
               :aria-label="question.title"
+              color="primary"
+              hide-details
             >
-              <label
+              <VRadio
                 v-for="option in question.options"
                 :key="option.value"
-                class="opinion__option"
-                :class="{ 'is-on': answers[question.id] === option.value }"
-              >
-                <input
-                  v-model="answers[question.id]"
-                  type="radio"
-                  :name="question.id"
-                  :value="option.value"
-                  class="opinion__input"
-                />
-                <span>{{ option.label }}</span>
-              </label>
-            </div>
+                :value="option.value"
+                :label="option.label"
+              />
+            </VRadioGroup>
 
             <div v-else-if="question.kind === 'multi'" class="opinion__options">
-              <label
+              <VCheckbox
                 v-for="option in question.options"
                 :key="option.value"
-                class="opinion__option"
-                :class="{
-                  'is-on': picked(question.id).includes(option.value),
-                  'is-off': atMax(question) && !picked(question.id).includes(option.value),
-                }"
-              >
-                <input
-                  type="checkbox"
-                  :value="option.value"
-                  :checked="picked(question.id).includes(option.value)"
-                  :disabled="atMax(question) && !picked(question.id).includes(option.value)"
-                  class="opinion__input"
-                  @change="toggle(question.id, option.value)"
-                />
-                <span>{{ option.label }}</span>
-              </label>
+                v-model="answers[question.id]"
+                :value="option.value"
+                :label="option.label"
+                :disabled="atMax(question) && !picked(question.id).includes(option.value)"
+                multiple
+                color="primary"
+                hide-details
+              />
             </div>
 
             <div v-else class="opinion__scale">
-              <div class="opinion__scale-row" role="radiogroup" :aria-label="question.title">
-                <label
+              <VRadioGroup
+                v-model="answers[question.id]"
+                :name="question.id"
+                :aria-label="question.title"
+                color="primary"
+                inline
+                hide-details
+              >
+                <VRadio
                   v-for="value in scaleValues(question.min, question.max)"
                   :key="value"
-                  class="opinion__step"
-                  :class="{ 'is-on': answers[question.id] === value }"
-                >
-                  <input
-                    v-model="answers[question.id]"
-                    type="radio"
-                    :name="question.id"
-                    :value="value"
-                    class="opinion__input opinion__input--hidden"
-                  />
-                  <span>{{ value }}</span>
-                </label>
-              </div>
+                  :value="value"
+                  :label="String(value)"
+                />
+              </VRadioGroup>
               <div class="opinion__scale-ends" aria-hidden="true">
                 <span>{{ question.minLabel }}</span
                 ><span>{{ question.maxLabel }}</span>
@@ -227,12 +210,6 @@ const picked = (id: string): string[] =>
   Array.isArray(answers[id]) ? (answers[id] as string[]) : []
 const atMax = (question: SurveyQuestion) =>
   question.kind === 'multi' && !!question.max && picked(question.id).length >= question.max
-function toggle(id: string, value: string) {
-  const current = picked(id)
-  answers[id] = current.includes(value)
-    ? current.filter(item => item !== value)
-    : [...current, value]
-}
 const scaleValues = (min: number, max: number) =>
   Array.from({ length: max - min + 1 }, (_, index) => min + index)
 
@@ -346,74 +323,7 @@ async function submit() {
 }
 .opinion__options {
   display: grid;
-  gap: 8px;
-}
-.opinion__option {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  min-height: 48px;
-  padding: 8px 16px;
-  border: 1px solid rgba(var(--v-border-color), 0.24);
-  border-radius: 8px;
-  background: rgb(var(--v-theme-surface));
-  font-size: 0.95rem;
-  line-height: 1.4;
-  cursor: pointer;
-  transition:
-    border-color 150ms ease-out,
-    background-color 150ms ease-out;
-}
-.opinion__option:hover {
-  border-color: rgb(var(--v-theme-primary));
-}
-.opinion__option.is-on {
-  border-color: rgb(var(--v-theme-primary));
-  background: rgba(var(--v-theme-primary), 0.1);
-}
-.opinion__option.is-off {
-  cursor: not-allowed;
-  opacity: 0.6;
-}
-.opinion__option:focus-within,
-.opinion__step:focus-within {
-  outline: 2px solid rgb(var(--v-theme-primary));
-  outline-offset: 2px;
-}
-.opinion__input {
-  flex: none;
-  width: 18px;
-  height: 18px;
-  margin: 0;
-  accent-color: rgb(var(--v-theme-primary));
-}
-.opinion__input--hidden {
-  position: absolute;
-  opacity: 0;
-  width: 1px;
-  height: 1px;
-}
-.opinion__scale-row {
-  display: grid;
-  grid-template-columns: repeat(11, minmax(0, 1fr));
   gap: 4px;
-}
-.opinion__step {
-  position: relative;
-  display: grid;
-  place-items: center;
-  min-height: 44px;
-  border: 1px solid rgba(var(--v-border-color), 0.24);
-  border-radius: 8px;
-  background: rgb(var(--v-theme-surface));
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-  cursor: pointer;
-}
-.opinion__step.is-on {
-  border-color: rgb(var(--v-theme-primary));
-  background: rgb(var(--v-theme-primary));
-  color: rgb(var(--v-theme-on-primary));
 }
 .opinion__scale-ends {
   display: flex;
@@ -442,16 +352,5 @@ async function submit() {
   width: 1px;
   height: 1px;
   opacity: 0;
-}
-/* Eleven steps do not fit a phone in one row at 44px: six and five. */
-@media (max-width: 599px) {
-  .opinion__scale-row {
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .opinion__option {
-    transition: none;
-  }
 }
 </style>

@@ -61,17 +61,15 @@
           <h3 id="market-area-title">{{ t('areaTitle') }}</h3>
           <p>{{ t('areaHint') }}</p>
         </div>
-        <label class="market-details__field">
-          {{ t('areaBasis') }}
-          <select
-            v-model="areaBasis"
-            name="market-area-basis"
-            aria-describedby="market-area-basis-hint"
-          >
-            <option value="built">{{ t('built') }}</option>
-            <option value="total">{{ t('total') }}</option>
-          </select>
-        </label>
+        <VSelect
+          v-model="areaBasis"
+          :items="areaBasisItems"
+          :label="t('areaBasis')"
+          name="market-area-basis"
+          aria-describedby="market-area-basis-hint"
+          class="market-details__field"
+          hide-details
+        />
       </div>
       <p id="market-area-basis-hint" class="market-details__note">{{ t('areaBasisHint') }}</p>
       <template v-if="points.length">
@@ -328,6 +326,10 @@ const range = (measure: RentalAnalysisMeasure | null) =>
   measure ? `${money(measure.p25)} – ${money(measure.p75)}` : t('noData')
 const details = computed(() => props.analysis.details)
 const areaBasis = ref<RentalAnalysisAreaBasis>('built')
+const areaBasisItems = computed(() => [
+  { title: t('built'), value: 'built' },
+  { title: t('total'), value: 'total' },
+])
 const downloaded = ref(false)
 const points = computed(() => details.value?.scatter[areaBasis.value] ?? [])
 const areaBands = computed(
@@ -650,27 +652,7 @@ function downloadCsv() {
   font-variant-numeric: tabular-nums;
 }
 .market-details__field {
-  display: flex;
-  flex: 0 0 185px;
-  flex-direction: column;
-  gap: 6px;
-  font-size: 0.8rem;
-  font-weight: 600;
-}
-.market-details__field select {
-  min-height: 44px;
-  width: 100%;
-  padding: 8px 12px;
-  border: 1px solid rgba(var(--v-theme-on-surface), 0.4);
-  border-radius: 4px;
-  background: rgb(var(--v-theme-surface));
-  color: rgb(var(--v-theme-on-surface));
-  appearance: auto;
-  font: inherit;
-}
-.market-details select:focus-visible {
-  outline: 3px solid rgb(var(--v-theme-link));
-  outline-offset: 3px;
+  flex: 0 0 220px;
 }
 .market-details__scatter {
   margin-top: 28px !important;

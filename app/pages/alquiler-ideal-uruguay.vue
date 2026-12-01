@@ -303,17 +303,15 @@ The user delegated design choices. The composition study informs hierarchy, neve
                 />
               </div>
             </CollapsibleSection>
-            <fieldset class="priority-field">
-              <legend>{{ t('priorityTitle') }}</legend>
-              <VSelect
-                v-model="draft.priority"
-                density="default"
-                :items="priorityItems"
-                :aria-label="t('priorityTitle')"
-                variant="outlined"
-                hide-details
-              />
-            </fieldset>
+            <VSelect
+              v-model="draft.priority"
+              density="default"
+              :items="priorityItems"
+              :label="t('priorityTitle')"
+              variant="outlined"
+              class="priority-field"
+              hide-details
+            />
           </div>
           <VAlert v-if="error" type="error" variant="tonal" role="alert" class="fit-error">{{
             t(error)
@@ -1046,16 +1044,7 @@ h3 {
   margin: 20px 0;
 }
 .priority-field {
-  border: 0;
-  padding: 0;
   margin-top: 20px;
-}
-.priority-field legend {
-  margin-bottom: 12px;
-}
-legend {
-  font-weight: 700;
-  font-size: 1.05rem;
 }
 .step-actions {
   display: flex;

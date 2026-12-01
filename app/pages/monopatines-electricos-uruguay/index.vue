@@ -83,68 +83,65 @@
         con dos avisos o más. Cada uno tiene su página con todas las ofertas y la ficha técnica.
         Marcá hasta {{ MONOPATIN_COMPARE_MAX }} para compararlos lado a lado.
       </p>
-      <VTable class="cu-mobile-cards products-table" density="compact">
-        <thead>
-          <tr>
-            <th scope="col">Modelo</th>
-            <th scope="col">Ficha técnica</th>
-            <th scope="col" class="text-right">Vendedores</th>
-            <th scope="col" class="text-right">Desde</th>
-            <th scope="col"><span class="d-sr-only">Comparar</span></th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr
-            v-for="(model, index) in modelRows"
-            v-show="showAllModels || index < MODELS_SHOWN"
-            :key="model.slug"
-          >
-            <td data-label="">
-              <div class="product-cell">
-                <MovilidadVariantThumb
-                  :src="model.image ?? null"
-                  :alt="model.name"
-                  icon="mdi-scooter-electric"
-                />
-                <span class="product-cell__text">
-                  <NuxtLink :to="`/monopatines-electricos-uruguay/${model.slug}`" class="cat-link">
-                    <strong>{{ model.name }}</strong>
-                  </NuxtLink>
-                  <span class="cu-cell-note">
-                    {{ variantLabelOf(model.variant) }} · {{ model.listings }} avisos
-                  </span>
-                </span>
-              </div>
-            </td>
-            <td data-label="Ficha técnica">
-              <MovilidadSpecStrip
-                v-if="model.specs"
-                :specs="{ ...model.specs, fromFicha: true }"
-                compact
-              />
-              <span v-else class="muted" aria-label="Sin ficha técnica leída">—</span>
-            </td>
-            <td data-label="Vendedores" class="text-right">{{ model.sellers }}</td>
-            <td data-label="Desde" class="text-right price">
-              <template v-if="model.newMin">{{ movilidadMoney(model.newMin) }}</template>
-              <template v-else-if="model.usedMin">
-                {{ movilidadMoney(model.usedMin) }} <span class="cu-cell-note">usado</span>
-              </template>
-            </td>
-            <td data-label="Comparar">
-              <VCheckbox
-                :model-value="isCompared(model.slug)"
-                :disabled="!isCompared(model.slug) && compare.length >= MONOPATIN_COMPARE_MAX"
-                :aria-label="`Comparar ${model.name}`"
-                label="Comparar"
-                density="compact"
-                hide-details
-                @update:model-value="toggleCompare(model)"
-              />
-            </td>
-          </tr>
-        </tbody>
-      </VTable>
+      <!-- VDataTable: por debajo de 960 px cada modelo es una tarjeta con el rótulo de cada columna;
+           en la pantalla ancha ordena por vendedores o por precio. Las filas que esperan a «Ver los
+           N modelos» siguen en el HTML (escondidas, como antes con v-show), y ordenar las muestra
+           todas: ordenar sólo las primeras MODELS_SHOWN sería engañoso. -->
+      <VDataTable
+        :headers="MODEL_HEADERS"
+        :items="modelTableRows"
+        :items-per-page="-1"
+        :row-props="modelRowProps"
+        item-value="slug"
+        density="compact"
+        hide-default-footer
+        class="products-table"
+        @update:sort-by="onModelSort"
+      >
+        <template #item.name="{ item }">
+          <div class="product-cell">
+            <MovilidadVariantThumb
+              :src="item.image ?? null"
+              :alt="item.name"
+              icon="mdi-scooter-electric"
+            />
+            <span class="product-cell__text">
+              <NuxtLink :to="`/monopatines-electricos-uruguay/${item.slug}`" class="cat-link">
+                <strong>{{ item.name }}</strong>
+              </NuxtLink>
+              <span class="cu-cell-note">
+                {{ variantLabelOf(item.variant) }} · {{ item.listings }} avisos
+              </span>
+            </span>
+          </div>
+        </template>
+        <template #item.specs="{ item }">
+          <MovilidadSpecStrip
+            v-if="item.specs"
+            :specs="{ ...item.specs, fromFicha: true }"
+            compact
+          />
+          <span v-else class="muted" aria-label="Sin ficha técnica leída">—</span>
+        </template>
+        <template #item.fromPrice="{ item }">
+          <span class="price">
+            <template v-if="item.newMin">{{ movilidadMoney(item.newMin) }}</template>
+            <template v-else-if="item.usedMin">
+              {{ movilidadMoney(item.usedMin) }} <span class="cu-cell-note">usado</span>
+            </template>
+          </span>
+        </template>
+        <template #item.compare="{ item }">
+          <VCheckbox
+            :model-value="isCompared(item.slug)"
+            :disabled="!isCompared(item.slug) && compare.length >= MONOPATIN_COMPARE_MAX"
+            :aria-label="`Comparar ${item.name}`"
+            density="compact"
+            hide-details
+            @update:model-value="toggleCompare(item)"
+          />
+        </template>
+      </VDataTable>
       <VBtn
         v-if="modelRows.length > MODELS_SHOWN && !showAllModels"
         class="mt-3"
@@ -165,7 +162,7 @@
         Cada modelo con lo que declara su ficha (autonomía, velocidad, potencia y peso), cuántos
         vendedores lo tienen, el precio más bajo que encontramos y hasta tres ofertas para comparar.
       </p>
-      <VTable class="cu-mobile-cards products-table" density="compact">
+      <VTable class="cu-mobile-cards cu-stack-md products-table" density="compact">
         <thead>
           <tr>
             <th scope="col">Producto</th>
@@ -319,7 +316,7 @@
         {{ fmt(specStats!.total) }} monopatines a la venta. La mitad declara más y la mitad menos:
         es lo típico, no un mínimo.
       </p>
-      <VTable class="cu-mobile-cards cu-roomy spec-table" density="compact">
+      <VTable class="cu-mobile-cards cu-stack-md cu-roomy spec-table" density="compact">
         <thead>
           <tr>
             <th scope="col">Tipo</th>
@@ -503,6 +500,7 @@
 </template>
 
 <script setup lang="ts">
+import { VDataTable } from 'vuetify/components'
 import {
   movilidadCheapestOffers,
   movilidadLongDate,
@@ -692,6 +690,27 @@ const modelRows = computed<MonopatinModelSummary[]>(() => modelsData.value?.mode
 /** Las primeras 15 a la vista; el resto queda en el HTML (v-show) para que sus enlaces se rastreen. */
 const MODELS_SHOWN = 15
 const showAllModels = ref(false)
+// La tabla de modelos ordena por el número crudo: vendedores y el precio «desde» (nuevo, o usado si
+// no hay nuevo). `rank` es el orden en que llegan, el que decide cuáles se ven antes de «Ver los N».
+const MODEL_HEADERS = [
+  { title: 'Modelo', key: 'name', cellProps: { class: 'cu-cell-title' } },
+  { title: 'Ficha técnica', key: 'specs', sortable: false },
+  { title: 'Vendedores', key: 'sellers', align: 'end' as const },
+  { title: 'Desde', key: 'fromPrice', align: 'end' as const },
+  { title: 'Comparar', key: 'compare', sortable: false },
+]
+const modelTableRows = computed(() =>
+  modelRows.value.map((model, rank) => ({
+    ...model,
+    rank,
+    fromPrice: model.newMin ?? model.usedMin ?? null,
+  }))
+)
+const modelRowProps = ({ item }: { item: { rank: number } }) =>
+  showAllModels.value || item.rank < MODELS_SHOWN ? {} : { class: 'd-none' }
+const onModelSort = (sortBy: readonly unknown[]) => {
+  if (sortBy.length) showAllModels.value = true
+}
 const variantLabelOf = (variant: string) =>
   items.value.find(item => item.variant === variant)?.variantLabel ?? ''
 

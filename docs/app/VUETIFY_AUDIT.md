@@ -1,0 +1,190 @@
+# Auditoría: controles hechos a mano contra componentes de Vuetify
+
+Pedido del dueño del sitio, 30/11/2026: seguir auditando los elementos «inferiores» que se pueden
+reemplazar por lo que da la biblioteca, conservando el aspecto del sitio con los ajustes del propio
+framework y no con CSS por página. Viene a continuación del pedido de las tablas (ninguna se desliza
+de costado en el teléfono; `VDataTable` preferido, o tarjetas).
+
+Este documento dice qué se midió, qué se reemplazó, qué se queda como está y por qué, y qué falta.
+Lo vigilan tres tests: `vuetifyDefaults`, `nativeControls` y `tablesMobileContract`.
+
+## 1. Dónde vive el estilo del sitio
+
+Hasta ese día `plugins/vuetify.ts` no declaraba ningún valor por defecto: cada página repetía el
+aspecto del sitio a mano (397 de 425 campos escribían `variant="outlined"`, 578 de 627 avisos
+`variant="tonal"`), y un control nuevo salía con el de fábrica si alguien se olvidaba.
+
+Ahora `utils/vuetifyDefaults.ts` se lo dice una vez a Vuetify (`createVuetify({ defaults })`):
+
+| Componente | Sin props sale |
+|---|---|
+| VTextField, VSelect, VAutocomplete, VCombobox, VTextarea, VNumberInput, VFileInput | con borde, 48 px |
+| VCard | plana |
+| VAlert | tonal |
+| VTable, VDataTable | densidad cómoda |
+| VDataTable | apilada por debajo de 960 px, sin `:mobile` |
+| VExpansionPanels | acordeón |
+| VBtnToggle | con borde |
+| VSwitch | azul |
+
+Reglas:
+
+- Cada valor es el que ya usaba la mayoría. Donde no había mayoría (variante y tamaño de `VBtn`,
+  tamaño de `VChip`, densidad de `VAlert`) no se declara nada.
+- Sólo props de aspecto. Nada de `hide-details`, `mandatory` ni `clearable`.
+- Un valor explícito gana. Para volver al de fábrica se escribe ese valor (`density="default"`).
+
+El día que se activó no cambió ningún píxel: a los 320 usos que no declaraban la prop se les
+escribió el valor de fábrica que venían mostrando. Se comprobó con un censo de clases de Vuetify por
+variante y densidad, producción antes contra producción después del deploy: 38 páginas idénticas de
+38, y 11 de 13 entre las escritas en kebab-case (en las otras dos faltó un bloque que llega tarde;
+el HTML del servidor trae las mismas clases que antes). El censo encontró además un defecto del propio fijado, que no veía `<v-card>` en
+kebab-case; fueron 63 usos más.
+
+## 2. El inventario
+
+Medido sobre los 650 archivos `.vue` de `pages/`, `components/` y `layouts/`, sólo en el
+`<template>`:
+
+| Hecho a mano | Había | Equivalente |
+|---|---|---|
+| `<table>` | 126 en 75 archivos | VDataTable (registros) o VTable |
+| `<button>` | 100 en 64 | VBtn, VBtnToggle, VChipGroup |
+| `<details>` | 75 en 50 | VExpansionPanels (lo hizo otro cambio del mismo día, ver 4) |
+| `<input>` | 40 en 21 | VTextField, VCheckbox, VRadioGroup |
+| `<select>` | 20 en 6 | VSelect, VAutocomplete |
+| `<textarea>` | 2 en 2 | VTextarea |
+| estrellas, spinners, `<progress>`, pestañas a mano | unas 30 | VRating, VProgressCircular, VProgressLinear, VTabs |
+
+El resto del sitio ya era Vuetify: 1.411 `VBtn`, 1.579 `VCard`, 717 `VChip`, 650 `VAlert`, 435
+campos de texto, 380 selectores, 377 `VTable`.
+
+## 3. Qué se reemplazó
+
+Barrido del 30/11/2026, en dos entregas: la base (los valores por defecto y los dos trinquetes) y
+los reemplazos.
+
+| Hecho a mano | Había | Quedan | Qué pasó |
+|---|---|---|---|
+| `<select>` | 20 | 0 | `VSelect`; `VAutocomplete` donde la lista es larga (comparación de barrios) |
+| `<textarea>` | 2 | 0 | `VTextarea` |
+| `<input>` | 40 | 9 | `VTextField`, `VCheckbox`, `VRadioGroup`. Los 9 que quedan son 8 campos trampa para bots y el combobox de la paleta de búsqueda |
+| `<button>` | 100 | 43 | `VBtn`; `VChipGroup` o `VBtnToggle` donde era un grupo con uno elegido. 42 se quedan con motivo (ver 4) y 1 falta |
+| `<table>` | 126 | 105 | 21 pasaron a `VTable` o `VDataTable`. Las demás ya se apilan con `cu-mobile-cards`: son deuda de marcado, no de comportamiento |
+| estrellas dibujadas | 9 lugares | 0 | `VRating` de sólo lectura, con medias estrellas |
+| `<meter>`, pestañas, esqueletos a mano | 4 | 0 | `VProgressLinear`, `VTabs`, `VSkeletonLoader` |
+
+Con cada control se fue su hoja de estilos (borde, foco, hover, modo oscuro). El saldo del barrido en
+`pages/` y `components/` es de unas 1.350 líneas menos, y ninguna línea agregada pinta por dentro a
+un componente de Vuetify (`:deep(.v-…)`), usa `!important`, ni vuelve a poner una tabla a deslizarse.
+
+Lo que el reemplazo cambió a la vista, que es el objetivo y conviene saberlo:
+
+- Los campos que tenían estilo propio (pizarra, buscador, calculadora de cada casa, análisis de
+  alquileres, estimador, primer alquiler) pasan al campo del sitio: rótulo flotante dentro del borde,
+  48 px de alto.
+- Las opciones que eran baldosas con borde (reclamo de compra cancelada, formulario de sugerencias,
+  encuesta de alquileres) pasan a radios y casillas.
+- Los grupos de filtros de `/mejores-bancos-uruguay`, `/mejores-prestamos-uruguay` y
+  `/tarjetas-de-debito-uruguay` pasan de píldoras rellenas a chips con borde y tilde, como los demás
+  `VChipGroup` del sitio.
+- Los `VBtn` salen en mayúsculas, como todo botón del sitio; un nombre propio o un dato (un banco,
+  una pregunta, un atajo con su conteo) lleva `text-none`.
+
+Y un defecto que estaba publicado y se fue con el barrido: en `/mejores-bancos-uruguay` las tres
+filas de «Primeros con tus criterios» eran un `<button>` sin reset y salían con el aspecto de
+fábrica del navegador (fondo gris, borde en relieve).
+
+## 4. Qué se queda nativo, y por qué
+
+`tests/unit/nativeControls.test.ts` lleva dos listas que entre las dos tienen que dar exactamente lo
+que hay: `DEBT` (falta reemplazar, sólo puede bajar) y `KEEP` (se queda a propósito, con el motivo
+escrito al lado). Un control nativo nuevo pone la CI en rojo.
+
+Los motivos de `KEEP` son de cuatro familias:
+
+- **Campos trampa para bots.** Ocultos, con `tabindex="-1"`; una persona nunca los ve.
+- **Un `<button>` que no es un botón de acción con texto**: la miniatura de una foto, la fachada de
+  un video, una tarjeta o una fila entera clickeable, el encabezado ordenable de una tabla, un asa
+  dibujada sobre un gráfico. `VBtn` trae alto, relleno y tipografía de botón y los rompería.
+- **Texto que tiene que partirse en varias líneas** dentro de un control angosto: `VBtn` no parte.
+- **Un combobox con su propio modelo de teclado** (la paleta de búsqueda).
+
+`<details>` no se cuenta en ese test porque tiene el suyo. El mismo día, por decisión del dueño, todo
+plegable pasó a ser un panel de Vuetify (`CollapsibleSection` para un bloque, `VExpansionPanels` para
+una lista), con el contenido en el HTML por `eager` y un solo aspecto en `assets/css/collapsibles.css`.
+Lo vigila `tests/unit/collapsiblesVuetify.test.ts`, que deja como `<details>` sólo tres menús
+desplegables. Lo que se resignó a sabiendas: abrir antes de hidratar y que el buscador del navegador
+despliegue un panel cerrado.
+
+## 5. Las tablas
+
+Recorridas las 312 rutas estáticas en producción el 30/11 (547 tablas), midiendo cada tabla contra
+su envoltorio:
+
+- a 360 px se deslizaban 10 tablas en 5 rutas que el trinquete estático no veía;
+- a 740 px (el teléfono acostado), 36 tablas en 26 rutas.
+
+Tres salidas, en orden de preferencia: `VDataTable` para registros (ordena y se apila sola hasta
+960 px); `cu-mobile-cards` más `cu-stack-md` para una tabla chica o explicativa que no entra entre
+600 y 960 px; o hacer que entre, sacando un `nowrap` o un `min-width` propio.
+
+Qué se hizo con las 31 páginas donde algo se deslizaba o se cortaba:
+
+- **11 tablas pasaron a `VDataTable`** (de 23 a 34 en el sitio): brechas, cruces, cotizaciones por
+  país y fuentes de `/cotizaciones-de-la-region`; la comparativa de `/que-empresa-abrir-uruguay`;
+  casas de `/analiticas`; modelos de monopatines y de bicicletas; emisores de
+  `/clonacion-de-tarjetas-uruguay`; fuentes de `/origen-del-trafico`; tramos de precio del sommier.
+  El valor de la fila es el número crudo y el slot lo formatea, así ordena bien.
+  La fila apilada de Vuetify reparte cada celda en dos mitades, rótulo y valor. Dos columnas piden
+  otra cosa desde sus `headers`, con `cellProps`: la del nombre del registro (`cu-cell-title`: ancho
+  entero y sin el rótulo «Modelo», que no informa) y una de prosa (`cu-cell-prose`: rótulo arriba,
+  texto desde la izquierda). Las dos reglas viven una vez en `responsive-tables.css`.
+- **36 tablas en 17 archivos llevan `cu-stack-md`**: las que no tiene sentido ordenar (terminan en
+  una fila de resumen, o son prosa) y las que viven dentro de `TableTools`.
+- **El resto entró** sacando lo que la ensanchaba: un `min-width` de 780 o de 1.050 px en la tabla,
+  anchos mínimos por celda, `nowrap` en encabezados.
+
+`TableTools` muestra su menú «Ordenar» mientras la tabla está en tarjetas. Hasta este barrido eso era
+«por debajo de 600 px»; con `cu-stack-md` es hasta 960. Sin ese cambio una tabla apilada dentro de
+`TableTools` no se podía ordenar de ninguna forma entre 600 y 960 px.
+
+`/tiendas-online-uruguay` se probó como `VDataTable` y se devolvió a `TableTools` con
+`cu-stack-md`: `VDataTable` trae búsqueda y orden, pero no los filtros por columna que la página ya
+ofrecía. Un `VDataTable` con esos filtros es trabajo aparte (ver 6).
+
+Dos causas que no eran una tabla: `/privacidad` se ensanchaba 14 px por una URL escrita como texto de
+un enlace (una palabra sin punto de corte), y las celdas cortadas de monotributo y de sueldo líquido
+eran rótulos de tarjeta más anchos que la tarjeta; se acortó el rótulo, el encabezado de la columna
+conserva el texto entero.
+
+## 6. Qué falta
+
+- **105 `<table>` nativas** en 67 archivos. Casi todas ya llevan `cu-mobile-cards` y se apilan bien;
+  pasarlas a `VTable` es parejar el marcado (relleno, líneas, densidad). Las de registros largos
+  son candidatas a `VDataTable`.
+- **Un `VDataTable` con filtros por columna**, para reemplazar a `TableTools` en las 16 páginas que
+  lo usan sin perderles los filtros.
+- **`components/movilidad/MovilidadCompareTable.vue`**: su tabla y su botón «Sacar», de las páginas
+  `/comparar` de monopatines y bicicletas, que no entraron en este barrido.
+- **Piezas que se detectan por nombre de clase y no por etiqueta** (la segunda pasada del
+  inventario): avisos y notas hechos a mano (unos 600 elementos con clases como `note`,
+  `callout`, `notice`), tarjetas y cajas (`result-box`, `cost-box`), pasos numerados, barras de
+  rango. Muchos son disposición legítima y no un `VAlert` o un `VCard` mal copiado: hay que mirarlos
+  de a familias, no reemplazarlos en masa.
+- **Deuda de diseño previa que el barrido encontró y no tocó**, porque cambia el aspecto y no era el
+  pedido. La más extendida: 59 archivos con un borde de color de 2 px o más de un solo lado (DESIGN.md,
+  The No Side Tab Rule: el estado va en un chip rotulado, no en una franja). Siete de ellos comparten
+  el mismo título de sección con franja azul, así que sacarla de una página sola deja al sitio menos
+  parejo que antes: es un barrido propio, con su trinquete. También radios de 14 px en
+  `/cuanto-sale-transferir-un-auto-uruguay` (la escala es 8, 12 y 16).
+
+## Cómo se vuelve a medir
+
+- El censo estático: contar las cinco etiquetas en el `<template>` de cada `.vue`, como hace
+  `audit()` en `nativeControls.test.ts`.
+- Las tablas: en el navegador, a 360 y a 740 px, `table.scrollWidth` contra el `clientWidth` de su
+  envoltorio (`.v-table__wrapper` o el padre), y cada ancestro con `overflow-x: auto`. El desborde
+  de la página da 0 aunque la tabla se deslice adentro.
+- El aspecto: censo de clases `v-<componente>--variant-*` y `--density-*` antes y después del
+  cambio, esperando la hidratación y recorriendo la página entera.

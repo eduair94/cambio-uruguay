@@ -50,13 +50,20 @@ surface seed 98df6264. Read mode, phone at a viewing or signing; respect the use
           :key="item.id"
           :class="{ resolved: checked.includes(item.id) }"
         >
-          <label :for="`check-${item.id}`">
-            <input :id="`check-${item.id}`" v-model="checked" type="checkbox" :value="item.id" />
-            <span>
-              <strong>{{ item.title }}</strong>
-              <span class="check-detail">{{ item.text }}</span>
-            </span>
-          </label>
+          <VCheckbox
+            :id="`check-${item.id}`"
+            v-model="checked"
+            :value="item.id"
+            color="primary"
+            hide-details
+          >
+            <template #label>
+              <span>
+                <strong>{{ item.title }}</strong>
+                <span class="check-detail">{{ item.text }}</span>
+              </span>
+            </template>
+          </VCheckbox>
         </li>
       </ul>
       <div class="check-footer">
@@ -210,32 +217,31 @@ surface seed 98df6264. Read mode, phone at a viewing or signing; respect the use
       <div class="budget-grid">
         <div class="budget-fields">
           <div v-for="key in BUDGET_FIELDS" :key="key" class="budget-field">
-            <label :for="`budget-${key}`">{{ c.fields[key].label }} <span>(UYU)</span></label>
-            <input
+            <VTextField
               :id="`budget-${key}`"
-              v-model="budget[key]"
+              v-model.number="budget[key]"
+              :label="`${c.fields[key].label} (UYU)`"
+              persistent-placeholder
+              :hint="c.fields[key].hint"
+              persistent-hint
+              :error-messages="result.invalid.includes(key) ? c.invalid : undefined"
               type="number"
               inputmode="decimal"
               min="0"
               max="1000000000"
               step="0.01"
-              :aria-describedby="`hint-${key}${result.invalid.includes(key) ? ` error-${key}` : ''}`"
               :aria-invalid="result.invalid.includes(key)"
             />
-            <p :id="`hint-${key}`" class="field-hint">{{ c.fields[key].hint }}</p>
-            <p v-if="result.invalid.includes(key)" :id="`error-${key}`" class="field-error">
-              {{ c.invalid }}
-            </p>
           </div>
-          <label class="cgn-toggle" for="budget-cgn">
-            <input
-              id="budget-cgn"
-              v-model="budget.cgn"
-              type="checkbox"
-              aria-describedby="cgn-hint"
-            />
-            <span>{{ c.cgnLabel }}</span>
-          </label>
+          <VCheckbox
+            id="budget-cgn"
+            v-model="budget.cgn"
+            :label="c.cgnLabel"
+            aria-describedby="cgn-hint"
+            color="primary"
+            class="cgn-toggle"
+            hide-details
+          />
           <p id="cgn-hint" class="field-hint">{{ c.cgnHint }}</p>
         </div>
         <div class="budget-result" aria-live="polite" aria-atomic="true">
@@ -440,7 +446,7 @@ useHead(() => ({
 .first-rental a:hover {
   text-decoration-thickness: 2px;
 }
-.first-rental :is(a, input, summary):focus-visible {
+.first-rental :is(a, summary):focus-visible {
   outline: 2px solid rgb(var(--v-theme-primary));
   outline-offset: 4px;
 }
@@ -528,25 +534,8 @@ useHead(() => ({
   margin: 24px 0 0;
 }
 .handover-list li {
+  padding-block: 12px;
   border-top: 1px solid rgba(var(--v-theme-on-surface), 0.16);
-}
-.handover-list label {
-  display: flex;
-  align-items: start;
-  gap: 16px;
-  padding: 20px 8px;
-  cursor: pointer;
-}
-.handover-list label:hover {
-  background: rgba(var(--v-theme-on-surface), 0.04);
-}
-.first-rental input[type='checkbox'] {
-  width: 22px;
-  height: 22px;
-  flex-shrink: 0;
-  margin-top: 2px;
-  accent-color: rgb(var(--v-theme-primary));
-  cursor: pointer;
 }
 .handover-list strong {
   display: block;
@@ -625,45 +614,13 @@ useHead(() => ({
 .budget-field + .budget-field {
   margin-top: 24px;
 }
-.budget-field label {
-  display: block;
-  font-size: 0.95rem;
-  font-weight: 700;
-  margin-bottom: 8px;
-}
-.budget-field label span {
-  font-weight: 400;
-}
-.budget-field input {
-  display: block;
-  width: 100%;
-  min-height: 48px;
-  border: 1px solid rgba(var(--v-theme-on-surface), 0.5);
-  border-radius: 4px;
-  padding: 10px 12px;
-  color: rgb(var(--v-theme-on-surface));
-  background: rgb(var(--v-theme-background));
-  font: inherit;
-  font-variant-numeric: tabular-nums;
-}
 .first-rental .field-hint {
   margin-top: 8px;
   font-size: 0.875rem;
   line-height: 1.5;
 }
-.first-rental .field-error {
-  color: rgb(var(--v-theme-error));
-  font-size: 0.875rem;
-}
 .cgn-toggle {
-  display: flex;
-  gap: 12px;
-  align-items: start;
-  padding-top: 24px;
-  min-height: 44px;
-  cursor: pointer;
-  font-size: 0.95rem;
-  font-weight: 700;
+  padding-top: 16px;
 }
 .budget-result {
   padding: 24px;

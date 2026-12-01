@@ -50,15 +50,17 @@
       <ul class="empresas-page__list text-body-1 mb-8">
         <li v-for="use in USES" :key="use.title">
           <strong>{{ use.title }}.</strong> {{ use.text }}
-          <button
+          <VBtn
             v-if="use.cta"
-            type="button"
-            class="empresas-page__inline-cta"
+            variant="text"
+            size="small"
+            color="primary"
+            class="ml-1"
             data-cta="empresas-monitor"
             @click="startKey('#monitor')"
           >
             {{ use.cta }}
-          </button>
+          </VBtn>
         </li>
       </ul>
 
@@ -350,16 +352,6 @@ useHead(() => ({
 }
 .empresas-page__list li {
   margin-bottom: 6px;
-}
-.empresas-page__inline-cta {
-  margin-left: 4px;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: rgb(var(--v-theme-primary));
-  text-decoration: var(--cu-link-line);
-  cursor: pointer;
-  font: inherit;
 }
 .empresas-page__code {
   padding: 12px 16px;

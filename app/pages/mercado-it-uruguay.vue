@@ -185,7 +185,7 @@
             </thead>
             <tbody>
               <tr v-for="r in releaseRows" :key="`${r.date}-${r.label}`">
-                <td data-label="Fecha" class="text-no-wrap">{{ r.dateLabel }}</td>
+                <td data-label="Fecha">{{ r.dateLabel }}</td>
                 <td data-label="Qué salió" class="cu-cell-prose">
                   <a :href="r.url" target="_blank" rel="noopener">{{ r.label }}</a>
                   <span class="why">{{ r.why }}</span>

@@ -68,7 +68,7 @@ FORM: Read mode. Filters are client state only; the table itself is server-rende
       </p>
 
       <TableTools>
-        <VTable class="cu-mobile-cards tiendas-table" density="comfortable">
+        <VTable class="cu-mobile-cards cu-stack-md tiendas-table" density="comfortable">
           <thead>
             <tr>
               <th scope="col">Tienda</th>

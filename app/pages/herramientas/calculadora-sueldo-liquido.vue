@@ -314,9 +314,12 @@
         <h2>De nominal a líquido en {{ anio }}: cuánto te queda en mano</h2>
         <p>{{ textos.intro }}</p>
         <p>{{ textos.supuestos }}</p>
+        <!-- Cinco columnas: a 640 px se deslizaba 12 px, así que sigue en tarjetas hasta 960 px. El
+             rótulo de los aportes en la tarjeta va abreviado: entero no entraba a 360 px y empujaba
+             la tarjeta fuera de su marco (el encabezado de la columna lo dice completo). -->
         <VTable
           density="comfortable"
-          class="sueldo-tabla cu-mobile-cards"
+          class="sueldo-tabla cu-mobile-cards cu-stack-md"
           data-testid="sueldo-tabla-nominal"
         >
           <thead>
@@ -336,7 +339,7 @@
                   salario mínimo nacional
                 </div>
               </td>
-              <td data-label="Aportes (jubilatorio, FONASA y FRL)" class="num">
+              <td data-label="Aportes (jub., FONASA, FRL)" class="num">
                 {{ formatUYU(f.aportes, 0) }}
               </td>
               <td data-label="IRPF" class="num">{{ formatUYU(f.irpf, 0) }}</td>

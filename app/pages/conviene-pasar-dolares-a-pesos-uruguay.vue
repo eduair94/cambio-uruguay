@@ -149,7 +149,7 @@
         <p v-if="!noQuote" class="trip-source">
           Cotización de {{ quoteSource }}{{ quoteDate ? ` del ${quoteDate}` : ' de hoy' }}. Ni Prex
           ni Mercado Pago publican una tasa: el rendimiento parte de la del BCU.
-          <button type="button" class="trip-source-link" @click="openAdjust">Cambiarlo</button>
+          <VBtn variant="text" size="small" color="link" @click="openAdjust">Cambiarlo</VBtn>
         </p>
 
         <!-- Escenario del dólar -->
@@ -985,17 +985,6 @@ useHead(() => ({
   font-size: 0.8rem;
   line-height: 1.35;
   color: rgba(var(--v-theme-on-surface), 0.6);
-}
-
-.trip-source-link {
-  background: none;
-  border: 0;
-  padding: 0;
-  cursor: pointer;
-  color: rgb(var(--v-theme-link));
-  text-decoration: var(--cu-link-line);
-  font: inherit;
-  font-weight: 600;
 }
 
 .verdict-figure {

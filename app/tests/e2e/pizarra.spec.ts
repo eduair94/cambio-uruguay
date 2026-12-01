@@ -139,7 +139,7 @@ test('the calculator scales the whole board and is shareable', async ({ page }) 
   const one = await readUsdSell()
   expect(one).toBeGreaterThan(0)
 
-  await page.locator('[data-testid="pizarra-amount"]').fill('100')
+  await page.locator('[data-testid="pizarra-amount"] input').fill('100')
   await page.locator('[data-testid="pizarra-calc"]').click()
 
   await expect(page).toHaveURL(/c=100/, { timeout: 15_000 })

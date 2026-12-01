@@ -1132,11 +1132,11 @@ useHead(() => ({
           </div>
           <ul class="rental-page__questions">
             <li v-for="question in questions" :key="question">
-              <label
-                ><input v-model="checked" type="checkbox" :value="question" /><span>{{
-                  t(question)
-                }}</span></label
-              >
+              <VCheckbox v-model="checked" :value="question" color="primary" hide-details>
+                <template #label>
+                  <span :class="{ 'is-done': checked.includes(question) }">{{ t(question) }}</span>
+                </template>
+              </VCheckbox>
             </li>
           </ul>
           <VBtn
@@ -1929,25 +1929,7 @@ useHead(() => ({
   padding: 0;
   margin: 12px 0 20px;
 }
-.rental-page__questions label {
-  display: flex;
-  align-items: start;
-  gap: 14px;
-  padding-block: 10px;
-  cursor: pointer;
-  line-height: 1.55;
-  min-height: 44px;
-}
-/* Sin el margen propio del navegador (3–4px a la izquierda): la casilla arranca en el borde del
-   contenido, como el texto de las demás secciones. */
-.rental-page__questions input {
-  width: 20px;
-  height: 20px;
-  flex: 0 0 20px;
-  margin: 2px 0 0;
-  accent-color: rgb(var(--v-theme-primary));
-}
-.rental-page__questions input:checked + span {
+.rental-page__questions .is-done {
   text-decoration: line-through;
   color: rgba(var(--v-theme-on-surface), 0.6);
 }

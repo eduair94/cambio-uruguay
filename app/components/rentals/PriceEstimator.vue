@@ -17,130 +17,118 @@ FORM: Inline estimator within the rental analysis page, with a responsive compar
     </header>
     <form class="rent-estimator__form" :aria-busy="busy" @submit.prevent="estimate">
       <div class="rent-estimator__fields">
-        <label :for="`${id}-department`">
-          <span>{{ t('department') }}</span>
-          <select
-            :id="`${id}-department`"
-            v-model="form.department"
-            name="estimator-department"
-            required
-          >
-            <option value="" disabled>{{ t('chooseDepartment') }}</option>
-            <option v-for="name in departmentOptions" :key="name" :value="name">{{ name }}</option>
-          </select>
-        </label>
-        <label :for="`${id}-neighborhood`">
-          <span>{{ t('neighborhood') }}</span>
-          <select
-            :id="`${id}-neighborhood`"
-            v-model="form.neighborhood"
-            name="estimator-neighborhood"
-            :disabled="facetsBusy || facetsError || !form.department || !neighborhoodOptions.length"
-            required
-          >
-            <option value="" disabled>
-              {{
-                t(
-                  facetsBusy
-                    ? 'loadingNeighborhoods'
-                    : neighborhoodOptions.length
-                      ? 'chooseNeighborhood'
-                      : 'noNeighborhoods'
-                )
-              }}
-            </option>
-            <option v-for="name in neighborhoodOptions" :key="name" :value="name">
-              {{ name }}
-            </option>
-          </select>
-        </label>
+        <VSelect
+          :id="`${id}-department`"
+          v-model="form.department"
+          :items="departmentOptions"
+          :label="t('department')"
+          :placeholder="t('chooseDepartment')"
+          persistent-placeholder
+          name="estimator-department"
+          required
+          hide-details
+        />
+        <VSelect
+          :id="`${id}-neighborhood`"
+          v-model="form.neighborhood"
+          :items="neighborhoodOptions"
+          :label="t('neighborhood')"
+          :placeholder="
+            t(
+              facetsBusy
+                ? 'loadingNeighborhoods'
+                : neighborhoodOptions.length
+                  ? 'chooseNeighborhood'
+                  : 'noNeighborhoods'
+            )
+          "
+          persistent-placeholder
+          name="estimator-neighborhood"
+          :loading="facetsBusy"
+          :disabled="facetsBusy || facetsError || !form.department || !neighborhoodOptions.length"
+          required
+          hide-details
+        />
         <div v-if="facetsError" class="rent-estimator__field-error" role="alert">
           <p>{{ t(facetsStale ? 'stale' : 'neighborhoodError') }}</p>
-          <button
-            type="button"
-            class="rent-estimator__text-button"
-            @click="loadNeighborhoods(true)"
-          >
+          <VBtn variant="text" color="primary" size="small" @click="loadNeighborhoods(true)">
             {{ t('retry') }}
-          </button>
+          </VBtn>
         </div>
-        <label :for="`${id}-type`">
-          <span>{{ t('type') }}</span>
-          <select :id="`${id}-type`" v-model="form.type" name="estimator-type" required>
-            <option value="apartamento">{{ t('apartment') }}</option>
-            <option value="casa">{{ t('house') }}</option>
-          </select>
-        </label>
-        <label :for="`${id}-bedrooms`">
-          <span>{{ t('bedrooms') }}</span>
-          <select :id="`${id}-bedrooms`" v-model="form.bedrooms" name="estimator-bedrooms" required>
-            <option v-for="n in [0, 1, 2, 3, 4, 5]" :key="n" :value="String(n)">
-              {{ n === 0 ? t('studio') : n }}
-            </option>
-          </select>
-        </label>
-        <label :for="`${id}-bathrooms`">
-          <span>{{ t('bathrooms') }}</span>
-          <select
-            :id="`${id}-bathrooms`"
-            v-model="form.bathrooms"
-            name="estimator-bathrooms"
-            required
-          >
-            <option v-for="n in [1, 2, 3, 4, 5]" :key="n" :value="String(n)">{{ n }}</option>
-          </select>
-        </label>
-        <label :for="`${id}-parking`">
-          <span>{{ t('parking') }}</span>
-          <select :id="`${id}-parking`" v-model="form.parkingSpaces" name="estimator-parking">
-            <option value="">{{ t('noParkingFilter') }}</option>
-            <option v-for="n in [0, 1, 2, 3, 4, 5]" :key="n" :value="String(n)">{{ n }}</option>
-          </select>
-        </label>
-        <label :for="`${id}-area`">
-          <span>{{ t('area') }}</span>
-          <input
-            :id="`${id}-area`"
-            v-model="form.area"
-            name="estimator-area"
-            type="number"
-            min="20"
-            max="450"
-            step="0.1"
-            inputmode="decimal"
-            :aria-describedby="`${id}-area-hint`"
-            required
-          />
-          <small :id="`${id}-area-hint`">{{ t('areaHint') }}</small>
-        </label>
-        <label :for="`${id}-area-basis`">
-          <span>{{ t('areaBasis') }}</span>
-          <select
-            :id="`${id}-area-basis`"
-            v-model="form.areaBasis"
-            name="estimator-area-basis"
-            required
-          >
-            <option value="built">{{ t('built') }}</option>
-            <option v-if="form.type === 'apartamento'" value="total">{{ t('total') }}</option>
-          </select>
-          <small v-if="form.type === 'casa'">{{ t('houseArea') }}</small>
-        </label>
-        <label :for="`${id}-asking`" class="rent-estimator__asking">
-          <span>{{ t('asking', { currency }) }}</span>
-          <input
-            :id="`${id}-asking`"
-            v-model="form.askingPrice"
-            name="estimator-asking"
-            type="number"
-            min="1"
-            max="10000000"
-            step="0.01"
-            inputmode="decimal"
-            :aria-describedby="`${id}-asking-hint`"
-          />
-          <small :id="`${id}-asking-hint`">{{ t('askingHint') }}</small>
-        </label>
+        <VSelect
+          :id="`${id}-type`"
+          v-model="form.type"
+          :items="typeItems"
+          :label="t('type')"
+          name="estimator-type"
+          required
+          hide-details
+        />
+        <VSelect
+          :id="`${id}-bedrooms`"
+          v-model="form.bedrooms"
+          :items="bedroomItems"
+          :label="t('bedrooms')"
+          name="estimator-bedrooms"
+          required
+          hide-details
+        />
+        <VSelect
+          :id="`${id}-bathrooms`"
+          v-model="form.bathrooms"
+          :items="bathroomItems"
+          :label="t('bathrooms')"
+          name="estimator-bathrooms"
+          required
+          hide-details
+        />
+        <VSelect
+          :id="`${id}-parking`"
+          v-model="form.parkingSpaces"
+          :items="parkingItems"
+          :label="t('parking')"
+          name="estimator-parking"
+          hide-details
+        />
+        <VTextField
+          :id="`${id}-area`"
+          v-model.number="form.area"
+          :label="t('area')"
+          :hint="t('areaHint')"
+          persistent-hint
+          name="estimator-area"
+          type="number"
+          min="20"
+          max="450"
+          step="0.1"
+          inputmode="decimal"
+          required
+        />
+        <VSelect
+          :id="`${id}-area-basis`"
+          v-model="form.areaBasis"
+          :items="areaBasisItems"
+          :label="t('areaBasis')"
+          :hint="form.type === 'casa' ? t('houseArea') : undefined"
+          persistent-hint
+          :hide-details="form.type !== 'casa'"
+          name="estimator-area-basis"
+          required
+        />
+        <VTextField
+          :id="`${id}-asking`"
+          v-model.number="form.askingPrice"
+          :label="t('asking', { currency })"
+          :hint="t('askingHint')"
+          persistent-hint
+          class="rent-estimator__asking"
+          name="estimator-asking"
+          type="number"
+          min="1"
+          max="10000000"
+          step="0.01"
+          inputmode="decimal"
+        />
       </div>
       <p v-if="error" class="rent-estimator__error" role="alert">{{ t(error) }}</p>
       <div class="rent-estimator__actions">
@@ -338,15 +326,15 @@ FORM: Inline estimator within the rental analysis page, with a responsive compar
           }}
         </p>
         <div class="rent-estimator__table-controls">
-          <label :for="`${id}-sort`">
-            <span>{{ t('sortComparables') }}</span>
-            <select :id="`${id}-sort`" v-model="comparableSort" name="estimator-comparable-sort">
-              <option value="similar">{{ t('sortSimilar') }}</option>
-              <option value="price-asc">{{ t('sortPriceAsc') }}</option>
-              <option value="price-desc">{{ t('sortPriceDesc') }}</option>
-              <option value="seen">{{ t('sortSeen') }}</option>
-            </select>
-          </label>
+          <VSelect
+            :id="`${id}-sort`"
+            v-model="comparableSort"
+            :items="sortItems"
+            :label="t('sortComparables')"
+            name="estimator-comparable-sort"
+            class="rent-estimator__sort"
+            hide-details
+          />
           <p class="rent-estimator__small">{{ t('comparableReading') }}</p>
         </div>
         <table class="cu-mobile-cards rent-estimator__table">
@@ -410,15 +398,16 @@ FORM: Inline estimator within the rental analysis page, with a responsive compar
             </tr>
           </tbody>
         </table>
-        <button
+        <VBtn
           v-if="result.comparables.length > INITIAL_COMPARABLES"
-          type="button"
-          class="rent-estimator__text-button rent-estimator__show-all"
+          variant="text"
+          color="primary"
+          class="rent-estimator__show-all"
           :aria-expanded="showAllComparables"
           @click="showAllComparables = !showAllComparables"
         >
           {{ t(showAllComparables ? 'showFewer' : 'showAll', { n: result.comparables.length }) }}
-        </button>
+        </VBtn>
       </div>
     </section>
   </section>
@@ -508,6 +497,30 @@ const neighborhoodOptions = computed(() => {
   const offerable = available.filter(name => rentalBarrioOptionPlausible(name))
   return [...new Set([...offerable, form.neighborhood].filter(Boolean))]
 })
+// Same options, order and string values the native selects had (the query normalizer parses
+// them); a select hands back the value as-is, so they stay strings here.
+const typeItems = computed(() => [
+  { title: t('apartment'), value: 'apartamento' },
+  { title: t('house'), value: 'casa' },
+])
+const bedroomItems = computed(() =>
+  [0, 1, 2, 3, 4, 5].map(n => ({ title: n === 0 ? t('studio') : String(n), value: String(n) }))
+)
+const bathroomItems = [1, 2, 3, 4, 5].map(n => ({ title: String(n), value: String(n) }))
+const parkingItems = computed(() => [
+  { title: t('noParkingFilter'), value: '' },
+  ...[0, 1, 2, 3, 4, 5].map(n => ({ title: String(n), value: String(n) })),
+])
+const areaBasisItems = computed(() => [
+  { title: t('built'), value: 'built' },
+  ...(form.type === 'apartamento' ? [{ title: t('total'), value: 'total' }] : []),
+])
+const sortItems = computed(() => [
+  { title: t('sortSimilar'), value: 'similar' },
+  { title: t('sortPriceAsc'), value: 'price-asc' },
+  { title: t('sortPriceDesc'), value: 'price-desc' },
+  { title: t('sortSeen'), value: 'seen' },
+])
 const numberLocale = computed(() =>
   locale.value === 'en' ? 'en-US' : locale.value === 'pt' ? 'pt-BR' : 'es-UY'
 )
@@ -813,43 +826,6 @@ onBeforeUnmount(() => {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 18px 24px;
 }
-.rent-estimator label {
-  display: flex;
-  flex-direction: column;
-  gap: 7px;
-  min-width: 0;
-  font-size: 0.875rem;
-  font-weight: 600;
-}
-.rent-estimator select,
-.rent-estimator input {
-  width: 100%;
-  min-width: 0;
-  min-height: 46px;
-  padding: 9px 12px;
-  font: inherit;
-  font-size: 1rem;
-  font-weight: 400;
-  line-height: 1.4;
-  border: 1px solid rgba(var(--v-theme-on-surface), 0.42);
-  border-radius: 4px;
-  background: rgb(var(--v-theme-surface));
-  color: rgb(var(--v-theme-on-surface));
-}
-.rent-estimator select {
-  appearance: auto;
-  padding-right: 28px;
-}
-.rent-estimator select:disabled {
-  opacity: 0.65;
-  cursor: not-allowed;
-}
-.rent-estimator small {
-  font-size: 0.78rem;
-  font-weight: 400;
-  line-height: 1.5;
-}
-.rent-estimator small,
 .rent-estimator__small,
 .rent-estimator__disclaimer {
   color: rgba(var(--v-theme-on-surface), 0.8);
@@ -883,11 +859,6 @@ onBeforeUnmount(() => {
 .rent-estimator__error,
 .rent-estimator__field-error {
   color: rgb(var(--v-theme-error));
-}
-.rent-estimator__text-button {
-  min-height: 44px;
-  color: rgb(var(--v-theme-link));
-  text-decoration: var(--cu-link-line);
 }
 .rent-estimator__idle {
   margin-top: 24px;
@@ -1023,7 +994,7 @@ onBeforeUnmount(() => {
   gap: 14px 24px;
   margin-top: 16px;
 }
-.rent-estimator__table-controls label {
+.rent-estimator__sort {
   flex: 0 1 300px;
 }
 .rent-estimator__table-controls p {
@@ -1077,10 +1048,8 @@ onBeforeUnmount(() => {
 }
 .rent-estimator__show-all {
   margin-top: 14px;
-  padding: 6px 0;
-  text-align: left;
 }
-.rent-estimator :is(input, select, button, a):focus-visible {
+.rent-estimator a:focus-visible {
   outline: 2px solid rgb(var(--v-theme-link));
   outline-offset: 3px;
 }

@@ -6,9 +6,14 @@
         Ver en español
       </a>
     </p>
-    <button type="button" class="lang-hint-close" aria-label="Cerrar" @click="dismiss">
-      <VIcon size="18" aria-hidden="true">mdi-close</VIcon>
-    </button>
+    <VBtn
+      icon="mdi-close"
+      variant="text"
+      size="small"
+      class="lang-hint-close"
+      aria-label="Cerrar"
+      @click="dismiss"
+    />
   </div>
 </template>
 
@@ -112,24 +117,9 @@ watch(() => translation.value?.translated, evaluate)
 
 .lang-hint-close {
   flex: none;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 40px;
-  height: 40px;
-  border: 0;
-  border-radius: 50%;
-  background: none;
-  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
-  cursor: pointer;
 }
 
-.lang-hint-close:hover {
-  color: rgb(var(--v-theme-on-surface));
-}
-
-.lang-hint-link:focus-visible,
-.lang-hint-close:focus-visible {
+.lang-hint-link:focus-visible {
   outline: 2px solid rgb(var(--v-theme-link));
   outline-offset: 2px;
   border-radius: 4px;

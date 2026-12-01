@@ -112,24 +112,18 @@
                       role="img"
                       :aria-label="`${c.rating} de 5 según reseñas`"
                     >
-                      <VIcon
-                        v-for="n in starParts(c.rating).full"
-                        :key="`f${n}`"
-                        size="14"
-                        color="amber"
-                        >mdi-star</VIcon
-                      >
-                      <!-- eslint-disable-next-line vue/max-attributes-per-line -->
-                      <VIcon v-if="starParts(c.rating).half" size="14" color="amber"
-                        >mdi-star-half-full</VIcon
-                      >
-                      <VIcon
-                        v-for="n in starParts(c.rating).empty"
-                        :key="`e${n}`"
-                        size="14"
+                      <VRating
+                        :model-value="c.rating"
+                        readonly
+                        half-increments
+                        density="compact"
+                        active-color="amber"
                         color="grey"
-                        >mdi-star-outline</VIcon
                       >
+                        <template #item="{ icon, color }">
+                          <VIcon :icon="icon" :color="color" size="14" />
+                        </template>
+                      </VRating>
                     </span>
                     <small class="d-block text-grey-lighten-1">según reseñas</small>
                   </template>
@@ -186,17 +180,18 @@
           <p v-if="c.note" class="text-caption text-grey-lighten-1 mb-2">{{ c.note }}</p>
           <div v-if="c.rating != null" class="mb-2">
             <span class="courier-stars" role="img" :aria-label="`${c.rating} de 5 según reseñas`">
-              <!-- eslint-disable vue/max-attributes-per-line -->
-              <VIcon v-for="n in starParts(c.rating).full" :key="`f${n}`" size="14" color="amber"
-                >mdi-star</VIcon
+              <VRating
+                :model-value="c.rating"
+                readonly
+                half-increments
+                density="compact"
+                active-color="amber"
+                color="grey"
               >
-              <VIcon v-if="starParts(c.rating).half" size="14" color="amber"
-                >mdi-star-half-full</VIcon
-              >
-              <VIcon v-for="n in starParts(c.rating).empty" :key="`e${n}`" size="14" color="grey"
-                >mdi-star-outline</VIcon
-              >
-              <!-- eslint-enable vue/max-attributes-per-line -->
+                <template #item="{ icon, color }">
+                  <VIcon :icon="icon" :color="color" size="14" />
+                </template>
+              </VRating>
             </span>
             <small class="text-grey-lighten-1 ml-1">según reseñas</small>
             <p v-if="c.reviewsNote" class="text-caption text-grey-lighten-1 mb-0 mt-1">
@@ -360,7 +355,7 @@ import {
 } from '~/utils/courierShipping'
 import { directoriosHubListItem } from '~/utils/directorios'
 import { courierPagePath } from '~/utils/entityPageSlugs'
-import { starParts } from '~/utils/reviews'
+import { VRating } from 'vuetify/components'
 
 const localePath = useLocalePath()
 

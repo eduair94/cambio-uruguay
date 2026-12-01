@@ -260,8 +260,9 @@
           </VCol>
         </VRow>
 
+        <!-- Seis columnas: no entra en un teléfono acostado, así que sigue en tarjetas hasta 960 px. -->
         <TableTools>
-          <VTable density="comfortable" class="cu-mobile-cards">
+          <VTable class="cu-mobile-cards cu-stack-md">
             <thead>
               <tr>
                 <th>Casa</th>

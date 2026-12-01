@@ -41,7 +41,7 @@
               </ul>
             </div>
 
-            <VRow class="block" dense>
+            <VRow class="block" density="compact">
               <VCol cols="12" sm="6">
                 <div class="block-label">A favor</div>
                 <ul class="tight-list">
@@ -254,8 +254,8 @@
       </p>
 
       <h3 class="card-title card-title--sm">Monotributo ley 19.942 (altas desde el 1/1/2021)</h3>
-      <div class="table-scroll mb-3">
-        <table class="rate-table cu-mobile-cards">
+      <div class="mb-3">
+        <VTable class="rate-table cu-mobile-cards">
           <thead>
             <tr>
               <th scope="col">Antigüedad de la empresa</th>
@@ -268,23 +268,23 @@
           </thead>
           <tbody>
             <tr v-for="t in LEY_19942_ROWS" :key="t.label">
-              <th scope="row">{{ t.label }}</th>
+              <td data-label="" class="rate-table__label">{{ t.label }}</td>
               <td data-label="Sin FONASA">{{ formatUYU(t.sinFonasa, 0) }}</td>
-              <td data-label="Con FONASA, sin cónyuge a cargo, sin hijos">
+              <td data-label="FONASA, sin cónyuge, sin hijos">
                 {{ formatUYU(t.conFonasaSinConyugeSinHijos, 0) }}
               </td>
-              <td data-label="Con FONASA, sin cónyuge a cargo, con hijos">
+              <td data-label="FONASA, sin cónyuge, con hijos">
                 {{ formatUYU(t.conFonasaSinConyuge, 0) }}
               </td>
-              <td data-label="Con FONASA, con cónyuge a cargo, sin hijos">
+              <td data-label="FONASA, con cónyuge, sin hijos">
                 {{ formatUYU(t.conFonasaConConyugeSinHijos, 0) }}
               </td>
-              <td data-label="Con FONASA, con cónyuge a cargo, con hijos">
+              <td data-label="FONASA, con cónyuge, con hijos">
                 {{ formatUYU(t.conFonasaConConyuge, 0) }}
               </td>
             </tr>
           </tbody>
-        </table>
+        </VTable>
       </div>
       <p class="table-note">
         «Sin FONASA» incluye
@@ -302,8 +302,8 @@
       </p>
 
       <h3 class="card-title card-title--sm mt-8">Sociedad de hecho, ley 19.942</h3>
-      <div class="table-scroll mb-3">
-        <table class="rate-table cu-mobile-cards">
+      <div class="mb-3">
+        <VTable class="rate-table cu-mobile-cards">
           <thead>
             <tr>
               <th scope="col">Socios</th>
@@ -314,13 +314,13 @@
           </thead>
           <tbody>
             <tr v-for="t in SOCIEDAD_ROWS" :key="t.label">
-              <th scope="row">{{ t.label }}</th>
+              <td data-label="" class="rate-table__label">{{ t.label }}</td>
               <td data-label="Meses 1 a 12 (25%)">{{ formatUYU(t.tramos[0], 0) }}</td>
               <td data-label="Meses 13 a 24 (50%)">{{ formatUYU(t.tramos[1], 0) }}</td>
               <td data-label="Desde el mes 25 (100%)">{{ formatUYU(t.tramos[2], 0) }}</td>
             </tr>
           </tbody>
-        </table>
+        </VTable>
       </div>
       <p class="table-note">
         Sólo aporte jubilatorio y FRL: los socios de una sociedad de hecho del monotributo común no
@@ -329,8 +329,8 @@
       </p>
 
       <h3 class="card-title card-title--sm mt-8">Monotributo Social MIDES (ley 18.874)</h3>
-      <div class="table-scroll mb-3">
-        <table class="rate-table cu-mobile-cards">
+      <div class="mb-3">
+        <VTable class="rate-table cu-mobile-cards">
           <thead>
             <tr>
               <th scope="col">Antigüedad de la empresa</th>
@@ -343,23 +343,23 @@
           </thead>
           <tbody>
             <tr v-for="t in MIDES_ROWS" :key="t.label">
-              <th scope="row">{{ t.label }}</th>
+              <td data-label="" class="rate-table__label">{{ t.label }}</td>
               <td data-label="Sin FONASA">{{ formatUYU(t.sinFonasa, 0) }}</td>
-              <td data-label="Con FONASA, sin cónyuge a cargo, sin hijos">
+              <td data-label="FONASA, sin cónyuge, sin hijos">
                 {{ formatUYU(t.sinConyugeSinHijos, 0) }}
               </td>
-              <td data-label="Con FONASA, sin cónyuge a cargo, con hijos">
+              <td data-label="FONASA, sin cónyuge, con hijos">
                 {{ formatUYU(t.sinConyugeConHijos, 0) }}
               </td>
-              <td data-label="Con FONASA, con cónyuge a cargo, sin hijos">
+              <td data-label="FONASA, con cónyuge, sin hijos">
                 {{ formatUYU(t.conConyugeSinHijos, 0) }}
               </td>
-              <td data-label="Con FONASA, con cónyuge a cargo, con hijos">
+              <td data-label="FONASA, con cónyuge, con hijos">
                 {{ formatUYU(t.conConyugeConHijos, 0) }}
               </td>
             </tr>
           </tbody>
-        </table>
+        </VTable>
       </div>
       <p class="table-note">
         El Mides tiene cuatro tramos, no tres: 25/50/75/100% del aporte, cada uno de 12 meses. La
@@ -402,8 +402,8 @@
             <p class="caso-short">{{ c.short }}</p>
             <p v-for="(d, i) in c.detail" :key="i" class="caso-detail">{{ d }}</p>
 
-            <div v-if="c.table" class="table-scroll mt-4 mb-2">
-              <table class="rate-table cu-mobile-cards">
+            <div v-if="c.table" class="mt-4 mb-2">
+              <VTable class="rate-table cu-mobile-cards">
                 <thead>
                   <tr>
                     <th v-for="h in c.table.headers" :key="h" scope="col">{{ h }}</th>
@@ -411,17 +411,18 @@
                 </thead>
                 <tbody>
                   <tr v-for="(row, ri) in c.table.rows" :key="ri">
-                    <th scope="row">{{ row[0] }}</th>
+                    <td data-label="" class="rate-table__label">{{ row[0] }}</td>
                     <td
                       v-for="(cell, ci) in row.slice(1)"
                       :key="ci"
                       :data-label="c.table.headers[ci + 1]"
+                      :class="{ 'cu-cell-prose': cell.length > 40 }"
                     >
                       {{ cell }}
                     </td>
                   </tr>
                 </tbody>
-              </table>
+              </VTable>
             </div>
             <p v-if="c.table?.note" class="table-note">{{ c.table.note }}</p>
 
@@ -957,29 +958,11 @@ useHead(() => ({
   margin-bottom: 12px;
 }
 
-.table-scroll {
-  overflow-x: auto;
-}
-.rate-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 0.9rem;
-}
-.rate-table th,
-.rate-table td {
-  text-align: left;
-  vertical-align: top;
-  padding: 0.6rem 0.7rem;
-  border-bottom: 1px solid rgba(var(--v-border-color), 0.16);
-  line-height: 1.5;
-}
-.rate-table thead th {
+/* Las tablas de montos son VTable: el relleno, el borde y la tipografía son los de Vuetify. En el
+   teléfono se apilan en tarjetas (cu-mobile-cards); la celda de la fila (tramo o socios) encabeza
+   la tarjeta. */
+.rate-table__label {
   font-weight: 700;
-  white-space: nowrap;
-}
-.rate-table tbody th {
-  font-weight: 700;
-  white-space: nowrap;
 }
 .table-note {
   font-size: 0.85rem;

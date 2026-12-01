@@ -60,24 +60,22 @@
       </button>
     </div>
     <template v-if="count > 1">
-      <button
-        type="button"
+      <VBtn
+        icon="mdi-chevron-left"
+        size="small"
         class="photo-carousel__arrow is-prev"
         :disabled="index === 0"
         :aria-label="t('photoViewer.previous')"
         @click="go(index - 1)"
-      >
-        <span class="photo-carousel__arrow-face"><VIcon size="22">mdi-chevron-left</VIcon></span>
-      </button>
-      <button
-        type="button"
+      />
+      <VBtn
+        icon="mdi-chevron-right"
+        size="small"
         class="photo-carousel__arrow is-next"
         :disabled="index >= count - 1"
         :aria-label="t('photoViewer.next')"
         @click="go(index + 1)"
-      >
-        <span class="photo-carousel__arrow-face"><VIcon size="22">mdi-chevron-right</VIcon></span>
-      </button>
+      />
       <span class="photo-carousel__count" aria-hidden="true">{{ index + 1 }} / {{ count }}</span>
       <span class="photo-carousel__dots" aria-hidden="true">
         <span v-for="dot in dots" :key="dot" :class="{ 'is-on': dot === activeDot }" />
@@ -369,19 +367,10 @@ onBeforeUnmount(() => {
   height: 100%;
   background: rgba(var(--v-theme-on-surface), 0.06);
 }
-/* 44 px de blanco, 36 de botón dibujado: la cara es lo que se ve, el botón es lo que se toca. */
 .photo-carousel__arrow {
   position: absolute;
   top: 50%;
   translate: 0 -50%;
-  width: 44px;
-  height: 44px;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
   opacity: 0;
   transition: opacity 150ms ease-out;
 }
@@ -391,32 +380,12 @@ onBeforeUnmount(() => {
 .photo-carousel__arrow.is-next {
   right: 4px;
 }
-.photo-carousel__arrow-face {
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  background: rgb(var(--v-theme-surface));
-  color: rgb(var(--v-theme-on-surface));
-  box-shadow:
-    0 0 0 1px rgba(var(--v-border-color), var(--v-border-opacity)),
-    0 4px 12px rgba(0, 0, 0, 0.18);
-}
 .photo-carousel:hover .photo-carousel__arrow:not(:disabled),
 .photo-carousel:focus-within .photo-carousel__arrow:not(:disabled) {
   opacity: 1;
 }
 .photo-carousel__arrow:disabled {
   visibility: hidden;
-}
-.photo-carousel__arrow:focus-visible {
-  outline: none;
-}
-.photo-carousel__arrow:focus-visible .photo-carousel__arrow-face {
-  outline: 2px solid rgb(var(--v-theme-primary));
-  outline-offset: 2px;
 }
 /* El dedo desliza: en una pantalla táctil las flechas sólo taparían la foto. */
 @media (hover: none) {

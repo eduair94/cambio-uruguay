@@ -669,20 +669,20 @@ const summary = valuationComparisonSummary()
 
 const END = 'end' as const
 const carHeaders = [
-  { title: 'Auto', key: 'label' },
+  { title: 'Auto', key: 'label', cellProps: { class: 'cu-cell-title' } },
   { title: 'Kilómetros', key: 'km', align: END },
   { title: VALUATION_REFERENCE.name, key: 'referenceCentre', align: END },
   { title: 'Cambio Uruguay', key: 'oursMid', align: END },
   { title: 'Diferencia', key: 'gap', align: END },
 ]
 const patenteHeaders = [
-  { title: 'Auto', key: 'label' },
+  { title: 'Auto', key: 'label', cellProps: { class: 'cu-cell-title' } },
   { title: VALUATION_REFERENCE.name, key: 'referencePatente', align: END },
   { title: 'Cambio Uruguay', key: 'patenteUpfront', align: END },
   { title: 'Diferencia', key: 'patenteGap', align: END },
 ]
 const motoHeaders = [
-  { title: 'Moto', key: 'label' },
+  { title: 'Moto', key: 'label', cellProps: { class: 'cu-cell-title' } },
   { title: 'Kilómetros', key: 'km', align: END },
   { title: VALUATION_REFERENCE.name, key: 'referenceMedian', align: END },
   { title: 'Cambio Uruguay', key: 'oursMid', align: END },

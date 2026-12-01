@@ -164,8 +164,16 @@
           </VCol>
         </VRow>
 
-        <label class="preview-label" for="rental-post-preview">Vista previa</label>
-        <textarea id="rental-post-preview" class="post-preview" readonly :value="generatedPost" />
+        <VTextarea
+          id="rental-post-preview"
+          :model-value="generatedPost"
+          density="default"
+          label="Vista previa"
+          rows="10"
+          auto-grow
+          readonly
+          hide-details
+        />
         <div class="d-flex align-center flex-wrap ga-3 mt-3">
           <VBtn color="primary" prepend-icon="mdi-content-copy" @click="copyPost">
             Copiar aviso
@@ -977,29 +985,6 @@ useHead(() => ({
   line-height: 1.5;
   margin: 0;
 }
-.preview-label {
-  display: block;
-  font-size: 0.78rem;
-  font-weight: 700;
-  margin-bottom: 6px;
-}
-.post-preview {
-  background: rgba(var(--v-theme-on-surface), 0.035);
-  border: 1px solid rgba(var(--v-border-color), 0.22);
-  border-radius: 12px;
-  color: rgb(var(--v-theme-on-surface));
-  font: inherit;
-  font-size: 0.9rem;
-  line-height: 1.55;
-  min-height: 275px;
-  padding: 14px;
-  resize: vertical;
-  width: 100%;
-}
-.post-preview:focus {
-  outline: 2px solid rgb(var(--v-theme-primary));
-  outline-offset: 2px;
-}
 .portal-card {
   color: inherit;
   text-decoration: none;
@@ -1295,9 +1280,6 @@ useHead(() => ({
   }
   .hero .v-btn {
     flex: 1 1 100%;
-  }
-  .post-preview {
-    min-height: 360px;
   }
 }
 </style>

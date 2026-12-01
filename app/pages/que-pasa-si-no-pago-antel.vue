@@ -91,7 +91,7 @@
           </thead>
           <tbody>
             <tr v-for="e in ESCALERAS" :key="e.id">
-              <td data-label="Servicio y documento" style="min-width: 220px">
+              <td data-label="" class="lead-cell">
                 <div class="font-weight-bold">{{ e.servicio }}</div>
                 <div class="text-caption">{{ e.documento }}</div>
                 <div class="text-caption text-medium-emphasis">
@@ -160,7 +160,7 @@
           </thead>
           <tbody>
             <tr v-for="s in SANCIONES" :key="s.id">
-              <td data-label="Documento" class="font-weight-medium" style="min-width: 200px">
+              <td data-label="" class="lead-cell font-weight-medium">
                 {{ s.documento }}
                 <a
                   v-if="fuentePrincipal(s)"
@@ -485,8 +485,14 @@ useHead(() => ({
 .cu-link:hover {
   text-decoration: var(--cu-link-hover, underline);
 }
-.escaleras th {
-  white-space: nowrap;
+/* La primera columna (servicio, documento) es el título de la fila: en el teléfono encabeza la
+   tarjeta, y en la tabla ancha no se aplasta. Era un `style` en línea de 220 px, que le ganaba a la
+   regla de las tarjetas y cortaba la celda a 360 px; a 640 px la tabla de las escaleras se deslizaba
+   3 px con 220 y entra con 200. */
+@media (min-width: 600px) {
+  .lead-cell {
+    min-width: 200px;
+  }
 }
 .sources {
   padding-left: 1.1rem;
