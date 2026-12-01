@@ -14,13 +14,10 @@ on:
     paths: ['skills/**', 'plugins/**', '.claude-plugin/**', '.github/workflows/skill.yml']
   pull_request:
     paths: ['skills/**', 'plugins/**', '.claude-plugin/**', '.github/workflows/skill.yml']
-  # The automerge job merges with the GITHUB_TOKEN: neither that push nor the PR's `closed` event
-  # creates a run. It then starts "CI / Deploy" with workflow_dispatch (the one event that token can
-  # trigger), so rebuild after that run, and once a day as a fallback. The upload is idempotent.
-  workflow_run:
-    workflows: ['CI / Deploy']
-    types: [completed]
-    branches: [main]
+  # The automerge job merges with the GITHUB_TOKEN: neither that push, nor the PR's `closed` event,
+  # nor a `workflow_run` after the deploy it dispatches creates a run (all three measured on
+  # 2026-12-01). So deploy.yml's automerge job dispatches this workflow when the PR touched the
+  # skill, and the daily run is the fallback. The upload is idempotent.
   schedule:
     - cron: '17 6 * * *'
   workflow_dispatch:
