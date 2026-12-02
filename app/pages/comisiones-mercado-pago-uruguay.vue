@@ -96,31 +96,12 @@
         más altas que las locales: están en la tabla, en las filas del Point.
       </p>
       <div class="table-wrap">
-        <!-- Cinco columnas: a 640 y 740 px no entraban, así que sigue en tarjetas hasta 960 px. -->
-        <TableTools label="la tabla de comisiones">
-          <VTable class="cu-mobile-cards cu-stack-md">
-            <thead>
-              <tr>
-                <th scope="col">Medio</th>
-                <th scope="col">Cómo paga el cliente</th>
-                <th scope="col">Plazo</th>
-                <th scope="col">Comisión (+ IVA)</th>
-                <th scope="col">Te quedan de $ 1.000</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr v-for="(row, i) in MP_FEES" :key="i">
-                <td data-label="Medio" class="font-weight-medium">{{ row.label }}</td>
-                <td data-label="Cómo paga el cliente">{{ row.payer }}</td>
-                <td data-label="Plazo">{{ row.release }}</td>
-                <td data-label="Comisión (+ IVA)">{{ pctLabel(row.pct) }} %</td>
-                <td data-label="Te quedan de $ 1.000" class="font-weight-medium">
-                  {{ formatUYU(feeForSale(1000, row.pct)?.net ?? 0) }}
-                </td>
-              </tr>
-            </tbody>
-          </VTable>
-        </TableTools>
+        <DataTableTools :headers="feeHeaders" :items="MP_FEES" label="la tabla de comisiones">
+          <template #item.pct="{ item: row }">{{ pctLabel(row.pct) }} %</template>
+          <template #item.net="{ item: row }">
+            {{ formatUYU(feeForSale(1000, row.pct)?.net ?? 0) }}
+          </template>
+        </DataTableTools>
       </div>
     </section>
 
@@ -270,7 +251,9 @@ import {
   MP_SOURCES,
   MP_WITHDRAWAL,
   feeForSale,
+  type MpFeeRow,
 } from '~/utils/mercadoPagoFees'
+import type { DataTableToolsHeader } from '~/utils/tableTools'
 
 const localePath = useLocalePath()
 
@@ -295,6 +278,23 @@ const amountSafe = computed(() => (Number.isFinite(amount.value) ? Math.max(0, a
 const result = computed(() => feeForSale(amountSafe.value, selectedRow.value.pct))
 
 const pctLabel = (pct: number) => pct.toLocaleString('es-UY', { minimumFractionDigits: 2 })
+
+const feeHeaders: DataTableToolsHeader<MpFeeRow>[] = [
+  { title: 'Medio', key: 'label', cellProps: { class: 'font-weight-medium' } },
+  { title: 'Cómo paga el cliente', key: 'payer' },
+  {
+    title: 'Plazo',
+    key: 'release',
+    sortValue: row => (row.release === 'instante' ? 0 : Number.parseInt(row.release, 10)),
+  },
+  { title: 'Comisión (+ IVA)', key: 'pct', text: row => `${pctLabel(row.pct)} %` },
+  {
+    title: 'Te quedan de $ 1.000',
+    key: 'net',
+    cellProps: { class: 'font-weight-medium' },
+    text: row => formatUYU(feeForSale(1000, row.pct)?.net ?? 0),
+  },
+]
 
 const faq = MP_FAQ as FaqItem[]
 

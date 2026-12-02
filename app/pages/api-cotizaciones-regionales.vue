@@ -244,34 +244,22 @@
         en <code>GET /regional/sources</code> y trae la URL de cada original—. Si además nos
         mencionás, mejor, pero lo importante es lo primero.
       </p>
-      <TableTools>
-        <VTable density="comfortable" class="cu-mobile-cards">
-          <thead>
-            <tr>
-              <th>id</th>
-              <th>Fuente</th>
-              <th>País</th>
-              <th>Acceso</th>
-              <th>Qué aporta</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="source in catalogue" :key="source.id">
-              <td data-label="id">
-                <code>{{ source.id }}</code>
-              </td>
-              <td data-label="Fuente">
-                <a :href="source.url" target="_blank" rel="noopener noreferrer nofollow">{{
-                  source.name
-                }}</a>
-              </td>
-              <td data-label="País">{{ source.global ? 'Global' : source.country }}</td>
-              <td data-label="Acceso">{{ source.access === 'api' ? 'API' : 'Scraping' }}</td>
-              <td data-label="Qué aporta" class="text-body-2">{{ source.covers }}</td>
-            </tr>
-          </tbody>
-        </VTable>
-      </TableTools>
+      <DataTableTools :headers="sourceHeaders" :items="catalogue">
+        <template #item.id="{ item: source }">
+          <code>{{ source.id }}</code>
+        </template>
+        <template #item.name="{ item: source }">
+          <a :href="source.url" target="_blank" rel="noopener noreferrer nofollow">{{
+            source.name
+          }}</a>
+        </template>
+        <template #item.country="{ item: source }">
+          {{ source.global ? 'Global' : source.country }}
+        </template>
+        <template #item.access="{ item: source }">
+          {{ source.access === 'api' ? 'API' : 'Scraping' }}
+        </template>
+      </DataTableTools>
     </section>
 
     <!-- 6. Límites -->
@@ -341,6 +329,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import type { FaqItem } from '~/utils/faqAnswers'
+import type { DataTableToolsHeader } from '~/utils/tableTools'
 import { regionalAge, regionalRate, type RegionalSnapshot } from '~/utils/regional'
 import type { RegionalSeriesRow } from '~/server/api/regional-series.get'
 
@@ -363,6 +352,22 @@ const { data: seriesData } = await useFetch<{ series: RegionalSeriesRow[] }>(
 
 const snapshot = computed(() => (data.value?.quotes?.length ? data.value : null))
 const catalogue = computed(() => snapshot.value?.catalogue ?? [])
+
+const sourceHeaders: DataTableToolsHeader<(typeof catalogue.value)[number]>[] = [
+  { title: 'id', key: 'id' },
+  { title: 'Fuente', key: 'name' },
+  {
+    title: 'País',
+    key: 'country',
+    text: source => (source.global ? 'Global' : source.country),
+  },
+  {
+    title: 'Acceso',
+    key: 'access',
+    text: source => (source.access === 'api' ? 'API' : 'Scraping'),
+  },
+  { title: 'Qué aporta', key: 'covers', cellProps: { class: 'text-body-2' } },
+]
 const freshness = computed(() => regionalAge(snapshot.value?.generatedAt ?? null))
 
 /** The Argentine blue is the row worth showing: four publishers cover it. */

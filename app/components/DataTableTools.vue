@@ -1,5 +1,5 @@
 <template>
-  <div class="cu-data-tools">
+  <div class="cu-data-tools" :class="$attrs.class" :style="$attrs.style">
     <div class="cu-data-tools__bar d-print-none">
       <VTextField
         v-model="query"
@@ -89,7 +89,7 @@
     </div>
 
     <VDataTableServer
-      v-bind="$attrs"
+      v-bind="tableAttrs"
       v-model:sort-by="sortBy"
       :headers="tableHeaders"
       :items="shownItems"
@@ -146,35 +146,15 @@
 // Se ordena acá y no dentro de la tabla (por eso es `VDataTableServer`, que no ordena ni
 // filtra por su cuenta): lo que no tiene valor va SIEMPRE al final, suba o baje el orden, y
 // eso un comparador de Vuetify no lo puede decir porque no sabe la dirección.
-import { computed, reactive, ref, useSlots } from 'vue'
+import { computed, reactive, ref, useAttrs, useSlots } from 'vue'
 import {
   compareTableCells,
   describeTableColumns,
   parseTableValue,
   tableRowMatches,
+  type DataTableToolsHeader,
   type TableCell,
 } from '~/utils/tableTools'
-
-/** Una columna: lo de un encabezado de `VDataTable`, más cómo se lee su celda. */
-export interface DataTableToolsHeader<Item> {
-  title: string
-  key: string
-  align?: 'start' | 'center' | 'end'
-  width?: string | number
-  minWidth?: string | number
-  maxWidth?: string | number
-  nowrap?: boolean
-  cellProps?: Record<string, unknown> | ((data: { item: Item }) => Record<string, unknown>)
-  headerProps?: Record<string, unknown>
-  /** `false` para una columna que no tiene sentido ordenar (una de acciones, una de prosa). */
-  sortable?: boolean
-  /** `false` para que nunca se ofrezca como filtro aunque sus valores se repitan. */
-  filterable?: boolean
-  /** El texto que la celda muestra, cuando no es `String(item[key])`. */
-  text?: (item: Item) => string | number | null | undefined
-  /** El número por el que se ordena, cuando el texto no lo dice. */
-  sortValue?: (item: Item) => number | null | undefined
-}
 
 defineOptions({ inheritAttrs: false })
 
@@ -335,6 +315,15 @@ function clearFilters() {
 // Todo slot que la página escriba va a la tabla tal cual (`item.<key>`, `body.append`, `tfoot`…).
 const slots = useSlots()
 const tableSlots = computed(() => Object.keys(slots))
+
+// `class` y `style` van a la raíz, que es el elemento que lleva el atributo de estilo con alcance
+// de la página: así `.mi-tabla :deep(td)` de un `<style scoped>` encuentra las celdas. Lo demás
+// (`density`, `row-props`, `hover`…) va a la tabla.
+const attrs = useAttrs()
+const tableAttrs = computed(() => {
+  const { class: _class, style: _style, ...rest } = attrs
+  return rest
+})
 </script>
 
 <style scoped>

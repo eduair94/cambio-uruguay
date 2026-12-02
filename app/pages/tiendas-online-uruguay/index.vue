@@ -67,62 +67,34 @@ FORM: Read mode. Filters are client state only; the table itself is server-rende
         Orden alfabético. Tocá el nombre de una tienda con ficha propia para ver su detalle.
       </p>
 
-      <TableTools>
-        <VTable class="cu-mobile-cards cu-stack-md tiendas-table" density="comfortable">
-          <thead>
-            <tr>
-              <th scope="col">Tienda</th>
-              <th scope="col">Rubros</th>
-              <th scope="col">En línea desde</th>
-              <th scope="col">Trustpilot</th>
-              <th scope="col">Google</th>
-              <th scope="col">Menciones en Reddit</th>
-              <th scope="col">Ofertas en nuestros catálogos</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="store in filteredStores" :key="store.key">
-              <td data-label="" class="font-weight-medium">
-                <NuxtLink
-                  v-if="store.hasProfile"
-                  :to="localePath(`/tiendas-online-uruguay/${store.key}`)"
-                  class="tiendas-link"
-                >
-                  {{ store.name }}
-                </NuxtLink>
-                <template v-else>{{ store.name }}</template>
-              </td>
-              <td data-label="Rubros">{{ rubroLabel(store.rubros) }}</td>
-              <td
-                data-label="En línea desde"
-                :data-sort="store.since ? new Date(store.since).getTime() : undefined"
-              >
-                {{ store.since ? storeFormatDate(store.since) : '—' }}
-              </td>
-              <td data-label="Trustpilot">
-                {{
-                  store.trustpilot
-                    ? `${storeEsDecimal(store.trustpilot.score)}/5 (${storeEsCount(store.trustpilot.reviews)})`
-                    : '—'
-                }}
-              </td>
-              <td data-label="Google">
-                {{
-                  store.google
-                    ? `${storeEsDecimal(store.google.rating)}/5 (${storeEsCount(store.google.reviews)})`
-                    : '—'
-                }}
-              </td>
-              <td data-label="Menciones en Reddit">
-                {{ redditCell(store) }}
-              </td>
-              <td data-label="Ofertas en nuestros catálogos">
-                {{ store.catalogOffers != null ? storeEsCount(store.catalogOffers) : '—' }}
-              </td>
-            </tr>
-          </tbody>
-        </VTable>
-      </TableTools>
+      <DataTableTools :headers="storeHeaders" :items="filteredStores" class="tiendas-table">
+        <template #item.name="{ item: store }">
+          <NuxtLink
+            v-if="store.hasProfile"
+            :to="localePath(`/tiendas-online-uruguay/${store.key}`)"
+            class="tiendas-link"
+          >
+            {{ store.name }}
+          </NuxtLink>
+          <template v-else>{{ store.name }}</template>
+        </template>
+        <template #item.rubros="{ item: store }">{{ rubroLabel(store.rubros) }}</template>
+        <template #item.since="{ item: store }">
+          {{ store.since ? storeFormatDate(store.since) : '—' }}
+        </template>
+        <template #item.trustpilot="{ item: store }">
+          {{ trustpilotCell(store) }}
+        </template>
+        <template #item.google="{ item: store }">
+          {{ googleCell(store) }}
+        </template>
+        <template #item.redditMentions="{ item: store }">
+          {{ redditCell(store) }}
+        </template>
+        <template #item.catalogOffers="{ item: store }">
+          {{ catalogCell(store) }}
+        </template>
+      </DataTableTools>
       <p v-if="!filteredStores.length" class="empty-note">
         Ninguna tienda del registro coincide con ese filtro.
       </p>
@@ -136,6 +108,7 @@ FORM: Read mode. Filters are client state only; the table itself is server-rende
 import type { StoreCard, StoresIndexResponse } from '~/server/api/stores/index.get'
 import { DIRECTORIOS_HUB, directoriosHubListItem } from '~/utils/directorios'
 import { STORE_KIND_LABELS, STORE_RUBRO_LABELS, type StoreRubro } from '~/utils/storeDirectory'
+import type { DataTableToolsHeader } from '~/utils/tableTools'
 import {
   storeEsCount,
   storeEsDecimal,
@@ -174,6 +147,37 @@ function redditCell(store: StoreCard): string {
     ? `${STORE_REDDIT_MAX_MENTIONS} o más`
     : storeEsCount(store.redditMentions)
 }
+
+function trustpilotCell(store: StoreCard): string {
+  return store.trustpilot
+    ? `${storeEsDecimal(store.trustpilot.score)}/5 (${storeEsCount(store.trustpilot.reviews)})`
+    : '—'
+}
+
+function googleCell(store: StoreCard): string {
+  return store.google
+    ? `${storeEsDecimal(store.google.rating)}/5 (${storeEsCount(store.google.reviews)})`
+    : '—'
+}
+
+function catalogCell(store: StoreCard): string {
+  return store.catalogOffers != null ? storeEsCount(store.catalogOffers) : '—'
+}
+
+const storeHeaders: DataTableToolsHeader<StoreCard>[] = [
+  { title: 'Tienda', key: 'name', cellProps: { class: 'cu-cell-title font-weight-medium' } },
+  { title: 'Rubros', key: 'rubros', text: store => rubroLabel(store.rubros) },
+  {
+    title: 'En línea desde',
+    key: 'since',
+    text: store => (store.since ? storeFormatDate(store.since) : '—'),
+    sortValue: store => (store.since ? new Date(store.since).getTime() : undefined),
+  },
+  { title: 'Trustpilot', key: 'trustpilot', text: trustpilotCell },
+  { title: 'Google', key: 'google', text: googleCell },
+  { title: 'Menciones en Reddit', key: 'redditMentions', text: redditCell },
+  { title: 'Ofertas en nuestros catálogos', key: 'catalogOffers', text: catalogCell },
+]
 
 const reviewedAtLabel = computed(() => (reviewedAt.value ? storeFormatDate(reviewedAt.value) : ''))
 

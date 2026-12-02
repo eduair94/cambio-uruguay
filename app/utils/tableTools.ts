@@ -167,3 +167,27 @@ export function tableRowMatches(
   const text = normalizeTableText(cells.map(cell => cell.text).join(' '))
   return words.every(word => text.includes(word))
 }
+
+/**
+ * Una columna de `components/DataTableTools.vue`: lo de un encabezado de `VDataTable`, más cómo
+ * se lee su celda para buscar, filtrar y ordenar.
+ */
+export interface DataTableToolsHeader<Item = any> {
+  title: string
+  key: string
+  align?: 'start' | 'center' | 'end'
+  width?: string | number
+  minWidth?: string | number
+  maxWidth?: string | number
+  nowrap?: boolean
+  cellProps?: Record<string, unknown> | ((data: { item: Item }) => Record<string, unknown>)
+  headerProps?: Record<string, unknown>
+  /** `false` para una columna que no tiene sentido ordenar (una de acciones, una de prosa). */
+  sortable?: boolean
+  /** `false` para que nunca se ofrezca como filtro aunque sus valores se repitan. */
+  filterable?: boolean
+  /** El texto que la celda muestra, cuando no es `String(item[key])`. */
+  text?: (item: Item) => string | number | null | undefined
+  /** El número por el que se ordena, cuando el texto no lo dice. */
+  sortValue?: (item: Item) => number | null | undefined
+}
