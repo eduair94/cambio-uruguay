@@ -96,6 +96,16 @@
           </div>
         </div>
 
+        <!-- Sin filtros puestos: volver a una búsqueda reciente con un toque. -->
+        <DirectoryRecentSearches
+          v-if="!filterChips.length"
+          :items="recent.items.value"
+          :now="recent.now.value"
+          noun="aviso"
+          noun-plural="avisos"
+          @select="params => update(normalizeCarsQuery(params))"
+          @clear="recent.clear()"
+        />
         <AssistantCta topic="autos" :filters="filterChips.map(chip => chip.label)" class="mb-4" />
         <VAlert v-if="error" type="warning" variant="outlined" class="mb-4">
           El directorio se está actualizando. Probá de nuevo en unos minutos.
@@ -120,7 +130,7 @@
           <FeedEdge :feed="feed" edge="top" />
           <template v-for="(car, index) in feed.items" :key="car.key">
             <FeedAd :index="index" :feed="feed" />
-            <CarsListingCard :car="car" />
+            <CarsListingCard :car="car" quick-view @quick-view="openQuickView(car.key)" />
           </template>
           <FeedEdge :feed="feed" edge="bottom" />
         </div>
@@ -139,6 +149,15 @@
         </FeedControls>
       </template>
     </CarsSidebarLayout>
+
+    <!-- Se descarga recién la primera vez que alguien toca una foto. -->
+    <LazyCarsQuickView
+      v-if="quickViewUsed"
+      v-model:index="quickIndex"
+      :cars="feed.items"
+      :offset="feedOffset"
+      :total="data?.total ?? null"
+    />
 
     <CarsDirectoryMarket
       v-if="market || browseFacets"
@@ -362,6 +381,53 @@ const feed = useInfiniteFeed<PublicCarListing>({
 
 /** Los filtros puestos, uno por chip, para poder sacarlos de a uno sin abrir el cajón. */
 const filterChips = computed(() => carsFilterChips(query.value, data.value?.facets))
+
+/*
+ * Búsquedas recientes (utils/recentSearches.ts): cada búsqueda con filtros que llega se recuerda,
+ * con su etiqueta de chips y cuántos avisos había, para volver sin rearmarla.
+ */
+const recent = useRecentSearches('autos')
+watch(
+  () => [data.value?.requested, filterChips.value] as const,
+  () => {
+    if (!data.value || searching.value || error.value || !filterChips.value.length) return
+    recent.remember({
+      params: carsQueryParams({ ...query.value, page: 1 }),
+      label: filterChips.value.map(chip => chip.label).join(' · '),
+      total: data.value.total,
+    })
+  },
+  { immediate: true }
+)
+
+/* Vista rápida: el aviso abierto es un índice en la lista que se está viendo. */
+const quickIndex = ref<number | null>(null)
+const quickViewUsed = ref(false)
+const feedOffset = computed(
+  () => ((feed.active ? feed.windowStart : query.value.page) - 1) * (data.value?.perPage ?? 24)
+)
+function openQuickView(key: string) {
+  const index = feed.items.findIndex(car => car.key === key)
+  if (index < 0) return
+  quickViewUsed.value = true
+  quickIndex.value = index
+  track('quick_view', { feed: 'autos' })
+}
+// Al cerrar, la lista queda parada en el último aviso que se miró, no en el primero.
+watch(quickIndex, (next, previous) => {
+  if (next !== null || previous === null || previous === undefined) return
+  const key = feed.items[previous]?.key
+  if (!key) return
+  nextTick(() =>
+    document
+      .querySelector(`[data-car-key="${CSS.escape(key)}"]`)
+      ?.scrollIntoView({ block: 'nearest' })
+  )
+})
+// Otra búsqueda es otra lista: el índice ya no apunta al mismo aviso.
+watch(query, () => {
+  quickIndex.value = null
+})
 
 const sourceLine = computed(() =>
   (data.value?.coverage.sources ?? [])

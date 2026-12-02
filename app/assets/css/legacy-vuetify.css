@@ -19,10 +19,7 @@
  * 4) A VBtnToggle with more options than fit one line: `cu-btn-grid`.
  *
  * 5) Breadcrumbs (VBreadcrumbs): readable current item, wrapping row, 32px
- *    links.
- *
- * 6) A paragraph set in display type (`<p class="text-h4">`, the price of a
- *    car, a motorbike or a computer): its top margin. Last block in this file.
+ *    links. Last block in this file.
  *
  * Remove this file when adopting MD3 elevations/typography (follow-up).
  */
@@ -483,19 +480,4 @@
 }
 :where(.text-no-wrap) :where(.v-chip) {
   white-space: nowrap;
-}
-
-/* ───────────────────────────────────────────────────────────────────────────
- * 6) A paragraph set in display type keeps a paragraph's top margin.
- *
- * The site does not reset `p`, so a `<p>` keeps the browser's `margin-block: 1em` — and 1em of
- * a `.text-h4` is 34px. The price of a used car sat 46px under the «Comparar este auto» button
- * on a phone (owner, fb-1185847877272541, 2026-12-02); the same pattern draws the price of a
- * motorbike, a computer, the tasadores and two dozen stat tiles. `1rem` is the gap every other
- * paragraph already has, so a label above a figure keeps its air and only the inflated part
- * goes. `:where()` weighs nothing: any `mt-*` utility on the element still decides.
- * tests/unit/displayParagraphMargin.test.ts keeps the rule here.
- * ─────────────────────────────────────────────────────────────────────────── */
-:where(p.text-h1, p.text-h2, p.text-h3, p.text-h4, p.text-h5) {
-  margin-top: 1rem;
 }

@@ -245,6 +245,17 @@ ins.adsbygoogle {
     + :where(p, h1, h2, h3, h4, h5, h6, ul, ol, dl, blockquote, pre, figure) {
     margin-block-start: 0;
   }
+
+  /* A paragraph set in display type keeps a paragraph's top margin. The site does not reset
+     `p`, so a `<p class="text-h4">` kept the browser's `margin-block: 1em`, and 1em of a
+     .text-h4 is 34px: the price of a used car sat 46px under «Comparar este auto» on a phone
+     (owner, fb-1185847877272541, 2026-12-02). The same pattern draws the price of a motorbike,
+     a computer, the valuation tools and two dozen stat tiles. `1rem` is the gap every other
+     paragraph already has, so a label above a figure keeps its air and only the inflated part
+     goes; in this layer any `mt-*` still wins (tests/unit/displayParagraphMargin.test.ts). */
+  :where(p.text-h1, p.text-h2, p.text-h3, p.text-h4, p.text-h5) {
+    margin-block-start: 1rem;
+  }
 }
 
 /* The centred head of an index page — eyebrow chip, h1, lead — on a phone.

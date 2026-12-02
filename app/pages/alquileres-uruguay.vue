@@ -226,6 +226,14 @@ MOBILE: Results first; persistent filters open a right-side drawer with fixed ac
               <VBtn variant="text" @click="removeReference">{{ t('removePoint') }}</VBtn>
             </div>
           </div>
+          <!-- Sin filtros puestos: volver a una búsqueda reciente con un toque. -->
+          <DirectoryRecentSearches
+            v-if="!filterChips.length"
+            :items="recent.items.value"
+            :now="recent.now.value"
+            @select="params => navigate(params)"
+            @clear="recent.clear()"
+          />
           <VProgressLinear v-if="pending" indeterminate color="primary" class="mb-4" />
           <VAlert v-if="error" type="error" variant="tonal" class="mb-5" role="alert">
             {{ t('error') }}
@@ -1277,6 +1285,25 @@ const filterChips = computed(() => {
   }
   return chips
 })
+
+/*
+ * Búsquedas recientes (utils/recentSearches.ts): se recuerdan solas al llegar una respuesta con
+ * filtros. Sin el punto de referencia, que es la ubicación de la persona y no se guarda (la misma
+ * regla que «Guardar búsqueda», utils/rentalSaved.ts).
+ */
+const recent = useRecentSearches('alquileres')
+watch(
+  () => [pending.value, data.value, filterChips.value] as const,
+  () => {
+    if (pending.value || error.value || !data.value || !filterChips.value.length) return
+    recent.remember({
+      params: rentalQueryToParams(query.value, { includeReference: false }),
+      label: filterChips.value.map(chip => chip.label).join(' · '),
+      total: data.value.total,
+    })
+  },
+  { immediate: true }
+)
 
 // The map never requests thousands of points while the user is browsing the list.
 const mapParams = computed(() => {

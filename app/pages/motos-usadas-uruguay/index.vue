@@ -110,9 +110,12 @@ idioma, aunque la ruta exista bajo /en/ y /pt/ por `prefix_except_default`.
           @clear="update(motoNormalizeQuery({ sort: query.sort }))"
         />
         <div class="results-head">
-          <h2 id="motos-resultados" class="results-title motos-anchor">
-            {{ payload.total.toLocaleString('es-UY') }}
-            {{ payload.total === 1 ? 'aviso' : 'avisos' }}
+          <h2 id="motos-resultados" class="results-title motos-anchor" aria-live="polite">
+            <template v-if="searching">Buscando avisos…</template>
+            <template v-else>
+              {{ payload.total.toLocaleString('es-UY') }}
+              {{ payload.total === 1 ? 'aviso' : 'avisos' }}
+            </template>
           </h2>
           <div class="results-actions">
             <RentalAlertButton
@@ -139,11 +142,30 @@ idioma, aunque la ruta exista bajo /en/ y /pt/ por `prefix_except_default`.
           dólares se pueden comparar. Cada aviso se muestra en su propia moneda.
         </p>
 
-        <p v-if="!payload.items.length" class="empty">
+        <!-- Sin filtros puestos: volver a una búsqueda reciente con un toque. -->
+        <DirectoryRecentSearches
+          v-if="!chips.length"
+          :items="recent.items.value"
+          :now="recent.now.value"
+          noun="aviso"
+          noun-plural="avisos"
+          @select="params => update(motoNormalizeQuery(params))"
+          @clear="recent.clear()"
+        />
+
+        <!-- Lo de la búsqueda anterior se atenúa mientras llega la nueva (mismo arreglo que autos). -->
+        <VProgressLinear v-if="searching" indeterminate color="primary" class="mb-4" />
+        <p v-else-if="!payload.items.length" class="empty">
           No hay avisos con esos filtros. Probá ampliar el año, el precio o la cilindrada.
         </p>
 
-        <div v-else ref="resultsList" class="motos-grid">
+        <div
+          v-if="payload.items.length"
+          ref="resultsList"
+          class="motos-grid"
+          :class="{ 'motos-grid--stale': searching }"
+          :aria-busy="searching"
+        >
           <FeedEdge :feed="feed" edge="top" />
           <template v-for="(item, index) in feed.items" :key="item.key">
             <FeedAd :index="index" :feed="feed" />
@@ -409,6 +431,8 @@ watch(smAndDown, mobile => {
 })
 
 const query = computed<MotoQuery>(() => motoNormalizeQuery(route.query as Record<string, unknown>))
+/** La consulta como texto: la misma búsqueda da la misma clave, la página incluida. */
+const motoQueryKey = (value: MotoQuery) => JSON.stringify(motoQueryParams(value))
 
 // Server-rendered: los precios tienen que estar en el HTML que lee el buscador, no llegar después
 // por un fetch client-only.
@@ -417,7 +441,13 @@ const query = computed<MotoQuery>(() => motoNormalizeQuery(route.query as Record
 const [{ data }, { data: marketData }] = await Promise.all([
   useAsyncData(
     'motos-directorio',
-    () => $fetch<MotoListResponse>('/api/motos', { query: motoQueryParams(query.value) }),
+    () => {
+      // La clave se toma al PEDIR: es la de la búsqueda que trae esta respuesta.
+      const requested = motoQueryKey(query.value)
+      return $fetch<MotoListResponse>('/api/motos', { query: motoQueryParams(query.value) }).then(
+        response => ({ ...response, requested })
+      )
+    },
     { watch: [query] }
   ),
   useAsyncData('motos-directorio-mercado', () =>
@@ -436,6 +466,9 @@ const market = computed(() => marketData.value ?? null)
 const payload = computed<MotoListResponse>(
   () => data.value ?? motoEmptyList(query.value, 'unavailable')
 )
+
+/** Lo que está en pantalla es de otra búsqueda: la de ahora todavía no llegó. */
+const searching = computed(() => !!data.value && data.value.requested !== motoQueryKey(query.value))
 
 const pageCount = computed(() =>
   Math.min(200, Math.ceil(payload.value.total / Math.max(1, payload.value.perPage)))
@@ -466,6 +499,21 @@ const readAt = computed(() => motoLongDate(payload.value.coverage?.lastReadAt ||
 const sortItems = [...MOTO_SORT_ITEMS]
 
 const chips = computed(() => motoFilterChips(query.value, payload.value.facets))
+
+/* Búsquedas recientes (utils/recentSearches.ts), como en autos. */
+const recent = useRecentSearches('motos')
+watch(
+  () => [data.value?.requested, chips.value] as const,
+  () => {
+    if (!data.value || searching.value || !chips.value.length) return
+    recent.remember({
+      params: motoQueryParams({ ...query.value, page: 1 }),
+      label: chips.value.map(chip => chip.label).join(' · '),
+      total: data.value.total,
+    })
+  },
+  { immediate: true }
+)
 
 /** Los modelos con más avisos de la corrida. Se enlazan por `slug`, que es el de la ficha. */
 const topModels = computed(() => (payload.value.coverage?.models ?? []).slice(0, 36))
@@ -606,6 +654,11 @@ useHead(() => ({
 </script>
 
 <style scoped>
+.motos-grid--stale {
+  opacity: 0.5;
+  pointer-events: none;
+  transition: opacity 150ms ease-out;
+}
 .motos-grid {
   display: grid;
   /* En el celular la ficha es una fila a todo el ancho; desde 600 px, tarjetas con foto. */
