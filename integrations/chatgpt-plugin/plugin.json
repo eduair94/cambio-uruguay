@@ -83,7 +83,7 @@
             }
           ]
         },
-        "demo_recording_url": "__DEMO_URL__",
+        "demo_recording_url": "https://github.com/eduair94/cambio-uruguay/releases/download/chatgpt-plugin-demo/cambio-uruguay-chatgpt-demo.mp4",
         "commerce": false,
         "commerce_description": "The plugin does not sell anything or process payments. It reads public price data and links to the original listings and to cambio-uruguay.com."
       }
