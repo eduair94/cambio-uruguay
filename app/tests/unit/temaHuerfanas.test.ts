@@ -455,8 +455,6 @@ const GUIAS_SIN_TEMA = [
   'horarios-casas-de-cambio-uruguay',
   'precio-del-oro-en-uruguay',
   'propinas-en-uruguay',
-  'proyeccion-dolar-uruguay-se-puede-predecir',
-  'tipo-de-cambio-fiscal-dgi-uruguay',
 ]
 
 /**
@@ -648,7 +646,44 @@ const GUIAS_SIN_TEMA = [
  *
  * Sólo puede bajar: subirlo es publicar una guía huérfana.
  */
-const DEUDA_MAXIMA_GUIAS = 11
+/**
+ * 11 → 9 el 2026-12-02: `proyeccion-dolar-uruguay-se-puede-predecir` entra a
+ * `economia-y-mercado-uruguay` y `tipo-de-cambio-fiscal-dgi-uruguay` a `emprender-y-empresa-uruguay`.
+ * Son las DOS únicas de las once que hoy están libres de toda ventana de medición abierta Y de todo
+ * PR abierto (`npm run seo_debt`: 11 libres de 13, pero nueve de esas once ya las reclama un PR
+ * abierto —546, 480, 450, 411— y dos filas sobre la misma ruta arruinan la medición de las dos
+ * aunque las dos sigan sin mergear).
+ *
+ * Van a temas DISTINTOS, así que declaran dos filas del libro de cambios y no una, por la misma
+ * razón que `cambiar-pesos-argentinos-uruguay` y `ahorrar-en-dolares-o-pesos` el 2026-11-06: no son
+ * un hueco del mismo hub.
+ *
+ * Y ninguna de las dos inventa un padre, que es la regla que dejó a `propinas-en-uruguay` afuera
+ * tres veces:
+ *
+ * - `proyeccion-dolar-uruguay-se-puede-predecir` → `economia-y-mercado-uruguay`, y acá no hay que
+ *   argumentar nada: el `intro` del hub ABRE con «¿Por qué sube el dólar?», su `resources` ya lleva
+ *   `/por-que-sube-el-dolar`, `/historico`, `/noticias` y `/termometro-del-mercado-uruguay` —que son
+ *   justamente las tres referencias que esta guía le manda mirar al lector en vez de un pronóstico—,
+ *   y entre sus `terms` ya están `flotacion-cambiaria`, `devaluacion` y `apreciacion`, que es la
+ *   tesis de su primera sección («en Uruguay el dólar flota»). El vínculo además ya existía a mano
+ *   en una sola dirección: su `related` nombra `como-afecta-la-fed-al-dolar`, que YA era miembro de
+ *   este hub, así que el hub la enlazaba cero veces y ella lo enlazaba a él. El bloque lo vuelve
+ *   recíproco.
+ * - `tipo-de-cambio-fiscal-dgi-uruguay` → `emprender-y-empresa-uruguay`, y no al tema del sueldo,
+ *   que es el candidato que la etiqueta FACTURACIÓN podría sugerir. La guía contesta con qué
+ *   cotización se convierte a pesos una operación en moneda extranjera para liquidar IVA o IRPF, o
+ *   sea la pregunta de quien EMITE la factura, no la de quien lee su recibo: el empleado no liquida
+ *   IVA, y `iva`, `dgi` e `irae` ya son `terms` de este hub y no del otro. Su tercera sección
+ *   explica que el eFactura de la DGI controla el tipo de cambio del comprobante, y el `intro` del
+ *   hub promete textual «entender la e-factura» mientras su recurso
+ *   `/facturar-en-monotributo-uruguay` se describe como «Talonario o e-factura: cuál te obliga la
+ *   DGI». El hueco estaba adentro del tema y no al lado, igual que con `ui-ur-bpc-diferencias` el
+ *   2026-10-21.
+ *
+ * Sólo puede bajar: subirlo es publicar una guía huérfana.
+ */
+const DEUDA_MAXIMA_GUIAS = 9
 
 describe('ninguna guía queda fuera de todos los temas', () => {
   const sinTema = guides

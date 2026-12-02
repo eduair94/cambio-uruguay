@@ -369,6 +369,7 @@ export const guideHubs: readonly GuideHub[] = [
     guideSlugs: [
       'inflacion-y-dolar-uruguay',
       'como-afecta-la-fed-al-dolar',
+      'proyeccion-dolar-uruguay-se-puede-predecir',
       'proteger-ahorros-de-la-inflacion',
       'unidad-indexada-explicada',
       'ui-ur-bpc-diferencias',
@@ -1776,6 +1777,7 @@ export const guideHubs: readonly GuideHub[] = [
       'monotributo-uruguay-que-es-y-cuando-conviene',
       'abrir-empresa-unipersonal-uruguay',
       'facturar-como-freelancer-uruguay',
+      'tipo-de-cambio-fiscal-dgi-uruguay',
       'vender-por-mercado-libre-uruguay',
     ],
     resources: [

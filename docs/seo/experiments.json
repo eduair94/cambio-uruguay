@@ -4538,6 +4538,36 @@
         "bot de telegram del dolar"
       ],
       "hypothesis": "Dos snippets que el SERP cortaba, los dos del noveno pozo de descripciones (las que viven en i18n) y los dos recien liberados. La home: seo.homeDescription, la descripcion que se sirve cuando no llega el payload del mercado, medida en 227 caracteres en espanol, 198 en ingles y 157 en portugues, o sea la peor del archivo y cortada a la mitad de la segunda frase. Lo que gastaba era repeticion: decia cotizacion del dolar dos veces, Uruguay dos veces y cerraba con Montevideo y todo Uruguay, donde la marca ya dice Uruguay. Queda en 148/150/151 con lo mismo que afirmaba (mas de 40 casas de cambio, cada 10 minutos, las cuatro monedas) y ahora dice Montevideo Y el interior, que es lo que la cosecha cubre. En la misma tanda entra seo.homeDescriptionLive, la descripcion viva de la misma pagina, que media 156/156/157 con cifras de tres digitos contra un presupuesto propio de 160 escrito antes de que existieran los otros cinco pozos: los dos presupuestos de la home se unifican en 155 y la plantilla viva queda en 147/152/146 sin perder ninguna de las dos cifras ni el conteo de casas. La reserva que las frenaba era home-descripcion-por-idioma del 1/11, que cerro el 30/11. /conectar: el titulo media 62/64/64 porque escribia Conectar con Cambio Uruguay, y la marca la agrega sola el titleTemplate de app.vue cuando el titulo no la nombra, asi que se pagaba dos veces; pasa a nombrar el dato (El dolar por API, MCP, Telegram y RSS) y queda en 54/57/53 CON la marca. Su descripcion media 217/226/210, la peor de su pozo, y lo que la pasaba era el andamio (desde donde ya estas, la web, la API publica con, el blog con) y no los datos: queda en 147/152/145 con los 8 canales contados y nombrados igual que antes. Ninguna cifra es nueva y ninguna afirmacion cambia; lo que cambia es que el renglon entra entero. Se mira el CTR de esas consultas a 28 dias, sin el dia del deploy."
+    },
+    {
+      "id": "proyeccion-del-dolar-entra-al-tema-de-economia",
+      "shippedOn": "2026-12-02",
+      "routes": [
+        "/guias/proyeccion-dolar-uruguay-se-puede-predecir"
+      ],
+      "queries": [
+        "a cuanto va a llegar el dolar uruguay",
+        "proyeccion del dolar uruguay",
+        "se puede predecir el dolar uruguay",
+        "pronostico dolar uruguay",
+        "encuesta de expectativas bcu dolar"
+      ],
+      "hypothesis": "Guia huerfana que entra a un tema: hasta hoy no estaba en ninguno de los 16, asi que no recibia NI UN enlace del bloque Mas sobre este tema, que es reciproco por construccion. Entra a economia-y-mercado-uruguay sin inventarle un padre: el intro del hub abre con por que sube el dolar, sus resources ya llevan /por-que-sube-el-dolar, /historico, /noticias y el termometro del mercado -que son las referencias que esta guia manda mirar en vez de un pronostico- y entre sus terms ya estan flotacion-cambiaria, devaluacion y apreciacion, que es la tesis de su primera seccion. El vinculo ademas ya existia en una sola direccion: su related nombra como-afecta-la-fed-al-dolar, que YA era miembro del hub, asi que ella lo enlazaba y el hub no la enlazaba a ella. Se mira a 28 dias si la guia gana porcion de clics del sitio al recibir las puertas de entrada del tema (la pagina del tema, sus guias hermanas y sus terminos del glosario), sin el dia del deploy."
+    },
+    {
+      "id": "dolar-fiscal-entra-al-tema-de-emprender",
+      "shippedOn": "2026-12-02",
+      "routes": [
+        "/guias/tipo-de-cambio-fiscal-dgi-uruguay"
+      ],
+      "queries": [
+        "dolar fiscal uruguay",
+        "tipo de cambio para facturar uruguay",
+        "tipo de cambio fiscal dgi",
+        "cotizacion para facturar en dolares uruguay",
+        "tipo de cambio brou dia anterior"
+      ],
+      "hypothesis": "La segunda guia huerfana del dia, y va a emprender-y-empresa-uruguay y no al tema del sueldo, que es lo que la etiqueta FACTURACION podria sugerir: contesta con que cotizacion se convierte a pesos una operacion en moneda extranjera para liquidar IVA o IRPF, o sea la pregunta de quien EMITE la factura y no la de quien lee su recibo. El empleado no liquida IVA, y iva, dgi e irae ya son terms de este hub y no del otro; su tercera seccion explica que el eFactura de la DGI controla el tipo de cambio del comprobante y el intro del hub promete textual entender la e-factura, con su recurso /facturar-en-monotributo-uruguay descrito como Talonario o e-factura: cual te obliga la DGI. Fila aparte de la otra guia del dia porque van a temas distintos, no son un hueco del mismo hub. Se mira a 28 dias si gana porcion de clics del sitio al recibir las puertas de entrada del tema, sin el dia del deploy."
     }
   ]
 }
