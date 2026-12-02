@@ -137,7 +137,7 @@ const facts = computed(() => {
   flex: none;
 }
 .risk-card__quotes {
-  border-left: 3px solid rgba(var(--v-border-color), 0.35);
+  border-left: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
   padding-left: 12px;
 }
 .risk-card__quote {

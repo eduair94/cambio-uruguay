@@ -601,6 +601,25 @@ thick colored edge.
 **The No Side Tab Rule.** A card, list item, or callout never carries a colored border above 1px on
 one side. State goes in a labelled chip, not in a stripe.
 
+The rule was prose only until 2026-12-01, when the stripe sat in 93 declarations across 63 files —
+17 section titles shared the same blue bar, so a page that dropped it alone looked like the odd one.
+They went together, and `app/tests/unit/noSideTab.test.ts` now fails on a new one in any of its
+three shapes (a one-sided border of 2px or more, the same as `border-<side>-width`, or drawn as
+`box-shadow: inset 3px 0 0`). It does not see a bar drawn with `::before`; the one there was, on the
+tool pages' headings, went the same day. What takes the stripe's place depends on what it was
+saying:
+
+- **State** (fits / doubtful / excluded, yes / no, positive / negative): the word itself, in a
+  small tonal `VChip` with the semantic color. A reader who cannot tell red from green, or who
+  hears the page, got nothing from the stripe.
+- **A note or callout:** a full one-pixel border in the theme's border token, or nothing if the
+  box already has a fill. Never a radius squared on one side to seat a stripe.
+- **A quotation, a timeline spine, an indent marker:** the one-pixel hairline,
+  `rgba(var(--v-border-color), var(--v-border-opacity))`. A quote is recognised by its indent and
+  its line, not by the color of the line.
+- **A section title:** type only. Hierarchy comes from size and weight (Headline, Title).
+- **A hovered or selected row:** its tonal fill, which was already there under the stripe.
+
 ## Engravings
 
 The site's one illustrative register: fine-line intaglio drawings of Montevideo and of the trade

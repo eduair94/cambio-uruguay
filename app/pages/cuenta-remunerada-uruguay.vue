@@ -1160,7 +1160,7 @@ function fmtDate(iso: string): string {
 
 /* The law quote */
 .law-quote {
-  border-left: 4px solid rgb(var(--v-theme-primary));
+  border-left: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
   padding: 0.75rem 0 0.75rem 1rem;
   margin: 0 0 1rem;
 }
@@ -1175,7 +1175,7 @@ function fmtDate(iso: string): string {
   opacity: 0.7;
 }
 .norm-quote {
-  border-left: 3px solid rgba(var(--v-theme-primary), 0.5);
+  border-left: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
   padding-left: 0.75rem;
   font-style: italic;
   font-size: 0.9rem;

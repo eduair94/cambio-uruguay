@@ -965,7 +965,7 @@ useHead(() => ({
   grid-template-columns: repeat(3, 1fr);
 }
 .route-step {
-  border-left: 3px solid rgb(var(--v-theme-primary));
+  border-left: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
   padding: 4px 16px;
 }
 .route-step span {

@@ -598,7 +598,7 @@ useHead({
 }
 
 .trait-cell {
-  border-left: 2px solid rgba(var(--v-border-color), 0.2);
+  border-left: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
   padding-left: 12px;
 }
 

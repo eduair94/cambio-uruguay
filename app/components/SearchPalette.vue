@@ -549,18 +549,15 @@ onUnmounted(() => clearTimeout(noResultTimer))
     gap: 12px;
     padding: 10px 16px;
     cursor: pointer;
-    border-left: 3px solid transparent;
 
     &:hover {
       background-color: rgba(var(--v-theme-info), 0.14);
-      border-left-color: rgb(var(--v-theme-info));
     }
   }
 }
 
 .search-palette__pinned-row--active {
   background-color: rgba(var(--v-theme-info), 0.14);
-  border-left-color: rgb(var(--v-theme-info)) !important;
 }
 
 .search-palette__pinned-text {

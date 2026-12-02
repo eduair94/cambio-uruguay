@@ -892,11 +892,6 @@ function fmtDate(iso: string): string {
   margin-top: 0.2rem;
 }
 
-/* Risk */
-.risk {
-  border-left: 3px solid rgb(var(--v-theme-error));
-}
-
 /* Sources */
 .src-list {
   list-style: none;

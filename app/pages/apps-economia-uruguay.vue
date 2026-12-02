@@ -377,11 +377,6 @@ useHead(() => ({
   line-height: 1.6;
 }
 
-.apps-group-title {
-  border-left: 3px solid rgb(var(--v-theme-primary));
-  padding-left: 10px;
-}
-
 .apps-filters,
 .app-card,
 .cross-link {

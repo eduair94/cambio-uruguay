@@ -205,12 +205,13 @@ perfil tiene pospuesta, y se pueden guardar propiedades sin tocar los datos de n
   `callout`, `notice`), tarjetas y cajas (`result-box`, `cost-box`), pasos numerados, barras de
   rango. Muchos son disposición legítima y no un `VAlert` o un `VCard` mal copiado: hay que mirarlos
   de a familias, no reemplazarlos en masa.
-- **Deuda de diseño previa que el barrido encontró y no tocó**, porque cambia el aspecto y no era el
-  pedido. La más extendida: 59 archivos con un borde de color de 2 px o más de un solo lado (DESIGN.md,
-  The No Side Tab Rule: el estado va en un chip rotulado, no en una franja). Siete de ellos comparten
-  el mismo título de sección con franja azul, así que sacarla de una página sola deja al sitio menos
-  parejo que antes: es un barrido propio, con su trinquete. También radios de 14 px en
-  `/cuanto-sale-transferir-un-auto-uruguay` (la escala es 8, 12 y 16).
+
+Lo que este documento listaba acá como deuda de diseño previa, el borde de color de un solo lado,
+se pagó el 1/12/2026 en un barrido propio: eran 93 declaraciones en 63 archivos (no los 59 del
+primer conteo, que no veía las franjas disfrazadas de `transparent` ni de sombra interior), más una
+barra dibujada con `::before` en los títulos de las herramientas. Qué va en su lugar está en
+DESIGN.md, «The No Side Tab Rule», y `tests/unit/noSideTab.test.ts` falla si vuelve una. Con él se
+fueron los radios de 14 px de `/cuanto-sale-transferir-un-auto-uruguay`.
 
 ## Cómo se vuelve a medir
 

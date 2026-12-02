@@ -553,10 +553,6 @@ useHead(() => ({
 </script>
 
 <style scoped>
-.car-declared {
-  border-left: 3px solid rgb(var(--v-theme-warning));
-  padding-left: 12px;
-}
 .car-declared__quote {
   display: flex;
   flex-direction: column;

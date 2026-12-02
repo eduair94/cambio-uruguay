@@ -689,11 +689,6 @@ useHead(() => ({
   line-height: 1.6;
 }
 
-.tarjetas-section-title {
-  border-left: 3px solid rgb(var(--v-theme-primary));
-  padding-left: 10px;
-}
-
 .tarjetas-macro {
   margin: 0;
   padding-left: 1.1rem;
@@ -918,7 +913,6 @@ useHead(() => ({
 
 .rank-rationale {
   background: rgba(124, 58, 237, 0.08);
-  border-left: 3px solid rgba(124, 58, 237, 0.5);
   border-radius: 8px;
   padding: 10px 12px;
   line-height: 1.55;

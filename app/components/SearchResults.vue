@@ -121,14 +121,12 @@ function onPointerMove(event: MouseEvent, idx: number) {
   cursor: pointer;
   text-decoration: none;
   color: inherit;
-  border-left: 3px solid transparent;
 }
 
 .search-results__item--active,
 .search-results__link:hover,
 .search-results__link:focus-visible {
   background-color: rgba(var(--v-theme-info), 0.14);
-  border-left-color: rgb(var(--v-theme-info));
 }
 
 .search-results__icon {

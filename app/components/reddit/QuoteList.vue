@@ -7,6 +7,14 @@
         rel="noopener noreferrer nofollow"
         :class="q.polarity < 0 ? 'q-neg' : 'q-pos'"
       >
+        <VChip
+          size="small"
+          variant="tonal"
+          :color="q.polarity < 0 ? 'error' : 'success'"
+          label
+          class="mb-2"
+          >{{ q.polarity < 0 ? 'Negativa' : 'Positiva' }}</VChip
+        >
         <span class="q-text"
           ><span class="q-mark">“</span>{{ q.text }}<span class="q-mark">”</span></span
         >
@@ -62,12 +70,6 @@ const shown = computed(() => (props.quotes ?? []).slice(0, Math.max(0, props.max
 .reddit-quotes a:focus-visible {
   background: rgba(var(--v-theme-primary), 0.1);
   opacity: 1;
-}
-.reddit-quotes a.q-neg {
-  border-left: 2px solid rgba(220, 38, 38, 0.75);
-}
-.reddit-quotes a.q-pos {
-  border-left: 2px solid rgba(22, 163, 74, 0.75);
 }
 .q-text {
   display: block;

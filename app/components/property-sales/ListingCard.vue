@@ -263,7 +263,6 @@ button.sale-card__photo {
 }
 .sale-card__conditions span {
   font-size: 0.72rem;
-  border-left: 2px solid rgb(var(--v-theme-warning));
   padding: 2px 6px;
   background: rgba(var(--v-theme-warning), 0.06);
 }

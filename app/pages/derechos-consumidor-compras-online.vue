@@ -646,7 +646,7 @@ useHead(() => ({
 }
 .scenario-group {
   padding-left: 14px;
-  border-left: 2px solid rgba(var(--v-theme-primary), 0.28);
+  border-left: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
 }
 .scenario-group-heading {
   display: flex;
@@ -718,9 +718,6 @@ useHead(() => ({
 }
 
 /* Share */
-.share-card {
-  border-left: 3px solid rgb(var(--v-theme-primary));
-}
 .reply-box {
   background: rgba(var(--v-theme-primary), 0.05);
   border: 1px dashed rgba(var(--v-theme-primary), 0.35);
@@ -729,9 +726,6 @@ useHead(() => ({
 .reply-text {
   font-size: 0.86rem;
   line-height: 1.65;
-}
-.verdict {
-  border-left: 3px solid #16a34a;
 }
 .verdict-answer {
   font-size: 0.95rem;

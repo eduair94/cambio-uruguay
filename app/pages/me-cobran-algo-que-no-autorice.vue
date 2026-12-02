@@ -386,7 +386,7 @@ useHead({
  * que es una transcripción textual.
  */
 .norm-quote {
-  border-left: 2px solid rgba(var(--v-border-color), 0.28);
+  border-left: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
   padding: 4px 0 4px 14px;
   margin: 0;
   font-style: italic;

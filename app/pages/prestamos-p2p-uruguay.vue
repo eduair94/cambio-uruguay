@@ -1004,7 +1004,7 @@ useHead(() => ({
   max-width: 78ch;
 }
 .rule-quote {
-  border-left: 2px solid rgba(var(--v-theme-primary), 0.5);
+  border-left: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
   padding-left: 0.9rem;
   font-style: italic;
   color: rgba(var(--v-theme-on-surface), 0.75);

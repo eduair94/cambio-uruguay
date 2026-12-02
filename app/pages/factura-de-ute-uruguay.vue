@@ -723,13 +723,7 @@ useHead(() => ({
 }
 .bracket-item {
   padding-left: 0.9rem;
-  border-left: 3px solid rgb(var(--v-theme-primary));
-}
-.bracket-item:nth-child(2) {
-  border-left-color: rgb(var(--v-theme-warning));
-}
-.bracket-item:nth-child(3) {
-  border-left-color: rgb(var(--v-theme-error));
+  border-left: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
 }
 .bracket-h {
   font-size: 0.78rem;

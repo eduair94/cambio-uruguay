@@ -1204,10 +1204,6 @@ defineOgImageComponent('Cambio', {
   background: rgb(var(--v-theme-surface));
 }
 
-.analytics-filter-panel {
-  border-top: 3px solid rgba(var(--v-theme-primary), 0.72);
-}
-
 .market-summary {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));

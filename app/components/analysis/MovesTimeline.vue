@@ -125,7 +125,6 @@ const pctClass = (direction: 'up' | 'down' | 'flat') =>
 
 .timeline-item--selected .timeline-content {
   background: rgba(var(--v-theme-primary), 0.07);
-  box-shadow: inset 3px 0 0 rgb(var(--v-theme-primary));
 }
 
 .timeline-rail {

@@ -579,12 +579,6 @@ useHead(() => ({
   line-height: 1.6;
 }
 
-.salud-section-title,
-.salud-group-title {
-  border-left: 3px solid rgb(var(--v-theme-primary));
-  padding-left: 10px;
-}
-
 /* Score panel */
 .score-card {
   position: sticky;

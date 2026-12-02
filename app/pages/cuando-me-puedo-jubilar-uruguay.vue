@@ -494,7 +494,6 @@ useHead(() => ({
 
 .warn-card {
   background: rgb(var(--v-theme-primary), 0.12);
-  border-left: 4px solid rgb(var(--v-theme-primary));
 }
 
 .callout-title {

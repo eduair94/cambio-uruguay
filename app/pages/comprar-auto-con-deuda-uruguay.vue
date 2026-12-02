@@ -737,7 +737,7 @@ useHead(() => ({
 }
 
 .cardebt-total-row td {
-  border-top: 2px solid rgba(var(--v-theme-primary), 0.45);
+  border-top: 2px solid rgba(var(--v-border-color), 0.3);
 }
 
 .sources-list {
