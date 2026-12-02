@@ -353,7 +353,7 @@
         <div v-for="line in result.essentialLines" :key="line.key" class="cv-line">
           <span class="cv-line-label">{{ line.label }}</span>
           <div class="cv-line-track">
-            <div class="cv-line-fill" :style="{ width: linePct(line.amount) + '%' }" />
+            <div class="cv-line-fill" :style="{ '--cv-fill': linePct(line.amount) / 100 }" />
           </div>
           <span class="cv-line-amount">{{ formatUYU(line.amount) }}</span>
         </div>
@@ -1019,9 +1019,10 @@ const faq = computed(() => [
   overflow: hidden;
   background: rgba(var(--v-theme-on-surface), 0.06);
 }
+/* Sin transición: son tramos que se reparten el ancho entre sí, y animar el `width` de cada uno
+   rehace el layout de la barra entera en cada cuadro. */
 .cv-dist-seg {
   height: 100%;
-  transition: width 0.35s ease;
 }
 .cv-seg-ess {
   background: #6366f1;
@@ -1081,11 +1082,17 @@ const faq = computed(() => [
   background: rgba(var(--v-theme-on-surface), 0.06);
   overflow: hidden;
 }
+/* Crece con `transform`, no con `width`: la pista ya recorta y redondea. */
 .cv-line-fill {
   height: 100%;
-  border-radius: 8px;
   background: #6366f1;
-  transition: width 0.35s ease;
+  transform: scaleX(var(--cv-fill, 0));
+  transform-origin: left center;
+  transition: transform 0.35s ease;
+}
+
+[dir='rtl'] .cv-line-fill {
+  transform-origin: right center;
 }
 .cv-line-amount {
   font-size: 0.85rem;

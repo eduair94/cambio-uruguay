@@ -161,7 +161,7 @@ function reload() {
 button {
   padding: 8px 16px;
   border: 1px solid #245c43;
-  border-radius: 6px;
+  border-radius: 8px;
   background: #245c43;
   color: #fff;
   font: inherit;
@@ -225,7 +225,7 @@ input:focus-visible {
   min-width: 0;
   padding: 8px 12px;
   border: 1px solid #66746c;
-  border-radius: 6px;
+  border-radius: 8px;
   font: inherit;
 }
 .error-page nav {

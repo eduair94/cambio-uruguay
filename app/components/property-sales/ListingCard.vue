@@ -144,7 +144,7 @@ const readDate = computed(() =>
   flex-direction: column;
   min-width: 0;
   border: 1px solid rgba(var(--v-theme-on-surface), 0.15);
-  border-radius: 14px;
+  border-radius: 12px;
   background: rgb(var(--v-theme-surface));
   overflow: hidden;
 }
@@ -181,7 +181,7 @@ button.sale-card__photo {
   align-items: center;
   gap: 5px;
   padding: 4px 9px;
-  border-radius: 6px;
+  border-radius: 8px;
   background: rgb(var(--v-theme-surface));
   color: rgb(var(--v-theme-on-surface));
   font-size: 0.7rem;

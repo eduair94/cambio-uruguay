@@ -320,7 +320,7 @@ onMounted(load)
 .api-keys-panel__code {
   margin: 0;
   padding: 8px 12px;
-  border-radius: 6px;
+  border-radius: 8px;
   background: rgba(var(--v-theme-on-surface), 0.06);
   font-size: 0.8rem;
   overflow-x: auto;

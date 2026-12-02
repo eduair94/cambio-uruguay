@@ -122,14 +122,15 @@
 
         <!-- El peaje: qué parte del plazo se va en pagar el spread -->
         <div v-if="!noQuote" class="toll" :class="{ 'toll--short': toll.shortfall }">
-          <div class="toll-track" role="img" :aria-label="tollAria">
-            <div class="toll-paid" :style="{ width: `${toll.tollShare * 100}%` }" />
+          <div
+            class="toll-track"
+            role="img"
+            :aria-label="tollAria"
+            :style="{ '--toll-share': toll.tollShare }"
+          >
             <div class="toll-gain" />
-            <span
-              v-if="!toll.shortfall"
-              class="toll-mark"
-              :style="{ left: `${toll.tollShare * 100}%` }"
-            />
+            <div class="toll-paid" />
+            <span v-if="!toll.shortfall" class="toll-mark-rail"><span class="toll-mark" /></span>
           </div>
           <div class="toll-legend">
             <span class="toll-key toll-key--paid">
@@ -898,34 +899,62 @@ useHead(() => ({
 
 .toll-track {
   position: relative;
-  display: flex;
   height: 16px;
   border-radius: 8px;
   overflow: hidden;
   background: color-mix(in srgb, var(--gain) 22%, transparent);
 }
 
-.toll-paid {
-  flex: none;
-  height: 100%;
-  background: var(--toll);
-  transition: width 0.56s cubic-bezier(0.16, 1, 0.3, 1);
+/* La parte pagada y la marca se mueven con `transform` (lo compone la tarjeta gráfica), no con
+   `width` ni `left`, que rehacen el layout en cada cuadro. Las dos leen `--toll-share` (0 a 1),
+   que la pista recibe de la plantilla. La pista recorta: la barra no necesita esquinas propias. */
+.toll-gain,
+.toll-paid,
+.toll-mark-rail {
+  position: absolute;
+  inset: 0;
 }
 
 .toll-gain {
-  flex: 1;
   background: color-mix(in srgb, var(--gain) 55%, transparent);
+}
+
+.toll-paid {
+  background: var(--toll);
+  transform: scaleX(var(--toll-share, 0));
+  transform-origin: left center;
+  transition: transform 0.56s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.toll-mark-rail {
+  transform: translateX(calc(var(--toll-share, 0) * 100%));
+  transition: transform 0.56s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .toll-mark {
   position: absolute;
   top: -4px;
   bottom: -4px;
+  left: 0;
   width: 4px;
   margin-left: -2px;
   border-radius: 4px;
   background: rgb(var(--v-theme-on-surface));
-  transition: left 0.56s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+[dir='rtl'] .toll-paid {
+  transform-origin: right center;
+}
+
+[dir='rtl'] .toll-mark-rail {
+  transform: translateX(calc(var(--toll-share, 0) * -100%));
+}
+
+[dir='rtl'] .toll-mark {
+  right: 0;
+  left: auto;
+  margin-right: -2px;
+  margin-left: 0;
 }
 
 .toll--short .toll-track {
@@ -1244,7 +1273,7 @@ useHead(() => ({
 
 @media (prefers-reduced-motion: reduce) {
   .toll-paid,
-  .toll-mark {
+  .toll-mark-rail {
     transition: none;
   }
 }

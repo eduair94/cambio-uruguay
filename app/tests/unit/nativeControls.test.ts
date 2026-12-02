@@ -51,9 +51,7 @@ const DEBT: Readonly<Record<Kind, Readonly<Record<string, number>>>> = {
   select: {},
   textarea: {},
   input: {},
-  button: {
-    'components/movilidad/MovilidadCompareTable.vue': 1,
-  },
+  button: {},
   table: {},
 }
 

@@ -169,7 +169,7 @@ useHead({
   gap: 2px;
   height: 100%;
   padding: 12px 14px;
-  border-radius: 10px;
+  border-radius: 12px;
   border: 1px solid rgba(var(--v-theme-on-surface), 0.08);
   background: rgba(var(--v-theme-on-surface), 0.03);
   text-decoration: none;

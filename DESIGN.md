@@ -599,7 +599,11 @@ The scale is now literal: on 2026-08-11 the 111 declarations that still sat on t
 were snapped to it — 10px and 14px (both card and panel surfaces) to **12px**, 18px and 20px to
 **16px**. Before that sweep 14px alone accounted for 80 declarations across 49 files, which made
 "legacy midpoint" a description of the documentation rather than of the code. A new radius outside
-these four steps is drift; round to the nearest one instead of adding a fifth. Borders are
+these four steps is drift; round to the nearest one instead of adding a fifth. Prose alone did not
+hold it: by 2026-12-02 there were 62 off-scale declarations again (14px on 36, 10px on 14). They
+were snapped a second time and `app/tests/unit/radiusScale.test.ts` now fails on a new one. A
+pill is written `999px`, never half the element's height, and a radius under 4px is a mark (a bar
+segment, a legend swatch), not a surface. Borders are
 one-pixel, quiet, and theme-aware (`rgba(var(--v-border-color), var(--v-border-opacity))`), never a
 thick colored edge.
 

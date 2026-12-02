@@ -443,7 +443,7 @@ useHead(() => ({
 .regla-card,
 .milestone {
   border: 1px solid rgba(var(--v-border-color), 0.14);
-  border-radius: 14px;
+  border-radius: 12px;
   background: rgba(var(--v-theme-surface), 1);
 }
 .warn-card {
@@ -473,7 +473,7 @@ useHead(() => ({
   flex: 0 0 auto;
   width: 30px;
   height: 30px;
-  border-radius: 9px;
+  border-radius: 999px;
   display: inline-flex;
   align-items: center;
   justify-content: center;

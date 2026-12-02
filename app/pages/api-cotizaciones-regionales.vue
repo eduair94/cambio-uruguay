@@ -760,7 +760,7 @@ code {
   margin-top: 0;
   overflow-x: auto;
   padding: 16px;
-  border-radius: 10px;
+  border-radius: 12px;
   background: rgba(128, 128, 128, 0.12);
   border: 1px solid rgba(128, 128, 128, 0.22);
   font-size: 0.82rem;

@@ -99,7 +99,7 @@ const rows = computed(() => [
 .sale-comparison {
   background: rgb(var(--v-theme-surface));
   color: rgb(var(--v-theme-on-surface));
-  border-radius: 14px;
+  border-radius: 12px;
   max-height: 90dvh;
   display: flex;
   flex-direction: column;
