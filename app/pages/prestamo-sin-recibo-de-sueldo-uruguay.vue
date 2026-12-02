@@ -223,24 +223,26 @@
       </VCard>
 
       <h3 class="text-subtitle-1 font-weight-bold mb-1">
-        Topes de usura vigentes (Ley 18.212, tabla del BCU)
+        Topes de usura por segmento (Ley 18.212, BCU)
       </h3>
       <p class="text-body-2 text-medium-emphasis mb-3">
-        Tasas medias del período <strong>{{ capsPeriodo }}</strong
-        >, vigentes desde el <strong>{{ capSince }}</strong
-        >. El BCU republica la tabla todos los meses sobre una ventana móvil de tres meses: las
-        cuatro filas de consumo en pesos sin autorización de descuento salen de la grilla que el
-        sitio lee del BCU; las de dólares, autorización de descuento, retención de haberes y crédito
-        de nómina son una lectura, hecha el {{ fmtDate(BCU_CAPS_READ_ON) }}, de la Comunicación
-        {{ BCU_CAPS_COMUNICACION }} del BCU ({{ fmtDate(BCU_CAPS_COMUNICACION_DATE) }}). Tope =
-        media más 55 %; con retención de haberes, más 30 %; crédito de nómina, más 20 %; mora, más
-        80 %.
+        El BCU publica los topes todos los meses. Cada fila indica su fecha de vigencia. Las filas
+        tomadas del PDF corresponden al período <strong>{{ BCU_CAPS_PERIOD }}</strong
+        >. Los valores marcados como referencia histórica no se deben tomar como topes actuales:
+        consultá la
+        <a
+          href="https://www.bcu.gub.uy/Servicios-Financieros-SSF/Paginas/Tasas-Medias.aspx"
+          target="_blank"
+          rel="noopener noreferrer"
+          >publicación más reciente del BCU</a
+        >. Tope = media más 55 %; con retención de haberes, más 30 %; crédito de nómina, más 20 %;
+        mora, más 80 %.
       </p>
       <VCard variant="outlined" class="mb-3">
         <DataTableTools :headers="capHeaders" :items="caps" class="loan-np__table">
           <template #item.segment="{ item: c }">
             {{ c.segment }}
-            <span v-if="!c.live" class="text-caption text-medium-emphasis"> (lectura del PDF)</span>
+            <span class="text-caption text-medium-emphasis"> ({{ capRowDate(c) }})</span>
           </template>
           <template #item.meanPct="{ item: c }">
             {{ usuryPct(c.meanPct) }}
@@ -254,9 +256,9 @@
         </DataTableTools>
       </VCard>
       <p class="text-caption text-medium-emphasis mb-4">
-        Fuente: BCU — Tasas medias de interés,
+        Fuente de las filas históricas: BCU — Tasas medias de interés,
         <a :href="BCU_CAPS_SOURCE_URL" target="_blank" rel="noopener noreferrer">comunicación</a>
-        {{ BCU_CAPS_COMUNICACION }} (PDF), visto el {{ fmtDate(BCU_CAPS_READ_ON) }}. En dólares el
+        {{ BCU_CAPS_COMUNICACION }} (PDF, {{ fmtDate(BCU_CAPS_COMUNICACION_DATE) }}). En dólares el
         BCU publica una sola celda de consumo, sin partir por tramo de UI ni por autorización de
         descuento.
       </p>
@@ -444,6 +446,7 @@ import { indicatorFromSlug, liveIndicatorReading } from '~/utils/indicators'
 import {
   BCU_CAPS_COMUNICACION,
   BCU_CAPS_COMUNICACION_DATE,
+  BCU_CAPS_IN_FORCE_SINCE,
   BCU_CAPS_PERIOD,
   BCU_CAPS_READ_ON,
   BCU_CAPS_SOURCE_URL,
@@ -574,6 +577,11 @@ const capSince = computed(() => fmtDate(liveCaps.value?.vigenteDesde || BCU_IN_F
 // The full grid for the "sólo con cédula" section: live rows where the BCU feed has them, dated
 // PDF readings for the rows it does not carry (marked as such in the table).
 const caps = computed(() => mergeNoPayslipCaps(NOPAYSLIP_CAPS, liveCaps.value?.rows))
+const capRowDate = (row: (typeof caps.value)[number]): string => {
+  if (!row.live) return `Referencia histórica (PDF): desde el ${fmtDate(BCU_CAPS_IN_FORCE_SINCE)}`
+  const source = liveCaps.value?.live ? 'Grilla del BCU' : 'Referencia histórica (grilla)'
+  return `${source}: desde el ${capSince.value}`
+}
 const lenderHeaders: DataTableToolsHeader<(typeof rows.value)[number]>[] = [
   { title: 'Institución', key: 'name', cellProps: { class: 'font-weight-medium' } },
   { title: 'Tipo', key: 'segmentLabel' },
@@ -591,7 +599,7 @@ const capHeaders: DataTableToolsHeader<(typeof caps.value)[number]>[] = [
   {
     title: 'Segmento',
     key: 'segment',
-    text: c => (c.live ? c.segment : `${c.segment} (lectura del PDF)`),
+    text: c => `${c.segment} (${capRowDate(c)})`,
   },
   { title: 'Plazo', key: 'plazo' },
   {
@@ -616,7 +624,6 @@ const capHeaders: DataTableToolsHeader<(typeof caps.value)[number]>[] = [
     text: c => (c.moraPct != null ? usuryPct(c.moraPct) : '—'),
   },
 ]
-const capsPeriodo = computed(() => liveCaps.value?.periodo || BCU_CAPS_PERIOD)
 const soloCedulaNames = computed(() =>
   SOLO_CEDULA_LENDERS.filter(l => l.soloCedula === 'si')
     .map(l => l.name)
