@@ -22,7 +22,7 @@ aviso + noindex.
       <div class="af-header__text">
         <p class="af-eyebrow">{{ categoryLabel }}</p>
         <h1 class="af-title" translate="no">{{ app.name }}</h1>
-        <p class="af-tagline">{{ capitalize(app.tagline) }}</p>
+        <p class="af-tagline">{{ capitalize(fichaTagline(app)) }}</p>
         <p class="af-lead">{{ app.what }}</p>
         <ul class="af-chips" aria-label="Dónde se usa">
           <li v-for="platform in app.platforms" :key="platform" class="af-chip">
@@ -125,7 +125,6 @@ aviso + noindex.
           <dt>Hecho en Uruguay</dt>
           <dd>
             {{ app.origin }}
-            <span class="af-muted">{{ ORIGIN_EXPLAINED[app.uruguayBy] }}</span>
           </dd>
         </div>
         <div v-if="app.note">
@@ -187,7 +186,7 @@ aviso + noindex.
     </section>
 
     <div class="af-share">
-      <ShareButtons :text="`${app.name}: ${app.tagline}`" variant="tonal" color="primary" />
+      <ShareButtons :text="`${app.name}: ${fichaTagline(app)}`" variant="tonal" color="primary" />
     </div>
   </VContainer>
 </template>
@@ -197,11 +196,16 @@ import {
   HECHAS_EN_UY_CATEGORIES,
   HECHAS_EN_UY_PLATFORM_ICONS,
   HECHAS_EN_UY_PLATFORM_LABELS,
-  type HechaEnUyOrigin,
   type HechaEnUyPublic,
   hechasEnUyLinks,
 } from '~/utils/appsHechasEnUruguay'
-import { fichaAppNode, fichaDescription, fichaRelated, fichaTitle } from '~/utils/appsHechasFicha'
+import {
+  fichaAppNode,
+  fichaDescription,
+  fichaRelated,
+  fichaTagline,
+  fichaTitle,
+} from '~/utils/appsHechasFicha'
 import type { FaqItem } from '~/utils/faqAnswers'
 import { usefulAppsLongDate } from '~/utils/usefulAppsStores'
 
@@ -239,13 +243,6 @@ const { data: list } = await useFetch<{ items: HechaEnUyPublic[]; unavailable: b
   { key: 'apps-hechas', default: () => ({ items: [], unavailable: false }) }
 )
 
-const ORIGIN_EXPLAINED: Record<HechaEnUyOrigin, string> = {
-  'hecha-por-uruguayos': 'Lo dice el propio proyecto.',
-  'domicilio-en-uruguay': 'Lo ubica en Uruguay su propia fuente.',
-  'para-uruguay': 'Está hecha para el mercado uruguayo; la fuente no dice quién la hace.',
-  hilo: 'La fuente no dice de dónde es.',
-}
-
 const categoryLabel = computed(
   () => HECHAS_EN_UY_CATEGORIES.find(c => c.id === app.value!.category)?.label ?? ''
 )
@@ -280,7 +277,7 @@ if (desktopShot.value) {
 } else {
   defineOgImageComponent('Cambio', {
     title: app.value.name,
-    subtitle: capitalize(app.value.tagline),
+    subtitle: capitalize(fichaTagline(app.value)),
     tag: 'HECHO EN URUGUAY',
   })
 }
