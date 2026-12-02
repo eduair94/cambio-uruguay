@@ -1286,25 +1286,6 @@ const filterChips = computed(() => {
   return chips
 })
 
-/*
- * Búsquedas recientes (utils/recentSearches.ts): se recuerdan solas al llegar una respuesta con
- * filtros. Sin el punto de referencia, que es la ubicación de la persona y no se guarda (la misma
- * regla que «Guardar búsqueda», utils/rentalSaved.ts).
- */
-const recent = useRecentSearches('alquileres')
-watch(
-  () => [pending.value, data.value, filterChips.value] as const,
-  () => {
-    if (pending.value || error.value || !data.value || !filterChips.value.length) return
-    recent.remember({
-      params: rentalQueryToParams(query.value, { includeReference: false }),
-      label: filterChips.value.map(chip => chip.label).join(' · '),
-      total: data.value.total,
-    })
-  },
-  { immediate: true }
-)
-
 // The map never requests thousands of points while the user is browsing the list.
 const mapParams = computed(() => {
   const params = { ...requestParams.value }
@@ -1833,6 +1814,30 @@ useSchemaOrg([
     ],
   }),
 ])
+
+/*
+ * Búsquedas recientes (utils/recentSearches.ts): se recuerdan solas al llegar una respuesta con
+ * filtros. Sin el punto de referencia, que es la ubicación de la persona y no se guarda (la misma
+ * regla que «Guardar búsqueda», utils/rentalSaved.ts).
+ *
+ * Va al FINAL del setup a propósito: el watch es inmediato y lee `filterChips`, cuyo cuerpo usa
+ * `numberFormat`, `sourceLabel` y `typeLabel`, declaradas más abajo de donde vivía antes. Ahí,
+ * una búsqueda con filtros reventaba el setup (TDZ) y la página quedaba sin listado: 20 specs
+ * e2e de alquileres lo vieron en el borrador de #568.
+ */
+const recent = useRecentSearches('alquileres')
+watch(
+  () => [pending.value, data.value, filterChips.value] as const,
+  () => {
+    if (pending.value || error.value || !data.value || !filterChips.value.length) return
+    recent.remember({
+      params: rentalQueryToParams(query.value, { includeReference: false }),
+      label: filterChips.value.map(chip => chip.label).join(' · '),
+      total: data.value.total,
+    })
+  },
+  { immediate: true }
+)
 </script>
 
 <style scoped>
