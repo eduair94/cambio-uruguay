@@ -19,7 +19,7 @@ export interface SoftFacetResult<T> {
   degraded: boolean
 }
 
-export async function softFacet<T>(work: Promise<T>, empty: T): Promise<SoftFacetResult<T>> {
+export async function softFacet<T>(work: PromiseLike<T>, empty: T): Promise<SoftFacetResult<T>> {
   try {
     return { value: await work, degraded: false }
   } catch (error) {

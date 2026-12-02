@@ -169,13 +169,7 @@ export async function retailProductosResponse(
         .limit(EQUIPAR_PRODUCTOS_PER_PAGE)
         .maxTimeMS(FACET_MS)
         .lean(),
-      softFacet<number>(
-        model
-          .countDocuments({ ...match, suspect: true })
-          .maxTimeMS(FACET_MS)
-          .exec(),
-        0
-      ),
+      softFacet<number>(model.countDocuments({ ...match, suspect: true }).maxTimeMS(FACET_MS), 0),
       softFacet(
         facet(
           model,

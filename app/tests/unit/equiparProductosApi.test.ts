@@ -206,6 +206,32 @@ describe('GET /api/equipar/productos', () => {
     expect(headers).toContainEqual(['cache-control', 'private, no-store'])
   })
 
+  it('a facet that hits its maxTimeMS comes back empty instead of failing the page (Sentry C)', async () => {
+    const timeout = Object.assign(new Error('operation exceeded time limit'), {
+      name: 'MongoServerError',
+      code: 50,
+    })
+    listingModel.aggregate.mockImplementation((pipeline: Array<Record<string, unknown>>) => {
+      const group = pipeline[1]!.$group as { _id: string }
+      if (group._id === '$brandKey') return { option: () => Promise.reject(timeout) }
+      return listingModel._chain([{ _id: 'heladera', name: 'Heladera', count: 3 }])
+    })
+    const response = await handler({ query: { categoria: 'heladera' } })
+    expect(response.items[0]!.listingId).toBe('ml:1')
+    expect(response.facets.marcas).toEqual([])
+    expect(response.facets.categorias[0]!.slug).toBe('heladera')
+    // An incomplete panel is not kept in the edge cache.
+    expect(headers).toContainEqual(['cache-control', 'no-store'])
+    expect(headers).not.toContainEqual(['cache-control', 'public, max-age=300, s-maxage=300'])
+  })
+
+  it('a failure that is not transient still fails the page', async () => {
+    listingModel.aggregate.mockImplementation(() => ({
+      option: () => Promise.reject(new TypeError('bad pipeline')),
+    }))
+    await expect(handler({ query: {} })).rejects.toMatchObject({ statusCode: 503 })
+  })
+
   it('a database failure is a 503 that is never cached', async () => {
     connectDb.mockRejectedValueOnce(new Error('down'))
     await expect(handler({ query: {} })).rejects.toMatchObject({ statusCode: 503 })
