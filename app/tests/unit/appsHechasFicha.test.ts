@@ -7,6 +7,7 @@ import {
   fichaAppNode,
   fichaLdType,
   fichaRelated,
+  fichaTagline,
   fichaTitle,
 } from '../../utils/appsHechasFicha'
 
@@ -68,6 +69,48 @@ describe('fichaTitle / fichaDescription', () => {
     expect(d.endsWith('…')).toBe(true)
     expect(d).not.toMatch(/palab…$/)
     expect(fichaDescription(app({ what: 'Corta y entera.' }))).toBe('Corta y entera.')
+  })
+})
+
+describe('títulos de las 12 fichas publicadas', () => {
+  // Los nombres y frases cortas cargados el 2026-12-01: ningún título se corta a mitad de frase.
+  const PUBLISHED: [string, string][] = [
+    ['Carpincho', 'con el dólar, la nafta y los feriados'],
+    ['Clara: Bienestar Digital', 'un temporizador de pantallas para chicos'],
+    ['datosUruguay', 'con calculadoras laborales e indicadores oficiales'],
+    ['FirmaUY', 'para firmar con la cédula desde la terminal'],
+    ['GymApp', 'el sistema de un gimnasio'],
+    ['Kiosko.uy', 'la caja y el stock de un almacén'],
+    ['LibreCourseUY', 'la comunidad para hacer tu primera contribución al código abierto'],
+    ['Luce', 'que busca ropa en más de 400 tiendas uruguayas'],
+    [
+      'El mapa en clave: 5 pistas para descubrir Uruguay',
+      'un juego para adivinar departamentos por su código oficial',
+    ],
+    ['Python Social Auth', 'una biblioteca de código abierto para Python'],
+    ['Subtitio.ai', 'que traduce subtítulos con IA'],
+    ['Your Starry Map', 'que arma mapas de estrellas para imprimir'],
+  ]
+
+  it('entran en el presupuesto y son la frase entera o «qué es y cómo funciona»', () => {
+    for (const [name, tagline] of PUBLISHED) {
+      const t = fichaTitle({ name, tagline })
+      const tag = fichaTagline({ tagline })
+      expect(t.length, t).toBeLessThanOrEqual(FICHA_TITLE_MAX)
+      expect(t.endsWith(tag) || t.endsWith('qué es y cómo funciona') || t === name, t).toBe(true)
+    }
+  })
+
+  it('la frase corta se lee sola: sin el «que» de la lista', () => {
+    expect(fichaTagline({ tagline: 'que traduce subtítulos con IA' })).toBe(
+      'traduce subtítulos con IA'
+    )
+    expect(fichaTitle({ name: 'Subtitio.ai', tagline: 'que traduce subtítulos con IA' })).toBe(
+      'Subtitio.ai: traduce subtítulos con IA'
+    )
+    expect(
+      fichaTitle({ name: 'El mapa en clave: 5 pistas para descubrir Uruguay', tagline: 'un juego' })
+    ).toBe('El mapa en clave: un juego')
   })
 })
 

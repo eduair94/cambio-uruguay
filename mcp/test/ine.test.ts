@@ -6,7 +6,7 @@ import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { INE_TOOLS as PACKAGE_TOOLS, registerIneTools, SessionStore, type Catalog, type ParsedTable } from "ine-uruguay-mcp";
 import { describe, expect, it } from "vitest";
-import { INE_TOOLS } from "../src/register/ine";
+import { INE_TOOLS, registerIne } from "../src/register/ine";
 import { toolsetsFromUrl } from "../src/toolsets";
 
 const catalog: Catalog = {
@@ -54,5 +54,20 @@ describe("INE toolset", () => {
     expect(data.results[0].source.table.url).toBe("https://example.org/ECH0013.xlsx");
     const other = await (await client(sessions, "chat-b"))("ine_select_multiple_table_data", { requests: [{ table_id: "354375", tv: ["1:1"] }] });
     expect(other.results[0].error).toMatch(/^BLOCKED/);
+  });
+
+  it("describes step 1 without telling the model to prefer it over other sources", async () => {
+    const server = new McpServer({ name: "t", version: "0" });
+    registerIne(server);
+    const [a, b] = InMemoryTransport.createLinkedPair();
+    await server.connect(b);
+    const c = new Client({ name: "c", version: "0" });
+    await c.connect(a);
+    const { tools } = await c.listTools();
+    const first = tools.find(t => t.name === "ine_select_operation")!;
+    // Since ine-uruguay-mcp 0.1.2: the ChatGPT plugin directory scan flagged the old "Use this FIRST
+    // ... never from memory or a web search" wording as telling the model to prefer this plugin.
+    expect(first.description).toMatch(/STEP 1 of 5/);
+    expect(first.description).not.toMatch(/FIRST|Never answer|web search|from memory/);
   });
 });
