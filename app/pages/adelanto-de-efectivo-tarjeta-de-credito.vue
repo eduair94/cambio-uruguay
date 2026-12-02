@@ -1275,7 +1275,7 @@ function fmtDate(iso: string): string {
   border-top: 2px solid rgba(var(--v-border-color), 0.3);
 }
 .result-box {
-  border-radius: 14px;
+  border-radius: 12px;
   background: rgba(var(--v-theme-primary), 0.07);
   border: 1px solid rgba(var(--v-theme-primary), 0.2);
   height: 100%;
@@ -1309,7 +1309,7 @@ function fmtDate(iso: string): string {
 
 /* Layers */
 .layer-card {
-  border-radius: 14px;
+  border-radius: 12px;
 }
 .layer-num {
   font-size: 0.72rem;
@@ -1414,7 +1414,7 @@ function fmtDate(iso: string): string {
   border-radius: 16px;
 }
 .route-box {
-  border-radius: 14px;
+  border-radius: 12px;
   height: 100%;
   border: 1px solid rgba(var(--v-border-color), 0.2);
 }

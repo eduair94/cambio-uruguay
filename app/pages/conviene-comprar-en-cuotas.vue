@@ -646,13 +646,17 @@
         daño hacen, porque todos empujan la decisión para el <strong>mismo lado equivocado</strong>.
       </p>
       <div class="bad-list">
-        <div v-for="b in BAD_NUMBERS" :key="b.dato" class="bad-item">
-          <div class="bad-h">
-            <VIcon icon="mdi-alert-outline" size="18" class="mr-2" />{{ b.dato }}
-          </div>
+        <VAlert
+          v-for="b in BAD_NUMBERS"
+          :key="b.dato"
+          type="warning"
+          icon="mdi-alert-outline"
+          class="bad-item"
+        >
+          <div class="bad-h">{{ b.dato }}</div>
           <div class="text-caption text-medium-emphasis mb-1">{{ b.donde }}</div>
           <p class="mb-0 text-body-2">{{ b.porQueEsFalso }}</p>
-        </div>
+        </VAlert>
       </div>
     </section>
 
@@ -1287,15 +1291,7 @@ useHead(() => ({
   display: grid;
   gap: 0.85rem;
 }
-.bad-item {
-  padding: 1rem 1.2rem;
-  background: rgba(var(--v-theme-warning), 0.05);
-  border-radius: 8px;
-}
 .bad-h {
-  display: flex;
-  align-items: center;
   font-weight: 700;
-  color: rgb(var(--v-theme-warning));
 }
 </style>

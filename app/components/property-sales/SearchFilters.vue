@@ -416,7 +416,7 @@ onBeforeUnmount(() => {
 <style scoped>
 .sale-search {
   border: 1px solid rgba(var(--v-theme-on-surface), 0.14);
-  border-radius: 14px;
+  border-radius: 12px;
   background: rgb(var(--v-theme-surface));
   color: rgb(var(--v-theme-on-surface));
   overflow: hidden;

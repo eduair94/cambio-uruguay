@@ -193,13 +193,11 @@ perfil tiene pospuesta, y se pueden guardar propiedades sin tocar los datos de n
 
 ## 7. Qué falta
 
-- **`components/movilidad/MovilidadCompareTable.vue`**: su botón «Sacar», de las páginas
-  `/comparar` de monopatines y bicicletas. (Su tabla se queda nativa a propósito, ver abajo.)
-- **Piezas que se detectan por nombre de clase y no por etiqueta** (la segunda pasada del
-  inventario): avisos y notas hechos a mano (unos 600 elementos con clases como `note`,
-  `callout`, `notice`), tarjetas y cajas (`result-box`, `cost-box`), pasos numerados, barras de
-  rango. Muchos son disposición legítima y no un `VAlert` o un `VCard` mal copiado: hay que mirarlos
-  de a familias, no reemplazarlos en masa.
+Nada de lo que este documento contó como deuda de controles: `DEBT` de
+`nativeControls.test.ts` está vacío en sus cinco etiquetas desde el 2/12/2026 (el último era el
+botón «Sacar» de `MovilidadCompareTable.vue`, ahora un `VBtn` de texto). Lo que sigue a mano
+está en `KEEP`, con su motivo. La sección 9 cuenta qué se hizo con los avisos y las tarjetas, y
+la decisión que queda abierta.
 
 Lo que este documento listaba acá como deuda de diseño previa, el borde de color de un solo lado,
 se pagó el 1/12/2026 en un barrido propio: eran 93 declaraciones en 63 archivos (no los 59 del
@@ -238,6 +236,61 @@ desarrollo ese día, así que se midió en el CI, contra el build de producción
 compila: `tests/e2e/table-audit.spec.ts` abre cada página estática con una tabla a 360 y a 740 px,
 mide si alguna se puede deslizar de costado y, con la entrada `shots`, guarda una captura de cada
 una. Queda como red permanente de la regla, que hasta ese día se medía a mano.
+
+## 9. Avisos y tarjetas hechos a mano (2/12/2026)
+
+La sección 7 hablaba de «unos 600 elementos» detectados por nombre de clase (`note`, `callout`,
+`box`…). Contados por FORMA —un elemento HTML común cuya clase, en el `<style>` de su archivo, le
+da fondo y relleno, más borde o radio— son 246: la mayoría de los 600 eran párrafos de nota sin
+caja, que no tienen nada que reemplazar.
+
+**19 cajas con color de estado** (fondo de `warning`, `error`, `success` o `info`). Son un
+`VAlert` hecho a mano, y 11 pasaron a serlo: la salvedad de la comparación de autos, el ahorro de
+la vista rápida, el error del buzón, el aviso de app no oficial, los dos de equipar la casa, la
+nota de productos, el cerrojo de salida, el «Ojo» de las tarjetas sin recibo, la oportunidad de una
+computadora y los números mal de comprar en cuotas. Con el componente llegan el contraste que
+`critical.css` ya le corrige a los avisos tonales en los dos temas y el ícono del tipo; se va de
+cada página el fondo, el relleno, el radio y el `display: flex` que acomodaba el ícono. Donde la
+caja no tenía ícono va `color` y no `type`, para no sumarle uno.
+
+Ocho se quedan como están, porque no son un mensaje:
+
+- `.red-flags` (`/alquilar-en-uruguay`): el contenedor de una lista, con un `VAlert` propio abajo.
+- `.honest-gap` y `.mercosur-section`: secciones enteras de la página, con título y acción.
+- `.sale-detail__conditions`: una sección de la ficha de venta, en serie con las demás.
+- `.rental-page__safety` y `.rental-page__stay`: la ficha de alquiler tiene su propia familia de
+  notas (`rental-page__note`); pasar dos de ellas la partiría.
+- `.anomaly-report` y su marca en el teléfono: `/analiticas`, que es un tablero con diseño propio.
+
+**227 cajas neutras** en 124 archivos: tarjetas y paneles. **No se convierten**, y el motivo es de
+la biblioteca, no de tiempo:
+
+- La tarjeta del sitio tiene 12 px de radio y un filete de 1 px. La escala de radios de Vuetify es
+  4, 8 y 24: no hay 12. Por eso las 1.591 `VCard` que ya existen también llevan su radio y su
+  borde en el CSS de cada página.
+- El relleno tonal del sitio es del 2 al 4 %; `variant="tonal"` de Vuetify tiñe al 12 %.
+- Con eso, cambiar `<article class="x-card">` por `<VCard class="x-card">` deja el mismo CSS
+  escrito y le suma un componente a cada tarjeta, en listas que dibujan decenas: costo sin mejora.
+
+**La decisión que queda abierta** es de diseño y es una sola: que la tarjeta del sitio viva en la
+configuración. Sería una regla en la capa `vuetify-overrides` (`.v-card` con 12 px) más un
+`border` por defecto donde corresponda, y recién entonces cada página podría borrar su radio y su
+borde, y las 227 cajas a mano tendrían a qué convertirse. Cambia el aspecto de toda `VCard` que hoy
+no declara su radio (salen con los 4 px de fábrica), así que antes hay que medir cuántas son y
+mirarlas.
+
+Lo que sí salió del inventario:
+
+- **Una caja invisible en el tema claro.** De las 37 cajas con blanco o azul marino literal, 36
+  están en una franja siempre oscura (`.on-dark`) o tienen su regla para el claro.
+  `.rec-box` de `/dolar/records` no: fondo y borde en blanco al 4 y al 8 %. Ahora usa las tintas
+  del tema.
+- **La escala de radios se había corrido otra vez.** 62 declaraciones fuera de 4 / 8 / 12 / 16:
+  36 de 14 px, 14 de 10, 9 de 6 y tres píldoras escritas como la mitad del alto. Volvieron a la
+  escala y `tests/unit/radiusScale.test.ts` las cuenta (DESIGN.md, «Shapes»).
+- **Tres barras animaban `width`**, que rehace el layout en cada cuadro. Las dos que son un
+  relleno dentro de una pista crecen ahora con `transform`; la de distribución, que son tramos
+  repartiéndose el ancho, perdió la transición.
 
 ## Cómo se vuelve a medir
 

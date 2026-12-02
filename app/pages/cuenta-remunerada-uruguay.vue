@@ -1272,7 +1272,7 @@ function fmtDate(iso: string): string {
 /* Calculator */
 .calc-card {
   border: 1px solid rgba(var(--v-border-color), 0.2);
-  border-radius: 14px;
+  border-radius: 12px;
 }
 .breakdown .num {
   text-align: right;

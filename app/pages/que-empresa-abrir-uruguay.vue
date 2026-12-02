@@ -864,17 +864,20 @@
           </div>
           <p class="text-body-2 mb-3">{{ reg.short }}</p>
 
-          <div v-if="reg.lockout" class="lockout-box mb-3">
-            <div class="text-overline mb-1">
-              <VIcon size="14" color="warning" class="mr-1">mdi-lock-clock</VIcon>
-              Cerrojo de salida — {{ reg.lockout.years }} años
-            </div>
+          <VAlert
+            v-if="reg.lockout"
+            type="warning"
+            icon="mdi-lock-clock"
+            density="compact"
+            class="lockout-box mb-3"
+          >
+            <div class="text-overline mb-1">Cerrojo de salida — {{ reg.lockout.years }} años</div>
             <p class="text-body-2 mb-1">{{ reg.lockout.text }}</p>
             <a :href="reg.lockout.url" target="_blank" rel="noopener noreferrer" class="norm-link">
               {{ reg.lockout.norm }}
               <VIcon size="12">mdi-open-in-new</VIcon>
             </a>
-          </div>
+          </VAlert>
 
           <div class="text-overline text-medium-emphasis mb-1">Fuentes</div>
           <ul class="sources-list mb-0">
@@ -2463,11 +2466,6 @@ useHead(() => ({
 }
 
 /* ── Régimen ── */
-.lockout-box {
-  background: rgba(var(--v-theme-warning), 0.08);
-  border-radius: 8px;
-  padding: 10px 12px;
-}
 .lockout-box .text-body-2 {
   font-size: 0.83rem;
   line-height: 1.55;

@@ -50,12 +50,12 @@ planner is client state only and never persists.
             The guard, on screen. A total that quietly skipped the fridge is LOWER than the truth
             and reads as a better deal, so what could not be priced travels with the number.
           -->
-          <p v-if="!basket.complete" class="basket-missing">
+          <VAlert v-if="!basket.complete" color="warning" density="compact" class="basket-missing">
             <strong>{{ c.basketPartial }}.</strong>
             {{
               c.basketMissing.replace('{items}', basket.missing.map(row => row.label).join(', '))
             }}
-          </p>
+          </VAlert>
           <p v-else class="basket-ok">{{ c.basketComplete }}</p>
         </article>
       </div>
@@ -256,9 +256,9 @@ planner is client state only and never persists.
             <span class="plan-price">{{ equiparMoney(line.totalUyu) }}</span>
           </li>
         </ol>
-        <p v-if="plan.cutAt" class="plan-cut">
+        <VAlert v-if="plan.cutAt" color="warning" density="compact" class="plan-cut">
           {{ c.calcCut.replace('{item}', plan.cutAt.item.categoryLabel) }}
-        </p>
+        </VAlert>
         <p class="plan-footer">
           <span v-if="plan.leftoverUyu > 0">{{
             c.calcLeftover.replace('{amount}', equiparMoney(plan.leftoverUyu))
@@ -708,9 +708,6 @@ useHead(() => ({
 }
 .basket-missing {
   margin-top: 12px !important;
-  padding: 12px 16px;
-  border-radius: 8px;
-  background: rgba(var(--v-theme-warning), 0.12);
   font-size: 0.8rem;
 }
 .basket-ok {
@@ -993,9 +990,6 @@ useHead(() => ({
   white-space: nowrap;
 }
 .plan-cut {
-  padding: 12px 16px;
-  border-radius: 8px;
-  background: rgba(var(--v-theme-warning), 0.14);
   font-size: 0.875rem;
 }
 .plan-footer {

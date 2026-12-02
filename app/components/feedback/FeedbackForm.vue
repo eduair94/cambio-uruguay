@@ -123,7 +123,9 @@
         </label>
       </div>
 
-      <p v-if="errorText" class="feedback-form__error" role="alert">{{ errorText }}</p>
+      <VAlert v-if="errorText" type="error" density="compact" class="feedback-form__error">
+        {{ errorText }}
+      </VAlert>
 
       <div class="feedback-form__actions">
         <VBtn
@@ -332,10 +334,6 @@ function reset() {
   overflow: hidden;
 }
 .feedback-form__error {
-  padding: 10px 12px;
-  border-radius: 8px;
-  background: rgba(var(--v-theme-error), 0.12);
-  color: rgb(var(--v-theme-on-surface));
   font-size: 0.9rem;
 }
 .feedback-form__actions {

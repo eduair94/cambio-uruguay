@@ -381,7 +381,7 @@ onMounted(() => {
   display: flex;
   flex-direction: column;
   max-height: calc(100dvh - 24px);
-  border-radius: 14px;
+  border-radius: 12px;
 }
 .rental-alert-dialog__header,
 .rental-alert-dialog__footer {

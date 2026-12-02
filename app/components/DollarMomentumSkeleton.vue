@@ -86,7 +86,7 @@ const localePath = useLocalePath()
 .dm-skel-chip {
   width: 116px;
   height: 26px;
-  border-radius: 13px;
+  border-radius: 999px;
 }
 .dm-skel-spark {
   width: 100%;

@@ -550,7 +550,7 @@ useHead(() => ({
   display: block;
   margin: -4px -4px 12px;
   overflow: hidden;
-  border-radius: 10px;
+  border-radius: 12px;
   border: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
   aspect-ratio: 16 / 10;
 }

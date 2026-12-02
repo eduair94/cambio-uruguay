@@ -728,7 +728,7 @@ useHead(() => ({
 .calc-card,
 .sources-card {
   border: 1px solid rgba(var(--v-border-color), 0.14);
-  border-radius: 14px;
+  border-radius: 12px;
 }
 .answer-list,
 .plain-list,

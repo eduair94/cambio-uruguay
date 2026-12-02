@@ -440,7 +440,7 @@ useHead(() => ({
 .waiver-card,
 .unpublished-card {
   border: 1px solid rgba(var(--v-border-color), 0.14);
-  border-radius: 14px;
+  border-radius: 12px;
   background: rgba(var(--v-theme-surface), 1);
 }
 .answer-card {
@@ -487,7 +487,7 @@ useHead(() => ({
 }
 
 .faq-panels {
-  border-radius: 14px;
+  border-radius: 12px;
   overflow: hidden;
 }
 </style>

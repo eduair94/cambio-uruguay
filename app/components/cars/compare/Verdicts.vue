@@ -41,9 +41,14 @@
 
       <div class="verdict__body">
         <template v-if="columns.length > 1">
-          <p v-if="!points[index]?.row" class="verdict__caveat">
+          <VAlert
+            v-if="!points[index]?.row"
+            color="warning"
+            density="compact"
+            class="verdict__caveat"
+          >
             {{ caveat(index) }}
-          </p>
+          </VAlert>
           <h4 class="verdict__label">Por qué elegirlo</h4>
           <ul v-if="verdicts[index]?.wins.length" class="verdict__list">
             <li v-for="reason in verdicts[index]!.wins" :key="reason.key" class="verdict__item">
@@ -263,10 +268,7 @@ const listingsQuery = (index: number) =>
 }
 .verdict__caveat {
   margin: 0 0 16px;
-  padding: 8px 12px;
-  border-radius: 8px;
   font-size: 0.875rem;
-  background: rgba(var(--v-theme-warning), 0.12);
 }
 .verdict__empty {
   margin: 0;
