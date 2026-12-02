@@ -193,13 +193,8 @@ perfil tiene pospuesta, y se pueden guardar propiedades sin tocar los datos de n
 
 ## 7. Qué falta
 
-- **105 `<table>` nativas** en 67 archivos. Casi todas ya llevan `cu-mobile-cards` y se apilan bien;
-  pasarlas a `VTable` es parejar el marcado (relleno, líneas, densidad). Las de registros largos
-  son candidatas a `VDataTable`.
-- **Un `VDataTable` con filtros por columna**, para reemplazar a `TableTools` en las 16 páginas que
-  lo usan sin perderles los filtros.
-- **`components/movilidad/MovilidadCompareTable.vue`**: su tabla y su botón «Sacar», de las páginas
-  `/comparar` de monopatines y bicicletas, que no entraron en este barrido.
+- **`components/movilidad/MovilidadCompareTable.vue`**: su botón «Sacar», de las páginas
+  `/comparar` de monopatines y bicicletas. (Su tabla se queda nativa a propósito, ver abajo.)
 - **Piezas que se detectan por nombre de clase y no por etiqueta** (la segunda pasada del
   inventario): avisos y notas hechos a mano (unos 600 elementos con clases como `note`,
   `callout`, `notice`), tarjetas y cajas (`result-box`, `cost-box`), pasos numerados, barras de
@@ -212,6 +207,37 @@ primer conteo, que no veía las franjas disfrazadas de `transparent` ni de sombr
 barra dibujada con `::before` en los títulos de las herramientas. Qué va en su lugar está en
 DESIGN.md, «The No Side Tab Rule», y `tests/unit/noSideTab.test.ts` falla si vuelve una. Con él se
 fueron los radios de 14 px de `/cuanto-sale-transferir-un-auto-uruguay`.
+
+## 8. El barrido de tablas del 1/12/2026
+
+Las dos primeras líneas de «Qué falta» se pagaron juntas.
+
+**Las 105 `<table>` nativas.** 96 pasaron a `<VTable>` y 3 a `<DataTableTools>` (estaban dentro de
+`TableTools`). Con la etiqueta se fue de cada página lo que reimplementaba a la biblioteca: relleno
+de celdas, líneas entre filas, tipografía del encabezado, `border-collapse`, y los envoltorios cuyo
+único trabajo era el scroll de costado, que `VTable` ya trae. Quedó lo que es de los datos de cada
+tabla: alineación, anchos, una fila destacada, un total.
+
+Seis se quedan nativas, con motivo escrito en `KEEP` de `nativeControls.test.ts`: el almanaque de
+feriados (una grilla de siete columnas, no registros), el recuadro para incrustar, el panel del
+gráfico de `/analiticas` y tres grillas de comparación cuyo encabezado va pegado a la página o
+cuya caja se recorre con el teclado, que la caja con scroll propia de un `VTable` rompería.
+`DEBT.table` quedó vacío.
+
+**`TableTools` → `DataTableTools`.** Las 22 tablas que lo usaban, en 18 páginas, ya armaban sus
+filas con un `v-for` sobre datos, así que ninguna necesitaba un componente que leyera el DOM. El
+nuevo es el `VDataTable` de Vuetify (`VDataTableServer`, porque ordena y filtra él y no la tabla)
+con buscador y filtros encima. El orden es un clic en el encabezado; apilada, el selector
+«Ordenado por» que trae Vuetify (el componente no agrega un botón propio: se probó, y eran dos
+controles para lo mismo). La regla
+que cuesta si se saltea: buscar, filtrar y ordenar leen lo que la celda DICE, y eso ahora lo
+declara cada columna con `text`. `TableTools` se borró.
+
+**Cómo se midió.** En el servidor de casa y en la PC de trabajo no había memoria para un servidor de
+desarrollo ese día, así que se midió en el CI, contra el build de producción que la suite e2e ya
+compila: `tests/e2e/table-audit.spec.ts` abre cada página estática con una tabla a 360 y a 740 px,
+mide si alguna se puede deslizar de costado y, con la entrada `shots`, guarda una captura de cada
+una. Queda como red permanente de la regla, que hasta ese día se medía a mano.
 
 ## Cómo se vuelve a medir
 

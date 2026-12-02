@@ -216,7 +216,7 @@
                 <h3 class="advisor-card__label">
                   Lo que sale del bolsillo: {{ formatUyu(result.costs.monthlyCashUyu) }} por mes
                 </h3>
-                <table class="advisor-costs text-body-2">
+                <VTable class="advisor-costs text-body-2" density="compact">
                   <tbody>
                     <tr>
                       <th scope="row">
@@ -262,7 +262,7 @@
                       </td>
                     </tr>
                   </tbody>
-                </table>
+                </VTable>
               </section>
 
               <section>
@@ -275,14 +275,14 @@
                     {{ result.parts.offers }} avisos en Mercado Libre, relevados el
                     {{ dayOf(result.parts.readAt) }}
                   </p>
-                  <table class="advisor-costs text-body-2">
+                  <VTable class="advisor-costs text-body-2" density="compact">
                     <tbody>
                       <tr v-for="part in result.parts.parts" :key="part.key">
                         <th scope="row">{{ CAR_PART_LABELS[part.key] }}</th>
                         <td>{{ formatUyu(part.median) }}</td>
                       </tr>
                     </tbody>
-                  </table>
+                  </VTable>
                 </template>
                 <p v-else class="text-body-2 text-medium-emphasis mb-0">
                   Todavía no tenemos avisos de repuestos suficientes de este modelo para medirlos:
@@ -853,25 +853,14 @@ useHead({
   flex-wrap: wrap;
   gap: 8px;
 }
-.advisor-costs {
-  width: 100%;
-  border-collapse: collapse;
-}
-.advisor-costs th {
-  font-weight: 400;
-  text-align: left;
-  padding: 2px 8px 2px 0;
-}
 .advisor-costs td {
   text-align: right;
   white-space: nowrap;
-  padding: 2px 0;
   font-variant-numeric: tabular-nums;
 }
 .advisor-costs__extra th,
 .advisor-costs__extra td {
   border-top: 1px solid rgba(var(--v-border-color), 0.2);
-  padding-top: 6px;
 }
 @media (max-width: 599.98px) {
   .advisor-card__head {

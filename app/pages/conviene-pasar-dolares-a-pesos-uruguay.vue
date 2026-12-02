@@ -294,37 +294,35 @@
         {{ move === 0 ? 'quieto' : moveLabel(move) }}. Lo único que cambia es el rendimiento que
         cargaste para cada uno.
       </p>
-      <div class="compare-scroll">
-        <table class="compare-table cu-mobile-cards">
-          <thead>
-            <tr>
-              <th scope="col">Opción</th>
-              <th scope="col">Rendimiento</th>
-              <th scope="col">Pesos al final</th>
-              <th scope="col">Volvés con</th>
-              <th scope="col">Resultado</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr
-              v-for="row in compareRows"
-              :key="row.id"
-              :class="{ 'is-current': row.id === productId }"
+      <VTable class="compare-table cu-mobile-cards">
+        <thead>
+          <tr>
+            <th scope="col">Opción</th>
+            <th scope="col">Rendimiento</th>
+            <th scope="col">Pesos al final</th>
+            <th scope="col">Volvés con</th>
+            <th scope="col">Resultado</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr
+            v-for="row in compareRows"
+            :key="row.id"
+            :class="{ 'is-current': row.id === productId }"
+          >
+            <th scope="row" data-label="Opción">{{ row.label }}</th>
+            <td data-label="Rendimiento">{{ row.rate === null ? '—' : pct(row.rate) }}</td>
+            <td data-label="Pesos al final">{{ row.pesos === null ? '—' : uyu(row.pesos) }}</td>
+            <td data-label="Volvés con">{{ usdFmt(row.usdEnd) }}</td>
+            <td
+              data-label="Resultado"
+              :class="row.gain > 0 ? 'is-up' : row.gain < 0 ? 'is-down' : ''"
             >
-              <th scope="row" data-label="Opción">{{ row.label }}</th>
-              <td data-label="Rendimiento">{{ row.rate === null ? '—' : pct(row.rate) }}</td>
-              <td data-label="Pesos al final">{{ row.pesos === null ? '—' : uyu(row.pesos) }}</td>
-              <td data-label="Volvés con">{{ usdFmt(row.usdEnd) }}</td>
-              <td
-                data-label="Resultado"
-                :class="row.gain > 0 ? 'is-up' : row.gain < 0 ? 'is-down' : ''"
-              >
-                {{ signed(row.gain, usdFmt) }}
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
+              {{ signed(row.gain, usdFmt) }}
+            </td>
+          </tr>
+        </tbody>
+      </VTable>
     </section>
 
     <!-- Cómo leerlo -->
@@ -1121,33 +1119,14 @@ useHead(() => ({
   margin: 0 0 16px;
 }
 
-.compare-scroll {
-  overflow-x: auto;
-}
-
-.compare-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 0.95rem;
-}
-
 .compare-table th,
 .compare-table td {
   text-align: right;
-  padding: 12px 16px;
-  border-bottom: 1px solid var(--hairline);
   white-space: nowrap;
 }
 
 .compare-table th:first-child {
   text-align: left;
-}
-
-.compare-table thead th {
-  font-size: 0.75rem;
-  font-weight: 700;
-  letter-spacing: 0.0333em;
-  color: rgba(var(--v-theme-on-surface), 0.6);
 }
 
 .compare-table tbody th {

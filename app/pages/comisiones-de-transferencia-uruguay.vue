@@ -365,29 +365,16 @@
         escrita a mano: si la institución mueve el corte, el número de acá se mueve con él.
       </p>
       <div class="table-scroll">
-        <TableTools>
-          <VTable density="comfortable" class="cu-mobile-cards">
-            <thead>
-              <tr>
-                <th>Institución</th>
-                <th class="text-right">Corte</th>
-                <th class="text-right">Justo abajo</th>
-                <th class="text-right">Justo arriba</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr v-for="c in cliffs" :key="c.origin + c.below">
-                <td data-label="Institución">{{ c.label }}</td>
-                <!-- Sin decimales: es el borde de una banda del tarifario, no un importe cobrado. -->
-                <td data-label="Corte" class="text-right num">{{ formatUYU(c.below, 0) }}</td>
-                <td data-label="Abajo" class="text-right num">{{ feeText(c.feeBelow) }}</td>
-                <td data-label="Arriba" class="text-right num">
-                  <strong class="text-error">{{ feeText(c.feeAbove) }}</strong>
-                </td>
-              </tr>
-            </tbody>
-          </VTable>
-        </TableTools>
+        <DataTableTools :headers="cliffHeaders" :items="cliffs">
+          <template #item.below="{ item: c }">
+            <!-- Sin decimales: es el borde de una banda del tarifario, no un importe cobrado. -->
+            {{ formatUYU(c.below, 0) }}
+          </template>
+          <template #item.feeBelow="{ item: c }">{{ feeText(c.feeBelow) }}</template>
+          <template #item.feeAbove="{ item: c }">
+            <strong class="text-error">{{ feeText(c.feeAbove) }}</strong>
+          </template>
+        </DataTableTools>
       </div>
     </section>
 
@@ -476,6 +463,7 @@ import { computed, ref } from 'vue'
 import type { ExchangeRate } from '~/types/api'
 import { ACCOUNT_ONLY_TYPES } from '~/utils/exchangeChannel'
 import type { FaqItem } from '~/utils/faqAnswers'
+import type { DataTableToolsHeader } from '~/utils/tableTools'
 import { formatUSD, formatUYU } from '~/utils/format'
 import {
   evaluateRoute,
@@ -644,6 +632,37 @@ const feeText = (fee: FeeResult): string => {
     ? formatUSD(fee.amount)
     : formatUYU(fee.amount, fee.amount < 10 ? 2 : 0)
 }
+
+/** Una comisión «sin costo» es 0; las de dólares se comparan por su equivalente en pesos. */
+const feeSortValue = (fee: FeeResult): number | null => (fee.schedule === null ? null : fee.uyu)
+
+const cliffHeaders: DataTableToolsHeader<(typeof cliffs.value)[number]>[] = [
+  { title: 'Institución', key: 'label' },
+  {
+    title: 'Corte',
+    key: 'below',
+    align: 'end',
+    cellProps: { class: 'num' },
+    text: c => formatUYU(c.below, 0),
+    sortValue: c => c.below,
+  },
+  {
+    title: 'Justo abajo',
+    key: 'feeBelow',
+    align: 'end',
+    cellProps: { class: 'num' },
+    text: c => feeText(c.feeBelow),
+    sortValue: c => feeSortValue(c.feeBelow),
+  },
+  {
+    title: 'Justo arriba',
+    key: 'feeAbove',
+    align: 'end',
+    cellProps: { class: 'num' },
+    text: c => feeText(c.feeAbove),
+    sortValue: c => feeSortValue(c.feeAbove),
+  },
+]
 
 const dateText = (iso: string): string => {
   const d = new Date(iso)
@@ -851,7 +870,8 @@ useHead(() => ({
   font-weight: 800;
   line-height: 1.05;
 }
-.num {
+.num,
+:deep(td.num) {
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }

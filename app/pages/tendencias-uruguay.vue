@@ -163,34 +163,32 @@
           contestar, que es exactamente lo que sirve para saber qué falta escribir.
         </p>
 
-        <div class="table-wrap">
-          <table class="cu-mobile-cards trend-table">
-            <thead>
-              <tr>
-                <th scope="col">Hilo</th>
-                <th scope="col">Comunidad</th>
-                <th scope="col">Comentarios</th>
-                <th scope="col">¿De plata?</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr v-for="post in snapshot.reddit" :key="post.url">
-                <td data-label="Hilo">
-                  <a :href="post.url" target="_blank" rel="noopener noreferrer nofollow">{{
-                    post.title
-                  }}</a>
-                </td>
-                <td data-label="Comunidad">r/{{ post.subreddit }}</td>
-                <td data-label="Comentarios">{{ post.comments }}</td>
-                <td data-label="¿De plata?">
-                  <VChip :color="moneyColor(post.money)" size="small" variant="tonal">
-                    {{ moneyLabel(post.money) }}
-                  </VChip>
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
+        <VTable class="cu-mobile-cards trend-table">
+          <thead>
+            <tr>
+              <th scope="col">Hilo</th>
+              <th scope="col">Comunidad</th>
+              <th scope="col">Comentarios</th>
+              <th scope="col">¿De plata?</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="post in snapshot.reddit" :key="post.url">
+              <td data-label="Hilo">
+                <a :href="post.url" target="_blank" rel="noopener noreferrer nofollow">{{
+                  post.title
+                }}</a>
+              </td>
+              <td data-label="Comunidad">r/{{ post.subreddit }}</td>
+              <td data-label="Comentarios">{{ post.comments }}</td>
+              <td data-label="¿De plata?">
+                <VChip :color="moneyColor(post.money)" size="small" variant="tonal">
+                  {{ moneyLabel(post.money) }}
+                </VChip>
+              </td>
+            </tr>
+          </tbody>
+        </VTable>
       </section>
 
       <!-- News -->
@@ -524,27 +522,8 @@ useHead(() => ({
   max-width: 26rem;
 }
 
-.table-wrap {
-  overflow-x: auto;
-}
-
-.trend-table {
-  width: 100%;
-  border-collapse: collapse;
-}
-
 .trend-table th,
 .trend-table td {
-  text-align: left;
-  padding: 0.6rem 0.75rem;
-  border-bottom: 1px solid rgba(var(--v-border-color), 0.14);
   vertical-align: top;
-}
-
-.trend-table th {
-  font-size: 0.8rem;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  color: rgba(var(--v-theme-on-surface), 0.7);
 }
 </style>

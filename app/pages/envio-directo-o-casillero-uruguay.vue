@@ -131,7 +131,6 @@
           variant="tonal"
           class="mt-5"
           icon="mdi-trophy-outline"
-          border="start"
         >
           <p class="text-subtitle-1 font-weight-bold mb-2">{{ verdict.headline }}</p>
           <p class="text-body-2 mb-0 verdict-body">{{ verdict.detail }}</p>
@@ -147,54 +146,43 @@
         publicadas por USX Cargo ({{ USA_PER_KG }} US$/kg desde Miami, {{ EU_PER_KG }} US$/kg desde
         Europa); cambiá el peso para ajustarlo.
       </p>
-      <div class="table-scroll">
-        <table class="routes-table cu-mobile-cards">
-          <thead>
-            <tr>
-              <th>Ruta</th>
-              <th>Valor que declarás</th>
-              <th>Impuesto de afuera</th>
-              <th>Flete del casillero</th>
-              <th>Impuesto uruguayo</th>
-              <th>Total</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr
-              v-for="row in rows"
-              :key="row.route"
-              :class="{ 'is-best': row.route === bestRoute }"
-            >
-              <td>
-                <div class="d-flex align-center ga-2 flex-wrap">
-                  <span class="font-weight-bold">{{ ROUTE_LABEL[row.route] }}</span>
-                  <VChip
-                    v-if="row.route === bestRoute"
-                    size="x-small"
-                    color="success"
-                    variant="flat"
-                  >
-                    la más barata
-                  </VChip>
-                </div>
-                <p v-if="row.leg.buyerProtectionLost" class="text-caption text-warning mb-0 mt-1">
-                  <VIcon size="13">mdi-shield-off-outline</VIcon>
-                  Sin garantía de eBay
-                </p>
-              </td>
-              <td data-label="Valor que declarás">{{ money(row.leg.invoiceUsd) }}</td>
-              <td data-label="Impuesto de afuera">
-                {{ row.leg.foreignTaxUsd > 0 ? money(row.leg.foreignTaxUsd) : '—' }}
-              </td>
-              <td data-label="Flete del casillero">
-                {{ row.leg.forwarderFreightUsd > 0 ? money(row.leg.forwarderFreightUsd) : '—' }}
-              </td>
-              <td data-label="Impuesto uruguayo">{{ money(row.uyTax) }}</td>
-              <td data-label="Total" class="font-weight-bold">{{ money(row.total) }}</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
+      <VTable class="routes-table cu-mobile-cards">
+        <thead>
+          <tr>
+            <th>Ruta</th>
+            <th>Valor que declarás</th>
+            <th>Impuesto de afuera</th>
+            <th>Flete del casillero</th>
+            <th>Impuesto uruguayo</th>
+            <th>Total</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr v-for="row in rows" :key="row.route" :class="{ 'is-best': row.route === bestRoute }">
+            <td>
+              <div class="d-flex align-center ga-2 flex-wrap">
+                <span class="font-weight-bold">{{ ROUTE_LABEL[row.route] }}</span>
+                <VChip v-if="row.route === bestRoute" size="x-small" color="success" variant="flat">
+                  la más barata
+                </VChip>
+              </div>
+              <p v-if="row.leg.buyerProtectionLost" class="text-caption text-warning mb-0 mt-1">
+                <VIcon size="13">mdi-shield-off-outline</VIcon>
+                Sin garantía de eBay
+              </p>
+            </td>
+            <td data-label="Valor que declarás">{{ money(row.leg.invoiceUsd) }}</td>
+            <td data-label="Impuesto de afuera">
+              {{ row.leg.foreignTaxUsd > 0 ? money(row.leg.foreignTaxUsd) : '—' }}
+            </td>
+            <td data-label="Flete del casillero">
+              {{ row.leg.forwarderFreightUsd > 0 ? money(row.leg.forwarderFreightUsd) : '—' }}
+            </td>
+            <td data-label="Impuesto uruguayo">{{ money(row.uyTax) }}</td>
+            <td data-label="Total" class="font-weight-bold">{{ money(row.total) }}</td>
+          </tr>
+        </tbody>
+      </VTable>
 
       <VAlert
         type="warning"
@@ -606,30 +594,9 @@ useHead({
   line-height: 1.6;
 }
 
-.table-scroll {
-  overflow-x: auto;
-}
-
-.routes-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 0.9rem;
-}
-
 .routes-table th,
 .routes-table td {
-  padding: 10px 12px;
-  border-bottom: 1px solid rgba(var(--v-border-color), 0.12);
-  text-align: left;
   vertical-align: top;
-}
-
-.routes-table thead th {
-  font-weight: 700;
-  font-size: 0.78rem;
-  text-transform: uppercase;
-  letter-spacing: 0.03em;
-  color: rgba(var(--v-theme-on-surface), 0.6);
 }
 
 .routes-table tbody tr.is-best {

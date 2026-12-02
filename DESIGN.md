@@ -473,18 +473,25 @@ one. `npm run audit:stacked` reads the rendered page at 390px and exits 1 on any
 sub-text that sits under its title and still hugs the right edge.
 
 **The Long Table Has Tools Rule.** A table of comparable records that runs past a screen gets a
-way to find a row and to put the rows in the reader's order. On a phone the card mode turns each
-row into a card of four or five lines, so eight rows are already two screens of scrolling to find
-the cheapest. `<TableTools>` wraps the table as written (`cu-mobile-cards` or plain) and adds a
-search field, a filter menu for the text columns whose few values repeat, and sorting: a click on
-the header, or the "Ordenar" menu where the card mode hides the header. It reads the rendered
-cells rather than asking each page for data, which is what lets one component serve the tables
-that come from a `v-for` and the ones written by hand; a cell whose text does not say its value
-(«instante») declares it with `data-sort`. Measured on 2026-11-30, 571 tables render across 208 of
-316 templates; 168 have a header, three columns or more and eight rows or more. The bar travels in
-the server HTML and its buttons appear beside the search on hydration, so the table does not move.
-It is for records, not for explanations: a table that walks through steps, a scale already in its
-order, or four rows gains nothing from a search box and does not get one.
+way to find a row and to put the rows in the reader's order. On a phone each row stacks into a
+card of four or five lines, so eight rows are already two screens of scrolling to find the
+cheapest. `<DataTableTools>` is Vuetify's `VDataTable` with that bar on top: a search field, a
+filter menu for the text columns whose few values repeat, and sorting — a click on the header, or,
+while the table is stacked (below 960px) and has no header to click, the "Ordenado por" select
+Vuetify itself puts above the rows. The page
+hands it `headers` and `items` and draws each cell in the usual `#item.<key>` slot.
+Searching, filtering and sorting read what a cell SAYS, not the raw datum, so a column whose text
+on screen is not the bare value (a formatted price, a name built from two fields) states it with
+`text`, and one whose text does not say its value («instante») gives the number with
+`sortValue`. A value that is missing goes last whichever way the column is sorted: the reader
+sorts to see the cheapest or the dearest first, not what is absent.
+
+Until 2026-12-01 this was `<TableTools>`, a wrapper that read the rendered cells of a table
+written by hand. All 22 tables that used it were already a `v-for` over data, which is what let
+the library's own table take over: its header, its sort arrows and its stacked row are Vuetify's,
+styled once in the global layer, instead of a second implementation of each. It is for records,
+not for explanations: a table that walks through steps, a scale already in its order, or four rows
+gains nothing from a search box and stays a `<VTable>`.
 
 **The Table Row Is Not One Line Rule.** Vuetify's table densities are calibrated for a cell holding
 one line, and every comparison surface here holds two or three: a value plus its caption. At
@@ -605,7 +612,10 @@ The rule was prose only until 2026-12-01, when the stripe sat in 93 declarations
 17 section titles shared the same blue bar, so a page that dropped it alone looked like the odd one.
 They went together, and `app/tests/unit/noSideTab.test.ts` now fails on a new one in any of its
 three shapes (a one-sided border of 2px or more, the same as `border-<side>-width`, or drawn as
-`box-shadow: inset 3px 0 0`). It does not see a bar drawn with `::before`; the one there was, on the
+`box-shadow: inset 3px 0 0`), and on the library's own version of it, `<VAlert border="start">`:
+21 alerts carried that 8px bar and no stylesheet census could see them, because it is a prop. They
+turned up when the published pages were measured after the first sweep. A tonal alert already says
+what it is with its fill, its icon and its text. It does not see a bar drawn with `::before`; the one there was, on the
 tool pages' headings, went the same day. What takes the stripe's place depends on what it was
 saying:
 

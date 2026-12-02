@@ -62,32 +62,30 @@
               casos en que la cédula común no alcanza: cuando necesitás el historial del padrón y
               cuando creés que el valor está mal.
             </p>
-            <div class="table-scroll">
-              <table class="cat-table cu-mobile-cards">
-                <thead>
-                  <tr>
-                    <th>Trámite</th>
-                    <th>Costo</th>
-                    <th>¿Pide cuenta en línea?</th>
-                    <th>Qué te da</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr v-for="row in serviceRows" :key="row.id">
-                    <td data-label="Trámite">
-                      <a :href="row.url" target="_blank" rel="noopener noreferrer">
-                        <strong>{{ row.label }}</strong>
-                      </a>
-                    </td>
-                    <td data-label="Costo">{{ row.costLabel }}</td>
-                    <td data-label="¿Pide cuenta en línea?">
-                      {{ row.needsAccount ? 'Sí' : 'No' }}
-                    </td>
-                    <td data-label="Qué te da">{{ row.gives }}</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
+            <VTable class="cat-table cu-mobile-cards">
+              <thead>
+                <tr>
+                  <th>Trámite</th>
+                  <th>Costo</th>
+                  <th>¿Pide cuenta en línea?</th>
+                  <th>Qué te da</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-for="row in serviceRows" :key="row.id">
+                  <td data-label="Trámite">
+                    <a :href="row.url" target="_blank" rel="noopener noreferrer">
+                      <strong>{{ row.label }}</strong>
+                    </a>
+                  </td>
+                  <td data-label="Costo">{{ row.costLabel }}</td>
+                  <td data-label="¿Pide cuenta en línea?">
+                    {{ row.needsAccount ? 'Sí' : 'No' }}
+                  </td>
+                  <td data-label="Qué te da">{{ row.gives }}</td>
+                </tr>
+              </tbody>
+            </VTable>
             <p v-if="urKnown" class="text-caption text-medium-emphasis cat-note">
               La tasa catastral está fijada en <strong>{{ TASA_CATASTRAL_UR }} UR</strong>, no en
               pesos: el equivalente de arriba sale de
@@ -112,24 +110,22 @@
               Depende del régimen del padrón. Si no sabés el número, está en la factura de la
               contribución inmobiliaria.
             </p>
-            <div class="table-scroll">
-              <table class="cat-table cu-mobile-cards">
-                <thead>
-                  <tr>
-                    <th>Régimen</th>
-                    <th>Datos que pide</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr v-for="item in cedulaDatos" :key="item.regimen">
-                    <td data-label="Régimen">
-                      <strong>{{ item.regimen }}</strong>
-                    </td>
-                    <td data-label="Datos que pide">{{ item.datos }}</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
+            <VTable class="cat-table cu-mobile-cards">
+              <thead>
+                <tr>
+                  <th>Régimen</th>
+                  <th>Datos que pide</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-for="item in cedulaDatos" :key="item.regimen">
+                  <td data-label="Régimen">
+                    <strong>{{ item.regimen }}</strong>
+                  </td>
+                  <td data-label="Datos que pide">{{ item.datos }}</td>
+                </tr>
+              </tbody>
+            </VTable>
             <p class="text-body-2 cat-note">
               El trámite se inicia en la
               <a :href="sedeUrl" target="_blank" rel="noopener noreferrer">Sede Electrónica</a>
@@ -522,25 +518,12 @@ useHead(() => ({
   margin-top: 8px;
 }
 
-.table-scroll {
-  overflow-x: auto;
-}
-
-.cat-table {
-  width: 100%;
-  border-collapse: collapse;
-}
-
 .cat-table th,
 .cat-table td {
-  padding: 10px 12px;
-  text-align: left;
   vertical-align: top;
-  border-bottom: 1px solid rgba(var(--v-border-color), 0.18);
 }
 
 .cat-table th {
-  font-weight: 700;
   white-space: nowrap;
 }
 

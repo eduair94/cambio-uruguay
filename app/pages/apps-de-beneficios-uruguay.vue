@@ -49,36 +49,18 @@
         “no calculable”, y eso también es información: entrás sin poder comparar.
       </p>
 
-      <TableTools>
-        <VTable density="comfortable" class="cu-mobile-cards cu-roomy">
-          <thead>
-            <tr>
-              <th>Programa</th>
-              <th>Cómo se gana</th>
-              <th>Valor del punto</th>
-              <th class="text-end">Retorno</th>
-              <th>Vencimiento</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="row in returnRows" :key="row.id">
-              <td data-label="Programa">
-                <a :href="`#${row.id}`" class="benefits-anchor">{{ row.name }}</a>
-                <div class="text-caption text-medium-emphasis">{{ row.operator }}</div>
-              </td>
-              <td data-label="Cómo se gana">{{ row.earn }}</td>
-              <td data-label="Valor del punto">{{ row.pointValue }}</td>
-              <td data-label="Retorno" class="text-end">
-                <strong v-if="row.returnPct !== undefined" class="text-success">
-                  {{ formatPct(row.returnPct) }}
-                </strong>
-                <span v-else class="text-medium-emphasis">No calculable</span>
-              </td>
-              <td data-label="Vencimiento">{{ row.expiry }}</td>
-            </tr>
-          </tbody>
-        </VTable>
-      </TableTools>
+      <DataTableTools :headers="returnHeaders" :items="returnRows" class="cu-roomy">
+        <template #item.name="{ item: row }">
+          <a :href="`#${row.id}`" class="benefits-anchor">{{ row.name }}</a>
+          <div class="text-caption text-medium-emphasis">{{ row.operator }}</div>
+        </template>
+        <template #item.returnPct="{ item: row }">
+          <strong v-if="row.returnPct !== undefined" class="text-success">
+            {{ formatPct(row.returnPct) }}
+          </strong>
+          <span v-else class="text-medium-emphasis">No calculable</span>
+        </template>
+      </DataTableTools>
 
       <!-- Tiny calculator over the only measurable program(s) -->
       <VCard variant="outlined" class="mt-4">
@@ -354,6 +336,7 @@ import {
   type ProgramSourceKind,
 } from '~/utils/benefitPrograms'
 import type { FaqItem } from '~/utils/faqAnswers'
+import type { DataTableToolsHeader } from '~/utils/tableTools'
 
 const localePath = useLocalePath()
 
@@ -378,6 +361,20 @@ const returnRows = computed(() =>
       expiry: program.expiry ?? 'Sin vencimiento publicado',
     }))
 )
+
+const returnHeaders: DataTableToolsHeader<(typeof returnRows.value)[number]>[] = [
+  { title: 'Programa', key: 'name', text: row => `${row.name} ${row.operator}` },
+  { title: 'Cómo se gana', key: 'earn' },
+  { title: 'Valor del punto', key: 'pointValue' },
+  {
+    title: 'Retorno',
+    key: 'returnPct',
+    align: 'end',
+    text: row => (row.returnPct !== undefined ? formatPct(row.returnPct) : 'No calculable'),
+    sortValue: row => row.returnPct,
+  },
+  { title: 'Vencimiento', key: 'expiry' },
+]
 
 const monthlySpend = ref(12000)
 

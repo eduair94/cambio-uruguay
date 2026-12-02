@@ -9,26 +9,24 @@
         <li v-for="(bullet, bi) in section.bullets" :key="bi">{{ bullet }}</li>
       </ul>
 
-      <div v-if="section.table" class="table-scroll mt-3">
-        <table class="longform-table cu-mobile-cards">
-          <thead>
-            <tr>
-              <th v-for="(header, hi) in section.table.headers" :key="hi">{{ header }}</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="(row, ri) in section.table.rows" :key="ri">
-              <td
-                v-for="(cell, ci) in row"
-                :key="ci"
-                :data-label="ci === 0 ? '' : section.table.headers[ci]"
-              >
-                {{ cell }}
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
+      <VTable v-if="section.table" class="longform-table cu-mobile-cards mt-3">
+        <thead>
+          <tr>
+            <th v-for="(header, hi) in section.table.headers" :key="hi">{{ header }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr v-for="(row, ri) in section.table.rows" :key="ri">
+            <td
+              v-for="(cell, ci) in row"
+              :key="ci"
+              :data-label="ci === 0 ? '' : section.table.headers[ci]"
+            >
+              {{ cell }}
+            </td>
+          </tr>
+        </tbody>
+      </VTable>
 
       <!-- Contextual links: the page this very section talks about, clickable
            where the reader is reading about it (the body itself is plain text). -->
@@ -159,27 +157,9 @@ const allRelated = computed<LongformLink[]>(() => {
   min-height: 3.25rem;
 }
 
-.table-scroll {
-  overflow-x: auto;
-}
-.longform-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 0.9rem;
-}
 .longform-table th,
 .longform-table td {
-  padding: 10px 12px;
-  border-bottom: 1px solid rgba(var(--v-border-color), 0.12);
-  text-align: left;
   vertical-align: top;
-}
-.longform-table thead th {
-  font-weight: 700;
-  font-size: 0.78rem;
-  text-transform: uppercase;
-  letter-spacing: 0.03em;
-  color: rgba(var(--v-theme-on-surface), 0.6);
 }
 .longform-table tbody td:first-child {
   font-weight: 600;

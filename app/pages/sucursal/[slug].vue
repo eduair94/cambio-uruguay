@@ -99,22 +99,20 @@
               Los feriados y las vísperas pueden alterarlo: si vas por algo puntual, conviene
               confirmar por teléfono.
             </p>
-            <div class="table-scroll">
-              <table class="branch-table cu-mobile-cards">
-                <thead>
-                  <tr>
-                    <th>Día</th>
-                    <th>Atención</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr v-for="row in weekly" :key="row.day">
-                    <td>{{ row.day }}</td>
-                    <td data-label="Atención">{{ row.hours }}</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
+            <VTable class="branch-table cu-mobile-cards">
+              <thead>
+                <tr>
+                  <th>Día</th>
+                  <th>Atención</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-for="row in weekly" :key="row.day">
+                  <td>{{ row.day }}</td>
+                  <td data-label="Atención">{{ row.hours }}</td>
+                </tr>
+              </tbody>
+            </VTable>
           </section>
 
           <!-- Today's quotes for this casa -->
@@ -127,26 +125,24 @@
               sucursal: salvo aviso en el local, estos son los valores que te aplican en
               {{ branch.addressLabel || branch.deptLabel }}.
             </p>
-            <div v-if="rates.length" class="table-scroll">
-              <table class="branch-table cu-mobile-cards">
-                <thead>
-                  <tr>
-                    <th>Moneda</th>
-                    <th>Compra</th>
-                    <th>Venta</th>
-                    <th>Tipo</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr v-for="rate in rates" :key="`${rate.code}-${rate.type}`">
-                    <td>{{ rate.name }}</td>
-                    <td data-label="Compra">{{ formatMoney(rate.buy) }}</td>
-                    <td data-label="Venta">{{ formatMoney(rate.sell) }}</td>
-                    <td data-label="Tipo">{{ rate.type || 'Billete' }}</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
+            <VTable v-if="rates.length" class="branch-table cu-mobile-cards">
+              <thead>
+                <tr>
+                  <th>Moneda</th>
+                  <th>Compra</th>
+                  <th>Venta</th>
+                  <th>Tipo</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-for="rate in rates" :key="`${rate.code}-${rate.type}`">
+                  <td>{{ rate.name }}</td>
+                  <td data-label="Compra">{{ formatMoney(rate.buy) }}</td>
+                  <td data-label="Venta">{{ formatMoney(rate.sell) }}</td>
+                  <td data-label="Tipo">{{ rate.type || 'Billete' }}</td>
+                </tr>
+              </tbody>
+            </VTable>
             <VAlert v-else type="info" variant="tonal" density="comfortable" class="mt-2">
               Esta casa no publica cotizaciones en el momento de generar la página. Mirá la
               comparativa completa para ver quién sí lo hace hoy.
@@ -598,27 +594,6 @@ useHead({
   background: transparent;
 }
 
-.table-scroll {
-  overflow-x: auto;
-}
-.branch-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 0.92rem;
-}
-.branch-table th,
-.branch-table td {
-  padding: 10px 12px;
-  border-bottom: 1px solid rgba(var(--v-border-color), 0.12);
-  text-align: left;
-}
-.branch-table thead th {
-  font-weight: 700;
-  font-size: 0.76rem;
-  text-transform: uppercase;
-  letter-spacing: 0.03em;
-  color: rgba(var(--v-theme-on-surface), 0.6);
-}
 .branch-table tbody td:first-child {
   font-weight: 600;
 }

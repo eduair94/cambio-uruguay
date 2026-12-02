@@ -7,7 +7,7 @@
   -->
   <div class="pc-parts" data-testid="pc-parts">
     <div class="pc-parts__frame">
-      <table class="pc-parts__table cu-mobile-cards">
+      <VTable class="pc-parts__table cu-mobile-cards">
         <caption class="pc-parts__caption">
           {{
             caption
@@ -97,7 +97,7 @@
             </td>
           </tr>
         </tfoot>
-      </table>
+      </VTable>
     </div>
     <p class="pc-parts__note">
       Cada precio es la mediana de hoy: nueva, de las ofertas de Mercado Libre Uruguay y de tiendas
@@ -154,11 +154,6 @@ function cheapest(slug: string | null) {
   border: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
   border-radius: 12px;
 }
-.pc-parts__table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 0.875rem;
-}
 .pc-parts__caption {
   text-align: left;
   padding: 12px 12px 4px;
@@ -166,15 +161,7 @@ function cheapest(slug: string | null) {
 }
 .pc-parts__table th,
 .pc-parts__table td {
-  padding: 8px 12px;
-  border-top: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
-  text-align: left;
   vertical-align: top;
-}
-.pc-parts__table thead th {
-  font-size: 0.75rem;
-  font-weight: 600;
-  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
 }
 .pc-parts__piece {
   font-weight: 500;

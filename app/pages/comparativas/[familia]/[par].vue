@@ -57,71 +57,67 @@
               {{ family.intro }} Una diferencia menor a {{ TIE_MARGIN }} puntos se cuenta como
               empate: el puntaje es un juicio de investigación, no una medición al decimal.
             </p>
-            <div class="table-scroll">
-              <table class="comparativa-table cu-mobile-cards">
-                <thead>
-                  <tr>
-                    <th>Eje (peso)</th>
-                    <th>{{ pair.a.shortName }}</th>
-                    <th>{{ pair.b.shortName }}</th>
-                    <th>Gana</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr v-for="row in comparison.rows" :key="row.dimension.id">
-                    <td>{{ row.dimension.label }} ({{ row.dimension.weight }}%)</td>
-                    <td :data-label="pair.a.shortName">{{ row.a }}</td>
-                    <td :data-label="pair.b.shortName">{{ row.b }}</td>
-                    <td data-label="Gana">
-                      {{
-                        row.winner === 'tie'
-                          ? 'Empate'
-                          : row.winner === 'a'
-                            ? pair.a.shortName
-                            : pair.b.shortName
-                      }}
-                    </td>
-                  </tr>
-                  <tr v-if="pair.a.overall !== null && pair.b.overall !== null" class="total-row">
-                    <td>Puntaje general</td>
-                    <td :data-label="pair.a.shortName">{{ Math.round(pair.a.overall) }}</td>
-                    <td :data-label="pair.b.shortName">{{ Math.round(pair.b.overall) }}</td>
-                    <td data-label="Gana">
-                      {{
-                        comparison.overallWinner === 'tie'
-                          ? 'Empate'
-                          : comparison.overallWinner === 'a'
-                            ? pair.a.shortName
-                            : pair.b.shortName
-                      }}
-                    </td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
+            <VTable class="comparativa-table cu-mobile-cards">
+              <thead>
+                <tr>
+                  <th>Eje (peso)</th>
+                  <th>{{ pair.a.shortName }}</th>
+                  <th>{{ pair.b.shortName }}</th>
+                  <th>Gana</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-for="row in comparison.rows" :key="row.dimension.id">
+                  <td>{{ row.dimension.label }} ({{ row.dimension.weight }}%)</td>
+                  <td :data-label="pair.a.shortName">{{ row.a }}</td>
+                  <td :data-label="pair.b.shortName">{{ row.b }}</td>
+                  <td data-label="Gana">
+                    {{
+                      row.winner === 'tie'
+                        ? 'Empate'
+                        : row.winner === 'a'
+                          ? pair.a.shortName
+                          : pair.b.shortName
+                    }}
+                  </td>
+                </tr>
+                <tr v-if="pair.a.overall !== null && pair.b.overall !== null" class="total-row">
+                  <td>Puntaje general</td>
+                  <td :data-label="pair.a.shortName">{{ Math.round(pair.a.overall) }}</td>
+                  <td :data-label="pair.b.shortName">{{ Math.round(pair.b.overall) }}</td>
+                  <td data-label="Gana">
+                    {{
+                      comparison.overallWinner === 'tie'
+                        ? 'Empate'
+                        : comparison.overallWinner === 'a'
+                          ? pair.a.shortName
+                          : pair.b.shortName
+                    }}
+                  </td>
+                </tr>
+              </tbody>
+            </VTable>
           </section>
 
           <!-- Facts side by side -->
           <section class="mb-8">
             <h2 class="text-h5 font-weight-bold mb-3">Los datos, uno al lado del otro</h2>
-            <div class="table-scroll">
-              <table class="comparativa-table cu-mobile-cards">
-                <thead>
-                  <tr>
-                    <th>Dato</th>
-                    <th>{{ pair.a.shortName }}</th>
-                    <th>{{ pair.b.shortName }}</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr v-for="row in factRows" :key="row.label">
-                    <td>{{ row.label }}</td>
-                    <td :data-label="pair.a.shortName">{{ row.a }}</td>
-                    <td :data-label="pair.b.shortName">{{ row.b }}</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
+            <VTable class="comparativa-table cu-mobile-cards">
+              <thead>
+                <tr>
+                  <th>Dato</th>
+                  <th>{{ pair.a.shortName }}</th>
+                  <th>{{ pair.b.shortName }}</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-for="row in factRows" :key="row.label">
+                  <td>{{ row.label }}</td>
+                  <td :data-label="pair.a.shortName">{{ row.a }}</td>
+                  <td :data-label="pair.b.shortName">{{ row.b }}</td>
+                </tr>
+              </tbody>
+            </VTable>
           </section>
 
           <!-- Pros and cons -->
@@ -433,27 +429,9 @@ useHead({
   color: rgba(var(--v-theme-on-surface), 0.6);
 }
 
-.table-scroll {
-  overflow-x: auto;
-}
-.comparativa-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 0.92rem;
-}
 .comparativa-table th,
 .comparativa-table td {
-  padding: 10px 12px;
-  border-bottom: 1px solid rgba(var(--v-border-color), 0.12);
-  text-align: left;
   vertical-align: top;
-}
-.comparativa-table thead th {
-  font-weight: 700;
-  font-size: 0.76rem;
-  text-transform: uppercase;
-  letter-spacing: 0.03em;
-  color: rgba(var(--v-theme-on-surface), 0.6);
 }
 .comparativa-table tbody td:first-child {
   font-weight: 600;

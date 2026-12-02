@@ -16,6 +16,10 @@ import { describe, expect, it } from 'vitest'
  *   2. `border-<lado>-width: <2 px o más>`;
  *   3. `box-shadow: inset <2 px o más> 0 0 <color>`, la misma franja dibujada como sombra.
  *
+ * Y una cuarta, en la PLANTILLA, que apareció al medir producción después del primer barrido: la
+ * franja que dibuja la propia biblioteca, `<VAlert border="start">` (8 px del color del aviso).
+ * Había 21. Un aviso tonal ya dice qué es con su fondo, su ícono y su texto.
+ *
  * Lo que NO ve: una barra hecha con `::before` (había una, en los títulos de las herramientas) y
  * un `border-width` de cuatro valores. Si aparece una, se suma su patrón acá.
  *
@@ -31,11 +35,8 @@ import { describe, expect, it } from 'vitest'
  */
 const APP = join(__dirname, '..', '..')
 
-const KEEP: Record<string, number> = {
-  // La flecha de orden del encabezado: un chevron DIBUJADO con dos bordes de un `::after` de
-  // 6 px, no el borde de una celda (un glifo se leería en voz alta).
-  'components/TableTools.vue': 1,
-}
+// Vacío desde que se fue TableTools, cuya flecha de orden era un chevron dibujado con dos bordes.
+const KEEP: Record<string, number> = {}
 
 function sourceFiles(dir: string, extensions: RegExp): string[] {
   return readdirSync(dir, { withFileTypes: true }).flatMap(entry => {
@@ -97,18 +98,45 @@ describe('The No Side Tab Rule', () => {
     ).toBe(0)
   })
 
-  it('no queda ninguna fuera de KEEP', () => {
-    const files = [
-      ...['components', 'pages', 'layouts'].flatMap(dir => sourceFiles(join(APP, dir), /\.vue$/)),
-      ...sourceFiles(join(APP, 'assets', 'css'), /\.s?css$/),
-      join(APP, 'app.vue'),
-      join(APP, 'error.vue'),
-    ]
-    const found: Record<string, number> = {}
-    for (const file of files) {
-      const count = sideTabs(cssOf(file, readFileSync(file, 'utf8')))
-      if (count) found[relative(APP, file).replace(/\\/g, '/')] = count
-    }
-    expect(found).toEqual(KEEP)
-  })
+  // Los dos recorren el árbol entero (1.300 archivos): con el tiempo por defecto, una máquina
+  // ocupada los corta antes de que terminen de leer.
+  const WALK_TIMEOUT = 30_000
+
+  it(
+    'no queda ninguna fuera de KEEP',
+    () => {
+      const files = [
+        ...['components', 'pages', 'layouts'].flatMap(dir => sourceFiles(join(APP, dir), /\.vue$/)),
+        ...sourceFiles(join(APP, 'assets', 'css'), /\.s?css$/),
+        join(APP, 'app.vue'),
+        join(APP, 'error.vue'),
+      ]
+      const found: Record<string, number> = {}
+      for (const file of files) {
+        const count = sideTabs(cssOf(file, readFileSync(file, 'utf8')))
+        if (count) found[relative(APP, file).replace(/\\/g, '/')] = count
+      }
+      expect(found).toEqual(KEEP)
+    },
+    WALK_TIMEOUT
+  )
+
+  it(
+    'ninguna plantilla le pide la franja a Vuetify con la prop border',
+    () => {
+      const files = ['components', 'pages', 'layouts'].flatMap(dir =>
+        sourceFiles(join(APP, dir), /\.vue$/)
+      )
+      const found: string[] = []
+      for (const file of files) {
+        const source = readFileSync(file, 'utf8')
+        const template = source.slice(0, source.lastIndexOf('</template>') + 1)
+        if (/\s:?border="(?:start|end|left|right)"/.test(template)) {
+          found.push(relative(APP, file).replace(/\\/g, '/'))
+        }
+      }
+      expect(found).toEqual([])
+    },
+    WALK_TIMEOUT
+  )
 })

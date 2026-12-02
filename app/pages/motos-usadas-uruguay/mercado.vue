@@ -79,30 +79,14 @@
 
       <section v-if="report.brands.length" class="mb-10">
         <h2 class="text-h5 mb-3">Qué marcas tienen más avisos</h2>
-        <TableTools>
-          <VTable class="cu-mobile-cards" density="comfortable">
-            <thead>
-              <tr>
-                <th scope="col">Marca</th>
-                <th scope="col">Avisos</th>
-                <th scope="col">Parte de la oferta</th>
-                <th scope="col">Precio mediano</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr v-for="brand in topBrands" :key="brand.slug || brand.name">
-                <td data-label="" class="cu-cell-title">{{ brand.name }}</td>
-                <td data-label="Avisos">{{ brand.adverts.toLocaleString('es-UY') }}</td>
-                <td data-label="Parte de la oferta">
-                  {{ motoReportPercent(brand.adverts / report.adverts) }}
-                </td>
-                <td data-label="Precio mediano">
-                  {{ brand.medianUsd ? motoUsd(brand.medianUsd) : 'sin muestra' }}
-                </td>
-              </tr>
-            </tbody>
-          </VTable>
-        </TableTools>
+        <DataTableTools :headers="brandHeaders" :items="topBrands">
+          <template #item.share="{ item: brand }">
+            {{ motoReportPercent(brand.adverts / report.adverts) }}
+          </template>
+          <template #item.medianUsd="{ item: brand }">
+            {{ brand.medianUsd ? motoUsd(brand.medianUsd) : 'sin muestra' }}
+          </template>
+        </DataTableTools>
         <p class="text-body-2 text-medium-emphasis report-note">
           La mediana de una marca mezcla todas sus cilindradas y todos sus años: sirve para ubicarla
           frente a las demás, no para tasar una moto. Para eso está
@@ -229,6 +213,7 @@ import {
   motoUsd,
 } from '~/utils/motos'
 import { MOTO_VALUATION_PATH } from '~/utils/motoValuation'
+import type { DataTableToolsHeader } from '~/utils/tableTools'
 import {
   MOTO_REPORT_NO_DATA_LABEL,
   MOTO_REPORT_PATH,
@@ -249,6 +234,22 @@ const report = computed(() => data.value ?? null)
 const advertsLabel = computed(() => (report.value?.adverts ?? 0).toLocaleString('es-UY'))
 const dateLabel = computed(() => motoLongDate(report.value?.generatedAt))
 const topBrands = computed(() => (report.value?.brands ?? []).slice(0, 20))
+
+const brandHeaders: DataTableToolsHeader<(typeof topBrands.value)[number]>[] = [
+  { title: 'Marca', key: 'name', cellProps: { class: 'cu-cell-title' } },
+  { title: 'Avisos', key: 'adverts', text: brand => brand.adverts.toLocaleString('es-UY') },
+  {
+    title: 'Parte de la oferta',
+    key: 'share',
+    text: brand => motoReportPercent(brand.adverts / (report.value?.adverts ?? 0)),
+    sortValue: brand => brand.adverts,
+  },
+  {
+    title: 'Precio mediano',
+    key: 'medianUsd',
+    text: brand => (brand.medianUsd ? motoUsd(brand.medianUsd) : 'sin muestra'),
+  },
+]
 const depreciation = computed(() => motoReportDepreciationEdges(report.value?.depreciation ?? []))
 
 /** El tramo de cilindrada con más avisos: el número que resume la composición en una línea. */

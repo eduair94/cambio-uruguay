@@ -37,24 +37,22 @@
               La edad mínima para trabajar son 15 años. Antes de esa edad el trabajo está prohibido,
               salvo una excepción que el INAU autoriza caso por caso.
             </p>
-            <div class="table-scroll">
-              <table class="teen-table cu-mobile-cards">
-                <thead>
-                  <tr>
-                    <th>Edad</th>
-                    <th>Qué podés hacer</th>
-                    <th>Con qué condición</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr v-for="rule in ageRules" :key="rule.age">
-                    <td>{{ rule.age }}</td>
-                    <td data-label="Qué podés hacer">{{ rule.allowed }}</td>
-                    <td data-label="Condición">{{ rule.condition }}</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
+            <VTable class="teen-table cu-mobile-cards">
+              <thead>
+                <tr>
+                  <th>Edad</th>
+                  <th>Qué podés hacer</th>
+                  <th>Con qué condición</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-for="rule in ageRules" :key="rule.age">
+                  <td>{{ rule.age }}</td>
+                  <td data-label="Qué podés hacer">{{ rule.allowed }}</td>
+                  <td data-label="Condición">{{ rule.condition }}</td>
+                </tr>
+              </tbody>
+            </VTable>
           </section>
 
           <!-- 2. El carné -->
@@ -94,22 +92,20 @@
           <!-- 3. Límites de la jornada -->
           <section class="mb-8">
             <h2 class="text-h5 font-weight-bold mb-3">Cuánto podés trabajar</h2>
-            <div class="table-scroll">
-              <table class="teen-table cu-mobile-cards">
-                <thead>
-                  <tr>
-                    <th>Regla</th>
-                    <th>Detalle</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr v-for="limit in limits" :key="limit.rule">
-                    <td>{{ limit.rule }}</td>
-                    <td data-label="Detalle">{{ limit.detail }}</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
+            <VTable class="teen-table cu-mobile-cards">
+              <thead>
+                <tr>
+                  <th>Regla</th>
+                  <th>Detalle</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-for="limit in limits" :key="limit.rule">
+                  <td>{{ limit.rule }}</td>
+                  <td data-label="Detalle">{{ limit.detail }}</td>
+                </tr>
+              </tbody>
+            </VTable>
           </section>
 
           <!-- 4. Trabajos prohibidos -->
@@ -371,27 +367,9 @@ useHead({
   min-height: 3.25rem;
 }
 
-.table-scroll {
-  overflow-x: auto;
-}
-.teen-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 0.92rem;
-}
 .teen-table th,
 .teen-table td {
-  padding: 10px 12px;
-  border-bottom: 1px solid rgba(var(--v-border-color), 0.12);
-  text-align: left;
   vertical-align: top;
-}
-.teen-table thead th {
-  font-weight: 700;
-  font-size: 0.76rem;
-  text-transform: uppercase;
-  letter-spacing: 0.03em;
-  color: rgba(var(--v-theme-on-surface), 0.6);
 }
 .teen-table tbody td:first-child {
   font-weight: 600;

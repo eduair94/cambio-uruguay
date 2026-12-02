@@ -265,39 +265,16 @@
     </p>
 
     <div class="table-wrap mb-2">
-      <TableTools>
-        <VTable class="cu-mobile-cards cu-stack-md cu-roomy">
-          <thead>
-            <tr>
-              <th>Departamento</th>
-              <th>Dónde hay plazas</th>
-              <th>Qué es</th>
-              <th>Inscripción</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="hogar in STUDENT_HOGARES" :key="hogar.department">
-              <td data-label="Departamento">
-                <a :href="hogar.url" target="_blank" rel="noopener noreferrer">
-                  {{ hogar.department }}
-                </a>
-                <VChip
-                  v-if="!hogar.verified"
-                  size="x-small"
-                  variant="tonal"
-                  color="warning"
-                  class="ml-1"
-                >
-                  a confirmar
-                </VChip>
-              </td>
-              <td data-label="Dónde hay plazas">{{ hogar.where }}</td>
-              <td data-label="Qué es" class="text-body-2 cu-cell-prose">{{ hogar.detail }}</td>
-              <td data-label="Inscripción" class="text-body-2 cu-cell-prose">{{ hogar.window }}</td>
-            </tr>
-          </tbody>
-        </VTable>
-      </TableTools>
+      <DataTableTools :headers="hogarHeaders" :items="STUDENT_HOGARES" class="cu-roomy">
+        <template #item.department="{ item: hogar }">
+          <a :href="hogar.url" target="_blank" rel="noopener noreferrer">
+            {{ hogar.department }}
+          </a>
+          <VChip v-if="!hogar.verified" size="x-small" variant="tonal" color="warning" class="ml-1">
+            a confirmar
+          </VChip>
+        </template>
+      </DataTableTools>
     </div>
 
     <!-- Pension vs rent -->
@@ -459,8 +436,31 @@ import {
   STUDENT_HOUSING_VS_RENT,
   type StudentHousingFit,
   type StudentHousingInput,
+  type StudentHogar,
   type StudentHousingRouteKind,
 } from '~/utils/studentHousing'
+import type { DataTableToolsHeader } from '~/utils/tableTools'
+
+const hogarHeaders: DataTableToolsHeader<StudentHogar>[] = [
+  {
+    title: 'Departamento',
+    key: 'department',
+    text: hogar => (hogar.verified ? hogar.department : `${hogar.department} a confirmar`),
+  },
+  { title: 'Dónde hay plazas', key: 'where' },
+  {
+    title: 'Qué es',
+    key: 'detail',
+    sortable: false,
+    cellProps: { class: 'text-body-2 cu-cell-prose' },
+  },
+  {
+    title: 'Inscripción',
+    key: 'window',
+    sortable: false,
+    cellProps: { class: 'text-body-2 cu-cell-prose' },
+  },
+]
 
 const localePath = useLocalePath()
 

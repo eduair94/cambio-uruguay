@@ -105,7 +105,7 @@ FAMILY: Sólo español, como el directorio de computadoras: el canonical es lite
     >
       <h2 :id="table.id" class="pc-anchor">{{ table.title }}</h2>
       <div class="pc-frame">
-        <table class="pc-table cu-mobile-cards">
+        <VTable class="pc-table cu-mobile-cards">
           <thead>
             <tr>
               <th scope="col">Pieza</th>
@@ -178,7 +178,7 @@ FAMILY: Sólo español, como el directorio de computadoras: el canonical es lite
               </td>
             </tr>
           </tbody>
-        </table>
+        </VTable>
       </div>
     </section>
 
@@ -490,23 +490,9 @@ useHead(() => ({
   border: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
   border-radius: 12px;
 }
-.pc-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 0.875rem;
-}
 .pc-table th,
 .pc-table td {
-  padding: 8px 12px;
-  text-align: left;
   vertical-align: top;
-  border-top: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
-}
-.pc-table thead th {
-  border-top: 0;
-  font-size: 0.75rem;
-  font-weight: 600;
-  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
 }
 .pc-table__name {
   font-weight: 600;

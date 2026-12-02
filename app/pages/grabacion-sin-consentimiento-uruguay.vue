@@ -126,44 +126,42 @@
           <section id="plataformas" class="mb-8">
             <h2 class="text-h5 font-weight-bold mb-3">{{ t('reportedNothingHeading') }}</h2>
             <p class="text-body-1 rec-prose mb-4">{{ t('reportedNothingAnswer') }}</p>
-            <div class="table-scroll">
-              <table class="rec-table cu-mobile-cards">
-                <thead>
-                  <tr>
-                    <th>Plataforma</th>
-                    <th>El botón de la app</th>
-                    <th>El formulario que corresponde</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr v-for="platform in platforms" :key="platform.id">
-                    <td>{{ platform.name }}</td>
-                    <td data-label="El botón de la app">{{ platform.inApp }}</td>
-                    <td data-label="El formulario que corresponde">
-                      <a
-                        :href="platform.formUrl"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        class="rec-link"
-                        :data-cta="`recording_form_${platform.id}`"
-                        :aria-label="`Formulario de privacidad de ${platform.name}`"
-                      >
-                        Formulario de privacidad
-                      </a>
-                      <span class="d-block text-caption text-medium-emphasis">
-                        Te pide: {{ platform.asks }}
-                      </span>
-                      <span
-                        v-if="platform.timeframe"
-                        class="d-block text-caption text-medium-emphasis mt-1"
-                      >
-                        {{ platform.timeframe }}
-                      </span>
-                    </td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
+            <VTable class="rec-table cu-mobile-cards">
+              <thead>
+                <tr>
+                  <th>Plataforma</th>
+                  <th>El botón de la app</th>
+                  <th>El formulario que corresponde</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-for="platform in platforms" :key="platform.id">
+                  <td>{{ platform.name }}</td>
+                  <td data-label="El botón de la app">{{ platform.inApp }}</td>
+                  <td data-label="El formulario que corresponde">
+                    <a
+                      :href="platform.formUrl"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="rec-link"
+                      :data-cta="`recording_form_${platform.id}`"
+                      :aria-label="`Formulario de privacidad de ${platform.name}`"
+                    >
+                      Formulario de privacidad
+                    </a>
+                    <span class="d-block text-caption text-medium-emphasis">
+                      Te pide: {{ platform.asks }}
+                    </span>
+                    <span
+                      v-if="platform.timeframe"
+                      class="d-block text-caption text-medium-emphasis mt-1"
+                    >
+                      {{ platform.timeframe }}
+                    </span>
+                  </td>
+                </tr>
+              </tbody>
+            </VTable>
             <p class="text-body-2 rec-prose mt-4 mb-0">{{ otherPlatforms }}</p>
             <VAlert type="info" variant="tonal" density="comfortable" class="mt-4">
               <p class="mb-0 text-body-2">
@@ -180,29 +178,27 @@
               El de arriba es el que más se pierde: tres meses alcanzan para discutir con un buzón
               de soporte y quedarse sin vía penal sin haberse enterado de que existía.
             </p>
-            <div class="table-scroll">
-              <table class="rec-table cu-mobile-cards">
-                <thead>
-                  <tr>
-                    <th>Qué corre</th>
-                    <th>Plazo</th>
-                    <th>Si se vence</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr v-for="(deadline, i) in deadlines" :key="i">
-                    <td>
-                      {{ deadline.what }}
-                      <span class="d-block text-caption text-medium-emphasis">
-                        {{ deadline.from }}
-                      </span>
-                    </td>
-                    <td data-label="Plazo" class="rec-term">{{ deadline.term }}</td>
-                    <td data-label="Si se vence">{{ deadline.expires }}</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
+            <VTable class="rec-table cu-mobile-cards">
+              <thead>
+                <tr>
+                  <th>Qué corre</th>
+                  <th>Plazo</th>
+                  <th>Si se vence</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-for="(deadline, i) in deadlines" :key="i">
+                  <td>
+                    {{ deadline.what }}
+                    <span class="d-block text-caption text-medium-emphasis">
+                      {{ deadline.from }}
+                    </span>
+                  </td>
+                  <td data-label="Plazo" class="rec-term">{{ deadline.term }}</td>
+                  <td data-label="Si se vence">{{ deadline.expires }}</td>
+                </tr>
+              </tbody>
+            </VTable>
           </section>
 
           <!-- 5. Paso a paso -->
@@ -356,49 +352,44 @@
           <!-- 7. Dónde se denuncia -->
           <section id="donde-denunciar" class="mb-8">
             <h2 class="text-h5 font-weight-bold mb-3">Dónde se denuncia si no lo bajan</h2>
-            <div class="table-scroll">
-              <table class="rec-table cu-mobile-cards">
-                <thead>
-                  <tr>
-                    <th>Organismo</th>
-                    <th>Para qué</th>
-                    <th>Cómo</th>
-                    <th>Costo</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr v-for="channel in channels" :key="channel.id">
-                    <td>
-                      <a
-                        :href="channel.url"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        class="rec-link"
-                      >
-                        {{ channel.authority }}
-                      </a>
-                      <span
-                        v-if="channel.contact"
-                        class="d-block text-caption text-medium-emphasis"
-                      >
-                        {{ channel.contact }}
-                      </span>
-                    </td>
-                    <td data-label="Para qué">{{ channel.scope }}</td>
-                    <td data-label="Cómo">{{ channel.how }}</td>
-                    <td data-label="Costo">
-                      {{ channel.free ? 'Sin costo' : 'Con costo' }}
-                      <span
-                        v-if="channel.needsLawyer"
-                        class="d-block text-caption text-medium-emphasis"
-                      >
-                        Necesitás abogado
-                      </span>
-                    </td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
+            <VTable class="rec-table cu-mobile-cards">
+              <thead>
+                <tr>
+                  <th>Organismo</th>
+                  <th>Para qué</th>
+                  <th>Cómo</th>
+                  <th>Costo</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-for="channel in channels" :key="channel.id">
+                  <td>
+                    <a
+                      :href="channel.url"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="rec-link"
+                    >
+                      {{ channel.authority }}
+                    </a>
+                    <span v-if="channel.contact" class="d-block text-caption text-medium-emphasis">
+                      {{ channel.contact }}
+                    </span>
+                  </td>
+                  <td data-label="Para qué">{{ channel.scope }}</td>
+                  <td data-label="Cómo">{{ channel.how }}</td>
+                  <td data-label="Costo">
+                    {{ channel.free ? 'Sin costo' : 'Con costo' }}
+                    <span
+                      v-if="channel.needsLawyer"
+                      class="d-block text-caption text-medium-emphasis"
+                    >
+                      Necesitás abogado
+                    </span>
+                  </td>
+                </tr>
+              </tbody>
+            </VTable>
           </section>
 
           <!-- 8. Lo que no va a pasar -->
@@ -762,27 +753,9 @@ useHead(() => ({
   min-height: 3.25rem;
 }
 
-.table-scroll {
-  overflow-x: auto;
-}
-.rec-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 0.92rem;
-}
 .rec-table th,
 .rec-table td {
-  padding: 10px 12px;
-  border-bottom: 1px solid rgba(var(--v-border-color), 0.12);
-  text-align: left;
   vertical-align: top;
-}
-.rec-table thead th {
-  font-weight: 700;
-  font-size: 0.76rem;
-  text-transform: uppercase;
-  letter-spacing: 0.03em;
-  color: rgba(var(--v-theme-on-surface), 0.6);
 }
 .rec-table tbody td:first-child {
   font-weight: 600;

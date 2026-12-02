@@ -106,7 +106,7 @@
         <VExpansionPanel value="summary">
           <VExpansionPanelTitle>{{ t('summary') }}</VExpansionPanelTitle>
           <VExpansionPanelText>
-            <table class="table cu-mobile-cards">
+            <VTable class="table cu-mobile-cards" density="compact">
               <thead>
                 <tr>
                   <th scope="col">{{ t('attribute') }}</th>
@@ -125,7 +125,7 @@
                   <td :data-label="t('verdict')">{{ verdictLabel(item.verdict) }}</td>
                 </tr>
               </tbody>
-            </table>
+            </VTable>
           </VExpansionPanelText>
         </VExpansionPanel>
         <VExpansionPanel v-if="impact.joint" value="joint">
@@ -139,7 +139,7 @@
                 })
               }}
             </p>
-            <table class="table cu-mobile-cards">
+            <VTable class="table cu-mobile-cards" density="compact">
               <thead>
                 <tr>
                   <th scope="col">{{ t('attribute') }}</th>
@@ -156,7 +156,7 @@
                   </td>
                 </tr>
               </tbody>
-            </table>
+            </VTable>
           </VExpansionPanelText>
         </VExpansionPanel>
         <VExpansionPanel value="zones">
@@ -444,21 +444,12 @@ svg {
   margin-top: 12px;
 }
 .table {
-  width: 100%;
   max-width: 760px;
-  border-collapse: collapse;
-  font-size: 0.875rem;
   margin-bottom: 8px;
 }
 .table th,
 .table td {
-  padding: 6px 8px;
-  text-align: left;
-  border-bottom: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
   font-variant-numeric: tabular-nums;
-}
-.table thead th {
-  font-weight: 600;
 }
 .table__name {
   font-weight: 500;
