@@ -67,8 +67,11 @@
       <div class="quick-view__scroll">
         <div class="quick-view__media">
           <div ref="galleryEl" class="quick-view__gallery" :aria-label="t('photos')">
+            <!-- Uno nuevo por aviso: al cambiarle las fotos, VWindow conservaba la selección
+                 anterior y un aviso abría en su sexta foto. -->
             <VWindow
               v-if="pictures.length"
+              :key="title + position"
               v-model="photo"
               :show-arrows="compact || pictures.length < 2 ? false : 'hover'"
               class="quick-view__window"
@@ -159,10 +162,11 @@
           append-icon="mdi-open-in-new"
           data-testid="quick-view-external"
         >
-          {{ externalLabel }}
+          <!-- En el celular el botón es de medio ancho: «Ver en Facebook Marketplace» ocupaba tres renglones. -->
+          {{ compact ? t('original') : externalLabel }}
         </VBtn>
         <VBtn :to="detailTo" color="primary" data-testid="quick-view-detail">
-          {{ t('detail') }}
+          {{ compact ? t('detailShort') : t('detail') }}
         </VBtn>
       </footer>
     </div>
@@ -243,6 +247,8 @@ const { t, locale } = useI18n({
       photoOf: 'Foto {n} de {total}: {title}',
       loading: 'Cargando las fotos del aviso',
       detail: 'Ver ficha completa',
+      detailShort: 'Ver ficha',
+      original: 'Aviso original',
     },
     en: {
       close: 'Close',
@@ -255,6 +261,8 @@ const { t, locale } = useI18n({
       photoOf: 'Photo {n} of {total}: {title}',
       loading: 'Loading the listing photos',
       detail: 'See full listing',
+      detailShort: 'Full listing',
+      original: 'Original listing',
     },
     pt: {
       close: 'Fechar',
@@ -267,6 +275,8 @@ const { t, locale } = useI18n({
       photoOf: 'Foto {n} de {total}: {title}',
       loading: 'Carregando as fotos do anúncio',
       detail: 'Ver anúncio completo',
+      detailShort: 'Ver anúncio',
+      original: 'Anúncio original',
     },
   },
 })
@@ -299,7 +309,8 @@ function onArrow(event: KeyboardEvent, direction: 'prev' | 'next') {
 <style scoped>
 .quick-view {
   display: grid;
-  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  /* Mitad y mitad: con la galería más ancha los dos botones del pie no entraban en un renglón. */
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   grid-template-rows: auto minmax(0, 1fr) auto;
   grid-template-areas:
     'media bar'
@@ -382,7 +393,8 @@ function onArrow(event: KeyboardEvent, direction: 'prev' | 'next') {
   gap: 8px;
   padding: 12px;
   overflow-x: auto;
-  scrollbar-width: thin;
+  /* Se desliza con el dedo o la rueda; la barra gris sobre el fondo oscuro sólo ensuciaba. */
+  scrollbar-width: none;
 }
 /* Un VBtn sin su caja: la miniatura es la foto, con el borde de la elegida. */
 .quick-view__thumb.v-btn {
@@ -501,11 +513,12 @@ function onArrow(event: KeyboardEvent, direction: 'prev' | 'next') {
   font-variant-numeric: tabular-nums;
   overflow-wrap: anywhere;
 }
+/* En escritorio cada botón mide su texto («Ver en Mercado Libre» partía en dos renglones). */
 .quick-view__actions {
   grid-area: actions;
-  display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: 1fr;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
   gap: 8px;
   padding: 12px 20px;
   border-top: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
@@ -547,6 +560,9 @@ function onArrow(event: KeyboardEvent, direction: 'prev' | 'next') {
   aspect-ratio: 4 / 3;
 }
 .quick-view--compact .quick-view__actions {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
   padding: 12px 16px calc(12px + env(safe-area-inset-bottom, 0px));
 }
 </style>
@@ -571,5 +587,10 @@ function onArrow(event: KeyboardEvent, direction: 'prev' | 'next') {
   .quick-view-dialog > .v-overlay__content {
     transition: none !important;
   }
+}
+/* El diálogo recibe el foco para atraparlo adentro; el anillo visible es el de cada control,
+   no un rectángulo alrededor de la tarjeta redondeada. */
+.quick-view-dialog > .v-overlay__content:focus-visible {
+  outline: none;
 }
 </style>

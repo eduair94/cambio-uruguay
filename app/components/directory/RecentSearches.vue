@@ -102,15 +102,15 @@ const { t } = useI18n({
   line-height: 1.4;
 }
 /*
- * Una tira que se desliza de costado: en el celular entran una tarjeta y media y se ve que hay
- * más. Sale hasta el borde de la pantalla (margen negativo = el padding del contenedor) para que
- * el deslizamiento no corte las tarjetas a 16 px del borde.
+ * Una tira que se desliza de costado: en el celular entran una tarjeta y media, y la cortada dice
+ * que hay más. Queda dentro de la columna de contenido: los directorios no tienen todos el mismo
+ * margen lateral, y un sangrado fijo la desalineaba de las tarjetas de abajo (28 px en autos).
  */
 .recent-searches__strip {
   display: flex;
   gap: 8px;
-  margin: 0 -16px;
-  padding: 0 16px 4px;
+  margin: 0;
+  padding: 0 0 4px;
   list-style: none;
   overflow-x: auto;
   overscroll-behavior-x: contain;
@@ -154,12 +154,5 @@ const { t } = useI18n({
   font-size: 0.75rem;
   color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
   font-variant-numeric: tabular-nums;
-}
-@media (min-width: 960px) {
-  /* En la columna de resultados no hay borde de pantalla con el que alinear. */
-  .recent-searches__strip {
-    margin: 0;
-    padding: 0 0 4px;
-  }
 }
 </style>
