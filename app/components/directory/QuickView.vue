@@ -86,14 +86,14 @@
                   :loading="index === 0 ? 'eager' : 'lazy'"
                   @error="markFailed(url)"
                 />
-                <span v-else class="quick-view__nophoto"
-                  ><VIcon icon="mdi-image-off-outline" size="48"
-                /></span>
+                <span v-else class="quick-view__nophoto">
+                  <VIcon icon="mdi-image-off-outline" size="48" />
+                </span>
               </VWindowItem>
             </VWindow>
-            <span v-else class="quick-view__nophoto"
-              ><VIcon icon="mdi-car-outline" size="56"
-            /></span>
+            <span v-else class="quick-view__nophoto">
+              <VIcon icon="mdi-car-outline" size="56" />
+            </span>
             <span v-if="pictures.length > 1" class="quick-view__counter">
               {{ photo + 1 }} / {{ pictures.length }}
             </span>

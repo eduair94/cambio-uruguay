@@ -290,7 +290,7 @@ export function takeStoredFeedSnapshot<T>(
   startPage: number,
   now: number
 ): FeedSnapshot<T> | null {
-  let raw: string | null = null
+  let raw: string | null
   try {
     raw = window.sessionStorage.getItem(STORAGE_PREFIX + feedId)
   } catch {
