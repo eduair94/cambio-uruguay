@@ -266,7 +266,8 @@ export interface CarsQuery {
   l100Max: number | null
   priceMin: number | null
   priceMax: number | null
-  fuel: PublicCarFuel | ''
+  /** Uno o varios: «eléctrico o híbrido». En la URL, separados por coma. */
+  fuel: PublicCarFuel[]
   transmission: PublicCarTransmission | ''
   /** Carrocería: sedán, SUV, pick-up… Ver CAR_BODY_TYPES. */
   body: PublicCarBodyType | ''
@@ -353,7 +354,8 @@ export interface CarSubjectFilters {
   priceMax: number | null
   yearMin: number | null
   kmMax: number | null
-  fuel: PublicCarFuel | ''
+  /** Uno o varios, como en el directorio. */
+  fuel: PublicCarFuel[]
   transmission: PublicCarTransmission | ''
   /** Carrocería: sedán, SUV, pick-up… Ver CAR_BODY_TYPES. */
   body: PublicCarBodyType | ''
@@ -409,6 +411,21 @@ function oneOf<T extends string>(value: unknown, allowed: readonly T[]): T | '' 
   return (allowed as readonly string[]).includes(raw) ? (raw as T) : ''
 }
 
+/**
+ * Una lista de la URL: `fuel=electrico,hibrido` o `fuel=electrico&fuel=hibrido`. Sólo valores
+ * conocidos, sin repetir y en el orden de `allowed`, así dos URLs con la misma elección dan la
+ * misma consulta (y la misma clave de caché).
+ */
+function listOf<T extends string>(value: unknown, allowed: readonly T[]): T[] {
+  const raw = (Array.isArray(value) ? value : [value])
+    .filter((item): item is string => typeof item === 'string')
+    .join(',')
+    .slice(0, 120)
+    .split(',')
+    .map(item => item.trim())
+  return allowed.filter(item => raw.includes(item))
+}
+
 /** Un interruptor de la URL: sólo "1" lo prende, para que `?priceDrop=0` no encienda nada. */
 function flag(value: unknown): boolean {
   return text(value, 4) === '1'
@@ -430,7 +447,7 @@ export function normalizeCarsQuery(input: Record<string, unknown>): CarsQuery {
     l100Max: integer(input.l100Max, 1, 30),
     priceMin: integer(input.priceMin, 1, 1_000_000),
     priceMax: integer(input.priceMax, 1, 1_000_000),
-    fuel: oneOf(input.fuel, CAR_FUELS),
+    fuel: listOf(input.fuel, CAR_FUELS),
     transmission: oneOf(input.transmission, CAR_TRANSMISSIONS),
     body: oneOf(input.body, CAR_BODY_TYPES),
     doors: integer(input.doors, 1, 9),
@@ -450,10 +467,12 @@ export function normalizeCarsQuery(input: Record<string, unknown>): CarsQuery {
 export function carsQueryParams(query: CarsQuery): Record<string, string> {
   const params: Record<string, string> = {}
   for (const [key, value] of Object.entries(query)) {
-    if (value === '' || value === null || value === false) continue
+    if (value === null || value === false) continue
     if (key === 'sort' && value === 'recent') continue
     if (key === 'page' && value === 1) continue
-    params[key] = value === true ? '1' : String(value)
+    // Una lista viaja separada por coma; vacía, como un campo vacío, no viaja.
+    const text = value === true ? '1' : String(value)
+    if (text) params[key] = text
   }
   return params
 }
@@ -500,7 +519,7 @@ export function carsMatch(query: CarsQuery, now: Date, freshDays: number): Recor
       ...(query.priceMax !== null ? { $lte: query.priceMax } : {}),
     }
   }
-  if (query.fuel) match.fuel = query.fuel
+  if (query.fuel.length) match.fuel = query.fuel.length === 1 ? query.fuel[0] : { $in: query.fuel }
   if (query.transmission) match.transmission = query.transmission
   if (query.body) match['body.type'] = query.body
   if (query.doors !== null) match.doors = query.doors
@@ -542,7 +561,7 @@ export function normalizeCarSubjectFilters(input: Record<string, unknown>): CarS
     priceMax: integer(input.priceMax, 1, 1_000_000),
     yearMin: integer(input.yearMin, 1950, 2100),
     kmMax: integer(input.kmMax, 1, 1_000_000),
-    fuel: oneOf(input.fuel, CAR_FUELS),
+    fuel: listOf(input.fuel, CAR_FUELS),
     transmission: oneOf(input.transmission, CAR_TRANSMISSIONS),
     body: oneOf(input.body, CAR_BODY_TYPES),
     l100Max: integer(input.l100Max, 1, 30),
@@ -555,7 +574,7 @@ export const carSubjectDraft = (filters: CarSubjectFilters): CarSubjectDraft => 
   priceMax: filters.priceMax?.toString() ?? '',
   yearMin: filters.yearMin?.toString() ?? '',
   kmMax: filters.kmMax?.toString() ?? '',
-  fuel: filters.fuel,
+  fuel: filters.fuel.join(','),
   transmission: filters.transmission,
   body: filters.body,
   l100Max: filters.l100Max?.toString() ?? '',
@@ -568,7 +587,7 @@ export function carSubjectMatches(subject: PublicCarListing, filters: CarSubject
   if (filters.priceMax !== null && subject.priceUsd > filters.priceMax) return false
   if (filters.yearMin !== null && subject.year < filters.yearMin) return false
   if (filters.kmMax !== null && (subject.km === null || subject.km > filters.kmMax)) return false
-  if (filters.fuel && subject.fuel !== filters.fuel) return false
+  if (filters.fuel.length && !(subject.fuel && filters.fuel.includes(subject.fuel))) return false
   if (filters.transmission && subject.transmission !== filters.transmission) return false
   if (filters.body && subject.body?.type !== filters.body) return false
   if (
@@ -614,9 +633,11 @@ export function normalizeCarOpportunityQuery(input: Record<string, unknown>): Ca
 export function carOpportunityQueryParams(query: CarOpportunityQuery): Record<string, string> {
   const params: Record<string, string> = {}
   for (const [key, value] of Object.entries(query)) {
-    if (value === '' || value === null || (key === 'page' && value === 1)) continue
+    if (value === null || (key === 'page' && value === 1)) continue
     if (key === 'sort' && value === 'gap') continue
-    params[key] = String(value)
+    // Una lista vacía (`fuel: []`) da '' y no viaja.
+    const text = String(value)
+    if (text) params[key] = text
   }
   return params
 }
@@ -799,7 +820,9 @@ export function carsFilterChips(
 
   if (query.kmMax) add('kmMax', `Hasta ${query.kmMax.toLocaleString('es-UY')} km`, ['kmMax'])
   if (query.l100Max) add('l100Max', `Hasta ${query.l100Max} L/100 km`, ['l100Max'])
-  if (query.fuel) add('fuel', CAR_FUEL_LABELS[query.fuel], ['fuel'])
+  // Un chip por la elección entera: «Eléctrico o Híbrido» se saca de una vez.
+  if (query.fuel.length)
+    add('fuel', query.fuel.map(fuel => CAR_FUEL_LABELS[fuel]).join(' o '), ['fuel'])
   if (query.transmission)
     add('transmission', CAR_TRANSMISSION_LABELS[query.transmission], ['transmission'])
   if (query.doors) add('doors', `${query.doors} puertas`, ['doors'])

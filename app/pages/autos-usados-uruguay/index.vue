@@ -66,8 +66,14 @@
           @clear="update(normalizeCarsQuery({ sort: query.sort }))"
         />
         <div class="d-flex flex-wrap align-center justify-space-between ga-3 mb-4">
-          <h2 id="cars-results" class="text-h6 mb-0 cars-anchor">
-            {{ data ? `${data.total.toLocaleString('es-UY')} avisos` : 'Avisos' }}
+          <h2 id="cars-results" class="text-h6 mb-0 cars-anchor" aria-live="polite">
+            {{
+              searching
+                ? 'Buscando avisos…'
+                : data
+                  ? `${data.total.toLocaleString('es-UY')} avisos`
+                  : 'Avisos'
+            }}
           </h2>
           <div class="d-flex align-center ga-3">
             <RentalAlertButton
@@ -94,11 +100,23 @@
         <VAlert v-if="error" type="warning" variant="outlined" class="mb-4">
           El directorio se está actualizando. Probá de nuevo en unos minutos.
         </VAlert>
+        <!--
+          Mientras llega la respuesta de los filtros nuevos, lo que hay en pantalla es de la búsqueda
+          ANTERIOR: se atenúa y no se afirma nada de ella. Sin esto, cambiar de filtro mostraba un
+          segundo los autos (o el «No hay avisos») de la búsqueda de antes bajo los chips nuevos.
+        -->
+        <VProgressLinear v-if="searching" indeterminate color="primary" class="mb-4" />
         <p v-else-if="data && !data.items.length" class="text-body-1">
           No hay avisos con esos filtros. Probá ampliar el año, el precio o los kilómetros.
         </p>
 
-        <div v-if="data?.items.length" ref="resultsList" class="cars-grid">
+        <div
+          v-if="data?.items.length"
+          ref="resultsList"
+          class="cars-grid"
+          :class="{ 'cars-grid--stale': searching }"
+          :aria-busy="searching"
+        >
           <FeedEdge :feed="feed" edge="top" />
           <template v-for="(car, index) in feed.items" :key="car.key">
             <FeedAd :index="index" :feed="feed" />
@@ -276,10 +294,18 @@ declareFollowUpAlert(() => ({
 // El mercado en números sale del MISMO informe que /mercado-de-autos-usados-uruguay, en paralelo
 // con el catálogo y con un tope corto: si tarda o falla, el bloque no se dibuja y la lista sí.
 // `transform` deja en el payload sólo el resumen (unos 3 KB), no el informe entero.
+/** La consulta como texto: la misma búsqueda da la misma clave, la página incluida. */
+const queryKey = (value: CarsQuery) => JSON.stringify(carsQueryParams(value))
 const [{ data, error }, { data: marketSummary }] = await Promise.all([
   useAsyncData(
     'cars-directory',
-    () => $fetch<CarsResponse>('/api/cars', { query: carsQueryParams(query.value) }),
+    () => {
+      // La clave se toma al PEDIR, no al recibir: es la de la búsqueda que trae esta respuesta.
+      const requested = queryKey(query.value)
+      return $fetch<CarsResponse>('/api/cars', { query: carsQueryParams(query.value) }).then(
+        response => ({ ...response, requested })
+      )
+    },
     { watch: [query] }
   ),
   useAsyncData(
@@ -289,6 +315,11 @@ const [{ data, error }, { data: marketSummary }] = await Promise.all([
     { transform: carsDirectorySummary }
   ),
 ])
+
+/** Lo que está en pantalla es de otra búsqueda: la de ahora todavía no llegó. */
+const searching = computed(
+  () => !!data.value && !error.value && data.value.requested !== queryKey(query.value)
+)
 
 /** Sólo junto a un catálogo de la misma época: las dos fechas vienen del payload. */
 const market = computed(() =>
@@ -423,6 +454,11 @@ useHead({
     grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
     gap: 16px;
   }
+}
+.cars-grid--stale {
+  opacity: 0.5;
+  pointer-events: none;
+  transition: opacity 150ms ease-out;
 }
 .cars-sort {
   max-width: 240px;

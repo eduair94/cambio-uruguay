@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import {
   DEFAULT_LIST_MODE,
   FEED_SNAPSHOT_TTL_MS,
@@ -12,8 +12,10 @@ import {
   feedSpacerHeight,
   feedWindowPages,
   normalizeListMode,
+  persistFeedSnapshot,
   saveFeedSnapshot,
   takeFeedSnapshot,
+  takeStoredFeedSnapshot,
   type FeedSnapshot,
 } from '../../utils/infiniteFeed'
 
@@ -230,5 +232,57 @@ describe('recuerdo para volver desde una ficha', () => {
   it('vence', () => {
     saveFeedSnapshot('autos', snapshot())
     expect(takeFeedSnapshot('autos', 'precio<30000', 1, 1000 + FEED_SNAPSHOT_TTL_MS + 1)).toBeNull()
+  })
+})
+
+describe('recuerdo que sobrevive a una pestaña descartada', () => {
+  const store = new Map<string, string>()
+  const sessionStorage = {
+    getItem: (key: string) => store.get(key) ?? null,
+    setItem: (key: string, value: string) => void store.set(key, value),
+    removeItem: (key: string) => void store.delete(key),
+  }
+  const snapshot = (): FeedSnapshot => ({
+    resetKey: 'fuel=electrico',
+    startPage: 1,
+    first: 1,
+    last: 5,
+    windowStart: 3,
+    windowEnd: 5,
+    pages: [[3, ['a']]],
+    heights: [[1, 900]],
+    gap: 12,
+    autoLoaded: 4,
+    savedAt: 1000,
+    scrollY: 7010,
+  })
+
+  it('una recarga encuentra la ventana y la posición en sessionStorage, una sola vez', () => {
+    vi.stubGlobal('window', { sessionStorage })
+    persistFeedSnapshot('autos', snapshot())
+    // La memoria se pierde con la pestaña: sólo queda lo guardado.
+    takeFeedSnapshot('otro-directorio', 'x', 1, 2000)
+    const restored = takeStoredFeedSnapshot('autos', 'fuel=electrico', 1, 2000)
+    expect(restored?.windowStart).toBe(3)
+    expect(restored?.scrollY).toBe(7010)
+    expect(takeStoredFeedSnapshot('autos', 'fuel=electrico', 1, 2000)).toBeNull()
+    vi.unstubAllGlobals()
+  })
+
+  it('no rearma otra búsqueda, y volver por memoria consume la copia guardada', () => {
+    vi.stubGlobal('window', { sessionStorage })
+    persistFeedSnapshot('autos', snapshot())
+    expect(takeStoredFeedSnapshot('autos', 'fuel=hibrido', 1, 2000)).toBeNull()
+    persistFeedSnapshot('autos', snapshot())
+    expect(takeFeedSnapshot('autos', 'fuel=electrico', 1, 2000)?.windowEnd).toBe(5)
+    expect(takeStoredFeedSnapshot('autos', 'fuel=electrico', 1, 2000)).toBeNull()
+    vi.unstubAllGlobals()
+  })
+
+  it('sin almacenamiento no rompe', () => {
+    vi.stubGlobal('window', {})
+    expect(() => persistFeedSnapshot('autos', snapshot())).not.toThrow()
+    expect(takeStoredFeedSnapshot('autos', 'fuel=electrico', 1, 2000)).toBeNull()
+    vi.unstubAllGlobals()
   })
 })

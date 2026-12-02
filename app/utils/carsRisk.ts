@@ -171,9 +171,11 @@ export function normalizeCarRiskQuery(input: Record<string, unknown>): CarRiskQu
 export function carRiskQueryParams(query: CarRiskQuery): Record<string, string> {
   const params: Record<string, string> = {}
   for (const [key, value] of Object.entries(query)) {
-    if (value === '' || value === null || value === false) continue
+    if (value === null || value === false) continue
     if ((key === 'page' && value === 1) || (key === 'sort' && value === 'gap')) continue
-    params[key] = value === true ? '1' : String(value)
+    // Una lista vacía (`fuel: []`) da '' y no viaja.
+    const text = value === true ? '1' : String(value)
+    if (text) params[key] = text
   }
   return params
 }

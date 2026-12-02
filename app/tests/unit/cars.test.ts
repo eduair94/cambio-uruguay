@@ -9,7 +9,9 @@ import {
   carMarketSlugValid,
   carsFiltered,
   carsMatch,
+  carsFilterChips,
   carsQueryParams,
+  carsQueryWithout,
   carsSort,
   formatCarKm,
   formatCarUsd,
@@ -48,7 +50,7 @@ describe('normalizeCarsQuery', () => {
       l100Max: 7,
       priceMin: null,
       priceMax: 15000,
-      fuel: 'nafta',
+      fuel: ['nafta'],
       transmission: '',
       body: '',
       doors: null,
@@ -331,6 +333,7 @@ describe('queryCarOpportunities', () => {
     // Unknown km never passes a km ceiling.
     expect(keys({ kmMax: '100000' })).toEqual(['ml-B'])
     expect(keys({ fuel: 'diesel' })).toEqual(['ml-B'])
+    expect(keys({ fuel: 'nafta,diesel' }).sort()).toEqual(keys({}).sort())
     expect(keys({ transmission: 'automatica' })).toEqual(['ml-C'])
     // Without a figure, a car cannot promise a ceiling.
     expect(keys({ l100Max: '6' })).toEqual(['ml-B'])
@@ -344,5 +347,33 @@ describe('queryCarOpportunities', () => {
     // The default order leaves the URL clean.
     expect(carOpportunityQueryParams(normalizeCarOpportunityQuery({ sort: 'gap' }))).toEqual({})
     expect(carOpportunityQueryParams(normalizeCarOpportunityQuery({ sort: 'nope' }))).toEqual({})
+  })
+})
+
+describe('combustible múltiple', () => {
+  it('lee la lista con coma o repetida, sin valores desconocidos ni repetidos, en orden fijo', () => {
+    expect(normalizeCarsQuery({ fuel: 'hibrido,electrico' }).fuel).toEqual(['electrico', 'hibrido'])
+    expect(normalizeCarsQuery({ fuel: ['hibrido', 'electrico', 'hibrido'] }).fuel).toEqual([
+      'electrico',
+      'hibrido',
+    ])
+    expect(normalizeCarsQuery({ fuel: 'electrico,plasma' }).fuel).toEqual(['electrico'])
+    // La URL vieja, de un solo combustible, sigue valiendo.
+    expect(normalizeCarsQuery({ fuel: 'diesel' }).fuel).toEqual(['diesel'])
+    expect(normalizeCarsQuery({}).fuel).toEqual([])
+  })
+  it('filtra con $in y vuelve a la URL separada por coma', () => {
+    const both = normalizeCarsQuery({ fuel: 'electrico,hibrido' })
+    expect(carsMatch(both, NOW, 3).fuel).toEqual({ $in: ['electrico', 'hibrido'] })
+    expect(carsMatch(normalizeCarsQuery({ fuel: 'diesel' }), NOW, 3).fuel).toBe('diesel')
+    expect(carsMatch(normalizeCarsQuery({}), NOW, 3)).not.toHaveProperty('fuel')
+    expect(carsQueryParams(both)).toEqual({ fuel: 'electrico,hibrido' })
+    expect(carsQueryParams(normalizeCarsQuery({}))).toEqual({})
+  })
+  it('un chip para la elección entera, que se saca de una vez', () => {
+    const query = normalizeCarsQuery({ fuel: 'electrico,hibrido' })
+    const chip = carsFilterChips(query).find(item => item.key === 'fuel')!
+    expect(chip.label).toBe('Eléctrico o Híbrido')
+    expect(carsQueryWithout(query, chip.keys).fuel).toEqual([])
   })
 })
