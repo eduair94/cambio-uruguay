@@ -293,48 +293,45 @@
         envío. El problema es que hay páginas oficiales que todavía publican los números viejos.
       </p>
 
-      <div class="table-scroll">
-        <table class="channel-table cu-mobile-cards">
-          <thead>
-            <tr>
-              <th>Cómo llega</th>
-              <th>Cómo lo reconocés</th>
-              <th>Hasta 30/4/2026</th>
-              <th>Hoy</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td>Correo no exprés (PP, SIMPLE)</td>
-              <td class="cu-cell-prose" data-label="Cómo lo reconocés">
-                Dos letras + nueve números + dos letras: RJ284204981CN. Es el "envío gratis" de
-                AliExpress, Shein o Temu y el estándar de Etsy o eBay
-              </td>
-              <td data-label="Hasta 30/4/2026">Franquicia solo hasta US$ 50 por envío</td>
-              <td data-label="Hoy">
-                <strong>Sin tope por envío</strong> — US$ 800 al año, en 3 envíos
-              </td>
-            </tr>
-            <tr>
-              <td>Correo exprés (EMS)</td>
-              <td class="cu-cell-prose" data-label="Cómo lo reconocés">
-                Tracking que empieza con E: EC123456789US. Solo EMS y Casilla Mía
-              </td>
-              <td data-label="Hasta 30/4/2026">Franquicia solo hasta US$ 200 por envío</td>
-              <td data-label="Hoy"><strong>Sin tope por envío</strong> — el mismo régimen</td>
-            </tr>
-            <tr>
-              <td>Courier privado</td>
-              <td class="cu-cell-prose" data-label="Cómo lo reconocés">
-                Lo contratás vos: Tiendamia, Exur, USX, Gripper, Punto Mío, Aeropost, DHL, UPS,
-                FedEx
-              </td>
-              <td data-label="Hasta 30/4/2026">Era la vía "exprés": US$ 200 por envío</td>
-              <td data-label="Hoy"><strong>Sin tope por envío</strong> — el mismo régimen</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
+      <VTable class="channel-table cu-mobile-cards">
+        <thead>
+          <tr>
+            <th>Cómo llega</th>
+            <th>Cómo lo reconocés</th>
+            <th>Hasta 30/4/2026</th>
+            <th>Hoy</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Correo no exprés (PP, SIMPLE)</td>
+            <td class="cu-cell-prose" data-label="Cómo lo reconocés">
+              Dos letras + nueve números + dos letras: RJ284204981CN. Es el "envío gratis" de
+              AliExpress, Shein o Temu y el estándar de Etsy o eBay
+            </td>
+            <td data-label="Hasta 30/4/2026">Franquicia solo hasta US$ 50 por envío</td>
+            <td data-label="Hoy">
+              <strong>Sin tope por envío</strong> — US$ 800 al año, en 3 envíos
+            </td>
+          </tr>
+          <tr>
+            <td>Correo exprés (EMS)</td>
+            <td class="cu-cell-prose" data-label="Cómo lo reconocés">
+              Tracking que empieza con E: EC123456789US. Solo EMS y Casilla Mía
+            </td>
+            <td data-label="Hasta 30/4/2026">Franquicia solo hasta US$ 200 por envío</td>
+            <td data-label="Hoy"><strong>Sin tope por envío</strong> — el mismo régimen</td>
+          </tr>
+          <tr>
+            <td>Courier privado</td>
+            <td class="cu-cell-prose" data-label="Cómo lo reconocés">
+              Lo contratás vos: Tiendamia, Exur, USX, Gripper, Punto Mío, Aeropost, DHL, UPS, FedEx
+            </td>
+            <td data-label="Hasta 30/4/2026">Era la vía "exprés": US$ 200 por envío</td>
+            <td data-label="Hoy"><strong>Sin tope por envío</strong> — el mismo régimen</td>
+          </tr>
+        </tbody>
+      </VTable>
 
       <VAlert type="warning" variant="tonal" density="comfortable" class="mt-4" icon="mdi-alert">
         <p class="mb-2">
@@ -520,76 +517,74 @@
       <h3 class="text-subtitle-1 font-weight-bold mt-6 mb-2">
         Cuándo cambian las franquicias y qué fecha cuenta
       </h3>
-      <div class="table-scroll">
-        <table class="channel-table cu-mobile-cards">
-          <thead>
-            <tr>
-              <th>Situación</th>
-              <th>Qué pasa</th>
-              <th>Dónde está escrito</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td>Llega el 1.º de enero</td>
-              <td class="cu-cell-prose" data-label="Qué pasa">
-                Volvés a tener 3 envíos y US$ 800. El saldo que no usaste no se acumula.
-              </td>
-              <td class="cu-cell-prose" data-label="Dónde está escrito">
-                Decreto 50/026, art. 4 lit. c ("por año civil"); guía del MEF del 24/4/2026: "Al
-                otro año se resetea en tres compras y 800 dólares".
-              </td>
-            </tr>
-            <tr>
-              <td>Cambió el régimen el 1.º de mayo de 2026</td>
-              <td class="cu-cell-prose" data-label="Qué pasa">
-                El contador no se reinició: para 2026 cuentan también los envíos hechos antes de
-                mayo con el régimen viejo. Quien usó los 3 antes de mayo no tiene franquicia hasta
-                enero de 2027.
-              </td>
-              <td class="cu-cell-prose" data-label="Dónde está escrito">
-                Decreto 50/026, art. 18; guía del MEF: "No, el contador no se resetea en mayo".
-              </td>
-            </tr>
-            <tr>
-              <td>Compraste en diciembre y el paquete se libera en enero</td>
-              <td class="cu-cell-prose" data-label="Qué pasa">
-                Gasta una franquicia del año nuevo. Cuenta la fecha de desaduanamiento,
-                "independientemente de la fecha en que realiza la compra". Si te quedaba una y el
-                envío no se libera antes de fin de año, esa se pierde.
-              </td>
-              <td class="cu-cell-prose" data-label="Dónde está escrito">
-                DNA, "Consulte franquicias utilizadas" y
-                <a
-                  href="https://www.aduanas.gub.uy/innovaportal/v/28227/1/innova.front/"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  >"Tips para tus compras web"</a
-                >.
-              </td>
-            </tr>
-            <tr>
-              <td>Usaste los 3 envíos sin llegar a US$ 800</td>
-              <td class="cu-cell-prose" data-label="Qué pasa">
-                Esperás al año siguiente. El cuarto envío pasa solo a la prestación única (60 %,
-                mínimo US$ 20).
-              </td>
-              <td class="cu-cell-prose" data-label="Dónde está escrito">
-                Guía del MEF: "Tendrás que esperar hasta el próximo año para utilizar el beneficio".
-              </td>
-            </tr>
-            <tr>
-              <td>La Aduana te rechazó la franquicia en un envío</td>
-              <td class="cu-cell-prose" data-label="Qué pasa">
-                Ese envío paga el 60 %, pero no te gasta uno de los 3 ni descuenta de los US$ 800.
-              </td>
-              <td class="cu-cell-prose" data-label="Dónde está escrito">
-                Decreto 50/026, art. 15: "la operación no computará".
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
+      <VTable class="channel-table cu-mobile-cards">
+        <thead>
+          <tr>
+            <th>Situación</th>
+            <th>Qué pasa</th>
+            <th>Dónde está escrito</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Llega el 1.º de enero</td>
+            <td class="cu-cell-prose" data-label="Qué pasa">
+              Volvés a tener 3 envíos y US$ 800. El saldo que no usaste no se acumula.
+            </td>
+            <td class="cu-cell-prose" data-label="Dónde está escrito">
+              Decreto 50/026, art. 4 lit. c ("por año civil"); guía del MEF del 24/4/2026: "Al otro
+              año se resetea en tres compras y 800 dólares".
+            </td>
+          </tr>
+          <tr>
+            <td>Cambió el régimen el 1.º de mayo de 2026</td>
+            <td class="cu-cell-prose" data-label="Qué pasa">
+              El contador no se reinició: para 2026 cuentan también los envíos hechos antes de mayo
+              con el régimen viejo. Quien usó los 3 antes de mayo no tiene franquicia hasta enero de
+              2027.
+            </td>
+            <td class="cu-cell-prose" data-label="Dónde está escrito">
+              Decreto 50/026, art. 18; guía del MEF: "No, el contador no se resetea en mayo".
+            </td>
+          </tr>
+          <tr>
+            <td>Compraste en diciembre y el paquete se libera en enero</td>
+            <td class="cu-cell-prose" data-label="Qué pasa">
+              Gasta una franquicia del año nuevo. Cuenta la fecha de desaduanamiento,
+              "independientemente de la fecha en que realiza la compra". Si te quedaba una y el
+              envío no se libera antes de fin de año, esa se pierde.
+            </td>
+            <td class="cu-cell-prose" data-label="Dónde está escrito">
+              DNA, "Consulte franquicias utilizadas" y
+              <a
+                href="https://www.aduanas.gub.uy/innovaportal/v/28227/1/innova.front/"
+                target="_blank"
+                rel="noopener noreferrer"
+                >"Tips para tus compras web"</a
+              >.
+            </td>
+          </tr>
+          <tr>
+            <td>Usaste los 3 envíos sin llegar a US$ 800</td>
+            <td class="cu-cell-prose" data-label="Qué pasa">
+              Esperás al año siguiente. El cuarto envío pasa solo a la prestación única (60 %,
+              mínimo US$ 20).
+            </td>
+            <td class="cu-cell-prose" data-label="Dónde está escrito">
+              Guía del MEF: "Tendrás que esperar hasta el próximo año para utilizar el beneficio".
+            </td>
+          </tr>
+          <tr>
+            <td>La Aduana te rechazó la franquicia en un envío</td>
+            <td class="cu-cell-prose" data-label="Qué pasa">
+              Ese envío paga el 60 %, pero no te gasta uno de los 3 ni descuenta de los US$ 800.
+            </td>
+            <td class="cu-cell-prose" data-label="Dónde está escrito">
+              Decreto 50/026, art. 15: "la operación no computará".
+            </td>
+          </tr>
+        </tbody>
+      </VTable>
 
       <p class="text-caption text-medium-emphasis mt-3 mb-0">
         <VIcon size="14" class="mr-1">mdi-calendar-alert</VIcon>
@@ -1219,28 +1214,9 @@ useHead(() => ({
 .channel-toggle .v-btn {
   font-size: 0.78rem;
 }
-.table-scroll {
-  overflow-x: auto;
-}
-.channel-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 0.88rem;
-}
 .channel-table th,
 .channel-table td {
-  padding: 10px 12px;
-  border-bottom: 1px solid rgba(var(--v-border-color), 0.14);
-  text-align: left;
   vertical-align: top;
-  line-height: 1.5;
-}
-.channel-table thead th {
-  font-weight: 700;
-  font-size: 0.75rem;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  color: rgba(var(--v-theme-on-surface), 0.6);
 }
 .channel-table tbody td:first-child {
   font-weight: 700;

@@ -151,7 +151,7 @@ STORY: See what it costs where, why it scores what it scores, then read the peop
             <span>{{ t('chairDetail.offerCount', { count: group.offers.length }) }}</span>
           </h3>
 
-          <table class="offer-table cu-mobile-cards">
+          <VTable class="offer-table cu-mobile-cards">
             <thead>
               <tr>
                 <th scope="col">{{ t('chairDetail.seller') }}</th>
@@ -207,7 +207,7 @@ STORY: See what it costs where, why it scores what it scores, then read the peop
                 </td>
               </tr>
             </tbody>
-          </table>
+          </VTable>
         </div>
 
         <p class="disclaimer">
@@ -376,14 +376,14 @@ STORY: See what it costs where, why it scores what it scores, then read the peop
       <section v-if="product.specs.length" class="detail-block" aria-labelledby="specs-title">
         <h2 id="specs-title">{{ t('chairDetail.specsTitle') }}</h2>
         <p class="block-lead">{{ t('chairDetail.specsLead') }}</p>
-        <table class="spec-table cu-mobile-cards">
+        <VTable class="spec-table cu-mobile-cards">
           <tbody>
             <tr v-for="spec in product.specs" :key="spec.id">
               <th scope="row">{{ spec.label }}</th>
               <td :data-label="spec.label">{{ spec.value }}</td>
             </tr>
           </tbody>
-        </table>
+        </VTable>
       </section>
 
       <section v-if="product.reviews.length" class="detail-block" aria-labelledby="reviews-title">
@@ -920,27 +920,11 @@ useHead(() => ({
   opacity: 0.7;
 }
 
-.offer-table,
-.spec-table {
-  width: 100%;
-  border-collapse: collapse;
-}
-
 .offer-table th,
 .offer-table td,
 .spec-table th,
 .spec-table td {
-  text-align: left;
-  padding: 8px 10px;
-  border-bottom: 1px solid rgba(var(--v-border-color), 0.14);
   vertical-align: top;
-}
-
-.offer-table thead th {
-  font-size: 0.75rem;
-  letter-spacing: 0.0333em;
-  text-transform: uppercase;
-  opacity: 0.72;
 }
 
 .offer-table tr.is-best {

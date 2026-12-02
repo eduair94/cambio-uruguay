@@ -197,7 +197,7 @@
           :title="`Ver los ${result.points.length} datos`"
         >
           <div class="ine-result__table-wrap">
-            <table>
+            <VTable density="compact">
               <thead>
                 <tr>
                   <th scope="col">Período</th>
@@ -210,7 +210,7 @@
                   <td>{{ formatValue(p.valor, result.unit, result.digits) }}</td>
                 </tr>
               </tbody>
-            </table>
+            </VTable>
           </div>
         </CollapsibleSection>
       </div>
@@ -821,18 +821,6 @@ onMounted(() => {
   max-height: 240px;
   overflow: auto;
   font-size: 0.875rem;
-}
-
-.ine-result__table table {
-  border-collapse: collapse;
-  width: 100%;
-}
-
-.ine-result__table th,
-.ine-result__table td {
-  text-align: left;
-  padding: 4px 8px;
-  border-bottom: 1px solid var(--hairline);
 }
 
 .ine-result__table td:last-child,

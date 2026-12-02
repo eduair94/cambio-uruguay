@@ -175,34 +175,32 @@
               }}) y el más alto, el de {{ highest.label }} ({{ highestPercent }}). Cada fila es el
               artículo 4 de su decreto.
             </p>
-            <div class="table-scroll">
-              <table class="cu-mobile-cards cra-table">
-                <thead>
-                  <tr>
-                    <th scope="col">Alquileres que se actualizan en</th>
-                    <th scope="col" class="text-end">Coeficiente</th>
-                    <th scope="col" class="text-end">Aumento</th>
-                    <th scope="col">Decreto</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr v-for="row in months" :key="row.month">
-                    <td data-label="Alquileres que se actualizan en">{{ row.label }}</td>
-                    <td data-label="Coeficiente" class="text-end">{{ row.coefficient }}</td>
-                    <td data-label="Aumento" class="text-end">{{ row.percent }}</td>
-                    <td data-label="Decreto">
-                      <a
-                        :href="row.decreeUrl"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        class="cu-link"
-                        >{{ row.decree }}</a
-                      >
-                    </td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
+            <VTable class="cu-mobile-cards cra-table">
+              <thead>
+                <tr>
+                  <th scope="col">Alquileres que se actualizan en</th>
+                  <th scope="col" class="text-end">Coeficiente</th>
+                  <th scope="col" class="text-end">Aumento</th>
+                  <th scope="col">Decreto</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-for="row in months" :key="row.month">
+                  <td data-label="Alquileres que se actualizan en">{{ row.label }}</td>
+                  <td data-label="Coeficiente" class="text-end">{{ row.coefficient }}</td>
+                  <td data-label="Aumento" class="text-end">{{ row.percent }}</td>
+                  <td data-label="Decreto">
+                    <a
+                      :href="row.decreeUrl"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="cu-link"
+                      >{{ row.decree }}</a
+                    >
+                  </td>
+                </tr>
+              </tbody>
+            </VTable>
             <p class="text-body-2 text-medium-emphasis cra-prose">
               Lo que tu contrato aplica depende de su propia cláusula de reajuste: muchos pactan
               expresamente el IPC, la Unidad Indexada o la Unidad Reajustable. Este coeficiente es
@@ -476,25 +474,11 @@ useHead(() => ({
   margin-top: 8px;
 }
 
-.table-scroll {
-  margin-top: 16px;
-  overflow-x: auto;
-}
-
 .cra-table {
-  width: 100%;
-  border-collapse: collapse;
-}
-
-.cra-table th,
-.cra-table td {
-  padding: 8px 12px;
-  border-bottom: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
-  text-align: left;
+  margin-top: 16px;
 }
 
 .cra-table th {
-  font-weight: 600;
   white-space: nowrap;
 }
 </style>

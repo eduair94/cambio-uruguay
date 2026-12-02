@@ -57,7 +57,10 @@
         </div>
       </div>
 
-      <table class="desc-table mt-4" aria-label="Detalle del subsidio por enfermedad">
+      <VTable class="desc-table mt-4" density="compact">
+        <caption class="d-sr-only">
+          Detalle del subsidio por enfermedad
+        </caption>
         <tbody>
           <tr>
             <th scope="row">{{ ratePct }} de tu base</th>
@@ -92,7 +95,7 @@
             <td>{{ formatUYU(result.lostToWaitingDays) }}</td>
           </tr>
         </tbody>
-      </table>
+      </VTable>
 
       <VAlert
         v-if="result.cappedByTope"
@@ -294,26 +297,12 @@ const faq = [
 
 <style scoped>
 .desc-table {
-  width: 100%;
   max-width: 32rem;
-  border-collapse: collapse;
   font-variant-numeric: tabular-nums;
-  font-size: 0.9rem;
-}
-
-.desc-table th {
-  text-align: left;
-  font-weight: 500;
-  padding: 4px 0;
 }
 
 .desc-table td {
   text-align: right;
-  padding: 4px 0 4px 12px;
   white-space: nowrap;
-}
-
-.desc-table tr + tr {
-  border-top: 1px solid rgba(var(--v-theme-on-surface), 0.08);
 }
 </style>

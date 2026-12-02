@@ -95,49 +95,47 @@ FORM: A focused extension of the used-car directory, with a responsive compariso
       </div>
       <p v-if="keys.length === 1" class="text-body-1 mt-4 mb-0">{{ t('oneMore') }}</p>
 
-      <div v-if="entries.length >= 2" class="comparison-table-wrap mt-5">
-        <table class="comparison-table cu-mobile-cards cu-roomy">
-          <caption class="text-h6 text-left mb-3">
-            {{
-              t('table')
-            }}
-          </caption>
-          <thead>
-            <tr>
-              <th scope="col">{{ t('attribute') }}</th>
-              <th v-for="entry in entries" :key="entry.car.key" scope="col">
-                {{ entry.car.title }}
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="row in rows" :key="row.id">
-              <th scope="row">{{ t(row.id) }}</th>
-              <td
-                v-for="(cell, index) in row.cells"
-                :key="entries[index]!.car.key"
-                :data-label="entries[index]!.car.title"
-                :class="{ 'cu-cell-prose': row.id === 'warnings' }"
-              >
-                <span :class="{ 'font-weight-bold': row.id === 'price' }">{{ cell.value }}</span>
-                <small v-if="cell.note" class="comparison-note cu-cell-note">{{ cell.note }}</small>
-              </td>
-            </tr>
-            <tr>
-              <th scope="row">{{ t('source') }}</th>
-              <td v-for="entry in entries" :key="entry.car.key" :data-label="entry.car.title">
-                <a
-                  v-if="entry.car.permalink"
-                  :href="entry.car.permalink"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  >{{ t('original', { source: entry.car.sourceName }) }}</a
-                ><span v-else>{{ entry.car.sourceName }}</span>
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
+      <VTable v-if="entries.length >= 2" class="comparison-table cu-mobile-cards cu-roomy mt-5">
+        <caption class="text-h6 text-left mb-3">
+          {{
+            t('table')
+          }}
+        </caption>
+        <thead>
+          <tr>
+            <th scope="col">{{ t('attribute') }}</th>
+            <th v-for="entry in entries" :key="entry.car.key" scope="col">
+              {{ entry.car.title }}
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr v-for="row in rows" :key="row.id">
+            <th scope="row">{{ t(row.id) }}</th>
+            <td
+              v-for="(cell, index) in row.cells"
+              :key="entries[index]!.car.key"
+              :data-label="entries[index]!.car.title"
+              :class="{ 'cu-cell-prose': row.id === 'warnings' }"
+            >
+              <span :class="{ 'font-weight-bold': row.id === 'price' }">{{ cell.value }}</span>
+              <small v-if="cell.note" class="comparison-note cu-cell-note">{{ cell.note }}</small>
+            </td>
+          </tr>
+          <tr>
+            <th scope="row">{{ t('source') }}</th>
+            <td v-for="entry in entries" :key="entry.car.key" :data-label="entry.car.title">
+              <a
+                v-if="entry.car.permalink"
+                :href="entry.car.permalink"
+                target="_blank"
+                rel="noopener noreferrer"
+                >{{ t('original', { source: entry.car.sourceName }) }}</a
+              ><span v-else>{{ entry.car.sourceName }}</span>
+            </td>
+          </tr>
+        </tbody>
+      </VTable>
       <section v-if="entries.length >= 2" class="comparison-share mt-5">
         <div>
           <h3 class="text-h6 mb-2">{{ t('shareTitle') }}</h3>
@@ -478,20 +476,14 @@ defineOgImageComponent('Cambio', {
 .comparison-selected__body p {
   margin-top: 0;
 }
-.comparison-table {
-  width: 100%;
-  border-collapse: collapse;
+.comparison-table :deep(table) {
   table-layout: fixed;
 }
 .comparison-table th,
 .comparison-table td {
-  text-align: left;
   vertical-align: top;
-  padding: 12px;
-  border-bottom: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
   overflow-wrap: anywhere;
 }
-.comparison-table thead th,
 .comparison-table tbody th {
   background: rgba(var(--v-theme-on-surface), 0.04);
 }

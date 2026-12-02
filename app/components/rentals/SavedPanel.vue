@@ -328,7 +328,7 @@ const comparisonRows = computed(() => [
             role="region"
             :aria-label="t('compare')"
           >
-            <table class="saved-compare-table">
+            <VTable class="saved-compare-table">
               <caption class="sr-only">
                 {{
                   t('compare')
@@ -378,7 +378,7 @@ const comparisonRows = computed(() => [
                   </td>
                 </tr>
               </tbody>
-            </table>
+            </VTable>
           </div>
           <p class="saved-total-note">{{ t('totalNote') }}</p>
         </template>
@@ -489,35 +489,16 @@ const comparisonRows = computed(() => [
   outline: 2px solid rgb(var(--v-theme-primary));
   outline-offset: 3px;
 }
-.saved-compare-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 0.875rem;
-  line-height: 1.5;
-}
 .saved-compare-table th,
 .saved-compare-table td {
   min-width: 190px;
   max-width: 280px;
-  padding: 12px 16px;
-  text-align: left;
   vertical-align: top;
-  border-bottom: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
   overflow-wrap: anywhere;
 }
 .saved-compare-table th:first-child {
   min-width: 156px;
   width: 156px;
-}
-.saved-compare-table thead th {
-  background: rgba(var(--v-theme-on-surface), 0.05);
-  font-weight: 700;
-}
-.saved-compare-table tbody th {
-  font-weight: 500;
-}
-.saved-compare-table tbody tr:last-child :is(th, td) {
-  border-bottom: 0;
 }
 .saved-total-row {
   background: rgba(var(--v-theme-primary), 0.08);

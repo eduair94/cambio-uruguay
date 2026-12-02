@@ -85,29 +85,27 @@
                 class="courier-kg mb-4"
               />
             </template>
-            <div class="table-scroll">
-              <table class="entity-table cu-mobile-cards">
-                <thead>
-                  <tr>
-                    <th>Concepto</th>
-                    <th class="num">Monto</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr
-                    v-for="row in parcelRows"
-                    :key="row.label"
-                    :class="{
-                      'total-row': row.kind === 'total',
-                      'aside-row': row.kind === 'aside',
-                    }"
-                  >
-                    <td data-label="">{{ row.label }}</td>
-                    <td class="num" data-label="Monto">{{ row.value }}</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
+            <VTable class="entity-table cu-mobile-cards">
+              <thead>
+                <tr>
+                  <th>Concepto</th>
+                  <th class="num">Monto</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr
+                  v-for="row in parcelRows"
+                  :key="row.label"
+                  :class="{
+                    'total-row': row.kind === 'total',
+                    'aside-row': row.kind === 'aside',
+                  }"
+                >
+                  <td data-label="">{{ row.label }}</td>
+                  <td class="num" data-label="Monto">{{ row.value }}</td>
+                </tr>
+              </tbody>
+            </VTable>
             <p class="text-body-2 entity-prose mt-3 mb-0">{{ page.reference.comparison }}</p>
           </section>
           <VAlert
@@ -130,22 +128,20 @@
               <p class="text-body-2 entity-prose mt-0 mb-3">
                 Lo que devolvió el {{ page.verifiedLabel }}, con {{ page.calculator.inputs }}.
               </p>
-              <div class="table-scroll">
-                <table class="entity-table cu-mobile-cards">
-                  <thead>
-                    <tr>
-                      <th>Peso</th>
-                      <th class="num">Total que mostró</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <tr v-for="reading in page.calculator.readings" :key="reading.kg">
-                      <td data-label="">{{ reading.label }}</td>
-                      <td class="num" data-label="Total">{{ reading.value }}</td>
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
+              <VTable class="entity-table cu-mobile-cards">
+                <thead>
+                  <tr>
+                    <th>Peso</th>
+                    <th class="num">Total que mostró</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr v-for="reading in page.calculator.readings" :key="reading.kg">
+                    <td data-label="">{{ reading.label }}</td>
+                    <td class="num" data-label="Total">{{ reading.value }}</td>
+                  </tr>
+                </tbody>
+              </VTable>
               <p class="text-body-2 entity-prose mt-3 mb-0">{{ page.calculatorNote }}</p>
             </template>
             <p v-else class="text-body-2 entity-prose mt-0 mb-0">
@@ -456,32 +452,13 @@ useHead({
   color: rgba(var(--v-theme-on-surface), 0.86);
 }
 
-.table-scroll {
-  overflow-x: auto;
-}
-
 /* The weight picker reads as part of the table it drives, not as a full-width form. */
 .courier-kg {
   max-width: 260px;
 }
-.entity-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 0.92rem;
-}
 .entity-table th,
 .entity-table td {
-  padding: 10px 12px;
-  border-bottom: 1px solid rgba(var(--v-border-color), 0.12);
-  text-align: left;
   vertical-align: top;
-}
-.entity-table thead th {
-  font-weight: 700;
-  font-size: 0.76rem;
-  text-transform: uppercase;
-  letter-spacing: 0.03em;
-  color: rgba(var(--v-theme-on-surface), 0.6);
 }
 .entity-table .num {
   text-align: right;

@@ -60,22 +60,20 @@
                   }}<span v-if="branch.phoneLabel"> · Tel. {{ branch.phoneLabel }}</span>
                 </p>
                 <BranchDataSources :sources="branch.fieldSources" />
-                <div v-if="weeklyFor(branch).length" class="table-scroll">
-                  <table class="casa-table cu-mobile-cards">
-                    <thead>
-                      <tr>
-                        <th>Día</th>
-                        <th>Atención</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      <tr v-for="row in weeklyFor(branch)" :key="row.day">
-                        <td>{{ row.day }}</td>
-                        <td data-label="Atención">{{ row.hours }}</td>
-                      </tr>
-                    </tbody>
-                  </table>
-                </div>
+                <VTable v-if="weeklyFor(branch).length" class="casa-table cu-mobile-cards">
+                  <thead>
+                    <tr>
+                      <th>Día</th>
+                      <th>Atención</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr v-for="row in weeklyFor(branch)" :key="row.day">
+                      <td>{{ row.day }}</td>
+                      <td data-label="Atención">{{ row.hours }}</td>
+                    </tr>
+                  </tbody>
+                </VTable>
                 <p v-else class="text-body-2 casa-prose mb-0">
                   {{ hoursTextFor(branch) }}
                 </p>
@@ -95,34 +93,32 @@
                 grande, reservar billetes de una denominación puntual o confirmar si abren un
                 feriado, llamar al local que te queda cerca funciona mejor que un número central.
               </p>
-              <div class="table-scroll">
-                <table class="casa-table cu-mobile-cards">
-                  <thead>
-                    <tr>
-                      <th>Sucursal</th>
-                      <th>Teléfono</th>
-                      <th>Departamento</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <tr v-for="branch in phoneBranches" :key="branch.slug">
-                      <td>
-                        <NuxtLink :to="localePath(`/sucursal/${branch.slug}`)" class="casa-link">
-                          {{ branch.addressLabel }}
-                        </NuxtLink>
-                      </td>
-                      <td data-label="Teléfono">
-                        <a v-if="telFor(branch)" :href="telFor(branch)!" class="casa-link">
-                          {{ branch.phoneLabel }}
-                        </a>
-                        <span v-else>{{ branch.phoneLabel }}</span>
-                        <BranchDataSources :sources="branch.fieldSources" :fields="['phone']" />
-                      </td>
-                      <td data-label="Departamento">{{ branch.deptLabel }}</td>
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
+              <VTable class="casa-table cu-mobile-cards">
+                <thead>
+                  <tr>
+                    <th>Sucursal</th>
+                    <th>Teléfono</th>
+                    <th>Departamento</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr v-for="branch in phoneBranches" :key="branch.slug">
+                    <td>
+                      <NuxtLink :to="localePath(`/sucursal/${branch.slug}`)" class="casa-link">
+                        {{ branch.addressLabel }}
+                      </NuxtLink>
+                    </td>
+                    <td data-label="Teléfono">
+                      <a v-if="telFor(branch)" :href="telFor(branch)!" class="casa-link">
+                        {{ branch.phoneLabel }}
+                      </a>
+                      <span v-else>{{ branch.phoneLabel }}</span>
+                      <BranchDataSources :sources="branch.fieldSources" :fields="['phone']" />
+                    </td>
+                    <td data-label="Departamento">{{ branch.deptLabel }}</td>
+                  </tr>
+                </tbody>
+              </VTable>
               <p class="text-body-2 text-medium-emphasis mt-4 mb-0">
                 Ningún operador serio te va a pedir por teléfono una clave, un código que te llegó
                 por SMS ni que transfieras dinero a una cuenta personal. Si la llamada la iniciaron
@@ -142,46 +138,44 @@
                 cuántas reseñas públicas tiene, si figura en el registro del Banco Central, cuántos
                 locales atiende y qué tan competitiva es su pizarra hoy contra el resto del mercado.
               </p>
-              <div class="table-scroll">
-                <table class="casa-table cu-mobile-cards">
-                  <thead>
-                    <tr>
-                      <th>Dato</th>
-                      <th>Valor</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <tr v-if="facts.rating">
-                      <td>Calificación en Google</td>
-                      <td data-label="Valor">
-                        {{ facts.rating.score.toFixed(1) }} / 5 ({{ facts.rating.count }} reseñas)
-                      </td>
-                    </tr>
-                    <tr>
-                      <td>Sucursales registradas</td>
-                      <td data-label="Valor">{{ facts.branches.length }}</td>
-                    </tr>
-                    <tr v-if="facts.departments.length">
-                      <td>Departamentos donde opera</td>
-                      <td data-label="Valor">{{ joinEs(facts.departments) }}</td>
-                    </tr>
-                    <tr v-if="facts.usd">
-                      <td>Dólar hoy (compra / venta)</td>
-                      <td data-label="Valor">
-                        $ {{ formatRateEs(facts.usd.buy) }} / $ {{ formatRateEs(facts.usd.sell) }}
-                      </td>
-                    </tr>
-                    <tr v-if="facts.sellRank && facts.marketSize">
-                      <td>Puesto por venta más barata</td>
-                      <td data-label="Valor">{{ facts.sellRank }}º de {{ facts.marketSize }}</td>
-                    </tr>
-                    <tr v-if="facts.buyRank && facts.buyMarketSize">
-                      <td>Puesto por mejor compra</td>
-                      <td data-label="Valor">{{ facts.buyRank }}º de {{ facts.buyMarketSize }}</td>
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
+              <VTable class="casa-table cu-mobile-cards">
+                <thead>
+                  <tr>
+                    <th>Dato</th>
+                    <th>Valor</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr v-if="facts.rating">
+                    <td>Calificación en Google</td>
+                    <td data-label="Valor">
+                      {{ facts.rating.score.toFixed(1) }} / 5 ({{ facts.rating.count }} reseñas)
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>Sucursales registradas</td>
+                    <td data-label="Valor">{{ facts.branches.length }}</td>
+                  </tr>
+                  <tr v-if="facts.departments.length">
+                    <td>Departamentos donde opera</td>
+                    <td data-label="Valor">{{ joinEs(facts.departments) }}</td>
+                  </tr>
+                  <tr v-if="facts.usd">
+                    <td>Dólar hoy (compra / venta)</td>
+                    <td data-label="Valor">
+                      $ {{ formatRateEs(facts.usd.buy) }} / $ {{ formatRateEs(facts.usd.sell) }}
+                    </td>
+                  </tr>
+                  <tr v-if="facts.sellRank && facts.marketSize">
+                    <td>Puesto por venta más barata</td>
+                    <td data-label="Valor">{{ facts.sellRank }}º de {{ facts.marketSize }}</td>
+                  </tr>
+                  <tr v-if="facts.buyRank && facts.buyMarketSize">
+                    <td>Puesto por mejor compra</td>
+                    <td data-label="Valor">{{ facts.buyRank }}º de {{ facts.buyMarketSize }}</td>
+                  </tr>
+                </tbody>
+              </VTable>
             </section>
 
             <section class="mb-8">
@@ -234,55 +228,53 @@
           <template v-else-if="isCurrency && facts.currency">
             <section class="mb-8">
               <p class="text-body-1 casa-prose mb-3">{{ currencySentence }}</p>
-              <div class="table-scroll">
-                <table class="casa-table cu-mobile-cards">
-                  <thead>
-                    <tr>
-                      <th>Concepto</th>
-                      <th>{{ facts.name }}</th>
-                      <th>Mejor del día</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <tr>
-                      <td>Te venden a</td>
-                      <td :data-label="facts.name">$ {{ formatRateEs(facts.currency.sell) }}</td>
-                      <td data-label="Mejor del día">
-                        {{
-                          facts.currency.bestSell === null
-                            ? '—'
-                            : `$ ${formatRateEs(facts.currency.bestSell)}`
-                        }}
-                      </td>
-                    </tr>
-                    <tr>
-                      <td>Te compran a</td>
-                      <td :data-label="facts.name">$ {{ formatRateEs(facts.currency.buy) }}</td>
-                      <td data-label="Mejor del día">
-                        {{
-                          facts.currency.bestBuy === null
-                            ? '—'
-                            : `$ ${formatRateEs(facts.currency.bestBuy)}`
-                        }}
-                      </td>
-                    </tr>
-                    <tr>
-                      <td>Spread</td>
-                      <td :data-label="facts.name">
-                        {{ formatPctEs(facts.currency.spreadPct) }}
-                      </td>
-                      <td data-label="Mejor del día">—</td>
-                    </tr>
-                    <tr>
-                      <td>Casas que la cotizan</td>
-                      <td :data-label="facts.name">
-                        {{ facts.currency.sellRank ? `${facts.currency.sellRank}º` : '—' }}
-                      </td>
-                      <td data-label="Mejor del día">{{ facts.currency.marketSize }}</td>
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
+              <VTable class="casa-table cu-mobile-cards">
+                <thead>
+                  <tr>
+                    <th>Concepto</th>
+                    <th>{{ facts.name }}</th>
+                    <th>Mejor del día</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>Te venden a</td>
+                    <td :data-label="facts.name">$ {{ formatRateEs(facts.currency.sell) }}</td>
+                    <td data-label="Mejor del día">
+                      {{
+                        facts.currency.bestSell === null
+                          ? '—'
+                          : `$ ${formatRateEs(facts.currency.bestSell)}`
+                      }}
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>Te compran a</td>
+                    <td :data-label="facts.name">$ {{ formatRateEs(facts.currency.buy) }}</td>
+                    <td data-label="Mejor del día">
+                      {{
+                        facts.currency.bestBuy === null
+                          ? '—'
+                          : `$ ${formatRateEs(facts.currency.bestBuy)}`
+                      }}
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>Spread</td>
+                    <td :data-label="facts.name">
+                      {{ formatPctEs(facts.currency.spreadPct) }}
+                    </td>
+                    <td data-label="Mejor del día">—</td>
+                  </tr>
+                  <tr>
+                    <td>Casas que la cotizan</td>
+                    <td :data-label="facts.name">
+                      {{ facts.currency.sellRank ? `${facts.currency.sellRank}º` : '—' }}
+                    </td>
+                    <td data-label="Mejor del día">{{ facts.currency.marketSize }}</td>
+                  </tr>
+                </tbody>
+              </VTable>
               <p class="text-caption text-medium-emphasis mt-3 mb-0">
                 Cotización publicada hoy{{
                   facts.currency.type ? ` (tipo ${facts.currency.type})` : ''
@@ -298,24 +290,22 @@
                 Cuentas hechas con la cotización de {{ facts.name }} de hoy, sin comisiones. Sirven
                 para dimensionar: el monto exacto te lo confirma el mostrador.
               </p>
-              <div class="table-scroll">
-                <table class="casa-table cu-mobile-cards">
-                  <thead>
-                    <tr>
-                      <th>Si traés</th>
-                      <th>Te dan (venden)</th>
-                      <th>Te pagan (compran)</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <tr v-for="row in currencyExamples" :key="row.amount">
-                      <td>{{ row.label }}</td>
-                      <td data-label="Te dan">$ {{ formatPesosEs(row.sell) }}</td>
-                      <td data-label="Te pagan">$ {{ formatPesosEs(row.buy) }}</td>
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
+              <VTable class="casa-table cu-mobile-cards">
+                <thead>
+                  <tr>
+                    <th>Si traés</th>
+                    <th>Te dan (venden)</th>
+                    <th>Te pagan (compran)</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr v-for="row in currencyExamples" :key="row.amount">
+                    <td>{{ row.label }}</td>
+                    <td data-label="Te dan">$ {{ formatPesosEs(row.sell) }}</td>
+                    <td data-label="Te pagan">$ {{ formatPesosEs(row.buy) }}</td>
+                  </tr>
+                </tbody>
+              </VTable>
             </section>
 
             <section v-if="facts.branches.length" class="mb-8">
@@ -350,38 +340,36 @@
           <template v-else>
             <section class="mb-8">
               <p class="text-body-1 casa-prose mb-3">{{ positionSentence }}</p>
-              <div v-if="facts.usd" class="table-scroll">
-                <table class="casa-table cu-mobile-cards">
-                  <thead>
-                    <tr>
-                      <th>Concepto</th>
-                      <th>{{ facts.name }}</th>
-                      <th>Mejor del día</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <tr>
-                      <td>{{ isBuying ? 'Te venden el dólar a' : 'Te compran el dólar a' }}</td>
-                      <td data-label="Esta casa">
-                        $ {{ formatRateEs(isBuying ? facts.usd.sell : facts.usd.buy) }}
-                      </td>
-                      <td data-label="Mejor del día">{{ bestPriceLabel }}</td>
-                    </tr>
-                    <tr>
-                      <td>
-                        {{ isBuying ? 'Costo de 1.000 dólares' : 'Recibís por 1.000 dólares' }}
-                      </td>
-                      <td data-label="Esta casa">$ {{ formatPesosEs(thousandHere) }}</td>
-                      <td data-label="Mejor del día">{{ thousandBestLabel }}</td>
-                    </tr>
-                    <tr v-if="thousandDiff > 0">
-                      <td>{{ isBuying ? 'Pagás de más' : 'Cobrás de menos' }}</td>
-                      <td data-label="Esta casa">$ {{ formatPesosEs(thousandDiff) }}</td>
-                      <td data-label="Mejor del día">—</td>
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
+              <VTable v-if="facts.usd" class="casa-table cu-mobile-cards">
+                <thead>
+                  <tr>
+                    <th>Concepto</th>
+                    <th>{{ facts.name }}</th>
+                    <th>Mejor del día</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>{{ isBuying ? 'Te venden el dólar a' : 'Te compran el dólar a' }}</td>
+                    <td data-label="Esta casa">
+                      $ {{ formatRateEs(isBuying ? facts.usd.sell : facts.usd.buy) }}
+                    </td>
+                    <td data-label="Mejor del día">{{ bestPriceLabel }}</td>
+                  </tr>
+                  <tr>
+                    <td>
+                      {{ isBuying ? 'Costo de 1.000 dólares' : 'Recibís por 1.000 dólares' }}
+                    </td>
+                    <td data-label="Esta casa">$ {{ formatPesosEs(thousandHere) }}</td>
+                    <td data-label="Mejor del día">{{ thousandBestLabel }}</td>
+                  </tr>
+                  <tr v-if="thousandDiff > 0">
+                    <td>{{ isBuying ? 'Pagás de más' : 'Cobrás de menos' }}</td>
+                    <td data-label="Esta casa">$ {{ formatPesosEs(thousandDiff) }}</td>
+                    <td data-label="Mejor del día">—</td>
+                  </tr>
+                </tbody>
+              </VTable>
               <p class="text-caption text-medium-emphasis mt-3 mb-0">
                 Precios de la pizarra pública de hoy, sin comisiones ni condiciones especiales. Para
                 montos grandes muchas casas mejoran la cotización si se la pedís: llevar el mejor
@@ -905,27 +893,9 @@ useHead({
   text-decoration: var(--cu-link-hover, underline);
 }
 
-.table-scroll {
-  overflow-x: auto;
-}
-.casa-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 0.92rem;
-}
 .casa-table th,
 .casa-table td {
-  padding: 10px 12px;
-  border-bottom: 1px solid rgba(var(--v-border-color), 0.12);
-  text-align: left;
   vertical-align: top;
-}
-.casa-table thead th {
-  font-weight: 700;
-  font-size: 0.76rem;
-  text-transform: uppercase;
-  letter-spacing: 0.03em;
-  color: rgba(var(--v-theme-on-surface), 0.6);
 }
 .casa-table tbody td:first-child {
   font-weight: 600;

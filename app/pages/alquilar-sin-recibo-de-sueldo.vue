@@ -79,28 +79,26 @@
 
         <p class="text-body-2 mb-3">{{ o.verdictWhy }}</p>
 
-        <div class="table-scroll">
-          <table class="spec cu-mobile-cards">
-            <tbody>
-              <tr>
-                <th scope="row">Qué te piden</th>
-                <td data-label="Qué te piden">
-                  <ul class="req-list">
-                    <li v-for="r in o.requirements" :key="r">{{ r }}</li>
-                  </ul>
-                </td>
-              </tr>
-              <tr>
-                <th scope="row">Techo</th>
-                <td data-label="Techo">{{ o.ceiling }}</td>
-              </tr>
-              <tr>
-                <th scope="row">Costo</th>
-                <td data-label="Costo">{{ o.cost }}</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
+        <VTable class="spec cu-mobile-cards">
+          <tbody>
+            <tr>
+              <th scope="row">Qué te piden</th>
+              <td data-label="Qué te piden">
+                <ul class="req-list">
+                  <li v-for="r in o.requirements" :key="r">{{ r }}</li>
+                </ul>
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">Techo</th>
+              <td data-label="Techo">{{ o.ceiling }}</td>
+            </tr>
+            <tr>
+              <th scope="row">Costo</th>
+              <td data-label="Costo">{{ o.cost }}</td>
+            </tr>
+          </tbody>
+        </VTable>
 
         <div class="d-flex flex-wrap ga-3 mt-3">
           <a
@@ -316,20 +314,9 @@ useHead({
 .opt-card {
   border-radius: 12px;
 }
-.table-scroll {
-  overflow-x: auto;
-}
-.spec {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 0.875rem;
-}
 .spec th,
 .spec td {
-  padding: 0.5rem 0.6rem;
   vertical-align: top;
-  border-bottom: 1px solid rgba(var(--v-theme-on-surface), 0.08);
-  text-align: left;
 }
 .spec th {
   width: 34%;

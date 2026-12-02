@@ -18,7 +18,7 @@
       </header>
       <p>{{ t('compareHint') }}</p>
       <div class="sale-comparison__scroll">
-        <table>
+        <VTable>
           <caption class="sr-only">
             {{
               t('comparison')
@@ -38,7 +38,7 @@
               <td v-for="item in items" :key="item.key">{{ row.value(item) }}</td>
             </tr>
           </tbody>
-        </table>
+        </VTable>
       </div>
     </section>
   </VDialog>
@@ -124,15 +124,7 @@ const rows = computed(() => [
 .sale-comparison__scroll {
   overflow: auto;
 }
-.sale-comparison table {
-  border-collapse: collapse;
-  width: 100%;
-  text-align: left;
-  font-size: 0.85rem;
-}
 .sale-comparison :is(th, td) {
-  padding: 16px;
-  border-bottom: 1px solid rgba(var(--v-theme-on-surface), 0.12);
   vertical-align: top;
   min-width: 200px;
   max-width: 320px;
@@ -159,7 +151,6 @@ const rows = computed(() => [
 }
 @media (max-width: 599px) {
   .sale-comparison :is(th, td) {
-    padding: 12px;
     min-width: 180px;
   }
   .sale-comparison tr > :first-child {

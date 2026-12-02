@@ -135,27 +135,25 @@
       <p class="text-body-2 text-medium-emphasis mb-4">
         Esto es lo que convierte una pregunta de logística en una de plata.
       </p>
-      <div class="table-scroll">
-        <table class="risk-table cu-mobile-cards">
-          <thead>
-            <tr>
-              <th>Si hacés esto</th>
-              <th>Qué se rompe</th>
-              <th>Cuánto cuesta</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="risk in ADDRESS_RISKS" :key="risk.id">
-              <td>{{ risk.action }}</td>
-              <td data-label="Qué se rompe">
-                {{ risk.consequence }}
-                <SourceChips :sources="risk.sources" class="mt-2" />
-              </td>
-              <td data-label="Cuánto cuesta">{{ risk.cost ?? 'No está publicado' }}</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
+      <VTable class="risk-table cu-mobile-cards">
+        <thead>
+          <tr>
+            <th>Si hacés esto</th>
+            <th>Qué se rompe</th>
+            <th>Cuánto cuesta</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr v-for="risk in ADDRESS_RISKS" :key="risk.id">
+            <td>{{ risk.action }}</td>
+            <td data-label="Qué se rompe">
+              {{ risk.consequence }}
+              <SourceChips :sources="risk.sources" class="mt-2" />
+            </td>
+            <td data-label="Cuánto cuesta">{{ risk.cost ?? 'No está publicado' }}</td>
+          </tr>
+        </tbody>
+      </VTable>
     </section>
 
     <!-- La unidad intermedia, antes de las preguntas: mismo corte que FaqSection (ver
@@ -409,30 +407,9 @@ useHead({
   line-height: 1.7;
 }
 
-.table-scroll {
-  overflow-x: auto;
-}
-
-.risk-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 0.9rem;
-}
-
 .risk-table th,
 .risk-table td {
-  padding: 10px 12px;
-  border-bottom: 1px solid rgba(var(--v-border-color), 0.12);
-  text-align: left;
   vertical-align: top;
-}
-
-.risk-table thead th {
-  font-weight: 700;
-  font-size: 0.78rem;
-  text-transform: uppercase;
-  letter-spacing: 0.03em;
-  color: rgba(var(--v-theme-on-surface), 0.6);
 }
 
 .risk-table tbody td:first-child {

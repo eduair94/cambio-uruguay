@@ -6,7 +6,7 @@
     mediana, no se dibuja.
   -->
   <div class="nb-table-frame">
-    <table class="nb-table cu-mobile-cards">
+    <VTable class="nb-table cu-mobile-cards">
       <thead>
         <tr>
           <th scope="col">{{ firstColumn }}</th>
@@ -41,7 +41,7 @@
           </td>
         </tr>
       </tbody>
-    </table>
+    </VTable>
   </div>
 </template>
 
@@ -67,23 +67,9 @@ const maxMedian = computed(() => Math.max(1, ...props.rows.map(row => row.median
   border: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
   border-radius: 12px;
 }
-.nb-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 0.875rem;
-}
 .nb-table th,
 .nb-table td {
-  padding: 8px 12px;
-  text-align: left;
   vertical-align: middle;
-  border-top: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
-}
-.nb-table thead th {
-  border-top: 0;
-  font-size: 0.75rem;
-  font-weight: 600;
-  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
 }
 .nb-table__name {
   font-weight: 600;

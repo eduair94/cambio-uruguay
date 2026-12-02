@@ -28,7 +28,7 @@
         }}
       </p>
       <p v-if="details.priceStats.count < 8" class="market-details__note">{{ t('smallSample') }}</p>
-      <table class="market-details__table cu-mobile-cards">
+      <VTable class="market-details__table cu-mobile-cards">
         <caption class="sr-only">
           {{
             t('statistics')
@@ -52,7 +52,7 @@
             <td :data-label="t('meaning')" class="cu-cell-prose">{{ t(stat.hint) }}</td>
           </tr>
         </tbody>
-      </table>
+      </VTable>
     </section>
 
     <section id="superficie-alquiler" aria-labelledby="market-area-title">
@@ -140,7 +140,7 @@
           class="market-details__points-table"
           :title="t('viewPoints', { n: points.length })"
         >
-          <table class="market-details__table market-details__point-values">
+          <VTable class="market-details__table market-details__point-values">
             <caption class="sr-only">
               {{
                 t('scatterTitle')
@@ -158,9 +158,9 @@
                 <td>{{ money(point.price) }}</td>
               </tr>
             </tbody>
-          </table>
+          </VTable>
         </CollapsibleSection>
-        <table class="market-details__table cu-mobile-cards">
+        <VTable class="market-details__table cu-mobile-cards">
           <caption>
             {{
               t('sizeTableHint')
@@ -194,7 +194,7 @@
               </td>
             </tr>
           </tbody>
-        </table>
+        </VTable>
       </template>
       <p v-else class="market-details__empty">{{ t('noArea') }}</p>
     </section>
@@ -202,7 +202,7 @@
     <section aria-labelledby="market-characteristics-title">
       <h3 id="market-characteristics-title">{{ t('characteristics') }}</h3>
       <p>{{ t('characteristicsHint') }}</p>
-      <table v-if="featureRows.length" class="market-details__table cu-mobile-cards">
+      <VTable v-if="featureRows.length" class="market-details__table cu-mobile-cards">
         <caption class="sr-only">
           {{
             t('characteristics')
@@ -239,7 +239,7 @@
             </td>
           </tr>
         </tbody>
-      </table>
+      </VTable>
       <p class="market-details__note">{{ t('missingFeatures') }}</p>
     </section>
 
@@ -608,21 +608,10 @@ function downloadCsv() {
   font-size: 0.8rem !important;
 }
 .market-details__table {
-  width: 100%;
-  border-collapse: collapse;
   margin-top: 22px;
-  font-size: 0.82rem;
-  line-height: 1.55;
 }
 .market-details__table :is(th, td) {
-  padding: 12px 10px;
   vertical-align: top;
-  text-align: left;
-  border-bottom: 1px solid rgba(var(--v-theme-on-surface), 0.13);
-}
-.market-details__table thead th {
-  font-size: 0.75rem;
-  font-weight: 600;
 }
 .market-details__table tbody th {
   font-weight: 600;
@@ -798,9 +787,6 @@ function downloadCsv() {
   }
   .market-details__download p {
     max-width: 55ch;
-  }
-  .market-details__table {
-    font-size: 0.78rem;
   }
 }
 @media (max-width: 599px) {

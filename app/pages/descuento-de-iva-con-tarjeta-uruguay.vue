@@ -97,26 +97,24 @@
         </p>
       </VCard>
 
-      <div class="table-scroll">
-        <table class="calc-table cu-mobile-cards">
-          <thead>
-            <tr>
-              <th>Qué pagás y cómo</th>
-              <th>Puntos</th>
-              <th>Sobre el total</th>
-              <th>En $ 1.000</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="row in savingRows" :key="row.id">
-              <td>{{ row.label }}</td>
-              <td data-label="Puntos">{{ row.points }}</td>
-              <td data-label="Sobre el total">{{ pct(row.pct) }}</td>
-              <td data-label="En $ 1.000">{{ money(row.saving) }}</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
+      <VTable class="calc-table cu-mobile-cards">
+        <thead>
+          <tr>
+            <th>Qué pagás y cómo</th>
+            <th>Puntos</th>
+            <th>Sobre el total</th>
+            <th>En $ 1.000</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr v-for="row in savingRows" :key="row.id">
+            <td>{{ row.label }}</td>
+            <td data-label="Puntos">{{ row.points }}</td>
+            <td data-label="Sobre el total">{{ pct(row.pct) }}</td>
+            <td data-label="En $ 1.000">{{ money(row.saving) }}</td>
+          </tr>
+        </tbody>
+      </VTable>
       <p class="table-note text-caption text-medium-emphasis mt-3 mb-0">
         La columna de $ 1.000 es la misma cuenta sobre un total redondo, para que la diferencia
         entre una rebaja y otra se vea en pesos y no en puntos.
@@ -540,27 +538,9 @@ useHead(() => ({
   opacity: 0.6;
 }
 
-.table-scroll {
-  overflow-x: auto;
-}
-.calc-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 0.9rem;
-}
 .calc-table th,
 .calc-table td {
-  padding: 10px 12px;
-  border-bottom: 1px solid rgba(var(--v-border-color), 0.12);
-  text-align: left;
   vertical-align: top;
-}
-.calc-table thead th {
-  font-weight: 700;
-  font-size: 0.78rem;
-  text-transform: uppercase;
-  letter-spacing: 0.03em;
-  color: rgba(var(--v-theme-on-surface), 0.6);
 }
 .calc-table tbody td:first-child {
   font-weight: 600;

@@ -129,7 +129,7 @@
       <p v-if="prices.length > 8" class="provider-meta" :lang="locale">
         {{ searchedPrices.length }} / {{ prices.length }} · {{ c.prices }}
       </p>
-      <table v-if="searchedPrices.length" class="tariffs cu-mobile-cards">
+      <VTable v-if="searchedPrices.length" class="tariffs cu-mobile-cards">
         <thead>
           <tr>
             <th :lang="locale">{{ c.priceService }}</th>
@@ -163,7 +163,7 @@
             </td>
           </tr>
         </tbody>
-      </table>
+      </VTable>
       <VBtn
         v-if="searchedPrices.length > 8 && !allPrices"
         variant="tonal"
@@ -344,20 +344,9 @@ function formatPrice(price: MovingPrice): string {
   padding-left: 20px;
   margin-top: 8px;
 }
-.tariffs {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 0.875rem;
-}
 .tariffs th,
 .tariffs td {
-  text-align: left;
   vertical-align: top;
-  padding: 12px 8px;
-  border-bottom: 1px solid rgba(var(--v-border-color), 0.2);
-}
-.tariffs th {
-  font-weight: 700;
 }
 .tariffs td:first-child {
   width: 27%;

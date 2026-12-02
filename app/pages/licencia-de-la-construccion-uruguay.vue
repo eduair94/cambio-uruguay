@@ -42,30 +42,28 @@
               reparte en tres momentos. El de Semana de Turismo no le toca a todo el mundo: es el
               que cierra los días de licencia que no entraron en diciembre.
             </p>
-            <div class="table-scroll">
-              <table class="constr-table cu-mobile-cards">
-                <thead>
-                  <tr>
-                    <th>Cuándo</th>
-                    <th>Qué trae</th>
-                    <th>Qué período cubre</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr v-for="payout in payouts" :key="payout.id">
-                    <td data-label="Cuándo">
-                      <strong>{{ payout.when }}</strong>
-                    </td>
-                    <td data-label="Qué trae">
-                      <ul class="constr-items">
-                        <li v-for="item in payout.items" :key="item">{{ item }}</li>
-                      </ul>
-                    </td>
-                    <td data-label="Qué período cubre">{{ payout.covers }}</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
+            <VTable class="constr-table cu-mobile-cards">
+              <thead>
+                <tr>
+                  <th>Cuándo</th>
+                  <th>Qué trae</th>
+                  <th>Qué período cubre</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-for="payout in payouts" :key="payout.id">
+                  <td data-label="Cuándo">
+                    <strong>{{ payout.when }}</strong>
+                  </td>
+                  <td data-label="Qué trae">
+                    <ul class="constr-items">
+                      <li v-for="item in payout.items" :key="item">{{ item }}</li>
+                    </ul>
+                  </td>
+                  <td data-label="Qué período cubre">{{ payout.covers }}</td>
+                </tr>
+              </tbody>
+            </VTable>
             <p class="text-caption text-medium-emphasis constr-note">
               La fecha exacta de cada pago la anuncia el BPS por edición y no está en ninguna norma,
               así que acá va el mes. El
@@ -190,24 +188,22 @@
               presenta en el <strong>Ministerio de Trabajo y Seguridad Social</strong>, y la fecha
               en que la presentás es la que decide en cuál de los tres pagos cobrás.
             </p>
-            <div class="table-scroll">
-              <table class="constr-table cu-mobile-cards">
-                <thead>
-                  <tr>
-                    <th>Cuándo presentás la solicitud</th>
-                    <th>Cuándo cobrás</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr v-for="rule in postponements" :key="rule.id">
-                    <td data-label="Cuándo presentás la solicitud">
-                      <strong>{{ rule.deadline }}</strong>
-                    </td>
-                    <td data-label="Cuándo cobrás">{{ rule.paidAt }}</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
+            <VTable class="constr-table cu-mobile-cards">
+              <thead>
+                <tr>
+                  <th>Cuándo presentás la solicitud</th>
+                  <th>Cuándo cobrás</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-for="rule in postponements" :key="rule.id">
+                  <td data-label="Cuándo presentás la solicitud">
+                    <strong>{{ rule.deadline }}</strong>
+                  </td>
+                  <td data-label="Cuándo cobrás">{{ rule.paidAt }}</td>
+                </tr>
+              </tbody>
+            </VTable>
             <VAlert type="warning" variant="tonal" density="comfortable" class="mt-4">
               <p class="text-body-2 constr-alert">{{ POSTPONEMENT_NO_SPLIT_NOTE }}</p>
             </VAlert>
@@ -225,33 +221,31 @@
               de la licencia» (Decreto 951/975, art. 1). Todo eso se paga junto, en un solo aporte,
               y de ahí sale tu partida.
             </p>
-            <div class="table-scroll">
-              <table class="constr-table cu-mobile-cards">
-                <thead>
-                  <tr>
-                    <th>Componente</th>
-                    <th>Tasa</th>
-                    <th>Qué financia</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr v-for="component in aucComponents" :key="component.id">
-                    <td data-label="Componente">
-                      <strong>{{ component.label }}</strong>
-                    </td>
-                    <td data-label="Tasa">{{ formatRate(component.rate) }} %</td>
-                    <td data-label="Qué financia">{{ component.detail }}</td>
-                  </tr>
-                  <tr class="constr-total">
-                    <td data-label="Componente"><strong>Total</strong></td>
-                    <td data-label="Tasa">
-                      <strong>{{ formatRate(AUC_TOTAL_RATE) }} %</strong>
-                    </td>
-                    <td data-label="Qué financia">De las remuneraciones gravadas de la obra.</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
+            <VTable class="constr-table cu-mobile-cards">
+              <thead>
+                <tr>
+                  <th>Componente</th>
+                  <th>Tasa</th>
+                  <th>Qué financia</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-for="component in aucComponents" :key="component.id">
+                  <td data-label="Componente">
+                    <strong>{{ component.label }}</strong>
+                  </td>
+                  <td data-label="Tasa">{{ formatRate(component.rate) }} %</td>
+                  <td data-label="Qué financia">{{ component.detail }}</td>
+                </tr>
+                <tr class="constr-total">
+                  <td data-label="Componente"><strong>Total</strong></td>
+                  <td data-label="Tasa">
+                    <strong>{{ formatRate(AUC_TOTAL_RATE) }} %</strong>
+                  </td>
+                  <td data-label="Qué financia">De las remuneraciones gravadas de la obra.</td>
+                </tr>
+              </tbody>
+            </VTable>
             <p class="text-caption text-medium-emphasis constr-note">
               Aparte del {{ formatRate(AUC_TOTAL_RATE) }} %, y sin integrarlo, se paga el tributo a
               la Caja de Profesionales Universitarios: {{ CAJA_PROFESIONALES_RATES.arquitectura }} %
@@ -658,29 +652,12 @@ useHead(() => ({
   margin-bottom: 4px;
 }
 
-.table-scroll {
-  overflow-x: auto;
-}
-
-.constr-table {
-  width: 100%;
-  border-collapse: collapse;
-}
-
 .constr-table th,
 .constr-table td {
-  padding: 10px 12px;
-  text-align: left;
   vertical-align: top;
-  border-bottom: 1px solid rgba(var(--v-border-color), 0.22);
 }
 
 .constr-table th {
-  font-weight: 700;
   white-space: nowrap;
-}
-
-.constr-total td {
-  border-bottom: none;
 }
 </style>

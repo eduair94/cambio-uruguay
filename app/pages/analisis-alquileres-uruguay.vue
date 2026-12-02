@@ -246,7 +246,7 @@ not decorative charts. On phones the chart rows recompose and the form stays in 
             <section aria-labelledby="bedroom-title">
               <h3 id="bedroom-title">{{ t('bedroomTitle') }}</h3>
               <p>{{ t('bedroomHint') }}</p>
-              <table class="rental-analysis__bedrooms cu-mobile-cards">
+              <VTable class="rental-analysis__bedrooms cu-mobile-cards">
                 <caption class="sr-only">
                   {{
                     t('bedroomTitle')
@@ -275,7 +275,7 @@ not decorative charts. On phones the chart rows recompose and the form stays in 
                     </td>
                   </tr>
                 </tbody>
-              </table>
+              </VTable>
             </section>
           </div>
 
@@ -1051,15 +1051,9 @@ useHead(() => ({
   background: rgb(var(--v-theme-link));
 }
 .rental-analysis__bedrooms {
-  width: 100%;
-  border-collapse: collapse;
   margin-top: 18px;
-  font-size: 0.8rem;
 }
 .rental-analysis__bedrooms :is(th, td) {
-  padding: 12px 8px;
-  text-align: left;
-  border-bottom: 1px solid rgba(var(--v-theme-on-surface), 0.14);
   vertical-align: top;
 }
 .rental-analysis__income {

@@ -58,7 +58,7 @@ URL (`?motos=a,b,c`), así se comparte tal cual.
       </VAlert>
 
       <div v-if="entries.length" class="comparison-table-wrap">
-        <table class="comparison-table">
+        <VTable class="comparison-table">
           <thead>
             <tr>
               <th scope="col"><span class="visually-hidden">Dato</span></th>
@@ -106,7 +106,7 @@ URL (`?motos=a,b,c`), así se comparte tal cual.
               </td>
             </tr>
           </tbody>
-        </table>
+        </VTable>
       </div>
       <p v-if="entries.length === 1" class="text-body-2 mt-3">
         Agregá al menos otra moto para compararlas.
@@ -430,20 +430,11 @@ useHead({
   border: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
   border-radius: 12px;
 }
-.comparison-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 0.9rem;
-}
 .comparison-table th,
 .comparison-table td {
-  padding: 10px 12px;
-  text-align: left;
   vertical-align: top;
-  border-top: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
 }
 .comparison-table thead th {
-  border-top: 0;
   min-width: 180px;
 }
 .comparison-table tbody th {

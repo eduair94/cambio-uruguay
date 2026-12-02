@@ -82,26 +82,24 @@
             <h2 id="tarjeta-ejemplo" class="text-h5 font-weight-bold mb-3">
               Una compra de {{ purchaseLabel }}, paso a paso
             </h2>
-            <div class="table-scroll">
-              <table class="entity-table cu-mobile-cards">
-                <thead>
-                  <tr>
-                    <th>Concepto</th>
-                    <th class="num">Monto</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr
-                    v-for="(row, i) in page.example.rows"
-                    :key="row.label"
-                    :class="{ 'total-row': i === page.example.rows.length - 1 }"
-                  >
-                    <td data-label="">{{ row.label }}</td>
-                    <td class="num" data-label="Monto">{{ row.value }}</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
+            <VTable class="entity-table cu-mobile-cards">
+              <thead>
+                <tr>
+                  <th>Concepto</th>
+                  <th class="num">Monto</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr
+                  v-for="(row, i) in page.example.rows"
+                  :key="row.label"
+                  :class="{ 'total-row': i === page.example.rows.length - 1 }"
+                >
+                  <td data-label="">{{ row.label }}</td>
+                  <td class="num" data-label="Monto">{{ row.value }}</td>
+                </tr>
+              </tbody>
+            </VTable>
             <p class="text-body-2 entity-prose mt-3 mb-0">{{ page.example.position }}</p>
             <p class="text-body-2 mt-2 mb-0">
               <NuxtLink :to="localePath(`${page.indexPath}#calculadora`)" class="entity-link">
@@ -126,29 +124,27 @@
                 <p class="text-body-2 text-medium-emphasis mt-1 mb-0">{{ page.tierBlurb }}</p>
               </div>
             </div>
-            <div class="table-scroll">
-              <table class="entity-table cu-mobile-cards">
-                <thead>
-                  <tr>
-                    <th>Eje</th>
-                    <th class="num">Peso</th>
-                    <th class="num">Puntaje</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr v-for="row in page.scores" :key="row.id">
-                    <td data-label="" class="cu-cell-prose">
-                      <span class="font-weight-bold">{{ row.label }}</span>
-                      <span class="d-block text-caption text-medium-emphasis mt-1">
-                        {{ row.what }}
-                      </span>
-                    </td>
-                    <td class="num" data-label="Peso">{{ row.weight }}%</td>
-                    <td class="num" data-label="Puntaje">{{ row.score }}</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
+            <VTable class="entity-table cu-mobile-cards">
+              <thead>
+                <tr>
+                  <th>Eje</th>
+                  <th class="num">Peso</th>
+                  <th class="num">Puntaje</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-for="row in page.scores" :key="row.id">
+                  <td data-label="" class="cu-cell-prose">
+                    <span class="font-weight-bold">{{ row.label }}</span>
+                    <span class="d-block text-caption text-medium-emphasis mt-1">
+                      {{ row.what }}
+                    </span>
+                  </td>
+                  <td class="num" data-label="Peso">{{ row.weight }}%</td>
+                  <td class="num" data-label="Puntaje">{{ row.score }}</td>
+                </tr>
+              </tbody>
+            </VTable>
             <p class="text-body-2 entity-prose mt-3 mb-0">{{ page.scoreSummary }}</p>
           </section>
 
@@ -486,27 +482,9 @@ useHead({
   margin-bottom: 0.35rem;
 }
 
-.table-scroll {
-  overflow-x: auto;
-}
-.entity-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 0.92rem;
-}
 .entity-table th,
 .entity-table td {
-  padding: 10px 12px;
-  border-bottom: 1px solid rgba(var(--v-border-color), 0.12);
-  text-align: left;
   vertical-align: top;
-}
-.entity-table thead th {
-  font-weight: 700;
-  font-size: 0.76rem;
-  text-transform: uppercase;
-  letter-spacing: 0.03em;
-  color: rgba(var(--v-theme-on-surface), 0.6);
 }
 .entity-table .num {
   text-align: right;

@@ -89,7 +89,10 @@
         </div>
       </div>
 
-      <table class="desc-table mt-4" aria-label="Descuentos del aguinaldo">
+      <VTable class="desc-table mt-4" density="compact">
+        <caption class="d-sr-only">
+          Descuentos del aguinaldo
+        </caption>
         <tbody>
           <tr>
             <th scope="row">Aporte jubilatorio (BPS)</th>
@@ -112,7 +115,7 @@
             <td>− {{ formatUYU(liquido.irpf.amount) }}</td>
           </tr>
         </tbody>
-      </table>
+      </VTable>
       <p class="text-caption text-medium-emphasis mt-3 mb-0">
         <template v-if="mode === 'total'">
           Para la tasa de FONASA y la de IRPF tomamos como sueldo del mes el promedio del semestre
@@ -240,26 +243,16 @@ const faq = [
 
 <style scoped>
 .desc-table {
-  width: 100%;
   max-width: 28rem;
-  border-collapse: collapse;
   font-variant-numeric: tabular-nums;
-  font-size: 0.9rem;
 }
 
 .desc-table th {
-  text-align: left;
   font-weight: 500;
-  padding: 4px 0;
 }
 
 .desc-table td {
   text-align: right;
-  padding: 4px 0 4px 12px;
   white-space: nowrap;
-}
-
-.desc-table tr + tr {
-  border-top: 1px solid rgba(var(--v-theme-on-surface), 0.08);
 }
 </style>
