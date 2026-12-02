@@ -96,7 +96,15 @@ test('Ctrl+K opens the palette with a valid combobox', async ({ page }) => {
   await expect(input).toBeFocused()
   await expect(input).toHaveAttribute('role', 'combobox')
   await expect(input).toHaveAttribute('aria-controls', 'cu-search-listbox')
-  await expect(page.locator('[aria-live="polite"]')).toHaveCount(1)
+  // ONE polite live region announces the palette's results. Counted inside the palette, not in
+  // the document: the home has legitimate regions of its own — the savings result
+  // (SavingsHighlight, 709c7e6e) and every Vuetify input with `hide-details="auto"`, which in
+  // Vuetify 4.2 always renders its `v-input__details` with `aria-live="polite"` (the guest rate
+  // alert's e-mail field at the end of the page, 48b8986d). Two regions INSIDE the palette would
+  // announce every result twice; that is what this pins.
+  const liveRegions = page.locator('.search-palette [aria-live="polite"]')
+  await expect(liveRegions).toHaveCount(1)
+  await expect(liveRegions).toHaveAttribute('role', 'status')
 })
 
 test('searching a footer-only page finds it and Enter navigates there', async ({ page }) => {
