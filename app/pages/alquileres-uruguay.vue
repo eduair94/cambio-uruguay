@@ -170,9 +170,21 @@ MOBILE: Results first; persistent filters open a right-side drawer with fixed ac
           tabindex="-1"
           :aria-label="t('searchResults')"
         >
+          <!-- Sin filtros puestos: volver a una búsqueda reciente. Arriba del contador (comp aprobado). -->
+          <DirectoryRecentSearches
+            v-if="!filterChips.length"
+            class="rentals-recent"
+            :items="recent.items.value"
+            :now="recent.now.value"
+            @select="params => navigate(params)"
+            @clear="recent.clear()"
+          />
           <div class="rentals-toolbar">
             <div class="rentals-summary" role="status" aria-live="polite">
-              <h2>{{ pending ? t('searching') : t('results', { n: numberFormat(total) }) }}</h2>
+              <!-- Con el aviso de error a la vista no sabemos cuántas hay: «0 propiedades» mentía. -->
+              <h2 v-if="!error || pending">
+                {{ pending ? t('searching') : t('results', { n: numberFormat(total) }) }}
+              </h2>
               <p v-if="medianUyu && !pending">
                 {{ t('typical', { price: `$ ${numberFormat(medianUyu)}` }) }}
               </p>
@@ -226,18 +238,16 @@ MOBILE: Results first; persistent filters open a right-side drawer with fixed ac
               <VBtn variant="text" @click="removeReference">{{ t('removePoint') }}</VBtn>
             </div>
           </div>
-          <!-- Sin filtros puestos: volver a una búsqueda reciente con un toque. -->
-          <DirectoryRecentSearches
-            v-if="!filterChips.length"
-            :items="recent.items.value"
-            :now="recent.now.value"
-            @select="params => navigate(params)"
-            @clear="recent.clear()"
-          />
           <VProgressLinear v-if="pending" indeterminate color="primary" class="mb-4" />
-          <VAlert v-if="error" type="error" variant="tonal" class="mb-5" role="alert">
-            {{ t('error') }}
-            <VBtn variant="text" @click="refresh()">{{ t('retry') }}</VBtn>
+          <!--
+            El reintento es un botón con borde, debajo del texto y alineado con él: como botón de
+            texto suelto al final del párrafo parecía una línea mal sangrada (comp aprobado el
+            2026-12-02).
+          -->
+          <!-- mt-4: el contador del celular deja 8 px abajo (ajustado para el primer aviso); el aviso pide 16. -->
+          <VAlert v-if="error" type="error" variant="tonal" class="mt-4 mb-4" role="alert">
+            <p class="mb-3">{{ t('error') }}</p>
+            <VBtn variant="outlined" @click="refresh()">{{ t('retry') }}</VBtn>
           </VAlert>
           <section v-if="view === 'mapa'" class="rentals-map mb-6" :aria-label="t('map')">
             <div
@@ -723,10 +733,11 @@ MOBILE: Results first; persistent filters open a right-side drawer with fixed ac
             rentals-filter-experience lo fija). "¿No sabés cuál elegir?" es la pregunta de quien ya
             miró la página. La pregunta lleva los filtros (chips), nunca la dirección de referencia.
           -->
+          <!-- Con un error no hay lista y el CTA sigue al aviso: 16 px, el aire entre bloques. -->
           <AssistantCta
             topic="alquiler"
             :filters="filterChips.map(chip => chip.label)"
-            class="mt-6"
+            :class="error ? 'mt-4' : 'mt-6'"
           />
           <!--
             La pregunta de quien llegó al final de los resultados. Sólo en el cliente (recuerda si ya
@@ -2029,6 +2040,10 @@ watch(
 .rentals--mobile .rentals-toolbar {
   margin: 8px 0 12px;
   gap: 10px;
+}
+/* Las recientes, a 16 px de la barra de filtros; su margen de abajo se funde con el del contador. */
+.rentals--mobile .rentals-recent {
+  margin-top: 16px;
 }
 .rentals--mobile .rentals-summary h2 {
   font-size: 1.05rem;

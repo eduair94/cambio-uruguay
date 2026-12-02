@@ -65,6 +65,17 @@
           @remove="keys => update(carsQueryWithout(query, keys))"
           @clear="update(normalizeCarsQuery({ sort: query.sort }))"
         />
+        <!-- Sin filtros puestos: volver a una búsqueda reciente con un toque. Arriba del contador,
+             como en el comp aprobado: es lo primero que alguien que vuelve quiere tocar. -->
+        <DirectoryRecentSearches
+          v-if="!filterChips.length"
+          :items="recent.items.value"
+          :now="recent.now.value"
+          noun="aviso"
+          noun-plural="avisos"
+          @select="params => update(normalizeCarsQuery(params))"
+          @clear="recent.clear()"
+        />
         <div class="d-flex flex-wrap align-center justify-space-between ga-3 mb-4">
           <h2 id="cars-results" class="text-h6 mb-0 cars-anchor" aria-live="polite">
             {{
@@ -96,16 +107,6 @@
           </div>
         </div>
 
-        <!-- Sin filtros puestos: volver a una búsqueda reciente con un toque. -->
-        <DirectoryRecentSearches
-          v-if="!filterChips.length"
-          :items="recent.items.value"
-          :now="recent.now.value"
-          noun="aviso"
-          noun-plural="avisos"
-          @select="params => update(normalizeCarsQuery(params))"
-          @clear="recent.clear()"
-        />
         <AssistantCta topic="autos" :filters="filterChips.map(chip => chip.label)" class="mb-4" />
         <VAlert v-if="error" type="warning" variant="outlined" class="mb-4">
           El directorio se está actualizando. Probá de nuevo en unos minutos.

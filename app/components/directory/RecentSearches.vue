@@ -12,7 +12,14 @@
   >
     <div class="recent-searches__head">
       <h2 :id="headingId" class="recent-searches__title">{{ t('title') }}</h2>
-      <VBtn variant="text" size="small" data-testid="recent-searches-clear" @click="emit('clear')">
+      <VBtn
+        variant="text"
+        size="small"
+        color="link"
+        class="recent-searches__clear"
+        data-testid="recent-searches-clear"
+        @click="emit('clear')"
+      >
         {{ t('clear') }}
       </VBtn>
     </div>
@@ -94,6 +101,15 @@ const { t } = useI18n({
   align-items: center;
   justify-content: space-between;
   gap: 8px;
+  min-height: 32px;
+}
+/*
+ * El texto de «Borrar» termina en el borde del contenido, como las tarjetas de abajo: un botón de
+ * texto chico lleva 12 px de relleno a cada lado y lo dejaba metido (medido a 390 px, 2026-12-02).
+ * El área táctil sale hacia el margen de la página, que está vacío.
+ */
+.recent-searches__clear {
+  margin-inline-end: -12px;
 }
 .recent-searches__title {
   margin: 0;

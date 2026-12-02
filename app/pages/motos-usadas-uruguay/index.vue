@@ -109,6 +109,16 @@ idioma, aunque la ruta exista bajo /en/ y /pt/ por `prefix_except_default`.
           @remove="keys => update(motoQueryWithout(query, keys))"
           @clear="update(motoNormalizeQuery({ sort: query.sort }))"
         />
+        <!-- Sin filtros puestos: volver a una búsqueda reciente. Arriba del contador (comp aprobado). -->
+        <DirectoryRecentSearches
+          v-if="!chips.length"
+          :items="recent.items.value"
+          :now="recent.now.value"
+          noun="aviso"
+          noun-plural="avisos"
+          @select="params => update(motoNormalizeQuery(params))"
+          @clear="recent.clear()"
+        />
         <div class="results-head">
           <h2 id="motos-resultados" class="results-title motos-anchor" aria-live="polite">
             <template v-if="searching">Buscando avisos…</template>
@@ -141,17 +151,6 @@ idioma, aunque la ruta exista bajo /en/ y /pt/ por `prefix_except_default`.
           El filtro de precio va en dólares: es la única escala en la que un aviso en pesos y uno en
           dólares se pueden comparar. Cada aviso se muestra en su propia moneda.
         </p>
-
-        <!-- Sin filtros puestos: volver a una búsqueda reciente con un toque. -->
-        <DirectoryRecentSearches
-          v-if="!chips.length"
-          :items="recent.items.value"
-          :now="recent.now.value"
-          noun="aviso"
-          noun-plural="avisos"
-          @select="params => update(motoNormalizeQuery(params))"
-          @clear="recent.clear()"
-        />
 
         <!-- Lo de la búsqueda anterior se atenúa mientras llega la nueva (mismo arreglo que autos). -->
         <VProgressLinear v-if="searching" indeterminate color="primary" class="mb-4" />
