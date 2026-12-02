@@ -57,7 +57,7 @@ describe('cu-stack-md', () => {
   // forma (pasó entre 600 y 960 px con el componente anterior).
   it('DataTableTools conserva el menú de orden mientras la tabla sigue apilada', () => {
     const tools = readFileSync(join(__dirname, '..', '..', 'components/DataTableTools.vue'), 'utf8')
-    const sortButton = /<VBtn\b[^>]*data-testid="table-tools-sort"[^>]*>/.exec(tools)?.[0] ?? ''
+    const sortButton = /<VBtn\s[^>]*data-testid="table-tools-sort"[^>]*>/.exec(tools)?.[0] ?? ''
     expect(sortButton).toMatch(/class="d-md-none"/)
     expect(tools).not.toMatch(/mobile-breakpoint|:mobile=/)
   })

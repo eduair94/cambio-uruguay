@@ -147,6 +147,9 @@
 // filtra por su cuenta): lo que no tiene valor va SIEMPRE al final, suba o baje el orden, y
 // eso un comparador de Vuetify no lo puede decir porque no sabe la dirección.
 import { computed, reactive, ref, useAttrs, useSlots } from 'vue'
+// Vuetify se registra a mano (plugins/vuetify.ts) y las tablas de datos no están en esa lista:
+// pesan, y sólo las cargan las páginas que tienen una. Cada una la importa donde la usa.
+import { VDataTableServer } from 'vuetify/components'
 import {
   compareTableCells,
   describeTableColumns,
