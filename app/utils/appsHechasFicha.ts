@@ -16,11 +16,32 @@ function cutAtWord(text: string, max: number, ellipsis: string): string {
   return `${(lastSpace > room * 0.5 ? cut.slice(0, lastSpace) : clean.slice(0, room)).replace(/[\s,;:.—-]+$/, '')}${ellipsis}`
 }
 
-/** «FirmaUY: para firmar con la cédula desde la terminal», cortado en palabra; si no entra, el nombre solo. */
+/**
+ * La frase corta de la app para leerse SOLA (bajada del H1, título): sin el «que» con que se escribe
+ * para encadenarse en la lista («Subtitio, que traduce subtítulos con IA»).
+ */
+export function fichaTagline(app: Pick<HechaEnUyPublic, 'tagline'>): string {
+  return app.tagline.trim().replace(/^que\s+/i, '')
+}
+
+/**
+ * El título: la primera candidata que ENTRA ENTERA en 43 caracteres, nunca una frase cortada a la
+ * mitad («Python Social Auth: una biblioteca de»). Nombre + frase corta; el nombre sin lo que sigue
+ * a «:» + frase; nombre + «qué es y cómo funciona», que es lo que contesta la página; y, si nada
+ * entra, el nombre corto.
+ */
 export function fichaTitle(app: Pick<HechaEnUyPublic, 'name' | 'tagline'>): string {
   const name = app.name.trim()
-  if (name.length >= FICHA_TITLE_MAX - 8) return cutAtWord(name, FICHA_TITLE_MAX, '')
-  return cutAtWord(`${name}: ${app.tagline.trim()}`, FICHA_TITLE_MAX, '')
+  const short = name.split(':')[0]!.trim()
+  const tag = fichaTagline(app)
+  const candidates = [
+    `${name}: ${tag}`,
+    `${short}: ${tag}`,
+    `${name}: qué es y cómo funciona`,
+    `${short}: qué es y cómo funciona`,
+    name,
+  ]
+  return candidates.find(c => c.length <= FICHA_TITLE_MAX) ?? cutAtWord(short, FICHA_TITLE_MAX, '')
 }
 
 /** El resumen de la app, cortado en palabra con «…» si pasa de 155. */
