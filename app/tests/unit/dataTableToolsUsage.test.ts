@@ -44,7 +44,14 @@ function vueFiles(dir: string): string[] {
   })
 }
 
-const files = ['pages', 'components', 'layouts'].flatMap(dir => vueFiles(join(appRoot, dir)))
+// Se leen una sola vez, al cargar el archivo: tres pruebas releyendo 1.300 plantillas cada una
+// se comen el tiempo de una prueba en una máquina ocupada.
+const sources = ['pages', 'components', 'layouts']
+  .flatMap(dir => vueFiles(join(appRoot, dir)))
+  .map(file => ({
+    name: relative(appRoot, file).replaceAll('\\', '/'),
+    source: readFileSync(file, 'utf8'),
+  }))
 
 describe('DataTableTools recibe columnas y filas, no una tabla', () => {
   it('reconoce los cuatro usos equivocados', () => {
@@ -68,21 +75,19 @@ describe('DataTableTools recibe columnas y filas, no una tabla', () => {
   })
 
   it('se usa en algún lado (guarda de vacuidad)', () => {
-    const used = files.filter(file => readFileSync(file, 'utf8').includes('<DataTableTools'))
+    const used = sources.filter(({ source }) => source.includes('<DataTableTools'))
     expect(used.length).toBeGreaterThan(10)
   })
 
   it('ninguna página lo usa mal', () => {
-    const offenders = files.flatMap(file =>
-      misuses(readFileSync(file, 'utf8')).map(
-        hit => `${relative(appRoot, file).replaceAll('\\', '/')}:${hit}`
-      )
+    const offenders = sources.flatMap(({ name, source }) =>
+      misuses(source).map(hit => `${name}:${hit}`)
     )
     expect(offenders).toEqual([])
   })
 
   it('ninguna página volvió al componente anterior', () => {
-    const old = files.filter(file => /<TableTools\b/.test(readFileSync(file, 'utf8')))
-    expect(old.map(file => relative(appRoot, file).replaceAll('\\', '/'))).toEqual([])
+    const old = sources.filter(({ source }) => /<TableTools\b/.test(source))
+    expect(old.map(({ name }) => name)).toEqual([])
   })
 })

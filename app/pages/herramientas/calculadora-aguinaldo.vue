@@ -255,4 +255,12 @@ const faq = [
   text-align: right;
   white-space: nowrap;
 }
+
+/* La columna de la herramienta es angosta: con los 16 px de relleno lateral de la tabla, tres
+   columnas con cifras que no cortan se pasaban 4 a 17 px a 360 px (auditoría de tablas,
+   1/12/2026). */
+.desc-table th,
+.desc-table td {
+  padding-inline: 8px;
+}
 </style>

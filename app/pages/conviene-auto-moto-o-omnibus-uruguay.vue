@@ -1560,7 +1560,14 @@ useHead(() => ({
 
 .empty-cell .td-link {
   margin-left: 6px;
-  white-space: nowrap;
+}
+
+/* En una línea sólo donde entra: apilada en el teléfono, «Ver el directorio de monopatines
+   eléctricos» sin corte ensanchaba la tarjeta 11 px a 360 px (auditoría de tablas, 1/12/2026). */
+@media (min-width: 600px) {
+  .empty-cell .td-link {
+    white-space: nowrap;
+  }
 }
 
 .vc-headline {
