@@ -215,16 +215,28 @@ for (const width of [320, 390])
       expect(box.width).toBeGreaterThanOrEqual(44)
       expect(box.height).toBeGreaterThanOrEqual(44)
     }
-    await page.evaluate(() =>
+    await page.evaluate(() => {
+      // Linux Chrome has no Web Share API; the panel only offers it when both exist.
+      Object.defineProperty(navigator, 'canShare', { configurable: true, value: () => true })
       Object.defineProperty(navigator, 'share', {
         configurable: true,
         value: async (data: { url: string }) => {
           ;(window as any).__saleSharedUrl = data.url
         },
       })
-    )
+    })
+    // Since #318 (4c0d21a0) the trigger opens the shared panel (ShareButtons.vue) and native
+    // sharing is a button inside it. The shared link is the public one: the production origin
+    // with this page's path and filters, never the host the test runs on.
     await share.click()
-    expect(await page.evaluate(() => (window as any).__saleSharedUrl)).toBe(page.url())
+    const nativeShare = page.getByRole('button', { name: 'Compartir con una app', exact: true })
+    await nativeShare.click()
+    const current = new URL(page.url())
+    await expect
+      .poll(() => page.evaluate(() => (window as any).__saleSharedUrl))
+      .toBe(`https://cambio-uruguay.com${current.pathname}${current.search}`)
+    await page.keyboard.press('Escape')
+    await expect(nativeShare).toBeHidden()
     await page.evaluate(() => window.scrollTo(0, 1200))
     const trigger = page.getByTestId('sale-filter-trigger')
     await expect(trigger).toBeInViewport()
@@ -234,7 +246,11 @@ for (const width of [320, 390])
     await expect(dialog).toBeVisible()
     await expect(dialog.getByLabel('Tipo de vivienda', { exact: true })).toBeVisible()
     await expect(dialog.getByLabel('Dormitorios', { exact: true })).toBeVisible()
-    await expect(dialog.locator('details')).not.toHaveAttribute('open', '')
+    // «Características» arranca cerrado: es un panel de Vuetify, abierto cuando lleva
+    // `v-expansion-panel--active`.
+    await expect(dialog.locator('.sale-search__advanced .v-expansion-panel')).not.toHaveClass(
+      /v-expansion-panel--active/
+    )
     await expect(dialog.getByTestId('sale-filter-apply')).toBeInViewport()
     await dialog.getByLabel('Precio desde', { exact: true }).fill('200000')
     await dialog.getByLabel('Precio hasta', { exact: true }).fill('170000')

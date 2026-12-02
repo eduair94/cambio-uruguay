@@ -63,6 +63,20 @@ describe('plegables de Vuetify', () => {
     expect(found).toEqual(KEEP)
   })
 
+  // Un `<details>` también se puede pedir sin escribir la etiqueta:
+  // `<component :is="mobile ? 'details' : 'div'">`. Así siguieron hasta el 2026-12-02 los grupos
+  // «Más filtros» de oportunidades y «Características» de ventas en el teléfono, dos días después
+  // de que el barrido los diera por convertidos: la búsqueda de arriba no los podía ver.
+  it('ningún <details> entra por un :is', () => {
+    const found: string[] = []
+    const files = ['components', 'pages', 'layouts'].flatMap(dir => vueFiles(join(APP, dir)))
+    for (const file of files) {
+      const template = templateOf(readFileSync(file, 'utf8'))
+      if (/:is="[^"]*'details'/.test(template)) found.push(relative(APP, file).replace(/\\/g, '/'))
+    }
+    expect(found).toEqual([])
+  })
+
   it('el aspecto global está en su subcapa', () => {
     const css = readFileSync(join(APP, 'assets/css/collapsibles.css'), 'utf8')
     const start = css.indexOf('@layer vuetify-overrides.cu-panels {')

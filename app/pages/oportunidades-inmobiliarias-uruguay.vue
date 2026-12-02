@@ -1057,4 +1057,33 @@ useHead(() => ({
     padding-inline: 10px;
   }
 }
+/* A 320 px el encabezado se llevaba la primera pantalla: título en tres renglones, la tercera
+   pestaña partida en dos y el estado de resultados en tres, y la comparación de la primera
+   oportunidad quedaba entera debajo del borde (320×820). Medido sobre producción con el texto de
+   las pruebas: título en dos renglones, pestañas en una fila y estado en dos («Análisis
+   actualizado:» mide 112 px en una columna de 118); ninguna etiqueta del orden se corta a 140 px. */
+@media (max-width: 360px) {
+  .opportunities h1 {
+    font-size: 1.25rem;
+    margin-bottom: 6px;
+  }
+  .opportunities__header p,
+  .opportunities__intro-links {
+    font-size: 0.8rem;
+  }
+  .opportunities__modes {
+    flex-wrap: nowrap;
+  }
+  .opportunities__modes a {
+    flex: 1 1 auto;
+    font-size: 0.8rem;
+  }
+  .opportunities__toolbar {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 140px);
+    gap: 6px;
+  }
+  .opportunities__toolbar p {
+    font-size: 0.75rem;
+  }
+}
 </style>

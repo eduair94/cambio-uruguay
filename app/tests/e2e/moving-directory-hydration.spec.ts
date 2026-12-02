@@ -74,11 +74,20 @@ test.describe('moving directory progressive hydration', () => {
 
     const reviews = page.locator('#mudanzas-lugo .provider-reviews')
     await reviews.scrollIntoViewIfNeeded()
-    await reviews.locator('.v-expansion-panel-title').focus()
-    await reviews.locator('.v-expansion-panel-title').press('Enter')
-    await expect(
-      reviews.getByText('Este perfil todavía no tiene opiniones publicadas.')
-    ).toBeVisible()
+    // The panel hydrates when it is reached, so an Enter pressed right after the focus can land
+    // before the header has its handler and open nothing (it failed about one run in three).
+    // Press again only while the header still says it is closed: a second Enter on an open
+    // panel would close it.
+    const reviewsTitle = reviews.locator('.v-expansion-panel-title')
+    await expect(async () => {
+      if ((await reviewsTitle.getAttribute('aria-expanded')) !== 'true') {
+        await reviewsTitle.focus()
+        await reviewsTitle.press('Enter')
+      }
+      await expect(
+        reviews.getByText('Este perfil todavía no tiene opiniones publicadas.')
+      ).toBeVisible({ timeout: 3_000 })
+    }).toPass()
     expect(reviewRequests).toBe(1)
     await expect(page.locator('#mudanzas-lugo .provider-actions a').first()).toHaveAttribute(
       'href',

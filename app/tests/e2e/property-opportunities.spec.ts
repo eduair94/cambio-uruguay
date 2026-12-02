@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type Locator, type Page } from '@playwright/test'
 import type { OpportunityItem, OpportunityOperation } from '../../utils/propertyOpportunities'
 import {
   normalizeOpportunityQuery,
@@ -135,6 +135,14 @@ async function setup(page: Page, theme: 'light' | 'dark' = 'dark') {
   }).toPass({ timeout: 90000, intervals: [500, 1000] })
 }
 
+// The comparables of a card open in a Vuetify panel (CollapsibleSection) since every hand-made
+// <details> became one on 2026-11-30 (#498, 75c49cfc): its header is the panel title button.
+async function openComparables(card: Locator) {
+  const panel = card.getByTestId('opportunity-comparables').locator('.v-expansion-panel')
+  await panel.locator('.v-expansion-panel-title').click()
+  await expect(panel).toHaveClass(/v-expansion-panel--active/)
+}
+
 async function checkButtonContrast(page: Page, theme: string, width: number) {
   const measurements = []
   for (const button of [
@@ -214,7 +222,7 @@ for (const width of [320, 390, 1440]) {
     }
     await checkButtonContrast(page, 'dark', width)
     await page.screenshot({ path: `../.sdd-opportunities-first-${width}.png` })
-    await card.locator('summary').click()
+    await openComparables(card)
     await expect(card.getByRole('link', { name: 'Comparable verificable 2' })).toHaveAttribute(
       'href',
       'https://www.infocasas.com.uy/fixture/2'
@@ -379,7 +387,7 @@ for (const theme of ['dark', 'light'] as const) {
       await expect(card.locator('.opportunity-card__comparison')).toBeInViewport({ ratio: 1 })
       await expect(card).toContainText(width === 320 ? 'USD 160.000' : 'UYU 32.000')
       await page.screenshot({ path: `../.sdd-opportunities-signals-${theme}-${width}.png` })
-      await card.locator('summary').click()
+      await openComparables(card)
       await expect(card).toContainText('Muestra pequeña: menos de 8 comparables.')
       await expect(card).toContainText('La superficie puede diferir hasta 25%')
       await expect(card).toContainText(
@@ -394,7 +402,9 @@ for (const theme of ['dark', 'light'] as const) {
     await page.getByTestId('opportunity-filter-trigger').click()
     const dialog = page.getByRole('dialog', { name: 'Filtros', exact: true })
     await dialog.getByTestId('opportunity-advanced-toggle').click()
-    await expect(dialog.locator('.opportunity-filters__advanced')).toHaveAttribute('open', '')
+    // «Más filtros» is a Vuetify panel in the dialog since the #498 wave (2026-11-30) reached it.
+    const advancedPanel = dialog.locator('.opportunity-filters__advanced .v-expansion-panel')
+    await expect(advancedPanel).toHaveClass(/v-expansion-panel--active/)
     for (const [label, option] of [
       ['Comparar por', 'Precio por m²'],
       ['Tipo de evidencia', 'Para explorar'],
@@ -408,7 +418,7 @@ for (const theme of ['dark', 'light'] as const) {
     }
     const advanced = dialog.getByTestId('opportunity-advanced-toggle')
     await advanced.click()
-    await expect(dialog.locator('.opportunity-filters__advanced')).not.toHaveAttribute('open', '')
+    await expect(advancedPanel).not.toHaveClass(/v-expansion-panel--active/)
     await expect(advanced).toContainText('Precio por m²')
     await expect(advanced).toContainText('Para explorar')
     await dialog.getByRole('button', { name: 'Ver resultados', exact: true }).click()
@@ -423,7 +433,7 @@ for (const theme of ['dark', 'light'] as const) {
     ).toContainText('Menor costo mensual')
     await page.getByTestId('opportunity-filter-trigger').click()
     await expect(dialog).toBeVisible()
-    await expect(dialog.locator('.opportunity-filters__advanced')).not.toHaveAttribute('open', '')
+    await expect(advancedPanel).not.toHaveClass(/v-expansion-panel--active/)
     await expect(advanced).toContainText('Precio por m²')
     await expect(advanced).toContainText('Para explorar')
     const committedUrl = page.url()
@@ -554,7 +564,7 @@ test('selection labels have visible explanations and disappear on stale analysis
   const card = page.getByTestId('opportunity-card')
   await expect(card.getByTestId('opportunity-label').first()).toHaveText('Menor costo mensual')
   expect(await card.getByTestId('opportunity-label').count()).toBeLessThanOrEqual(3)
-  await card.locator('summary').click()
+  await openComparables(card)
   await expect(card.locator('.opportunity-card__label-explanations')).toContainText(
     'Fuentes de los comparables'
   )
