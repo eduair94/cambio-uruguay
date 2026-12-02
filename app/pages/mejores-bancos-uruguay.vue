@@ -1425,8 +1425,7 @@ useHead(() => ({
 }
 .ficha-verdict {
   background: rgba(var(--v-theme-primary), 0.07);
-  border-left: 3px solid rgba(var(--v-theme-primary), 0.7);
-  border-radius: 0 8px 8px 0;
+  border-radius: 8px;
   padding: 10px 12px;
   line-height: 1.6;
 }
@@ -1620,7 +1619,6 @@ useHead(() => ({
 /* Corrections */
 .corrections-card {
   border: 1px solid rgba(var(--v-border-color), 0.14);
-  border-left: 3px solid rgb(var(--v-theme-primary));
   border-radius: 12px;
 }
 .corr-date {

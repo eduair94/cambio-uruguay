@@ -535,7 +535,6 @@ useHead({
 }
 .report-finding {
   border: 1px solid rgba(var(--v-border-color), 0.2);
-  border-left: 4px solid rgb(var(--v-theme-primary));
   border-radius: 12px;
   padding: 14px 16px;
 }

@@ -393,10 +393,7 @@ useHead(() => ({
 /* Marcador de lista, no tab de tarjeta: estos ítems no tienen fondo propio. */
 .floor-item {
   padding-left: 0.9rem;
-  border-left: 2px solid rgba(var(--v-theme-primary), 0.45);
-}
-.floor-item.is-total {
-  border-left-color: rgb(var(--v-theme-primary));
+  border-left: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
 }
 .floor-h {
   font-size: 0.78rem;

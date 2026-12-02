@@ -521,11 +521,10 @@ defineOgImageComponent('Cambio', {
   font-size: 0.95rem;
 }
 .sale-detail__conditions {
-  border-left: 3px solid rgb(var(--v-theme-warning));
   padding: 16px;
   background: rgba(var(--v-theme-warning), 0.04);
   border-top: 0;
-  border-radius: 0 10px 10px 0;
+  border-radius: 10px;
 }
 .sale-detail__conditions ul {
   padding-left: 20px;

@@ -175,15 +175,6 @@ function displayName(e: RedditEntitySentiment): string {
   border-radius: 12px;
   min-width: 0;
 }
-.reddit-card.rd-neg {
-  border-left: 3px solid #dc2626;
-}
-.reddit-card.rd-mix {
-  border-left: 3px solid #ca8a04;
-}
-.reddit-card.rd-pos {
-  border-left: 3px solid #16a34a;
-}
 .entity-name {
   min-width: 0;
   overflow-wrap: anywhere;

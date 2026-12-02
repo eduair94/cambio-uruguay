@@ -870,8 +870,7 @@ useHead(() => ({
   font-size: 0.88rem;
   line-height: 1.6;
   background: rgba(var(--v-theme-primary), 0.06);
-  border-left: 3px solid rgba(var(--v-theme-primary), 0.7);
-  border-radius: 0 8px 8px 0;
+  border-radius: 8px;
   padding: 10px 12px;
 }
 

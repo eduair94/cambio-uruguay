@@ -1052,19 +1052,6 @@ useHead(() => ({
   grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
   gap: 1.25rem;
 }
-.verdict-item {
-  padding-left: 0.9rem;
-  border-left: 3px solid transparent;
-}
-.verdict-item.is-bad {
-  border-color: rgb(var(--v-theme-error));
-}
-.verdict-item.is-mid {
-  border-color: rgb(var(--v-theme-warning));
-}
-.verdict-item.is-good {
-  border-color: rgb(var(--v-theme-success));
-}
 .verdict-h {
   font-size: 0.78rem;
   text-transform: uppercase;
@@ -1086,7 +1073,6 @@ useHead(() => ({
 
 .rule-card {
   background: rgba(var(--v-theme-primary), 0.07);
-  border-left: 3px solid rgb(var(--v-theme-primary));
   border-radius: 8px;
 }
 
@@ -1342,9 +1328,8 @@ useHead(() => ({
 }
 .bad-item {
   padding: 1rem 1.2rem;
-  border-left: 3px solid rgb(var(--v-theme-warning));
   background: rgba(var(--v-theme-warning), 0.05);
-  border-radius: 0 8px 8px 0;
+  border-radius: 8px;
 }
 .bad-h {
   display: flex;

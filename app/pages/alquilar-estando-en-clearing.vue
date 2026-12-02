@@ -945,17 +945,9 @@ useHead(() => ({
 }
 .answer-group {
   border: 1px solid rgba(var(--v-border-color), 0.16);
-  border-left-width: 4px;
   border-radius: 12px;
   padding: 14px 16px;
   min-width: 0;
-}
-.answer-group--no-miran,
-.answer-group--aceptan {
-  border-left-color: rgb(var(--v-theme-success));
-}
-.answer-group--rechazan {
-  border-left-color: rgb(var(--v-theme-error));
 }
 .answer-title {
   font-size: 0.95rem;

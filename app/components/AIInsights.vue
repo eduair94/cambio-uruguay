@@ -572,7 +572,6 @@ defineExpose({ isAvailable })
 }
 
 .v-theme--light .insight-content :deep(blockquote) {
-  border-left-color: #1565c0;
   color: rgba(15, 23, 42, 0.7);
 }
 

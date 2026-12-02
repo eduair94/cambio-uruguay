@@ -2392,13 +2392,6 @@ useHead(() => ({
 /* ── Descartes ── */
 .ruled-card--excluido {
   opacity: 0.92;
-  border-left: 3px solid rgb(var(--v-theme-error));
-}
-.ruled-card--dudoso {
-  border-left: 3px solid rgb(var(--v-theme-warning));
-}
-.ruled-card--elegible {
-  border-left: 3px solid rgb(var(--v-theme-success));
 }
 .reasons {
   list-style: none;
@@ -2471,9 +2464,8 @@ useHead(() => ({
 
 /* ── Régimen ── */
 .lockout-box {
-  border-left: 3px solid rgba(var(--v-theme-warning), 0.8);
   background: rgba(var(--v-theme-warning), 0.08);
-  border-radius: 0 8px 8px 0;
+  border-radius: 8px;
   padding: 10px 12px;
 }
 .lockout-box .text-body-2 {

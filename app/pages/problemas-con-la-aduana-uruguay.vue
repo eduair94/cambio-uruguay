@@ -1218,18 +1218,8 @@ useHead(() => ({
 }
 .verdict-row {
   border: 1px solid rgba(var(--v-border-color), 0.14);
-  border-left: 3px solid rgba(var(--v-border-color), 0.4);
   border-radius: 12px;
   padding: 12px 14px;
-}
-.verdict-row.v-success {
-  border-left-color: #16a34a;
-}
-.verdict-row.v-warning {
-  border-left-color: #ca8a04;
-}
-.verdict-row.v-error {
-  border-left-color: #dc2626;
 }
 .verdict-charge {
   font-size: 0.88rem;
@@ -1310,10 +1300,6 @@ useHead(() => ({
   border-radius: 12px;
   overflow: hidden;
 }
-.norm-block {
-  border-left: 3px solid rgba(var(--v-theme-primary), 0.55);
-  padding-left: 14px;
-}
 .norm-text {
   font-size: 0.88rem;
   line-height: 1.7;
@@ -1335,8 +1321,9 @@ useHead(() => ({
   text-decoration: none;
 }
 .action-block {
-  border-left: 3px solid rgba(22, 163, 74, 0.55);
-  padding-left: 14px;
+  border: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
+  border-radius: 12px;
+  padding: 14px 16px;
 }
 
 /* Testimonios: deliberately NOT a left-border "law" card — dashed top rule + muted background so

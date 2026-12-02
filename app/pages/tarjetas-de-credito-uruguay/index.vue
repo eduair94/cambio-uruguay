@@ -913,7 +913,6 @@ useHead(() => ({
 
 .rank-rationale {
   background: rgba(124, 58, 237, 0.08);
-  border-left: 3px solid rgba(124, 58, 237, 0.5);
   border-radius: 8px;
   padding: 10px 12px;
   line-height: 1.55;

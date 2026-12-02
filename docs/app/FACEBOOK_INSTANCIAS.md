@@ -41,14 +41,17 @@ Las dos ya corren en el VPS (las administra el proyecto `trustpilot`, no este re
 - Si la principal pierde la sesión y el respaldo la tiene, los lectores siguen por el respaldo.
 - El log dice cuándo un lector va al respaldo: `[facebook] autos: leyendo con la sesión backup-1`.
 
-## Hoy no cambia nada: falta iniciar sesión en el respaldo
+## El respaldo tiene sesión desde el 1/12/2026
 
-El 30/11 el respaldo contesta `sessionStatus: "invalid"` (`FB_PROFILE_BROWSER_SESSION_MISSING`):
-el Chrome corre, pero nadie inició sesión en ese perfil. Mientras siga así, todos los jobs se
-comportan exactamente como antes. **El día que su salud diga `valid`, empiezan a usarlo en la
-corrida siguiente, sin desplegar nada y sin tocar pm2.**
+El 30/11 el respaldo contestaba `sessionStatus: "invalid"` (`FB_PROFILE_BROWSER_SESSION_MISSING`):
+el Chrome corría, pero nadie había iniciado sesión en ese perfil, y todos los jobs se comportaban
+como con un solo navegador. El 1/12 el dueño inició la sesión y, como estaba previsto, los jobs
+empezaron a usarlo en la corrida siguiente, sin desplegar nada y sin tocar pm2. Visto ese día: salud
+`valid`, y en el log de `currency-computadoras-hourly` «leyendo con la sesión backup-1», 657
+tarjetas en 6 listas, ninguna frenada.
 
-Iniciar esa sesión sólo lo puede hacer el dueño del sitio (usuario, contraseña y 2FA de Facebook no
+**Si el respaldo vuelve a decir `invalid`** (Facebook cierra sesiones), nada se rompe: los jobs
+vuelven solos a la principal. Volver a iniciarla sólo lo puede hacer el dueño del sitio (usuario, contraseña y 2FA de Facebook no
 pasan por ningún agente ni quedan en ningún archivo). El procedimiento está en el repo `trustpilot`
 del VPS, `docs/FACEBOOK_PROFILE_PICTURE_API.md`, «Adding backup accounts»: detener el pm2 del
 respaldo, abrir su perfil en un display temporal por VNC/noVNC a través de un túnel SSH, iniciar
