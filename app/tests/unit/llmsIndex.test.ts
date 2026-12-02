@@ -38,6 +38,7 @@ import {
 } from '../../utils/llmsIndex'
 import { OPEN_DATA_ENDPOINTS } from '../../utils/openData'
 import { toolPath, tools } from '../../utils/tools'
+import { FEEDS_OPML_PATH, PUBLIC_FEEDS } from '../../utils/publicFeeds'
 import { installNitroGlobals } from './helpers/nitro'
 
 // El catálogo de guías y nuxt.config son módulos grandes; mismo presupuesto que llmsFull.test.ts.
@@ -54,6 +55,8 @@ const INPUT: LlmsIndexInput = {
   guideCount: guides.length,
   openDataEndpoints: OPEN_DATA_ENDPOINTS,
   mcpToolsets: AI_TOOLSETS,
+  feeds: PUBLIC_FEEDS,
+  feedsOpmlPath: FEEDS_OPML_PATH,
 }
 
 const output = renderLlmsIndex(INPUT)
@@ -111,6 +114,9 @@ function isServerRoute(path: string): boolean {
   if (path === '/llms-full.txt')
     return existsSync(join(APP, 'server', 'routes', 'llms-full.txt.ts'))
   if (path === '/llms.txt') return existsSync(join(APP, 'server', 'routes', 'llms.txt.ts'))
+  // Los feeds RSS y el OPML: un route sin sufijo de método por archivo (`server/routes/feeds/`).
+  if (/^\/feeds\/[a-z0-9-]+\.(?:xml|opml)$/.test(path))
+    return existsSync(join(APP, 'server', 'routes', `${path.slice(1)}.ts`))
   if (path === '/api/datos') return existsSync(join(APP, 'server', 'api', 'datos', 'index.get.ts'))
   if (path === '/api/datos/openapi.json')
     return existsSync(join(APP, 'server', 'api', 'datos', 'openapi.json.get.ts'))
@@ -336,6 +342,8 @@ describe('/llms.txt describes what assistants land on', () => {
       guideCount: 7,
       openDataEndpoints: [],
       mcpToolsets: [],
+      feeds: [],
+      feedsOpmlPath: '/feeds/index.opml',
     })
     expect(small).toContain('las 7 guías')
     expect(small).toContain('- [Herramienta X](https://example.test/herramientas/x): Hace X.')

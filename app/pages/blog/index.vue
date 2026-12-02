@@ -14,6 +14,7 @@
           locales que afectan al peso uruguayo y la cotización en Uruguay. Análisis generado con IA,
           revisado y aterrizado en datos de mercado reales.
         </p>
+        <RssFeedLink id="blog" class="mt-2" />
       </header>
 
       <!-- Category legend -->

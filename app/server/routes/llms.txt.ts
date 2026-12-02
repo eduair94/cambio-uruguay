@@ -10,6 +10,7 @@ import { LLMS_SITE_URL } from '../../utils/llmsFull'
 import { renderLlmsIndex } from '../../utils/llmsIndex'
 import { OPEN_DATA_ENDPOINTS } from '../../utils/openData'
 import { tools } from '../../utils/tools'
+import { FEEDS_OPML_PATH, PUBLIC_FEEDS } from '../../utils/publicFeeds'
 
 /**
  * `/llms.txt`: el índice del sitio para asistentes de IA (formato de llmstxt.org) — directorios de
@@ -31,6 +32,8 @@ export default defineEventHandler(event => {
     guideCount: guides.length,
     openDataEndpoints: OPEN_DATA_ENDPOINTS,
     mcpToolsets: AI_TOOLSETS,
+    feeds: PUBLIC_FEEDS,
+    feedsOpmlPath: FEEDS_OPML_PATH,
   })
   setResponseHeader(event, 'content-type', 'text/plain; charset=utf-8')
   setResponseHeader(event, 'cache-control', 'public, max-age=0, must-revalidate, s-maxage=3600')

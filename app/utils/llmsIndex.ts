@@ -25,6 +25,7 @@ import {
   type OpenDataEndpoint,
 } from './openData'
 import { toolPath, type Tool } from './tools'
+import type { PublicFeed } from './publicFeeds'
 
 /**
  * Cada cuánto se renueva cada directorio, en palabras y sin horas: la cadencia sale de los crons de
@@ -141,6 +142,10 @@ export interface LlmsIndexInput {
     Pick<OpenDataEndpoint, 'ruta' | 'titulo' | 'licencia' | 'ejemplo'>
   >
   mcpToolsets: ReadonlyArray<Pick<AiToolset, 'title' | 'url' | 'tools'>>
+  /** Los feeds RSS públicos (`utils/publicFeeds.ts`), con su ruta y cada cuánto traen algo. */
+  feeds: ReadonlyArray<Pick<PublicFeed, 'title' | 'path' | 'description' | 'cadence'>>
+  /** Ruta del OPML con todos los feeds. */
+  feedsOpmlPath: string
 }
 
 const API_DOCS_URL = 'https://api.cambio-uruguay.com/api-docs'
@@ -348,6 +353,24 @@ function renderDatosAbiertos(
   ])
 }
 
+/** Los feeds RSS: para un agente o una automatización que quiere enterarse de lo nuevo sin sondear. */
+function renderFeeds(
+  site: string,
+  feeds: LlmsIndexInput['feeds'],
+  opmlPath: LlmsIndexInput['feedsOpmlPath']
+): string {
+  return section('Feeds RSS', [
+    ...feeds.map(feed =>
+      item(feed.title, `${site}${feed.path}`, `RSS 2.0, ${feed.cadence}. ${feed.description}`)
+    ),
+    item(
+      'Todos los feeds en OPML',
+      `${site}${opmlPath}`,
+      'para importarlos de una vez en un lector; cómo usarlos, en /desarrolladores.'
+    ),
+  ])
+}
+
 function renderOptional(site: string): string {
   return section('Optional', [
     item(
@@ -380,6 +403,7 @@ export function renderLlmsIndex(input: LlmsIndexInput): string {
     renderHerramientas(site, input.tools),
     renderGuias(site, input.guideCount),
     renderDatosAbiertos(site, input.openDataEndpoints, input.mcpToolsets),
+    renderFeeds(site, input.feeds, input.feedsOpmlPath),
     renderOptional(site),
   ].join('\n\n')}\n`
 }

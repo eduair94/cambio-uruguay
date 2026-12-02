@@ -11,6 +11,7 @@
       <p class="text-body-1 text-medium-emphasis mx-auto archive-page__intro">
         {{ $t('newsletterArchive.subtitle') }}
       </p>
+      <RssFeedLink id="newsletter" class="mt-2" />
     </header>
 
     <VRow v-if="issues.length" data-testid="newsletter-archive-list">
