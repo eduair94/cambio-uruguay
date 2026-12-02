@@ -45,6 +45,13 @@ export const CHANGE_ORIGIN_LABELS: Record<ChangeOrigin, string> = {
 
 export const SITE_CHANGES: SiteChange[] = [
   {
+    date: '2026-12-01',
+    kind: 'nuevo',
+    title: 'Feeds RSS del dólar del día, el blog, el termómetro y estas novedades',
+    body: 'Ahora podés seguir el sitio desde un lector de RSS, un canal de Slack o Discord, o tu propia app: cuatro feeds con el texto completo, sin clave, y un archivo OPML para sumarlos todos de una vez.',
+    to: '/desarrolladores',
+  },
+  {
     date: '2026-11-22',
     kind: 'nuevo',
     title: 'Esta página de novedades',

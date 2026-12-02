@@ -81,8 +81,7 @@
 
 <script setup lang="ts">
 import { computed } from 'vue'
-import { marked } from 'marked'
-import DOMPurify from 'isomorphic-dompurify'
+import { renderBlogMarkdown } from '~/utils/blogMarkdown'
 import {
   BLOG_CATEGORY_META,
   type BlogCategory,
@@ -126,40 +125,7 @@ const related = computed(() =>
   (list.value?.posts ?? []).filter(p => p.slug !== slug.value).slice(0, 5)
 )
 
-marked.setOptions({ breaks: true, gfm: true })
-const bodyHtml = computed(() => {
-  const html = marked.parse(post.value?.body ?? '') as string
-  return DOMPurify.sanitize(html, {
-    ALLOWED_TAGS: [
-      'h1',
-      'h2',
-      'h3',
-      'h4',
-      'h5',
-      'p',
-      'br',
-      'hr',
-      'strong',
-      'em',
-      'b',
-      'i',
-      'ul',
-      'ol',
-      'li',
-      'blockquote',
-      'a',
-      'table',
-      'thead',
-      'tbody',
-      'tr',
-      'th',
-      'td',
-      'code',
-      'pre',
-    ],
-    ALLOWED_ATTR: ['href', 'target', 'rel'],
-  })
-})
+const bodyHtml = computed(() => renderBlogMarkdown(post.value?.body ?? ''))
 
 const formatDate = (iso: string) =>
   new Date(iso).toLocaleDateString('es-UY', {

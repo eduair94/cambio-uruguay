@@ -202,6 +202,52 @@ npx skills add eduair94/cambio-uruguay           # Codex, Gemini CLI, Cursor…<
         </p>
       </VCard>
 
+      <!-- Feeds RSS públicos: salen del registro utils/publicFeeds.ts (docs/app/RSS_FEEDS.md). -->
+      <VCard id="rss" variant="tonal" color="orange-darken-3" class="pa-4 mt-4">
+        <div class="d-flex align-center ga-2 mb-1">
+          <VIcon>mdi-rss</VIcon>
+          <h2 class="text-subtitle-1 font-weight-bold">Feeds RSS</h2>
+        </div>
+        <p class="text-body-2 mb-3">
+          Para enterarte de lo nuevo sin entrar al sitio: en un lector de RSS (Feedly, Inoreader,
+          NetNewsWire, Thunderbird), en un canal de Slack o Discord, en Zapier, IFTTT o n8n, o en tu
+          propia app. RSS 2.0, sin clave, con CORS abierto y el texto completo de cada ítem.
+        </p>
+        <VList density="compact" bg-color="transparent" class="py-0 mb-3">
+          <VListItem v-for="feed in PUBLIC_FEEDS" :key="feed.id" class="px-0">
+            <VListItemTitle class="font-weight-medium text-wrap">{{ feed.title }}</VListItemTitle>
+            <p class="text-body-2 text-medium-emphasis mb-1">
+              {{ feed.description }} Frecuencia: {{ feed.cadence }}.
+            </p>
+            <div class="d-flex flex-wrap align-center ga-2">
+              <code class="text-body-2 dev-wrap">{{ feedUrl(feed) }}</code>
+              <VBtn
+                size="small"
+                variant="text"
+                prepend-icon="mdi-content-copy"
+                @click="copy(feedUrl(feed))"
+              >
+                {{ t('dev.copyUrl') }}
+              </VBtn>
+            </div>
+          </VListItem>
+        </VList>
+        <div class="d-flex flex-wrap ga-2">
+          <VBtn
+            :href="FEEDS_OPML_PATH"
+            color="orange-darken-3"
+            variant="flat"
+            prepend-icon="mdi-download"
+          >
+            Todos en OPML
+          </VBtn>
+        </div>
+        <p class="text-caption text-medium-emphasis mt-2 mb-0">
+          ¿No sabés la URL? Pegá la de cualquier página del sitio en tu lector: cada página anuncia
+          sus feeds en el encabezado y el lector los encuentra solo.
+        </p>
+      </VCard>
+
       <!-- Casos reales: quién ya muestra estos datos (utils/dataShowcase.ts). -->
       <VCard variant="tonal" color="indigo" class="pa-4 mt-4">
         <div class="d-flex flex-column flex-md-row align-md-center ga-3">
@@ -305,6 +351,8 @@ npx skills add eduair94/cambio-uruguay           # Codex, Gemini CLI, Cursor…<
 </template>
 
 <script setup lang="ts">
+import { FEEDS_OPML_PATH, PUBLIC_FEEDS, feedUrl } from '~/utils/publicFeeds'
+
 definePageMeta({
   alias: ['/developers'],
 })
