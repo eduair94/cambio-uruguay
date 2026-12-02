@@ -1,17 +1,40 @@
 <template>
   <article class="car-card" :data-car-key="car.key">
-    <NuxtLink :to="localePath(carPath(car.key))" class="car-card__photo" :aria-label="car.title">
-      <img
-        v-if="car.picture && !failed"
-        :src="car.picture"
-        :alt="car.title"
-        loading="lazy"
-        width="360"
-        height="240"
-        referrerpolicy="no-referrer"
-        @error="failed = true"
-      />
-      <span v-else class="car-card__nophoto"><VIcon icon="mdi-car-outline" size="40" /></span>
+    <!--
+      Con `quickView`, tocar la foto abre la vista rápida (galería y datos, comp aprobado el
+      2026-12-02) y el título sigue llevando a la ficha. El enlace a la ficha queda en el href: un
+      clic con Ctrl o el botón del medio, y los buscadores, van a la ficha como siempre.
+    -->
+    <NuxtLink v-slot="{ href }" :to="localePath(carPath(car.key))" custom>
+      <a
+        :href="href"
+        class="car-card__photo"
+        :aria-label="quickView ? `Fotos y datos de ${car.title}` : car.title"
+        :aria-haspopup="quickView ? 'dialog' : undefined"
+        data-testid="car-card-photo"
+        @click="onPhotoClick($event, href)"
+      >
+        <img
+          v-if="car.picture && !failed"
+          :src="car.picture"
+          :alt="car.title"
+          loading="lazy"
+          width="360"
+          height="240"
+          referrerpolicy="no-referrer"
+          @error="failed = true"
+        />
+        <span v-else class="car-card__nophoto"><VIcon icon="mdi-car-outline" size="40" /></span>
+        <span
+          v-if="(car.pictureCount ?? 0) > 1"
+          class="car-card__count"
+          :aria-label="`${car.pictureCount} fotos`"
+        >
+          <VIcon icon="mdi-image-multiple-outline" size="14" aria-hidden="true" />{{
+            car.pictureCount
+          }}
+        </span>
+      </a>
     </NuxtLink>
     <div class="car-card__body">
       <div v-if="car.opportunity || car.priceDrop || car.flags.length" class="car-card__badges">
@@ -80,7 +103,25 @@ import {
 } from '~/utils/cars'
 import type { PublicCarListing } from '~/utils/carsPublic'
 
-const props = defineProps<{ car: PublicCarListing }>()
+const props = withDefaults(
+  defineProps<{
+    car: PublicCarListing
+    /** La foto abre la vista rápida (`quick-view`) en vez de ir a la ficha. */
+    quickView?: boolean
+  }>(),
+  { quickView: false }
+)
+const emit = defineEmits<{ 'quick-view': [] }>()
+const router = useRouter()
+
+/** Un toque común abre la vista rápida; Ctrl, Shift, Cmd o el botón del medio, la ficha. */
+function onPhotoClick(event: MouseEvent, href: string) {
+  if (event.defaultPrevented || event.button !== 0) return
+  if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+  event.preventDefault()
+  if (props.quickView) emit('quick-view')
+  else void router.push(href)
+}
 const listedNote = computed(() => carListedPriceNote(props.car))
 const fuelEconomy = computed(() => formatCarFuelEconomy(props.car.fuelEconomy))
 const fuelEconomySource = computed(() => carFuelEconomySource(props.car.fuelEconomy))
@@ -141,6 +182,24 @@ const place = computed(() =>
   overflow: hidden;
   border-radius: 8px;
   background: rgba(var(--v-theme-on-surface), 0.06);
+}
+/* Cuántas fotos tiene el aviso: dice que tocar la foto muestra más de una. */
+.car-card__count {
+  position: absolute;
+  left: 4px;
+  bottom: 4px;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: rgba(0, 0, 0, 0.62);
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.3;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
 }
 .car-card__photo img {
   width: 100%;

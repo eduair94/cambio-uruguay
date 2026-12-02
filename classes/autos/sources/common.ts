@@ -144,7 +144,7 @@ export function buildWebCar(input: WebCarInput): { listing: RawCarListing; detai
   const { context } = input;
   if (NOT_A_CAR.test(fold(`${input.title} ${input.category ?? ""}`))) return null;
   const text = `${input.title} ${input.specText}`.trim();
-  const match = matchCar(text, context.dictionary, { brand: input.brand, model: input.model, year: input.year, km: input.km }, context.maxYear);
+  const match = matchCar(text, context.dictionary, { brand: input.brand, model: input.model, year: input.year, km: input.km, title: input.title }, context.maxYear);
   let identity: Pick<RawCarListing, "brandId" | "brand" | "modelId" | "model">;
   let year: number | null;
   let km: number | null;

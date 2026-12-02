@@ -65,9 +65,26 @@
           @remove="keys => update(carsQueryWithout(query, keys))"
           @clear="update(normalizeCarsQuery({ sort: query.sort }))"
         />
+        <!-- Sin filtros puestos: volver a una búsqueda reciente con un toque. Arriba del contador,
+             como en el comp aprobado: es lo primero que alguien que vuelve quiere tocar. -->
+        <DirectoryRecentSearches
+          v-if="!filterChips.length"
+          :items="recent.items.value"
+          :now="recent.now.value"
+          noun="aviso"
+          noun-plural="avisos"
+          @select="params => update(normalizeCarsQuery(params))"
+          @clear="recent.clear()"
+        />
         <div class="d-flex flex-wrap align-center justify-space-between ga-3 mb-4">
-          <h2 id="cars-results" class="text-h6 mb-0 cars-anchor">
-            {{ data ? `${data.total.toLocaleString('es-UY')} avisos` : 'Avisos' }}
+          <h2 id="cars-results" class="text-h6 mb-0 cars-anchor" aria-live="polite">
+            {{
+              searching
+                ? 'Buscando avisos…'
+                : data
+                  ? `${data.total.toLocaleString('es-UY')} avisos`
+                  : 'Avisos'
+            }}
           </h2>
           <div class="d-flex align-center ga-3">
             <RentalAlertButton
@@ -94,15 +111,27 @@
         <VAlert v-if="error" type="warning" variant="outlined" class="mb-4">
           El directorio se está actualizando. Probá de nuevo en unos minutos.
         </VAlert>
+        <!--
+          Mientras llega la respuesta de los filtros nuevos, lo que hay en pantalla es de la búsqueda
+          ANTERIOR: se atenúa y no se afirma nada de ella. Sin esto, cambiar de filtro mostraba un
+          segundo los autos (o el «No hay avisos») de la búsqueda de antes bajo los chips nuevos.
+        -->
+        <VProgressLinear v-if="searching" indeterminate color="primary" class="mb-4" />
         <p v-else-if="data && !data.items.length" class="text-body-1">
           No hay avisos con esos filtros. Probá ampliar el año, el precio o los kilómetros.
         </p>
 
-        <div v-if="data?.items.length" ref="resultsList" class="cars-grid">
+        <div
+          v-if="data?.items.length"
+          ref="resultsList"
+          class="cars-grid"
+          :class="{ 'cars-grid--stale': searching }"
+          :aria-busy="searching"
+        >
           <FeedEdge :feed="feed" edge="top" />
           <template v-for="(car, index) in feed.items" :key="car.key">
             <FeedAd :index="index" :feed="feed" />
-            <CarsListingCard :car="car" />
+            <CarsListingCard :car="car" quick-view @quick-view="openQuickView(car.key)" />
           </template>
           <FeedEdge :feed="feed" edge="bottom" />
         </div>
@@ -121,6 +150,15 @@
         </FeedControls>
       </template>
     </CarsSidebarLayout>
+
+    <!-- Se descarga recién la primera vez que alguien toca una foto. -->
+    <LazyCarsQuickView
+      v-if="quickViewUsed"
+      v-model:index="quickIndex"
+      :cars="feed.items"
+      :offset="feedOffset"
+      :total="data?.total ?? null"
+    />
 
     <CarsDirectoryMarket
       v-if="market || browseFacets"
@@ -276,10 +314,18 @@ declareFollowUpAlert(() => ({
 // El mercado en números sale del MISMO informe que /mercado-de-autos-usados-uruguay, en paralelo
 // con el catálogo y con un tope corto: si tarda o falla, el bloque no se dibuja y la lista sí.
 // `transform` deja en el payload sólo el resumen (unos 3 KB), no el informe entero.
+/** La consulta como texto: la misma búsqueda da la misma clave, la página incluida. */
+const queryKey = (value: CarsQuery) => JSON.stringify(carsQueryParams(value))
 const [{ data, error }, { data: marketSummary }] = await Promise.all([
   useAsyncData(
     'cars-directory',
-    () => $fetch<CarsResponse>('/api/cars', { query: carsQueryParams(query.value) }),
+    () => {
+      // La clave se toma al PEDIR, no al recibir: es la de la búsqueda que trae esta respuesta.
+      const requested = queryKey(query.value)
+      return $fetch<CarsResponse>('/api/cars', { query: carsQueryParams(query.value) }).then(
+        response => ({ ...response, requested })
+      )
+    },
     { watch: [query] }
   ),
   useAsyncData(
@@ -289,6 +335,11 @@ const [{ data, error }, { data: marketSummary }] = await Promise.all([
     { transform: carsDirectorySummary }
   ),
 ])
+
+/** Lo que está en pantalla es de otra búsqueda: la de ahora todavía no llegó. */
+const searching = computed(
+  () => !!data.value && !error.value && data.value.requested !== queryKey(query.value)
+)
 
 /** Sólo junto a un catálogo de la misma época: las dos fechas vienen del payload. */
 const market = computed(() =>
@@ -331,6 +382,53 @@ const feed = useInfiniteFeed<PublicCarListing>({
 
 /** Los filtros puestos, uno por chip, para poder sacarlos de a uno sin abrir el cajón. */
 const filterChips = computed(() => carsFilterChips(query.value, data.value?.facets))
+
+/*
+ * Búsquedas recientes (utils/recentSearches.ts): cada búsqueda con filtros que llega se recuerda,
+ * con su etiqueta de chips y cuántos avisos había, para volver sin rearmarla.
+ */
+const recent = useRecentSearches('autos')
+watch(
+  () => [data.value?.requested, filterChips.value] as const,
+  () => {
+    if (!data.value || searching.value || error.value || !filterChips.value.length) return
+    recent.remember({
+      params: carsQueryParams({ ...query.value, page: 1 }),
+      label: filterChips.value.map(chip => chip.label).join(' · '),
+      total: data.value.total,
+    })
+  },
+  { immediate: true }
+)
+
+/* Vista rápida: el aviso abierto es un índice en la lista que se está viendo. */
+const quickIndex = ref<number | null>(null)
+const quickViewUsed = ref(false)
+const feedOffset = computed(
+  () => ((feed.active ? feed.windowStart : query.value.page) - 1) * (data.value?.perPage ?? 24)
+)
+function openQuickView(key: string) {
+  const index = feed.items.findIndex(car => car.key === key)
+  if (index < 0) return
+  quickViewUsed.value = true
+  quickIndex.value = index
+  track('quick_view', { feed: 'autos' })
+}
+// Al cerrar, la lista queda parada en el último aviso que se miró, no en el primero.
+watch(quickIndex, (next, previous) => {
+  if (next !== null || previous === null || previous === undefined) return
+  const key = feed.items[previous]?.key
+  if (!key) return
+  nextTick(() =>
+    document
+      .querySelector(`[data-car-key="${CSS.escape(key)}"]`)
+      ?.scrollIntoView({ block: 'nearest' })
+  )
+})
+// Otra búsqueda es otra lista: el índice ya no apunta al mismo aviso.
+watch(query, () => {
+  quickIndex.value = null
+})
 
 const sourceLine = computed(() =>
   (data.value?.coverage.sources ?? [])
@@ -423,6 +521,11 @@ useHead({
     grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
     gap: 16px;
   }
+}
+.cars-grid--stale {
+  opacity: 0.5;
+  pointer-events: none;
+  transition: opacity 150ms ease-out;
 }
 .cars-sort {
   max-width: 240px;

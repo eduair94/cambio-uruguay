@@ -1,0 +1,62 @@
+import { describe, expect, it } from "vitest";
+import { attachModelFuel } from "../../classes/autos/modelFuel";
+import { dropImpossibleYears } from "../../classes/autos/modelYears";
+import type { CarListing } from "../../classes/autos/types";
+
+const car = (overrides: Partial<CarListing> = {}): CarListing =>
+  ({
+    key: "ml-MLU1", id: "MLU1", source: "mercadolibre", sourceName: "Mercado Libre",
+    brandId: "1", brand: "BYD", modelId: "2", model: "Yuan Pro", brandSlug: "byd", modelSlug: "yuan-pro",
+    marketSlug: "byd-yuan-pro", title: "BYD Yuan Pro GS", year: 2025, km: 10_000, price: 25_000,
+    currency: "USD", priceUsd: 25_000, priceConverted: false, transmission: "automatica", fuel: "electrico",
+    neighborhood: null, department: "Montevideo", sellerType: "private", sellerId: null, picture: null,
+    pictureCount: null, permalink: "https://auto.mercadolibre.com.uy/MLU-1", observedAt: "2026-12-02T00:00:00.000Z",
+    engine: "EV", trim: null, trimLabel: null, kmQuality: "ok", flags: [], firstSeen: "2026-12-01T00:00:00.000Z",
+    lastSeen: "2026-12-02T00:00:00.000Z", priceDrop: null, detail: null, reference: null,
+    ...overrides,
+  }) as CarListing;
+
+const ml = (n: number, overrides: Partial<CarListing> = {}): CarListing[] =>
+  Array.from({ length: n }, (_, index) => car({ key: `ml-MLU${index}`, id: `MLU${index}`, ...overrides }));
+const facebook = (overrides: Partial<CarListing> = {}): CarListing =>
+  car({ key: "fb-1", id: "1", source: "facebook", fuel: null, engine: null, title: "BYD YUAN PRO", ...overrides });
+
+describe("attachModelFuel", () => {
+  it("gives a model's only fuel to an advert that does not state one, with its EV cohort", () => {
+    const out = attachModelFuel([...ml(8), facebook()]);
+    expect(out.at(-1)).toMatchObject({ fuel: "electrico", engine: "EV" });
+  });
+  it("never lets a model with two fuels pick one", () => {
+    const mixed = [...ml(10, { fuel: "hibrido", marketSlug: "toyota-corolla-cross" }), ...ml(2, { fuel: "nafta", marketSlug: "toyota-corolla-cross" })];
+    const out = attachModelFuel([...mixed, facebook({ marketSlug: "toyota-corolla-cross" })]);
+    expect(out.at(-1)!.fuel).toBeNull();
+  });
+  it("needs enough Mercado Libre labels and never counts prose", () => {
+    expect(attachModelFuel([...ml(7), facebook()]).at(-1)!.fuel).toBeNull();
+    const prose = Array.from({ length: 10 }, (_, index) => facebook({ key: `fb-${index}`, fuel: "electrico" }));
+    expect(attachModelFuel([...prose, facebook({ key: "fb-x" })]).at(-1)!.fuel).toBeNull();
+  });
+  it("corrects an electric read from prose on a model that only burns fuel (fb-1185847877272541)", () => {
+    const s1 = ml(12, { marketSlug: "byd-s1", fuel: "nafta", engine: "1.5", title: "Byd S1 1.5 Glxi" });
+    const out = attachModelFuel([...s1, facebook({ marketSlug: "byd-s1", fuel: "electrico", engine: "EV", title: "BYD S1 automática" })]);
+    expect(out.at(-1)).toMatchObject({ fuel: "nafta", engine: null });
+    // Mercado Libre's own label stands.
+    const own = attachModelFuel([...s1, car({ key: "ml-x", marketSlug: "byd-s1", fuel: "electrico" })]);
+    expect(own.at(-1)!.fuel).toBe("electrico");
+  });
+  it("keeps the fuel an advert states", () => {
+    expect(attachModelFuel([...ml(8), facebook({ fuel: "nafta" })]).at(-1)!.fuel).toBe("nafta");
+  });
+});
+
+describe("dropImpossibleYears", () => {
+  it("drops an advert decades older than every Mercado Libre advert of its model", () => {
+    const { kept, dropped } = dropImpossibleYears([...ml(8, { year: 2023 }), facebook({ year: 1960 })]);
+    expect(dropped.map(listing => listing.key)).toEqual(["fb-1"]);
+    expect(kept).toHaveLength(8);
+  });
+  it("keeps an older generation and models without enough ML adverts", () => {
+    expect(dropImpossibleYears([...ml(8, { year: 2010 }), facebook({ year: 2006 })]).dropped).toHaveLength(0);
+    expect(dropImpossibleYears([...ml(3, { year: 2023 }), facebook({ year: 1960 })]).dropped).toHaveLength(0);
+  });
+});
