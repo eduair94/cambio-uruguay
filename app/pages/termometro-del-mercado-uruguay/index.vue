@@ -31,7 +31,7 @@ lectura falla) dibuja el método y el FAQ.
           Datos al {{ dataDay }}.
         </span>
       </p>
-      <RssFeedLink id="termometro" />
+      <RssFeedLink id="termometro" class="mt-2 ms-n3" />
     </header>
 
     <p v-if="!summary" class="empty-note">

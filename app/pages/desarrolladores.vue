@@ -203,9 +203,9 @@ npx skills add eduair94/cambio-uruguay           # Codex, Gemini CLI, Cursor…<
       </VCard>
 
       <!-- Feeds RSS públicos: salen del registro utils/publicFeeds.ts (docs/app/RSS_FEEDS.md). -->
-      <VCard id="rss" variant="tonal" color="orange-darken-3" class="pa-4 mt-4">
+      <VCard id="rss" variant="outlined" class="rss-card pa-4 mt-4">
         <div class="d-flex align-center ga-2 mb-1">
-          <VIcon>mdi-rss</VIcon>
+          <VIcon color="deep-orange-darken-2">mdi-rss</VIcon>
           <h2 class="text-subtitle-1 font-weight-bold">Feeds RSS</h2>
         </div>
         <p class="text-body-2 mb-3">
@@ -235,7 +235,7 @@ npx skills add eduair94/cambio-uruguay           # Codex, Gemini CLI, Cursor…<
         <div class="d-flex flex-wrap ga-2">
           <VBtn
             :href="FEEDS_OPML_PATH"
-            color="orange-darken-3"
+            color="deep-orange-darken-4"
             variant="flat"
             prepend-icon="mdi-download"
           >
@@ -463,6 +463,11 @@ useHead(() => ({
 }
 .dev-codeblock code {
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+.rss-card {
+  border-color: rgba(230, 81, 0, 0.45);
+  background:
+    linear-gradient(135deg, rgba(230, 81, 0, 0.08), transparent 60%), rgb(var(--v-theme-surface));
 }
 .preferential-api-card {
   border-color: rgba(0, 150, 136, 0.4);

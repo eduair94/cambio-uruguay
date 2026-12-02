@@ -21,6 +21,12 @@ liberan con horario y no están pensados para suscribirse. No se anuncian en el 
 OPML, y no comparten código con estos (`utils/rss.ts` lo dice arriba): un cambio de forma ahí
 volvería a publicar lo que ya salió.
 
+**El Worker de Cloudflare de `/feeds/*`** (`cloudflare/feeds-worker/`, ver `LINKEDIN_FEED.md`) sirve
+desde un Durable Object SÓLO los tres de IFTTT (`FEEDS` en `worker.js`); estos cuatro y el OPML
+pasan derecho al origen, a propósito: el Durable Object existe por los timeouts de IFTTT, rechaza lo
+que no es `<rss` (el OPML no lo es) y no contesta 304. A un lector le alcanza la caché del borde.
+`tests/cloudflare/feeds_worker.test.ts` lee el registro y falla si uno de ellos entra a `FEEDS`.
+
 ## Dónde vive cada cosa
 
 | Archivo | Qué hace |

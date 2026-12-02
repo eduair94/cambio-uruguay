@@ -1,4 +1,4 @@
-import { readdirSync } from 'node:fs'
+import { readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import worker, {
@@ -225,14 +225,35 @@ describe('Worker', () => {
   })
 })
 
+/**
+ * Las rutas de los feeds PÚBLICOS (`app/utils/publicFeeds.ts`, docs/app/RSS_FEEDS.md), leídas como
+ * texto: este test es del build del backend y no importa módulos del app. Esos feeds pasan derecho
+ * al origen a propósito: el Durable Object existe por los timeouts de IFTTT, rechaza lo que no es
+ * `<rss` (el OPML) y no contesta 304; a un lector le alcanza la caché del borde.
+ */
+function publicFeedPaths(): string[] {
+  const src = readFileSync(join(__dirname, '../../app/utils/publicFeeds.ts'), 'utf8')
+  const paths = [...src.matchAll(/(?:path:|FEEDS_OPML_PATH =) '(\/feeds\/[^']+)'/g)].map(m => m[1]!)
+  return paths
+}
+
 describe('FEEDS', () => {
-  it('cubre cada feed del app: uno nuevo sin sumar acá volvería a depender del origen', () => {
+  it('cubre cada feed de IFTTT del app: uno nuevo sin sumar acá volvería a depender del origen', () => {
     const dir = join(__dirname, '../../app/server/routes/feeds')
+    const publicPaths = new Set(publicFeedPaths())
     const routes = readdirSync(dir)
       .filter(f => f.endsWith('.ts'))
       .map(f => `/feeds/${f.replace(/\.ts$/, '')}`)
+      .filter(path => !publicPaths.has(path))
       .sort()
     expect(routes.length).toBeGreaterThan(0)
     expect([...FEEDS].sort()).toEqual(routes)
+  })
+
+  it('no toma ningún feed público: esos pasan derecho al origen', () => {
+    const publicPaths = publicFeedPaths()
+    expect(publicPaths).toContain('/feeds/newsletter.xml')
+    expect(publicPaths).toContain('/feeds/index.opml')
+    for (const path of publicPaths) expect(FEEDS).not.toContain(path)
   })
 })
