@@ -3,6 +3,7 @@ import { connectDb } from './db'
 import { pricewatchHistory } from './priceHistory'
 import { monopatinFichaFacets } from './monopatinFichaFacets'
 import { equiparFichaFacets } from './equiparFichaFacets'
+import { softFacet } from './softFacet'
 import {
   EQUIPAR_PRODUCTOS_PROJECTION,
   equiparProductoPublic,
@@ -144,18 +145,20 @@ export async function retailProductosResponse(
     const wantsFicha =
       vertical === 'movilidad' &&
       (query.categoria === 'monopatin-electrico' || query.categoria === 'bicicleta-electrica')
+    // Las facetas y el conteo de sospechosos son el panel de filtros: si una se pasa de su tope con
+    // el mongod trabado, vuelve vacía (softFacet) y la página sale igual. El conteo y las filas no.
     const [
       total,
       rows,
-      suspect,
-      categorias,
-      variantes,
-      marcas,
-      vendedores,
-      fuentes,
-      condiciones,
-      ficha,
-      eqficha,
+      suspectSoft,
+      categoriasSoft,
+      variantesSoft,
+      marcasSoft,
+      vendedoresSoft,
+      fuentesSoft,
+      condicionesSoft,
+      fichaSoft,
+      eqfichaSoft,
     ] = await Promise.all([
       model.countDocuments(match).maxTimeMS(FACET_MS),
       model
@@ -166,48 +169,104 @@ export async function retailProductosResponse(
         .limit(EQUIPAR_PRODUCTOS_PER_PAGE)
         .maxTimeMS(FACET_MS)
         .lean(),
-      model.countDocuments({ ...match, suspect: true }).maxTimeMS(FACET_MS),
-      facet(
-        model,
-        equiparProductosMatch(query, cutoff, ['categoria', 'variante']),
-        'category',
-        'categoryLabel',
-        40
+      softFacet<number>(
+        model
+          .countDocuments({ ...match, suspect: true })
+          .maxTimeMS(FACET_MS)
+          .exec(),
+        0
+      ),
+      softFacet(
+        facet(
+          model,
+          equiparProductosMatch(query, cutoff, ['categoria', 'variante']),
+          'category',
+          'categoryLabel',
+          40
+        ),
+        []
       ),
       query.categoria
-        ? facet(
-            model,
-            equiparProductosMatch(query, cutoff, ['variante']),
-            'variant',
-            'variantLabel',
-            12
+        ? softFacet(
+            facet(
+              model,
+              equiparProductosMatch(query, cutoff, ['variante']),
+              'variant',
+              'variantLabel',
+              12
+            ),
+            []
           )
-        : Promise.resolve([]),
-      facet(model, equiparProductosMatch(query, cutoff, ['marca']), 'brandKey', 'brand', 40),
-      facet(
-        model,
-        equiparProductosMatch(query, cutoff, ['vendedor']),
-        'sellerKey',
-        'sellerName',
-        40
+        : Promise.resolve({ value: [] as EquiparProductosFacet[], degraded: false }),
+      softFacet(
+        facet(model, equiparProductosMatch(query, cutoff, ['marca']), 'brandKey', 'brand', 40),
+        []
       ),
-      facet(model, equiparProductosMatch(query, cutoff, ['fuente']), 'source', 'source', 3),
-      facet(
-        model,
-        equiparProductosMatch(query, cutoff, ['condicion']),
-        'condition',
-        'condition',
-        2
+      softFacet(
+        facet(
+          model,
+          equiparProductosMatch(query, cutoff, ['vendedor']),
+          'sellerKey',
+          'sellerName',
+          40
+        ),
+        []
       ),
-      wantsFicha ? monopatinFichaFacets(model, query, cutoff) : Promise.resolve(undefined),
+      softFacet(
+        facet(model, equiparProductosMatch(query, cutoff, ['fuente']), 'source', 'source', 3),
+        []
+      ),
+      softFacet(
+        facet(
+          model,
+          equiparProductosMatch(query, cutoff, ['condicion']),
+          'condition',
+          'condition',
+          2
+        ),
+        []
+      ),
+      softFacet(
+        wantsFicha ? monopatinFichaFacets(model, query, cutoff) : Promise.resolve(undefined),
+        undefined
+      ),
       // Equipar: sólo las cuatro categorías con ficha (heladera, lavarropas, tv, aire); el plan
       // vuelve vacío para cualquier otra.
-      vertical === 'equipar'
-        ? equiparFichaFacets(model, query, cutoff)
-        : Promise.resolve(undefined),
+      softFacet(
+        vertical === 'equipar'
+          ? equiparFichaFacets(model, query, cutoff)
+          : Promise.resolve(undefined),
+        undefined
+      ),
     ])
+    const softs = [
+      suspectSoft,
+      categoriasSoft,
+      variantesSoft,
+      marcasSoft,
+      vendedoresSoft,
+      fuentesSoft,
+      condicionesSoft,
+      fichaSoft,
+      eqfichaSoft,
+    ]
+    const degraded = softs.some(soft => soft.degraded)
+    const suspect = suspectSoft.value
+    const categorias = categoriasSoft.value
+    const variantes = variantesSoft.value
+    const marcas = marcasSoft.value
+    const vendedores = vendedoresSoft.value
+    const fuentes = fuentesSoft.value
+    const condiciones = condicionesSoft.value
+    const ficha = fichaSoft.value
+    const eqficha = eqfichaSoft.value
 
-    setResponseHeader(event, 'cache-control', `public, max-age=${maxAge}, s-maxage=${maxAge}`)
+    // Un panel incompleto no se guarda en la caché de borde: el próximo pedido lo arma entero.
+    setResponseHeader(
+      event,
+      'cache-control',
+      degraded ? 'no-store' : `public, max-age=${maxAge}, s-maxage=${maxAge}`
+    )
     return {
       generatedAt,
       usdUyu,
