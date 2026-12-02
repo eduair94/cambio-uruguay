@@ -7,7 +7,7 @@
 //     cars on 2026-09-17).
 // A page past the last answers HTTP 400 `rest_post_invalid_page_number`: that is the end, not a failure.
 import { engineFromCc, versionTransmission } from "../catalog/match";
-import { fold, fuelOf, transmissionOf } from "../normalize";
+import { fold, fuelFromText, fuelOf, transmissionOf } from "../normalize";
 import type { CarSource, CarSourceResult } from "../types";
 import { addCar, autosFetchJson, buildWebCar, htmlText, moneyOf, sourceResult, type WebCarContext } from "./common";
 import { CAR_SOURCES } from "./registry";
@@ -80,7 +80,9 @@ export function listivoToCar(post: WpPost, context: WebCarContext): ReturnType<t
     currency: money.currency,
     brand: firstOf(post, "listivo_945") || null,
     model: firstOf(post, "listivo_8116") || null,
-    year: /^\d{4}$/.test(yearText) ? Number(yearText) : null,
+    // The field is free text on Clasiautos: "1600", "1800" and "1900" are engine sizes and filler
+    // (2026-12-02: a Peugeot 208 "Año 2021!!" listed as 1900). Out of range, the title decides.
+    year: /^\d{4}$/.test(yearText) && Number(yearText) >= 1930 && Number(yearText) <= context.maxYear ? Number(yearText) : null,
     km: digitsOf(firstOf(post, "listivo_4686")),
     transmission: transmissionOf(firstOf(post, "listivo_5666")),
     fuel: fuelOf(firstOf(post, "listivo_5667")),
@@ -123,7 +125,7 @@ export function vehicaToCar(post: WpPost, years: ReadonlyMap<number, number>, co
     year: years.get(yearId) ?? null,
     km: digitsOf(String(post.vehica_6664 ?? "")),
     transmission: versionTransmission(title),
-    fuel: fuelOf(title),
+    fuel: fuelFromText(title, { year: years.get(yearId) ?? null }),
     sellerType: "dealer",
     sellerId: "julio",
     dealerName: CAR_SOURCES.julio.dealerName,

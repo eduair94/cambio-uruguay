@@ -1,7 +1,7 @@
 // Free text (a Facebook title, a dealer's "NUEVO ONIX 1.0 JOY MT") → which car it is, in Mercado
 // Libre ids. Conservative on purpose: an advert that cannot be named is left out, never guessed —
 // "Vendo o permuto" is 1 of every 6 Facebook vehicle titles.
-import { fold, fuelOf, slugify, transmissionOf, wordText } from "../normalize";
+import { fold, fuelFromText, slugify, transmissionOf, wordText } from "../normalize";
 import type { CarCurrency, CarFuel, CarTransmission } from "../types";
 import type { CarDictionary, CarDictionaryBrand, CarDictionaryModel } from "./dictionary";
 
@@ -23,6 +23,8 @@ export interface CarMatchHints {
   model?: string | null;
   year?: number | null;
   km?: number | null;
+  /** The advert's title when `text` also carries its description: an engine size there rules out electric. */
+  title?: string | null;
 }
 
 // Model names that are also everyday Spanish words: without the brand in the same text they name
@@ -331,15 +333,16 @@ export function matchCar(text: string, dictionary: CarDictionary, hints: CarMatc
   const withoutModel = hit.name ? words.replace(` ${hit.name} `, " ") : words;
   const folded = fold(text);
   const km = hints.km !== undefined && hints.km !== null ? hints.km : kmFromText(text);
+  const year = hints.year ?? yearFromText(withoutModel, maxYear);
   return {
     brandId: brandRow.brandId,
     brand: brandRow.brand,
     modelId: model.modelId,
     model: model.model,
-    year: hints.year ?? yearFromText(withoutModel, maxYear),
+    year,
     km,
     transmission: transmissionOf(text) ?? (/\b(dsg|tiptronic)\b/.test(folded) ? "automatica" : null),
-    fuel: fuelOf(text),
+    fuel: fuelFromText(text, { title: hints.title, year }),
     declaredCurrency: declaredCurrencyOf(text),
     isNew: km === 0 || /\b0 ?km\b/.test(folded),
   };
