@@ -28,15 +28,16 @@ cliente y sólo cambia el atributo `hidden` de cada producto.
         </a>
         {{ asofTail }}
       </p>
-      <p
+      <VAlert
         v-if="pageNote"
+        :type="pageNote.warn ? 'warning' : 'info'"
+        :icon="pageNote.icon"
+        density="compact"
         role="status"
         class="vida-note"
-        :class="{ 'vida-note--warn': pageNote.warn }"
       >
-        <VIcon size="20" aria-hidden="true">{{ pageNote.icon }}</VIcon>
-        <span>{{ pageNote.text }}</span>
-      </p>
+        {{ pageNote.text }}
+      </VAlert>
     </header>
 
     <ProductosVidaFilters
@@ -487,20 +488,11 @@ useSchemaOrg([
 }
 /* Un aviso por página. El texto va en tinta sobre el tinte, nunca en ámbar. */
 .vida-note {
-  display: flex;
-  gap: 8px;
-  align-items: flex-start;
   max-width: 72ch;
   margin-top: 12px;
   margin-bottom: 0;
-  padding: 8px 12px;
-  border-radius: 8px;
-  background: rgba(var(--v-theme-info), 0.1);
   font-size: 0.875rem;
   line-height: 1.45;
-}
-.vida-note--warn {
-  background: rgba(var(--v-theme-warning), 0.14);
 }
 .vida-block-filters {
   margin-top: 24px;

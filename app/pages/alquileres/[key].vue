@@ -1583,7 +1583,7 @@ useHead(() => ({
 }
 .rental-page__stay {
   background: rgba(var(--v-theme-warning), 0.14);
-  border-radius: 6px;
+  border-radius: 8px;
   padding: 8px 10px;
 }
 .rental-page__note {

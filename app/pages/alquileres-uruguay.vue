@@ -2245,7 +2245,7 @@ watch(
 .rental-card__stay {
   align-items: center;
   background: rgba(var(--v-theme-warning), 0.16);
-  border-radius: 6px;
+  border-radius: 8px;
   color: rgb(var(--v-theme-on-surface));
   display: inline-flex;
   font-size: 0.8rem;

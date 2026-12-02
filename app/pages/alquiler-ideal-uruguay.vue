@@ -965,7 +965,7 @@ h3 {
 }
 .person-card {
   border: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
-  border-radius: 10px;
+  border-radius: 12px;
   background: rgb(var(--v-theme-surface));
   padding: 20px;
   margin: 16px 0;

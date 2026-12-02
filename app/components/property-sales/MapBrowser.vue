@@ -212,7 +212,7 @@ onBeforeUnmount(() => controller?.abort())
 }
 .sale-map__layout {
   border: 1px solid rgba(var(--v-theme-on-surface), 0.13);
-  border-radius: 14px;
+  border-radius: 12px;
   overflow: hidden;
   isolation: isolate;
 }
@@ -265,7 +265,7 @@ onBeforeUnmount(() => controller?.abort())
   font-size: 0.75rem;
   padding: 4px 8px;
   border: 1px solid rgba(var(--v-theme-on-surface), 0.15);
-  border-radius: 6px;
+  border-radius: 8px;
 }
 .sale-map__zones {
   margin-top: 24px;

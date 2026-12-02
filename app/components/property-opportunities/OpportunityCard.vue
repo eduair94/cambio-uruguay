@@ -419,7 +419,7 @@ html[data-theme='dark'] .opportunity-card__labels .opportunity-card__label--caut
   align-items: center;
   gap: 5px;
   padding: 4px 9px;
-  border-radius: 6px;
+  border-radius: 8px;
   background: rgb(var(--v-theme-surface));
   color: rgb(var(--v-theme-on-surface));
   font-size: 0.7rem;

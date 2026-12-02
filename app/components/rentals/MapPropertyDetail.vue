@@ -620,7 +620,7 @@ onMounted(async () => {
   .rental-map-detail__photo {
     margin: 0;
     height: 110px;
-    border-radius: 6px;
+    border-radius: 8px;
     overflow: hidden;
   }
   .rental-map-detail__intro {

@@ -567,7 +567,7 @@ li code,
 .codeblock {
   margin: 0;
   padding: 12px 14px;
-  border-radius: 10px;
+  border-radius: 12px;
   background: rgba(128, 128, 128, 0.12);
   font-size: 0.85rem;
   line-height: 1.5;

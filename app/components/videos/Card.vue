@@ -119,7 +119,7 @@ const viewsLabel = computed(() => {
   flex-direction: column;
   height: 100%;
   border: 1px solid rgba(var(--v-border-color), 0.16);
-  border-radius: 14px;
+  border-radius: 12px;
   overflow: hidden;
   background: rgb(var(--v-theme-surface));
 }

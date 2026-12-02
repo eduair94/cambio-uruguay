@@ -138,10 +138,15 @@
             {{ price }}
             <small v-if="priceNote">{{ priceNote }}</small>
           </p>
-          <p v-if="compare" class="quick-view__compare">
-            <VIcon icon="mdi-trending-down" size="18" aria-hidden="true" />
-            <span>{{ compare }}</span>
-          </p>
+          <VAlert
+            v-if="compare"
+            type="success"
+            icon="mdi-trending-down"
+            density="compact"
+            class="quick-view__compare"
+          >
+            {{ compare }}
+          </VAlert>
           <dl class="quick-view__facts">
             <div v-for="fact in facts" :key="fact.label" class="quick-view__fact">
               <dt>{{ fact.label }}</dt>
@@ -469,18 +474,8 @@ function onArrow(event: KeyboardEvent, direction: 'prev' | 'next') {
   color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
 }
 .quick-view__compare {
-  display: flex;
-  align-items: flex-start;
-  gap: 8px;
   margin: 0;
-  padding: 8px 12px;
-  border-radius: 8px;
   font-size: 0.875rem;
-  background: rgba(var(--v-theme-success), 0.08);
-}
-.quick-view__compare .v-icon {
-  color: rgb(var(--v-theme-success));
-  margin-top: 1px;
 }
 .quick-view__facts {
   display: grid;
