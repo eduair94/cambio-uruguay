@@ -266,7 +266,7 @@ const renderedInsight = computed(() => {
 
 /* Blockquotes */
 .ai-insight-content :deep(blockquote) {
-  border-left: 3px solid #42a5f5;
+  border-left: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
   padding-left: 0.75rem;
   margin: 0.5rem 0;
   color: rgba(255, 255, 255, 0.7);

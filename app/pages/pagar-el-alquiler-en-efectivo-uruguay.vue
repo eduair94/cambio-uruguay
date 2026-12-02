@@ -356,7 +356,7 @@ useHead(() => ({
 }
 
 .rent-cash-quote {
-  border-left: 3px solid rgb(var(--v-theme-primary));
+  border-left: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
   margin-top: 0.25rem;
   padding-left: 0.85rem;
   font-style: italic;

@@ -159,8 +159,6 @@ function displayName(e: RedditEntitySentiment): string {
   font-size: 1.25rem;
   font-weight: 800;
   letter-spacing: -0.01em;
-  border-left: 3px solid rgb(var(--v-theme-primary));
-  padding-left: 10px;
 }
 .reddit-grid {
   display: grid;

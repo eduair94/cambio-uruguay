@@ -741,12 +741,6 @@ useHead(() => ({
   color: #fff !important;
 }
 
-/* section titles: left accent bar, house style */
-.mapa-section-title {
-  border-left: 3px solid rgb(var(--v-theme-primary));
-  padding-left: 10px;
-}
-
 /* KPIs */
 .kpi {
   background: rgba(255, 255, 255, 0.03);

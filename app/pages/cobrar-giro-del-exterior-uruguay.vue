@@ -312,7 +312,7 @@ useHead(() => ({
 
 .casa-quote {
   margin-top: 8px;
-  border-left: 3px solid rgba(var(--v-theme-primary), 0.35);
+  border-left: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
   padding-left: 10px;
   color: rgba(var(--v-theme-on-surface), 0.82);
 }

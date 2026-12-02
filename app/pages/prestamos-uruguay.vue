@@ -744,11 +744,6 @@ useHead(() => ({
   padding-block: 8px;
 }
 
-.prestamos-group-title {
-  border-left: 3px solid rgb(var(--v-theme-primary));
-  padding-left: 10px;
-}
-
 .prestamos-card,
 .prestamos-section {
   background: rgba(255, 255, 255, 0.03);

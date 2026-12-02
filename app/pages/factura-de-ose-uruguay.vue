@@ -423,7 +423,7 @@ useHead(() => ({
 .decree-quote {
   margin: 0;
   padding-left: 1rem;
-  border-left: 3px solid rgba(var(--v-theme-primary), 0.55);
+  border-left: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
   font-style: italic;
   line-height: 1.6;
   max-width: 72ch;

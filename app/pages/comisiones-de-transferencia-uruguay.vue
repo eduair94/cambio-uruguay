@@ -837,7 +837,7 @@ useHead(() => ({
   margin-top: 0.15rem;
 }
 .quote-box {
-  border-left: 3px solid rgba(var(--v-theme-primary), 0.55);
+  border-left: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
   background: rgba(var(--v-theme-surface), 0.5);
   border-radius: 4px;
 }

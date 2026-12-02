@@ -1383,8 +1383,6 @@ useHead(() => ({
   font-size: 1.25rem;
   font-weight: 800;
   letter-spacing: -0.01em;
-  border-left: 3px solid rgb(var(--v-theme-primary));
-  padding-left: 10px;
 }
 .ficha {
   margin-bottom: 6px;

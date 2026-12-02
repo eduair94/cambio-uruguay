@@ -432,11 +432,6 @@ useHead(() => ({
   color: #fff;
 }
 
-.proyectos-group-title {
-  border-left: 3px solid rgb(var(--v-theme-primary));
-  padding-left: 10px;
-}
-
 .proyecto-card,
 .proyectos-section {
   background: rgba(255, 255, 255, 0.03);
