@@ -70,7 +70,7 @@
           </p>
         </div>
       </div>
-      <VAlert type="warning" variant="tonal" density="comfortable" border="start" class="mt-4">
+      <VAlert type="warning" variant="tonal" density="comfortable" class="mt-4">
         Para empatar esos dos puntos de IVA harían falta
         <strong>{{ fmtPlain(breakEvenGeneralDays) }} días</strong> de flote. Un ciclo de tarjeta da
         {{ fmtPlain(floatDays) }}.
@@ -265,7 +265,6 @@
           :type="monthlyNet >= 0 ? 'success' : 'error'"
           variant="tonal"
           density="comfortable"
-          border="start"
           class="mt-4"
         >
           <template v-if="monthlyNet >= 0">

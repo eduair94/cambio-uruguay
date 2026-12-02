@@ -224,7 +224,7 @@
           </p>
         </div>
       </div>
-      <VAlert type="info" variant="tonal" density="comfortable" class="mt-4" border="start">
+      <VAlert type="info" variant="tonal" density="comfortable" class="mt-4">
         <strong>¿Se puede evitar el Costo 2?</strong> En parte. Si la tarjeta te deja
         <strong>mantener saldo en dólares</strong> y la cargás en USD, salteás la conversión (y su
         spread). Seguís pagando la comisión internacional, pero te ahorrás el margen de cambio. En

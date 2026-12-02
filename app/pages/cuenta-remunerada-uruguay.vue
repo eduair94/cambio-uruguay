@@ -660,7 +660,6 @@
         variant="tonal"
         density="comfortable"
         class="mt-4"
-        border="start"
       >
         Con esa comisión, el rendimiento no le gana a la inflación: la plata crece en pesos y encoge
         en poder de compra. Es exactamente por qué la comisión del fondo importa tanto cuando la

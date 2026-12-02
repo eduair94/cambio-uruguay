@@ -131,7 +131,6 @@
           variant="tonal"
           class="mt-5"
           icon="mdi-trophy-outline"
-          border="start"
         >
           <p class="text-subtitle-1 font-weight-bold mb-2">{{ verdict.headline }}</p>
           <p class="text-body-2 mb-0 verdict-body">{{ verdict.detail }}</p>

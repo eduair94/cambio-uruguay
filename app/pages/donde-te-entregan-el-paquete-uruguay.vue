@@ -79,7 +79,6 @@
           variant="tonal"
           class="mt-4"
           :icon="VERDICT_ICON[answer.verdict]"
-          border="start"
         >
           <p class="text-subtitle-1 font-weight-bold mb-2">{{ answer.headline }}</p>
           <StepList v-if="answer.steps.length" :steps="answer.steps" class="answer-steps" />

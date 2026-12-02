@@ -293,7 +293,6 @@
           :type="result.verdict === 'conviene' ? 'success' : 'warning'"
           variant="tonal"
           density="comfortable"
-          border="start"
           class="mt-4"
         >
           <template v-if="result.verdict === 'conviene'">

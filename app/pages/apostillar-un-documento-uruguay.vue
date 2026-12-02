@@ -135,7 +135,7 @@
 
           <!-- 3. El orden, que es lo que rompe los planes -->
           <section class="mb-8">
-            <VAlert type="info" variant="tonal" border="start" class="apo-alert">
+            <VAlert type="info" variant="tonal" class="apo-alert">
               <p class="text-subtitle-1 font-weight-bold apo-alert-title">
                 Primero se paga, después se agenda
               </p>

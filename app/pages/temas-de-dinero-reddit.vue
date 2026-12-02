@@ -28,7 +28,6 @@
       v-if="!pending && data?.empty"
       type="info"
       variant="tonal"
-      border="start"
       class="mb-6"
       icon="mdi-clock-outline"
     >

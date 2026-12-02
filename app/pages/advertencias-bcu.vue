@@ -35,7 +35,7 @@
     </section>
 
     <!-- The single most important thing on the page -->
-    <VAlert type="warning" variant="tonal" class="mb-6" icon="mdi-alert-outline" border="start">
+    <VAlert type="warning" variant="tonal" class="mb-6" icon="mdi-alert-outline">
       <p class="mb-1"><strong>Que NO aparezca acá no quiere decir que sea confiable.</strong></p>
       <p class="mb-0 text-body-2">
         El BCU advierte sobre lo que detecta, no sobre todo lo que existe: una estafa nueva todavía

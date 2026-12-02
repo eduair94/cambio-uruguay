@@ -611,7 +611,10 @@ The rule was prose only until 2026-12-01, when the stripe sat in 93 declarations
 17 section titles shared the same blue bar, so a page that dropped it alone looked like the odd one.
 They went together, and `app/tests/unit/noSideTab.test.ts` now fails on a new one in any of its
 three shapes (a one-sided border of 2px or more, the same as `border-<side>-width`, or drawn as
-`box-shadow: inset 3px 0 0`). It does not see a bar drawn with `::before`; the one there was, on the
+`box-shadow: inset 3px 0 0`), and on the library's own version of it, `<VAlert border="start">`:
+21 alerts carried that 8px bar and no stylesheet census could see them, because it is a prop. They
+turned up when the published pages were measured after the first sweep. A tonal alert already says
+what it is with its fill, its icon and its text. It does not see a bar drawn with `::before`; the one there was, on the
 tool pages' headings, went the same day. What takes the stripe's place depends on what it was
 saying:
 

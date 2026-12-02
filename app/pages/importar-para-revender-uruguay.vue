@@ -149,7 +149,7 @@ FORM: Guía operativa con simulador, extensión de la familia /franquicia-aduana
           </div>
         </div>
 
-        <VAlert :type="verdictTone" variant="tonal" class="mt-5" :icon="verdictIcon" border="start">
+        <VAlert :type="verdictTone" variant="tonal" class="mt-5" :icon="verdictIcon">
           <p class="text-subtitle-1 font-weight-bold mb-1">{{ verdictTitle }}</p>
           <ul class="reason-list mb-0">
             <li v-for="(r, i) in decision.reasons" :key="i">{{ r }}</li>
@@ -163,7 +163,6 @@ FORM: Guía operativa con simulador, extensión de la familia /franquicia-aduana
           variant="tonal"
           class="mt-3"
           icon="mdi-cancel"
-          border="start"
         >
           {{ b }}
         </VAlert>

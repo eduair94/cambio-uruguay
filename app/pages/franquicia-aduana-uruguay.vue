@@ -158,7 +158,7 @@
         </VRow>
 
         <!-- The verdict -->
-        <VAlert :type="verdictTone" variant="tonal" class="mt-4" :icon="verdictIcon" border="start">
+        <VAlert :type="verdictTone" variant="tonal" class="mt-4" :icon="verdictIcon">
           <p class="text-subtitle-1 font-weight-bold mb-1">{{ verdictTitle }}</p>
           <ul class="verdict-reasons">
             <li v-for="(r, i) in decision.reasons" :key="i">{{ r }}</li>

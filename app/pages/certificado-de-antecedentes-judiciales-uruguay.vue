@@ -86,7 +86,7 @@
 
           <!-- 2. Caducidad: la trampa práctica -->
           <section class="mb-8">
-            <VAlert type="warning" variant="tonal" border="start" class="caj-alert">
+            <VAlert type="warning" variant="tonal" class="caj-alert">
               <p class="text-subtitle-1 font-weight-bold caj-alert-title">
                 Caduca a los {{ caducidadDias }} días de expedido
               </p>
