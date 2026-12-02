@@ -182,6 +182,10 @@ const LIGHT = [
   '/casa',
   '/casas-de-cambio',
   '/casa-de-cambio-cerca-de-mi',
+  // La cobertura por departamento (2/12/2026) es el registro de sucursales ordenado por alcance:
+  // dos tablas que se escanean y se cierran, no una lectura larga. Una unidad después del
+  // contenido, como las demás superficies de datos del directorio.
+  '/casas-de-cambio-en-el-interior-uruguay',
   '/sucursales',
   '/frontera',
   '/mapa',

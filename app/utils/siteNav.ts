@@ -481,6 +481,23 @@ export const NAV_SECTIONS: readonly NavSection[] = Object.freeze([
         ],
       },
       {
+        to: '/casas-de-cambio-en-el-interior-uruguay',
+        localized: true,
+        labelKey: 'nav.casasInterior',
+        icon: 'mdi-map-marker-multiple',
+        priority: 0.8,
+        changefreq: 'weekly',
+        keywords: [
+          'casas de cambio en el interior',
+          'casas de cambio por departamento',
+          'cambio fuera de montevideo',
+          'casas de cambio en todo el pais',
+          'hay casa de cambio en mi departamento',
+          'cuantas sucursales tiene',
+          'cobertura sucursales',
+        ],
+      },
+      {
         to: '/feriados-que-se-corren-uruguay',
         labelKey: 'nav.feriadosCorrimiento',
         icon: 'mdi-calendar-star',

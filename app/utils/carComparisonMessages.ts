@@ -20,7 +20,7 @@ export const CAR_COMPARISON_MESSAGES = {
     intro:
       'Poné hasta tres avisos uno al lado del otro. Compará precio, año, kilómetros y equipamiento, y mandale tu selección a quien te ayuda a elegir.',
     description:
-      'Compará hasta tres autos usados en Uruguay: precio publicado, kilómetros, año, caja, consumo y equipamiento declarado. Compartí la misma selección con un enlace.',
+      'Compará hasta tres autos usados en Uruguay: precio pedido, kilómetros, año, caja, consumo y equipamiento declarado. Compartí la selección con un enlace.',
     directory: 'Ver todos los autos',
     modelsLead: '¿Querés comparar modelos y no avisos?',
     modelsLink: 'Precio por año y versión en el comparador de modelos',
@@ -133,7 +133,7 @@ export const CAR_COMPARISON_MESSAGES = {
     intro:
       'Put up to three listings side by side. Compare price, year, mileage and equipment, then send your shortlist to someone helping you choose.',
     description:
-      'Compare up to three used cars in Uruguay: asking price, mileage, year, transmission, fuel consumption and declared equipment. Share the same selection with a link.',
+      'Compare up to three used cars in Uruguay: asking price, mileage, year, transmission, consumption and declared equipment. Share the selection with a link.',
     directory: 'Browse all cars',
     modelsLead: 'Comparing models rather than listings?',
     modelsLink: 'Price by year and trim in the model comparison',
@@ -246,7 +246,7 @@ export const CAR_COMPARISON_MESSAGES = {
     intro:
       'Coloque até três anúncios lado a lado. Compare preço, ano, quilometragem e equipamentos, e envie sua seleção para quem ajuda você a escolher.',
     description:
-      'Compare até três carros usados no Uruguai: preço anunciado, quilômetros, ano, câmbio, consumo e equipamentos declarados. Compartilhe a mesma seleção por um link.',
+      'Compare até três carros usados no Uruguai: preço pedido, quilômetros, ano, câmbio, consumo e equipamentos declarados. Compartilhe a seleção por um link.',
     directory: 'Ver todos os carros',
     modelsLead: 'Quer comparar modelos e não anúncios?',
     modelsLink: 'Preço por ano e versão no comparador de modelos',

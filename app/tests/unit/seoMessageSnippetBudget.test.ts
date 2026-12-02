@@ -333,23 +333,34 @@ const DEUDA_TITULO_MENSAJE = [
   // (59 con la marca) y `/ultimos-cambios` a «Últimos cambios de cotización, en vivo» (55), sin
   // perder ni la consulta ni lo que cada página tiene. Quedan en 59/56/53 y 55/51/53.
   //
-  // Las dos que quedan sí son las que el comentario de arriba describe.
+  // 2 → 1 el 2026-12-02: `/conectar`. Quedaba anotada como «área de cuenta», y eso describe el
+  // menú desde el que se llega, no la página: `/conectar` está en `NAV_SECTIONS`, en el sitemap y
+  // en los tres idiomas, tiene canonical propia y su `BreadcrumbList`, y lo que ofrece —la API
+  // pública, el servidor MCP, el bot y el canal de Telegram, Discord, la newsletter y el RSS— es
+  // justamente lo que alguien busca por su nombre. El título medía 62/64/64 y gastaba 21
+  // caracteres en «Conectar con Cambio Uruguay»: la marca la agrega el `titleTemplate` de `app.vue`
+  // cuando el título no la nombra, así que escribirla adentro es pagarla dos veces y el lector de
+  // este archivo la cuenta igual (`brandedTitle`). Pasa a nombrar el dato —«El dólar por API, MCP,
+  // Telegram y RSS»— y queda en 54/57/53 CON la marca puesta; Discord sale del título por espacio y
+  // sigue en la descripción. La descripción medía 217/226/210, la peor del pozo, y lo que la pasaba
+  // era el andamio («desde donde ya estás», «la web», «la API pública con», «el blog con»), no los
+  // datos: queda en 147/152/145 con los 8 canales contados y nombrados igual que antes.
+  //
+  // La que queda sí es la que el comentario de arriba describe:
   // `/alquilar-estando-en-clearing` (68 en inglés, 70 en portugués: el español entra) está reservada
-  // hasta el 2026-12-19, y `/conectar` es área de cuenta. `npm run seo_debt` dice cuál se puede
-  // tocar hoy.
+  // hasta el 2026-12-19. `npm run seo_debt` dice cuál se puede tocar hoy.
   //
   // El comentario va DENTRO de la lista por lo que `DEUDA_SIN_ENLACE` en `enlacesDeContexto.test.ts`
   // deja escrito: `classes/revenueplan/debtFree.ts::parseStringList` corta en el primer `\n]`, y
   // prettier aplasta a una sola línea cualquier array que entre en 100 columnas salvo los que llevan
   // un comentario.
   '/alquilar-estando-en-clearing',
-  '/conectar',
 ]
 
 // Igual a la lista de arriba, a propósito: un presupuesto más alto que la deuda real es holgura, y
 // la holgura de un trinquete absorbe en silencio la página nueva que se publica sin snippet. Estuvo
 // en 10 sobre una deuda de 7 hasta el 2026-11-23.
-const MESSAGE_TITLE_OVER_BUDGET = 2
+const MESSAGE_TITLE_OVER_BUDGET = 1
 
 /** Lo mismo para las descripciones, contra 155. **SÓLO PUEDE BAJAR**, y la lista es exacta. */
 const DEUDA_DESCRIPCION_MENSAJE = [
@@ -434,16 +445,29 @@ const DEUDA_DESCRIPCION_MENSAJE = [
   // 23 tarjetas, la fecha de reverificación y las tres cifras quedan enteras y siguen atadas a
   // `cardRewards.test.ts`. Quedan en 148/153/149.
   //
-  // De las dos que quedan, `/conectar` es área de cuenta y no busca a nadie.
-  // `/autos-usados-uruguay/comparar` es `noindex, follow` a propósito (lo declara su propia
-  // `useSeoMeta`), así que su descripción no llega a ningún SERP: es deuda de forma y no un defecto
-  // de clic, y por eso no se curó antes que las de arriba.
-  '/autos-usados-uruguay/comparar',
-  '/conectar',
+  // POZO PAGADO el 2026-12-02: ninguna descripción de catálogo fuera de `seo.` se pasa de 155 en
+  // español, inglés ni portugués. Las dos últimas se curaron juntas porque las dos eran lo que el
+  // comentario anterior describía —«deuda de forma y no un defecto de clic»— y un pozo con dos
+  // sobras de forma absorbe en silencio la tercera, que sí sería de clic.
+  //
+  //   - `/conectar` (217/226/210, la peor del pozo) resultó no ser «área de cuenta»: está en
+  //     `NAV_SECTIONS`, en el sitemap y en los tres idiomas. Lo que la pasaba era andamio, no
+  //     datos; queda en 147/152/145 con los 8 canales contados y nombrados igual que antes. El
+  //     detalle está en `DEUDA_TITULO_MENSAJE`, que la tenía en las dos listas.
+  //   - `/autos-usados-uruguay/comparar` (161/163/161) sigue siendo `noindex, follow` a propósito,
+  //     así que su descripción no llega a ningún SERP; sí llega a la tarjeta al compartir y al
+  //     `defineOgImageComponent`, que la usa de subtítulo. Queda en 152/153/152 soltando «la misma»
+  //     y «fuel», y cambiando «precio publicado» por «precio pedido», que es como la página misma
+  //     llama a ese número («Precios pedidos; confirmá vigencia»).
+  //
+  // La marca literal de arriba es la que `classes/revenueplan/debtFree.ts::parseStringList` busca
+  // para distinguir «este pozo se terminó» de su propio modo de fallar, que es no entender la forma
+  // de la lista: sin ella una lista vacía tira excepción, porque un `const` renombrado tiene que
+  // romper el informe y no vaciarlo en silencio. `tests/revenueplan/debt_free.test.ts` lo exige.
 ]
 
 /** Igual a la lista, por el mismo motivo que el de los títulos. Estuvo en 13 sobre una deuda de 11. */
-const MESSAGE_DESCRIPTION_OVER_BUDGET = 2
+const MESSAGE_DESCRIPTION_OVER_BUDGET = 0
 
 // El conteo real del 2026-11-20, por el mismo motivo que `MEASURABLE` en `seoTitleBudget.test.ts`:
 // si el piso fuera más bajo, una página podría dejar de leerse acá sin poner nada en rojo.

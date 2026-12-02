@@ -117,23 +117,44 @@ const pageFileOf = (route: string) =>
  * 3 → 1 el 2026-11-12, el día que nace el pozo: de las tres pasadas se curan las dos cuya ruta está
  * libre de toda ventana de medición abierta (`npm run seo_debt`), que son `/comparar` y `/avanzado`.
  *
- * Queda una y está RESERVADA: `/` (`homeDescription`, 227 en español). La reserva es la fila
+ * Quedaba una y estaba RESERVADA: `/` (`homeDescription`, 227 en español). La reserva era la fila
  * `home-descripcion-por-idioma` del 2026-11-01, que mide la descripción VIVA de la home contra
- * «dolar hoy» y sus variantes; tocar ahora la descripción de respaldo de la misma página le cambia
- * el sujeto al experimento. Se libera el 2026-11-30 y desde entonces `npm run seo_debt` la nombra
- * sola. En la misma corrida entra `homeDescriptionLive`, que es de la misma ruta y mide 156 con
- * cifras de tres dígitos: el único que lo mide hoy es `homeDescriptionLive.test.ts` y lo hace contra
- * 160, así que los dos presupuestos de la home se unifican en 155 cuando la ventana cierre.
+ * «dolar hoy» y sus variantes; tocar entonces la descripción de respaldo de la misma página le
+ * cambiaba el sujeto al experimento.
+ *
+ * 1 → 0 el 2026-12-02, y el día no es casual: la fila del 11-01 cumplió 29 días el 11-30, que es
+ * la fecha exacta que el párrafo de arriba tenía anotada. Es la descripción de la HOME —la página
+ * más vista del sitio— y la peor medida del archivo: setenta y dos caracteres de más en español,
+ * o sea que el SERP cortaba a la mitad de la segunda frase. Lo que gastaba era repetición: decía
+ * «cotización del dólar» dos veces, «Uruguay» dos veces y «Montevideo y todo Uruguay» al final,
+ * donde la marca ya dice Uruguay. Queda en 148/150/151 (es/en/pt) con lo mismo que afirmaba —más
+ * de 40 casas de cambio, cada 10 minutos, las cuatro monedas— y además dice Montevideo Y el
+ * interior, que es lo que la cosecha cubre de verdad. La cifra sigue siendo «más de 40» a
+ * propósito: el conteo exacto se cuenta desde `GET /parameters/origins` menos el BCU, nunca desde
+ * un literal (ver `AGENTS.md`, `classes/cambios/`).
+ *
+ * En la misma corrida entra `homeDescriptionLive`, que es de la misma ruta y medía 156/156/157 con
+ * cifras de tres dígitos: su único medidor es `homeDescriptionLive.test.ts` y lo hacía contra 160,
+ * así que los dos presupuestos de la home se unifican en 155 —que es el que usan los otros cuatro
+ * pozos del repo— y la plantilla viva queda en 147/152/146 sin perder ninguna de las dos cifras ni
+ * el conteo de casas. Las dos descripciones de la home se miden ahora contra el mismo número.
  */
 const DEUDA_DESCRIPCION_I18N = [
-  // El comentario va DENTRO de la lista por lo que `DEUDA_SIN_ENLACE` en `enlacesDeContexto.test.ts`
-  // deja escrito: `classes/revenueplan/debtFree.ts::parseStringList` corta en el primer `\n]`, o sea
-  // exige que el cierre abra su propia línea, y prettier aplasta a una sola línea cualquier array
-  // que entre en 100 columnas salvo los que llevan un comentario.
-  '/',
+  // POZO PAGADO el 2026-12-02: ninguna clave de descripción de `seo` sin parámetros se pasa de 155
+  // en español, inglés ni portugués.
+  //
+  // La marca literal es la que `classes/revenueplan/debtFree.ts::parseStringList` busca para
+  // distinguir «este pozo se terminó» de su propio modo de fallar, que es no entender la forma de
+  // la lista: sin ella, una lista vacía tira excepción, porque un `const` renombrado tiene que
+  // romper el informe y no vaciarlo en silencio.
+  //
+  // Y el comentario va DENTRO de la lista por lo que `DEUDA_SIN_ENLACE` en `enlacesDeContexto.test.ts`
+  // deja escrito: el lector corta en el primer `\n]`, o sea exige que el cierre abra su propia
+  // línea, y prettier aplasta a una sola línea cualquier array que entre en 100 columnas salvo los
+  // que llevan un comentario.
 ]
 
-const I18N_DESCRIPTION_OVER_BUDGET = 1
+const I18N_DESCRIPTION_OVER_BUDGET = 0
 
 describe('las descripciones que viven en i18n también entran en el SERP', () => {
   const KEYS = Object.keys(I18N_DESCRIPTION_ROUTES) as (keyof typeof I18N_DESCRIPTION_ROUTES)[]

@@ -4507,6 +4507,37 @@
         "librecourseuy"
       ],
       "hypothesis": "Paginas nuevas: una ficha por proyecto de /apps-hechas-en-uruguay, con como funciona en pasos, que ofrece, para quien, precio solo si el proyecto lo publica, de donde sale lo de hecho en Uruguay, fuentes fechadas y capturas propias de escritorio y celular. Hasta ahora cada proyecto era una tarjeta con un ancla del indice, y una consulta por el nombre de una app uruguaya chica no tenia en el sitio una URL que la contestara. Los datos pasan a la coleccion hechasenuyapps de la base del app (carga validada, job semanal de salud y capturas) y el indice lee la misma API, sin tocar su titulo ni su descripcion hasta el 2026-12-19 porque su fila apps-hechas-en-uruguay-pagina-propia mide hasta ese dia; por eso esta fila declara las doce fichas una por una y no la familia. Consultas por nombre de proyecto, ninguna de las cuatro del indice. Paginas nuevas: el antes es cero; se mira si entran al indice, con que consultas y en que posicion a 28 dias, sin el dia del deploy."
+    },
+    {
+      "id": "casas-de-cambio-en-el-interior-pagina-nueva",
+      "shippedOn": "2026-12-02",
+      "routes": [
+        "/casas-de-cambio-en-el-interior-uruguay"
+      ],
+      "queries": [
+        "casas de cambio en el interior",
+        "casas de cambio por departamento",
+        "casas de cambio en todo el pais",
+        "hay casa de cambio en mi departamento",
+        "sucursales casas de cambio uruguay"
+      ],
+      "hypothesis": "Pagina nueva, y no de un tema nuevo: el dato estaba entero en el registro y ninguna pagina lo cruzaba. El sitio ya publica DONDE esta cada mostrador (/sucursal agrupa los 527 por departamento, una grilla de mas de quinientas tarjetas) y QUE precio hay en cada departamento (/dolar/<departamento>). Lo que faltaba es el cruce al reves, que es la pregunta de quien no vive en Montevideo: de las entidades que el sitio compara lado a lado, cuantas llegan de verdad a su departamento. Medido el 2/12/2026 sobre /api/branches: 45 casas y bancos con mostrador, 527 mostradores, una sola entidad (BROU) en los 19 departamentos, 14 de las 45 sin un solo mostrador fuera de la capital y Flores con 4. Eso es un ranking y no una lista, y por eso ordena por departamentos alcanzados antes que por cantidad de mostradores: la entidad con 182 mostradores en 18 departamentos le sirve a mas gente que una con todo en Montevideo, y el conteo crudo no distingue los dos casos. Nada esta escrito a mano (utils/casaCoverage.ts, con su test) y el titulo y la descripcion llevan las dos cifras del dia. La unidad geografica es el DEPARTAMENTO y no la ciudad porque el campo de localidad del registro viene mal en parte de las filas, y la pagina lo dice. Sin lectura del registro no publica ceros: dice que no pudo leerlo. Pagina nueva: el antes es cero; se mira si entra al indice, con que consultas y en que posicion a 28 dias, sin el dia del deploy."
+    },
+    {
+      "id": "snippets-de-la-home-y-conectar-que-el-serp-cortaba",
+      "shippedOn": "2026-12-02",
+      "routes": [
+        "/",
+        "/conectar"
+      ],
+      "queries": [
+        "cotizacion del dolar en uruguay",
+        "casas de cambio uruguay",
+        "api cotizacion dolar uruguay",
+        "mcp cambio uruguay",
+        "bot de telegram del dolar"
+      ],
+      "hypothesis": "Dos snippets que el SERP cortaba, los dos del noveno pozo de descripciones (las que viven en i18n) y los dos recien liberados. La home: seo.homeDescription, la descripcion que se sirve cuando no llega el payload del mercado, medida en 227 caracteres en espanol, 198 en ingles y 157 en portugues, o sea la peor del archivo y cortada a la mitad de la segunda frase. Lo que gastaba era repeticion: decia cotizacion del dolar dos veces, Uruguay dos veces y cerraba con Montevideo y todo Uruguay, donde la marca ya dice Uruguay. Queda en 148/150/151 con lo mismo que afirmaba (mas de 40 casas de cambio, cada 10 minutos, las cuatro monedas) y ahora dice Montevideo Y el interior, que es lo que la cosecha cubre. En la misma tanda entra seo.homeDescriptionLive, la descripcion viva de la misma pagina, que media 156/156/157 con cifras de tres digitos contra un presupuesto propio de 160 escrito antes de que existieran los otros cinco pozos: los dos presupuestos de la home se unifican en 155 y la plantilla viva queda en 147/152/146 sin perder ninguna de las dos cifras ni el conteo de casas. La reserva que las frenaba era home-descripcion-por-idioma del 1/11, que cerro el 30/11. /conectar: el titulo media 62/64/64 porque escribia Conectar con Cambio Uruguay, y la marca la agrega sola el titleTemplate de app.vue cuando el titulo no la nombra, asi que se pagaba dos veces; pasa a nombrar el dato (El dolar por API, MCP, Telegram y RSS) y queda en 54/57/53 CON la marca. Su descripcion media 217/226/210, la peor de su pozo, y lo que la pasaba era el andamio (desde donde ya estas, la web, la API publica con, el blog con) y no los datos: queda en 147/152/145 con los 8 canales contados y nombrados igual que antes. Ninguna cifra es nueva y ninguna afirmacion cambia; lo que cambia es que el renglon entra entero. Se mira el CTR de esas consultas a 28 dias, sin el dia del deploy."
     }
   ]
 }

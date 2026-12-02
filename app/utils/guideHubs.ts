@@ -164,6 +164,11 @@ export const guideHubs: readonly GuideHub[] = [
         to: '/casas-de-cambio-abiertas-fin-de-semana',
       },
       {
+        label: 'Casas de cambio en el interior',
+        description: 'Quién tiene mostrador en cada departamento, y quién no sale de Montevideo.',
+        to: '/casas-de-cambio-en-el-interior-uruguay',
+      },
+      {
         label: 'Dónde conseguir monedas',
         // «y qué cobran» prometía un precio que la página no publica porque no existe: nadie cobra
         // por darte sencillo, lo que decide es el stock de moneda fraccionaria de cada sucursal y
