@@ -143,6 +143,27 @@ async function openComparables(card: Locator) {
   await expect(panel).toHaveClass(/v-expansion-panel--active/)
 }
 
+/** The words that the browser broke across two lines inside the given elements. */
+function wordsSplitAcrossLines(elements: Locator) {
+  return elements.evaluateAll(nodes =>
+    nodes.flatMap(node => {
+      const split: string[] = []
+      const walker = document.createTreeWalker(node, NodeFilter.SHOW_TEXT)
+      let text: Node | null
+      while ((text = walker.nextNode())) {
+        for (const word of (text.textContent ?? '').matchAll(/\S+/g)) {
+          const range = document.createRange()
+          range.setStart(text, word.index)
+          range.setEnd(text, word.index + word[0].length)
+          const lines = new Set([...range.getClientRects()].map(rect => Math.round(rect.top)))
+          if (lines.size > 1) split.push(word[0])
+        }
+      }
+      return split
+    })
+  )
+}
+
 async function checkButtonContrast(page: Page, theme: string, width: number) {
   const measurements = []
   for (const button of [
@@ -220,6 +241,9 @@ for (const width of [320, 390, 1440]) {
       await expect(card.locator('.opportunity-card__asking')).toBeInViewport({ ratio: 1 })
       await expect(card.locator('.opportunity-card__comparison')).toBeInViewport({ ratio: 1 })
     }
+    // Making room for the card must not cost the tabs their words: at 320 px the first fix
+    // squeezed «Alquiler» and «Compra» until each broke in two lines.
+    expect(await wordsSplitAcrossLines(page.locator('.opportunities__modes a'))).toEqual([])
     await checkButtonContrast(page, 'dark', width)
     await page.screenshot({ path: `../.sdd-opportunities-first-${width}.png` })
     await openComparables(card)
