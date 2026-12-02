@@ -55,7 +55,7 @@ function cssOf(file: string, source: string): string {
 
 /** Ancho en px del primer largo de un valor de borde; `medium` y `thick` son 3 y 5. */
 function widthOf(value: string): number {
-  const length = /(-?\d*\.?\d+)\s*(px|rem|em)\b/.exec(value)
+  const length = /(-?(?:\d+(?:\.\d+)?|\.\d+))(px|rem|em)\b/.exec(value)
   if (length) return Number(length[1]) * (length[2] === 'px' ? 1 : 16)
   if (/\bthick\b/.test(value)) return 5
   if (/\bmedium\b/.test(value)) return 3
@@ -63,14 +63,14 @@ function widthOf(value: string): number {
 }
 
 const SIDE = '(?:left|right|inline-start|inline-end)'
-const BORDER = new RegExp(`border-${SIDE}(?:-width)?\\s*:\\s*([^;}{]+)`, 'g')
-const INSET = /box-shadow\s*:\s*[^;}{]*\binset\s+-?(\d*\.?\d+)px\s+0(?:px)?\s+0(?:px)?\b/g
+const BORDER = new RegExp(`border-${SIDE}(?:-width)?\\s*:([^;}{]+)`, 'g')
+const INSET = /box-shadow\s*:[^;}{]*\binset\s+-?(\d+(?:\.\d+)?|\.\d+)px\s+0(?:px)?\s+0(?:px)?\b/g
 
 function sideTabs(css: string): number {
   let count = 0
   for (const match of css.matchAll(BORDER)) {
     const value = match[1].trim()
-    if (/^(0(px|rem|em)?|none|inherit|unset|initial)(\s|$)/.test(value)) continue
+    if (/^(?:0(?:px|rem|em)?|none|inherit|unset|initial)(?:\s|$)/.test(value)) continue
     if (widthOf(value) >= 2) count++
   }
   for (const match of css.matchAll(INSET)) {
