@@ -253,11 +253,12 @@ const sortColumns = computed(() =>
 )
 
 /** Los encabezados para Vuetify: sin lo que es sólo nuestro, y ordenables los que lo son. */
+const OURS = new Set(['text', 'sortValue', 'filterable'])
 const tableHeaders = computed(() =>
-  props.headers.map((header, index) => {
-    const { text: _text, sortValue: _sortValue, filterable: _filterable, ...rest } = header
-    return { ...rest, sortable: sortColumns.value.some(column => column.index === index) }
-  })
+  props.headers.map((header, index) => ({
+    ...Object.fromEntries(Object.entries(header).filter(([name]) => !OURS.has(name))),
+    sortable: sortColumns.value.some(column => column.index === index),
+  }))
 )
 
 const pickedCount = computed(() => Object.values(picked).filter(Boolean).length)
@@ -320,10 +321,9 @@ const tableSlots = computed(() => Object.keys(slots))
 // de la página: así `.mi-tabla :deep(td)` de un `<style scoped>` encuentra las celdas. Lo demás
 // (`density`, `row-props`, `hover`…) va a la tabla.
 const attrs = useAttrs()
-const tableAttrs = computed(() => {
-  const { class: _class, style: _style, ...rest } = attrs
-  return rest
-})
+const tableAttrs = computed(() =>
+  Object.fromEntries(Object.entries(attrs).filter(([name]) => name !== 'class' && name !== 'style'))
+)
 </script>
 
 <style scoped>

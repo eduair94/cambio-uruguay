@@ -1,10 +1,11 @@
-// Lo que `components/TableTools.vue` necesita saber de una tabla para ordenarla y filtrarla,
-// sin navegador: cómo se lee una celda como número, cómo se comparan dos filas y qué columnas
-// sirven de filtro. El componente lee el texto de las celdas ya dibujadas y le pasa eso acá.
+// Lo que `components/DataTableTools.vue` necesita saber de una tabla para ordenarla y
+// filtrarla, sin navegador: cómo se lee una celda como número, cómo se comparan dos filas y qué
+// columnas sirven de filtro.
 //
-// La tabla se lee por su TEXTO, no por sus datos, porque es lo único que tienen en común las
-// ~500 tablas del sitio: unas salen de un `v-for`, otras están escritas a mano. Una celda cuyo
-// texto no alcanza («instante», «sin costo») declara su valor con `data-sort`.
+// La tabla se lee por lo que cada celda DICE, no por el dato crudo: es lo que el lector ve y lo
+// que escribe en el buscador. Hasta el 1/12/2026 ese texto se leía del DOM ya dibujado
+// (`TableTools`); ahora lo arma el componente desde las filas, con el `text` de cada columna.
+// Una celda cuyo texto no alcanza («instante», «sin costo») declara su valor con `sortValue`.
 
 /** El texto como lo compara un lector: minúsculas, sin tildes, espacios simples. */
 export function normalizeTableText(raw: string): string {

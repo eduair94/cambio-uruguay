@@ -31,11 +31,8 @@ import { describe, expect, it } from 'vitest'
  */
 const APP = join(__dirname, '..', '..')
 
-const KEEP: Record<string, number> = {
-  // La flecha de orden del encabezado: un chevron DIBUJADO con dos bordes de un `::after` de
-  // 6 px, no el borde de una celda (un glifo se leería en voz alta).
-  'components/TableTools.vue': 1,
-}
+// Vacío desde que se fue TableTools, cuya flecha de orden era un chevron dibujado con dos bordes.
+const KEEP: Record<string, number> = {}
 
 function sourceFiles(dir: string, extensions: RegExp): string[] {
   return readdirSync(dir, { withFileTypes: true }).flatMap(entry => {

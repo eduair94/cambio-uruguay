@@ -50,20 +50,16 @@ describe('cu-stack-md', () => {
     expect(CSS).toMatch(/@media \(min-width: 600px\) and \(max-width: 959\.98px\)/)
   })
 
-  // Apilada, la tabla esconde su encabezado, que es por donde se ordena. TableTools muestra su
-  // menú «Ordenar» mientras la tabla está en tarjetas: con `cu-stack-md` eso es hasta 960 px, no
-  // hasta 600. Sin esto, entre 600 y 960 px una tabla apilada dentro de TableTools no se podía
-  // ordenar de ninguna forma.
-  it('TableTools conserva el menú de orden mientras la tabla sigue apilada', () => {
-    const tools = readFileSync(join(__dirname, '..', '..', 'components/TableTools.vue'), 'utf8')
-    expect(tools).toMatch(/stackMd\.value = !!table\.closest\('\.cu-stack-md'\)/)
-    expect(tools).toMatch(/'cu-table-tools--stack-md': stackMd/)
-    expect(tools).toMatch(
-      /@media \(min-width: 600px\) \{\s*\.cu-table-tools--cards:not\(\.cu-table-tools--stack-md\) \.cu-table-tools__sort \{\s*display: none;/
-    )
-    expect(tools).toMatch(
-      /@media \(min-width: 960px\) \{\s*\.cu-table-tools--stack-md \.cu-table-tools__sort \{\s*display: none;/
-    )
+  // Apilada, la tabla esconde su encabezado, que es por donde se ordena. DataTableTools muestra
+  // su menú «Ordenar» exactamente mientras la tabla está apilada: hasta 960 px, que es donde el
+  // `VDataTable` deja de apilarse (`mobileBreakpoint: 'md'`). Si el corte del botón y el de la
+  // tabla se separan, queda una franja de anchos donde la tabla no se puede ordenar de ninguna
+  // forma (pasó entre 600 y 960 px con el componente anterior).
+  it('DataTableTools conserva el menú de orden mientras la tabla sigue apilada', () => {
+    const tools = readFileSync(join(__dirname, '..', '..', 'components/DataTableTools.vue'), 'utf8')
+    const sortButton = /<VBtn\b[^>]*data-testid="table-tools-sort"[^>]*>/.exec(tools)?.[0] ?? ''
+    expect(sortButton).toMatch(/class="d-md-none"/)
+    expect(tools).not.toMatch(/mobile-breakpoint|:mobile=/)
   })
 })
 
