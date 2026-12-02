@@ -227,7 +227,9 @@ cuya caja se recorre con el teclado, que la caja con scroll propia de un `VTable
 **`TableTools` → `DataTableTools`.** Las 22 tablas que lo usaban, en 18 páginas, ya armaban sus
 filas con un `v-for` sobre datos, así que ninguna necesitaba un componente que leyera el DOM. El
 nuevo es el `VDataTable` de Vuetify (`VDataTableServer`, porque ordena y filtra él y no la tabla)
-con la misma barra: buscador, filtros y el menú «Ordenar» mientras la tabla está apilada. La regla
+con buscador y filtros encima. El orden es un clic en el encabezado; apilada, el selector
+«Ordenado por» que trae Vuetify (el componente no agrega un botón propio: se probó, y eran dos
+controles para lo mismo). La regla
 que cuesta si se saltea: buscar, filtrar y ordenar leen lo que la celda DICE, y eso ahora lo
 declara cada columna con `text`. `TableTools` se borró.
 

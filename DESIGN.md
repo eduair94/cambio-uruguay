@@ -476,8 +476,9 @@ sub-text that sits under its title and still hugs the right edge.
 way to find a row and to put the rows in the reader's order. On a phone each row stacks into a
 card of four or five lines, so eight rows are already two screens of scrolling to find the
 cheapest. `<DataTableTools>` is Vuetify's `VDataTable` with that bar on top: a search field, a
-filter menu for the text columns whose few values repeat, and sorting — a click on the header, or
-the "Ordenar" menu while the table is stacked (below 960px) and has no header to click. The page
+filter menu for the text columns whose few values repeat, and sorting — a click on the header, or,
+while the table is stacked (below 960px) and has no header to click, the "Ordenado por" select
+Vuetify itself puts above the rows. The page
 hands it `headers` and `items` and draws each cell in the usual `#item.<key>` slot.
 Searching, filtering and sorting read what a cell SAYS, not the raw datum, so a column whose text
 on screen is not the bare value (a formatted price, a name built from two fields) states it with

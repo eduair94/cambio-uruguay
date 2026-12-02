@@ -50,16 +50,17 @@ describe('cu-stack-md', () => {
     expect(CSS).toMatch(/@media \(min-width: 600px\) and \(max-width: 959\.98px\)/)
   })
 
-  // Apilada, la tabla esconde su encabezado, que es por donde se ordena. DataTableTools muestra
-  // su menú «Ordenar» exactamente mientras la tabla está apilada: hasta 960 px, que es donde el
-  // `VDataTable` deja de apilarse (`mobileBreakpoint: 'md'`). Si el corte del botón y el de la
-  // tabla se separan, queda una franja de anchos donde la tabla no se puede ordenar de ninguna
-  // forma (pasó entre 600 y 960 px con el componente anterior).
-  it('DataTableTools conserva el menú de orden mientras la tabla sigue apilada', () => {
+  // Apilada, la tabla no tiene encabezado, que es por donde se ordena. Ahí Vuetify pone su propio
+  // selector «Ordenado por» arriba de las filas, y corta en el mismo ancho en que apila (960 px,
+  // `mobileBreakpoint: 'md'`). Por eso DataTableTools NO trae un botón de orden propio: con el
+  // componente anterior el botón y la tabla cortaban en anchos distintos, y entre 600 y 960 px
+  // una tabla apilada no se podía ordenar de ninguna forma. Lo que no puede pasar es que alguien
+  // le apague ese selector o le cambie el corte.
+  it('DataTableTools deja el orden apilado en manos de Vuetify', () => {
     const tools = readFileSync(join(__dirname, '..', '..', 'components/DataTableTools.vue'), 'utf8')
-    const sortButton = /<VBtn\s[^>]*data-testid="table-tools-sort"[^>]*>/.exec(tools)?.[0] ?? ''
-    expect(sortButton).toMatch(/class="d-md-none"/)
-    expect(tools).not.toMatch(/mobile-breakpoint|:mobile=/)
+    expect(tools).toMatch(/<VDataTableServer\s/)
+    expect(tools).not.toMatch(/mobile-breakpoint|:mobile=|hide-default-header|disable-sort/)
+    expect(tools).not.toMatch(/data-testid="table-tools-sort"/)
   })
 })
 

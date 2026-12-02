@@ -13,13 +13,10 @@
         autocomplete="off"
       />
 
-      <div v-if="filterColumns.length || sortColumns.length" class="cu-data-tools__actions">
-        <VMenu
-          v-if="filterColumns.length"
-          :close-on-content-click="false"
-          :offset="8"
-          max-width="340"
-        >
+      <!-- Sin botón de orden: con el encabezado en pantalla se ordena con un clic en él, y apilada
+           (menos de 960 px) Vuetify pone su propio selector «Ordenado por» arriba de las filas. -->
+      <div v-if="filterColumns.length" class="cu-data-tools__actions">
+        <VMenu :close-on-content-click="false" :offset="8" max-width="340">
           <template #activator="{ props: menu }">
             <VBtn
               v-bind="menu"
@@ -56,35 +53,6 @@
             </template>
           </VList>
         </VMenu>
-
-        <!-- Con el encabezado en pantalla se ordena con un clic en él. Apilada (menos de 960 px)
-             no hay encabezado: el menú es la manera. -->
-        <VMenu v-if="sortColumns.length" :offset="8">
-          <template #activator="{ props: menu }">
-            <VBtn
-              v-bind="menu"
-              class="d-md-none"
-              variant="outlined"
-              prepend-icon="mdi-sort"
-              :color="sorted ? 'primary' : undefined"
-              data-testid="table-tools-sort"
-            >
-              {{ t('sort') }}
-            </VBtn>
-          </template>
-          <VList density="comfortable" :aria-label="t('sortBy')">
-            <VListItem
-              v-for="column in sortColumns"
-              :key="column.index"
-              :active="sorted?.key === keyOf(column.index)"
-              :append-icon="sortIcon(column.index)"
-              :title="column.label"
-              @click="toggleSort(column.index)"
-            />
-            <VDivider v-if="sorted" />
-            <VListItem v-if="sorted" :title="t('unsorted')" @click="sortBy = []" />
-          </VList>
-        </VMenu>
       </div>
     </div>
 
@@ -96,7 +64,7 @@
       :items-length="shownItems.length"
       :items-per-page="-1"
       :item-value="identify"
-      :no-data-text="t('none')"
+      :no-data-text="filtering ? t('none') : t('empty')"
       hide-default-footer
     >
       <template v-for="name in tableSlots" :key="name" #[name]="scope">
@@ -133,7 +101,7 @@
 //
 // - Buscar: cada palabra, en cualquier columna de la fila, sin tildes.
 // - Filtros: una columna de texto con 2 a 6 valores que se repiten (utils/tableTools.ts).
-// - Orden: clic en el encabezado, que es el de Vuetify; apilada, el menú «Ordenar».
+// - Orden: clic en el encabezado, que es el de Vuetify; apilada, su selector «Ordenado por».
 // - En el teléfono y hasta 960 px cada fila se apila sola (`mobileBreakpoint: 'md'`, que es
 //   el valor por defecto del sitio): ninguna tabla se desliza de costado.
 //
@@ -176,11 +144,9 @@ const { t } = useI18n({
       searchIn: 'Buscar en {table}',
       filters: 'Filtros',
       filtersOn: 'Filtros · {n}',
-      sort: 'Ordenar',
-      sortBy: 'Ordenar por',
-      unsorted: 'Orden original',
       count: '{shown} de {total} filas',
       none: 'Ninguna fila coincide.',
+      empty: 'No hay filas para mostrar.',
       clear: 'Ver todas',
     },
     en: {
@@ -188,11 +154,9 @@ const { t } = useI18n({
       searchIn: 'Search {table}',
       filters: 'Filters',
       filtersOn: 'Filters · {n}',
-      sort: 'Sort',
-      sortBy: 'Sort by',
-      unsorted: 'Original order',
       count: '{shown} of {total} rows',
       none: 'No row matches.',
+      empty: 'No rows to show.',
       clear: 'Show all',
     },
     pt: {
@@ -200,11 +164,9 @@ const { t } = useI18n({
       searchIn: 'Buscar em {table}',
       filters: 'Filtros',
       filtersOn: 'Filtros · {n}',
-      sort: 'Ordenar',
-      sortBy: 'Ordenar por',
-      unsorted: 'Ordem original',
       count: '{shown} de {total} linhas',
       none: 'Nenhuma linha coincide.',
+      empty: 'Não há linhas para mostrar.',
       clear: 'Ver todas',
     },
   },
@@ -290,25 +252,8 @@ function identify(item: T): number {
   return orderOf.value.get(item) ?? -1
 }
 
-function keyOf(index: number): string | undefined {
-  return props.headers[index]?.key
-}
-
 function pick(index: number, option: string | undefined) {
   picked[index] = option || undefined
-}
-
-function toggleSort(index: number) {
-  const key = keyOf(index)
-  if (!key) return
-  const current = sorted.value
-  sortBy.value = [{ key, order: current?.key === key && current.order !== 'desc' ? 'desc' : 'asc' }]
-}
-
-function sortIcon(index: number): string | undefined {
-  const current = sorted.value
-  if (!current || current.key !== keyOf(index)) return undefined
-  return current.order === 'desc' ? 'mdi-arrow-down' : 'mdi-arrow-up'
 }
 
 function clearFilters() {
