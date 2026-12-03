@@ -7,16 +7,16 @@
       <p class="text-body-1 text-medium-emphasis mb-4">
         <template v-if="registryEnforced">
           El régimen cambió en 2026 y la fecha que estaba marcada en rojo —el
-          <strong>{{ ENFORCED_LABEL }}</strong>— ya pasó: para no pagar IVA en una compra de EE.UU.
-          ahora hace falta que el vendedor esté registrado ante la Aduana. Acá está la regla que
-          rige hoy y de dónde sale — con el decreto y la resolución linkeados, para que no nos creas
-          a nosotros.
+          <strong>{{ ENFORCED_LABEL }}</strong
+          >— ya pasó: para no pagar IVA en una compra de EE.UU. ahora hace falta que el vendedor
+          esté registrado ante la Aduana. Acá está la regla que rige hoy y de dónde sale — con el
+          decreto y la resolución linkeados, para que no nos creas a nosotros.
         </template>
         <template v-else>
           El régimen cambió en 2026 y hay una fecha marcada en rojo: el
-          <strong>{{ ENFORCED_LABEL }}</strong>. Acá está la regla que rige hoy, la que va a regir
-          después, y de dónde sale cada una — con el decreto y la resolución linkeados, para que no
-          nos creas a nosotros.
+          <strong>{{ ENFORCED_LABEL }}</strong
+          >. Acá está la regla que rige hoy, la que va a regir después, y de dónde sale cada una —
+          con el decreto y la resolución linkeados, para que no nos creas a nosotros.
         </template>
       </p>
       <VAlert type="info" variant="tonal" density="comfortable" icon="mdi-scale-balance">
