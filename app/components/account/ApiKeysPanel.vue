@@ -188,9 +188,7 @@
           </p>
           <div class="d-flex justify-end ga-2">
             <VBtn variant="text" @click="revokeOpen = false">Cancelar</VBtn>
-            <VBtn color="error" variant="flat" :loading="revokingBusy" @click="revoke"
-              >Revocar</VBtn
-            >
+            <VBtn color="error" :loading="revokingBusy" @click="revoke">Revocar</VBtn>
           </div>
         </VCardText>
       </VCard>
