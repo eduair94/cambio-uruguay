@@ -272,7 +272,11 @@ la biblioteca, no de tiempo:
 - Con eso, cambiar `<article class="x-card">` por `<VCard class="x-card">` deja el mismo CSS
   escrito y le suma un componente a cada tarjeta, en listas que dibujan decenas: costo sin mejora.
 
-**La decisión que queda abierta** es de diseño y es una sola: que la tarjeta del sitio viva en la
+**La decisión se tomó el 3/12/2026: sí, sólo el radio.** Toda `VCard` sale con 12 px (16 en un
+diálogo) desde la capa `vuetify-overrides.cu-cards` de `critical.css`. El borde no entró: sigue
+siendo decisión de cada superficie. Lo que sigue era el planteo:
+
+La decisión era de diseño y era una sola: que la tarjeta del sitio viva en la
 configuración. Sería una regla en la capa `vuetify-overrides` (`.v-card` con 12 px) más un
 `border` por defecto donde corresponda, y recién entonces cada página podría borrar su radio y su
 borde, y las 227 cajas a mano tendrían a qué convertirse. Cambia el aspecto de toda `VCard` que hoy

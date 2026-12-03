@@ -798,7 +798,10 @@ animated again.
 ### Cards / Containers
 
 - **Corner Style:** 16px for feature surfaces, 12px for cards and inner panels, 8px for compact
-  records.
+  records. A `VCard` is 12px without writing it (16px inside a dialog): the radius lives in
+  `@layer vuetify-overrides.cu-cards` in `critical.css` since 2026-12-03, because Vuetify's own
+  scale has no 12px step and a card that forgot to declare one kept the factory 4px (536 of
+  2,184 cards measured). A page writes a radius only when its card is NOT 12px.
 - **Background:** Navy Surface in dark mode, Paper Surface in light mode.
 - **Shadow Strategy:** Tonal by default, Quiet Lift for interactive cards.
 - **Border:** One-pixel low-contrast border when adjacent surfaces would otherwise merge.
