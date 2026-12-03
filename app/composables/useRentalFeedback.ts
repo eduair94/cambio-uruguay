@@ -1,33 +1,11 @@
+import { anonymousClientId } from '~/utils/anonymousClientId'
 import { isFeedbackId, type RentalFeedbackInput } from '~/utils/rentalFeedback'
 
 const CLIENT_KEY = 'cu-rental-feedback-client'
 const SNOOZE_PREFIX = 'cu-rental-feedback-snooze:'
 
-/** Used when storage is blocked: one id for this page view, so a tap and its follow-up match. */
-let pageClientId: string | null = null
-
-const randomId = () =>
-  Array.from(crypto.getRandomValues(new Uint8Array(12)), byte =>
-    byte.toString(16).padStart(2, '0')
-  ).join('')
-
 /** A random id per browser: answers from the same person can be read in order. Never personal. */
-function clientId(): string | null {
-  try {
-    let id = localStorage.getItem(CLIENT_KEY)
-    if (!id || !/^[a-z\d]{12,40}$/i.test(id)) {
-      id = randomId()
-      localStorage.setItem(CLIENT_KEY, id)
-    }
-    return id
-  } catch {
-    try {
-      return (pageClientId ??= randomId())
-    } catch {
-      return null
-    }
-  }
-}
+const clientId = (): string | null => anonymousClientId(CLIENT_KEY)
 
 /**
  * Sending an answer, completing a one-tap answer, and remembering that a question was answered or

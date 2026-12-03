@@ -17,6 +17,7 @@ import type { DealerContactRecord } from "./contacts/dealers";
 import { guideKey, type CarGuideEntry, type CarGuideTarget } from "./catalog/guide";
 import { carKey } from "./enrich";
 import { slugify } from "./normalize";
+import { COST_CLAIM_MAX_AGE_DAYS, type CarCostClaim } from "./declaredCosts";
 import type { DetailFetchResult } from "./detail";
 import type { CarPartsRecord } from "./repuestos";
 import type {
@@ -410,6 +411,9 @@ export async function publishCarCatalog(rows: readonly PublicCarListing[], meta:
   // "Menor consumo" sorts the whole catalogue by litres per 100 km.
   await collection.createIndex({ "fuelEconomy.litersPer100Km": 1 });
   await collection.createIndex({ "body.type": 1, priceUsd: 1 });
+  // "Menor costo de tenerlo" con lo que el directorio trae puesto, y "Menor patente".
+  await collection.createIndex({ "ownership.monthly.soa12": 1 });
+  await collection.createIndex({ "ownership.patente.annualUyu": 1 });
   for (let index = 0; index < rows.length; index += CHUNK) {
     await collection.bulkWrite(rows.slice(index, index + CHUNK).map(row => ({
       replaceOne: { filter: { key: row.key }, replacement: row, upsert: true },
@@ -550,6 +554,48 @@ export async function loadGuideTargets(now: Date, days = 21): Promise<CarGuideTa
     targets.set(key, target);
   }
   return [...targets.values()];
+}
+
+export const CAR_COST_CLAIMS_COLLECTION = "carcostclaims";
+
+/**
+ * Lo que los avisos declaran de patente y seguro (classes/autos/declaredCosts.ts). Es privada y
+ * sobrevive al aviso: con los vigentes solos, la patente de un modelo se perdería al venderse.
+ */
+export async function saveCostClaims(claims: readonly CarCostClaim[]): Promise<void> {
+  if (!claims.length) return;
+  await nativeReady();
+  const collection = appConnection().collection(CAR_COST_CLAIMS_COLLECTION);
+  await collection.createIndex({ key: 1 }, { unique: true });
+  await collection.createIndex({ readAt: 1 });
+  for (let index = 0; index < claims.length; index += CHUNK) {
+    await collection.bulkWrite(claims.slice(index, index + CHUNK).map(claim => ({
+      replaceOne: { filter: { key: claim.key }, replacement: { ...claim }, upsert: true },
+    })), { ordered: false });
+  }
+}
+
+export async function loadCostClaims(now: Date): Promise<CarCostClaim[]> {
+  await nativeReady();
+  const cutoff = new Date(now.getTime() - COST_CLAIM_MAX_AGE_DAYS * 86_400_000).toISOString();
+  return (await appConnection().collection(CAR_COST_CLAIMS_COLLECTION)
+    .find({ readAt: { $gte: cutoff } }, { projection: { _id: 0 } }).toArray()) as unknown as CarCostClaim[];
+}
+
+/**
+ * Los avisos que `loadStoredCars` ya no trae y cuya descripción menciona patente o seguro. Sólo la pide
+ * la primera corrida, cuando la colección está vacía: recorre todo `carlistings`.
+ */
+export async function loadPastCarsWithCosts(now: Date, days = 21): Promise<StoredCar[]> {
+  await nativeReady();
+  const cutoff = new Date(now.getTime() - days * 86_400_000).toISOString();
+  const rows = await listingsCollection()
+    .find(
+      { $or: [{ retiredAt: { $ne: null } }, { lastSeen: { $lt: cutoff } }], "detail.description": { $regex: "patente|seguro", $options: "i" } },
+      { projection: { _id: 0, key: 1, listing: 1, "detail.description": 1, "detail.readAt": 1 } },
+    )
+    .toArray();
+  return rows as unknown as StoredCar[];
 }
 
 /** El asesor de compra (/que-auto-comprar-uruguay): una tabla por modelo, sin una sola fila de aviso. */

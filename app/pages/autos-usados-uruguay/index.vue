@@ -116,6 +116,19 @@
           ANTERIOR: se atenúa y no se afirma nada de ella. Sin esto, cambiar de filtro mostraba un
           segundo los autos (o el «No hay avisos») de la búsqueda de antes bajo los chips nuevos.
         -->
+        <!-- Lo que se dice del seguro de los híbridos, medido (docs/app/AUTOS.md, «Costo de tenerlo»). -->
+        <VAlert
+          v-if="query.fuel.includes('hibrido')"
+          type="info"
+          variant="outlined"
+          class="mb-4"
+          data-testid="cars-hybrid-insurance"
+        >
+          <strong>¿El seguro de un híbrido es más caro?</strong> Con lo que pudimos leer, no se
+          puede afirmar. En autos de US$ 25.000 a 40.000, 6 avisos de híbridos declaran una mediana
+          de $&nbsp;45.000 por año y 14 de nafta, $&nbsp;55.000 (diciembre de 2026). Son pocos casos
+          y hay ejemplos en contra: cotizalo antes de señar.
+        </VAlert>
         <VProgressLinear v-if="searching" indeterminate color="primary" class="mb-4" />
         <p v-else-if="data && !data.items.length" class="text-body-1">
           No hay avisos con esos filtros. Probá ampliar el año, el precio o los kilómetros.
@@ -131,7 +144,12 @@
           <FeedEdge :feed="feed" edge="top" />
           <template v-for="(car, index) in feed.items" :key="car.key">
             <FeedAd :index="index" :feed="feed" />
-            <CarsListingCard :car="car" quick-view @quick-view="openQuickView(car.key)" />
+            <CarsListingCard
+              :car="car"
+              :costs="costs"
+              quick-view
+              @quick-view="openQuickView(car.key)"
+            />
           </template>
           <FeedEdge :feed="feed" edge="bottom" />
         </div>
@@ -157,6 +175,7 @@
       v-model:index="quickIndex"
       :cars="feed.items"
       :offset="feedOffset"
+      :costs="costs"
       :total="data?.total ?? null"
     />
 
@@ -268,6 +287,7 @@ import { CAR_SELL_PATH, CAR_VALUATION_PATH } from '~/utils/carsValuation'
 import {
   CARS_PATH,
   carMarketPath,
+  carsCostPreference,
   carsFiltered,
   carsFilterChips,
   carsQueryParams,
@@ -302,9 +322,12 @@ const sortItems: Array<{ title: string; value: CarSort; short: string }> = [
   { title: 'Menos kilómetros', value: 'km_asc', short: 'Menos km' },
   { title: 'Más nuevos', value: 'year_desc', short: 'Más nuevos' },
   { title: 'Menor consumo', value: 'consumption_asc', short: 'Menor consumo' },
+  { title: 'Menor costo de tenerlo', value: 'cost_asc', short: 'Menor costo' },
+  { title: 'Menor patente', value: 'patente_asc', short: 'Menor patente' },
 ]
 
 const query = computed(() => normalizeCarsQuery(route.query as Record<string, unknown>))
+const costs = computed(() => carsCostPreference(query.value))
 // La invitación del final (experimento A/B `seguimiento`) ofrece la alerta de ESTA búsqueda.
 declareFollowUpAlert(() => ({
   kind: 'car-search',

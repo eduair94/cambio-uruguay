@@ -60,8 +60,17 @@ export const PATENTE_2026 = {
 
 const round2 = (value: number): number => Math.round(value * 100) / 100
 
-/** La patente anual estimada, antes de bonificaciones. */
-export function estimatePatenteUyu(priceUsd: number, fuel: PublicCarFuel, year: number): number {
+/**
+ * La patente anual estimada, antes de bonificaciones. `factor` corrige la alícuota cuando el valor es un
+ * precio PEDIDO y no un aforo (los avisos declaran 14 % más en la mediana); nunca toca el piso ni las
+ * bandas fijas. Con el aforo en la mano, sin factor, la fórmula es exacta.
+ */
+export function estimatePatenteUyu(
+  priceUsd: number,
+  fuel: PublicCarFuel,
+  year: number,
+  factor = 1
+): number {
   const band = PATENTE_2026.bands.find(item => year <= item.to)
   if (band) return band.amount
   const value = Math.max(0, priceUsd) * PATENTE_2026.usdUyu
@@ -69,7 +78,7 @@ export function estimatePatenteUyu(priceUsd: number, fuel: PublicCarFuel, year: 
     fuel === 'electrico'
       ? (value / (1 + PATENTE_2026.ivaRate)) * PATENTE_2026.electricUsedRate
       : value * PATENTE_2026.usedRate
-  return round2(Math.max(PATENTE_2026.floorUyu, tax))
+  return round2(Math.max(PATENTE_2026.floorUyu, tax * factor))
 }
 
 const auto = TRANSPORT_MODE_ASSUMPTIONS.auto
@@ -202,7 +211,7 @@ export const CAR_ADVISOR_FAQ: readonly FaqItem[] = Object.freeze([
     id: 'patente-usado',
     question: '¿Cómo se calcula la patente de un auto usado en 2026?',
     answer:
-      'Según el Texto Ordenado del SUCIVE 2026, un auto usado paga el 4,5 % de su valor de mercado oficial (el aforo), pasado a pesos con un dólar fijo de $ 41,826. Un eléctrico usado paga 2,25 % del valor sin IVA; los híbridos no tienen alícuota propia y pagan como cualquier auto. Ningún modelo 1992 o posterior paga menos de $ 8.770,10 al año. Pagando el año entero con la primera cuota hay 20 % de bonificación, o 10 % pagando cada cuota en fecha, sin acumularse. Acá estimamos el aforo con la mediana de lo que se pide por ese modelo y año; el importe exacto de un auto se consulta en el SUCIVE con su matrícula y padrón.',
+      'Según el Texto Ordenado del SUCIVE 2026, un auto usado paga el 4,5 % de su valor de mercado oficial (el aforo), pasado a pesos con un dólar fijo de $ 41,826. Un eléctrico usado paga 2,25 % del valor sin IVA; los híbridos no tienen alícuota propia y pagan como cualquier auto. Ningún modelo 1992 o posterior paga menos de $ 8.770,10 al año. Pagando el año entero con la primera cuota hay 20 % de bonificación, o 10 % pagando cada cuota en fecha, sin acumularse. Acá mostramos lo que declaran los avisos de ese modelo y año cuando hay dos o más; si no, estimamos con lo que se pide y lo corregimos, porque el aforo suele quedar arriba del precio pedido. El importe exacto de un auto se consulta en el SUCIVE con su matrícula y padrón.',
   },
   {
     id: 'repuestos',

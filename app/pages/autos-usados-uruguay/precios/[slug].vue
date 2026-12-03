@@ -72,6 +72,11 @@
         />
       </section>
 
+      <section v-if="data.market.patentes?.length" class="mb-8">
+        <h2 class="text-h6 mb-2">Patente del {{ name }} por año</h2>
+        <CarsPatenteTable :years="data.market.patentes" />
+      </section>
+
       <section v-if="data.market.rows.length" class="mb-8">
         <h2 class="text-h6 mb-2">Precio por año y versión</h2>
         <CarsMarketTable

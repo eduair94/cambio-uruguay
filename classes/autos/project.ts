@@ -7,7 +7,7 @@ import { risksOf, type CarRiskItem } from "./riskAnalyze";
 import { carSpecsOf } from "./specs";
 import type {
   PublicCarCatalogMeta, PublicCarComparable, PublicCarListing, PublicCarOpportunityItem, PublicCarOpportunitySnapshot,
-  PublicCarRiskCategoryStat, PublicCarRiskItem, PublicCarRiskSnapshot, PublicCarRiskStats, PublicCarSourceCoverage,
+  PublicCarOwnership, PublicCarRiskCategoryStat, PublicCarRiskItem, PublicCarRiskSnapshot, PublicCarRiskStats, PublicCarSourceCoverage,
 } from "./publicTypes";
 import type { CarListing } from "./types";
 
@@ -34,7 +34,9 @@ function galleryOf(listing: CarListing): string[] {
 }
 
 /** `hasContact`: the advert has a phone in `carcontacts` (classes/autos/contacts/build.ts); never the phone itself. */
-export function publicCarListing(listing: CarListing, opportunity: PublicCarListing["opportunity"], hasContact = false): PublicCarListing | null {
+export function publicCarListing(
+  listing: CarListing, opportunity: PublicCarListing["opportunity"], hasContact = false, ownership: PublicCarOwnership | null = null,
+): PublicCarListing | null {
   if (!safeSourcePermalink(listing.source, listing.permalink)) return null;
   return {
     key: listing.key,
@@ -57,6 +59,7 @@ export function publicCarListing(listing: CarListing, opportunity: PublicCarList
     transmission: listing.transmission,
     fuel: listing.fuel,
     fuelEconomy: listing.fuelEconomy ? { ...listing.fuelEconomy } : null,
+    ownership,
     body: listing.body ? { ...listing.body } : null,
     doors: listing.doors ?? null,
     color: listing.color ?? null,
@@ -87,7 +90,11 @@ const badgeOf = (candidate: CarCandidate): NonNullable<PublicCarListing["opportu
   tier: candidate.tier, gap: round3(candidate.sample.gap), median: Math.round(candidate.sample.median), n: candidate.sample.n,
 });
 
+/** El costo de tener cada auto (./ownership.ts), el mismo en el catálogo, las oportunidades y el riesgo. */
+type OwnershipOf = (listing: CarListing) => PublicCarOwnership;
+
 export interface CatalogContext {
+  ownershipOf?: OwnershipOf;
   now: Date;
   generatedAt: string;
   usdUyu: number;
@@ -104,7 +111,7 @@ export function buildCarCatalog(listings: readonly CarListing[], analysis: CarAn
   const cutoff = context.now.getTime() - CAR_CATALOG_FRESH_DAYS * 86_400_000;
   const rows = listings
     .filter(listing => Date.parse(listing.lastSeen) >= cutoff)
-    .map(listing => publicCarListing(listing, badges.get(listing.key) ?? null, !!context.contactKeys?.has(listing.key)))
+    .map(listing => publicCarListing(listing, badges.get(listing.key) ?? null, !!context.contactKeys?.has(listing.key), context.ownershipOf?.(listing) ?? null))
     .filter((row): row is PublicCarListing => !!row)
     .sort((a, b) => a.key.localeCompare(b.key));
   const models = new Map<string, { slug: string; brand: string; model: string; listings: number }>();
@@ -149,11 +156,11 @@ function comparable(listing: CarListing): PublicCarComparable {
   };
 }
 
-export function buildOpportunitySnapshot(analysis: CarAnalysis, context: { generatedAt: string; usdUyu: number }): PublicCarOpportunitySnapshot {
+export function buildOpportunitySnapshot(analysis: CarAnalysis, context: { generatedAt: string; usdUyu: number; ownershipOf?: OwnershipOf }): PublicCarOpportunitySnapshot {
   const policy = CAR_OPPORTUNITY_POLICY;
   const items: PublicCarOpportunityItem[] = [];
   for (const candidate of analysis.accepted) {
-    const subject = publicCarListing(candidate.subject, badgeOf(candidate));
+    const subject = publicCarListing(candidate.subject, badgeOf(candidate), false, context.ownershipOf?.(candidate.subject) ?? null);
     if (!subject || !candidate.subject.detail) continue;
     const sample = candidate.sample;
     items.push({
@@ -196,11 +203,11 @@ export function buildOpportunitySnapshot(analysis: CarAnalysis, context: { gener
  */
 export function buildRiskSnapshot(
   analysis: { items: readonly CarRiskItem[]; categories: readonly PublicCarRiskCategoryStat[]; stats: PublicCarRiskStats },
-  context: { generatedAt: string; usdUyu: number },
+  context: { generatedAt: string; usdUyu: number; ownershipOf?: OwnershipOf },
 ): PublicCarRiskSnapshot {
   const items: PublicCarRiskItem[] = [];
   for (const item of analysis.items) {
-    const subject = publicCarListing(item.subject, null);
+    const subject = publicCarListing(item.subject, null, false, context.ownershipOf?.(item.subject) ?? null);
     if (!subject) continue;
     items.push({
       subject,

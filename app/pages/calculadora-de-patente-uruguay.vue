@@ -163,15 +163,22 @@
           </div>
 
           <ul class="text-body-2 pl-5 mt-4 mb-0">
-            <li v-if="estimated" data-testid="patente-estimated">
+            <li v-if="estimated && declared" data-testid="patente-declared">
+              <strong>Es lo que declaran los avisos:</strong> la mediana de
+              {{ declared.adverts }} avisos de {{ estimatedLabel }}, que van de
+              {{ uyu(declared.minUyu) }} a {{ uyu(declared.maxUyu) }} según la versión.
+            </li>
+            <li v-else-if="estimated" data-testid="patente-estimated">
               <strong>Es una estimación:</strong> usamos la mediana de lo que se pide hoy por
               {{ estimatedLabel }} ({{ usd(valueUsd) }}, {{ marketRow?.n }} avisos). El aforo
               oficial suele ser <strong>más alto</strong>: para 2027 quedó congelado en los valores
               de 2026, que se fijaron con precios de setiembre de 2025, y lo que se pide por los
               usados bajó desde entonces. En los {{ aforoGap.cases }} casos con valor imponible
               publicado que pudimos comparar, quedó entre {{ percent(aforoGap.low) }} y
-              {{ percent(aforoGap.high) }} por encima de la mediana de hoy. Tomá este número como un
-              piso. <NuxtLink :to="aforoTo">Ver los casos</NuxtLink>.
+              {{ percent(aforoGap.high) }} por encima de la mediana de hoy. Por eso el cálculo ya
+              suma un {{ percent(CAR_PATENTE_DEFAULT_FACTOR - 1) }}, lo que los avisos que declaran
+              su patente muestran de más en la mediana.
+              <NuxtLink :to="aforoTo">Ver los casos</NuxtLink>.
             </li>
             <li v-if="exerciseNote">{{ exerciseNote }}</li>
             <li v-if="rule.zeroKm && !rule.moto">
@@ -322,8 +329,9 @@
     <section v-if="modelRows.length" class="mt-10">
       <h2 class="text-h5 mb-3">Patente estimada de los autos más publicados</h2>
       <p class="text-body-2 text-medium-emphasis mb-3">
-        Con el precio mediano que se pide hoy por cada modelo en su año más común. Es una
-        estimación: el aforo oficial puede ser distinto.
+        Con el precio mediano que se pide hoy por cada modelo en su año más común, más lo que el
+        aforo suele quedar por encima. Es una estimación: en la página de cada modelo está la
+        patente que declaran sus avisos, año por año.
       </p>
       <DataTableTools
         :tools="false"
@@ -423,6 +431,7 @@
 
 <script setup lang="ts">
 import { VAutocomplete } from 'vuetify/components'
+import { CAR_PATENTE_DEFAULT_FACTOR } from '~/utils/carOwnership'
 import { PATENTE_2026 } from '~/utils/carAdvisorFigures'
 import { CARS_PATH, carMarketPath } from '~/utils/cars'
 import type { PublicCarMarketSnapshot } from '~/utils/carsPublic'
@@ -576,13 +585,21 @@ const estimatedLabel = computed(() =>
     ? `un ${market.value.brand} ${market.value.model} ${marketYear.value}`
     : ''
 )
+/** Lo que declaran los avisos de ese modelo y año (dos o más). */
+const declared = computed(
+  () => market.value?.patentes?.find(row => row.year === marketYear.value && !row.electric) ?? null
+)
 /** El valor en dólares cuando se conoce en dólares (para decirlo y para la franja de eléctricos). */
 const valueUsd = computed(() => {
   if (estimated.value) return marketRow.value?.median ?? 0
   return currency.value === 'USD' ? digits(amountText.value) : 0
 })
 const valueUyu = computed(() => {
-  if (estimated.value) return patenteValueFromUsd(marketRow.value?.median ?? 0)
+  if (estimated.value) {
+    // Con avisos que declaran la patente, el valor es el que la explica: la fórmula al revés.
+    if (declared.value) return declared.value.medianUyu / PATENTE_2026.usedRate
+    return patenteValueFromUsd((marketRow.value?.median ?? 0) * CAR_PATENTE_DEFAULT_FACTOR)
+  }
   const amount = digits(amountText.value)
   return currency.value === 'USD' ? patenteValueFromUsd(amount) : amount
 })
@@ -713,7 +730,7 @@ const modelRows = computed(() =>
     .map(model => {
       const outcomeRow = calculatePatente({
         kind: 'auto-usado',
-        valueUyu: patenteValueFromUsd(model.price.median),
+        valueUyu: patenteValueFromUsd(model.price.median * CAR_PATENTE_DEFAULT_FACTOR),
         modelYear: model.medianYear,
       }).result
       return outcomeRow

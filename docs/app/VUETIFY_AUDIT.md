@@ -312,7 +312,7 @@ encabezado: 261 px por registro.
   Lo usan las 25 tablas que ya lo tenían y 23 `VDataTable` más (`:tools="false"` en las cortas).
 - `assets/css/responsive-tables.css` es una piel y una geometría para todas: `VTable`, `VDataTable` y
   el componente. Cada distancia es un token `--cu-table-*`.
-- 13 `VDataTable` siguen sueltos porque traen paginación, buscador o estado propios (histórico,
+- 14 `VDataTable` siguen sueltos porque traen paginación, buscador o estado propios (histórico,
   sucursales, pizarra, marcas con descuento, modelos de monopatín y bicicleta, tráfico). Toman la
   misma piel.
 - 175 primeras celdas de tablas a mano perdieron un rótulo que no informaba («Concepto» arriba del

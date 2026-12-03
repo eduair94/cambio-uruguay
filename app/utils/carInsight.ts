@@ -28,6 +28,7 @@ import {
   type CarAdvisorFuelPrices,
 } from './carAdvisor'
 import type { LatinNcapEntry } from './carAdvisorFigures'
+import { carInsuranceBand, carPatenteFromMarket } from './carOwnership'
 import { latinNcapResults } from './latinNcap'
 import {
   CAR_VALUATION_MAX_KM_ADJUSTMENT,
@@ -40,9 +41,11 @@ import type {
   PublicCarAdvisorSnapshot,
   PublicCarBodyType,
   PublicCarFuel,
+  PublicCarInsuranceBand,
   PublicCarListing,
   PublicCarMarketSnapshot,
   PublicCarPartPrice,
+  PublicCarPatente,
   PublicCarReportSnapshot,
 } from './carsPublic'
 
@@ -139,6 +142,10 @@ export interface CarInsightCosts extends CarAdvisorCosts {
   fuelAssumed: boolean
   usdUyu: number
   fuelPrices: CarAdvisorFuelPrices & { asOf: string | null }
+  /** De dónde sale la patente; null si es la fórmula sobre el precio. */
+  patente: PublicCarPatente | null
+  /** Lo que declaran los avisos de seguro voluntario para un auto de este precio. */
+  insurance: { terceros: PublicCarInsuranceBand | null; total: PublicCarInsuranceBand | null }
 }
 
 export interface CarInsightParts {
@@ -546,6 +553,10 @@ export function buildCarInsight(input: CarInsightInput): CarInsight {
       model?.variants.find(variant => variant.fuel === carFuel && variant.litersPer100Km !== null)
         ?.litersPer100Km ?? null
     const prices = { super95: fuel.super95, gasoil50s: fuel.gasoil50s }
+    const patente =
+      car.ownership?.patente ??
+      carPatenteFromMarket(market, car.year, carFuel === 'electrico') ??
+      null
     const result = carOwnershipCosts(
       {
         fuel: carFuel,
@@ -555,8 +566,10 @@ export function buildCarInsight(input: CarInsightInput): CarInsight {
         priceUsd: car.priceUsd,
         year: car.year,
         kmYear: CAR_ADVISOR_DEFAULT_KM,
+        patenteUyu: patente?.annualUyu ?? null,
       },
       {
+        patenteFactor: advisor?.data.costs?.patenteFactor,
         usdUyu,
         typicalDrop,
         prices,
@@ -576,6 +589,11 @@ export function buildCarInsight(input: CarInsightInput): CarInsight {
       fuelAssumed: car.fuel === null,
       usdUyu,
       fuelPrices: { ...prices, asOf: fuel.asOf },
+      patente,
+      insurance: {
+        terceros: advisor?.data.costs?.insuranceTerceros ?? null,
+        total: carInsuranceBand(advisor?.data.costs, car.priceUsd),
+      },
     }
   }
 
