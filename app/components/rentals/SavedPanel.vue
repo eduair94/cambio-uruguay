@@ -581,6 +581,12 @@ const columns = computed(() =>
   line-height: 1.5;
   overflow-wrap: anywhere;
 }
+/* La barra del sitio no está acá: el encabezado se pega al borde del panel. */
+.saved-compare-table {
+  --cmp-top: 0px;
+
+  margin-top: 0;
+}
 .saved-footer {
   flex: none;
   padding: 12px 20px max(16px, env(safe-area-inset-bottom));

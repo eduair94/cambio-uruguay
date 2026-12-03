@@ -21,7 +21,7 @@
       '--cmp-phone-cols': String(columns.length > 3 ? 2 : columns.length),
     }"
   >
-    <div v-if="photos" class="cmp-photos">
+    <div v-if="photos && columns.some(column => column.image)" class="cmp-photos">
       <img
         v-for="column in columns"
         :key="column.key"
@@ -181,6 +181,8 @@ const groups = computed(() => groupCompareRows(props.rows))
 .cmp-photos img {
   display: block;
   width: 100%;
+  /* En escritorio una columna pasa los 400 px: sin tope la foto empujaba los datos fuera de la vista. */
+  max-width: 260px;
   aspect-ratio: 4 / 3;
   object-fit: cover;
   border-radius: 8px;
@@ -192,6 +194,13 @@ const groups = computed(() => groupCompareRows(props.rows))
 .cmp-corner,
 .cmp-label {
   width: 26%;
+}
+/* Qué columna es cuál, siempre a la vista. Dentro de un popup quien lo usa pone `--cmp-top: 0`. */
+.cmp-head {
+  position: sticky;
+  top: var(--cmp-top, 64px);
+  z-index: 2;
+  background: rgb(var(--v-theme-surface));
 }
 .cmp-model__detail {
   display: block;
@@ -258,7 +267,7 @@ a.cmp-value {
     display: block;
     position: sticky;
     /* Debajo de la barra de la app (VAppBar, 64 px). */
-    top: 64px;
+    top: var(--cmp-top, 64px);
     z-index: 2;
     background: rgb(var(--v-theme-surface));
     border-bottom: 1px solid rgba(var(--v-border-color), 0.25);

@@ -109,7 +109,13 @@ describe('comparación de avisos de autos', () => {
     const pair = entries(car({ fuelEconomy: economy }), car({ fuelEconomy: other }))
     const consumption = row(carComparisonRows(pair, t, 'distance'), 'consumption')
     expect(consumption.cells.map(compareCellText)).toEqual(['20,0 km/L', '≈ 12,5 km/L'])
-    expect(consumption.best).toEqual([0])
+    // Uno lo declara el aviso y el otro es una estimación: no se premia a ninguno.
+    expect(consumption.best).toEqual([])
+    const declared = entries(
+      car({ fuelEconomy: economy }),
+      car({ fuelEconomy: { ...economy!, litersPer100Km: 8 } })
+    )
+    expect(row(carComparisonRows(declared, t, 'distance'), 'consumption').best).toEqual([0])
     const electric = entries(car({ fuelEconomy: economy }), car({ fuel: 'electrico' }))
     expect(row(carComparisonRows(electric, t, 'per100'), 'consumption').best).toEqual([])
   })

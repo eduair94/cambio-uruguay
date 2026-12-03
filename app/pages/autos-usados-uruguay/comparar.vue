@@ -33,9 +33,15 @@ FORM: A focused extension of the used-car directory, with a responsive compariso
       :aria-busy="status === 'pending'"
     >
       <div class="d-flex flex-wrap align-center justify-space-between ga-3 mb-4">
-        <h2 id="comparison-selection" class="text-h5 mb-0">{{ t('selection') }}</h2>
-        <span class="text-body-2" aria-live="polite">{{ t('count', { count: keys.length }) }}</span>
-        <VBtn variant="text" size="small" @click="setKeys([])">{{ t('clearSelection') }}</VBtn>
+        <div class="d-flex flex-wrap align-center" style="gap: 4px 16px">
+          <h2 id="comparison-selection" class="text-h5 mb-0">{{ t('selection') }}</h2>
+          <span class="text-body-2" aria-live="polite">{{
+            t('count', { count: keys.length })
+          }}</span>
+          <VBtn variant="text" size="small" class="cu-btn-flush" @click="setKeys([])">{{
+            t('clearSelection')
+          }}</VBtn>
+        </div>
         <div v-if="entries.length >= 2" class="d-flex flex-wrap ga-2">
           <VBtn
             v-if="keys.length < CAR_COMPARISON_LIMIT"
@@ -211,7 +217,6 @@ FORM: A focused extension of the used-car directory, with a responsive compariso
       />
       <CarsActiveFilters
         :chips="searchChips"
-        class="mt-4"
         @remove="chipKeys => searchWith(carsQueryWithout(searchQuery, chipKeys))"
         @clear="searchWith(normalizeCarsQuery({ sort: searchQuery.sort }))"
       />
@@ -372,7 +377,7 @@ const {
 )
 const searchChips = computed(() => carsFilterChips(searchQuery.value, searchData.value?.facets))
 const searchSortItems = computed<Array<{ title: string; value: CarSort }>>(() => [
-  { title: t('recent'), value: 'recent' },
+  { title: t('sortRecent'), value: 'recent' },
   { title: t('sortLabels.price'), value: 'price_asc' },
   { title: t('sortLabels.year'), value: 'year_desc' },
   { title: t('sortLabels.km'), value: 'km_asc' },
@@ -502,6 +507,9 @@ defineOgImageComponent('Cambio', {
   align-items: center;
   gap: 12px 16px;
   margin-top: 16px;
+}
+.comparison-search__tools {
+  margin-bottom: 16px;
 }
 .comparison-tools {
   justify-content: space-between;
