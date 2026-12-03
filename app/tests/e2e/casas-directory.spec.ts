@@ -23,7 +23,10 @@ test('casas directory renders the comparison with reputation + live data', async
   await expect(page.locator('h1')).toContainText(/casas de cambio/i, { timeout: 90_000 })
 
   // Structural anchors
-  await expect(page.locator('[data-testid="casas-methodology"]')).toBeVisible()
+  // Folded, but whole in the HTML: the methodology, the reviews date and what a dash means.
+  const methodology = page.locator('[data-testid="casas-methodology"]')
+  await expect(methodology).toBeVisible()
+  await expect(methodology.locator('li')).toHaveCount(5)
   await expect(page.locator('[data-testid="casas-faq"]')).toBeVisible()
 
   // The comparison renders one row per tracked house (desktop table + mobile

@@ -55,7 +55,7 @@
     </section>
 
     <!-- Fuera de la grilla en mobile, por lo mismo que `pages/autos-usados-uruguay/index.vue`. -->
-    <CarsFilterPanel
+    <DirectoryFilterPanel
       v-if="smAndDown"
       v-model:open="filtersOpen"
       mobile
@@ -86,11 +86,11 @@
         density="comfortable"
         hide-details
       />
-    </CarsFilterPanel>
+    </DirectoryFilterPanel>
 
     <CarsSidebarLayout>
       <template #filters>
-        <CarsFilterPanel
+        <DirectoryFilterPanel
           v-if="!smAndDown"
           :mobile="false"
           :total="data?.total ?? null"
@@ -121,10 +121,10 @@
             density="comfortable"
             hide-details
           />
-        </CarsFilterPanel>
+        </DirectoryFilterPanel>
       </template>
       <template #default>
-        <CarsToolbar
+        <DirectoryToolbar
           v-if="smAndDown"
           :sort="query.sort"
           :items="sortItems"

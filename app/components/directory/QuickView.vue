@@ -343,7 +343,7 @@ const positionLabel = computed(() => {
     : t('positionAlone', { n })
 })
 
-/** VDialog reemite su modelo al montar: sólo se propaga un cambio real (ver cars/FilterPanel). */
+/** VDialog reemite su modelo al montar: sólo se propaga un cambio real (ver directory/FilterPanel). */
 function syncOpen(value: boolean) {
   if (value !== props.open) emit('update:open', value)
 }
@@ -634,7 +634,7 @@ function onArrow(event: KeyboardEvent, direction: 'prev' | 'next') {
 <style>
 /*
  * Transición con nombre, no la de VDialog: el plugin registra Vuetify a mano y
- * VDialogTransition no está en la lista (mismo rodeo que components/cars/FilterPanel.vue).
+ * VDialogTransition no está en la lista (mismo rodeo que components/directory/FilterPanel.vue).
  */
 .quick-view-dialog > .v-overlay__content.quick-view-transition-enter-active,
 .quick-view-dialog > .v-overlay__content.quick-view-transition-leave-active {

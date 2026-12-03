@@ -1,8 +1,9 @@
 <script setup lang="ts">
 /**
- * Una fila del directorio de armadores, con el mismo esqueleto que las filas de
- * /fletes-mudanzas-uruguay (resumen a la izquierda, panel de precio a la derecha) para que los dos
- * directorios hermanos se lean igual.
+ * Una fila del directorio de armadores. A la vista va lo que decide —precio, zona, reseñas y cómo
+ * contactarlo— y lo demás (la descripción, las condiciones de la tarifa, los otros precios, los
+ * otros contactos) en un plegable por fila, dibujado también en el servidor: con todo abierto cada
+ * armador ocupaba unos 900 px en el teléfono.
  *
  * Lo que cada fuente puede afirmar se dice tal cual: una tarifa relevada tiene mueble, fuente y
  * fecha; el precio de un aviso es "el que puso el anunciante"; un negocio de Google trae su
@@ -107,22 +108,24 @@ const headlineLabel = computed(() => {
 const otherPrices = computed(() =>
   props.entry.prices.filter(price => price !== headline.value && price.origin !== 'ad-card')
 )
-const visiblePrices = computed(() => otherPrices.value.slice(0, 4))
-const morePrices = computed(() => otherPrices.value.slice(4))
 const missingForMueble = computed(
   () => !!props.mueble && !headline.value && props.entry.prices.length > 0
 )
 
-const primaryAction = computed(() => {
+type Action = { href: string; label: string; icon: string; blank: boolean }
+const external = (href: string, label: string, icon = 'mdi-open-in-new'): Action => ({
+  href,
+  label,
+  icon,
+  blank: true,
+})
+const primaryAction = computed<Action>(() => {
   const e = props.entry
-  if (e.source === 'facebook')
-    return { href: e.url, label: 'Ver aviso en Marketplace', icon: 'mdi-open-in-new' }
-  if (e.source === 'mercadolibre')
-    return { href: e.url, label: 'Ver aviso en Mercado Libre', icon: 'mdi-open-in-new' }
-  if (e.source === 'google')
-    return { href: e.url, label: 'Ver en Google Maps', icon: 'mdi-map-marker-outline' }
-  if (e.website) return { href: e.website, label: 'Ir al sitio', icon: 'mdi-open-in-new' }
-  return { href: e.url, label: 'Ver la fuente', icon: 'mdi-open-in-new' }
+  if (e.source === 'facebook') return external(e.url, 'Ver aviso en Marketplace')
+  if (e.source === 'mercadolibre') return external(e.url, 'Ver aviso en Mercado Libre')
+  if (e.source === 'google') return external(e.url, 'Ver en Google Maps', 'mdi-map-marker-outline')
+  if (e.website) return external(e.website, 'Ir al sitio')
+  return external(e.url, 'Ver la fuente')
 })
 
 const waHref = (value: string): string => {
@@ -131,6 +134,44 @@ const waHref = (value: string): string => {
   return `https://wa.me/${digits}`
 }
 const telHref = (value: string): string => `tel:${value.replace(/[^\d+]/g, '')}`
+const contactActions = computed<Action[]>(() =>
+  props.entry.contacts.flatMap(({ type, value }) => {
+    if (type === 'whatsapp') return [external(waHref(value), `WhatsApp ${value}`, 'mdi-whatsapp')]
+    if (type === 'phone')
+      return [{ href: telHref(value), label: value, icon: 'mdi-phone-outline', blank: false }]
+    if (type === 'email')
+      return [{ href: `mailto:${value}`, label: value, icon: 'mdi-email-outline', blank: false }]
+    if (type === 'instagram') {
+      const href = value.startsWith('http')
+        ? value
+        : `https://www.instagram.com/${value.replace(/^@/, '')}/`
+      return [external(href, 'Instagram', 'mdi-instagram')]
+    }
+    return []
+  })
+)
+/** Dos a la vista: el aviso o sitio y la primera forma de contacto. El resto, en el plegable. */
+const mainActions = computed(() => [primaryAction.value, ...contactActions.value.slice(0, 1)])
+const moreActions = computed(() => contactActions.value.slice(1))
+
+/** Lo que guarda el plegable, dicho en su título. */
+const moreTitle = computed(() => {
+  const prices = otherPrices.value.length
+  if (prices)
+    return prices === 1 ? 'Otro precio y condiciones' : `Otros ${prices} precios y condiciones`
+  return 'Más datos'
+})
+const conditions = computed(() =>
+  headline.value && headline.value.origin !== 'ad-card' ? headline.value.conditions : null
+)
+const hasMore = computed(
+  () =>
+    !!props.entry.summary ||
+    !!conditions.value ||
+    otherPrices.value.length > 0 ||
+    moreActions.value.length > 0 ||
+    props.entry.services.length > 1
+)
 
 // Teléfono de Google, en vivo.
 type ContactState = 'idle' | 'loading' | 'done' | 'error' | 'limited'
@@ -181,14 +222,6 @@ async function loadContact() {
     :class="{ 'ar-row--no-price': noPrice }"
   >
     <div class="ar-row__overview">
-      <p class="ar-row__kicker">
-        <span>{{ sourceLabel }}</span>
-        <span aria-hidden="true">·</span>
-        <span
-          >{{ KIND_LABEL[entry.kind]
-          }}<template v-if="entry.storeOnly"> (sólo lo comprado ahí)</template></span
-        >
-      </p>
       <component
         :is="headingLevel ?? 'h3'"
         class="ar-row__name"
@@ -196,7 +229,14 @@ async function loadContact() {
       >
         {{ entry.name }}
       </component>
-      <p v-if="entry.summary" class="ar-row__summary">{{ entry.summary }}</p>
+      <p class="ar-row__kind">
+        <span>{{ sourceLabel }}</span>
+        <span aria-hidden="true">·</span>
+        <span
+          >{{ KIND_LABEL[entry.kind]
+          }}<template v-if="entry.storeOnly"> (sólo lo comprado ahí)</template></span
+        >
+      </p>
 
       <dl class="ar-row__facts">
         <div v-if="baseLine">
@@ -210,10 +250,6 @@ async function loadContact() {
         <div v-if="!baseLine && !coverageLine">
           <dt>Zona</dt>
           <dd class="ar-row__muted">sin informar</dd>
-        </div>
-        <div v-if="entry.services.length > 1">
-          <dt>Hace</dt>
-          <dd>{{ entry.services.map(s => SERVICE_LABEL[s] ?? s).join(' · ') }}</dd>
         </div>
         <div v-if="noPrice">
           <dt>Precio</dt>
@@ -230,89 +266,6 @@ async function loadContact() {
           </dd>
         </div>
       </dl>
-
-      <div class="ar-row__actions">
-        <a :href="primaryAction.href" target="_blank" rel="noopener nofollow" class="ar-row__link">
-          <VIcon size="18" aria-hidden="true">{{ primaryAction.icon }}</VIcon>
-          {{ primaryAction.label }}
-        </a>
-        <a
-          v-if="
-            entry.source === 'editorial' && entry.website && entry.website !== primaryAction.href
-          "
-          :href="entry.website"
-          target="_blank"
-          rel="noopener nofollow"
-          class="ar-row__link"
-        >
-          Sitio
-        </a>
-        <template v-for="c in entry.contacts" :key="c.type + c.value">
-          <a
-            v-if="c.type === 'whatsapp'"
-            :href="waHref(c.value)"
-            target="_blank"
-            rel="noopener nofollow"
-            class="ar-row__link"
-          >
-            <VIcon size="18" aria-hidden="true">mdi-whatsapp</VIcon> WhatsApp {{ c.value }}
-          </a>
-          <a v-else-if="c.type === 'phone'" :href="telHref(c.value)" class="ar-row__link">
-            <VIcon size="18" aria-hidden="true">mdi-phone-outline</VIcon> {{ c.value }}
-          </a>
-          <a v-else-if="c.type === 'email'" :href="`mailto:${c.value}`" class="ar-row__link">
-            <VIcon size="18" aria-hidden="true">mdi-email-outline</VIcon> {{ c.value }}
-          </a>
-          <a
-            v-else-if="c.type === 'instagram'"
-            :href="
-              c.value.startsWith('http')
-                ? c.value
-                : `https://www.instagram.com/${c.value.replace(/^@/, '')}/`
-            "
-            target="_blank"
-            rel="noopener nofollow"
-            class="ar-row__link"
-          >
-            <VIcon size="18" aria-hidden="true">mdi-instagram</VIcon> Instagram
-          </a>
-        </template>
-        <template v-if="canLookupPhone">
-          <VBtn
-            v-if="contactState !== 'done'"
-            variant="text"
-            size="small"
-            color="primary"
-            class="cu-btn-flush"
-            :loading="contactState === 'loading'"
-            prepend-icon="mdi-phone-outline"
-            @click="loadContact"
-          >
-            Ver teléfono
-          </VBtn>
-          <span v-else-if="contact" class="ar-row__contact">
-            <a v-if="contact.phone" :href="contactTel" class="ar-row__link">
-              <VIcon size="18" aria-hidden="true">mdi-phone-outline</VIcon> {{ contact.phone }}
-            </a>
-            <a
-              v-if="contact.website"
-              :href="contact.website"
-              target="_blank"
-              rel="noopener nofollow"
-              class="ar-row__link"
-            >
-              Sitio
-            </a>
-            <span v-if="!contact.phone && !contact.website" class="ar-row__muted">{{
-              NO_PHONE
-            }}</span>
-            <span class="ar-row__attribution">Datos de Google Maps</span>
-          </span>
-          <span v-if="contactMessage" class="ar-row__muted" role="status">{{
-            contactMessage
-          }}</span>
-        </template>
-      </div>
     </div>
 
     <div v-if="!noPrice" class="ar-row__price">
@@ -320,15 +273,12 @@ async function loadContact() {
         <span class="ar-row__price-label">{{ headlineLabel }}</span>
         <strong class="ar-row__price-number">{{ armadorPriceText(headline) }}</strong>
         <span v-if="headline.origin === 'ad-card'" class="ar-row__price-note">{{ AD_NOTE }}</span>
-        <span v-else-if="headline.conditions" class="ar-row__price-note">{{
-          headline.conditions
-        }}</span>
       </template>
       <template v-else>
         <span class="ar-row__price-label">{{
           mueble ? ARMADOR_ITEM_LABEL[mueble] : 'Precio'
         }}</span>
-        <strong class="ar-row__price-none">{{
+        <strong class="ar-row__price-number">{{
           entry.symbolicPrice
             ? 'A consultar'
             : missingForMueble
@@ -337,27 +287,7 @@ async function loadContact() {
         }}</strong>
         <span v-if="entry.symbolicPrice" class="ar-row__price-note">{{ SYMBOLIC_NOTE }}</span>
       </template>
-
-      <ul v-if="visiblePrices.length" class="ar-row__prices">
-        <li v-for="(price, index) in visiblePrices" :key="index">
-          <span>{{ price.label }}</span>
-          <span class="ar-row__amount">{{ armadorPriceText(price) }}</span>
-        </li>
-      </ul>
-      <CollapsibleSection
-        v-if="morePrices.length"
-        class="ar-row__more"
-        :title="`${morePrices.length} ${morePrices.length === 1 ? 'precio más' : 'precios más'}`"
-      >
-        <ul class="ar-row__prices">
-          <li v-for="(price, index) in morePrices" :key="index">
-            <span>{{ price.label }}</span>
-            <span class="ar-row__amount">{{ armadorPriceText(price) }}</span>
-          </li>
-        </ul>
-      </CollapsibleSection>
-
-      <span class="ar-row__date">
+      <span class="ar-row__price-note">
         <template v-if="entry.source === 'editorial'">
           <template v-if="entry.prices[0]"
             >Tarifa de {{ day(entry.prices[0].observedAt) }} ·
@@ -370,6 +300,84 @@ async function loadContact() {
         <template v-else>Aviso visto el {{ day(entry.lastSeen) }}</template>
       </span>
     </div>
+
+    <div class="ar-row__actions">
+      <a
+        v-for="action in mainActions"
+        :key="action.href"
+        :href="action.href"
+        :target="action.blank ? '_blank' : undefined"
+        :rel="action.blank ? 'noopener nofollow' : undefined"
+        class="ar-row__link"
+      >
+        <VIcon size="18" aria-hidden="true">{{ action.icon }}</VIcon>
+        {{ action.label }}
+      </a>
+      <template v-if="canLookupPhone">
+        <VBtn
+          v-if="contactState !== 'done'"
+          variant="text"
+          color="primary"
+          class="cu-btn-flush"
+          :loading="contactState === 'loading'"
+          prepend-icon="mdi-phone-outline"
+          @click="loadContact"
+        >
+          Ver teléfono
+        </VBtn>
+        <span v-else-if="contact" class="ar-row__contact">
+          <a v-if="contact.phone" :href="contactTel" class="ar-row__link">
+            <VIcon size="18" aria-hidden="true">mdi-phone-outline</VIcon> {{ contact.phone }}
+          </a>
+          <a
+            v-if="contact.website"
+            :href="contact.website"
+            target="_blank"
+            rel="noopener nofollow"
+            class="ar-row__link"
+          >
+            Sitio
+          </a>
+          <span v-if="!contact.phone && !contact.website" class="ar-row__muted">{{
+            NO_PHONE
+          }}</span>
+          <span class="ar-row__attribution">Datos de Google Maps</span>
+        </span>
+        <span v-if="contactMessage" class="ar-row__muted" role="status">{{ contactMessage }}</span>
+      </template>
+    </div>
+
+    <CollapsibleSection v-if="hasMore" class="ar-row__more" :title="moreTitle">
+      <div class="ar-row__detail">
+        <p v-if="entry.summary">{{ entry.summary }}</p>
+        <p v-if="entry.services.length > 1">
+          <span class="ar-row__muted">Hace:</span>
+          {{ entry.services.map(s => SERVICE_LABEL[s] ?? s).join(' · ') }}
+        </p>
+        <p v-if="conditions">
+          <span class="ar-row__muted">{{ headlineLabel }}:</span> {{ conditions }}
+        </p>
+        <ul v-if="otherPrices.length" class="ar-row__prices">
+          <li v-for="(price, index) in otherPrices" :key="index">
+            <span>{{ price.label }}</span>
+            <span class="ar-row__amount">{{ armadorPriceText(price) }}</span>
+          </li>
+        </ul>
+        <div v-if="moreActions.length" class="ar-row__actions">
+          <a
+            v-for="action in moreActions"
+            :key="action.href"
+            :href="action.href"
+            :target="action.blank ? '_blank' : undefined"
+            :rel="action.blank ? 'noopener nofollow' : undefined"
+            class="ar-row__link"
+          >
+            <VIcon size="18" aria-hidden="true">{{ action.icon }}</VIcon>
+            {{ action.label }}
+          </a>
+        </div>
+      </div>
+    </CollapsibleSection>
   </article>
 </template>
 
@@ -382,46 +390,45 @@ async function loadContact() {
 .ar-row {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 16px;
-  padding: 24px 0;
+  gap: 8px;
+  padding: 20px 0;
   border-top: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
-  scroll-margin-top: 90px;
+  scroll-margin-top: 120px;
 }
 @media (min-width: 760px) {
   .ar-row {
     grid-template-columns: minmax(0, 1fr) minmax(220px, 0.4fr);
-    gap: 24px;
+    gap: 8px 24px;
   }
-  .ar-row--no-price {
-    grid-template-columns: minmax(0, 1fr);
+  .ar-row__price {
+    grid-row: 1 / span 2;
+    grid-column: 2;
+  }
+  .ar-row__more,
+  .ar-row--no-price > * {
+    grid-column: 1 / -1;
   }
 }
 .ar-row__overview {
   display: grid;
-  gap: 8px;
+  gap: 4px;
   align-content: start;
   min-width: 0;
 }
-.ar-row__kicker {
+.ar-row__kind {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px 8px;
-  margin-bottom: 0;
-  color: rgb(var(--v-theme-link));
-  font-size: 0.8rem;
-  font-weight: 700;
+  gap: 0 8px;
+  margin-bottom: 4px;
+  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
+  font-size: 0.875rem;
 }
 .ar-row__name {
   margin-bottom: 0;
-  font-size: 1.25rem;
+  font-size: 1.125rem;
   font-weight: 700;
   line-height: 1.4;
   overflow-wrap: anywhere;
-}
-.ar-row__summary {
-  max-width: 72ch;
-  margin-bottom: 0;
-  font-size: 0.95rem;
 }
 .ar-row__facts {
   display: grid;
@@ -430,12 +437,11 @@ async function loadContact() {
   font-size: 0.875rem;
 }
 .ar-row__facts > div {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: 88px minmax(0, 1fr);
   gap: 0 8px;
 }
 .ar-row__facts dt {
-  min-width: 88px;
   color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
   font-weight: 600;
 }
@@ -456,11 +462,12 @@ async function loadContact() {
   flex-wrap: wrap;
   gap: 0 24px;
   align-items: center;
-  margin-top: 8px;
   font-size: 0.875rem;
 }
-.ar-row__link,
-.ar-row__date a {
+.ar-row__actions .v-btn {
+  min-height: 44px;
+}
+.ar-row__link {
   display: inline-flex;
   gap: 4px;
   align-items: center;
@@ -482,40 +489,50 @@ async function loadContact() {
 }
 .ar-row__price {
   display: grid;
-  gap: 4px;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 4px 16px;
   align-content: start;
-  padding: 16px;
+  align-items: baseline;
+  padding: 12px 16px;
   border-radius: 12px;
   background: rgba(var(--v-theme-on-surface), 0.04);
 }
 .ar-row__price-label {
-  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
-  font-size: 0.75rem;
-  font-weight: 700;
-  letter-spacing: 0.0333em;
+  font-size: 0.875rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
 }
 .ar-row__price-number {
-  font-size: 1.5rem;
-  font-weight: 700;
-  line-height: 1.2;
-  font-variant-numeric: tabular-nums;
-}
-.ar-row__price-none {
   font-size: 1.25rem;
   font-weight: 700;
-  line-height: 1.4;
+  line-height: 1.3;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
 }
 .ar-row__price-note {
+  grid-column: 1 / -1;
   font-size: 0.8rem;
   line-height: 1.4;
   color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
 }
+.ar-row__price-note a {
+  color: rgb(var(--v-theme-link));
+  font-weight: 600;
+}
+.ar-row__detail {
+  display: grid;
+  gap: 12px;
+  max-width: 72ch;
+  font-size: 0.95rem;
+}
+.ar-row__detail p {
+  margin-bottom: 0;
+}
 .ar-row__prices {
   display: grid;
   gap: 4px;
-  margin: 8px 0 0;
-  padding: 8px 0 0;
-  border-top: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
+  margin: 0;
+  padding: 0;
   list-style: none;
   font-size: 0.875rem;
 }
@@ -533,20 +550,8 @@ async function loadContact() {
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
-.ar-row__more {
-  margin-top: 12px;
-}
 .ar-row__link:focus-visible {
   outline: 2px solid rgb(var(--v-theme-primary));
   outline-offset: 2px;
-}
-.ar-row__date {
-  margin-top: 4px;
-  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
-  font-size: 0.8rem;
-}
-.ar-row__date a {
-  display: inline;
-  min-height: 0;
 }
 </style>

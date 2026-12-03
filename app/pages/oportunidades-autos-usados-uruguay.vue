@@ -66,7 +66,7 @@
       se renderiza y Vue moría en `shouldUpdateComponent`; el botón no abría nada y no había
       error al tocarlo. Ver `pages/autos-usados-uruguay/index.vue`.
     -->
-    <CarsFilterPanel
+    <DirectoryFilterPanel
       v-if="smAndDown"
       v-model:open="filtersOpen"
       mobile
@@ -93,11 +93,11 @@
         hide-details
       />
       <CarsSubjectFilterFields v-model="subject" />
-    </CarsFilterPanel>
+    </DirectoryFilterPanel>
 
     <CarsSidebarLayout>
       <template #filters>
-        <CarsFilterPanel
+        <DirectoryFilterPanel
           v-if="!smAndDown"
           :mobile="false"
           :total="data?.total ?? null"
@@ -123,10 +123,10 @@
             hide-details
           />
           <CarsSubjectFilterFields v-model="subject" />
-        </CarsFilterPanel>
+        </DirectoryFilterPanel>
       </template>
       <template #default>
-        <CarsToolbar
+        <DirectoryToolbar
           v-if="smAndDown"
           :sort="query.sort"
           :items="sortItems"

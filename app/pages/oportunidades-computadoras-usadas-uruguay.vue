@@ -75,7 +75,7 @@ FAMILY: Sólo español, como el directorio: el canonical es literal.
       En el celular el panel es un cajón que se teletransporta al body: va FUERA de la grilla (la
       misma trampa que autos: adentro de la celda, Vue moría en `shouldUpdateComponent`).
     -->
-    <CarsFilterPanel
+    <DirectoryFilterPanel
       v-if="payload.status === 'ok' && smAndDown"
       v-model:open="filtersOpen"
       mobile
@@ -100,11 +100,11 @@ FAMILY: Sólo español, como el directorio: el canonical es literal.
         inputmode="numeric"
       />
       <VSelect v-model="draft.fuente" :items="sourceItems" v-bind="fieldProps" label="Fuente" />
-    </CarsFilterPanel>
+    </DirectoryFilterPanel>
 
     <CarsSidebarLayout v-if="payload.status === 'ok'">
       <template #filters>
-        <CarsFilterPanel
+        <DirectoryFilterPanel
           v-if="!smAndDown"
           :mobile="false"
           :total="payload.total"
@@ -134,10 +134,10 @@ FAMILY: Sólo español, como el directorio: el canonical es literal.
             inputmode="numeric"
           />
           <VSelect v-model="draft.fuente" :items="sourceItems" v-bind="fieldProps" label="Fuente" />
-        </CarsFilterPanel>
+        </DirectoryFilterPanel>
       </template>
       <template #default>
-        <CarsToolbar
+        <DirectoryToolbar
           v-if="smAndDown"
           :sort="query.orden"
           :items="sortItems"

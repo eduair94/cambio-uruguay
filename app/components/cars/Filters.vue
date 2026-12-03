@@ -1,5 +1,5 @@
 <template>
-  <CarsFilterPanel
+  <DirectoryFilterPanel
     :mobile="mobile"
     :open="open"
     :total="total"
@@ -289,7 +289,7 @@
         </p>
       </div>
     </CollapsibleSection>
-  </CarsFilterPanel>
+  </DirectoryFilterPanel>
 </template>
 
 <script setup lang="ts">

@@ -95,7 +95,7 @@ idioma, aunque la ruta exista bajo /en/ y /pt/ por `prefix_except_default`.
         />
       </template>
       <template #default>
-        <CarsToolbar
+        <DirectoryToolbar
           v-if="smAndDown"
           :sort="query.sort"
           :items="sortItems"

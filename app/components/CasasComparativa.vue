@@ -20,165 +20,83 @@
       </template>
     </div>
 
-    <!-- Header -->
-    <VCard variant="elevated" class="overflow-hidden mb-4" elevation="8">
-      <div class="bg-gradient-casas pa-6 on-dark">
-        <div class="d-flex align-center ga-4 flex-wrap">
-          <VAvatar size="56" class="d-none d-md-flex bg-white">
-            <VIcon size="32" color="primary">{{ headerIcon }}</VIcon>
-          </VAvatar>
-          <div>
-            <h1 class="text-h5 text-md-h4 font-weight-bold text-white mb-1">{{ pageTitle }}</h1>
-            <p class="text-body-1 text-grey-lighten-2 mb-0 casas-intro">{{ pageIntro }}</p>
-            <p class="text-caption text-grey-lighten-2 mb-0 mt-1">{{ withDate(c.updated) }}</p>
-          </div>
-        </div>
-        <div class="d-flex justify-start justify-md-end mt-3">
-          <ShareButtons :text="pageTitle" />
-        </div>
-      </div>
-    </VCard>
+    <header class="casas-header mb-4">
+      <h1 class="text-h5 text-md-h4 font-weight-bold mb-2">{{ pageTitle }}</h1>
+      <p class="casas-intro mb-1">{{ pageIntro }}</p>
+      <p class="casas-meta mb-0">{{ withDate(c.updated) }}</p>
+    </header>
 
-    <!-- Type navigation: the directory sliced by institution kind. Real links,
-         so each slice is its own indexable page rather than a client-only
-         toggle state. -->
-    <nav class="casas-typenav d-flex flex-wrap align-center ga-2 mb-4" :aria-label="c.typeNavTitle">
-      <span class="text-caption text-uppercase pick-label me-1">{{ c.typeNavTitle }}:</span>
-      <VChip
-        :to="localePath(CASAS_PATH)"
-        :variant="lockedCategory ? 'outlined' : 'flat'"
-        :color="lockedCategory ? undefined : 'primary'"
-        size="small"
-        link
-        data-testid="casas-type-all"
-      >
-        {{ c.typeAllLabel }} ({{ rows.length }})
-      </VChip>
-      <VChip
-        v-for="nav in typeNav"
-        :key="nav.slug"
-        :to="localePath(`${CASAS_PATH}/${nav.slug}`)"
-        :variant="lockedCategory === nav.category ? 'flat' : 'outlined'"
-        :color="lockedCategory === nav.category ? 'primary' : undefined"
-        size="small"
-        link
-        :data-testid="`casas-type-${nav.slug}`"
-      >
-        <VIcon start size="small">{{ nav.icon }}</VIcon>
-        {{ nav.label }} ({{ nav.count }})
-      </VChip>
-    </nav>
-
-    <!-- Best-for picks. Computed over whatever slice is on screen, so after
-         filtering by department the picks answer "best here", not "best in the
-         country". Off-market quotes are never crowned. -->
-    <h2 class="text-h6 font-weight-bold mb-2">{{ c.bestForTitle }}</h2>
-    <VRow dense class="mb-2">
-      <VCol v-for="pick in bestPicks" :key="pick.label" cols="12" sm="6" md="3">
-        <VCard class="casas-pick pa-4 h-100" variant="flat" :data-testid="`casas-pick-${pick.id}`">
-          <div class="d-flex align-center ga-2 mb-1">
-            <VIcon :icon="pick.icon" size="20" color="primary" />
-            <span class="text-caption text-uppercase pick-label">{{ pick.label }}</span>
-          </div>
-          <NuxtLink
-            v-if="pick.code"
-            :to="localePath(`/casa/${pick.code}`)"
-            class="casas-link text-subtitle-1 font-weight-bold"
-          >
-            {{ pick.name }}
-          </NuxtLink>
-          <span v-else class="text-subtitle-1 font-weight-bold">—</span>
-          <div class="text-caption pick-detail">{{ pick.detail }}</div>
-        </VCard>
-      </VCol>
-    </VRow>
-
-    <!-- Methodology -->
-    <VAlert
-      type="info"
-      variant="tonal"
-      density="comfortable"
-      class="mb-4"
-      icon="mdi-scale-balance"
-      data-testid="casas-methodology"
+    <!-- The phone's drawer: the same fields as the desktop row. -->
+    <DirectoryFilterPanel
+      v-model:open="filtersOpen"
+      mobile
+      :title="c.filtersLabel"
+      :close-label="c.closeFilters"
+      :clear-label="c.clearFilters"
+      :apply-text="showResultsLabel"
+      @apply="filtersOpen = false"
+      @clear="clearFilters"
     >
-      <strong>{{ c.methodologyTitle }}</strong>
-      <ul class="casas-methodology mt-1">
-        <li v-for="(m, i) in c.methodology" :key="i">{{ withDate(m) }}</li>
-      </ul>
-    </VAlert>
+      <CasasFilterFields
+        :c="c"
+        :category="category"
+        :dept="selectedDept"
+        :dept-options="deptOptions"
+        :locked="!!lockedCategory"
+        @update:category="onCategoryChange"
+        @update:dept="onDeptChange"
+      />
+    </DirectoryFilterPanel>
 
-    <!-- Filters -->
-    <VCard variant="elevated" class="casas-card pa-4 pa-sm-6">
-      <VRow dense align="center" class="mb-2">
-        <VCol cols="12" sm="4" md="3">
-          <VSelect
-            :model-value="sortBy"
-            :items="sortOptions"
-            :label="c.sortLabel"
-            density="compact"
-            variant="outlined"
-            hide-details
-            data-testid="casas-sort"
-            @update:model-value="onSortChange"
-          />
-        </VCol>
-        <VCol cols="12" sm="4" md="3">
-          <VSelect
-            :model-value="selectedDept"
-            :items="deptOptions"
-            :label="c.deptFilterLabel"
-            density="compact"
-            variant="outlined"
-            hide-details
-            clearable
-            data-testid="casas-dept"
-            @update:model-value="onDeptChange"
-          />
-        </VCol>
-        <VCol v-if="!lockedCategory" cols="12" sm="4" md="6">
-          <!-- `mandatory` is load-bearing: without it, re-clicking the active
-               button emits undefined and every row filters out, leaving a
-               blank table with no explanation. -->
-          <VBtnToggle
-            :model-value="category"
-            mandatory
-            density="compact"
-            color="primary"
-            variant="outlined"
-            class="casas-cat-toggle cu-btn-grid"
-            :aria-label="c.colCasa"
-            @update:model-value="onCategoryChange"
-          >
-            <VBtn value="all" size="small">{{ c.categoryAll }}</VBtn>
-            <VBtn value="casa" size="small">{{ c.categoryCasa }}</VBtn>
-            <VBtn value="banco" size="small" data-testid="casas-cat-banco">{{
-              c.categoryBanco
-            }}</VBtn>
-            <VBtn value="fintech" size="small">{{ c.categoryFintech }}</VBtn>
-          </VBtnToggle>
-        </VCol>
-      </VRow>
-      <div class="d-flex flex-wrap align-center ga-2 mb-3">
-        <span class="text-caption text-grey-lighten-1">
-          {{ withDate(c.reviewsCaption) }} · {{ c.ratesDisclaimer }}
-        </span>
+    <section>
+      <DirectoryToolbar
+        class="d-md-none"
+        :sort="sortBy"
+        :items="sortOptions"
+        :active-count="filterCount"
+        :open="filtersOpen"
+        :filters-label="c.filtersLabel"
+        @open="filtersOpen = true"
+        @update:sort="value => onSortChange(value as SortKey)"
+      />
+      <div
+        class="casas-filters d-none d-md-grid"
+        :class="{ 'casas-filters--locked': lockedCategory }"
+      >
+        <VSelect
+          :model-value="sortBy"
+          :items="sortOptions"
+          :label="c.sortLabel"
+          hide-details
+          data-testid="casas-sort"
+          @update:model-value="onSortChange"
+        />
+        <CasasFilterFields
+          :c="c"
+          :category="category"
+          :dept="selectedDept"
+          :dept-options="deptOptions"
+          :locked="!!lockedCategory"
+          @update:category="onCategoryChange"
+          @update:dept="onDeptChange"
+        />
       </div>
-      <div class="d-flex flex-wrap align-center ga-3 mb-3">
-        <span class="text-caption font-weight-medium" data-testid="casas-count">
+
+      <div class="casas-count-row">
+        <span class="casas-count" data-testid="casas-count">
           {{ visibleRows.length === 1 ? c.resultCountOne : fmtCount(visibleRows.length) }}
         </span>
         <NuxtLink
           v-if="selectedDeptPath"
           :to="selectedDeptPath"
-          class="casas-link text-caption"
+          class="casas-link casas-tap"
           data-testid="casas-dept-link"
         >
           {{ c.deptPageLink.replace('{department}', titleCase(selectedDept!)) }}
         </NuxtLink>
         <VBtn
           v-if="hasFilters"
-          size="x-small"
+          size="small"
           variant="text"
           color="primary"
           data-testid="casas-clear"
@@ -187,6 +105,19 @@
           {{ c.clearFilters }}
         </VBtn>
       </div>
+
+      <!-- Methodology and what a dash means: one tap away, whole in the server's HTML. -->
+      <CollapsibleSection
+        class="mb-4"
+        icon="mdi-scale-balance"
+        :title="c.methodologyTitle"
+        data-testid="casas-methodology"
+      >
+        <ul class="casas-methodology">
+          <li v-for="(m, i) in c.methodology" :key="i">{{ withDate(m) }}</li>
+          <li>{{ withDate(c.reviewsCaption) }} · {{ c.ratesDisclaimer }}</li>
+        </ul>
+      </CollapsibleSection>
 
       <!-- Empty state: filters can legitimately match nothing (a department
            with no bank branch), and a bare table reads as a broken page. -->
@@ -335,9 +266,10 @@
              persona encontró «Más info» más abajo. El nombre sigue siendo el enlace (teclado y
              lector de pantalla); la tarjeta es el atajo del dedo. -->
         <div
-          v-for="r in visibleRows"
+          v-for="(r, index) in visibleRows"
           :key="r.code"
           class="casa-mcard"
+          :class="{ 'casa-mcard--folded': foldList && index >= PHONE_ROWS }"
           data-testid="casas-row"
           @click="onCasaCardClick($event, r.code)"
         >
@@ -410,25 +342,91 @@
               {{ c.offMarket }}
             </VChip>
           </div>
-          <div class="d-flex flex-wrap ga-3">
+          <div class="casa-mcard__links">
             <a
               v-if="r.website"
               :href="r.website"
               target="_blank"
               rel="noopener noreferrer"
-              class="casas-link text-caption"
+              class="casas-link casas-tap"
               >{{ c.websiteLink }}</a
             >
-            <NuxtLink :to="localePath(`/sucursales/${r.code}`)" class="casas-link text-caption">
+            <NuxtLink :to="localePath(`/sucursales/${r.code}`)" class="casas-link casas-tap">
               {{ c.branchesLink }}
             </NuxtLink>
-            <NuxtLink :to="localePath(`/historico/${r.code}`)" class="casas-link text-caption">
+            <NuxtLink :to="localePath(`/historico/${r.code}`)" class="casas-link casas-tap">
               {{ c.historyLink }}
             </NuxtLink>
           </div>
         </div>
+        <VBtn
+          v-if="foldList"
+          block
+          variant="tonal"
+          color="primary"
+          size="large"
+          class="mt-3"
+          data-testid="casas-show-all"
+          @click="listOpened = true"
+        >
+          {{ showResultsLabel }}
+        </VBtn>
       </div>
-    </VCard>
+    </section>
+
+    <!-- Type navigation: the directory sliced by institution kind. Real links,
+         so each slice is its own indexable page rather than a client-only
+         toggle state. -->
+    <nav class="casas-typenav d-flex flex-wrap align-center ga-2 mt-6" :aria-label="c.typeNavTitle">
+      <span class="casas-meta me-1">{{ c.typeNavTitle }}:</span>
+      <VChip
+        :to="localePath(CASAS_PATH)"
+        :variant="lockedCategory ? 'outlined' : 'flat'"
+        :color="lockedCategory ? undefined : 'primary'"
+        size="small"
+        link
+        data-testid="casas-type-all"
+      >
+        {{ c.typeAllLabel }} ({{ rows.length }})
+      </VChip>
+      <VChip
+        v-for="nav in typeNav"
+        :key="nav.slug"
+        :to="localePath(`${CASAS_PATH}/${nav.slug}`)"
+        :variant="lockedCategory === nav.category ? 'flat' : 'outlined'"
+        :color="lockedCategory === nav.category ? 'primary' : undefined"
+        size="small"
+        link
+        :data-testid="`casas-type-${nav.slug}`"
+      >
+        <VIcon start size="small">{{ nav.icon }}</VIcon>
+        {{ nav.label }} ({{ nav.count }})
+      </VChip>
+    </nav>
+
+    <!-- Best-for picks. Computed over whatever slice is on screen, so after
+         filtering by department the picks answer "best here", not "best in the
+         country". Off-market quotes are never crowned. -->
+    <h2 class="text-h6 font-weight-bold mt-6 mb-2">{{ c.bestForTitle }}</h2>
+    <VRow dense class="mb-2">
+      <VCol v-for="pick in bestPicks" :key="pick.label" cols="12" sm="6" md="3">
+        <VCard class="casas-pick pa-4 h-100" variant="flat" :data-testid="`casas-pick-${pick.id}`">
+          <div class="d-flex align-center ga-2 mb-1">
+            <VIcon :icon="pick.icon" size="20" color="primary" />
+            <span class="casas-meta">{{ pick.label }}</span>
+          </div>
+          <NuxtLink
+            v-if="pick.code"
+            :to="localePath(`/casa/${pick.code}`)"
+            class="casas-link text-subtitle-1 font-weight-bold"
+          >
+            {{ pick.name }}
+          </NuxtLink>
+          <span v-else class="text-subtitle-1 font-weight-bold">—</span>
+          <div class="casas-meta">{{ pick.detail }}</div>
+        </VCard>
+      </VCol>
+    </VRow>
 
     <!-- Per-casa details -->
     <VCard v-if="detailRows.length" variant="flat" class="casas-section mt-6 pa-5">
@@ -645,10 +643,14 @@
         </VBtn>
       </div>
     </VCard>
+    <div class="mt-4">
+      <ShareButtons :text="pageTitle" />
+    </div>
   </VContainer>
 </template>
 
 <script setup lang="ts">
+import { useDisplay } from 'vuetify'
 import {
   buildUsdComparison,
   CASAS_PATH,
@@ -827,6 +829,10 @@ watchEffect(() => {
   selectedDept.value = match ?? null
 })
 
+/** What the phone's toolbar counts: the filters, not the order. */
+const filterCount = computed(
+  () => Number(!props.lockedCategory && category.value !== 'all') + Number(!!selectedDept.value)
+)
 const hasFilters = computed(
   () => sortBy.value !== 'reviews' || category.value !== 'all' || selectedDept.value !== null
 )
@@ -846,18 +852,24 @@ const syncQuery = () => {
   router.replace({ query })
 }
 
+// The drawer only exists on a phone: if the window grows with it open, the row already has the
+// same fields.
+const { mdAndUp } = useDisplay()
+const filtersOpen = ref(false)
+watch(mdAndUp, wide => {
+  if (wide) filtersOpen.value = false
+})
+
 const onSortChange = (value: SortKey) => {
   sortBy.value = value
   syncQuery()
 }
-const onCategoryChange = (value: 'all' | CasaCategory | null) => {
-  // VBtnToggle is `mandatory`, so null should never arrive; coerce anyway
-  // rather than let an undefined category empty the whole table.
-  category.value = value ?? 'all'
+const onCategoryChange = (value: 'all' | CasaCategory) => {
+  category.value = value
   syncQuery()
 }
 const onDeptChange = (value: string | null) => {
-  selectedDept.value = value || null
+  selectedDept.value = value
   syncQuery()
 }
 const clearFilters = () => {
@@ -930,6 +942,17 @@ const visibleRows = computed<CasaRow[]>(() => {
   }
   return sorted
 })
+
+// A phone opens with the first ten houses (DESIGN.md, «Tables»): forty-five cards put the picks, the
+// context and the FAQ ten screens down. The rest is in the HTML, hidden by CSS.
+const PHONE_ROWS = 10
+const listOpened = ref(false)
+const foldList = computed(() => !listOpened.value && visibleRows.value.length > PHONE_ROWS + 2)
+const showResultsLabel = computed(() =>
+  visibleRows.value.length === 1
+    ? c.value.showResultsOne
+    : c.value.showResults.replace('{count}', String(visibleRows.value.length))
+)
 
 /**
  * A tap anywhere on a phone card opens that casa. Not when the tap is on one of the card's own
@@ -1183,13 +1206,6 @@ const pageIntro = computed(() => {
       return c.value.intro
   }
 })
-const headerIcon = computed(() =>
-  props.lockedCategory === 'fintech'
-    ? 'mdi-cellphone'
-    : props.lockedCategory === 'casa'
-      ? 'mdi-store-outline'
-      : 'mdi-bank'
-)
 const ratesCtaPath = computed(() => {
   // Send the reader back to the home comparator already narrowed to the
   // channel this slice is about, instead of the unfiltered market.
@@ -1334,40 +1350,58 @@ useHead(() => ({
 </script>
 
 <style scoped>
-.bg-gradient-casas {
-  background: linear-gradient(135deg, #1565c0 0%, #16c784 100%);
-}
-
-/* Guard against any child forcing horizontal scroll on the page body. */
+/* Guard against any child forcing horizontal scroll on the page body. `clip`, not `hidden`: hidden
+   makes a scroll container and the sticky Filters bar stops sticking. */
 .casas-page {
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 .casas-intro {
-  max-width: 760px;
-  line-height: 1.6;
+  max-width: 72ch;
+  line-height: 1.55;
 }
 
-.casas-card,
-.casas-section {
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 12px;
+.casas-meta {
+  color: rgba(var(--v-theme-on-surface), 0.74);
+  font-size: 0.8125rem;
+  line-height: 1.5;
 }
 
+.casas-filters {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 2fr);
+  gap: 12px 16px;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.casas-filters--locked {
+  grid-template-columns: repeat(2, minmax(0, 280px));
+}
+
+.casas-count-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.casas-count {
+  font-weight: 700;
+}
+
+/* A short link on its own is a 44px target. */
+.casas-tap {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 0.875rem;
+}
+
+.casas-section,
 .casas-pick {
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: 12px;
-}
-
-.pick-label {
-  letter-spacing: 0.06em;
-  color: rgba(255, 255, 255, 0.6);
-}
-
-.pick-detail {
-  color: rgba(255, 255, 255, 0.7);
+  background: rgba(var(--v-theme-on-surface), 0.03);
+  border: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
 }
 
 .table-wrap {
@@ -1376,7 +1410,6 @@ useHead(() => ({
 
 .casas-table :deep(td),
 .casas-table :deep(th) {
-  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
   white-space: nowrap;
 }
 
@@ -1411,12 +1444,12 @@ useHead(() => ({
 .casas-sources li {
   margin-bottom: 0.35rem;
   font-size: 0.9rem;
-  color: rgba(255, 255, 255, 0.78);
+  color: rgba(var(--v-theme-on-surface), 0.82);
   line-height: 1.55;
 }
 
 .casas-prose {
-  color: rgba(255, 255, 255, 0.82);
+  color: rgba(var(--v-theme-on-surface), 0.82);
   line-height: 1.7;
   font-size: 0.95rem;
 }
@@ -1469,10 +1502,10 @@ useHead(() => ({
 
 /* Mobile stacked card for each house (replaces the table < md). */
 .casa-mcard {
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgb(var(--v-theme-surface));
+  border: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
   border-radius: 12px;
-  padding: 14px 16px;
+  padding: 12px 16px 4px;
   cursor: pointer;
 }
 
@@ -1480,65 +1513,38 @@ useHead(() => ({
   margin-top: 12px;
 }
 
+.casa-mcard--folded {
+  display: none;
+}
+
+.casa-mcard__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 20px;
+}
+
 .casa-specs {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 8px;
+  gap: 8px 16px;
   margin: 0 0 8px;
 }
 
 .casa-specs dt {
   font-size: 0.75rem;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  color: rgba(255, 255, 255, 0.5);
+  color: rgba(var(--v-theme-on-surface), 0.74);
 }
 
 .casa-specs dd {
   margin: 0;
   font-size: 0.9rem;
   font-weight: 600;
-  color: rgba(255, 255, 255, 0.85);
+  font-variant-numeric: tabular-nums;
 }
 
-/* Four short labels do not fit one 36px strip on a phone: they wrapped inside a
-   fixed-height group and rendered 18px tall. `cu-btn-grid` (legacy-vuetify.css)
-   turns them into separated cells; 7rem keeps two per row at 390px rather than
-   stacking a secondary filter four rows deep. */
-.casas-cat-toggle {
-  --cu-btn-grid-min: 7rem;
-}
-
-/* Dashed rather than solid so an empty result reads as a placeholder, not as
-   another card. Same 0.1 border alpha as .casas-pick — no new step. */
+/* Dashed rather than solid so an empty result reads as a placeholder, not as another card. */
 .casas-empty {
-  border: 1px dashed rgba(255, 255, 255, 0.1);
+  border: 1px dashed rgba(var(--v-border-color), 0.24);
   border-radius: 12px;
-}
-
-/* Light-mode text-contrast overrides (dark-first whites → black at same alpha). */
-.v-theme--light .pick-label {
-  color: rgba(0, 0, 0, 0.6);
-}
-
-.v-theme--light .pick-detail {
-  color: rgba(0, 0, 0, 0.7);
-}
-
-.v-theme--light .casas-list li,
-.v-theme--light .casas-sources li {
-  color: rgba(0, 0, 0, 0.78);
-}
-
-.v-theme--light .casas-prose {
-  color: rgba(0, 0, 0, 0.82);
-}
-
-.v-theme--light .casa-specs dt {
-  color: rgba(0, 0, 0, 0.5);
-}
-
-.v-theme--light .casa-specs dd {
-  color: rgba(0, 0, 0, 0.85);
 }
 </style>

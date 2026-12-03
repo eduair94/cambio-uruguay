@@ -1,14 +1,11 @@
 <!--
-THESIS: Montevideo es el selector. Los 62 barrios pintados por cuántos armadores tienen base ahí o
-lo nombran; tocar el tuyo filtra. Rechaza la grilla de tarjetas con un desplegable de "zona".
-OWN-WORLD: el sistema del sitio (Vuetify 4, Open Sans, tokens de DESIGN.md); el mapa usa la rampa
-compartida con su leyenda en números; filas como las de /fletes-mudanzas-uruguay (resumen a la
-izquierda, panel de precio entintado a la derecha); la escalera de precios con cifras tabulares.
-STORY: quien compró muebles ve cuánto cuesta armar cada uno y quién trabaja cerca; elige barrio o
-zona y mueble; contacta por el aviso, la ficha o el teléfono.
-FIRST VIEWPORT: migas, H1, lead con la mediana del ropero; en escritorio mapa (izquierda) y escalera
-de precios (derecha); en el teléfono las pastillas de zona y el mapa, la escalera después.
-FORM: mapa-selector, candidato 4 de la lista; semilla ef5594b1; puesta en escena mapa + escalera.
+THESIS: primero quién arma muebles. Título, una frase con la mediana del ropero, la barra de Filtros
+y Orden de los demás directorios y la lista; el mapa por barrio y la tabla de precios por mueble
+están en la pestaña «Precios» (dibujada también en el servidor) y filtran la misma lista.
+OWN-WORLD: el sistema del sitio (Vuetify 4, Open Sans, tokens de DESIGN.md); filas con lo que decide
+a la vista (precio, zona, reseñas, contacto) y el resto en un plegable por fila.
+FORM: hasta el 3/12/2026 el mapa y la escalera iban antes y el primer armador quedaba a 2.692 px en
+el teléfono.
 -->
 <template>
   <VContainer class="am-page">
@@ -22,7 +19,6 @@ FORM: mapa-selector, candidato 4 de la lista; semilla ef5594b1; puesta en escena
     />
 
     <header class="am-header">
-      <p class="am-eyebrow">Directorio</p>
       <h1 class="am-title">
         Armadores de muebles en Montevideo: precios y quién trabaja en tu zona
       </h1>
@@ -32,121 +28,92 @@ FORM: mapa-selector, candidato 4 de la lista; semilla ef5594b1; puesta en escena
           {{ armadorMoney(roperoRef.min) }} a {{ armadorMoney(roperoRef.max) }}, con mediana de
           {{ armadorMoney(roperoRef.median) }} entre los {{ roperoRef.n }} que la publican.
         </template>
-        Juntamos {{ entries.length || 'los' }} armadores y avisos de Montevideo y el área
-        metropolitana: empresas con tarifa por mueble, negocios con ficha en Google Maps y armadores
-        independientes que anuncian en Facebook Marketplace y Mercado Libre, cada uno con la zona
-        donde dice trabajar.
+        <template v-else>{{ about }}</template>
       </p>
-      <div v-if="entries.length" class="am-stats">
-        <StatTile label="Armadores y avisos" :value="String(entries.length)" :note="sourcesNote" />
-        <StatTile
-          label="Con precio publicado"
-          :value="String(withPrice)"
-          note="tarifa, lista o precio del aviso"
-        />
-        <StatTile
-          label="Actualizado"
-          :value="updatedShort"
-          note="los avisos se releen todos los días"
-        />
-      </div>
-      <ContentTaskLinks label="En esta página" :items="taskLinks" />
     </header>
 
-    <div v-if="payload" class="am-explore">
-      <ArmadoresZoneMap
-        class="am-explore__map"
-        :counts="barrioCounts"
-        :zone-counts="zoneCounts"
-        :citywide="citywideCount"
-        :zona="state.zona"
-        :barrio="state.barrio"
-        @select="selectPlace"
-      />
-      <ArmadoresPriceLadder
-        class="am-explore__ladder"
-        :reference="reference"
-        :mueble="state.mueble"
-        @select="selectMueble"
-      />
-    </div>
+    <!-- Pestañas sin VTabsWindow: su `overflow: hidden` dejaría de pegar la barra de Filtros. -->
+    <VTabs v-if="payload" v-model="tab" class="am-tabs" color="primary">
+      <VTab id="am-tab-lista" value="lista" aria-controls="directorio">Armadores</VTab>
+      <VTab id="am-tab-precios" value="precios" aria-controls="precios">Precios</VTab>
+    </VTabs>
 
-    <section id="directorio" class="am-block" aria-labelledby="am-directorio-title">
-      <h2 id="am-directorio-title" class="am-section-title">Directorio de armadores</h2>
-
-      <div v-if="payload" class="am-filters">
-        <VAutocomplete
-          :model-value="state.barrio"
-          :items="barrioItems"
-          label="Barrio o localidad"
-          density="comfortable"
-          variant="outlined"
-          clearable
-          hide-details
-          class="am-filters__field"
-          @update:model-value="selectBarrio"
+    <section
+      v-if="payload"
+      v-show="tab === 'precios'"
+      id="precios"
+      class="am-panel"
+      role="tabpanel"
+      aria-labelledby="am-tab-precios"
+    >
+      <div class="am-goto">
+        <p class="am-count">
+          <strong>{{ resultCount }}</strong> {{ resultsLabel }}
+        </p>
+        <VBtn color="primary" variant="tonal" append-icon="mdi-arrow-right" @click="showList">
+          Ver la lista
+        </VBtn>
+      </div>
+      <div class="am-explore">
+        <ArmadoresPriceLadder
+          :reference="reference"
+          :mueble="state.mueble"
+          @select="selectMueble"
         />
-        <VSelect
-          :model-value="state.mueble ?? 'todos'"
-          :items="muebleItems"
-          label="Mueble"
-          density="comfortable"
-          variant="outlined"
-          hide-details
-          class="am-filters__field"
-          @update:model-value="
-            (value: string) => selectMueble(value === 'todos' ? null : (value as ArmadorItem))
-          "
-        />
-        <VSelect
-          :model-value="state.fuente ?? 'todas'"
-          :items="fuenteItems"
-          label="Fuente"
-          density="comfortable"
-          variant="outlined"
-          hide-details
-          class="am-filters__field"
-          @update:model-value="
-            (value: string) => (state.fuente = value === 'todas' ? null : (value as ArmadorSource))
-          "
-        />
-        <VTextField
-          v-model="state.q"
-          label="Buscar (nombre, barrio, mueble)"
-          density="comfortable"
-          variant="outlined"
-          prepend-inner-icon="mdi-magnify"
-          clearable
-          hide-details
-          class="am-filters__field am-filters__field--wide"
-          @click:clear="state.q = ''"
-        />
-        <VSelect
-          v-model="state.orden"
-          :items="ordenItems"
-          label="Ordenar"
-          density="comfortable"
-          variant="outlined"
-          hide-details
-          class="am-filters__field"
-        />
-        <VCheckbox
-          v-model="state.precio"
-          label="Sólo con precio"
-          density="comfortable"
-          hide-details
-          class="am-filters__check"
+        <ArmadoresZoneMap
+          :counts="barrioCounts"
+          :zone-counts="zoneCounts"
+          :citywide="citywideCount"
+          :zona="state.zona"
+          :barrio="state.barrio"
+          @select="selectPlace"
         />
       </div>
+    </section>
 
-      <div v-if="payload" class="am-results-head">
-        <p class="am-count" aria-live="polite">
-          <strong>{{ resultCount }}</strong> {{ resultCount === 1 ? 'resultado' : 'resultados' }}
-          <template v-if="placeLabel"> para {{ placeLabel }}</template>
-          <template v-if="state.mueble"> · ordenables por el precio de {{ muebleOne }}</template>
+    <!-- El cajón del celular: los mismos campos que la grilla del escritorio. -->
+    <DirectoryFilterPanel
+      v-if="payload"
+      v-model:open="filtersOpen"
+      mobile
+      :total="resultCount"
+      noun="resultado"
+      noun-plural="resultados"
+      @apply="filtersOpen = false"
+      @clear="clearFilters"
+    >
+      <ArmadoresFilterFields :state="state" :zone-counts="zoneCounts" @update="update" />
+    </DirectoryFilterPanel>
+
+    <section
+      v-show="tab === 'lista' || !payload"
+      id="directorio"
+      class="am-panel"
+      :role="payload ? 'tabpanel' : undefined"
+      aria-labelledby="am-directorio-title"
+    >
+      <DirectoryToolbar
+        v-if="payload"
+        class="d-md-none"
+        :sort="state.orden"
+        :items="ordenItems"
+        :active-count="filterCount"
+        :open="filtersOpen"
+        @open="filtersOpen = true"
+        @update:sort="value => (state.orden = value as ArmadoresState['orden'])"
+      />
+      <div v-if="payload" class="am-filters d-none d-md-grid">
+        <ArmadoresFilterFields :state="state" :zone-counts="zoneCounts" @update="update" />
+        <VSelect v-model="state.orden" :items="ordenItems" label="Ordenar" hide-details />
+      </div>
+
+      <div class="am-results-head">
+        <h2 id="am-directorio-title" class="am-results-title">Directorio de armadores</h2>
+        <p v-if="payload" class="am-count" aria-live="polite">
+          <strong>{{ resultCount }}</strong> {{ resultsLabel }}
         </p>
         <VBtn
-          v-if="filtersActive"
+          v-if="payload && filtersActive"
           variant="text"
           size="small"
           prepend-icon="mdi-filter-remove-outline"
@@ -154,7 +121,59 @@ FORM: mapa-selector, candidato 4 de la lista; semilla ef5594b1; puesta en escena
         >
           Limpiar filtros
         </VBtn>
+        <ContentTaskLinks label="En esta página" :items="taskLinks" />
       </div>
+
+      <CollapsibleSection
+        id="fuentes"
+        class="am-sources-panel"
+        title="De dónde sale cada dato y qué no verificamos"
+      >
+        <div class="am-prose">
+          <p v-if="roperoRef">{{ about }}</p>
+          <div v-if="entries.length" class="am-stats">
+            <StatTile
+              label="Armadores y avisos"
+              :value="String(entries.length)"
+              :note="sourcesNote"
+            />
+            <StatTile
+              label="Con precio publicado"
+              :value="String(withPrice)"
+              note="tarifa, lista o precio del aviso"
+            />
+            <StatTile
+              label="Actualizado"
+              :value="updatedShort"
+              note="los avisos se releen todos los días"
+            />
+          </div>
+          <dl class="am-sources">
+            <div v-for="s in ARMADOR_SOURCES" :key="s.id">
+              <dt>
+                {{ s.label }} <span class="am-sources__n">{{ sourceCounts[s.id] ?? 0 }}</span>
+              </dt>
+              <dd>
+                {{ s.claim }}
+                <span v-if="sourceDates[s.id]" class="am-muted">{{ sourceDates[s.id] }}</span>
+              </dd>
+            </div>
+          </dl>
+          <p>
+            La zona es la que el prestador declara o la de su ficha: la base sale de la dirección de
+            Google Maps, del barrio que eligió en Mercado Libre o del relevamiento; la cobertura, de
+            los barrios que nombra en su aviso. Un aviso que no dice dónde trabaja aparece sólo sin
+            filtro de zona. Un aviso que no vimos en 14 días sale del directorio, y un negocio de
+            Google, a los 30.
+          </p>
+          <p>
+            Estar en esta lista no es una recomendación: no contratamos a nadie para armarla, nadie
+            paga por aparecer y no verificamos calidad, seguros ni garantías. Si tenés un servicio
+            de armado y querés corregir algo, escribinos desde
+            <NuxtLink :to="localePath('/contacto')">contacto</NuxtLink>.
+          </p>
+        </div>
+      </CollapsibleSection>
 
       <template v-if="payload && resultCount">
         <section
@@ -297,34 +316,6 @@ FORM: mapa-selector, candidato 4 de la lista; semilla ef5594b1; puesta en escena
       </p>
     </section>
 
-    <section id="fuentes" class="am-block am-prose" aria-labelledby="am-fuentes-title">
-      <h2 id="am-fuentes-title" class="am-section-title">De dónde sale cada dato</h2>
-      <dl class="am-sources">
-        <div v-for="s in ARMADOR_SOURCES" :key="s.id">
-          <dt>
-            {{ s.label }} <span class="am-sources__n">{{ sourceCounts[s.id] ?? 0 }}</span>
-          </dt>
-          <dd>
-            {{ s.claim }}
-            <span v-if="sourceDates[s.id]" class="am-muted">{{ sourceDates[s.id] }}</span>
-          </dd>
-        </div>
-      </dl>
-      <p>
-        La zona es la que el prestador declara o la de su ficha: la base sale de la dirección de
-        Google Maps, del barrio que eligió en Mercado Libre o del relevamiento; la cobertura, de los
-        barrios que nombra en su aviso. Un aviso que no dice dónde trabaja aparece sólo sin filtro
-        de zona. Un aviso que no vimos en 14 días sale del directorio, y un negocio de Google, a los
-        30.
-      </p>
-      <p>
-        Estar en esta lista no es una recomendación: no contratamos a nadie para armarla, nadie paga
-        por aparecer y no verificamos calidad, seguros ni garantías. Si tenés un servicio de armado
-        y querés corregir algo, escribinos desde
-        <NuxtLink :to="localePath('/contacto')">contacto</NuxtLink>.
-      </p>
-    </section>
-
     <FaqSection :items="faqItems" heading="Preguntas frecuentes" :expanded="true" />
 
     <div class="am-share">
@@ -338,8 +329,7 @@ FORM: mapa-selector, candidato 4 de la lista; semilla ef5594b1; puesta en escena
 </template>
 
 <script setup lang="ts">
-// VAutocomplete no está en el registro global de plugins/vuetify.ts (pesa): se importa donde se usa.
-import { VAutocomplete } from 'vuetify/components'
+import { useDisplay } from 'vuetify'
 import { DIRECTORIOS_HUB, directoriosHubListItem } from '~/utils/directorios'
 import type { FaqItem } from '~/utils/faqAnswers'
 import { ARMADOR_MAP_BARRIOS } from '~/utils/armadoresMapData'
@@ -354,11 +344,9 @@ import {
   type ArmadorSource,
   type ArmadorZone,
   armadorBarrioCounts,
-  armadorBarrioOptions,
   armadorMoney,
   armadorPriceReference,
   armadorZoneCounts,
-  armadorZoneOf,
   armadoresGroups,
   armadoresQueryFromState,
   armadoresStateFromQuery,
@@ -385,6 +373,28 @@ const { data: payload } = await useAsyncData<ArmadoresPayload | null>(
   { default: () => null }
 )
 const entries = computed(() => payload.value?.entries ?? [])
+const about = computed(
+  () =>
+    `Juntamos ${entries.value.length || 'los'} armadores y avisos de Montevideo y el área metropolitana: empresas con tarifa por mueble, negocios con ficha en Google Maps y armadores independientes que anuncian en Facebook Marketplace y Mercado Libre, cada uno con la zona donde dice trabajar.`
+)
+
+// La lista o la tabla de precios. `#precios` en la dirección abre la segunda.
+const tab = ref<'lista' | 'precios'>('lista')
+onMounted(() => {
+  if (route.hash === '#precios') tab.value = 'precios'
+})
+async function showList() {
+  tab.value = 'lista'
+  await nextTick()
+  document.querySelector('.am-tabs')?.scrollIntoView({ block: 'start' })
+}
+
+// El cajón sólo existe en el celular: si la ventana crece con él abierto, la grilla ya está.
+const { mdAndUp } = useDisplay()
+const filtersOpen = ref(false)
+watch(mdAndUp, wide => {
+  if (wide) filtersOpen.value = false
+})
 
 const reference = computed(() => armadorPriceReference(entries.value))
 const roperoRef = computed(() => reference.value.items.find(row => row.item === 'ropero') ?? null)
@@ -461,15 +471,13 @@ const placeLabel = computed(() => {
 })
 const muebleOne = computed(() => ARMADOR_ITEMS.find(item => item.id === state.mueble)?.one ?? '')
 
-const barrioItems = armadorBarrioOptions().flatMap(group => group.barrios)
-const muebleItems = [
-  { title: 'Todos los muebles', value: 'todos' },
-  ...ARMADOR_ITEMS.map(item => ({ title: item.label, value: item.id })),
-]
-const fuenteItems = [
-  { title: 'Todas las fuentes', value: 'todas' },
-  ...ARMADOR_SOURCES.map(source => ({ title: source.label, value: source.id })),
-]
+const resultsLabel = computed(
+  () =>
+    (resultCount.value === 1 ? 'resultado' : 'resultados') +
+    (placeLabel.value ? ` para ${placeLabel.value}` : '') +
+    (state.mueble ? ` · ordenables por el precio de ${muebleOne.value}` : '')
+)
+
 const ordenItems = computed(() => [
   { title: state.zona ? 'Más cerca primero' : 'Con precio primero', value: 'zona' },
   {
@@ -481,7 +489,10 @@ const ordenItems = computed(() => [
   { title: 'Más reseñas en Google', value: 'resenas' },
 ])
 
-const filtersActive = computed(() => Object.keys(armadoresQueryFromState(state)).length > 0)
+const activeKeys = computed(() => Object.keys(armadoresQueryFromState(state)))
+const filtersActive = computed(() => activeKeys.value.length > 0)
+/** Lo que cuenta la barra del celular: los filtros, no el orden. */
+const filterCount = computed(() => activeKeys.value.filter(key => key !== 'orden').length)
 
 function selectPlace(value: { zona: ArmadorZone | null; barrio: string | null }) {
   state.zona = value.zona
@@ -490,9 +501,9 @@ function selectPlace(value: { zona: ArmadorZone | null; barrio: string | null })
 function showAllZones() {
   selectPlace({ zona: null, barrio: null })
 }
-function selectBarrio(value: string | null) {
-  state.barrio = value || null
-  state.zona = value ? armadorZoneOf(value) : state.zona
+function update(patch: Partial<ArmadoresState>) {
+  if ('mueble' in patch) selectMueble(patch.mueble ?? null)
+  else Object.assign(state, patch)
 }
 function selectMueble(value: ArmadorItem | null) {
   state.mueble = value
@@ -503,13 +514,14 @@ function clearFilters() {
   Object.assign(state, { ...ARMADORES_DEFAULT_STATE })
 }
 
+// Con los filtros puestos: un `#ancla` pelado volvería a la dirección sin ellos.
 const taskLinks = computed(() => {
   const search = new URLSearchParams(armadoresQueryFromState(state)).toString()
-  const prefix = localePath(BASE_PATH) + (search ? '?' + search : '')
   return [
-    { label: 'El directorio', to: prefix + '#directorio' },
-    { label: 'Qué preguntar antes', to: prefix + '#antes-de-llamar' },
-    { label: 'De dónde salen los datos', to: prefix + '#fuentes' },
+    {
+      label: 'Qué preguntar antes de llamar',
+      to: `${localePath(BASE_PATH)}${search ? `?${search}` : ''}#antes-de-llamar`,
+    },
   ]
 })
 
@@ -624,17 +636,9 @@ useHead(() => ({
     margin-top: 0;
   }
 }
-.am-eyebrow {
-  margin-bottom: 8px;
-  color: rgb(var(--v-theme-link));
-  font-size: 0.75rem;
-  font-weight: 700;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-}
 .am-title {
   max-width: 28ch;
-  margin-bottom: 16px;
+  margin-bottom: 12px;
   font-size: clamp(1.55rem, 4.4vw, 2.5rem);
   font-weight: 800;
   line-height: 1.1;
@@ -643,9 +647,8 @@ useHead(() => ({
 }
 .am-lead {
   max-width: 72ch;
-  margin-bottom: 24px;
-  font-size: 1.075rem;
-  line-height: 1.65;
+  margin-bottom: 8px;
+  line-height: 1.55;
 }
 .am-stats {
   display: grid;
@@ -654,16 +657,39 @@ useHead(() => ({
   max-width: 720px;
   margin-bottom: 24px;
 }
+.am-tabs {
+  margin-bottom: 4px;
+  scroll-margin-top: 72px;
+}
+.am-panel {
+  scroll-margin-top: 120px;
+}
+.am-goto {
+  /* Pegada bajo el encabezado: se elige un barrio o un mueble y la lista queda a un toque. */
+  position: sticky;
+  top: 64px;
+  z-index: 8;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 0;
+  border-bottom: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
+  background: rgb(var(--v-theme-background));
+}
+.am-goto .v-btn {
+  min-height: 44px;
+}
 .am-explore {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 40px;
-  margin-top: 24px;
+  margin-top: 16px;
 }
 @media (min-width: 960px) {
   .am-explore {
-    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-    gap: 40px;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
     align-items: start;
   }
 }
@@ -678,34 +704,30 @@ useHead(() => ({
   line-height: 1.2;
 }
 .am-filters {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 12px 16px;
   align-items: center;
-}
-.am-filters__field {
-  min-width: 0;
-}
-.am-filters__field--wide {
-  grid-column: span 2;
-}
-@media (max-width: 599px) {
-  .am-filters__field--wide {
-    grid-column: auto;
-  }
+  margin-top: 12px;
 }
 .am-results-head {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px 16px;
+  gap: 4px 16px;
   align-items: center;
-  justify-content: space-between;
-  margin-top: 24px;
-  margin-bottom: 8px;
+  margin-block: 12px;
+}
+.am-results-title {
+  margin-bottom: 0;
+  font-size: 1.125rem;
+  font-weight: 700;
+  line-height: 1.4;
 }
 .am-count {
   margin-bottom: 0;
   font-variant-numeric: tabular-nums;
+}
+.am-sources-panel {
+  scroll-margin-top: 120px;
 }
 .am-group {
   margin-top: 16px;
