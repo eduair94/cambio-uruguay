@@ -738,6 +738,12 @@ slot machine.
   as cut off. A label that has to align with the paragraph above it uses `cu-btn-flush`
   (`legacy-vuetify.css`): the padding stays and a negative start margin moves the box.
   `scripts/btn-overflow-audit.mjs` reports the breach as `FLUSH`.
+- **Disabled:** a filled button that is off is neutral (12% ink fill, 60% ink label), never a pale
+  Action Blue. One that is loading keeps its colour. Defined once in `legacy-vuetify.css`.
+- **Options (segmented control):** `<VBtnToggle color="primary" class="cu-btn-grid">`: one 1px frame at
+  8px radius, equal cells divided by a hairline, 44px tall, sentence case, the chosen one filled
+  (22% Action Blue) with link ink. It takes as many rows as it needs. A compact strip in a toolbar stays
+  a plain `VBtnToggle`, which wraps on its own; never add `flex-wrap` or a height to one by hand.
 
 ### Chips
 

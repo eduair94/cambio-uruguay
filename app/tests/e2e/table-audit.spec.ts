@@ -1,7 +1,8 @@
-import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
-import { dirname, join, relative } from 'node:path'
+import { mkdirSync, writeFileSync } from 'node:fs'
+import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { expect, test, type Page } from '@playwright/test'
+import { staticRoutes } from './staticRoutes'
 
 // Ninguna tabla se desliza de costado en el teléfono. Nunca (regla del dueño, 2026-11-30).
 //
@@ -20,39 +21,13 @@ import { expect, test, type Page } from '@playwright/test'
 // mirar el aspecto después de un barrido (workflow E2E, entrada `shots`).
 
 const here = dirname(fileURLToPath(import.meta.url))
-const PAGES = join(here, '..', '..', 'pages')
 const SHOTS = process.env.TABLE_AUDIT_SHOTS === '1'
 const OUT = join(here, '..', '..', 'test-results', 'table-audit')
 
 const HAS_TABLE = /<(?:VTable|VDataTable|VDataTableServer|DataTableTools|table)\b/
 
-// Páginas que piden sesión o son de administración: sin sesión no dibujan la tabla.
-const SKIP = /^\/(?:estadisticas-|cuenta(?:\/|$)|admin(?:\/|$)|analiticas$|widget$)/
-
 /** Rutas con una tabla que se desliza a propósito, con el motivo. Hoy ninguna. */
 const KEEP: Readonly<Record<string, string>> = {}
-
-function staticRoutes(dir: string, out: string[] = []): string[] {
-  for (const entry of readdirSync(dir, { withFileTypes: true })) {
-    if (entry.name.includes('[')) continue
-    const full = join(dir, entry.name)
-    if (entry.isDirectory()) {
-      staticRoutes(full, out)
-      continue
-    }
-    if (!entry.name.endsWith('.vue')) continue
-    if (!HAS_TABLE.test(readFileSync(full, 'utf8'))) continue
-    const route =
-      '/' +
-      relative(PAGES, full)
-        .split('\\')
-        .join('/')
-        .replace(/\.vue$/, '')
-        .replace(/(?:^|\/)index$/, '')
-    if (!SKIP.test(route)) out.push(route === '/' ? route : route.replace(/\/$/, ''))
-  }
-  return out.sort()
-}
 
 function fileName(route: string): string {
   return route.slice(1).split('/').join('__') || 'home'
@@ -110,7 +85,7 @@ async function shoot(page: Page, route: string, width: number) {
   }
 }
 
-const routes = staticRoutes(PAGES)
+const routes = staticRoutes(HAS_TABLE)
 
 test.setTimeout(120_000)
 

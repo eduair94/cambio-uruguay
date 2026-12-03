@@ -78,13 +78,11 @@
               <VBtnToggle
                 v-model="store.settings.regime"
                 mandatory
-                density="comfortable"
-                variant="outlined"
-                divided
                 color="primary"
+                class="cu-btn-grid"
               >
-                <VBtn value="courier" size="small">{{ t('importCart.settings.courier') }}</VBtn>
-                <VBtn value="general" size="small">{{ t('importCart.settings.general') }}</VBtn>
+                <VBtn value="courier">{{ t('importCart.settings.courier') }}</VBtn>
+                <VBtn value="general">{{ t('importCart.settings.general') }}</VBtn>
               </VBtnToggle>
             </div>
 
@@ -97,13 +95,11 @@
                 <VBtnToggle
                   v-model="store.settings.origin"
                   mandatory
-                  density="comfortable"
-                  variant="outlined"
-                  divided
                   color="primary"
+                  class="cu-btn-grid"
                 >
-                  <VBtn value="usa" size="small">{{ t('importCart.settings.usa') }}</VBtn>
-                  <VBtn value="other" size="small">{{ t('importCart.settings.otherOrigin') }}</VBtn>
+                  <VBtn value="usa">{{ t('importCart.settings.usa') }}</VBtn>
+                  <VBtn value="other">{{ t('importCart.settings.otherOrigin') }}</VBtn>
                 </VBtnToggle>
               </div>
 
