@@ -6,12 +6,19 @@
 // agree on one fuel is a model sold with that fuel only. The same rule as the body type
 // (./bodyType.ts): votes come ONLY from the structured label, never from what prose said, so a
 // guess cannot teach the model a fuel and come back multiplied.
-import { engineOf } from "./normalize";
+import { engineOf, fuelFromText } from "./normalize";
 import type { CarFuel, CarListing } from "./types";
 
 export const FUEL_MIN_ADVERTS = 8;
 /** Stricter than the body's 90 %: a model with both a hybrid and a petrol version must not get one. */
 export const FUEL_MIN_SHARE = 0.95;
+/**
+ * Before this year an "electric" label needs a second sign: the title saying so or a model sold mostly
+ * electric. On 2026-12-03 a March 1.6 and a Sentra of 2014 (ML's own label, ticked wrong by the seller),
+ * a 206 of 2008 and a Corolla of 1998 were the electric cars that headed the order by running cost.
+ * From this year on the real ones (2008e, e-208, Kangoo) share their model with hundreds on nafta.
+ */
+export const ELECTRIC_LABEL_TRUSTED_FROM = 2018;
 
 export function attachModelFuel<T extends CarListing>(listings: readonly T[]): T[] {
   const votes = new Map<string, Map<CarFuel, number>>();
@@ -22,18 +29,25 @@ export function attachModelFuel<T extends CarListing>(listings: readonly T[]): T
     votes.set(listing.marketSlug, byFuel);
   }
   const dominant = new Map<string, CarFuel>();
+  const mostlyBurns = new Set<string>();
   for (const [slug, byFuel] of votes) {
     const total = [...byFuel.values()].reduce((sum, count) => sum + count, 0);
     if (total < FUEL_MIN_ADVERTS) continue;
+    if ((byFuel.get("electrico") ?? 0) / total < 0.5) mostlyBurns.add(slug);
     const [top] = [...byFuel].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
     if (top && top[1] / total >= FUEL_MIN_SHARE) dominant.set(slug, top[0]);
   }
   return listings.map(listing => {
     const fuel = dominant.get(listing.marketSlug);
+    if (
+      listing.fuel === "electrico" && listing.year < ELECTRIC_LABEL_TRUSTED_FROM &&
+      mostlyBurns.has(listing.marketSlug) && fuelFromText(listing.title) !== "electrico"
+    )
+      return { ...listing, fuel: fuel ?? fuelFromText(listing.title), engine: engineOf(listing.title) };
     if (!fuel || listing.fuel === fuel) return listing;
     // "Eléctrico" read from prose against a model that only burns fuel: fb-1185847877272541, a
     // "BYD S1 automática" whose description states a 1.5 engine, sat in the electric filter next
-    // to twelve ML BYD S1 1.5 on nafta. Mercado Libre's own label is never overruled.
+    // to twelve ML BYD S1 1.5 on nafta. Mercado Libre's own label is not overruled here.
     if (listing.fuel === "electrico" && fuel !== "electrico" && listing.source !== "mercadolibre" && listing.engine === "EV")
       return { ...listing, fuel, engine: engineOf(`${listing.title} ${listing.specText ?? ""}`.trim()) };
     if (listing.fuel) return listing;
