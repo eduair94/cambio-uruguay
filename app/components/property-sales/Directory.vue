@@ -204,6 +204,7 @@
                 :area-basis="query.areaBasis"
                 :compareable="savedOnly"
                 :compared="compared.includes(item.key)"
+                preview
                 @compare="toggleCompare"
                 @preview="openPreview"
               />
@@ -925,6 +926,7 @@ defineOgImageComponent('Cambio', { title: t('title'), description: t('seoDescrip
   }
   .sales-directory__grid {
     grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
   }
   .sales-directory__result-head h2 {
     font-size: 1rem;

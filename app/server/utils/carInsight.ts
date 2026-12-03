@@ -7,11 +7,13 @@
 //    del snapshot de mercado que la página sabe mostrar sola.
 //  * Todo el análisis tiene un tope de tiempo. La ficha es el aviso; esto es lo de abajo.
 import {
+  buildCarCosts,
   buildCarInsight,
   CAR_INSIGHT_BAND_FLOOR,
   CAR_INSIGHT_PRICE_STRETCH,
   type CarInsight,
   type CarInsightBandRow,
+  type CarInsightCosts,
 } from '../../utils/carInsight'
 import type { PublicCarListing, PublicCarMarketSnapshot } from '../../utils/carsPublic'
 import { CarCatalogModel } from '../models/CarCatalog'
@@ -59,6 +61,11 @@ function bandRow(doc: Record<string, unknown>): CarInsightBandRow {
     currencyInferred: doc.currencyInferred === true,
   }
 }
+
+const insightFuel = (fuel: Awaited<ReturnType<typeof loadCarFuelPrices>>) =>
+  fuel?.latest?.super95 != null && fuel.latest.gasoil50s != null
+    ? { super95: fuel.latest.super95, gasoil50s: fuel.latest.gasoil50s, asOf: fuel.asOf }
+    : null
 
 async function readCarInsight(
   car: PublicCarListing,
@@ -122,10 +129,23 @@ async function readCarInsight(
     market,
     report,
     advisor,
-    fuel:
-      fuel?.latest?.super95 != null && fuel.latest.gasoil50s != null
-        ? { super95: fuel.latest.super95, gasoil50s: fuel.latest.gasoil50s, asOf: fuel.asOf }
-        : null,
+    fuel: insightFuel(fuel),
+  })
+}
+
+/**
+ * Sólo lo que cuesta tenerlo, para el desglose que abre la tarjeta: dos lecturas con caché, sin los pares ni
+ * las alternativas del análisis de la ficha.
+ */
+export async function loadCarCosts(car: PublicCarListing): Promise<CarInsightCosts | null> {
+  const [advisor, fuel] = await Promise.all([loadCarAdvisor(), loadCarFuelPrices()])
+  return buildCarCosts({
+    car,
+    market: null,
+    advisor,
+    usdUyu: advisor?.usdUyu ?? null,
+    fuel: insightFuel(fuel),
+    annualDrop: null,
   })
 }
 

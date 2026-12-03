@@ -248,26 +248,14 @@
     <!-- Related -->
     <section class="mb-12">
       <h2 class="text-h6 font-weight-bold mb-3">Seguir por acá</h2>
-      <div class="d-flex flex-wrap ga-2">
-        <VBtn :to="localePath('/salir-del-clearing')" variant="tonal" size="small">
-          Salir del clearing
-        </VBtn>
-        <VBtn :to="localePath('/saldar-deudas-uruguay')" variant="tonal" size="small">
-          Negociar y saldar deudas
-        </VBtn>
-        <VBtn :to="localePath('/prestamos-p2p-uruguay')" variant="tonal" size="small">
-          Préstamos entre personas
-        </VBtn>
-        <VBtn :to="localePath('/ley-de-usura-uruguay')" variant="tonal" size="small">
-          Ley de usura: los seis topes
-        </VBtn>
-        <VBtn :to="localePath('/limite-de-efectivo-uruguay')" variant="tonal" size="small">
-          Límite de efectivo
-        </VBtn>
-        <VBtn :to="localePath('/a-quien-le-reclamo-uruguay')" variant="tonal" size="small">
-          A quién le reclamo
-        </VBtn>
-      </div>
+      <RowList>
+        <RowItem :to="localePath('/salir-del-clearing')"> Salir del clearing </RowItem>
+        <RowItem :to="localePath('/saldar-deudas-uruguay')"> Negociar y saldar deudas </RowItem>
+        <RowItem :to="localePath('/prestamos-p2p-uruguay')"> Préstamos entre personas </RowItem>
+        <RowItem :to="localePath('/ley-de-usura-uruguay')"> Ley de usura: los seis topes </RowItem>
+        <RowItem :to="localePath('/limite-de-efectivo-uruguay')"> Límite de efectivo </RowItem>
+        <RowItem :to="localePath('/a-quien-le-reclamo-uruguay')"> A quién le reclamo </RowItem>
+      </RowList>
     </section>
 
     <!-- Sources -->

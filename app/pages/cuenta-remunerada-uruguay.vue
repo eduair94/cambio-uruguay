@@ -778,26 +778,26 @@
     </VCard>
 
     <!-- Related -->
-    <VCard variant="flat" class="pa-4 pa-sm-5 mb-5">
+    <section class="mb-8">
       <h2 class="text-subtitle-1 font-weight-bold mb-3">Seguí leyendo</h2>
-      <div class="d-flex flex-wrap ga-2">
-        <VBtn :to="localePath('/tarjetas-de-debito-uruguay')" variant="tonal" size="small">
-          <VIcon start size="small">mdi-credit-card-outline</VIcon>Tarjetas de débito (tier list)
-        </VBtn>
-        <VBtn :to="localePath('/inversiones-uruguay')" variant="tonal" size="small">
-          <VIcon start size="small">mdi-chart-areaspline</VIcon>Dónde invertir en Uruguay
-        </VBtn>
-        <VBtn :to="localePath('/impuestos-inversiones-uruguay')" variant="tonal" size="small">
-          <VIcon start size="small">mdi-file-percent-outline</VIcon>Impuestos de inversiones
-        </VBtn>
-        <VBtn :to="localePath('/mejores-bancos-uruguay')" variant="tonal" size="small">
-          <VIcon start size="small">mdi-bank-outline</VIcon>Mejores bancos
-        </VBtn>
-        <VBtn :to="localePath('/salud-financiera')" variant="tonal" size="small">
-          <VIcon start size="small">mdi-heart-pulse</VIcon>Salud financiera
-        </VBtn>
-      </div>
-    </VCard>
+      <RowList>
+        <RowItem :to="localePath('/tarjetas-de-debito-uruguay')" icon="mdi-credit-card-outline">
+          Tarjetas de débito (tier list)
+        </RowItem>
+        <RowItem :to="localePath('/inversiones-uruguay')" icon="mdi-chart-areaspline">
+          Dónde invertir en Uruguay
+        </RowItem>
+        <RowItem :to="localePath('/impuestos-inversiones-uruguay')" icon="mdi-file-percent-outline">
+          Impuestos de inversiones
+        </RowItem>
+        <RowItem :to="localePath('/mejores-bancos-uruguay')" icon="mdi-bank-outline">
+          Mejores bancos
+        </RowItem>
+        <RowItem :to="localePath('/salud-financiera')" icon="mdi-heart-pulse">
+          Salud financiera
+        </RowItem>
+      </RowList>
+    </section>
 
     <!-- Sources -->
     <VCard variant="flat" class="pa-4 pa-sm-5">

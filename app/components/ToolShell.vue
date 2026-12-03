@@ -152,7 +152,7 @@
         Mirá el precio de compra y venta en más de 40 casas de cambio de Uruguay, actualizado en
         tiempo real.
       </p>
-      <div class="d-flex justify-center flex-wrap ga-2">
+      <div class="d-flex justify-center flex-wrap ga-2 cu-actions">
         <VBtn :to="localePath('/')" color="primary" variant="elevated">
           <VIcon start>mdi-chart-line</VIcon>
           Ver cotizaciones

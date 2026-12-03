@@ -252,7 +252,7 @@
             <p class="text-body-2 text-grey-lighten-1 mb-4">
               {{ $t('cotizacion.ctaText') }}
             </p>
-            <div class="d-flex justify-center flex-wrap ga-2">
+            <div class="d-flex justify-center flex-wrap ga-2 cu-actions">
               <v-btn :to="localePath('/')" color="primary" variant="elevated">
                 <v-icon start>mdi-chart-line</v-icon>
                 {{ $t('cotizacion.ctaButton') }}

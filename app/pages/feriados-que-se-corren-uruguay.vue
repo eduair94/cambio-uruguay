@@ -143,21 +143,15 @@
           los feriados de 2027 y sus seis fines de semana largos </NuxtLink
         >.
       </p>
-      <div class="d-flex flex-wrap ga-2">
-        <VBtn
-          :to="localePath('/casas-de-cambio-abiertas-fin-de-semana')"
-          variant="tonal"
-          size="small"
-        >
+      <RowList>
+        <RowItem :to="localePath('/casas-de-cambio-abiertas-fin-de-semana')">
           Casas abiertas fin de semana
-        </VBtn>
-        <VBtn :to="localePath('/sucursal')" variant="tonal" size="small">
-          Horarios por sucursal
-        </VBtn>
-        <VBtn :to="localePath('/casa-de-cambio-cerca-de-mi')" variant="tonal" size="small">
+        </RowItem>
+        <RowItem :to="localePath('/sucursal')"> Horarios por sucursal </RowItem>
+        <RowItem :to="localePath('/casa-de-cambio-cerca-de-mi')">
           Casa de cambio cerca mío
-        </VBtn>
-      </div>
+        </RowItem>
+      </RowList>
     </section>
 
     <!-- La unidad intermedia, antes de las preguntas: mismo corte que FaqSection (ver

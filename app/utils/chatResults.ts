@@ -21,7 +21,7 @@ export interface ToolCallRecord {
   isError?: boolean
 }
 
-export type CardVertical = 'alquiler' | 'auto' | 'producto' | 'oportunidad'
+export type CardVertical = 'alquiler' | 'auto' | 'computadora' | 'producto' | 'oportunidad'
 export type BadgeTone = 'good' | 'info' | 'warn'
 
 export interface ResultCard {
@@ -289,6 +289,39 @@ function carCard(c: Record<string, unknown>): ResultCard | null {
   }
 }
 
+function computerCard(c: Record<string, unknown>): ResultCard | null {
+  const url = safeUrl(c.siteUrl) ?? safeUrl(c.listingUrl)
+  const id = str(c.key) ?? url
+  if (!url || !id) return null
+  const priceUsd = num(c.priceUsd)
+  const ram = num(c.ramGb)
+  const saving = num(obj(c.opportunity)?.savingsPct)
+  const badges: ResultCard['badges'] = []
+  if (saving) badges.push({ label: `${pctLabel(saving)} bajo su referencia`, tone: 'good' })
+  if (Array.isArray(c.declaredFaults) && c.declaredFaults.length)
+    badges.push({ label: 'Falla declarada', tone: 'warn' })
+  if (c.currencyInferred === true) badges.push({ label: 'Moneda deducida', tone: 'warn' })
+  return {
+    id,
+    vertical: 'computadora',
+    title: calmTitle(str(c.title) ?? 'Computadora usada'),
+    image: safeImage(c.image),
+    price: priceUsd !== undefined ? money(priceUsd, 'USD') : 'Precio sin publicar',
+    priceCaption: str(c.listedAs) ? `Publicada en ${str(c.listedAs)}` : undefined,
+    facts: [
+      str(c.cpu) ?? '',
+      ram === undefined ? '' : `${int.format(ram)} GB de RAM`,
+      str(c.storage) ?? '',
+      str(c.gpu) ?? '',
+    ].filter(Boolean),
+    place: str(c.place),
+    badges,
+    url,
+    source: str(c.source),
+    mentioned: false,
+  }
+}
+
 function productCard(p: Record<string, unknown>): ResultCard | null {
   const url = safeUrl(p.siteUrl)
   const name = str(p.name)
@@ -358,6 +391,7 @@ function opportunityCard(o: Record<string, unknown>): ResultCard | null {
 const CARD_TITLES: Record<CardVertical, string> = {
   alquiler: 'Alquileres',
   auto: 'Autos',
+  computadora: 'Computadoras',
   producto: 'Productos',
   oportunidad: 'Oportunidades',
 }
@@ -480,6 +514,25 @@ function readTool(acc: Collected, call: ToolCallRecord) {
     case 'get_car': {
       const main = obj(data.car)
       addCards(acc, 'auto', [main ? carCard(main) : null, ...list(data.similar).map(carCard)])
+      break
+    }
+    case 'recommend_used_computer':
+    case 'search_used_computers':
+    case 'find_computer_opportunities':
+      addCards(
+        acc,
+        'computadora',
+        list(data.items).map(computerCard),
+        num(data.total),
+        str(data.siteUrl)
+      )
+      break
+    case 'get_used_computer': {
+      const main = obj(data.computer)
+      addCards(acc, 'computadora', [
+        main ? computerCard(main) : null,
+        ...list(data.similar).map(computerCard),
+      ])
       break
     }
     case 'search_products':
@@ -689,6 +742,11 @@ const FOLLOW_UPS: Record<string, string[]> = {
     '¿Alguno bajó de precio?',
     'Mostrame sólo automáticos',
   ],
+  computadora: [
+    '¿Cuál me conviene más y por qué?',
+    '¿Qué reviso antes de pagarla?',
+    'Mostrame opciones más baratas',
+  ],
   producto: ['¿Hay usados más baratos?', '¿Es confiable la tienda más barata?'],
   rates: ['¿Cómo vino este mes?', '¿Y el euro?', '¿Cuánto me dan por 500 dólares?'],
   series: ['¿Cómo está hoy en las demás casas?'],
@@ -734,11 +792,12 @@ export interface ChatStep {
   state: 'running' | 'done' | 'error'
 }
 
-export type ToolFamily = 'alquileres' | 'autos' | 'productos' | 'cambio' | 'sitio'
+export type ToolFamily = 'alquileres' | 'autos' | 'computadoras' | 'productos' | 'cambio' | 'sitio'
 
 /** Which part of the site a tool reads: it picks the icon of its step. */
 export function toolFamily(name: string): ToolFamily {
   if (/rental|propert|neighborhood|fair_rent|geocode/.test(name)) return 'alquileres'
+  if (/computer/.test(name)) return 'computadoras'
   if (/car/.test(name)) return 'autos'
   if (/product|home_setup|store|supermarket|directories/.test(name)) return 'productos'
   if (/site|read_page|sections/.test(name)) return 'sitio'
@@ -748,6 +807,7 @@ export function toolFamily(name: string): ToolFamily {
 export const FAMILY_ICON: Record<ToolFamily, string> = {
   alquileres: 'mdi-home-city-outline',
   autos: 'mdi-car-outline',
+  computadoras: 'mdi-laptop',
   productos: 'mdi-shopping-outline',
   cambio: 'mdi-swap-horizontal',
   sitio: 'mdi-compass-outline',

@@ -1,5 +1,5 @@
 <template>
-  <article class="car-card" :data-car-key="car.key">
+  <article class="car-card" :class="{ 'car-card--row': row }" :data-car-key="car.key">
     <!--
       Con `quickView`, tocar la foto abre la vista rápida (galería y datos, comp aprobado el
       2026-12-02) y el título sigue llevando a la ficha. El enlace a la ficha queda en el href: un
@@ -37,8 +37,13 @@
       </a>
     </NuxtLink>
     <div class="car-card__body">
-      <div v-if="car.opportunity || car.priceDrop || car.flags.length" class="car-card__badges">
-        <span v-if="car.opportunity" class="car-badge car-badge--deal">
+      <!-- `lead`: el dato que manda en esa lista; ocupa el lugar de la etiqueta «N % bajo la mediana». -->
+      <slot name="lead" />
+      <div
+        v-if="(car.opportunity && !$slots.lead) || car.priceDrop || car.flags.length"
+        class="car-card__badges"
+      >
+        <span v-if="car.opportunity && !$slots.lead" class="car-badge car-badge--deal">
           {{ carPercent(car.opportunity.gap) }} bajo la mediana
         </span>
         <span v-if="car.priceDrop" class="car-badge car-badge--drop">
@@ -104,10 +109,15 @@
     </div>
     <CarsMonthlyCost
       v-if="car.ownership"
-      :ownership="car.ownership"
+      :car="car"
       :preference="costs"
+      :adjustable="adjustCosts"
       class="car-card__cost"
+      @use="emit('use-costs', $event)"
     />
+    <div v-if="$slots.details" class="car-card__details">
+      <slot name="details" />
+    </div>
   </article>
 </template>
 
@@ -138,10 +148,14 @@ const props = withDefaults(
     quickView?: boolean
     /** Kilómetros y cobertura con que se mira el costo de tenerlo. */
     costs?: CarCostPreference
+    /** La lista sabe mirarse entera con otro seguro u otros kilómetros (`use-costs`). */
+    adjustCosts?: boolean
+    /** Fila con foto 4:3 a la izquierda en todos los anchos; sin esto, tarjeta desde 600 px. */
+    row?: boolean
   }>(),
-  { quickView: false, costs: () => CAR_COST_DEFAULT }
+  { quickView: false, costs: () => CAR_COST_DEFAULT, adjustCosts: false, row: false }
 )
-const emit = defineEmits<{ 'quick-view': [] }>()
+const emit = defineEmits<{ 'quick-view': []; 'use-costs': [preference: CarCostPreference] }>()
 const router = useRouter()
 
 /** Un toque común abre la vista rápida; Ctrl, Shift, Cmd o el botón del medio, la ficha. */
@@ -210,6 +224,13 @@ const place = computed(() =>
 /* En la fila de mobile ocupa las dos columnas: son dos renglones cortos que no entran al lado de la foto. */
 .car-card__cost {
   grid-column: 1 / -1;
+}
+/* Encima del enlace que cubre la ficha: lo que hay adentro se toca. */
+.car-card__details {
+  position: relative;
+  z-index: 1;
+  grid-column: 1 / -1;
+  min-width: 0;
 }
 .car-card__photo {
   position: relative;
@@ -485,6 +506,31 @@ const place = computed(() =>
   .car-card__listed {
     display: block;
     overflow: visible;
+  }
+}
+
+/* `row`: la fila de mobile en todos los anchos, con la misma foto 4:3. Va después de la media de
+   600 px para ganarle. El alto es el suyo: abrir el detalle de una no estira a la vecina. */
+.car-card--row {
+  height: auto;
+}
+@media (min-width: 600px) {
+  .car-card--row {
+    display: grid;
+    grid-template-columns: 200px minmax(0, 1fr);
+    align-items: start;
+    gap: 16px;
+    padding: 16px;
+  }
+  .car-card--row .car-card__photo {
+    aspect-ratio: 4 / 3;
+    border-radius: 8px;
+  }
+  .car-card--row .car-card__body {
+    padding: 0;
+  }
+  .car-card--row .car-card__cost {
+    margin: 0;
   }
 }
 </style>

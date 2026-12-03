@@ -11,7 +11,7 @@
         registros de la API sin poner nombres. Si querés lo mismo en tu sitio, el widget y la API
         son gratis y sin registro.
       </p>
-      <div class="d-flex flex-wrap ga-2">
+      <div class="d-flex flex-wrap ga-2 cu-actions">
         <VBtn
           :to="localePath('/herramientas/widget-dolar')"
           color="primary"

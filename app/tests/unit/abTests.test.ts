@@ -163,12 +163,12 @@ describe('utils/abTests', () => {
   it('lee las marcas del <html> y arma las propiedades de GA4', () => {
     const marks: Record<string, string> = {
       'data-ab-jubilaciones': 'b',
-      'data-ab-alquiler-tarjeta': 'a',
-      'data-ab-seguimiento': 'x',
+      'data-ab-seguimiento': 'a',
+      'data-ab-cerrado': 'b',
     }
     const assigned = abAssignments({ getAttribute: name => marks[name] ?? null })
-    expect(assigned).toEqual({ jubilaciones: 'b', 'alquiler-tarjeta': 'a' })
-    expect(abProperties(assigned)).toEqual({ ab_jubilaciones: 'b', ab_alquiler_tarjeta: 'a' })
+    expect(assigned).toEqual({ jubilaciones: 'b', seguimiento: 'a' })
+    expect(abProperties(assigned)).toEqual({ ab_jubilaciones: 'b', ab_seguimiento: 'a' })
   })
 
   it('`npm run ab_report` (raíz) lee el registro como texto con esta forma', () => {

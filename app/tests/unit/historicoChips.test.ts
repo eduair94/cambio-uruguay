@@ -87,34 +87,24 @@ describe('historico detail: chips', () => {
     expect(offenders).toEqual([])
   })
 
-  it('keeps the glass look on the header chips only, with white text', () => {
-    const rule = rules.find(r => r.scoped && r.selectors.includes('.hero-chip'))
-    expect(rule).toBeDefined()
-    expect(rule!.body).toMatch(/background:\s*rgba\(255,\s*255,\s*255,\s*0\.15\)\s*!important/)
-    // The tonal chip's colour comes from `.text-secondary` / `.text-accent`, both !important.
-    expect(rule!.body).toMatch(/color:\s*#fff\s*!important/)
-  })
-
-  it('marks exactly the two header chips with hero-chip', () => {
-    const chips = all.filter(el => isTag(el, 'vchip'))
-    const hero = chips.filter(el => classes(el).includes('hero-chip'))
-    expect(hero.map(el => attr(el, 'color'))).toEqual(['secondary', 'accent'])
-  })
-
-  it('leaves the table chips (buy, sell, type) without hero-chip', () => {
+  it('the table chips (buy, sell, type) are three, and the rest are the department links', () => {
     const table = all.find(el => isTag(el, 'vdatatable'))
     expect(table).toBeDefined()
     const tableChips = inside(table!).filter(el => isTag(el, 'vchip'))
     expect(tableChips.length).toBe(3)
-    for (const chip of tableChips) expect(classes(chip)).not.toContain('hero-chip')
+    const others = all.filter(el => isTag(el, 'vchip') && !tableChips.includes(el))
+    expect(others.map(el => attr(el, 'class'))).toEqual(['cu-hist__dept'])
   })
 })
 
-describe('historico detail: names for the period select and the chart', () => {
-  it('the period select has an accessible name', () => {
-    const selects = all.filter(el => isTag(el, 'vselect'))
-    expect(selects.length).toBe(1)
-    expect(attr(selects[0]!, 'aria-label')).toBe('Período de análisis')
+describe('historico detail: names for the option groups and the chart', () => {
+  it('every option group (price, period, chart type) has an accessible name', () => {
+    const groups = all.filter(el => isTag(el, 'vbtntoggle'))
+    expect(groups.map(el => bound(el, 'aria-label'))).toEqual([
+      "tx('pickSeries')",
+      "tx('period.label')",
+      "tx('chartType')",
+    ])
   })
 
   it('the canvas (Line and Bar) carries the name, the wrapper has no role', () => {
@@ -137,24 +127,40 @@ describe('historico detail: names for the period select and the chart', () => {
 })
 
 describe('historico detail: phone layout', () => {
-  it('the chart title text sits in a wrapping span (v-card-title is nowrap)', () => {
-    const chartBlock = all.find(el => el.tag === 'Line')
-    expect(chartBlock).toBeDefined()
-    const titles = all.filter(el => isTag(el, 'vcardtitle'))
-    const chartTitle = titles.find(t => inside(t).some(el => isTag(el, 'vbtntoggle')))
-    expect(chartTitle).toBeDefined()
-    const span = chartTitle!.children.find(
-      (c: any) => c.type === ELEMENT && c.tag === 'span' && classes(c).includes('text-wrap')
-    )
-    expect(span).toBeDefined()
-    // no loose text or interpolation left directly in the title
-    const loose = chartTitle!.children.filter(
-      (c: any) => (c.type === 2 && c.content.trim()) || c.type === 5
-    )
-    expect(loose).toEqual([])
+  it('the chart is the first thing of the first tab, right after the period', () => {
+    const panel = all.find(el => attr(el, 'id') === 'historico')
+    expect(panel).toBeDefined()
+    const order = inside(panel!).map(el => el.tag)
+    expect(order.indexOf('VBtnToggle')).toBe(0)
+    expect(order.indexOf('Line')).toBeLessThan(order.indexOf('VAlert'))
   })
 
-  it('the source buttons share one wrapping row instead of a full-width column', () => {
+  it('the canvas is out of the flow, so the column can shrink when the ad rail appears', () => {
+    const rule = rules.find(r =>
+      r.selectors.some(sel => /^\.chart-container > :deep\(canvas\)$/.test(sel))
+    )
+    expect(rule?.body).toMatch(/position:\s*absolute/)
+  })
+
+  it('the branches tab has its own h2, like «Cómo cambiar»', () => {
+    const panel = all.find(el => attr(el, 'id') === 'sucursales')
+    expect(panel).toBeDefined()
+    const heading = inside(panel!).find(el => el.tag === 'h2')
+    expect(heading).toBeDefined()
+    expect(attr(panel!, 'aria-labelledby')).toBe(attr(heading!, 'id'))
+  })
+
+  it('every tab panel ships in the server HTML and can be reached by an anchor', () => {
+    const items = all.filter(el => isTag(el, 'vtabswindowitem'))
+    expect(items.map(el => attr(el, 'value'))).toEqual(['historico', 'como', 'sucursales'])
+    for (const item of items) {
+      expect(item.props.some(prop => prop.name === 'eager')).toBe(true)
+      const owner = inside(item).map(el => attr(el, 'data-history-tab'))
+      expect(owner.filter(Boolean)).toEqual([attr(item, 'value')])
+    }
+  })
+
+  it('the BCU source button sits in a wrapping row instead of a full-width column', () => {
     const rows = all.filter(el =>
       inside(el).some(
         c => isTag(c, 'vbtn') && (bound(c, 'href') ?? '').includes('BCU_HISTORY_SOURCE')

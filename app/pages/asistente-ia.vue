@@ -103,7 +103,7 @@ const FAQ = [
   },
   {
     q: '¿De dónde saca las respuestas?',
-    a: 'De cambio-uruguay.com: el texto de sus unas 3.300 páginas (guías, herramientas, glosario y fichas), las cotizaciones del día y los directorios de alquileres, autos y productos. Las páginas se releen cada noche y cada respuesta trae el link a la página de donde sale, para que la verifiques. Si el sitio no cubre algo, te lo dice.',
+    a: 'De cambio-uruguay.com: el texto de sus unas 3.300 páginas (guías, herramientas, glosario y fichas), las cotizaciones del día y los directorios de alquileres, autos, computadoras usadas y productos. Las páginas se releen cada noche y cada respuesta trae el link a la página de donde sale, para que la verifiques. Si el sitio no cubre algo, te lo dice.',
   },
   {
     q: '¿Qué pasa con lo que escribo?',

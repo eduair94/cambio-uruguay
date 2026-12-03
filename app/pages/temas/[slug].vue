@@ -108,7 +108,7 @@
               Explorá todas las guías y temas para tomar mejores decisiones con tu dinero en
               Uruguay.
             </p>
-            <div class="d-flex justify-center flex-wrap ga-3">
+            <div class="d-flex justify-center flex-wrap ga-3 cu-actions">
               <VBtn :to="localePath('/guias')" color="primary" variant="elevated">
                 <VIcon start>mdi-book-open-variant</VIcon>
                 Ver todas las guías

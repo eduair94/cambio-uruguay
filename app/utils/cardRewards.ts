@@ -105,6 +105,12 @@ export const REWARD_RUBRIC: readonly RubricDimension[] = Object.freeze([
 export interface CardProgram {
   id: string
   name: string
+  /**
+   * El nombre del tier list: hasta dos renglones en el celular y con la palabra que distingue a la
+   * tarjeta de su hermana (Platinum, Internacional). Único; `name` sigue siendo el de la ficha, el
+   * JSON-LD y las páginas por tarjeta.
+   */
+  shortName: string
   issuer: string
   issuerType: IssuerType
   networks: CardNetwork[]
@@ -179,6 +185,7 @@ export const CARD_PROGRAMS: readonly CardProgram[] = Object.freeze([
   {
     id: 'brou-recompensa',
     name: 'BROU Recompensa Mastercard (Crédito)',
+    shortName: 'BROU Recompensa',
     issuer: 'Banco República (BROU)',
     issuerType: 'banco',
     networks: ['mastercard'],
@@ -227,6 +234,7 @@ export const CARD_PROGRAMS: readonly CardProgram[] = Object.freeze([
   {
     id: 'club-tienda-inglesa-puntos',
     name: 'Tienda Inglesa — Programa de Puntos (Puntos Card / Club Card)',
+    shortName: 'Tienda Inglesa Programa de Puntos',
     issuer:
       'Tienda Inglesa (retail); tarjeta Club Card emitida por Scotiabank Uruguay S.A. en Visa (Infinite, Platinum e Internacional), Mastercard Internacional y American Express Internacional',
     issuerType: 'retail',
@@ -276,6 +284,7 @@ export const CARD_PROGRAMS: readonly CardProgram[] = Object.freeze([
   {
     id: 'scotia-puntos',
     name: 'Scotia Puntos',
+    shortName: 'Scotia Puntos',
     issuer: 'Scotiabank Uruguay',
     issuerType: 'banco',
     networks: ['visa', 'mastercard', 'amex'],
@@ -325,6 +334,7 @@ export const CARD_PROGRAMS: readonly CardProgram[] = Object.freeze([
   {
     id: 'santander-soy-santander-puntos',
     name: 'Soy Santander (Puntos)',
+    shortName: 'Soy Santander',
     issuer: 'Banco Santander Uruguay',
     issuerType: 'banco',
     networks: ['visa', 'mastercard'],
@@ -376,6 +386,7 @@ export const CARD_PROGRAMS: readonly CardProgram[] = Object.freeze([
   {
     id: 'bbva-puntos-bbva',
     name: 'Puntos BBVA (Tarjetas de Crédito)',
+    shortName: 'Puntos BBVA',
     issuer: 'Banco Bilbao Vizcaya Argentaria (BBVA) Uruguay',
     issuerType: 'banco',
     networks: ['visa', 'mastercard'],
@@ -425,6 +436,7 @@ export const CARD_PROGRAMS: readonly CardProgram[] = Object.freeze([
   {
     id: 'bbva-comunidad-plus',
     name: 'Tarjeta de Crédito BBVA Comunidad Plus (co-brand Ta-Ta / BAS / Multi Ahorro Hogar)',
+    shortName: 'BBVA Comunidad Plus',
     issuer:
       'Banco Bilbao Vizcaya Argentaria (BBVA) Uruguay, en co-brand con GDN Uruguay (Grupo Vierci)',
     issuerType: 'banco',
@@ -472,6 +484,7 @@ export const CARD_PROGRAMS: readonly CardProgram[] = Object.freeze([
   {
     id: 'itau-volar',
     name: 'Itaú Volar (Visa/Mastercard Internacional)',
+    shortName: 'Itaú Volar Internacional',
     issuer: 'Banco Itaú Uruguay',
     issuerType: 'banco',
     networks: ['visa', 'mastercard'],
@@ -526,6 +539,7 @@ export const CARD_PROGRAMS: readonly CardProgram[] = Object.freeze([
   {
     id: 'itau-volar-platinum',
     name: 'Itaú Volar Visa Platinum',
+    shortName: 'Itaú Volar Platinum',
     issuer: 'Banco Itaú Uruguay',
     issuerType: 'banco',
     networks: ['visa'],
@@ -573,6 +587,7 @@ export const CARD_PROGRAMS: readonly CardProgram[] = Object.freeze([
   {
     id: 'itau-latam-pass-platinum',
     name: 'Itaú Visa LATAM Pass Platinum',
+    shortName: 'Itaú LATAM Pass Platinum',
     issuer: 'Banco Itaú Uruguay',
     issuerType: 'banco',
     networks: ['visa'],
@@ -623,6 +638,7 @@ export const CARD_PROGRAMS: readonly CardProgram[] = Object.freeze([
   {
     id: 'itau-volar-black',
     name: 'Itaú Volar Mastercard Black',
+    shortName: 'Itaú Volar Black',
     issuer: 'Banco Itaú Uruguay',
     issuerType: 'banco',
     networks: ['mastercard'],
@@ -670,6 +686,7 @@ export const CARD_PROGRAMS: readonly CardProgram[] = Object.freeze([
   {
     id: 'scotia-puntos-american-express',
     name: 'Tarjeta Scotia Puntos American Express (Gold / Platinum)',
+    shortName: 'Scotia Puntos American Express',
     issuer: 'Scotiabank Uruguay',
     issuerType: 'banco',
     networks: ['amex'],
@@ -720,6 +737,7 @@ export const CARD_PROGRAMS: readonly CardProgram[] = Object.freeze([
   {
     id: 'scotia-connectmiles',
     name: 'Copa ConnectMiles American Express (Clásica / Gold / Platinum)',
+    shortName: 'Copa ConnectMiles American Express',
     issuer: 'Scotiabank Uruguay',
     issuerType: 'banco',
     networks: ['amex'],
@@ -768,6 +786,7 @@ export const CARD_PROGRAMS: readonly CardProgram[] = Object.freeze([
   {
     id: 'itau-latam-pass-internacional',
     name: 'Itaú Visa LATAM Pass Internacional',
+    shortName: 'Itaú LATAM Pass Internacional',
     issuer: 'Banco Itaú Uruguay',
     issuerType: 'banco',
     networks: ['visa'],
@@ -817,6 +836,7 @@ export const CARD_PROGRAMS: readonly CardProgram[] = Object.freeze([
   {
     id: 'oca-oca-blue',
     name: 'OCA — Programa Metraje (Metros)',
+    shortName: 'OCA Metraje',
     issuer: 'OCA S.A. (Grupo Itaú Unibanco); OCA Blue emitida por OCA Dinero Electrónico S.A.',
     issuerType: 'emisor_no_bancario',
     networks: ['mastercard', 'visa'],
@@ -865,6 +885,7 @@ export const CARD_PROGRAMS: readonly CardProgram[] = Object.freeze([
   {
     id: 'scotia-club-card-tienda-inglesa',
     name: 'Club Card (co-brand Tienda Inglesa)',
+    shortName: 'Club Card Tienda Inglesa',
     issuer: 'Scotiabank Uruguay',
     issuerType: 'banco',
     networks: ['visa', 'mastercard', 'amex'],
@@ -912,6 +933,7 @@ export const CARD_PROGRAMS: readonly CardProgram[] = Object.freeze([
   {
     id: 'pronto-visa',
     name: 'Pronto! — Tarjeta Visa Pronto+ (puntos + beneficios)',
+    shortName: 'Pronto! Visa Pronto+',
     issuer: 'Pronto! (Scotiabank Uruguay)',
     issuerType: 'emisor_no_bancario',
     networks: ['visa'],
@@ -963,6 +985,7 @@ export const CARD_PROGRAMS: readonly CardProgram[] = Object.freeze([
   {
     id: 'mas-grupo-disco-sumaclub',
     name: 'Programa Más (Grupo Disco–Devoto–Géant–Fresh Market) + tarjeta Hipermás Santander',
+    shortName: 'Programa Más + Hipermás Santander',
     issuer:
       'Grupo Disco (Devoto, Disco, Géant, Fresh Market); programa de puntos gestionado con Santander (tarjeta Hipermás)',
     issuerType: 'retail',
@@ -1010,6 +1033,7 @@ export const CARD_PROGRAMS: readonly CardProgram[] = Object.freeze([
   {
     id: 'creditel-credipuntos',
     name: 'Creditel — Credipuntos',
+    shortName: 'Creditel Credipuntos',
     issuer: 'Creditel S.A. (Grupo Santander)',
     issuerType: 'emisor_no_bancario',
     networks: ['mastercard'],
@@ -1056,6 +1080,7 @@ export const CARD_PROGRAMS: readonly CardProgram[] = Object.freeze([
   {
     id: 'passcard-puntos-pass',
     name: 'PassCard — Puntos Pass',
+    shortName: 'PassCard Puntos Pass',
     issuer: 'Pass Card S.A.',
     issuerType: 'emisor_no_bancario',
     networks: ['otro'],
@@ -1104,6 +1129,7 @@ export const CARD_PROGRAMS: readonly CardProgram[] = Object.freeze([
   {
     id: 'tarjeta-anda',
     name: 'ANDA — Tarjeta de crédito ANDA + Programa Dale + Prepaga DEANDA',
+    shortName: 'Tarjeta ANDA',
     issuer: 'Asociación Nacional de Afiliados (ANDA)',
     issuerType: 'cooperativa',
     networks: ['visa', 'otro'],
@@ -1153,6 +1179,7 @@ export const CARD_PROGRAMS: readonly CardProgram[] = Object.freeze([
   {
     id: 'cabal-uruguay',
     name: 'Cabal Uruguay — Tarjeta de crédito Cabal',
+    shortName: 'Cabal Uruguay',
     issuer:
       'Cabal Uruguay; emitida por Bandes Uruguay, Credicompras, Crédito de la Casa, Crédito Valor (Grupo BBVA), Credi Yi, Edenred, Fastcred, Fucerep y Nativa',
     issuerType: 'emisor_no_bancario',
@@ -1202,6 +1229,7 @@ export const CARD_PROGRAMS: readonly CardProgram[] = Object.freeze([
   {
     id: 'tarjeta-lider',
     name: 'Tarjeta Líder / Italmundo (Platino, Oro y Plata)',
+    shortName: 'Líder / Italmundo',
     issuer: 'Italmundo (sello Líder para la variante nacional; Mastercard para la internacional)',
     issuerType: 'emisor_no_bancario',
     networks: ['mastercard'],
@@ -1250,6 +1278,7 @@ export const CARD_PROGRAMS: readonly CardProgram[] = Object.freeze([
   {
     id: 'btg-uruguay-tdc',
     name: 'Tarjetas de Crédito BTG Pactual, ex HSBC (Visa Classic, Oro e Infinite; Mastercard Platinum)',
+    shortName: 'BTG Pactual (ex HSBC)',
     issuer: 'Banco BTG Pactual Uruguay S.A. (ex HSBC Bank (Uruguay) S.A.)',
     issuerType: 'banco',
     networks: ['visa', 'mastercard'],

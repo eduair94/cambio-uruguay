@@ -137,7 +137,7 @@
       <li v-for="c in JUSTIFICATION_CAUSES" :key="c">{{ c }}</li>
     </ul>
 
-    <div class="d-flex flex-wrap ga-3 mb-6">
+    <div class="d-flex flex-wrap ga-3 mb-6 cu-actions">
       <VBtn
         href="https://www.bps.gub.uy/24209/elecciones-de-directores-sociales-2026.html"
         target="_blank"

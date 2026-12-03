@@ -731,7 +731,7 @@ useHead(() => ({
       <div class="rental-page__unavailable-text">
         <p>{{ t(failureCode === 404 ? 'unavailableHint' : 'unavailableRetry') }}</p>
         <VBtn v-if="failureCode !== 404" color="primary" @click="refresh()">{{ t('retry') }}</VBtn>
-        <div v-else class="rental-page__gone-links">
+        <div v-else class="rental-page__gone-links cu-actions">
           <VBtn v-if="goneBrowse" color="primary" :to="goneBrowse.path">{{
             t('goneBrowse', { name: goneBrowse.label })
           }}</VBtn>
@@ -965,6 +965,14 @@ useHead(() => ({
           </div>
           <PropertyNearbyServices operation="rent" :property-key="property.key" />
           <RentalsZoneServicesPanel v-if="property.officialZone" :zone="property.officialZone" />
+          <RentalsZoneBars
+            class="rental-page__zone-bars"
+            :place="{
+              zone: property.officialZone?.zone,
+              department: property.department,
+              neighborhood: property.neighborhood,
+            }"
+          />
         </section>
         <section
           v-if="market?.status !== 'not_comparable'"
@@ -1469,6 +1477,9 @@ useHead(() => ({
 }
 .rental-page__heading-text {
   min-width: 0;
+}
+.rental-page__zone-bars {
+  margin-top: 16px;
 }
 .rental-page__zone {
   font-size: 0.8rem;

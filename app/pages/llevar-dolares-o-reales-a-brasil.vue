@@ -12,7 +12,7 @@
         respuesta numérica, y cambia sola cada 20 minutos.
       </p>
       <p v-if="verdict" class="hero-verdict text-body-1 font-weight-medium mb-4">{{ verdict }}</p>
-      <div class="d-flex flex-wrap ga-2">
+      <div class="d-flex flex-wrap ga-2 cu-actions">
         <VBtn
           color="white"
           variant="flat"

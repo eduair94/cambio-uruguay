@@ -12,7 +12,7 @@
         <strong>servidor MCP</strong> para que un asistente de IA consulte todo eso solo. Sin
         registro, sin clave y con CORS abierto.
       </p>
-      <div class="d-flex flex-wrap ga-2">
+      <div class="d-flex flex-wrap ga-2 cu-actions">
         <VBtn
           color="white"
           variant="flat"
@@ -179,7 +179,7 @@
           </ul>
         </CollapsibleSection>
         <pre class="codeblock"><code>curl "{{ SITE }}{{ endpoint.ejemplo }}"</code></pre>
-        <div class="d-flex flex-wrap ga-2 mt-2">
+        <div class="d-flex flex-wrap ga-2 mt-2 cu-actions">
           <VBtn
             size="small"
             variant="tonal"
@@ -207,16 +207,18 @@
       <h2 id="mcp" class="section-heading mb-3">Para asistentes de IA: el servidor MCP</h2>
       <p class="text-body-1 mb-3">
         El mismo contenido, pero para que lo use un asistente (Claude, ChatGPT, Cursor, VS Code…):
-        <strong>29 herramientas</strong> que buscan alquileres con filtros y cercanía, ordenan
-        viviendas según el hogar, comparan autos usados contra su mercado, leen cotizaciones y
-        responden con cualquier página del sitio. Es público y no pide clave.
+        <strong>{{ AI_TOOL_COUNT }} herramientas</strong> que buscan alquileres con filtros y
+        cercanía, ordenan viviendas según el hogar, comparan autos usados contra su mercado,
+        recomiendan una computadora usada, leen cotizaciones y responden con cualquier página del
+        sitio. Es público y no pide clave.
       </p>
       <pre class="codeblock mb-3"><code>{{ OPEN_DATA_MCP }}            todo
 {{ OPEN_DATA_MCP }}/alquileres alquileres y barrios
 {{ OPEN_DATA_MCP }}/autos      autos usados
+{{ OPEN_DATA_MCP }}/computadoras computadoras usadas
 {{ OPEN_DATA_MCP }}/cambio     cotizaciones
 {{ OPEN_DATA_MCP }}/sitio      todo el sitio</code></pre>
-      <div class="d-flex flex-wrap ga-2">
+      <div class="d-flex flex-wrap ga-2 cu-actions">
         <VBtn
           :to="localePath('/buscar-con-ia')"
           color="deep-purple"
@@ -312,6 +314,7 @@
 </template>
 
 <script setup lang="ts">
+import { AI_TOOL_COUNT } from '~/utils/aiSearch'
 import type { FaqItem } from '~/utils/faqAnswers'
 import {
   OPEN_DATA_ATTRIBUTION,

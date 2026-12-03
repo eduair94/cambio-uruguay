@@ -10,14 +10,14 @@ import { attachBodyType } from "./classes/autos/bodyType";
 import { attachDimensions } from "./classes/autos/dimensions";
 import { attachModelFacts } from "./classes/autos/modelFacts";
 import { attachSafety } from "./classes/autos/ncap";
-import { attachModelFuel } from "./classes/autos/modelFuel";
+import { attachModelFuel, insuranceFuelOf, mostlyElectricModels } from "./classes/autos/modelFuel";
 import { dropImpossibleYears } from "./classes/autos/modelYears";
 import { dropImplausiblePrices, priceDropSummary } from "./classes/autos/priceSanity";
 import { attachFuelEconomy } from "./classes/autos/fuelEconomy";
 import { inferDealerAccounts } from "./classes/autos/contacts/accounts";
 import { buildCarContacts, contactSummary } from "./classes/autos/contacts/build";
 import { DEALER_CONTACT_SOURCES, readDealerContacts, type DealerContactRecord } from "./classes/autos/contacts/dealers";
-import { buildCarCostBase, buildPatenteIndex, costClaimOf, type CarCostClaim } from "./classes/autos/declaredCosts";
+import { buildCarCostBase, buildPatenteIndex, costClaimOf, INSURANCE_READER_VERSION, type CarCostClaim } from "./classes/autos/declaredCosts";
 import { fetchCarDetails } from "./classes/autos/detail";
 import { buildTrimIndex, mineTrims, type TrimCorpusRow } from "./classes/autos/catalog/trims";
 import { carKey, enrichCarListing } from "./classes/autos/enrich";
@@ -36,10 +36,10 @@ import { harvestWebSource, sourceEnabled, WEB_SOURCES } from "./classes/autos/so
 import type { WebCarContext } from "./classes/autos/sources/common";
 import { harvestMercadoLibreCars } from "./classes/autos/sources/mercadolibre";
 import {
-  collapseRefusal, loadCatalogMeta, loadContactOptOuts, loadCostClaims, loadDealerContacts, loadGuideEntries, loadHarvestMeta, loadNcapSnapshot, loadOpportunityStats, loadPastCarsWithCosts,
+  collapseRefusal, loadCatalogMeta, loadContactOptOuts, loadCostClaims, loadCostReader, loadDealerContacts, loadGuideEntries, loadHarvestMeta, loadNcapSnapshot, loadOpportunityStats, loadPastCarsWithCosts,
   loadRetiredCarSpans, loadSourceMetas, loadStoredCars,
   loadVocabularies, mergeVocabularies, publishCarCatalog, publishCarContacts, publishCarMarkets, saveCarDetails, saveCarHarvest,
-  loadCarPartsRecords, saveCarAdvisorSnapshot, saveCarOpportunitySnapshot, saveCarReportSnapshot, saveCarRiskSnapshot, saveCostClaims, saveDealerContacts, saveFbWanted, saveHarvestMeta, saveRefusal,
+  loadCarPartsRecords, saveCarAdvisorSnapshot, saveCarOpportunitySnapshot, saveCarReportSnapshot, saveCarRiskSnapshot, saveCostClaims, saveCostReader, saveDealerContacts, saveFbWanted, saveHarvestMeta, saveRefusal,
   saveSourceHarvest, saveSourceMeta, saveVocabularies,
   sourceMetaRecord,
 } from "./classes/autos/store";
@@ -77,26 +77,37 @@ const trimRowOf = (doc: StoredCar): TrimCorpusRow => ({
   title: doc.listing.title, specText: doc.listing.specText ?? null, version: doc.detail?.version ?? null,
 });
 
-/** Lo leído hoy más lo guardado; la primera vez, también lo que dijeron los avisos que ya se retiraron. */
-async function costClaims(listings: readonly CarListing[], usdUyu: number, now: Date, dryRun: boolean): Promise<CarCostClaim[]> {
+/**
+ * Lo leído hoy más lo guardado. La primera vez, y cada vez que cambia cómo se lee el seguro, también lo que
+ * dijeron los avisos que ya se retiraron (`enrich` les da el precio al contado, como a los vigentes).
+ */
+async function costClaims(
+  listings: readonly CarListing[], enrich: (doc: StoredCar, detail: CarDetail | null) => CarListing, now: Date, dryRun: boolean,
+): Promise<CarCostClaim[]> {
+  const electricModels = mostlyElectricModels(listings);
+  const claimOf = (listing: CarListing): CarCostClaim | null =>
+    costClaimOf(listing, listing.detail?.description, listing.detail?.readAt, insuranceFuelOf(listing, electricModels));
   const isClaim = (claim: CarCostClaim | null): claim is CarCostClaim => !!claim;
-  const current = listings.map(listing => costClaimOf(listing, listing.detail?.description, listing.detail?.readAt)).filter(isClaim);
+  const current = listings.map(claimOf).filter(isClaim);
   if (dryRun) return current;
-  // Un agregado de más: si la base no los da, la corrida sigue con lo que leyó hoy.
-  const saved = await loadCostClaims(now).catch(error => {
-    console.error("[autos] no se pudieron leer los costos declarados:", error);
-    return null;
-  });
-  if (!saved) return current;
-  const past = saved.length ? [] : (await loadPastCarsWithCosts(now)).map(doc => costClaimOf({
-    key: doc.key,
-    marketSlug: `${slugify(doc.listing.brand)}-${slugify(doc.listing.model)}`,
-    year: doc.listing.year,
-    fuel: doc.listing.fuel,
-    sellerId: doc.listing.sellerId,
-    priceUsd: doc.listing.currency === "USD" ? doc.listing.price : Math.round(doc.listing.price / usdUyu),
-  }, doc.detail?.description, doc.detail?.readAt)).filter(isClaim);
-  await saveCostClaims([...past, ...current]).catch(error => console.error("[autos] no se pudieron guardar los costos declarados:", error));
+  // Un agregado de más: si la base falla en cualquier paso, la corrida sigue con lo que tiene.
+  let saved: CarCostClaim[] = [];
+  let past: CarCostClaim[] = [];
+  try {
+    saved = await loadCostClaims(now);
+    const pending = (await loadCostReader()) !== INSURANCE_READER_VERSION;
+    const before = new Map(saved.map(claim => [claim.key, claim]));
+    // El combustible de un vigente pasó por el consenso de su modelo; el de un retirado no: manda el guardado.
+    if (pending) past = (await loadPastCarsWithCosts(now)).map(doc => claimOf(enrich(doc, doc.detail ?? null))).filter(isClaim)
+      .map(claim => ({ ...claim, electric: before.get(claim.key)?.electric ?? claim.electric }));
+    await saveCostClaims([...past, ...current]);
+    if (pending) {
+      await saveCostReader(INSURANCE_READER_VERSION, now.toISOString());
+      console.log(`[autos] costos declarados: ${past.length} avisos retirados releídos con el lector ${INSURANCE_READER_VERSION}`);
+    }
+  } catch (error) {
+    console.error("[autos] costos declarados: no se pudo leer o guardar:", error);
+  }
   return [...new Map([...saved, ...past, ...current].map(claim => [claim.key, claim])).values()];
 }
 
@@ -323,10 +334,10 @@ async function main(): Promise<void> {
   const contactStats = contactSummary(contacts);
   console.log(`[autos] teléfonos: ${JSON.stringify(contactStats)}`);
   // Lo que los avisos declaran de patente y seguro, vigentes y pasados (classes/autos/declaredCosts.ts).
-  const claims = await costClaims(listings, usdUyu, now, dryRun);
+  const claims = await costClaims(listings, enrich, now, dryRun);
   const patente = buildPatenteIndex(claims);
   const costBase = buildCarCostBase(claims, patente);
-  console.log(`[autos] costos declarados: ${claims.length} avisos; patente de ${patente.adverts} (${patente.sellers} vendedores, factor ${patente.factor}); seguro de ${costBase.insuranceAdverts}`);
+  console.log(`[autos] costos declarados: ${claims.length} avisos; patente de ${patente.adverts} (${patente.sellers} vendedores, factor ${patente.factor}); seguro de ${costBase.insuranceAdverts}, por combustible ${JSON.stringify(costBase.insuranceFuel)}`);
   const markets = buildMarketSnapshots(listings, { now, generatedAt, freshDays: CAR_CATALOG_FRESH_DAYS, guide, patente });
   // Los que están baratos CON motivo declarado: otro tablero, otra cohorte (la limpia) y ninguna
   // pretensión de que sean oportunidades. Ver classes/autos/riskAnalyze.ts.

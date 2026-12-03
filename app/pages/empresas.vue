@@ -10,7 +10,7 @@
         historial dentro del día y el de la región, por una API. Sin clave funciona; con una clave
         gratuita ves tu consumo, y un plan Empresa te da más capacidad y uso comercial.
       </p>
-      <div class="d-flex flex-wrap ga-3 mb-10">
+      <div class="d-flex flex-wrap ga-3 mb-10 cu-actions">
         <VBtn
           color="primary"
           variant="flat"

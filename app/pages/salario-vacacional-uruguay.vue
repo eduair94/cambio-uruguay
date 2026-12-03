@@ -428,37 +428,21 @@
     <!-- Related -->
     <section class="mb-12">
       <h2 class="text-h6 font-weight-bold mb-3">Seguir por acá</h2>
-      <div class="d-flex flex-wrap ga-2">
-        <VBtn
-          :to="localePath('/cuando-se-cobra-el-aguinaldo-uruguay')"
-          variant="tonal"
-          size="small"
-        >
+      <RowList>
+        <RowItem :to="localePath('/cuando-se-cobra-el-aguinaldo-uruguay')">
           Cuándo se cobra el aguinaldo
-        </VBtn>
-        <VBtn
-          :to="localePath('/herramientas/calculadora-sueldo-liquido')"
-          variant="tonal"
-          size="small"
-        >
+        </RowItem>
+        <RowItem :to="localePath('/herramientas/calculadora-sueldo-liquido')">
           Calculadora de sueldo líquido
-        </VBtn>
-        <VBtn :to="localePath('/herramientas/calculadora-irpf')" variant="tonal" size="small">
-          Calculadora de IRPF
-        </VBtn>
-        <VBtn :to="localePath('/horas-extras-uruguay')" variant="tonal" size="small">
-          Horas extras
-        </VBtn>
-        <VBtn :to="localePath('/cuanto-me-tienen-que-pagar-uruguay')" variant="tonal" size="small">
+        </RowItem>
+        <RowItem :to="localePath('/herramientas/calculadora-irpf')"> Calculadora de IRPF </RowItem>
+        <RowItem :to="localePath('/horas-extras-uruguay')"> Horas extras </RowItem>
+        <RowItem :to="localePath('/cuanto-me-tienen-que-pagar-uruguay')">
           Cuánto me tienen que pagar
-        </VBtn>
-        <VBtn :to="localePath('/renunciar-al-trabajo-uruguay')" variant="tonal" size="small">
-          Renunciar al trabajo
-        </VBtn>
-        <VBtn :to="localePath('/seguro-de-paro-uruguay')" variant="tonal" size="small">
-          Seguro de paro
-        </VBtn>
-      </div>
+        </RowItem>
+        <RowItem :to="localePath('/renunciar-al-trabajo-uruguay')"> Renunciar al trabajo </RowItem>
+        <RowItem :to="localePath('/seguro-de-paro-uruguay')"> Seguro de paro </RowItem>
+      </RowList>
     </section>
 
     <!-- Sources -->

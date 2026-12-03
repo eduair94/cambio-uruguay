@@ -149,11 +149,13 @@ function tierStyle(tier: RankingTierId): Record<string, string> {
 .ranking-tier-name {
   min-width: 0;
   flex: 1;
-  overflow: hidden;
   font-size: 0.78rem;
   font-weight: 700;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  line-height: 1.3;
+  /* El nombre va entero, en los renglones que necesite: un corte con puntos suspensivos caía justo
+     en la palabra que distingue a dos tarjetas (LATAM Pass Platinum / Internacional). */
+  overflow-wrap: anywhere;
+  text-wrap: balance;
 }
 
 .ranking-tier-score {

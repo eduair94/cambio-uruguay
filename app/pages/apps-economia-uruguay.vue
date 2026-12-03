@@ -120,7 +120,7 @@
                 </VChip>
               </div>
 
-              <div class="mt-auto d-flex flex-wrap ga-2">
+              <div class="mt-auto d-flex flex-wrap ga-2 cu-actions">
                 <VBtn
                   v-if="app.androidUrl"
                   :href="app.androidUrl"

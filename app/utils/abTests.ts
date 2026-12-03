@@ -18,7 +18,7 @@ export type AbArm = 'a' | 'b'
 
 export interface AbTest {
   /** Va en el atributo `data-ab-<id>` y en la sal del hash. */
-  readonly id: 'jubilaciones' | 'seguimiento' | 'alquiler-tarjeta'
+  readonly id: 'jubilaciones' | 'seguimiento'
   /** Propiedad de usuario de GA4 y etiqueta de Clarity. */
   readonly param: string
   /** Primer y último día (UTC, inclusive) en que se reparte. Fuera de la ventana: control. */
@@ -46,13 +46,6 @@ export const AB_TESTS: readonly AbTest[] = Object.freeze([
     startsOn: '2026-11-28',
     endsOn: '2027-01-31',
     what: 'b = invitación del final según el tema (alerta de avisos, aviso de jubilaciones) en vez del newsletter del dólar',
-  },
-  {
-    id: 'alquiler-tarjeta',
-    param: 'ab_alquiler_tarjeta',
-    startsOn: '2026-11-28',
-    endsOn: '2027-01-15',
-    what: 'b = tarjeta compacta del directorio de alquileres en el celular (sin comparación de barrios ni pie)',
   },
 ] as const satisfies readonly AbTest[])
 

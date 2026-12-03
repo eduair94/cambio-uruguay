@@ -1,6 +1,6 @@
 # mcp/ — AGENTS
 
-Open-source MCP server (`cambio-uruguay-mcp`, published to npm) wrapping the public cambio-uruguay rates API AND the site API (rentals, used cars, products) as 29 read-only tools in 5 toolsets, plus a Claude skill; isolated package with its own build and deploy surface.
+Open-source MCP server (`cambio-uruguay-mcp`, published to npm) wrapping the public cambio-uruguay rates API AND the site API (rentals, used cars, used computers, products) as 39 read-only tools in 7 toolsets, plus a Claude skill; isolated package with its own build and deploy surface.
 
 Start with `mcp/README.md` (client configs, tool list, env table) and `mcp/DEPLOY.md` (hosted endpoint, nginx). This file = only what's beyond them.
 
@@ -15,15 +15,15 @@ Start with `mcp/README.md` (client configs, tool list, env table) and `mcp/DEPLO
 | `lib.ts` | library entry — package `main`/`exports` (`.`, `./api`, `./tools`, `./news`) for programmatic use. |
 | `test/*.test.ts` | vitest, pure handlers against a FAKE `CambioApi` / `fakeSite()` — no network. `server.test.ts` drives the real server through `InMemoryTransport`. |
 
-## Site toolsets: alquileres, autos, productos, sitio (v0.3.0)
+## Site toolsets: alquileres, autos, computadoras, productos, sitio
 
-19 more tools read the **site** API (`SITE_BASE_URL`, default `https://cambio-uruguay.com`, the Nuxt
+27 more tools read the **site** API (`SITE_BASE_URL`, default `https://cambio-uruguay.com`, the Nuxt
 `app/server/api/*` routes over the APP DB), not the rates API. Same pattern as `tools.ts`: pure
 handlers `(site: SiteApi, input) => Promise<ToolOutput>` in `src/rentals/`, `src/cars/`,
 `src/products/`; zod + descriptions in `src/register/*.ts`; `safe()` turns failures into MCP tool
 errors. `buildServer(api, { site, toolsets })`; HTTP picks toolsets by path (`/mcp`, `/mcp/alquileres`,
-`/mcp/autos`, `/mcp/productos`, `/mcp/sitio`, `/mcp/cambio`), stdio by `MCP_TOOLSETS`. `src/instructions.ts` is sent
-at initialisation; `src/register/prompts.ts` holds 6 guided workflows.
+`/mcp/autos`, `/mcp/computadoras`, `/mcp/productos`, `/mcp/sitio`, `/mcp/cambio`), stdio by `MCP_TOOLSETS`. `src/instructions.ts` is sent
+at initialisation; `src/register/prompts.ts` holds 7 guided workflows.
 
 | dir | role |
 |---|---|
@@ -31,6 +31,7 @@ at initialisation; `src/register/prompts.ts` holds 6 guided workflows.
 | `src/format.ts` | money/percent formatting, `fold`, `slugify`, `toQuery`, `siteUrl` (links always to the public site) |
 | `src/rentals/` | search + geocode, household ranking (`POST /api/rentals/fit`), ficha + zone profile, analysis, estimate, zones, opportunities |
 | `src/cars/` | directory, opportunities, ficha, model market, declared risks, report |
+| `src/computers/` | directory, opportunities, one advert, part prices, and `recommend.ts`: ranks the directory for a purpose and a budget. Its score is an ordering aid (tier + series year of the processor, RAM, disk, graphics card, unspent budget, discount), never shown as a benchmark |
 | `src/products/` | unified search (phones, chairs, equipar, movilidad), home basket, stores, SIPC prices, directories |
 | `src/sitio/` | whole-site search (`/api/site/search`: navigation hits from the header search index + BM25 passages from the nightly RAG index `ragchunks`, no embeddings per query), page text (`/api/site/page`, 8 000-char windows), menu (`/api/site/sections`). Passage numbers are as of the crawl date, which every result carries |
 | `skills/buscador-uruguay/` | Agent Skill; `npm run pack-skill` writes `app/public/descargas/buscador-uruguay-skill.zip` (test fails on drift) |
@@ -51,6 +52,13 @@ at initialisation; `src/register/prompts.ts` holds 6 guided workflows.
   condition and price range) and preserves them in the public link. The API accepts integer pesos and
   facet keys only; reject invalid keys or crossed ranges instead of letting its normalizer drop them.
   `total` is the filtered directory total, not the number of returned rows (24 per upstream page).
+- **`/api/computadoras` ignores what it does not accept** instead of failing: minimums only work on its own steps
+  (`STEPS` in `src/computers/search.ts`; a value is moved to the neighbouring step and the answer says so) and it
+  reads `380.5` as 3805, so amounts travel as whole dollars. With its database down it answers 200 with an empty
+  list and `status: "unavailable"`: that is an error (`assertAvailable`), never "there are none".
+- **Decoy prices lead any cheapest-first list of computers** (measured 2026-12-03: a 13700K + RTX 4070 Ti at US$ 62, a
+  9800X3D + RTX 3090 at US$ 79). `implausiblePrice` keeps them out of a recommendation and the answer counts them.
+  A notebook with more than 64 GB of "RAM" is its disk ("MacBook Air 128GB").
 - **`/api/rentals/fit`** is 10 req/min per IP and 30/min per worker, and a cold worker needs 30–60 s to load the
   catalogue (Cloudflare can 502 once): the hosted server shares one IP, so heavy use hits 429.
 - The car valuation `diesel` coefficient is computed but not advice (it measures the version); it is not shown.

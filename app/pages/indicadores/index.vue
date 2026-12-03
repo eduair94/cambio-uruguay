@@ -67,7 +67,7 @@
         <p class="text-body-2 text-grey-lighten-1 mb-4">
           Mirá la cotización del dólar y otras monedas en las casas de cambio de Uruguay.
         </p>
-        <div class="d-flex justify-center flex-wrap ga-2">
+        <div class="d-flex justify-center flex-wrap ga-2 cu-actions">
           <VBtn :to="localePath('/cotizacion')" color="primary" variant="elevated">
             <VIcon start>mdi-cash-multiple</VIcon>
             Ver cotizaciones

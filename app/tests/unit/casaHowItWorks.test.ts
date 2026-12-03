@@ -590,6 +590,7 @@ describe('WhatsApp', () => {
 
 describe('dónde va el bloque', () => {
   const component = read('components/casa/HowItWorks.vue')
+  const branches = read('components/casa/Branches.vue')
 
   it('lo que llega al navegador no arrastra los archivos de lo relevado', () => {
     expect(component).not.toMatch(/casasDirectory|casaAccessData/)
@@ -606,8 +607,8 @@ describe('dónde va el bloque', () => {
   })
 
   it('«abierto ahora» se calcula en el navegador, no en el HTML que se guarda en el borde', () => {
-    expect(component).toMatch(/onMounted\(\(\) => \{\s*now\.value = new Date\(\)/)
-    expect(component).toMatch(/now\.value \? openStatus\(branch\.windows, now\.value\) : null/)
+    expect(branches).toMatch(/onMounted\(\(\) => \{\s*now\.value = new Date\(\)/)
+    expect(branches).toMatch(/now\.value \? openStatus\(branch\.windows, now\.value\) : null/)
   })
 
   it('el orden es el de las preguntas del lector', () => {
@@ -617,29 +618,41 @@ describe('dónde va el bloque', () => {
       'data-testid="casa-how-calc"',
       'data-testid="casa-how-steps"',
       'data-testid="casa-how-facts"',
-      'data-testid="casa-how-branches"',
+      '<CasaBranches',
       'data-testid="casa-how-costs"',
     ].map(marker => component.indexOf(marker))
     expect(order.every(index => index > -1)).toBe(true)
     expect(order).toEqual([...order].sort((a, b) => a - b))
   })
 
-  it('/historico/<casa>/<moneda>: precio de hoy, cómo se toma y recién después el histórico', () => {
+  it('/historico/<casa>/<moneda>: precio, gráfico, y «Cómo cambiar» en su pestaña', () => {
     const src = read('pages/historico/[origin]/[currency]/[[type]].vue')
     expect(src.match(/<CasaHowItWorks\b/g)).toHaveLength(1)
-    const answer = src.indexOf('{{ answerSentence }}')
-    const block = src.indexOf('<CasaHowItWorks')
-    const history = src.indexOf('id="historico"')
-    const records = src.indexOf('<dl v-if="periodRecords"')
-    const changes = src.indexOf('class="cu-changes')
-    const period = src.indexOf('<!-- Period Selection -->')
-    expect(answer).toBeGreaterThan(-1)
-    expect(answer).toBeLessThan(block)
-    expect(block).toBeLessThan(history)
-    expect(history).toBeLessThan(records)
-    expect(records).toBeLessThan(changes)
-    expect(changes).toBeLessThan(period)
+    expect(src.match(/<CasaBranches\b/g)).toHaveLength(1)
+    const order = [
+      '<h1',
+      'data-testid="history-now"',
+      '<VTabs',
+      'id="historico"',
+      'data-testid="history-period"',
+      '<Line',
+      '{{ answerSentence }}\n                  <time',
+      '<CasaHowItWorks',
+      '<CasaBranches',
+      'class="cu-changes"',
+      '<dl v-if="periodRecords"',
+      '<VDataTable',
+    ].map(marker => src.indexOf(marker))
+    expect(order.every(index => index > -1)).toBe(true)
+    expect(order).toEqual([...order].sort((a, b) => a - b))
     expect(src).toContain('history-anchor="historico"')
+    // Las sucursales tienen su pestaña: el bloque no las repite.
+    expect(src).toContain(':show-branches="false"')
+    // Un solo precio elegido: el de «Cómo cambiar» y el del encabezado son el mismo.
+    expect(src).toContain('@update:type="pickedType = $event"')
+    const component = read('components/casa/HowItWorks.vue')
+    expect(component).toMatch(/emit\('update:type', quote\.type\)/)
+    expect(component).toMatch(/watch\(\s*\(\) => props\.type,\s*\(\) => \{\s*picked\.value = null/)
   })
 
   it('/historico/<casa>: el bloque va entre el encabezado y la tabla de monedas', () => {

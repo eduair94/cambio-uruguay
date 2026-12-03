@@ -31,7 +31,7 @@
         Cada precio dice <strong>de qué día es</strong>: una góndola que no se actualiza hace más de
         dos semanas no puede encabezar un «más barato».
       </p>
-      <div class="d-flex flex-wrap ga-2">
+      <div class="d-flex flex-wrap ga-2 cu-actions">
         <VBtn color="white" variant="flat" size="small" prepend-icon="mdi-magnify" href="#buscador">
           Buscar un producto
         </VBtn>

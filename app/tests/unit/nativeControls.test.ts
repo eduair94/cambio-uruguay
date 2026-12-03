@@ -142,11 +142,7 @@ const KEEP: Readonly<Record<Kind, Readonly<Record<string, readonly [number, stri
       1,
       'Encabezado ordenable de una tabla: hereda la tipografía y el ancho de la celda de encabezado.',
     ],
-    'components/property-opportunities/OpportunityCard.vue': [
-      1,
-      'La foto de la tarjeta, que abre el visor.',
-    ],
-    'components/property-sales/ListingCard.vue': [1, 'La foto de la tarjeta, que abre el visor.'],
+    'components/property/Card.vue': [1, 'La foto de la tarjeta, que abre el visor.'],
     'components/property/PhotoCarousel.vue': [
       1,
       'Cada foto del carrusel, que abre el visor (las flechas sí son VBtn).',

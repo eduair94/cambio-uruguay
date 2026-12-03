@@ -56,6 +56,15 @@ export function useRentalAvailability() {
       if (id && offer.availability) summaries.value[id] = offer.availability
     }
   }
+  /** The reports a card shows: the fresh count of its only advert, else the property's own. */
+  function shownSummary(
+    offers: (RentalAvailabilityAdvert & { availability?: RentalAvailabilitySummary })[],
+    summary?: RentalAvailabilitySummary
+  ): RentalAvailabilitySummary | undefined {
+    const valid = offers.filter(offer => key(offer))
+    if (valid.length !== 1) return summary
+    return summaries.value[key(valid[0]!)] || summary || valid[0]!.availability
+  }
   async function privateFetch<T>(uid: string, options: Parameters<typeof $fetch>[1]): Promise<T> {
     const token = await auth.getToken()
     if (!token || auth.user?.uid !== uid) throw changedAccount()
@@ -158,6 +167,7 @@ export function useRentalAvailability() {
     summaries,
     currentKeys,
     syncSummaries,
+    shownSummary,
     busy,
     key,
     inspect,

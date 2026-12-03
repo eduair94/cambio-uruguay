@@ -613,7 +613,7 @@
     <VCard class="cta-casas mt-6 pa-6 text-center" variant="flat">
       <h2 class="text-h6 font-weight-bold mb-2 text-white">{{ c.ctaTitle }}</h2>
       <p class="text-body-2 text-grey-lighten-1 mb-4">{{ c.ctaBody }}</p>
-      <div class="d-flex justify-center flex-wrap ga-2">
+      <div class="d-flex justify-center flex-wrap ga-2 cu-actions">
         <VBtn :to="localePath(ratesCtaPath)" color="primary" variant="elevated" class="cta-btn">
           <VIcon start>mdi-cash-multiple</VIcon>
           {{ c.ctaRates }}

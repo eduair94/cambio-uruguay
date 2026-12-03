@@ -118,35 +118,21 @@
     <!-- Related -->
     <section class="mb-12">
       <h2 class="text-h6 font-weight-bold mb-3">Seguir por acá</h2>
-      <div class="d-flex flex-wrap ga-2">
-        <VBtn
-          :to="localePath('/guias/salario-minimo-uruguay-cuanto-es')"
-          variant="tonal"
-          size="small"
-        >
+      <RowList>
+        <RowItem :to="localePath('/guias/salario-minimo-uruguay-cuanto-es')">
           Cuánto es el Salario Mínimo Nacional
-        </VBtn>
-        <VBtn
-          :to="localePath('/guias/entender-tu-recibo-de-sueldo-uruguay')"
-          variant="tonal"
-          size="small"
-        >
+        </RowItem>
+        <RowItem :to="localePath('/guias/entender-tu-recibo-de-sueldo-uruguay')">
           Entender tu recibo de sueldo
-        </VBtn>
-        <VBtn
-          :to="localePath('/herramientas/calculadora-sueldo-liquido')"
-          variant="tonal"
-          size="small"
-        >
+        </RowItem>
+        <RowItem :to="localePath('/herramientas/calculadora-sueldo-liquido')">
           Calculadora de sueldo líquido
-        </VBtn>
-        <VBtn :to="localePath('/salario-real-uruguay')" variant="tonal" size="small">
+        </RowItem>
+        <RowItem :to="localePath('/salario-real-uruguay')">
           ¿Los sueldos le ganan a la inflación?
-        </VBtn>
-        <VBtn :to="localePath('/contractor-en-uruguay')" variant="tonal" size="small">
-          Contractor o empleado
-        </VBtn>
-      </div>
+        </RowItem>
+        <RowItem :to="localePath('/contractor-en-uruguay')"> Contractor o empleado </RowItem>
+      </RowList>
     </section>
 
     <!-- Sources -->

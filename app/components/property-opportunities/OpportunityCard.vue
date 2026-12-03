@@ -1,75 +1,36 @@
+<!--
+  Una oportunidad: la diferencia de precio y con qué se compara van primero, y el inmueble debajo,
+  sobre la tarjeta común (`property/Card.vue`). Los comparables y los motivos se abren al pie.
+-->
 <template>
-  <article class="opportunity-card" :aria-labelledby="headingId" data-testid="opportunity-card">
-    <ul v-if="labels.length" class="opportunity-card__labels" :aria-label="t('reasons')">
-      <li
-        v-for="label in labels"
-        :key="label.id"
-        :class="`opportunity-card__label--${label.tone}`"
-        data-testid="opportunity-label"
-      >
-        {{ label.label }}
-      </li>
-    </ul>
-    <div class="opportunity-card__overview">
-      <div class="opportunity-card__photo">
-        <!-- La foto abre el visor sin salir del listado; la ficha sigue en el titulo y en el pie. -->
-        <button
-          v-if="subject.image && !imageFailed"
-          type="button"
-          class="opportunity-card__open"
-          :aria-label="`${t('viewPhotos')}: ${subject.title}`"
-          @click="requestPreview"
-        >
-          <img
-            :src="subject.image"
-            :alt="subject.title"
-            loading="lazy"
-            decoding="async"
-            width="420"
-            height="315"
-            referrerpolicy="no-referrer"
-            @error="imageFailed = true"
-          />
-          <span class="opportunity-card__zoom" aria-hidden="true">
-            <VIcon icon="mdi-image-multiple-outline" size="15" />
-            {{ t('viewPhotos') }}
-          </span>
-        </button>
-        <span v-else class="opportunity-card__no-photo">
-          <VIcon icon="mdi-home-outline" size="40" />
-          {{ t('noImage') }}
-        </span>
-        <span v-if="subject.image && !imageFailed" class="opportunity-card__credit">{{
-          t('photoCredit', { source: sourceName(subject.source) })
-        }}</span>
-      </div>
-      <div class="opportunity-card__body">
-        <p class="opportunity-card__zone">
-          {{
-            [subject.neighborhood, subject.locality, subject.department]
-              .filter((value, index, all) => value && all.indexOf(value) === index)
-              .join(' · ')
-          }}
-        </p>
-        <div class="opportunity-card__asking">
-          <strong>{{ money(subject.comparisonPrice) }}</strong>
-          <span>{{ t(subject.operation === 'rent' ? 'monthly' : 'asking') }}</span>
-        </div>
-        <h3 :id="headingId">
-          <NuxtLink v-if="propertyPath" :to="localePath(propertyPath)">{{ subject.title }}</NuxtLink
-          ><a v-else :href="subject.url" target="_blank" rel="noopener noreferrer">{{
-            subject.title
-          }}</a>
-        </h3>
-        <p class="opportunity-card__specs">{{ specs(subject) }}</p>
-      </div>
-      <!--
-        Dentro de la grilla y no al principio del resumen: en el teléfono va ANTES de la línea de
-        características, para que precio y evidencia entren juntos en la primera pantalla (a
-        320×820 quedaba entera debajo del borde). En el escritorio ocupa el ancho entero debajo
-        de la foto, en el mismo lugar de siempre.
-      -->
-      <div v-if="metric && !stale" class="opportunity-card__comparison">
+  <PropertyCard
+    class="opportunity-card"
+    :aria-labelledby="headingId"
+    data-testid="opportunity-card"
+    layout="row"
+    :heading-id="headingId"
+    :title="subject.title"
+    :to="propertyPath && localePath(propertyPath)"
+    :place="propertyCardPlace(subject.neighborhood, subject.locality, subject.department)"
+    :facts="specs(subject)"
+    :marks="marks"
+    :marks-label="t('reasons')"
+    :source="sourceName(subject.source)"
+    :seen="t('seenShort', { date: propertyCardDay(subject.lastSeen, locale) })"
+    :seen-at="subject.lastSeen"
+    :seen-note="t('sourceRead', { date: date(subject.lastSeen) })"
+    :original="subject.url"
+    :original-label="t('original')"
+    :detail-label="t(subject.operation === 'sale' ? 'saleDetail' : 'detail')"
+    :image="subject.image"
+    viewer
+    :viewer-label="t('viewPhotos')"
+    :no-photo-label="t('noImage')"
+    :photo-credit="t('photoCredit', { source: sourceName(subject.source) })"
+    @photo="requestPreview"
+  >
+    <template v-if="metric && !stale" #lead>
+      <div class="opportunity-card__comparison">
         <strong class="opportunity-card__difference">{{
           t(metric.signal === 'price_per_m2' ? 'belowPerArea' : 'below', {
             n: number(metric.gapPct, 1),
@@ -83,56 +44,43 @@
           {{
             metric.signal === 'price_per_m2' ? perAreaMoney(metric.median) : money(analysis.median)
           }}
-        </p>
-        <p>
+          ·
           {{
             t('comparisonEvidence', {
               n: number(analysis.distinctN),
               sellers: number(analysis.sellersN),
             })
           }}
+          · {{ t('notAppraisal') }}
         </p>
       </div>
-    </div>
-    <div class="opportunity-card__summary">
-      <p v-if="subject.operation === 'rent' && subject.expenses" class="opportunity-card__meta">
-        {{
-          t('rentBreakdown', {
-            rent: originalMoney(subject.price),
-            expenses: originalMoney(subject.expenses),
-          })
-        }}
+    </template>
+    <template #price>
+      <p class="opportunity-card__asking">
+        <strong class="property-card__price">{{ money(subject.comparisonPrice) }}</strong>
+        <span class="property-card__soft">{{
+          subject.operation === 'rent' && subject.expenses
+            ? t('rentBreakdown', {
+                rent: originalMoney(subject.price),
+                expenses: originalMoney(subject.expenses),
+              })
+            : t(subject.operation === 'rent' ? 'monthly' : 'asking')
+        }}</span>
       </p>
-      <p class="opportunity-card__meta">
-        {{ sourceName(subject.source) }} · {{ t('sourceRead', { date: date(subject.lastSeen) }) }}
-      </p>
+    </template>
+    <template v-if="subject.operation === 'rent'" #notes>
+      <RentalsAvailabilityNotice
+        :summary="availability.shownSummary([subject], subject.availability)"
+      />
+    </template>
+    <template v-if="subject.operation === 'rent'" #menu>
       <RentalsAvailabilityReport
-        v-if="subject.operation === 'rent'"
+        menu
         :offers="[subject]"
         :summary="subject.availability"
         :title="subject.title"
       />
-      <RentalsZoneBars
-        :place="{
-          department: subject.department,
-          neighborhood: subject.neighborhood,
-          locality: subject.locality,
-        }"
-      />
-      <div class="opportunity-card__actions">
-        <VBtn v-if="propertyPath" :to="localePath(propertyPath)" variant="flat" color="primary">{{
-          t(subject.operation === 'sale' ? 'saleDetail' : 'detail')
-        }}</VBtn
-        ><VBtn
-          :href="subject.url"
-          target="_blank"
-          rel="noopener noreferrer"
-          variant="text"
-          append-icon="mdi-open-in-new"
-          >{{ t('original') }}</VBtn
-        >
-      </div>
-    </div>
+    </template>
     <CollapsibleSection
       class="opportunity-card__details"
       data-testid="opportunity-comparables"
@@ -198,6 +146,14 @@
             }}
           </p>
         </section>
+        <RentalsZoneBars
+          v-if="!propertyPath"
+          :place="{
+            department: subject.department,
+            neighborhood: subject.neighborhood,
+            locality: subject.locality,
+          }"
+        />
         <section v-if="item.cautions.length">
           <h4>{{ t('limitations') }}</h4>
           <ul>
@@ -251,7 +207,7 @@
         </section>
       </div>
     </CollapsibleSection>
-  </article>
+  </PropertyCard>
 </template>
 
 <script setup lang="ts">
@@ -263,6 +219,7 @@ import type {
   OpportunitySignal,
 } from '~/utils/propertyOpportunities'
 import { propertyOpportunityMessages } from '~/utils/propertyOpportunityMessages'
+import { propertyCardDay, propertyCardPlace, type PropertyCardMark } from '~/utils/propertyCard'
 import { propertyOpportunityLabels } from '~/utils/propertyOpportunityLabels'
 import type { PropertyPreviewRequest } from '~/utils/photoViewer'
 import {
@@ -283,6 +240,7 @@ const props = defineProps<{
 }>()
 const { t, te, locale } = useI18n({ useScope: 'local', messages: propertyOpportunityMessages })
 const localePath = useLocalePath()
+const availability = useRentalAvailability()
 const subject = computed(() => props.item.subject)
 const analysis = computed(() => props.item.analysis)
 const labels = computed(() => {
@@ -297,6 +255,14 @@ const labels = computed(() => {
     label => label.id !== 'expenses_known'
   )
 })
+const marks = computed<PropertyCardMark[]>(() =>
+  labels.value.map(label => ({
+    id: label.id,
+    text: label.label,
+    tone: label.tone === 'value' ? 'good' : label.tone === 'caution' ? 'warn' : undefined,
+    testid: 'opportunity-label',
+  }))
+)
 const metric = computed(() => opportunityPrimaryMetric(props.item, props.signal))
 const exploratory = computed(() => analysis.value.evidenceTier === 'exploratory')
 const exploratoryReasons = computed(() => {
@@ -308,11 +274,10 @@ const exploratoryReasons = computed(() => {
   return reasons
 })
 const emit = defineEmits<{ preview: [PropertyPreviewRequest] }>()
-const imageFailed = ref(false)
 const headingId = computed(() => `opportunity-${subject.value.id.replace(/[^\w-]/g, '-')}`)
 const propertyPath = computed(() => opportunityPropertyPath(subject.value))
 function requestPreview() {
-  if (!subject.value.image || imageFailed.value) return
+  if (!subject.value.image) return
   emit('preview', {
     title: subject.value.title,
     photos: [
@@ -349,206 +314,27 @@ function specs(listing: OpportunityPublicListing) {
 </script>
 
 <style scoped>
-.opportunity-card {
-  min-width: 0;
-  overflow: hidden;
-  border: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
-  border-radius: 12px;
-  background: rgb(var(--v-theme-surface));
-}
-.opportunity-card__overview {
-  display: grid;
-  grid-template-columns: 180px minmax(0, 1fr);
-  gap: 20px;
-  padding: 20px 20px 0;
-  align-items: start;
-}
-.opportunity-card__labels {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  list-style: none;
-  padding: 16px 20px 0;
-  margin: 0;
-}
-.opportunity-card__labels li {
-  max-width: 100%;
-  padding: 5px 9px;
-  border-radius: 4px;
-  font-size: 0.75rem;
-  font-weight: 600;
-  line-height: 1.4;
-  background: rgba(var(--v-theme-on-surface), 0.06);
-}
-.opportunity-card__labels .opportunity-card__label--value {
-  color: #14532d;
-  background: #e7f4eb;
-}
-.opportunity-card__labels .opportunity-card__label--caution {
-  color: #713f12;
-  background: #fff3d6;
-}
 .opportunity-card__label-explanations li + li {
   margin-top: 8px;
 }
-html[data-theme='dark'] .opportunity-card__labels .opportunity-card__label--value {
-  color: #b7efcb;
-  background: #16392b;
-}
-html[data-theme='dark'] .opportunity-card__labels .opportunity-card__label--caution {
-  color: #ffe3a3;
-  background: #49361b;
-}
-.opportunity-card__photo {
-  position: relative;
-  height: 172px;
-  overflow: hidden;
-  border-radius: 8px;
-  background: rgba(var(--v-theme-on-surface), 0.06);
-}
-.opportunity-card__open {
-  display: block;
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  padding: 0;
-  border: 0;
-  background: none;
-  cursor: zoom-in;
-}
-/* La foto hace algo distinto que el resto de la tarjeta: sin cartel, abrir un visor sorprende. */
-.opportunity-card__zoom {
-  position: absolute;
-  top: 8px;
-  left: 8px;
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 4px 9px;
-  border-radius: 8px;
-  background: rgb(var(--v-theme-surface));
-  color: rgb(var(--v-theme-on-surface));
-  font-size: 0.7rem;
-  font-weight: 700;
-  opacity: 0;
-  transition: opacity 160ms ease;
-}
-.opportunity-card__open:hover .opportunity-card__zoom,
-.opportunity-card__open:focus-visible .opportunity-card__zoom {
-  opacity: 1;
-}
-@media (hover: none) {
-  .opportunity-card__zoom {
-    opacity: 1;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .opportunity-card__zoom {
-    transition: none;
-  }
-}
-.opportunity-card__photo img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  position: absolute;
-  inset: 0;
-}
-.opportunity-card__no-photo {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-direction: column;
-  gap: 12px;
-  height: 100%;
-  padding: 12px;
-  font-size: 0.8rem;
-  text-align: center;
-}
-.opportunity-card__credit {
-  position: absolute;
-  bottom: 0;
-  inset-inline: 0;
-  background: #121a2e;
-  color: #fff !important;
-  font-size: 0.68rem;
-  padding: 6px 10px;
-}
-.opportunity-card__body {
-  min-width: 0;
-}
-.opportunity-card__summary {
-  padding: 16px 20px 20px;
-}
-.opportunity-card p {
-  margin: 0;
-}
-.opportunity-card__zone {
-  font-size: 0.82rem;
-  font-weight: 600;
-  color: rgba(var(--v-theme-on-surface), 0.8);
-}
-.opportunity-card h3 {
-  margin: 12px 0 6px;
-  font-size: 1rem;
-  line-height: 1.45;
-  font-weight: 600;
-  overflow-wrap: anywhere;
-}
-.opportunity-card h3 a {
-  color: inherit;
-  text-decoration: none;
-}
-.opportunity-card h3 a:hover {
-  text-decoration: var(--cu-link-hover, underline);
-}
-.opportunity-card__specs {
-  font-size: 0.83rem;
-  line-height: 1.6;
-}
 .opportunity-card__asking {
   display: flex;
-  flex-direction: column;
-  gap: 2px;
-  margin-top: 4px;
-}
-.opportunity-card__asking span {
-  font-size: 0.76rem;
-  line-height: 1.4;
-}
-.opportunity-card__asking strong {
-  font-size: clamp(1.65rem, 3vw, 2rem);
-  line-height: 1.2;
-  letter-spacing: -0.02em;
-  overflow-wrap: anywhere;
-}
-.opportunity-card__asking strong,
-.opportunity-card__range dd {
-  font-variant-numeric: tabular-nums;
-}
-.opportunity-card__comparison {
-  padding: 12px 0;
-  margin-bottom: 8px;
-  border-top: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
-  border-bottom: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
-}
-/* Hija de la grilla de la vista general: el ancho entero debajo de la foto. Los márgenes
-   negativos le devuelven la separación que tenía como primer elemento del resumen (16 px arriba
-   en vez del `gap` de 20; abajo, los 8 px que absorbían el margen de la línea siguiente). */
-.opportunity-card__overview > .opportunity-card__comparison {
-  grid-column: 1 / -1;
-  margin: -4px 0 -13px;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 6px;
 }
 .opportunity-card__comparison p {
-  margin-top: 4px;
-  font-size: 0.8rem;
-  line-height: 1.5;
-  color: rgba(var(--v-theme-on-surface), 0.8);
+  font-size: 0.8125rem;
+  color: var(--property-card-soft);
 }
+/* El dato de la tarjeta. */
 .opportunity-card__difference {
-  color: rgb(var(--v-theme-on-surface));
-  font-size: 0.92rem;
+  display: block;
+  margin-bottom: 2px;
+  font-size: 1.125rem;
   font-weight: 700;
+  line-height: 1.3;
+  font-variant-numeric: tabular-nums;
 }
 .opportunity-card__comparables strong small {
   display: block;
@@ -575,21 +361,9 @@ html[data-theme='dark'] .opportunity-card__labels .opportunity-card__label--caut
   line-height: 1.6;
   color: rgba(var(--v-theme-on-surface), 0.8);
 }
-.opportunity-card__actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 8px;
-  margin-top: 14px;
-}
-/* Vuetify's own inline padding stays: the "open in new" append icon sits in a
-   negative margin (height / -9), and at 10px it was 6px from the box edge. */
-.opportunity-card__actions :deep(.v-btn) {
-  min-height: 44px;
-  font-size: 0.78rem;
-}
 .opportunity-card__details {
   width: auto;
-  margin: 0 20px 20px;
+  margin-bottom: 12px;
 }
 .opportunity-card__expanded section + section {
   margin-top: 24px;
@@ -650,86 +424,21 @@ html[data-theme='dark'] .opportunity-card__labels .opportunity-card__label--caut
   outline: 3px solid rgb(var(--v-theme-primary));
   outline-offset: 3px;
 }
-@media (max-width: 700px) {
-  /* El cuerpo se disuelve en la grilla para que la línea de características vaya a todo el ancho
-     debajo de la foto: al lado, en ~170 px, ocupaba tres renglones y empujaba la comparación fuera
-     de la primera pantalla. */
-  .opportunity-card__overview {
-    grid-template-columns: 96px minmax(0, 1fr);
-    grid-template-rows: auto auto 1fr auto auto;
-    gap: 4px 12px;
-    padding: 12px 16px 0;
-  }
-  /* Precio y evidencia juntos: la comparación sube por encima de la línea de características
-     (en el DOM sigue después, que es el orden en que se lee). */
-  .opportunity-card__overview > .opportunity-card__comparison {
-    grid-row: 4;
-    margin: 4px 0;
-  }
-  .opportunity-card__body {
-    display: contents;
-  }
-  .opportunity-card__photo {
-    grid-column: 1;
-    grid-row: 1 / 4;
-  }
-  .opportunity-card__zone,
-  .opportunity-card__asking,
-  .opportunity-card__body h3 {
-    grid-column: 2;
-  }
-  .opportunity-card__specs {
-    grid-column: 1 / -1;
-    grid-row: 5;
-  }
-  .opportunity-card__labels {
-    padding: 10px 16px 0;
-  }
-  /* Más justas, las dos etiquetas entran en una fila a 390 px. */
-  .opportunity-card__labels li {
-    padding: 3px 8px;
-  }
-  .opportunity-card__photo {
-    height: 136px;
-  }
-  .opportunity-card__credit {
-    font-size: 0.65rem;
-    padding: 4px;
-  }
-  .opportunity-card__summary {
-    padding: 12px 16px 16px;
-  }
-  .opportunity-card__comparison {
-    padding-block: 8px;
-  }
-  .opportunity-card__body h3 {
-    display: -webkit-box;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
-    overflow: hidden;
-  }
-  .opportunity-card__body h3:focus-within {
-    -webkit-line-clamp: unset;
-    overflow: visible;
-  }
+@media (min-width: 960px) {
   .opportunity-card__details {
-    margin-inline: 16px;
+    margin-bottom: 0;
   }
+  .opportunity-card__difference {
+    font-size: 1.25rem;
+  }
+}
+@media (max-width: 700px) {
   .opportunity-card__comparables li {
     grid-template-columns: minmax(0, 1fr);
     gap: 0;
   }
   .opportunity-card__comparables strong {
     padding-top: 4px;
-  }
-}
-@media (max-width: 360px) {
-  .opportunity-card__overview {
-    grid-template-columns: 76px minmax(0, 1fr);
-    gap: 10px;
-  }
-  .opportunity-card__asking strong {
-    font-size: 1.5rem;
   }
 }
 </style>

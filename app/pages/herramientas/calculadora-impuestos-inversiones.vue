@@ -568,12 +568,10 @@
           >
             <div class="d-flex align-center justify-space-between mb-2">
               <span class="text-overline text-grey">Renta {{ i + 1 }}</span>
-              <VBtn
-                icon="mdi-close"
-                variant="text"
-                size="x-small"
+              <RemoveBtn
+                label="Quitar esta renta"
                 :disabled="rows.length === 1"
-                aria-label="Quitar esta renta"
+                class="mr-n2"
                 @click="removeRow(row.id)"
               />
             </div>

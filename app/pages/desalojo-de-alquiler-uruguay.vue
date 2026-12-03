@@ -156,23 +156,17 @@
     <!-- Related -->
     <section class="mb-12">
       <h2 class="text-h6 font-weight-bold mb-3">Seguir por acá</h2>
-      <div class="d-flex flex-wrap ga-2">
-        <VBtn :to="localePath('/alquilar-en-uruguay')" variant="tonal" size="small">
-          Guía para alquilar
-        </VBtn>
-        <VBtn :to="localePath('/garantia-de-alquiler-uruguay')" variant="tonal" size="small">
-          Garantía de alquiler
-        </VBtn>
-        <VBtn :to="localePath('/deuda-de-gastos-comunes-uruguay')" variant="tonal" size="small">
+      <RowList>
+        <RowItem :to="localePath('/alquilar-en-uruguay')"> Guía para alquilar </RowItem>
+        <RowItem :to="localePath('/garantia-de-alquiler-uruguay')"> Garantía de alquiler </RowItem>
+        <RowItem :to="localePath('/deuda-de-gastos-comunes-uruguay')">
           Deuda de gastos comunes
-        </VBtn>
-        <VBtn :to="localePath('/alquilar-estando-en-clearing')" variant="tonal" size="small">
+        </RowItem>
+        <RowItem :to="localePath('/alquilar-estando-en-clearing')">
           Alquilar estando en el Clearing
-        </VBtn>
-        <VBtn :to="localePath('/alquileres-uruguay')" variant="tonal" size="small">
-          Alquileres disponibles
-        </VBtn>
-      </div>
+        </RowItem>
+        <RowItem :to="localePath('/alquileres-uruguay')"> Alquileres disponibles </RowItem>
+      </RowList>
     </section>
 
     <!-- Sources -->

@@ -61,6 +61,8 @@ FAMILY: Sólo español, como el directorio: el canonical es literal.
       No pudimos leer el informe en este momento. Probá de nuevo en unos minutos.
     </VAlert>
 
+    <AssistantCta topic="computadoras" class="mb-6" />
+
     <template v-if="report">
       <section class="pc-section" aria-labelledby="nb-numeros">
         <h2 id="nb-numeros">Las notebooks usadas en seis números</h2>

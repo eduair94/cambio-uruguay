@@ -19,6 +19,9 @@ import * as answer from '../../utils/rateAnswer'
 import * as mirrors from '../../utils/rateMirrors'
 import * as brandPage from '../../utils/casaBrandPage'
 import * as howItWorks from '../../utils/casaHowItWorks'
+import * as channels from '../../utils/exchangeChannel'
+import * as detailMessages from '../../utils/historyDetailMessages'
+import * as rateSeries from '../../utils/rateSeries'
 import * as stats from '../../utils/rateStats'
 
 const filename = resolve(__dirname, '../../pages/historico/[origin]/[currency]/[[type]].vue')
@@ -91,9 +94,12 @@ function setupHistory(
     evolution?: answer.EvolutionRow[]
     /** What `/api/rate-changes-recent` answers; the query it received is recorded in `fetchCalls`. */
     changes?: RecentChangeFixture[]
+    /** What `/api/casa-profile/<casa>` answers, reduced to what the page reads. */
+    profile?: { branches: { shown: unknown[] } }
+    departments?: string[]
   } = {}
 ) {
-  const fetchCalls: Array<{ url: string; options: Record<string, unknown> }> = []
+  const fetchCalls: Array<{ url: string; options: Record<string, any> }> = []
   const route = vue.reactive({
     params: { origin: options.origin ?? 'brou', currency: options.currency ?? 'usd', type },
     query: {},
@@ -110,7 +116,13 @@ function setupHistory(
     },
     vue: mount ? vue : { ...vue, withAsyncContext: (fn: () => unknown) => [fn(), () => {}] },
     'vue-router': { useRoute: () => route, useRouter: () => ({ replace: vi.fn() }) },
-    vuetify: { useDisplay: () => ({ smAndDown: vue.ref(false) }) },
+    vuetify: {
+      useTheme: () => ({
+        current: vue.ref({
+          colors: { link: '#1565c0', success: '#2e7d32', 'on-surface': '#212121' },
+        }),
+      }),
+    },
     'vuetify/components': vuetifyComponents,
     'chart.js': { Chart: { register: vi.fn() } },
     'vue-chartjs': {},
@@ -123,6 +135,9 @@ function setupHistory(
     '~/utils/casaBrandPage': brandPage,
     '~/utils/casaHowItWorks': howItWorks,
     '~/utils/rateStats': stats,
+    '~/utils/rateSeries': rateSeries,
+    '~/utils/exchangeChannel': channels,
+    '~/utils/historyDetailMessages': detailMessages,
     '~/utils/currencyPages': currencies,
     '~/utils/rateAnswer': answer,
     '~/utils/bcuHistory': bcuHistory,
@@ -143,7 +158,10 @@ function setupHistory(
       getEvolutionData: async () => ({
         data: {
           evolution: options.evolution ?? [],
-          localData: { name: options.origin === 'bcu' ? 'Banco Central del Uruguay' : 'BROU' },
+          localData: {
+            name: options.origin === 'bcu' ? 'Banco Central del Uruguay' : 'BROU',
+            departments: options.departments ?? [],
+          },
           statistics: {
             buy: { current: 99, avg: 99, min: 99, max: 99, change: 0 },
             sell: { current: 99, avg: 99, min: 99, max: 99, change: 0 },
@@ -156,6 +174,7 @@ function setupHistory(
         },
       }),
     }),
+    useCasaProfile: async () => ({ data: vue.ref(options.profile ?? null) }),
     useLoading: () => ({ withLoading: (fn: () => unknown) => fn() }),
     useAIInsights: () => ({
       loading: vue.ref(false),
@@ -164,21 +183,17 @@ function setupHistory(
     }),
     useFetch: async (url: string, fetchOptions: Record<string, unknown> = {}) => {
       fetchCalls.push({ url, options: fetchOptions })
-      if (url === '/api/rate-changes-recent') {
-        // `immediate: false` (the BCU page) leaves the default in place, like Nuxt does.
-        const fallback = (fetchOptions.default as (() => unknown) | undefined)?.() ?? {
-          asOf: '',
-          changes: [],
-        }
-        return {
-          data: vue.ref(
-            fetchOptions.immediate === false
-              ? fallback
-              : { asOf: '2026-09-22T12:00:00.000Z', changes: options.changes ?? [] }
-          ),
-        }
-      }
       return { data: vue.ref({ items: [] }) }
+    },
+    // The proxy as the backend answers it: newest first, filtered by `type` when there is one
+    // (an empty one included: that is the board), cut at `limit`.
+    $fetch: async (url: string, fetchOptions: { query: Record<string, any> }) => {
+      fetchCalls.push({ url, options: fetchOptions })
+      const { type, limit } = fetchOptions.query
+      const changes = (options.changes ?? [])
+        .filter(change => type === undefined || change.type === type)
+        .slice(0, limit)
+      return { asOf: '2026-09-22T12:00:00.000Z', changes }
     },
     useLazyAsyncData: () => ({ data: vue.ref(null) }),
     useAsyncData: async (_key: string, fetch: () => Promise<unknown>) => ({
@@ -364,15 +379,75 @@ describe('BCU reference presentation in the compiled page', () => {
       /99|14\/09|Última/
     )
   })
+})
 
-  it('keeps the existing retail chart with both prices and all payload rows', async () => {
-    const rows = [bcuRow('2026-09-10', '', 39, 41), bcuRow('2026-09-11', 'EBROU', 40, 42)]
-    const { setup } = setupHistory(undefined, false, false, { evolution: rows })
+// Las cuatro puntas reales de /evolution/brou/USD?period=6 el 3/12/2026. La tarjeta «Venta Actual»
+// decía 2,68 %: el eBROU de junio contra la pizarra de hoy. La pizarra subió 1,44 %.
+describe('una casa con dos precios se mira de a uno', () => {
+  const brou = [
+    bcuRow('2026-06-03', 'EBROU', 39.65, 41.05),
+    bcuRow('2026-06-03', '', 39.15, 41.55),
+    bcuRow('2026-12-03', 'EBROU', 40.25, 41.65),
+    bcuRow('2026-12-03', '', 39.75, 42.15),
+  ]
+  const open = async (options: Parameters<typeof setupHistory>[3] = {}, type?: string) => {
+    const { setup } = setupHistory(type, false, false, { evolution: brou, ...options })
+    return (await setup) as any
+  }
+
+  it('arranca en la pizarra, y todas las cifras son de la pizarra', async () => {
+    const page = await open()
+    expect(page.series.value).toEqual(['', 'EBROU'])
+    expect(page.chartData.value.datasets.map((d: { label: string }) => d.label)).toEqual([
+      'precioCompra',
+      'precioVenta',
+    ])
+    expect(page.chartData.value.datasets[1].data).toEqual([41.55, 42.15])
+    expect(page.stats.value.sell.current).toBe(42.15)
+    expect(page.stats.value.sell.change).toBeCloseTo(1.44, 2)
+    expect(page.stats.value.sell).toMatchObject({ min: 41.55, max: 42.15 })
+    expect(page.stats.value.buy).toMatchObject({ min: 39.15, max: 39.75 })
+    expect(page.answerFacts.value.changePct).toBe(1.44)
+    expect(page.tableData.value.map((row: { sell: number }) => row.sell)).toEqual([42.15, 41.55])
+  })
+
+  it('al elegir eBROU cambia todo menos la descripción de la página', async () => {
+    const { setup, head } = setupHistory(undefined, false, false, { evolution: brou })
     const page = (await setup) as any
-    expect(
-      page.chartData.value.datasets.map((dataset: { label: string }) => dataset.label)
-    ).toEqual(['precioCompra', 'precioVenta'])
-    expect(page.chartData.value.datasets[0].data).toEqual([39, 40])
+    const description = async () =>
+      (await head.resolveTags()).find(tag => tag.props.name === 'description')?.props.content
+    const before = await description()
+    page.pickedType.value = 'EBROU'
+    await vue.nextTick()
+    expect(page.chartData.value.datasets[1].data).toEqual([41.05, 41.65])
+    expect(page.stats.value.sell.change).toBeCloseTo(1.46, 2)
+    expect(page.answerFacts.value).toMatchObject({ sell: 41.65, buy: 40.25 })
+    expect(page.isShownChange({ type: 'EBROU' })).toBe(true)
+    expect(page.isShownChange({ type: '' })).toBe(false)
+    expect(await description()).toBe(before)
+  })
+
+  it('una casa con un solo precio no ofrece elegir', async () => {
+    const page = await open({ origin: 'prex', evolution: brou.filter(row => row.type === '') })
+    expect(page.series.value).toEqual([''])
+    expect(page.isShownChange({ type: '' })).toBe(true)
+  })
+})
+
+describe('las pestañas son las que tienen contenido', () => {
+  const values = (page: any) => page.tabs.value.map((item: { value: string }) => item.value)
+  const tabsOf = async (options: Parameters<typeof setupHistory>[3]) =>
+    values(await setupHistory(undefined, false, false, options).setup)
+
+  it('con sucursales o con departamentos hay tres', async () => {
+    const all = ['historico', 'como', 'sucursales']
+    expect(await tabsOf({ profile: { branches: { shown: [{}] } } })).toEqual(all)
+    expect(await tabsOf({ departments: ['MONTEVIDEO'] })).toEqual(all)
+  })
+
+  it('Prex no tiene sucursales y el BCU no es donde se cambia', async () => {
+    expect(await tabsOf({ origin: 'prex' })).toEqual(['historico', 'como'])
+    expect(await tabsOf({ origin: 'bcu', departments: ['MONTEVIDEO'] })).toEqual(['historico'])
   })
 })
 
@@ -440,26 +515,56 @@ describe('últimos cambios de esta casa en esta moneda', () => {
     observedAt,
     ...over,
   })
-  const recentCall = (calls: Array<{ url: string; options: Record<string, unknown> }>) =>
-    calls.find(call => call.url === '/api/rate-changes-recent')
 
-  it('pide al proxy cacheado por casa y moneda, y el tipo sólo cuando la URL trae uno', async () => {
-    const variant = setupHistory('ebrou')
+  const recentCalls = (calls: Array<{ url: string; options: Record<string, any> }>) =>
+    calls.filter(call => call.url === '/api/rate-changes-recent').map(call => call.options.query)
+  const brou = [
+    bcuRow('2026-09-21', '', 39, 41),
+    bcuRow('2026-09-21', 'EBROU', 40, 41.5),
+    bcuRow('2026-09-22', '', 39.1, 41.1),
+    bcuRow('2026-09-22', 'EBROU', 40.1, 41.6),
+  ]
+
+  it('pide al proxy cacheado un pedido por precio, cada uno con su tipo', async () => {
+    const variant = setupHistory('ebrou', false, false, {
+      evolution: [bcuRow('2026-09-22', 'EBROU', 40, 41)],
+    })
     await variant.setup
-    expect(recentCall(variant.fetchCalls)?.options.query).toEqual({
-      origin: 'brou',
-      code: 'USD',
-      type: 'EBROU',
-      limit: 8,
+    expect(recentCalls(variant.fetchCalls)).toEqual([
+      { origin: 'brou', code: 'USD', type: 'EBROU', limit: 8 },
+    ])
+    const both = setupHistory(undefined, false, false, { evolution: brou })
+    await both.setup
+    expect(recentCalls(both.fetchCalls)).toEqual([
+      { origin: 'brou', code: 'USD', type: '', limit: 8 },
+      { origin: 'brou', code: 'USD', type: 'EBROU', limit: 8 },
+    ])
+    const unknown = setupHistory()
+    await unknown.setup
+    expect(recentCalls(unknown.fetchCalls)).toEqual([
+      { origin: 'brou', code: 'USD', type: undefined, limit: 8 },
+    ])
+  })
+
+  it('un precio que se movió mucho no le quita los cambios al otro', async () => {
+    // Los diez más nuevos son del eBROU: pedidos juntos, la pizarra se quedaba sin ninguno.
+    const ebrou = Array.from({ length: 10 }, (_, i) =>
+      change(`2026-09-22T${String(20 - i).padStart(2, '0')}:00:00.000Z`, { type: 'EBROU' })
+    )
+    const board = Array.from({ length: 10 }, (_, i) =>
+      change(`2026-09-${String(20 - i).padStart(2, '0')}T15:00:00.000Z`)
+    )
+    const { setup } = setupHistory(undefined, false, false, {
+      evolution: brou,
+      changes: [...ebrou, ...board],
     })
-    const base = setupHistory()
-    await base.setup
-    expect(recentCall(base.fetchCalls)?.options.query).toEqual({
-      origin: 'brou',
-      code: 'USD',
-      type: undefined,
-      limit: 8,
-    })
+    const page = (await setup) as any
+    const shown = page.recentChangeRows.value.filter(page.isShownChange)
+    expect(shown).toHaveLength(8)
+    expect(shown.every((row: { type: string }) => row.type === '')).toBe(true)
+    page.pickedType.value = 'EBROU'
+    await vue.nextTick()
+    expect(page.recentChangeRows.value.filter(page.isShownChange)).toHaveLength(8)
   })
 
   it('formatea cada fila en el idioma de la página, con fecha de Montevideo, y corta en 8', async () => {
@@ -493,7 +598,7 @@ describe('últimos cambios de esta casa en esta moneda', () => {
       changes: [change('2026-09-22T15:00:00.000Z')],
     })
     const page = (await bcu.setup) as any
-    expect(recentCall(bcu.fetchCalls)?.options.immediate).toBe(false)
+    expect(recentCalls(bcu.fetchCalls)).toEqual([])
     expect(page.recentChangeRows.value).toEqual([])
   })
 })

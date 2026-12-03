@@ -26,19 +26,13 @@
         <dt>{{ t('bathrooms') }}</dt>
         <dd>{{ property.bathrooms ?? t('unknown') }}</dd>
       </div>
-      <template v-if="!compact">
-        <div>
-          <dt>{{ t('parkingSpaces') }}</dt>
-          <dd>{{ property.parkingSpaces ?? t('unknown') }}</dd>
-        </div>
-        <div v-for="basis in areaKeys" :key="basis">
-          <dt>{{ t(basis) }}</dt>
-          <dd>{{ property.areas[basis] ? `${property.areas[basis]} m²` : t('unknown') }}</dd>
-        </div>
-      </template>
-      <div v-else>
-        <dt>{{ t(areaBasis) }}</dt>
-        <dd>{{ selectedArea ? `${selectedArea} m²` : t('unknown') }}</dd>
+      <div>
+        <dt>{{ t('parkingSpaces') }}</dt>
+        <dd>{{ property.parkingSpaces ?? t('unknown') }}</dd>
+      </div>
+      <div v-for="basis in areaKeys" :key="basis">
+        <dt>{{ t(basis) }}</dt>
+        <dd>{{ property.areas[basis] ? `${property.areas[basis]} m²` : t('unknown') }}</dd>
       </div>
     </dl>
   </div>
@@ -54,9 +48,8 @@ const props = withDefaults(
   defineProps<{
     property: PropertySaleSummary
     areaBasis?: PropertySaleAreaBasis
-    compact?: boolean
   }>(),
-  { areaBasis: 'built', compact: false }
+  { areaBasis: 'built' }
 )
 const { t, locale } = useI18n({ useScope: 'local', messages: propertySalesMessages })
 const areaKeys = ['built', 'total', 'land', 'terrace', 'reported'] as const

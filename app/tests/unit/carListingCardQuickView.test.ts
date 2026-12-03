@@ -123,6 +123,37 @@ function mountCard(quickView: boolean) {
   return { root, photo, opened, click }
 }
 
+/** La tarjeta con los slots de /oportunidades-autos-usados-uruguay, o sin ellos como en las demás. */
+async function renderDeal(slots: Record<string, () => vue.VNode>, row: boolean) {
+  const { renderToString } = await import('vue/server-renderer')
+  const car = { ...CAR, opportunity: { tier: 'strict', gap: 0.32, median: 8100, n: 24 } }
+  const app = vue.createSSRApp({ render: () => vue.h(loadCard(), { car, row }, slots) })
+  app.component('NuxtLink', nuxtLink)
+  for (const name of ['VIcon', 'CarsCompareLink', 'CarsStars']) app.component(name, stub)
+  app.config.warnHandler = () => {}
+  return renderToString(app)
+}
+
+describe('la tarjeta de una oportunidad', () => {
+  it('pone `lead` en el lugar de la etiqueta y `details` al pie, en fila', async () => {
+    const html = await renderDeal(
+      { lead: () => vue.h('b', '32 % menos'), details: () => vue.h('i', 'comparables') },
+      true
+    )
+    expect(html).toContain('car-card--row')
+    expect(html.indexOf('32 % menos')).toBeLessThan(html.indexOf('car-card__title'))
+    expect(html.indexOf('comparables')).toBeGreaterThan(html.indexOf('car-card__source'))
+    expect(html).not.toContain('car-badge--deal')
+  })
+
+  it('sin slots ni `row` es la tarjeta de siempre', async () => {
+    const html = await renderDeal({}, false)
+    expect(html).toContain('car-badge--deal')
+    expect(html).not.toContain('car-card--row')
+    expect(html).not.toContain('car-card__details')
+  })
+})
+
 describe('la foto de la tarjeta de autos', () => {
   it('abre la vista rápida con un toque y no navega', () => {
     const view = mountCard(true)

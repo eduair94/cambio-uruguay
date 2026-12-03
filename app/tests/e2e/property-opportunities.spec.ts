@@ -168,7 +168,7 @@ async function checkButtonContrast(page: Page, theme: string, width: number) {
   const measurements = []
   for (const button of [
     page.getByRole('link', { name: 'Alquiler', exact: true }),
-    page.getByRole('link', { name: 'Ver ficha del alquiler', exact: true }),
+    page.getByTestId('opportunity-card').locator('h3 a'),
   ]) {
     const measurement = await button.evaluate(element => {
       const canvas = document.createElement('canvas')
@@ -403,9 +403,7 @@ for (const theme of ['dark', 'light'] as const) {
       await expect(card.locator('.opportunity-card__comparison')).toContainText(
         '6 comparables · 3 anunciantes'
       )
-      await expect(card.locator('.opportunity-card__labels')).toContainText(
-        'Comparación exploratoria'
-      )
+      await expect(card.locator('.property-card__marks')).toContainText('Comparación exploratoria')
       await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }))
       await expect(card.locator('.opportunity-card__asking')).toBeInViewport({ ratio: 1 })
       await expect(card.locator('.opportunity-card__comparison')).toBeInViewport({ ratio: 1 })
@@ -453,7 +451,7 @@ for (const theme of ['dark', 'light'] as const) {
       '25% por debajo de la mediana por m²'
     )
     await expect(
-      page.getByTestId('opportunity-card').locator('.opportunity-card__labels')
+      page.getByTestId('opportunity-card').locator('.property-card__marks')
     ).toContainText('Menor costo mensual')
     await page.getByTestId('opportunity-filter-trigger').click()
     await expect(dialog).toBeVisible()

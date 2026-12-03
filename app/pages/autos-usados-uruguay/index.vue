@@ -115,16 +115,9 @@
           segundo los autos (o el «No hay avisos») de la búsqueda de antes bajo los chips nuevos.
         -->
         <!-- Lo que se dice del seguro de los híbridos, medido (docs/app/AUTOS.md, «Costo de tenerlo»). -->
-        <VAlert
-          v-if="query.fuel.includes('hibrido')"
-          type="info"
-          class="mb-4"
-          data-testid="cars-hybrid-insurance"
-        >
-          <strong>¿El seguro de un híbrido es más caro?</strong> Con lo que pudimos leer, no se
-          puede afirmar. En autos de US$ 25.000 a 40.000, 6 avisos de híbridos declaran una mediana
-          de $&nbsp;45.000 por año y 14 de nafta, $&nbsp;55.000 (diciembre de 2026). Son pocos casos
-          y hay ejemplos en contra: cotizalo antes de señar.
+        <VAlert v-if="hybridInsurance" type="info" class="mb-4" data-testid="cars-hybrid-insurance">
+          <strong>¿El seguro de un híbrido es más caro?</strong> {{ hybridInsurance }} Son pocos
+          casos: cotizalo antes de señar.
         </VAlert>
         <VProgressLinear v-if="searching" indeterminate color="primary" class="mb-4" />
         <p v-else-if="data && !data.items.length" class="text-body-1">
@@ -145,7 +138,9 @@
               :car="car"
               :costs="costs"
               quick-view
+              adjust-costs
               @quick-view="openQuickView(car.key)"
+              @use-costs="applyCosts"
             />
           </template>
           <FeedEdge :feed="feed" edge="bottom" />
@@ -174,6 +169,7 @@
       :offset="feedOffset"
       :costs="costs"
       :total="data?.total ?? null"
+      @use-costs="applyCosts"
     />
 
     <CarsDirectoryMarket
@@ -283,10 +279,12 @@ import {
 import { CAR_SELL_PATH, CAR_VALUATION_PATH } from '~/utils/carsValuation'
 import {
   CARS_PATH,
+  carCostsShapeList,
   carMarketPath,
   carsCostPreference,
   carsFiltered,
   carsFilterChips,
+  carsListKey,
   carsQueryParams,
   carsQueryWithout,
   formatCarDate,
@@ -295,6 +293,7 @@ import {
   type CarsQuery,
   type CarsResponse,
 } from '~/utils/cars'
+import { carInsuranceFuelClaim, type CarCostPreference } from '~/utils/carOwnership'
 import type { PublicCarListing } from '~/utils/carsPublic'
 import { trackFilterChanges } from '~/utils/directoryFilterTracking'
 
@@ -325,6 +324,16 @@ const sortItems: Array<{ title: string; value: CarSort; short: string }> = [
 
 const query = computed(() => normalizeCarsQuery(route.query as Record<string, unknown>))
 const costs = computed(() => carsCostPreference(query.value))
+const costPreference = useCarCostPreference()
+onMounted(() => {
+  watch(
+    costs,
+    next => {
+      costPreference.value = next
+    },
+    { immediate: true }
+  )
+})
 // La invitación del final (experimento A/B `seguimiento`) ofrece la alerta de ESTA búsqueda.
 declareFollowUpAlert(() => ({
   kind: 'car-search',
@@ -389,7 +398,7 @@ const feed = useInfiniteFeed<PublicCarListing>({
   page: () => query.value.page,
   pageCount: () => pageCount.value,
   perPage: () => data.value?.perPage ?? 24,
-  resetKey: () => JSON.stringify(carsQueryParams({ ...query.value, page: 1 })),
+  resetKey: () => carsListKey(query.value),
   fetchPage: (page, signal) =>
     $fetch<CarsResponse>('/api/cars', {
       query: carsQueryParams({ ...query.value, page }),
@@ -473,7 +482,25 @@ function update(next: CarsQuery) {
   // Todo cambio de filtro pasa por acá: qué filtro, por nombre y sin valor
   // (utils/directoryFilterTracking.ts). La carga de la página no pasa, así que no cuenta.
   trackFilterChanges(track, 'autos', carsQueryParams(query.value), params)
-  router.replace({ query: params })
+  return router.replace({ query: params })
+}
+
+/** La respuesta sale de los avisos y se mueve con ellos; sin muestra no hay nada que decir. */
+const hybridInsurance = computed(() => {
+  const own = query.value.fuel.includes('hibrido') ? data.value?.insuranceFuel : undefined
+  if (!own?.hibrido) return ''
+  const electric = own.electrico ? ` ${carInsuranceFuelClaim(own.electrico, 'electrico')}.` : ''
+  return `${carInsuranceFuelClaim(own.hibrido, 'hibrido')} por todo riesgo que uno a nafta de su precio.${electric}`
+})
+
+/** «Usar en la lista», del desglose de una tarjeta: toda la lista con ese seguro y esos kilómetros. */
+async function applyCosts({ cover, km }: CarCostPreference) {
+  const next = { ...query.value, cover, costKm: km }
+  // Los mismos avisos en el mismo orden, con otra cifra: la persona sigue donde estaba.
+  if (!carCostsShapeList(next)) return update(next)
+  await update({ ...next, page: 1 })
+  // Al cerrarse, la hoja del desglose y la vista rápida devuelven el scroll que tenían: el salto va después.
+  requestAnimationFrame(() => scrollToPageTop('cars-results'))
 }
 
 /** Un atajo del bloque de mercado reemplaza los filtros, conserva el orden y sube a la lista. */
