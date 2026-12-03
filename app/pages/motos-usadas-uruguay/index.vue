@@ -112,12 +112,10 @@ idioma, aunque la ruta exista bajo /en/ y /pt/ por `prefix_except_default`.
         <!-- Sin filtros puestos: volver a una búsqueda reciente. Arriba del contador (comp aprobado). -->
         <DirectoryRecentSearches
           v-if="!chips.length"
-          :items="recent.items.value"
-          :now="recent.now.value"
+          :searches="recent"
           noun="aviso"
           noun-plural="avisos"
           @select="params => update(motoNormalizeQuery(params))"
-          @clear="recent.clear()"
         />
         <div class="results-head">
           <h2 id="motos-resultados" class="results-title motos-anchor" aria-live="polite">

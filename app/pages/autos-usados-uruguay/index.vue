@@ -69,12 +69,10 @@
              como en el comp aprobado: es lo primero que alguien que vuelve quiere tocar. -->
         <DirectoryRecentSearches
           v-if="!filterChips.length"
-          :items="recent.items.value"
-          :now="recent.now.value"
+          :searches="recent"
           noun="aviso"
           noun-plural="avisos"
           @select="params => update(normalizeCarsQuery(params))"
-          @clear="recent.clear()"
         />
         <div class="d-flex flex-wrap align-center justify-space-between ga-3 mb-4">
           <h2 id="cars-results" class="text-h6 mb-0 cars-anchor" aria-live="polite">
