@@ -19,6 +19,10 @@
           Leemos cada respuesta y probamos lo que nos contás. Si dejaste tu correo y nos diste
           permiso, puede que te escribamos para preguntarte algo más.
         </p>
+        <VAlert v-if="shotsDropped" type="info" class="mt-6">
+          Tu opinión llegó, pero las capturas no se guardaron: hoy llegamos al límite diario. Si son
+          importantes, mandalas de nuevo mañana con una línea que diga a qué opinión van.
+        </VAlert>
         <VBtn :to="backTo" color="primary" class="mt-6">Volver al sitio</VBtn>
       </template>
 
@@ -27,7 +31,8 @@
         <p class="review__lead">
           Cada respuesta concreta se vuelve un cambio que podemos probar: qué filtro sobra, cómo lo
           harías vos, los pasos para repetir una falla o qué parte cuesta leer. Lleva de 3 a 5
-          minutos. Todo es opcional, pero respondé al menos una pregunta.
+          minutos. Todo es opcional, pero contanos al menos una cosa además de «Dónde»: una
+          respuesta o una captura.
         </p>
 
         <form class="review__form" novalidate @submit.prevent="submit" @focusin="prepare">
@@ -51,23 +56,24 @@
             <h2 id="review-capturas" class="review__heading">Capturas</h2>
             <p class="review__group-lead">
               Hasta {{ SITE_REVIEW_SHOTS_MAX }} imágenes PNG, JPG o WebP. Las achicamos en tu
-              aparato antes de enviarlas, y eso también les saca los datos de ubicación.
+              aparato antes de enviarlas, y eso también les saca los datos de ubicación. No incluyas
+              datos personales: sólo las ve el equipo, que las recibe por correo, y de nuestra base
+              se borran a los {{ SITE_REVIEW_SHOT_DAYS }} días.
             </p>
+            <!-- Never disabled: a disabled field dims its hint and drops the focus it has.
+                 pick() refuses what does not fit, with a message per file. -->
             <VFileInput
+              ref="fileField"
               v-model="picking"
               :accept="SITE_REVIEW_SHOT_TYPES.join(',')"
-              :disabled="shots.length >= SITE_REVIEW_SHOTS_MAX || preparing"
               :loading="preparing"
+              density="default"
               label="Elegir capturas"
               prepend-icon=""
               prepend-inner-icon="mdi-image-plus-outline"
               multiple
               hide-details="auto"
-              :hint="
-                shots.length >= SITE_REVIEW_SHOTS_MAX
-                  ? `Ya tenés ${SITE_REVIEW_SHOTS_MAX}, el máximo. Quitá una para sumar otra.`
-                  : 'No incluyas datos personales. Sólo las ve el equipo y se borran a los 180 días.'
-              "
+              :hint="fileHint"
               persistent-hint
               @update:model-value="pick"
             />
@@ -81,7 +87,12 @@
             >
               {{ message }}
             </VAlert>
-            <ul v-if="shots.length" class="review__shots" aria-label="Capturas elegidas">
+            <ul
+              v-if="shots.length"
+              ref="shotList"
+              class="review__shots"
+              aria-label="Capturas elegidas"
+            >
               <li v-for="(shot, index) in shots" :key="shot.id" class="review__shot">
                 <VImg
                   :src="shot.dataUrl"
@@ -92,11 +103,23 @@
                   class="review__thumb"
                 />
                 <span class="review__shot-name">{{ shot.name }} · {{ kb(shot.bytes) }}</span>
+                <VAlert
+                  v-if="shotFailure?.id === shot.id"
+                  :id="`review-shot-error-${shot.id}`"
+                  type="error"
+                  density="compact"
+                >
+                  {{ shotFailure.message }}
+                </VAlert>
                 <VBtn
                   variant="text"
                   size="small"
                   prepend-icon="mdi-close"
+                  class="review__remove"
                   :aria-label="`Quitar la captura ${index + 1}`"
+                  :aria-describedby="
+                    shotFailure?.id === shot.id ? `review-shot-error-${shot.id}` : undefined
+                  "
                   @click="removeShot(index)"
                 >
                   Quitar
@@ -126,6 +149,7 @@
             <VTextField
               v-model="email"
               type="email"
+              density="default"
               label="Tu correo"
               hint="Sólo para responderte. No lo usamos para nada más."
               persistent-hint
@@ -155,18 +179,20 @@
             <VAlert v-if="failure" type="error" density="compact" role="alert" class="w-100">
               {{ failure }}
             </VAlert>
+            <!-- Enabled even with nothing answered: a disabled button cannot say why. submit()
+                 says it next to the button instead. -->
             <VBtn
               type="submit"
               color="primary"
               size="large"
               :loading="sending"
-              :disabled="!canSend"
+              :disabled="preparing"
             >
               Enviar
             </VBtn>
             <span class="review__count">
-              {{ answered }} de {{ SITE_REVIEW_QUESTIONS.length }} respondidas
-              <template v-if="shots.length"> · {{ shots.length }} capturas</template>
+              {{ answered }} de {{ SITE_REVIEW_CONTENT_QUESTIONS.length }} respondidas
+              <template v-if="shots.length"> · {{ shotCount }}</template>
             </span>
           </div>
         </form>
@@ -177,19 +203,17 @@
 
 <script setup lang="ts">
 import { VFileInput } from 'vuetify/components'
-import {
-  createProofSession,
-  isBotCheckError,
-  requestErrorReasons,
-  type PowChallenge,
-} from '~/utils/proofOfWork'
+import { createProofSession, requestErrorReasons, type PowChallenge } from '~/utils/proofOfWork'
 import { prepareScreenshot, type ShotPrepError } from '~/utils/screenshotPrep'
 import {
   isSiteReviewEmail,
+  SITE_REVIEW_CONTENT_QUESTIONS,
+  SITE_REVIEW_EMPTY_MESSAGE,
   SITE_REVIEW_GROUPS,
-  SITE_REVIEW_QUESTIONS,
+  SITE_REVIEW_SHOT_DAYS,
   SITE_REVIEW_SHOT_TYPES,
   SITE_REVIEW_SHOTS_MAX,
+  siteReviewFailure,
   siteReviewHasContent,
   siteReviewPagePath,
   siteReviewSectionFor,
@@ -226,7 +250,10 @@ const website = ref('')
 const sending = ref(false)
 const failure = ref('')
 const sent = ref(false)
+const shotsDropped = ref(false)
 const thanksHeading = ref<HTMLElement | null>(null)
+const fileField = ref<{ $el?: HTMLElement } | null>(null)
+const shotList = ref<HTMLElement | null>(null)
 
 interface Shot {
   id: number
@@ -236,6 +263,8 @@ interface Shot {
 }
 const shots = ref<Shot[]>([])
 const shotErrors = ref<string[]>([])
+/** The screenshot the server refused, shown under its thumbnail. */
+const shotFailure = ref<{ id: number; message: string } | null>(null)
 const picking = ref<File[]>([])
 const preparing = ref(false)
 let shotSequence = 0
@@ -246,21 +275,27 @@ const PREP_ERROR: Record<ShotPrepError, string> = {
   unreadable: 'no se pudo abrir como imagen.',
   'still-big': 'sigue pesando demasiado aun achicada. Probá con un recorte.',
 }
-const SERVER_SHOT_ERROR: Record<string, string> = {
-  count: `hay más de ${SITE_REVIEW_SHOTS_MAX} capturas.`,
-  size: 'pesa demasiado.',
-  type: 'no es una imagen PNG, JPG o WebP.',
-  format: 'no se pudo leer como imagen.',
-  corrupt: 'no se pudo leer como imagen.',
-}
 
 const shortName = (name: string) => (name.length > 40 ? `${name.slice(0, 37)}…` : name)
 const kb = (bytes: number) => `${Math.max(1, Math.round(bytes / 1024))} KB`
+const shotCount = computed(() =>
+  shots.value.length === 1 ? '1 captura' : `${shots.value.length} capturas`
+)
+const fileHint = computed(() => {
+  if (shots.value.length >= SITE_REVIEW_SHOTS_MAX)
+    return `Ya tenés ${SITE_REVIEW_SHOTS_MAX}, el máximo. Quitá una para sumar otra.`
+  return preparing.value ? 'Preparando las capturas…' : ''
+})
 
 async function pick(value: File | File[] | null | undefined) {
   const files = Array.isArray(value) ? value : value ? [value] : []
+  // Emptying the field below fires this again with nothing: ignored here.
   if (!files.length) return
   picking.value = []
+  if (preparing.value) {
+    shotErrors.value = ['Esperá a que terminen de prepararse las capturas anteriores.']
+    return
+  }
   shotErrors.value = []
   preparing.value = true
   try {
@@ -282,13 +317,25 @@ async function pick(value: File | File[] | null | undefined) {
   }
 }
 
-function removeShot(index: number) {
-  shots.value.splice(index, 1)
+async function removeShot(index: number) {
+  const [removed] = shots.value.splice(index, 1)
   shotErrors.value = []
+  // The message next to «Enviar» named this screenshot: it no longer applies.
+  if (removed && shotFailure.value?.id === removed.id) {
+    shotFailure.value = null
+    failure.value = ''
+  }
+  // The focused button just left the page: focus goes to the next one, the previous one or, with
+  // no screenshots left, the file field — never back to the top of the page.
+  await nextTick()
+  const buttons = shotList.value?.querySelectorAll<HTMLElement>('.review__remove')
+  const next = buttons?.[Math.min(index, buttons.length - 1)]
+  if (next) next.focus()
+  else fileField.value?.$el?.querySelector<HTMLInputElement>('input[type="file"]')?.focus()
 }
 
 const answered = computed(
-  () => SITE_REVIEW_QUESTIONS.filter(question => isAnswered(answers[question.id])).length
+  () => SITE_REVIEW_CONTENT_QUESTIONS.filter(question => isAnswered(answers[question.id])).length
 )
 const validEmail = computed(() => isSiteReviewEmail(email.value.trim().toLowerCase()))
 const emailError = computed(() =>
@@ -297,13 +344,6 @@ const emailError = computed(() =>
 watch(validEmail, valid => {
   if (!valid) contactOk.value = false
 })
-const canSend = computed(
-  () =>
-    !sending.value &&
-    !preparing.value &&
-    !emailError.value &&
-    siteReviewHasContent(answers, shots.value.length)
-)
 
 const abort = new AbortController()
 onBeforeUnmount(() => abort.abort())
@@ -313,36 +353,40 @@ const prepare = () => {
   if (!sent.value) proof.prepare()
 }
 
-function failureText(error: unknown): string {
+async function showFailure(error: unknown) {
   const status =
     (error as { statusCode?: number; response?: { status?: number } })?.statusCode ??
     (error as { response?: { status?: number } })?.response?.status
-  const reasons = requestErrorReasons(error)
-  const shot = reasons.map(reason => /^shot:([a-z]+):(\d+)$/.exec(reason)).find(Boolean)
-  if (shot) {
-    const index = Number(shot[2])
-    const name = shots.value[index]?.name
-    return `${name ? `La captura «${name}»` : 'Una captura'}: ${
-      SERVER_SHOT_ERROR[shot[1]!] ?? 'no se pudo usar.'
-    } Quitala y probá de nuevo.`
-  }
-  if (isBotCheckError(error))
-    return 'No pudimos comprobar que no sos un robot. Esperá unos segundos y probá de nuevo.'
-  if (status === 413) return 'Las capturas pesan demasiado juntas. Quitá una y probá de nuevo.'
-  if (status === 429) return 'Mandaste varias seguidas. Esperá un minuto y probá de nuevo.'
-  if (reasons.some(reason => reason.endsWith(': empty')))
-    return 'Respondé al menos una pregunta o sumá una captura.'
-  if (reasons.some(reason => reason.endsWith(': email'))) return 'Revisá el correo.'
-  return 'No pudimos enviarlo. Probá de nuevo en un momento.'
+  const result = siteReviewFailure({
+    status,
+    reasons: requestErrorReasons(error),
+    shotNames: shots.value.map(shot => shot.name),
+  })
+  failure.value = result.message
+  const shot = result.shot === undefined ? undefined : shots.value[result.shot]
+  if (!shot) return
+  // Also under the thumbnail it is about, with the focus on its «Quitar».
+  shotFailure.value = { id: shot.id, message: result.message }
+  await nextTick()
+  shotList.value?.querySelectorAll<HTMLElement>('.review__remove')[result.shot!]?.focus()
 }
 
 async function submit() {
-  if (!canSend.value) return
-  sending.value = true
+  if (sending.value || preparing.value) return
   failure.value = ''
+  shotFailure.value = null
+  if (emailError.value) {
+    failure.value = emailError.value
+    return
+  }
+  if (!siteReviewHasContent(answers, shots.value.length)) {
+    failure.value = SITE_REVIEW_EMPTY_MESSAGE
+    return
+  }
+  sending.value = true
   try {
-    await proof.send(pow =>
-      $fetch('/api/site-review', {
+    const response = await proof.send(pow =>
+      $fetch<{ ok: boolean; shotsDropped?: boolean }>('/api/site-review', {
         method: 'POST',
         body: {
           source,
@@ -355,11 +399,12 @@ async function submit() {
         },
       })
     )
+    shotsDropped.value = !!response?.shotsDropped
     sent.value = true
     await nextTick()
     thanksHeading.value?.focus()
   } catch (error) {
-    failure.value = failureText(error)
+    await showFailure(error)
     proof.reset()
   } finally {
     sending.value = false

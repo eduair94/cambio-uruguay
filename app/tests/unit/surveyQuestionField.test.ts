@@ -12,6 +12,7 @@ import ts from 'typescript'
 import { afterEach, describe, expect, it } from 'vitest'
 import type { SurveyAnswer, SurveyQuestion } from '../../utils/surveyAnswers'
 import { SURVEY_QUESTIONS } from '../../utils/rentalFeedback'
+import { SITE_REVIEW_QUESTIONS } from '../../utils/siteReview'
 
 const require = createRequire(import.meta.url)
 const { createVuetify, components } = require('vuetify/dist/vuetify.js')
@@ -124,6 +125,24 @@ describe('SurveyQuestionField', () => {
     expect(host.querySelector('.survey-question__scale-ends')!.textContent).toBe(
       `${question.minLabel}${question.maxLabel}`
     )
+    // The ends are named for a screen reader too (the words above are aria-hidden).
+    const radios = [...host.querySelectorAll<HTMLInputElement>('input[type="radio"]')]
+    expect(radios[0]!.getAttribute('aria-label')).toBe(`${question.min}, ${question.minLabel}`)
+    expect(radios.at(-1)!.getAttribute('aria-label')).toBe(`${question.max}, ${question.maxLabel}`)
+    expect(radios[1]!.hasAttribute('aria-label')).toBe(false)
+  })
+
+  it('draws a single choice marked as a drop-down with a select, not radios', () => {
+    const question = SITE_REVIEW_QUESTIONS.find(q => q.kind === 'single' && q.display === 'select')!
+    if (question.kind !== 'single') throw new Error('single')
+    const { host } = mount(question, question.options[0]!.value)
+    expect(host.querySelector('fieldset legend')!.textContent).toContain(question.title)
+    expect(host.querySelector('.v-select')).not.toBeNull()
+    expect(host.querySelectorAll('input[type="radio"]')).toHaveLength(0)
+    expect(host.querySelector('.v-select label')!.textContent).toContain(question.label)
+    expect(host.querySelector('.v-select__selection')!.textContent).toContain(
+      question.options[0]!.label
+    )
   })
 
   it('draws a text question as a bounded box, one line or a paragraph', async () => {
@@ -148,8 +167,12 @@ describe('SurveyQuestionField', () => {
       label: 'Dirección',
       maxLength: 300,
       singleLine: true,
+      inputMode: 'url',
     })
     expect(line.host.querySelector('textarea')).toBeNull()
     expect(line.host.querySelector<HTMLInputElement>('input')!.maxLength).toBe(300)
+    expect(line.host.querySelector<HTMLInputElement>('input')!.getAttribute('inputmode')).toBe(
+      'url'
+    )
   })
 })

@@ -15,7 +15,20 @@ export interface SurveyOption {
 }
 
 export type SurveyQuestion =
-  | { id: string; kind: 'single'; title: string; hint?: string; options: SurveyOption[] }
+  | {
+      id: string
+      kind: 'single'
+      title: string
+      hint?: string
+      options: SurveyOption[]
+      /**
+       * Drawn as a drop-down instead of radios: for a long list that only locates the answer (which
+       * section, which browser), so it does not take a screen of options. Needs `label`.
+       */
+      display?: 'select'
+      /** The drop-down's own label, inside the box. */
+      label?: string
+    }
   | {
       id: string
       kind: 'multi'
@@ -44,6 +57,8 @@ export type SurveyQuestion =
       maxLength: number
       /** A one-line field (an address, a URL) instead of a paragraph. */
       singleLine?: boolean
+      /** The phone keyboard a one-line field asks for (`url` brings "/" and ".com"). */
+      inputMode?: 'url' | 'email' | 'text'
     }
 
 export type SurveyAnswer = string | string[] | number

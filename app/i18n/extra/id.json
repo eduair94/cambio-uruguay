@@ -1385,8 +1385,14 @@
     "resetSent": "Kami telah mengirimkan email pengaturan ulang kata sandi kepada Anda.",
     "magicSent": "Kami telah mengirimkan tautan masuk kepada Anda. Periksa email Anda.",
     "verifySent": "Akun telah dibuat. Verifikasi email Anda untuk menyelesaikan pendaftaran.",
-    "tabPassword": "Email & kata sandi",
+    "tabPassword": "Kata sandi",
     "tabMagic": "Tautan email",
+    "googlePending": "Menghubungkan ke Google…",
+    "googlePendingHint": "Selesaikan di jendela Google. Saat Anda kembali, Anda sudah akan masuk.",
+    "showPassword": "Tampilkan kata sandi",
+    "hidePassword": "Sembunyikan kata sandi",
+    "popupBlocked": "Browser Anda memblokir jendela Google. Izinkan pop-up untuk situs ini dan ketuk «Lanjutkan dengan Google» lagi, atau masuk dengan email Anda.",
+    "storageBlocked": "Browser Anda memblokir apa yang dibutuhkan Google untuk masuk (Brave Shields atau mode pribadi melakukan hal ini). Matikan perlindungan untuk situs ini atau masuk dengan email Anda.",
     "error": "Tidak dapat diselesaikan. Periksa detail Anda dan coba lagi."
   },
   "account": {

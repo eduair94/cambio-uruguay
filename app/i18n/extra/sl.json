@@ -1385,8 +1385,14 @@
     "resetSent": "Poslali smo vam e-poštno sporočilo za ponastavitev gesla.",
     "magicSent": "Poslali smo vam povezavo za prijavo. Preverite svojo e-pošto.",
     "verifySent": "Račun ustvarjen. Za dokončanje registracije potrdite svoj e-poštni naslov.",
-    "tabPassword": "E-pošta in geslo",
+    "tabPassword": "Geslo",
     "tabMagic": "Povezava po e-pošti",
+    "googlePending": "Povezovanje z Googlom …",
+    "googlePendingHint": "Dokončaj v oknu Google. Ko se vrnete, boste že prijavljeni.",
+    "showPassword": "Prikaži geslo",
+    "hidePassword": "Skrij geslo",
+    "popupBlocked": "Vaš brskalnik je blokiral okno Google. Dovolite pojavna okna za to spletno mesto in znova tapnite »Nadaljuj z Googlom« ali se prijavite s svojim e-poštnim naslovom.",
+    "storageBlocked": "Vaš brskalnik blokira, kar Google potrebuje za vašo prijavo (to storita Brave Shields ali zasebni način). Izklopite zaščito za to spletno mesto ali se prijavite s svojim e-poštnim naslovom.",
     "error": "Ni bilo mogoče dokončati. Preverite svoje podatke in poskusite znova."
   },
   "account": {

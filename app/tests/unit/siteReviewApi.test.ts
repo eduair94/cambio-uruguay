@@ -11,6 +11,7 @@ const reviews: Record<string, unknown>[] = []
 const shotRows: Record<string, unknown>[] = []
 const spent = new Set<string>()
 let failCreate = false
+let storedToday = 0
 
 vi.mock('../../server/models/SiteReview', () => ({
   SiteReviewModel: {
@@ -26,6 +27,7 @@ vi.mock('../../server/models/SiteReview', () => ({
 vi.mock('../../server/models/SiteReviewShot', () => ({
   SiteReviewShotModel: {
     insertMany: vi.fn(async (docs: Record<string, unknown>[]) => shotRows.push(...docs)),
+    aggregate: vi.fn(async () => (storedToday ? [{ bytes: storedToday }] : [])),
     deleteMany: vi.fn(async () => {
       shotRows.length = 0
     }),
@@ -50,8 +52,13 @@ vi.mock('../../server/utils/telegram', () => ({
   escapeTelegramMarkdown: (text: string) => text,
 }))
 let body: unknown = null
+let bodyGate: Promise<void> | null = null
+const readBody = vi.fn(async () => {
+  if (bodyGate) await bodyGate
+  return body
+})
 vi.mock('../../server/utils/boundedJsonBody', () => ({
-  readBoundedJsonBody: vi.fn(async () => body),
+  readBoundedJsonBody: () => readBody(),
 }))
 
 vi.stubGlobal('useRuntimeConfig', () => ({
@@ -61,13 +68,16 @@ vi.stubGlobal('useRuntimeConfig', () => ({
 }))
 installNitroGlobals()
 let ip = '203.0.113.1'
+let cfIp = ''
 vi.stubGlobal('setResponseHeaders', vi.fn())
 vi.stubGlobal('getRequestIP', () => ip)
-vi.stubGlobal('getRequestHeader', () => 'Mozilla/5.0 (iPhone)')
+vi.stubGlobal('getRequestHeader', (_event: unknown, name: string) =>
+  name === 'cf-connecting-ip' ? cfIp : name === 'user-agent' ? 'Mozilla/5.0 (iPhone)' : undefined
+)
 
 const handler = (await import('../../server/api/site-review/index.post')).default as (
   event: unknown
-) => Promise<{ ok: boolean }>
+) => Promise<{ ok: boolean; shotsDropped?: boolean }>
 
 const key = powKey('secreto')!
 function solved() {
@@ -85,7 +95,7 @@ function solved() {
 const png = Buffer.concat([
   Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
   ...[
-    ['IHDR', Buffer.alloc(13, 1)],
+    ['IHDR', Buffer.from([0, 0, 4, 176, 0, 0, 3, 132, 8, 6, 0, 0, 0])], // 1200 × 900
     ['tEXt', Buffer.from('Author-Fulano', 'latin1')],
     ['IDAT', Buffer.from([1, 2, 3])],
     ['IEND', Buffer.alloc(0)],
@@ -107,6 +117,10 @@ beforeEach(() => {
   reviews.length = 0
   shotRows.length = 0
   failCreate = false
+  storedToday = 0
+  cfIp = ''
+  bodyGate = null
+  readBody.mockClear()
   sendMail.mockClear()
   sendTelegram.mockClear()
   ip = `203.0.113.${++counter}`
@@ -203,6 +217,48 @@ describe('POST /api/site-review', () => {
     expect(reviews).toHaveLength(1)
     // Not technical: no user agent kept.
     expect(reviews[0]!.userAgent).toBeNull()
+  })
+
+  it('limits by address before reading the body, and prefers the address Cloudflare saw', async () => {
+    cfIp = '198.51.100.7'
+    for (let attempt = 0; attempt < 3; attempt++) {
+      ip = `192.0.2.${attempt}` // a forged X-Forwarded-For changes nothing
+      await send({ answers: { falto: `intento ${attempt}` }, pow: solved() })
+    }
+    readBody.mockClear()
+    await expect(send({ answers: { falto: 'cuarto' }, pow: solved() })).rejects.toMatchObject({
+      statusCode: 429,
+    })
+    expect(readBody).not.toHaveBeenCalled()
+  })
+
+  it('reads only a few bodies at once', async () => {
+    let open!: () => void
+    bodyGate = new Promise(resolve => (open = resolve))
+    body = { answers: { falto: 'x' }, pow: solved() }
+    const pending = Array.from({ length: 6 }, (_, index) => {
+      ip = `198.18.0.${index}`
+      return handler({}).catch(error => error)
+    })
+    ip = '198.18.1.1'
+    await expect(handler({})).rejects.toMatchObject({ statusCode: 503 })
+    open()
+    await Promise.all(pending)
+    bodyGate = null
+    ip = '198.18.1.2'
+    await expect(send({ answers: { falto: 'después' }, pow: solved() })).resolves.toEqual({
+      ok: true,
+    })
+  })
+
+  it('over the daily budget keeps the review without its screenshots, and says so', async () => {
+    storedToday = 50_000_000
+    await expect(
+      send({ answers: { falto: 'x' }, shots: [pngUrl], pow: solved() })
+    ).resolves.toEqual({ ok: true, shotsDropped: true })
+    expect(shotRows).toHaveLength(0)
+    expect(reviews[0]).toMatchObject({ shotIds: [], shotsDropped: 1 })
+    expect(sendMail.mock.calls[0]![0].attachments).toEqual([])
   })
 
   it('leaves no screenshot behind when the review cannot be stored', async () => {

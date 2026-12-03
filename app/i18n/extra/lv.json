@@ -1385,8 +1385,14 @@
     "resetSent": "Mēs nosūtījām jums paroles atiestatīšanas e-pastu.",
     "magicSent": "Mēs nosūtījām jums pieteikšanās saiti. Pārbaudiet savu e-pastu.",
     "verifySent": "Konts ir izveidots. Lai pabeigtu reģistrēšanos, verificējiet savu e-pasta adresi.",
-    "tabPassword": "E-pasts un parole",
+    "tabPassword": "Parole",
     "tabMagic": "E-pasta saite",
+    "googlePending": "Notiek savienojuma izveide ar Google…",
+    "googlePendingHint": "Pabeidziet Google logā. Kad atgriezīsieties, jūs jau būsiet pierakstījies.",
+    "showPassword": "Rādīt paroli",
+    "hidePassword": "Slēpt paroli",
+    "popupBlocked": "Jūsu pārlūkprogramma bloķēja Google logu. Atļaujiet uznirstošos logus šai vietnei un vēlreiz pieskarieties “Turpināt ar Google” vai piesakieties ar savu e-pasta adresi.",
+    "storageBlocked": "Jūsu pārlūkprogramma bloķē to, kas Google ir nepieciešams, lai jūs pierakstītos (to dara Brave Shields vai privātais režīms). Izslēdziet aizsardzību šai vietnei vai piesakieties ar savu e-pastu.",
     "error": "Nevarēja pabeigt. Pārbaudiet savu informāciju un mēģiniet vēlreiz."
   },
   "account": {

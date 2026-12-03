@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import {
   SITE_REVIEW_BODY_MAX_BYTES,
+  SITE_REVIEW_CONTENT_QUESTIONS,
+  SITE_REVIEW_EMPTY_MESSAGE,
   SITE_REVIEW_GROUPS,
   SITE_REVIEW_QUESTIONS,
   SITE_REVIEW_SHOT_MAX_BYTES,
@@ -8,6 +10,7 @@ import {
   SITE_REVIEW_TEXT_MAX,
   sanitizeSiteReview,
   siteReviewEmail,
+  siteReviewFailure,
   siteReviewHasContent,
   siteReviewPagePath,
   siteReviewSectionFor,
@@ -186,5 +189,63 @@ describe('siteReviewEmail', () => {
     expect(mail.text).toContain('Correo')
     expect(mail.html).not.toContain('<b>menos filtros</b>')
     expect(mail.html).toContain('&lt;b&gt;menos filtros&lt;/b&gt;')
+  })
+})
+
+// What /opinion-detallada says when sending fails, read from the exact statusMessage strings
+// server/api/site-review/index.post.ts throws (siteReviewApi.test.ts pins those on the server side).
+describe('siteReviewFailure', () => {
+  const names = ['inicio.png', 'filtros.png']
+
+  it('names the screenshot the server refused and points at it', () => {
+    const result = siteReviewFailure({ status: 400, reasons: ['shot:type:1'], shotNames: names })
+    expect(result).toEqual({
+      message:
+        'La captura «filtros.png»: no es una imagen PNG, JPG o WebP. Quitala y probá de nuevo.',
+      shot: 1,
+    })
+    expect(siteReviewFailure({ reasons: ['shot:size:0'], shotNames: names }).shot).toBe(0)
+  })
+
+  it('does not point at a screenshot the person no longer has', () => {
+    const result = siteReviewFailure({ status: 400, reasons: ['shot:count:3'], shotNames: names })
+    expect(result.shot).toBeUndefined()
+    expect(result.message).toMatch(/^Una captura: hay más de 3 capturas\./)
+  })
+
+  it('reads the bot check, the size, the rate, the load and the answers', () => {
+    const message = (status: number | undefined, ...reasons: string[]) =>
+      siteReviewFailure({ status, reasons, shotNames: [] }).message
+    expect(message(403, 'bot-check:reused')).toMatch(/robot/)
+    expect(message(413, 'Review too large')).toMatch(/pesan demasiado juntas/)
+    expect(message(429, 'Too many reviews')).toMatch(/varias seguidas/)
+    expect(message(503, 'Busy, try again')).toMatch(/mucha gente/)
+    expect(message(400, 'Invalid review: empty')).toBe(SITE_REVIEW_EMPTY_MESSAGE)
+    expect(message(400, 'Invalid review: email')).toBe('Revisá el correo.')
+    expect(message(undefined)).toMatch(/No pudimos enviarlo/)
+  })
+})
+
+describe('the page counts only what can be sent', () => {
+  it('leaves «Dónde» out of the count', () => {
+    const ids = SITE_REVIEW_CONTENT_QUESTIONS.map(question => question.id)
+    for (const locating of ['seccion', 'url', 'dispositivo', 'navegador'])
+      expect(ids).not.toContain(locating)
+    expect(ids).toContain('sobra')
+    expect(ids).toContain('facilidad')
+  })
+
+  it('draws the long locating lists as drop-downs, not a screen of radios', () => {
+    const where = SITE_REVIEW_GROUPS.find(group => group.id === 'donde')!.questions
+    const radios = where
+      .filter(question => question.kind === 'single' && question.display !== 'select')
+      .reduce(
+        (sum, question) => sum + (question.kind === 'single' ? question.options.length : 0),
+        0
+      )
+    expect(radios).toBeLessThanOrEqual(4)
+    for (const question of where)
+      if (question.kind === 'single' && question.display === 'select')
+        expect(question.label).toBeTruthy()
   })
 })

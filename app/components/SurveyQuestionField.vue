@@ -1,8 +1,9 @@
 <!--
   One survey question (utils/surveyAnswers.ts), drawn the same way on every survey page: the rental
   survey (/opinion-alquileres) and the detailed review (/opinion-detallada). A fieldset whose legend
-  is the question, and the Vuetify control its kind calls for: radios, checkboxes (with a cap), a
-  numbered scale with its two ends named, or a text box with a counter. Whatever goes in the default
+  is the question, and the Vuetify control its kind calls for: radios (or a drop-down for a long list
+  that only locates the answer), checkboxes (with a cap), a numbered scale with its two ends named,
+  or a text box with a counter. Whatever goes in the default
   slot is drawn under the control (an extra field that belongs to the same question).
 -->
 <template>
@@ -12,8 +13,21 @@
       <span v-if="question.hint" class="survey-question__hint">{{ question.hint }}</span>
     </legend>
 
+    <VSelect
+      v-if="question.kind === 'single' && question.display === 'select'"
+      :model-value="modelValue ?? null"
+      :items="question.options"
+      item-title="label"
+      item-value="value"
+      :label="question.label"
+      density="default"
+      clearable
+      hide-details
+      @update:model-value="value => update(value ?? undefined)"
+    />
+
     <VRadioGroup
-      v-if="question.kind === 'single'"
+      v-else-if="question.kind === 'single'"
       :model-value="modelValue"
       :name="question.id"
       :aria-label="question.title"
@@ -54,8 +68,15 @@
         hide-details
         @update:model-value="update"
       >
-        <VRadio v-for="value in scaleValues" :key="value" :value="value" :label="String(value)" />
+        <VRadio
+          v-for="value in scaleValues"
+          :key="value"
+          :value="value"
+          :label="String(value)"
+          :aria-label="scaleEndName(value)"
+        />
       </VRadioGroup>
+      <!-- Hidden from screen readers: the end radios say it in their own names. -->
       <div class="survey-question__scale-ends" aria-hidden="true">
         <span>{{ question.minLabel }}</span
         ><span>{{ question.maxLabel }}</span>
@@ -68,8 +89,8 @@
       density="default"
       :label="question.label"
       :maxlength="question.maxLength"
+      :inputmode="question.inputMode"
       hide-details="auto"
-      variant="outlined"
       @update:model-value="update"
     />
 
@@ -83,7 +104,6 @@
       rows="3"
       auto-grow
       hide-details="auto"
-      variant="outlined"
       @update:model-value="update"
     />
 
@@ -111,6 +131,14 @@ const atMax = computed(
     !!props.question.max &&
     picked.value.length >= props.question.max
 )
+/** "1, Muy difícil" / "5, Muy fácil": the ends carry their meaning; the middle stays a number. */
+const scaleEndName = (value: number): string | undefined => {
+  const question = props.question
+  if (question.kind !== 'scale') return undefined
+  if (value === question.min) return `${value}, ${question.minLabel}`
+  if (value === question.max) return `${value}, ${question.maxLabel}`
+  return undefined
+}
 const scaleValues = computed(() =>
   props.question.kind === 'scale'
     ? Array.from(

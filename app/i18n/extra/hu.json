@@ -1385,8 +1385,14 @@
     "resetSent": "Elküldtünk egy jelszó-visszaállító e-mailt.",
     "magicSent": "Elküldtünk egy bejelentkezési linket. Nézd meg az e-mailjeidet.",
     "verifySent": "Fiók létrehozva. A regisztráció befejezéséhez igazolnia kell az e-mail címét.",
-    "tabPassword": "E-mail és jelszó",
+    "tabPassword": "Jelszó",
     "tabMagic": "E-mail link",
+    "googlePending": "Kapcsolódás a Google-hoz…",
+    "googlePendingHint": "Fejezd be a Google ablakban. Amikor visszatérsz, már bejelentkezve leszel.",
+    "showPassword": "Jelszó megjelenítése",
+    "hidePassword": "Jelszó elrejtése",
+    "popupBlocked": "A böngésződ blokkolta a Google ablakot. Engedélyezd az előugró ablakokat ezen az oldalon, és koppints újra a «Folytatás a Google-lal» gombra, vagy jelentkezz be az e-mail címeddel.",
+    "storageBlocked": "A böngésződ blokkolja a Google bejelentkezéshez szükséges adatokat (a Brave Shields vagy a privát mód teszi ezt). Kapcsold ki a védelmet ehhez az oldalhoz, vagy jelentkezz be az e-mail címeddel.",
     "error": "Nem sikerült befejezni. Ellenőrizze az adatait, és próbálja újra."
   },
   "account": {

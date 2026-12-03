@@ -4,7 +4,11 @@
 // Anonymous, like the suggestion box (site-feedback.post.ts): a honeypot, a per-IP limit kept in
 // memory (no IP is stored) and closed lists for every answer. And because this form accepts files,
 // also the proof of work of the guest alerts (utils/proofOfWork.ts) and a hard cap on the request
-// body, read before anything is parsed (h3's readBody has none).
+// body, read before anything is parsed (h3's readBody has none). A body costs memory while it is
+// read, so the per-IP limit and a cap on bodies being read at once come BEFORE reading it; and what
+// is stored has a daily budget for the whole site (SITE_REVIEW_SHOT_DAILY_BYTES), because a per-IP
+// limit alone does not bound what many addresses can pile up for 180 days. Over the budget the
+// review is kept without its screenshots and the page says so.
 //
 // Screenshots are checked by their bytes, never by the type they declare, and stripped of metadata
 // (server/utils/reviewShots.ts). The review is stored first; then the owner gets an email with
@@ -24,6 +28,7 @@ import { escapeTelegramMarkdown, sendTelegram } from '../../utils/telegram'
 import {
   SITE_REVIEW_BODY_MAX_BYTES,
   SITE_REVIEW_SECTIONS,
+  SITE_REVIEW_SHOT_DAILY_BYTES,
   sanitizeSiteReview,
   siteReviewEmail,
 } from '../../../utils/siteReview'
@@ -35,30 +40,56 @@ const notices = new Map<string, { count: number; resetAt: number }>()
 
 const EXTENSION = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp' } as const
 
+/** Bodies being read at once in this process: each one is held in memory until it is parsed. */
+const MAX_READING = 6
+let reading = 0
+
+/** Bytes of screenshots stored in the last 24 hours, for the whole site. */
+async function shotBytesToday(): Promise<number> {
+  const [row] = await SiteReviewShotModel.aggregate<{ bytes: number }>([
+    { $match: { createdAt: { $gte: new Date(Date.now() - 86_400_000) } } },
+    { $group: { _id: null, bytes: { $sum: '$bytes' } } },
+  ])
+  return row?.bytes ?? 0
+}
+
 export default defineEventHandler(async event => {
   setResponseHeaders(event, {
     'cache-control': 'no-store',
     'x-robots-tag': 'noindex',
     'referrer-policy': 'no-referrer',
   })
-  const body = (await readBoundedJsonBody(event, {
-    maxBytes: SITE_REVIEW_BODY_MAX_BYTES,
-    // A slow phone connection needs time for three screenshots.
-    timeoutMs: 60_000,
-    fail: status =>
-      createError({
-        statusCode: status,
-        statusMessage: status === 413 ? 'Review too large' : 'Invalid review',
-      }),
-  })) as Record<string, unknown> | null
+  // Cloudflare's header first: the client cannot set it, while the leftmost X-Forwarded-For is
+  // whatever the client sent.
+  const ip =
+    String(getRequestHeader(event, 'cf-connecting-ip') || '').trim() ||
+    getRequestIP(event, { xForwardedFor: true }) ||
+    'unknown'
+  if (!carContactRateOk(perMinute, ip, 3, 60_000) || !carContactRateOk(perDay, ip, 15, 86_400_000))
+    throw createError({ statusCode: 429, statusMessage: 'Too many reviews' })
+  if (reading >= MAX_READING)
+    throw createError({ statusCode: 503, statusMessage: 'Busy, try again' })
+
+  reading++
+  let body: Record<string, unknown> | null
+  try {
+    body = (await readBoundedJsonBody(event, {
+      maxBytes: SITE_REVIEW_BODY_MAX_BYTES,
+      // Three screenshots the browser already shrank are well under a megabyte: 30 s is ~35 KB/s.
+      timeoutMs: 30_000,
+      fail: status =>
+        createError({
+          statusCode: status,
+          statusMessage: status === 413 ? 'Review too large' : 'Invalid review',
+        }),
+    })) as Record<string, unknown> | null
+  } finally {
+    reading--
+  }
   if (!body || typeof body !== 'object' || Array.isArray(body))
     throw createError({ statusCode: 400, statusMessage: 'Invalid review' })
   // Honeypot: a person never sees the field.
   if (body.website) return { ok: true }
-
-  const ip = getRequestIP(event, { xForwardedFor: true }) || 'unknown'
-  if (!carContactRateOk(perMinute, ip, 3, 60_000) || !carContactRateOk(perDay, ip, 15, 86_400_000))
-    throw createError({ statusCode: 429, statusMessage: 'Too many reviews' })
 
   const key = powKey(powSecretFrom(useRuntimeConfig()))
   if (!key) throw createError({ statusCode: 503, statusMessage: 'Bot check unavailable' })
@@ -84,8 +115,13 @@ export default defineEventHandler(async event => {
   if (!(await spendPow(String(pow?.signature))))
     throw createError({ statusCode: 403, statusMessage: 'bot-check:reused' })
 
+  const incoming = shots.shots.reduce((sum, shot) => sum + shot.data.length, 0)
+  const shotsDropped =
+    incoming > 0 && (await shotBytesToday()) + incoming > SITE_REVIEW_SHOT_DAILY_BYTES
+  const kept = shotsDropped ? [] : shots.shots
+
   const reviewId = new mongoose.Types.ObjectId()
-  const shotDocs = shots.shots.map(shot => ({
+  const shotDocs = kept.map(shot => ({
     _id: new mongoose.Types.ObjectId(),
     reviewId,
     mime: shot.mime,
@@ -99,6 +135,7 @@ export default defineEventHandler(async event => {
       _id: reviewId,
       ...record,
       shotIds: shotDocs.map(shot => shot._id),
+      shotsDropped: shotsDropped ? shots.shots.length : 0,
       userAgent,
       emailed: false,
     })
@@ -138,11 +175,13 @@ export default defineEventHandler(async event => {
       void sendTelegram(
         chatId,
         escapeTelegramMarkdown(
-          `Opinión detallada (${section}, ${shotDocs.length} capturas)${first ? `\n\n${first}` : ''}`
+          `Opinión detallada (${section}, ${shotDocs.length} capturas${
+            shotsDropped ? `, ${shots.shots.length} sin guardar por el tope diario` : ''
+          })${first ? `\n\n${first}` : ''}`
         )
       )
     }
   }
 
-  return { ok: true }
+  return shotsDropped ? { ok: true, shotsDropped: true } : { ok: true }
 })

@@ -10,6 +10,8 @@ import type { SiteReviewRecord } from '../../utils/siteReview'
 export interface SiteReviewDoc extends SiteReviewRecord {
   _id: mongoose.Types.ObjectId
   shotIds: mongoose.Types.ObjectId[]
+  /** Screenshots the person sent that were not kept: the site's daily budget was spent. */
+  shotsDropped: number
   userAgent: string | null
   emailed: boolean
   createdAt: Date
@@ -30,6 +32,7 @@ const schema = new Schema<SiteReviewDoc>(
     contactOk: { type: Boolean, default: false },
     technical: { type: Boolean, default: false },
     shotIds: { type: [Schema.Types.ObjectId], default: [] },
+    shotsDropped: { type: Number, default: 0 },
     userAgent: { type: String, default: null },
     emailed: { type: Boolean, default: false },
   },

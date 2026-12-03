@@ -1385,8 +1385,14 @@
     "resetSent": "T'hem enviat un correu electrònic per restablir la contrasenya.",
     "magicSent": "T'hem enviat un enllaç per iniciar la sessió. Revisa el teu correu electrònic.",
     "verifySent": "Compte creat. Verifica el teu correu electrònic per acabar de registrar-te.",
-    "tabPassword": "Correu electrònic i contrasenya",
+    "tabPassword": "Contrasenya",
     "tabMagic": "Enllaç de correu electrònic",
+    "googlePending": "Connectant a Google…",
+    "googlePendingHint": "Finalitza a la finestra de Google. Quan tornis, ja hauràs iniciat la sessió.",
+    "showPassword": "Mostra la contrasenya",
+    "hidePassword": "Amaga la contrasenya",
+    "popupBlocked": "El navegador ha bloquejat la finestra de Google. Permet les finestres emergents per a aquest lloc i torna a tocar «Continua amb Google» o inicia la sessió amb el teu correu electrònic.",
+    "storageBlocked": "El navegador bloqueja el que Google necessita per iniciar la sessió (Brave Shields o el mode privat ho fan). Desactiveu la protecció per a aquest lloc o inicieu la sessió amb el vostre correu electrònic.",
     "error": "No s'ha pogut completar. Revisa les teves dades i torna-ho a intentar."
   },
   "account": {

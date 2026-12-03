@@ -1385,8 +1385,14 @@
     "resetSent": "Lähetimme sinulle salasanan palautussähköpostin.",
     "magicSent": "Lähetimme sinulle kirjautumislinkin. Tarkista sähköpostisi.",
     "verifySent": "Tili luotu. Vahvista sähköpostiosoitteesi rekisteröitymisen loppuun saattamiseksi.",
-    "tabPassword": "Sähköposti ja salasana",
+    "tabPassword": "Salasana",
     "tabMagic": "Sähköpostilinkki",
+    "googlePending": "Yhdistetään Googleen…",
+    "googlePendingHint": "Viimeistele Google-ikkunassa. Kun palaat, olet jo kirjautuneena sisään.",
+    "showPassword": "Näytä salasana",
+    "hidePassword": "Piilota salasana",
+    "popupBlocked": "Selaimesi esti Google-ikkunan. Salli ponnahdusikkunat tälle sivustolle ja napauta uudelleen «Jatka Googlella» tai kirjaudu sisään sähköpostiosoitteellasi.",
+    "storageBlocked": "Selaimesi estää Googlen kirjautumiseen tarvittavat tiedot (Brave Shields tai yksityinen tila tekevät tämän). Poista suojaus käytöstä tällä sivustolla tai kirjaudu sisään sähköpostiosoitteellasi.",
     "error": "Ei voitu suorittaa loppuun. Tarkista tietosi ja yritä uudelleen."
   },
   "account": {

@@ -1385,8 +1385,14 @@
     "resetSent": "Wir haben Ihnen eine E-Mail zum Zurücksetzen Ihres Passworts gesendet.",
     "magicSent": "Wir haben Ihnen einen Anmeldelink gesendet. Bitte überprüfen Sie Ihre E-Mails.",
     "verifySent": "Konto erstellt. Bestätigen Sie Ihre E-Mail-Adresse, um die Registrierung abzuschließen.",
-    "tabPassword": "E-Mail-Adresse und Passwort",
+    "tabPassword": "Passwort",
     "tabMagic": "E-Mail-Link",
+    "googlePending": "Verbindung zu Google wird hergestellt…",
+    "googlePendingHint": "Schließen Sie den Vorgang im Google-Fenster ab. Wenn Sie zurückkehren, sind Sie bereits angemeldet.",
+    "showPassword": "Passwort anzeigen",
+    "hidePassword": "Passwort verbergen",
+    "popupBlocked": "Ihr Browser hat das Google-Fenster blockiert. Erlauben Sie Pop-ups für diese Website und tippen Sie erneut auf „Mit Google fortfahren“ oder melden Sie sich mit Ihrer E-Mail-Adresse an.",
+    "storageBlocked": "Ihr Browser blockiert die für die Google-Anmeldung erforderlichen Daten (z. B. Brave Shield oder der private Modus). Deaktivieren Sie den Schutz für diese Website oder melden Sie sich mit Ihrer E-Mail-Adresse an.",
     "error": "Der Vorgang konnte nicht abgeschlossen werden. Bitte überprüfen Sie Ihre Angaben und versuchen Sie es erneut."
   },
   "account": {

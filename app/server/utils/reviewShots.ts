@@ -4,11 +4,17 @@
 // trusts none of that: the declared type of a data URL is ignored and the bytes themselves must
 // open as PNG, JPEG or WebP, each within the size cap, and at most three. What a picture carries
 // besides pixels — JPEG APPn segments and comments, PNG text/eXIf/time chunks, WebP EXIF/XMP — is
-// removed here too, so a file uploaded straight to the endpoint cannot keep a location either.
+// removed here too, so a file uploaded straight to the endpoint cannot keep a location either —
+// including whatever a JPEG carries after its end of image (the second picture of a
+// Multi-Picture file brings its own EXIF). And a picture whose declared size is out of proportion
+// (a "pixel bomb": a small file that opens as a gigantic canvas) is refused before the owner's
+// browser ever opens it.
 //
 // Pure (Buffer only): the tests call it directly.
 import {
   SITE_REVIEW_SHOT_MAX_BYTES,
+  SITE_REVIEW_SHOT_MAX_PIXELS,
+  SITE_REVIEW_SHOT_MAX_SIDE,
   SITE_REVIEW_SHOTS_MAX,
   type SITE_REVIEW_SHOT_TYPES,
 } from '../../utils/siteReview'
@@ -62,8 +68,9 @@ export function sniffImage(bytes: Buffer): ShotMime | null {
 
 /**
  * A JPEG without its APP1–APP15 segments (EXIF, XMP, maker notes, Photoshop) and comments. APP0
- * (JFIF) and APP2 (the colour profile) stay: they describe the pixels, not the person. Everything
- * from the start of scan on is copied as is. Null if the segment structure does not hold.
+ * (JFIF) and APP2 (the colour profile) stay: they describe the pixels, not the person. The
+ * entropy-coded data after each start of scan is copied as is, and the file ends at its end of
+ * image: nothing after it is kept. Null if the segment structure does not hold.
  */
 export function stripJpeg(bytes: Buffer): Buffer | null {
   if (bytes[0] !== 0xff || bytes[1] !== 0xd8) return null
@@ -90,12 +97,33 @@ export function stripJpeg(bytes: Buffer): Buffer | null {
     if (length < 2 || at + 2 + length > bytes.length) return null
     const end = at + 2 + length
     if (marker === 0xda) {
-      out.push(bytes.subarray(at))
-      return Buffer.concat(out)
+      // The scan runs to the next real marker: 0xFF00 is an escaped byte, 0xFFD0–D7 a restart.
+      const scanEnd = entropyEnd(bytes, end)
+      if (scanEnd === null) return null
+      out.push(bytes.subarray(at, scanEnd))
+      at = scanEnd
+      continue
     }
     const metadata = (marker >= 0xe1 && marker <= 0xef && marker !== 0xe2) || marker === 0xfe
     if (!metadata) out.push(bytes.subarray(at, end))
     at = end
+  }
+  return null
+}
+
+/** Where a JPEG's entropy-coded data starting at `from` ends: the next marker, or null if none. */
+function entropyEnd(bytes: Buffer, from: number): number | null {
+  let at = from
+  while (at < bytes.length) {
+    if (bytes[at] !== 0xff) {
+      at++
+      continue
+    }
+    const next = bytes[at + 1]
+    if (next === undefined) return null
+    if (next === 0xff) at++
+    else if (next === 0x00 || (next >= 0xd0 && next <= 0xd7)) at += 2
+    else return at
   }
   return null
 }
@@ -160,6 +188,65 @@ export function stripImageMetadata(bytes: Buffer, mime: ShotMime): Buffer | null
   }
 }
 
+/** JPEG start-of-frame markers (C0–CF except DHT C4, JPG C8 and DAC CC): they carry the size. */
+const isStartOfFrame = (marker: number) =>
+  marker >= 0xc0 && marker <= 0xcf && marker !== 0xc4 && marker !== 0xc8 && marker !== 0xcc
+
+/**
+ * The width and height a picture declares in its header (PNG IHDR, JPEG start of frame, WebP
+ * VP8X canvas or the VP8/VP8L frame), or null if it declares none. Read on the stripped bytes,
+ * whose structure has already been checked.
+ */
+export function imageSize(bytes: Buffer, mime: ShotMime): { width: number; height: number } | null {
+  try {
+    if (mime === 'image/png') {
+      if (bytes.toString('latin1', 12, 16) !== 'IHDR') return null
+      return { width: bytes.readUInt32BE(16), height: bytes.readUInt32BE(20) }
+    }
+    if (mime === 'image/jpeg') {
+      let at = 2
+      while (at + 4 <= bytes.length && bytes[at] === 0xff) {
+        const marker = bytes[at + 1]!
+        if (marker === 0xda || marker === 0xd9) return null
+        if (marker === 0x01 || (marker >= 0xd0 && marker <= 0xd7)) {
+          at += 2
+          continue
+        }
+        if (isStartOfFrame(marker)) {
+          if (at + 9 > bytes.length) return null
+          return { width: bytes.readUInt16BE(at + 7), height: bytes.readUInt16BE(at + 5) }
+        }
+        at += 2 + bytes.readUInt16BE(at + 2)
+      }
+      return null
+    }
+    let at = 12
+    while (at + 8 <= bytes.length) {
+      const type = bytes.toString('latin1', at, at + 4)
+      const size = bytes.readUInt32LE(at + 4)
+      const data = at + 8
+      if (type === 'VP8X' && size >= 10)
+        return {
+          width: bytes.readUIntLE(data + 4, 3) + 1,
+          height: bytes.readUIntLE(data + 7, 3) + 1,
+        }
+      if (type === 'VP8 ' && size >= 10)
+        return {
+          width: bytes.readUInt16LE(data + 6) & 0x3fff,
+          height: bytes.readUInt16LE(data + 8) & 0x3fff,
+        }
+      if (type === 'VP8L' && size >= 5 && bytes[data] === 0x2f) {
+        const bits = bytes.readUInt32LE(data + 1)
+        return { width: (bits & 0x3fff) + 1, height: ((bits >>> 14) & 0x3fff) + 1 }
+      }
+      at = data + size + (size % 2)
+    }
+    return null
+  } catch {
+    return null
+  }
+}
+
 /**
  * The screenshots of a request, validated and stripped, or the first reason one is refused. No
  * screenshots is fine; a refused one refuses the review (the person is told which and why, so a
@@ -184,6 +271,13 @@ export function validateReviewShots(
     if (!mime) return { error: 'type', index }
     const data = stripImageMetadata(bytes, mime)
     if (!data) return { error: 'corrupt', index }
+    const size = imageSize(data, mime)
+    if (!size) return { error: 'corrupt', index }
+    if (
+      Math.max(size.width, size.height) > SITE_REVIEW_SHOT_MAX_SIDE ||
+      size.width * size.height > SITE_REVIEW_SHOT_MAX_PIXELS
+    )
+      return { error: 'size', index }
     shots.push({ mime, data })
   }
   return { shots }

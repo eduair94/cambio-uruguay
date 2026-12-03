@@ -35,6 +35,12 @@ export const SITE_REVIEW_URL_MAX = 300
 /** Screenshots: how many, and how big once the browser has shrunk them (the server's limit). */
 export const SITE_REVIEW_SHOTS_MAX = 3
 export const SITE_REVIEW_SHOT_MAX_BYTES = 1_500_000
+/**
+ * The size a stored screenshot may declare. The browser sends at most SITE_REVIEW_SHOT_LONG_SIDE;
+ * a direct upload with a bigger canvas (a small file that opens as a gigantic picture) is refused.
+ */
+export const SITE_REVIEW_SHOT_MAX_SIDE = 4096
+export const SITE_REVIEW_SHOT_MAX_PIXELS = 16_000_000
 /** The file the person picks, before shrinking: a phone screenshot is 1–5 MB. */
 export const SITE_REVIEW_ORIGINAL_MAX_BYTES = 10 * 1024 * 1024
 /** Long side after shrinking: enough to read a label on a phone screenshot. */
@@ -46,6 +52,11 @@ export const SITE_REVIEW_SHOT_TYPES = ['image/png', 'image/jpeg', 'image/webp'] 
  */
 export const SITE_REVIEW_BODY_MAX_BYTES =
   Math.ceil((SITE_REVIEW_SHOTS_MAX * SITE_REVIEW_SHOT_MAX_BYTES * 4) / 3) + 500_000
+/**
+ * Screenshots the whole site stores in 24 hours. Honest screenshots weigh 100–400 KB once shrunk,
+ * so this is hundreds a day; it only bounds what a bot rotating addresses could pile up.
+ */
+export const SITE_REVIEW_SHOT_DAILY_BYTES = 50_000_000
 /** Days a screenshot is kept (TTL index on `sitereviewshots`). */
 export const SITE_REVIEW_SHOT_DAYS = 180
 
@@ -115,6 +126,8 @@ export const SITE_REVIEW_GROUPS: SiteReviewSection[] = [
         kind: 'single',
         title: '¿En qué parte del sitio?',
         options: SITE_REVIEW_SECTIONS,
+        display: 'select',
+        label: 'Sección',
       },
       {
         id: 'url',
@@ -124,6 +137,7 @@ export const SITE_REVIEW_GROUPS: SiteReviewSection[] = [
         label: 'Dirección de la página',
         maxLength: SITE_REVIEW_URL_MAX,
         singleLine: true,
+        inputMode: 'url',
       },
       {
         id: 'dispositivo',
@@ -149,6 +163,8 @@ export const SITE_REVIEW_GROUPS: SiteReviewSection[] = [
           { value: 'edge', label: 'Edge' },
           { value: 'otro', label: 'Otro' },
         ],
+        display: 'select',
+        label: 'Navegador',
       },
     ],
   },
@@ -215,7 +231,7 @@ export const SITE_REVIEW_GROUPS: SiteReviewSection[] = [
       text(
         'pasos',
         'Pasos para que nos pase a nosotros',
-        'Los pasos, uno por línea',
+        'Los pasos, en orden',
         'Por ejemplo: 1. Abrí Alquileres. 2. Toqué «Filtros». 3. Elegí Pocitos y apliqué.'
       ),
       text('esperaba', 'Qué esperabas que pasara', 'Lo que esperabas'),
@@ -258,16 +274,18 @@ export const SITE_REVIEW_QUESTIONS: SurveyQuestion[] = SITE_REVIEW_GROUPS.flatMa
 /** "Dónde" only locates the rest: on its own it says nothing that can be acted on. */
 const LOCATING = new Set(['seccion', 'url', 'dispositivo', 'navegador'])
 
+/** The questions that say something (all but "Dónde"): the page counts these. */
+export const SITE_REVIEW_CONTENT_QUESTIONS: SurveyQuestion[] = SITE_REVIEW_QUESTIONS.filter(
+  question => !LOCATING.has(question.id)
+)
+
 /**
  * Whether a review says something: an answer outside "Dónde" or a screenshot. The page enables
  * "Enviar" with it and the server refuses a review without it.
  */
 export function siteReviewHasContent(answers: Record<string, unknown>, shots: number): boolean {
   return (
-    shots > 0 ||
-    SITE_REVIEW_QUESTIONS.some(
-      question => !LOCATING.has(question.id) && isAnswered(answers[question.id])
-    )
+    shots > 0 || SITE_REVIEW_CONTENT_QUESTIONS.some(question => isAnswered(answers[question.id]))
   )
 }
 
@@ -362,6 +380,64 @@ export function sanitizeSiteReview(
       technical: [...TECHNICAL].some(id => isAnswered(all[id])),
     },
   }
+}
+
+/** What the page tells the person when sending failed, and which screenshot it was about. */
+export interface SiteReviewFailure {
+  message: string
+  /** Index of the screenshot the server refused, when it named one the person still has. */
+  shot?: number
+}
+
+const SHOT_REFUSED: Record<string, string> = {
+  count: `hay más de ${SITE_REVIEW_SHOTS_MAX} capturas.`,
+  size: 'pesa demasiado o es demasiado grande.',
+  type: 'no es una imagen PNG, JPG o WebP.',
+  format: 'no se pudo leer como imagen.',
+  corrupt: 'no se pudo leer como imagen.',
+}
+
+/** Nothing outside "Dónde" was answered and no screenshot: what the page says instead of sending. */
+export const SITE_REVIEW_EMPTY_MESSAGE =
+  'Contanos algo más allá de dónde pasó: una respuesta de «Lo que sobra» en adelante o una captura.'
+
+/**
+ * The message for a failed send, read from what server/api/site-review/index.post.ts answers:
+ * `shot:<reason>:<index>` names a screenshot, `bot-check:*` the proof of work, `Invalid review:
+ * <reason>` the answers, and 413/429/503 the request itself. PURE: the page passes the status, the
+ * reasons (utils/proofOfWork.ts requestErrorReasons) and the names of its screenshots.
+ */
+export function siteReviewFailure(input: {
+  status?: number
+  reasons: readonly string[]
+  shotNames: readonly string[]
+}): SiteReviewFailure {
+  const { status, reasons, shotNames } = input
+  const shot = reasons.map(reason => /^shot:([a-z]+):(\d+)$/.exec(reason)).find(Boolean)
+  if (shot) {
+    const index = Number(shot[2])
+    const name = shotNames[index]
+    return {
+      message: `${name ? `La captura «${name}»` : 'Una captura'}: ${
+        SHOT_REFUSED[shot[1]!] ?? 'no se pudo usar.'
+      } Quitala y probá de nuevo.`,
+      ...(name ? { shot: index } : {}),
+    }
+  }
+  if (reasons.some(reason => reason.startsWith('bot-check')))
+    return {
+      message: 'No pudimos comprobar que no sos un robot. Esperá unos segundos y probá de nuevo.',
+    }
+  if (status === 413)
+    return { message: 'Las capturas pesan demasiado juntas. Quitá una y probá de nuevo.' }
+  if (status === 429)
+    return { message: 'Mandaste varias seguidas. Esperá un minuto y probá de nuevo.' }
+  if (status === 503)
+    return { message: 'Hay mucha gente enviando a la vez. Probá de nuevo en un minuto.' }
+  if (reasons.some(reason => reason.endsWith(': empty')))
+    return { message: SITE_REVIEW_EMPTY_MESSAGE }
+  if (reasons.some(reason => reason.endsWith(': email'))) return { message: 'Revisá el correo.' }
+  return { message: 'No pudimos enviarlo. Probá de nuevo en un momento.' }
 }
 
 const SOURCE_LABEL: Record<SiteReviewSource, string> = {

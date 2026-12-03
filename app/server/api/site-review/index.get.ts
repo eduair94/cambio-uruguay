@@ -42,6 +42,7 @@ export default defineEventHandler(async event => {
       contactOk: !!row.contactOk,
       userAgent: row.userAgent ?? null,
       shots: (row.shotIds ?? []).map(id => `/api/site-review/shot/${String(id)}`),
+      shotsDropped: row.shotsDropped ?? 0,
     })),
   }
 })

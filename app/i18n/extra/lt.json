@@ -1385,8 +1385,14 @@
     "resetSent": "Išsiuntėme jums slaptažodžio atkūrimo el. laišką.",
     "magicSent": "Išsiuntėme jums prisijungimo nuorodą. Patikrinkite savo el. paštą.",
     "verifySent": "Paskyra sukurta. Norėdami užbaigti registraciją, patvirtinkite el. pašto adresą.",
-    "tabPassword": "El. paštas ir slaptažodis",
+    "tabPassword": "Slaptažodis",
     "tabMagic": "El. pašto nuoroda",
+    "googlePending": "Jungiamasi prie „Google“…",
+    "googlePendingHint": "Užbaikite „Google“ lange. Kai grįšite, jau būsite prisijungę.",
+    "showPassword": "Rodyti slaptažodį",
+    "hidePassword": "Slėpti slaptažodį",
+    "popupBlocked": "Jūsų naršyklė užblokavo „Google“ langą. Leiskite šios svetainės iššokančiuosius langus ir dar kartą palieskite „Tęsti naudojant „Google““ arba prisijunkite naudodami savo el. pašto adresą.",
+    "storageBlocked": "Jūsų naršyklė blokuoja tai, ko „Google“ reikia norint jus prijungti (tai daro „Brave Shields“ arba privatus režimas). Išjunkite šios svetainės apsaugą arba prisijunkite naudodami savo el. pašto adresą.",
     "error": "Nepavyko užbaigti. Patikrinkite savo duomenis ir bandykite dar kartą."
   },
   "account": {
