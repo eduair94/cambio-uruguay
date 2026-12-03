@@ -1092,10 +1092,22 @@ Probado y descartado para las medidas: la ventana de ±4 años (91,7 %), todos l
 carrocerías (85,0 %). La distancia entre ejes de Mercado Libre es poco fiable (Celta 3,10 m) y no se usa
 para decidir nada; fuera de 0,5–0,7 del largo no se publica (`classes/autos/specs.ts`).
 
-Mirado con el catálogo ya publicado (2026-12-03, 18.258 de 21.547 avisos con tamaño): de los 611 modelos
-sin referencia externa, revisados los de 25 avisos o más, el único con el largo de otro auto era la Oroch
-(la ficha es la de la Duster, 4,33 m; mide 4,70). Entró a `FILED_UNDER` y, como un tercio de sus fichas
-decía SUV, a `KNOWN_BODIES` (`classes/autos/bodyType.ts`).
+Mirado con el catálogo ya publicado (2026-12-03, 18.256 de 21.547 avisos con tamaño), entre los 611 modelos
+sin referencia externa y con 25 avisos o más. La primera revisión leyó hasta 5 avisos por modelo, así que
+**no prueba que no quede otro**; los dudosos se leyeron después aviso por aviso. Con el largo de otro auto:
+
+| modelo | decía la ficha | mide | de dónde salía |
+|---|---|---|---|
+| Renault Oroch | 4,33 m | 4,70 | la Duster; un tercio decía SUV (`KNOWN_BODIES`, `classes/autos/bodyType.ts`) |
+| Suzuki Grand Vitara 2006–2017 | 4,76 | 4,50 (cinco puertas) | el XL-7 |
+| Chevrolet Sonic sedán | 4,04 | 4,40 | el hatchback |
+| Chevrolet Silverado 2021–2023 | 4,94 | 5,89 (doble cabina) | sin identificar |
+
+Entraron a `FILED_UNDER` (Oroch) o a `BY_HAND` (las otras tres: su infobox junta versiones que el lector no
+separa o sigue con otro auto) de `scripts/oneoff/car_reference.ts`. Límites: una Grand Vitara de tres puertas (3,95–4,00 m)
+archivada como SUV toma el largo de la de cinco, y una Silverado de cabina simple el de la doble.
+**Pendiente:** el Chery Tiggo 2 dice 4,39 m y mide 4,20; la diferencia (4,5 %) no llega al 5 % que hace mandar a
+la referencia, y por eso sale «mediano» y no «chico». Corsa y Corsa Classic, revisados: dentro del margen.
 
 ## Campañas de retiro y service por modelo (2026-12-03)
 

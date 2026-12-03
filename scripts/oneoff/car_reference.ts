@@ -48,6 +48,22 @@ const EXCLUDED = new Set([
   "volkswagen-suran", // el artículo es el del Fox
 ]);
 
+/**
+ * Filas leídas a mano del artículo, donde la ficha de Mercado Libre es la de otro auto y el infobox
+ * junta versiones que el lector no separa (tres y cinco puertas, cabinas). Revisadas el 2026-12-03.
+ */
+const BY_HAND: Record<string, readonly ReferenceRow[]> = {
+  // Doble cabina con caja de 5'8", la que se vende acá; la ficha de 2021 a 2023 dice 4,94 m.
+  "chevrolet-silverado": [["pickup", 2019, 2027, 5885, 2062, 1920, 3744, "Chevrolet Silverado"]],
+  // El Aveo T300 con otro nombre; del 2022 en adelante el artículo describe otro Aveo. La ficha del sedán es la del hatchback.
+  "chevrolet-sonic": [
+    ["hatchback", 2011, 2020, 4039, 1735, 1516, 2525, "Chevrolet Aveo"],
+    ["sedan", 2011, 2020, 4397, 1735, 1516, 2525, "Chevrolet Aveo"],
+  ],
+  // Cinco puertas. La ficha de 2006 a 2011 dice 4,76 m, que es el Suzuki XL-7.
+  "suzuki-grand-vitara": [["suv", 2006, 2017, 4500, 1810, 1695, 2640, "Suzuki Vitara"]],
+};
+
 /** Modelos que Wikipedia archiva bajo otro: el artículo es ése y la carrocería elige las medidas. */
 const FILED_UNDER: Record<string, { title: string; from: number }> = {
   "chevrolet-onix-plus": { title: "Chevrolet Onix", from: 2019 },
@@ -148,7 +164,12 @@ async function main(): Promise<void> {
   const children = await readArticles(linked);
 
   const lines: string[] = [];
+  const print = (slug: string, rows: readonly ReferenceRow[]): string => `  ${JSON.stringify(slug)}: [\n${rows.map(row => `    ${JSON.stringify(row)},\n`).join("")}  ],\n`;
   for (const [slug, model] of wanted) {
+    if (BY_HAND[slug]) {
+      lines.push(print(slug, BY_HAND[slug]!));
+      continue;
+    }
     const article = articles.get(model.title);
     if (!article || !names(article, model.title)) continue;
     const pages = new Map([article, ...linkedArticles(article).flatMap(title => children.get(title) ?? articles.get(title) ?? [])].map(page => [page.title, page.text]));
@@ -156,7 +177,7 @@ async function main(): Promise<void> {
     const bodies = [...new Set(model.rows.map(row => row.body?.type).filter((body): body is CarBodyType => !!body))].sort();
     const rows = [...bodies, null].flatMap(body => rowsFor(generations, body));
     if (!rows.length) continue;
-    lines.push(`  ${JSON.stringify(slug)}: [\n${rows.map(row => `    ${JSON.stringify(row)},\n`).join("")}  ],\n`);
+    lines.push(print(slug, rows));
 
     const off = model.rows.filter(row => {
       const found = row.body && row.dimensions && rows.find(item => item[0] === row.body!.type && item[1] <= row.year && row.year <= item[2]);

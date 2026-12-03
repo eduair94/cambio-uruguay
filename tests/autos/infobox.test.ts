@@ -89,6 +89,12 @@ describe("the published table", () => {
     expect(referenceDimensions("chevrolet-onix-plus", 2022, "sedan")?.lengthMm).toBe(4474);
     expect(referenceDimensions("fiat-toro", 2020, "pickup")?.lengthMm).toBe(4915);
     expect(referenceDimensions("renault-oroch", 2018, "pickup")?.lengthMm).toBe(4700);
+    // Las fichas de Mercado Libre dicen 4,76 m (es el XL-7), 4,04 (es el hatchback) y 4,94.
+    expect(referenceDimensions("suzuki-grand-vitara", 2009, "suv")?.lengthMm).toBe(4500);
+    expect(referenceDimensions("chevrolet-sonic", 2013, "sedan")?.lengthMm).toBe(4397);
+    expect(referenceDimensions("chevrolet-sonic", 2013, "hatchback")?.lengthMm).toBe(4039);
+    expect(referenceDimensions("chevrolet-sonic", 2026, "sedan")).toBeNull();
+    expect(referenceDimensions("chevrolet-silverado", 2022, "pickup")?.lengthMm).toBe(5885);
     expect(referenceDimensions("no-existe", 2020, "suv")).toBeNull();
   });
 });
