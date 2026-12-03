@@ -8,6 +8,7 @@
 import { quantile } from "./stats";
 import { EXCLUDING_FLAGS } from "./analyze";
 import { guideYearsFor, type CarGuideEntry } from "./catalog/guide";
+import type { PatenteIndex } from "./declaredCosts";
 import type { PublicCarMarketRow, PublicCarMarketSnapshot } from "./publicTypes";
 import type { CarListing } from "./types";
 
@@ -39,7 +40,7 @@ function groupBy<T>(items: readonly T[], key: (item: T) => string): Map<string, 
 
 export function buildMarketSnapshots(
   listings: readonly CarListing[],
-  options: { now: Date; generatedAt: string; freshDays: number; guide?: ReadonlyMap<string, CarGuideEntry> },
+  options: { now: Date; generatedAt: string; freshDays: number; guide?: ReadonlyMap<string, CarGuideEntry>; patente?: PatenteIndex },
 ): PublicCarMarketSnapshot[] {
   const cutoff = options.now.getTime() - options.freshDays * 86_400_000;
   const fresh = listings.filter(listing => Date.parse(listing.lastSeen) >= cutoff);
@@ -69,6 +70,7 @@ export function buildMarketSnapshots(
     snapshots.push({
       version: 1, slug, brand: newest.brand, model: newest.model, brandSlug: newest.brandSlug, modelSlug: newest.modelSlug,
       generatedAt: options.generatedAt, listings: group.length, years, thinYears, rows,
+      patentes: options.patente?.yearsOf(slug) ?? [],
       ...guideYearsFor(newest.brandSlug, newest.modelSlug, options.guide ?? new Map()),
     });
   }

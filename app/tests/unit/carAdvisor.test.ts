@@ -223,7 +223,8 @@ describe('adviseCars', () => {
       prices
     ).results.find(item => item.marketSlug === 'chevrolet-onix')!
     expect(result.costs.fuelUyu).toBeCloseTo(6.2 * 120 * 80, 5)
-    expect(result.costs.patenteUyu).toBeCloseTo(12_000 * 41.826 * 0.045, 2)
+    // Sin patente declarada, la fórmula sobre el precio pedido con la corrección medida en los avisos.
+    expect(result.costs.patenteUyu).toBeCloseTo(12_000 * 41.826 * 0.045 * 1.14, 2)
     expect(result.costs.soaUyu).toBe(7_238)
     expect(result.costs.maintenanceUyu).toBeCloseTo(12_000 + 2 * 12_000 * 0.8, 5)
     expect(result.costs.depreciationUyu).toBeCloseTo(0.046 * 12_000 * 40, 5)

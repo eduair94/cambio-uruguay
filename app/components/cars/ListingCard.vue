@@ -82,6 +82,12 @@
       </p>
       <CarsCompareLink :car-key="car.key" />
     </div>
+    <CarsMonthlyCost
+      v-if="car.ownership"
+      :ownership="car.ownership"
+      :preference="costs"
+      class="car-card__cost"
+    />
   </article>
 </template>
 
@@ -101,6 +107,7 @@ import {
   formatCarPrice,
   formatCarUsd,
 } from '~/utils/cars'
+import { CAR_COST_DEFAULT, type CarCostPreference } from '~/utils/carOwnership'
 import type { PublicCarListing } from '~/utils/carsPublic'
 
 const props = withDefaults(
@@ -108,8 +115,10 @@ const props = withDefaults(
     car: PublicCarListing
     /** La foto abre la vista rápida (`quick-view`) en vez de ir a la ficha. */
     quickView?: boolean
+    /** Kilómetros y cobertura con que se mira el costo de tenerlo. */
+    costs?: CarCostPreference
   }>(),
-  { quickView: false }
+  { quickView: false, costs: () => CAR_COST_DEFAULT }
 )
 const emit = defineEmits<{ 'quick-view': [] }>()
 const router = useRouter()
@@ -175,6 +184,10 @@ const place = computed(() =>
   overflow: hidden;
   background: rgb(var(--v-theme-surface));
   padding: 12px;
+}
+/* En la fila de mobile ocupa las dos columnas: son dos renglones cortos que no entran al lado de la foto. */
+.car-card__cost {
+  grid-column: 1 / -1;
 }
 .car-card__photo {
   position: relative;
@@ -419,6 +432,12 @@ const place = computed(() =>
   .car-card__source {
     margin-top: auto;
     padding-top: 4px;
+  }
+  .car-card__body {
+    flex: 1 1 auto;
+  }
+  .car-card__cost {
+    margin: 0 12px 12px;
   }
   .car-card__listed {
     display: block;

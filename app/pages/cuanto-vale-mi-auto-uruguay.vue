@@ -258,6 +258,7 @@
             "
             :price-text="formatCarUsd(appraisal.subject.priceUsd)"
             :energy-unit="appraisal.insight.costs.fuel === 'electrico' ? 'kWh' : 'L'"
+            :covers="costCovers"
             class="valuation-panel mt-6"
           />
 
@@ -370,6 +371,7 @@ import {
   formatCarUsd,
 } from '~/utils/cars'
 import { carReportPercent, type CarReportResponse } from '~/utils/carsReport'
+import { CAR_COST_COVERS } from '~/utils/carOwnership'
 import {
   CAR_SELL_PATH,
   CAR_VALUATION_MEASURED_ERROR,
@@ -557,6 +559,11 @@ const automaticNote = computed(() => {
 // servidor. La `key` reinicia el bloque cuando cambia el auto, no cuando cambian los km.
 const buildCosts = (options: VehicleCostOptions) =>
   appraisal.value?.insight?.costs ? carCostItems(appraisal.value.insight.costs, options) : []
+const costCovers = computed(() =>
+  CAR_COST_COVERS.filter(
+    cover => cover === 'soa' || !!appraisal.value?.insight?.costs?.insurance?.[cover]
+  )
+)
 const costKey = computed(() =>
   appraisal.value
     ? [

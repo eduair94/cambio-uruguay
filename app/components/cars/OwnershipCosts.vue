@@ -1,0 +1,115 @@
+<!--
+  «Cuánto cuesta tener este auto» en la ficha de un aviso: el mismo desglose del tasador
+  (<VehiclesCostBreakdown>), con el seguro voluntario para sumar y lo que se viene.
+-->
+<template>
+  <VehiclesCostBreakdown
+    vehicle="auto"
+    :heading="`Cuánto cuesta tener este ${car.model}`"
+    :build="build"
+    :default-km-year="costs.kmYear"
+    price-label="el precio del aviso"
+    :price-text="formatCarUsd(car.priceUsd)"
+    :energy-unit="costs.fuel === 'electrico' ? 'kWh' : 'L'"
+    :covers="covers"
+    :preference="preference"
+    class="car-costs"
+    data-testid="car-ownership-costs"
+  >
+    <h3 class="text-subtitle-1 font-weight-bold mt-6 mb-2">Lo que se viene</h3>
+    <ul class="car-next">
+      <li>
+        <VIcon icon="mdi-calendar-month-outline" size="20" aria-hidden="true" />
+        <span class="car-next__what">Patente 2027, seis cuotas</span>
+        <strong>{{ formatCarUyu(patente.instalmentOnTimeUyu) }}</strong>
+        <span class="car-next__why">
+          Cada una, pagando en fecha. El año entero al contado:
+          {{ formatCarUyu(patente.yearUpfrontUyu) }}.
+          <template v-if="costs.fuel !== 'electrico'">
+            En los de combustión, 2027 mantiene los valores de 2026.
+          </template>
+          <NuxtLink :to="localePath(PATENTE_CALCULATOR_PATH)">Calculadora de patente</NuxtLink>.
+        </span>
+      </li>
+      <li>
+        <VIcon icon="mdi-clipboard-check-outline" size="20" aria-hidden="true" />
+        <span class="car-next__what">
+          {{ inspection.year ? `Inspección técnica en ${inspection.year}` : 'Inspección técnica' }}
+        </span>
+        <strong>{{ formatCarUyu(CAR_INSPECTION.priceUyu) }}</strong>
+        <span class="car-next__why">
+          Si está empadronado en Montevideo: a los {{ CAR_INSPECTION.firstAge }} años y después
+          {{ inspection.every }}. Pedile al vendedor la última. Precio de Aut/ok de abril de 2026;
+          <a :href="CAR_INSPECTION.sourceUrl" target="_blank" rel="noopener">la norma</a>.
+        </span>
+      </li>
+    </ul>
+    <CarsInsuranceAnswer :car="car" class="mt-6" />
+  </VehiclesCostBreakdown>
+</template>
+
+<script setup lang="ts">
+import type { CarInsightCosts } from '~/utils/carInsight'
+import {
+  CAR_COST_COVERS,
+  CAR_INSPECTION,
+  carInspectionDue,
+  formatCarUyu,
+  type CarCostPreference,
+} from '~/utils/carOwnership'
+import { formatCarUsd } from '~/utils/cars'
+import type { PublicCarListing } from '~/utils/carsPublic'
+import { PATENTE_CALCULATOR_PATH, patenteAmounts } from '~/utils/patenteCalculator'
+import { carCostItems, type VehicleCostOptions } from '~/utils/vehicleCosts'
+
+const props = defineProps<{
+  car: PublicCarListing
+  costs: CarInsightCosts
+  preference?: CarCostPreference
+}>()
+
+const localePath = useLocalePath()
+const build = (options: VehicleCostOptions) => carCostItems(props.costs, options)
+/** Sólo las coberturas con rango medido; el SOA va siempre. */
+const covers = computed(() =>
+  CAR_COST_COVERS.filter(cover => cover === 'soa' || !!props.costs.insurance?.[cover])
+)
+const patente = computed(() => patenteAmounts(props.costs.patenteUyu))
+const inspection = computed(() => carInspectionDue(props.car.year, new Date().getFullYear()))
+</script>
+
+<style scoped>
+/* A todo el ancho de la ficha el monto queda a mil píxeles de su rótulo. */
+.car-costs {
+  max-width: 880px;
+}
+.car-next {
+  display: grid;
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.car-next li {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr) auto;
+  gap: 4px 12px;
+  align-items: baseline;
+}
+.car-next .v-icon {
+  align-self: start;
+  color: var(--cu-primary-ink);
+}
+.car-next__what {
+  font-weight: 600;
+}
+.car-next strong {
+  font-variant-numeric: tabular-nums;
+}
+.car-next__why {
+  grid-column: 2 / -1;
+  font-size: 0.8rem;
+  line-height: 1.45;
+  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
+}
+</style>

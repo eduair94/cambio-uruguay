@@ -231,6 +231,13 @@
         </VCol>
       </VRow>
 
+      <CarsOwnershipCosts
+        v-if="data.insight?.costs"
+        :car="car"
+        :costs="data.insight.costs"
+        class="mt-8"
+      />
+
       <!-- La unidad intermedia de la ficha, en el primer corte después de lo que la persona vino
            a ver (fotos, precio y contacto). La ficha es densidad normal: con el cierre del layout
            son dos, el tope de maxAdSlots. Ver docs/seo/adsense-growth-loop.md, decimotercera
@@ -474,7 +481,7 @@ const equipmentGroups = computed(() => carEquipmentGroups(car.value?.specs))
 const hasSpecSheet = computed(() => !!car.value && carHasSpecSheet(car.value))
 const hasOwnership = computed(() => {
   const insight = data.value?.insight
-  return !!insight && !!(insight.depreciation || insight.costs || insight.parts)
+  return !!insight && !!(insight.depreciation || insight.parts)
 })
 const breadcrumbs = computed(() => [
   { title: 'Autos usados', to: localePath(CARS_PATH) },

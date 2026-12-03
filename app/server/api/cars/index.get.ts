@@ -4,6 +4,7 @@ import {
   CARS_PER_PAGE,
   carsMatch,
   carsSort,
+  carsSortField,
   normalizeCarsQuery,
   type CarFacet,
   type CarsResponse,
@@ -37,20 +38,15 @@ export default defineEventHandler(async event => {
     if (!meta) throw new Error('CAR_CATALOG_PREPARING')
     const now = new Date()
     const match = carsMatch(query, now, meta.freshDays)
-    // "Menos kilómetros" must not lead with adverts whose km we refused to publish.
-    if (query.sort === 'km_asc') match.km = { ...((match.km as object) || {}), $ne: null }
-    // Same rule as km: ordering by consumption lists the cars that have a figure (a missing one would
-    // sort first in an ascending order).
-    if (query.sort === 'consumption_asc')
-      match['fuelEconomy.litersPer100Km'] = {
-        ...((match['fuelEconomy.litersPer100Km'] as object) || {}),
-        $ne: null,
-      }
+    // "Menos kilómetros" must not lead with adverts whose km we refused to publish, nor any other
+    // ascending order with the cars that lack its figure: a missing one would sort first.
+    const sortField = carsSortField(query)
+    if (sortField) match[sortField] = { ...((match[sortField] as object) || {}), $ne: null }
     const [total, rows, brands, models, departments, sources, bodies] = await Promise.all([
       CarCatalogModel.countDocuments(match).maxTimeMS(10_000),
       CarCatalogModel.find(match)
         .select(carListingProjection)
-        .sort(carsSort(query.sort))
+        .sort(carsSort(query))
         .skip((query.page - 1) * CARS_PER_PAGE)
         .limit(CARS_PER_PAGE)
         .maxTimeMS(10_000)

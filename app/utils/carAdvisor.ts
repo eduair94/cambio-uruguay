@@ -14,6 +14,7 @@
 //    repuestos no es un modelo con repuestos caros.
 import { CAR_BODY_TYPES, CAR_FUELS, formatCarUsd } from './cars'
 import { CAR_ADVISOR_FIGURES, estimatePatenteUyu, type LatinNcapEntry } from './carAdvisorFigures'
+import { CAR_PATENTE_DEFAULT_FACTOR } from './carOwnership'
 import { latinNcapResults } from './latinNcap'
 import type {
   PublicCarAdvisorModel,
@@ -352,9 +353,13 @@ export interface CarOwnershipInput {
   priceUsd: number
   year: number
   kmYear: number
+  /** Lo que declaran los avisos (utils/carOwnership.ts); sin dato, la fórmula sobre el precio, corregida. */
+  patenteUyu?: number | null
 }
 
 export interface CarOwnershipContext {
+  /** Cuánto más declaran los avisos que la fórmula sobre el precio pedido. */
+  patenteFactor?: number
   usdUyu: number
   typicalDrop: number | null
   prices: CarAdvisorFuelPrices
@@ -387,7 +392,14 @@ export function carOwnershipCosts(
     const perLiter = input.fuel === 'diesel' ? context.prices.gasoil50s : context.prices.super95
     fuelUyu = (consumption * input.kmYear * perLiter) / 100
   }
-  const patenteUyu = estimatePatenteUyu(input.priceUsd, input.fuel, input.year)
+  const patenteUyu =
+    input.patenteUyu ??
+    estimatePatenteUyu(
+      input.priceUsd,
+      input.fuel,
+      input.year,
+      context.patenteFactor ?? CAR_PATENTE_DEFAULT_FACTOR
+    )
   const soaUyu = CAR_ADVISOR_FIGURES.soaUyu.value
   const maintenanceUyu =
     CAR_ADVISOR_FIGURES.maintenanceFixedUyu.value +
@@ -445,6 +457,7 @@ function costsOf(
       priceUsd,
       year,
       kmYear: query.kmYear,
+      patenteUyu: variant.years.find(item => item.year === year)?.patenteUyu ?? null,
     },
     context
   )

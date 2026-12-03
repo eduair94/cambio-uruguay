@@ -13,9 +13,12 @@
 //   * Un renglón que no se puede estimar NO vale cero: lleva `annualUyu: null`, se muestra con su
 //     motivo y queda fuera del total, que entonces se rotula «sin patente». El caso real es la
 //     patente de casi todas las motos usadas, que no tiene fórmula publicada.
-//   * El seguro voluntario y la cochera no se estiman: no hay tarifa publicada y un porcentaje del
-//     valor sería un número inventado. La persona escribe lo que paga y se suma.
+//   * El seguro voluntario arranca apagado. No hay tarifa publicada por modelo, y un porcentaje del
+//     valor sería inventado (la prima casi no crece con el precio del auto). Si la persona lo suma, se
+//     usa el rango que declaran los avisos para autos de ese precio, o lo que ella escribe que paga.
 import type { CarInsightCosts } from './carInsight'
+import { carPatenteSource } from './carOwnership'
+import type { PublicCarCover } from './carsPublic'
 import { CAR_ADVISOR_FIGURES } from './carAdvisorFigures'
 import { calculatePatente, patenteValueFromUsd, PATENTE_MISS_SHORT } from './patenteCalculator'
 import { TRANSPORT_MODE_ASSUMPTIONS } from './transportAssumptions'
@@ -35,7 +38,7 @@ export const VEHICLE_COST_PERIODS: ReadonlyArray<{
 ])
 
 export type VehicleCostItemId =
-  'energia' | 'patente' | 'seguro' | 'mantenimiento' | 'extra' | 'depreciacion'
+  'energia' | 'patente' | 'seguro' | 'mantenimiento' | 'voluntario' | 'extra' | 'depreciacion'
 
 export interface VehicleCostItem {
   id: VehicleCostItemId
@@ -132,6 +135,8 @@ export interface VehicleCostOptions {
   extraMonthlyUyu?: number
   /** El consumo que la persona mide en SU vehículo (L o kWh cada 100 km); manda sobre el estimado. */
   consumption?: number | null
+  /** Cobertura voluntaria que se suma, con lo que declaran los avisos (sólo autos). */
+  cover?: PublicCarCover
 }
 
 /** Un consumo creíble escrito por la persona, o null: «6,5» y «6.5» valen; «65» de un auto no. */
@@ -140,6 +145,21 @@ export function vehicleCostConsumption(value: unknown): number | null {
   return Number.isFinite(parsed) && parsed >= 1 && parsed <= 30
     ? Math.round(parsed * 10) / 10
     : null
+}
+
+/** El seguro voluntario elegido: la mediana que declaran los avisos, con su rango al lado. */
+function voluntaryItem(costs: CarInsightCosts, cover: PublicCarCover = 'soa'): VehicleCostItem[] {
+  const band = cover === 'soa' ? null : costs.insurance?.[cover]
+  if (!band) return []
+  return [
+    {
+      id: 'voluntario',
+      label: cover === 'total' ? 'Seguro todo riesgo' : 'Seguro contra terceros',
+      note: `Orientativo: ${band.adverts} avisos${cover === 'total' ? ' de autos de este precio' : ''} declaran entre $ ${grouped(band.p25)} y $ ${grouped(band.p75)} por año. Puede incluir el SOA, y la misma cobertura varía hasta el doble entre compañías`,
+      annualUyu: band.median,
+      cash: true,
+    },
+  ]
 }
 
 /**
@@ -183,7 +203,9 @@ export function carCostItems(
     {
       id: 'patente',
       label: 'Patente',
-      note: 'Estimada con el Texto Ordenado del SUCIVE 2026, antes de bonificaciones',
+      note: costs.patente
+        ? carPatenteSource(costs.patente)
+        : 'Estimada: la fórmula del SUCIVE 2026 sobre el precio, corregida con lo que declaran los avisos',
       annualUyu: costs.patenteUyu,
       cash: true,
     },
@@ -201,6 +223,7 @@ export function carCostItems(
       annualUyu: fixedMaintenance + variableMaintenance * ratio,
       cash: true,
     },
+    ...voluntaryItem(costs, options.cover),
     ...extraItem(options.extraMonthlyUyu ?? 0),
     ...(costs.depreciationKnown
       ? [

@@ -30,6 +30,15 @@ import type { CarListing } from "./types";
 export const PRICE_ABSOLUTE_FLOOR_USD = 200;
 
 /**
+ * El otro extremo, que la cascada de abajo no mira: un teléfono en el campo del precio (un Ioniq 2018 a
+ * US$ 98.072.428) o pesos guardados como dólares (un Corolla 2001 a US$ 400.000). Medido el 2026-12-02:
+ * diez avisos en 21.051. Arriba del techo absoluto no hay un usado en Uruguay; debajo, ningún auto
+ * vale ocho veces lo que su mismo modelo y año.
+ */
+export const PRICE_ABSOLUTE_CEILING_USD = 1_000_000;
+export const PRICE_MODEL_YEAR_CEILING = 8;
+
+/**
  * Cada escalón: cuántos avisos necesita el grupo para que su mediana valga, y cuán por debajo de
  * esa mediana deja de ser un precio. Medido: con estos números se retiran 17 avisos de 19.036 y no
  * cae ninguno de los que se venden para repuestos.
@@ -49,8 +58,8 @@ export interface ImplausiblePrice {
   key: string;
   priceUsd: number;
   /** Contra qué se lo midió, o "floor" si no había ninguna cohorte. */
-  basis: PriceCohortLevel | "floor";
-  /** La mediana del grupo, null para el piso absoluto. */
+  basis: PriceCohortLevel | "floor" | "ceiling";
+  /** La mediana del grupo, null para el piso y el techo absolutos. */
   median: number | null;
   ratio: number | null;
 }
@@ -86,6 +95,7 @@ export function implausiblePrice(
 ): ImplausiblePrice | null {
   const base = { key: listing.key, priceUsd: listing.priceUsd };
   if (!(listing.priceUsd > 0)) return { ...base, basis: "floor", median: null, ratio: null };
+  if (listing.priceUsd > PRICE_ABSOLUTE_CEILING_USD) return { ...base, basis: "ceiling", median: null, ratio: null };
   for (const cohort of PRICE_COHORTS) {
     const key = keyOf(listing, cohort.level);
     const median = key === null ? undefined : tables.get(cohort.level)?.get(key);
@@ -93,7 +103,8 @@ export function implausiblePrice(
     const ratio = listing.priceUsd / median;
     // La primera cohorte que existe es la que manda: es la más parecida a este auto, y si su
     // veredicto es "puede ser" no hay por qué seguir preguntándole a grupos más gruesos.
-    return ratio < cohort.ratio ? { ...base, basis: cohort.level, median, ratio } : null;
+    const tooHigh = cohort.level === "model_year" && ratio > PRICE_MODEL_YEAR_CEILING;
+    return ratio < cohort.ratio || tooHigh ? { ...base, basis: cohort.level, median, ratio } : null;
   }
   return listing.priceUsd < PRICE_ABSOLUTE_FLOOR_USD
     ? { ...base, basis: "floor", median: null, ratio: null }

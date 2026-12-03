@@ -7,11 +7,21 @@ import {
   type CarEconomyUnit,
 } from './carEconomyUnits'
 import type { CarInsight } from './carInsight'
+import {
+  CAR_COST_COVERS,
+  CAR_COST_DEFAULT_KM,
+  CAR_COST_KM,
+  carMonthlyKey,
+  formatCarUyu,
+  type CarCostKm,
+  type CarCostPreference,
+} from './carOwnership'
 import type { PublicCarModelInfo } from './carModelInfo'
 import type {
   PublicCarBody,
   PublicCarBodyType,
   PublicCarCatalogMeta,
+  PublicCarCover,
   PublicCarFlag,
   PublicCarFuel,
   PublicCarFuelEconomy,
@@ -40,6 +50,8 @@ export const CAR_SORTS = [
   'km_asc',
   'year_desc',
   'consumption_asc',
+  'cost_asc',
+  'patente_asc',
 ] as const
 export type CarSort = (typeof CAR_SORTS)[number]
 /** Orden de las oportunidades: por defecto, la diferencia contra la mediana. */
@@ -292,6 +304,12 @@ export interface CarsQuery {
   noRisk: boolean
   /** Publicados en los últimos N días (la primera vez que los vimos). */
   sinceDays: number | null
+  /** Con qué kilómetros por año y qué cobertura se mira el costo de tenerlo (utils/carOwnership.ts). */
+  costKm: CarCostKm
+  cover: PublicCarCover
+  /** Topes en pesos: costo de bolsillo por mes y patente por año. */
+  costMax: number | null
+  patenteMax: number | null
   sort: CarSort
   page: number
 }
@@ -399,6 +417,9 @@ const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
 
 function text(value: unknown, max = 60): string {
   const first = Array.isArray(value) ? value[0] : value
+  // Una consulta ya normalizada trae números: `carsQueryWithout` la vuelve a pasar por acá y, sin esto,
+  // quitar un chip borraba también el precio, el año y los kilómetros.
+  if (typeof first === 'number') return Number.isFinite(first) ? String(first) : ''
   return typeof first === 'string' ? first.trim().slice(0, max) : ''
 }
 
@@ -466,6 +487,10 @@ export function normalizeCarsQuery(input: Record<string, unknown>): CarsQuery {
     opportunity: flag(input.opportunity),
     noRisk: flag(input.noRisk),
     sinceDays: integer(input.sinceDays, 1, 365),
+    costKm: CAR_COST_KM.find(km => km === integer(input.costKm, 1, 100_000)) ?? CAR_COST_DEFAULT_KM,
+    cover: oneOf(input.cover, CAR_COST_COVERS) || 'soa',
+    costMax: integer(input.costMax, 1_000, 1_000_000),
+    patenteMax: integer(input.patenteMax, 1_000, 2_000_000),
     sort: oneOf(input.sort, CAR_SORTS) || 'recent',
     page: integer(input.page, 1, 500) ?? 1,
   }
@@ -476,6 +501,8 @@ export function carsQueryParams(query: CarsQuery): Record<string, string> {
   for (const [key, value] of Object.entries(query)) {
     if (value === null || value === false) continue
     if (key === 'sort' && value === 'recent') continue
+    if (key === 'costKm' && value === CAR_COST_DEFAULT_KM) continue
+    if (key === 'cover' && value === 'soa') continue
     if (key === 'page' && value === 1) continue
     // Una lista viaja separada por coma; vacía, como un campo vacío, no viaja.
     const text = value === true ? '1' : String(value)
@@ -541,17 +568,42 @@ export function carsMatch(query: CarsQuery, now: Date, freshDays: number): Recor
   if (query.noRisk) match['risks.0'] = { $exists: false }
   if (query.sinceDays !== null)
     match.firstSeen = { $gte: new Date(now.getTime() - query.sinceDays * 86_400_000).toISOString() }
+  if (query.patenteMax !== null) match['ownership.patente.annualUyu'] = { $lte: query.patenteMax }
+  if (query.costMax !== null) match[carCostField(query)] = { $lte: query.costMax }
   if (query.q) match.title = { $regex: accentInsensitive(query.q), $options: 'i' }
   return match
 }
 
-export function carsSort(sort: CarSort): Record<string, 1 | -1> {
+export const carsCostPreference = (
+  query: Pick<CarsQuery, 'costKm' | 'cover'>
+): CarCostPreference => ({ km: query.costKm, cover: query.cover })
+
+/** El costo mensual precalculado para los kilómetros y la cobertura de la consulta. */
+export const carCostField = (query: Pick<CarsQuery, 'costKm' | 'cover'>): string =>
+  `ownership.monthly.${carMonthlyKey(carsCostPreference(query))}`
+
+/**
+ * Los órdenes por un dato que un aviso puede no tener: la API deja afuera los que no lo tienen, porque
+ * en un orden ascendente un hueco iría primero.
+ */
+export function carsSortField(query: Pick<CarsQuery, 'sort' | 'costKm' | 'cover'>): string | null {
+  if (query.sort === 'km_asc') return 'km'
+  if (query.sort === 'consumption_asc') return 'fuelEconomy.litersPer100Km'
+  if (query.sort === 'cost_asc') return carCostField(query)
+  if (query.sort === 'patente_asc') return 'ownership.patente.annualUyu'
+  return null
+}
+
+export function carsSort(
+  query: Pick<CarsQuery, 'sort' | 'costKm' | 'cover'>
+): Record<string, 1 | -1> {
+  const { sort } = query
+  if (sort === 'km_asc') return { km: 1, key: 1 }
+  const field = carsSortField(query)
+  if (field) return { [field]: 1, priceUsd: 1, key: 1 }
   if (sort === 'price_asc') return { priceUsd: 1, key: 1 }
   if (sort === 'price_desc') return { priceUsd: -1, key: 1 }
-  if (sort === 'km_asc') return { km: 1, key: 1 }
   if (sort === 'year_desc') return { year: -1, priceUsd: 1, key: 1 }
-  // La API deja afuera los avisos sin dato cuando se ordena así (ver server/api/cars/index.get.ts).
-  if (sort === 'consumption_asc') return { 'fuelEconomy.litersPer100Km': 1, priceUsd: 1, key: 1 }
   return { firstSeen: -1, key: 1 }
 }
 
@@ -815,6 +867,13 @@ export function carsFilterChips(
 
   if (query.kmMax) add('kmMax', `Hasta ${query.kmMax.toLocaleString('es-UY')} km`, ['kmMax'])
   if (query.l100Max) add('l100Max', `Hasta ${query.l100Max} L/100 km`, ['l100Max'])
+  if (query.costMax) add('costMax', `Hasta ${formatCarUyu(query.costMax)} por mes`, ['costMax'])
+  if (query.patenteMax)
+    add('patenteMax', `Patente hasta ${formatCarUyu(query.patenteMax)}`, ['patenteMax'])
+  if (query.cover !== 'soa')
+    add('cover', query.cover === 'total' ? 'Con todo riesgo' : 'Con seguro de terceros', ['cover'])
+  if (query.costKm !== CAR_COST_DEFAULT_KM)
+    add('costKm', `${query.costKm.toLocaleString('es-UY')} km por año`, ['costKm'])
   // Un chip por la elección entera: «Eléctrico o Híbrido» se saca de una vez.
   if (query.fuel.length)
     add('fuel', query.fuel.map(fuel => CAR_FUEL_LABELS[fuel]).join(' o '), ['fuel'])

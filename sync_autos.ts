@@ -15,12 +15,14 @@ import { attachFuelEconomy } from "./classes/autos/fuelEconomy";
 import { inferDealerAccounts } from "./classes/autos/contacts/accounts";
 import { buildCarContacts, contactSummary } from "./classes/autos/contacts/build";
 import { DEALER_CONTACT_SOURCES, readDealerContacts, type DealerContactRecord } from "./classes/autos/contacts/dealers";
+import { buildCarCostBase, buildPatenteIndex, costClaimOf, type CarCostClaim } from "./classes/autos/declaredCosts";
 import { fetchCarDetails } from "./classes/autos/detail";
 import { buildTrimIndex, mineTrims, type TrimCorpusRow } from "./classes/autos/catalog/trims";
 import { carKey, enrichCarListing } from "./classes/autos/enrich";
 import { runFacebook } from "./classes/autos/facebookRun";
 import { buildMarketSnapshots } from "./classes/autos/market";
 import { fold, slugify } from "./classes/autos/normalize";
+import { createOwnership, fetchCarFuelPrices } from "./classes/autos/ownership";
 import { IS_A_PART } from "./classes/autos/sources/common";
 import { buildCarCatalog, buildOpportunitySnapshot, buildRiskSnapshot, CAR_CATALOG_FRESH_DAYS } from "./classes/autos/project";
 import { buildCarAdvisor } from "./classes/autos/advisor";
@@ -31,10 +33,10 @@ import { harvestWebSource, sourceEnabled, WEB_SOURCES } from "./classes/autos/so
 import type { WebCarContext } from "./classes/autos/sources/common";
 import { harvestMercadoLibreCars } from "./classes/autos/sources/mercadolibre";
 import {
-  collapseRefusal, loadCatalogMeta, loadContactOptOuts, loadDealerContacts, loadGuideEntries, loadHarvestMeta, loadOpportunityStats,
+  collapseRefusal, loadCatalogMeta, loadContactOptOuts, loadCostClaims, loadDealerContacts, loadGuideEntries, loadHarvestMeta, loadOpportunityStats, loadPastCarsWithCosts,
   loadRetiredCarSpans, loadSourceMetas, loadStoredCars,
   loadVocabularies, mergeVocabularies, publishCarCatalog, publishCarContacts, publishCarMarkets, saveCarDetails, saveCarHarvest,
-  loadCarPartsRecords, saveCarAdvisorSnapshot, saveCarOpportunitySnapshot, saveCarReportSnapshot, saveCarRiskSnapshot, saveDealerContacts, saveFbWanted, saveHarvestMeta, saveRefusal,
+  loadCarPartsRecords, saveCarAdvisorSnapshot, saveCarOpportunitySnapshot, saveCarReportSnapshot, saveCarRiskSnapshot, saveCostClaims, saveDealerContacts, saveFbWanted, saveHarvestMeta, saveRefusal,
   saveSourceHarvest, saveSourceMeta, saveVocabularies,
   sourceMetaRecord,
 } from "./classes/autos/store";
@@ -71,6 +73,29 @@ const trimRowOf = (doc: StoredCar): TrimCorpusRow => ({
   brandId: doc.listing.brandId, modelId: doc.listing.modelId, brand: doc.listing.brand, model: doc.listing.model,
   title: doc.listing.title, specText: doc.listing.specText ?? null, version: doc.detail?.version ?? null,
 });
+
+/** Lo leído hoy más lo guardado; la primera vez, también lo que dijeron los avisos que ya se retiraron. */
+async function costClaims(listings: readonly CarListing[], usdUyu: number, now: Date, dryRun: boolean): Promise<CarCostClaim[]> {
+  const isClaim = (claim: CarCostClaim | null): claim is CarCostClaim => !!claim;
+  const current = listings.map(listing => costClaimOf(listing, listing.detail?.description, listing.detail?.readAt)).filter(isClaim);
+  if (dryRun) return current;
+  // Un agregado de más: si la base no los da, la corrida sigue con lo que leyó hoy.
+  const saved = await loadCostClaims(now).catch(error => {
+    console.error("[autos] no se pudieron leer los costos declarados:", error);
+    return null;
+  });
+  if (!saved) return current;
+  const past = saved.length ? [] : (await loadPastCarsWithCosts(now)).map(doc => costClaimOf({
+    key: doc.key,
+    marketSlug: `${slugify(doc.listing.brand)}-${slugify(doc.listing.model)}`,
+    year: doc.listing.year,
+    fuel: doc.listing.fuel,
+    sellerId: doc.listing.sellerId,
+    priceUsd: doc.listing.currency === "USD" ? doc.listing.price : Math.round(doc.listing.price / usdUyu),
+  }, doc.detail?.description, doc.detail?.readAt)).filter(isClaim);
+  await saveCostClaims([...past, ...current]).catch(error => console.error("[autos] no se pudieron guardar los costos declarados:", error));
+  return [...new Map([...saved, ...past, ...current].map(claim => [claim.key, claim])).values()];
+}
 
 async function main(): Promise<void> {
   const dryRun = process.argv.includes("--dry-run");
@@ -291,20 +316,15 @@ async function main(): Promise<void> {
   const contactKeys = new Set(contacts.map(contact => contact.key));
   const contactStats = contactSummary(contacts);
   console.log(`[autos] teléfonos: ${JSON.stringify(contactStats)}`);
-  const catalog = buildCarCatalog(listings, analysis, {
-    now, generatedAt, usdUyu, contactKeys,
-    lastFullReadAt: (lastFull?.lastOkAt as string | undefined) ?? (harvest?.mode === "full" ? harvest.finishedAt : null),
-    lastReadAt: (lastRun?.finishedAt as string | undefined) ?? harvest?.finishedAt ?? null,
-    reportedTotal: (lastFull?.reportedTotal as number | undefined) ?? harvest?.reportedTotal ?? null,
-    sources: [],
-  });
-  catalog.meta.sources = sourceCoverage(catalog.listings, duplicates, metas);
-  const markets = buildMarketSnapshots(listings, { now, generatedAt, freshDays: CAR_CATALOG_FRESH_DAYS, guide });
-  const snapshot = buildOpportunitySnapshot(analysis, { generatedAt, usdUyu });
+  // Lo que los avisos declaran de patente y seguro, vigentes y pasados (classes/autos/declaredCosts.ts).
+  const claims = await costClaims(listings, usdUyu, now, dryRun);
+  const patente = buildPatenteIndex(claims);
+  const costBase = buildCarCostBase(claims, patente);
+  console.log(`[autos] costos declarados: ${claims.length} avisos; patente de ${patente.adverts} (${patente.sellers} vendedores, factor ${patente.factor}); seguro de ${costBase.insuranceAdverts}`);
+  const markets = buildMarketSnapshots(listings, { now, generatedAt, freshDays: CAR_CATALOG_FRESH_DAYS, guide, patente });
   // Los que están baratos CON motivo declarado: otro tablero, otra cohorte (la limpia) y ninguna
   // pretensión de que sean oportunidades. Ver classes/autos/riskAnalyze.ts.
   const riskAnalysis = analyzeCarRisk(listings, { now });
-  const riskSnapshot = buildRiskSnapshot(riskAnalysis, { generatedAt, usdUyu });
   // El informe del mercado: agregados sobre los mismos avisos (classes/autos/report.ts).
   // Los retirados se piden aparte: `loadStoredCars` filtra `retiredAt: null`, y sin ellos la rotación
   // mediría sobre cero avisos. El bloque de riesgo sale del análisis para no publicar dos cifras.
@@ -330,10 +350,27 @@ async function main(): Promise<void> {
       maxYear,
       parts: dryRun ? [] : await loadCarPartsRecords(),
       typicalDrop: drops.length ? Math.round(quantile(drops, 0.5) * 1000) / 1000 : null,
+      patente,
+      costs: costBase,
     });
   } catch (error) {
     console.error("[autos] asesor falló; se conserva el snapshot anterior:", error);
   }
+  // El costo de tenerlo usa el consumo y los repuestos del modelo, que salen del asesor: por eso el
+  // catálogo se arma después (classes/autos/ownership.ts).
+  const fuelPrices = await fetchCarFuelPrices();
+  if (!fuelPrices) console.warn("[autos] sin precios de combustible: el catálogo sale sin costo mensual");
+  const ownershipOf = createOwnership({ patente, costs: costBase, fuel: fuelPrices, advisor });
+  const catalog = buildCarCatalog(listings, analysis, {
+    now, generatedAt, usdUyu, contactKeys, ownershipOf,
+    lastFullReadAt: (lastFull?.lastOkAt as string | undefined) ?? (harvest?.mode === "full" ? harvest.finishedAt : null),
+    lastReadAt: (lastRun?.finishedAt as string | undefined) ?? harvest?.finishedAt ?? null,
+    reportedTotal: (lastFull?.reportedTotal as number | undefined) ?? harvest?.reportedTotal ?? null,
+    sources: [],
+  });
+  catalog.meta.sources = sourceCoverage(catalog.listings, duplicates, metas);
+  const snapshot = buildOpportunitySnapshot(analysis, { generatedAt, usdUyu, ownershipOf });
+  const riskSnapshot = buildRiskSnapshot(riskAnalysis, { generatedAt, usdUyu, ownershipOf });
   const advisorSnapshot = advisor ? { version: 1 as const, generatedAt, usdUyu, data: advisor } : null;
   console.log(`[autos] catalog ${catalog.listings.length}, models ${markets.length}, opportunities ${snapshot.items.length}, duplicates ${JSON.stringify(duplicates)}`, JSON.stringify(analysis.stats));
   console.log(`[autos] informe: ${report.models.length} modelos con ${CAR_REPORT_POLICY.minimumAdverts}+ avisos, ` +

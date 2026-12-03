@@ -44,6 +44,13 @@ import {
   formatCarPrice,
   formatCarUsd,
 } from '~/utils/cars'
+import {
+  CAR_COST_DEFAULT,
+  carMonthlyCost,
+  formatCarPatente,
+  formatCarUyu,
+  type CarCostPreference,
+} from '~/utils/carOwnership'
 import type { PublicCarListing } from '~/utils/carsPublic'
 import { CAR_RISK_GUIDE } from '~/utils/carsRisk'
 import { slugifyText } from '~/utils/longform'
@@ -61,6 +68,7 @@ const props = defineProps<{
   /** Cuántos avisos hay antes del primero de `cars` (páginas anteriores). */
   offset: number
   total: number | null
+  costs?: CarCostPreference
 }>()
 const emit = defineEmits<{ 'update:index': [value: number | null] }>()
 const localePath = useLocalePath()
@@ -175,6 +183,8 @@ const notices = computed<QuickViewNotice[]>(() => {
 const facts = computed<QuickViewFact[]>(() => {
   const listing = car.value
   if (!listing) return []
+  const preference = props.costs ?? CAR_COST_DEFAULT
+  const monthly = carMonthlyCost(listing.ownership, preference)
   const rows: Array<[string, string | null | undefined]> = [
     ['Año', String(listing.year)],
     ['Kilómetros', formatCarKm(listing.km)],
@@ -182,6 +192,11 @@ const facts = computed<QuickViewFact[]>(() => {
     ['Combustible', listing.fuel && CAR_FUEL_LABELS[listing.fuel]],
     ['Carrocería', formatCarBody(listing.body)],
     ['Versión', [listing.trim, listing.engine].filter(Boolean).join(' · ') || null],
+    [
+      preference.cover === 'soa' ? 'Costo de tenerlo' : 'Costo con seguro',
+      monthly === null ? null : `${formatCarUyu(monthly)} por mes`,
+    ],
+    ['Patente', listing.ownership && `${formatCarPatente(listing.ownership.patente)} por año`],
     [
       'Dónde',
       [listing.department, listing.sellerType && CAR_SELLER_LABELS[listing.sellerType]]

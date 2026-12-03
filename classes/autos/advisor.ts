@@ -20,6 +20,7 @@ import { declaredRisks } from "./risk";
 import { carSpecsOf } from "./specs";
 import { quantile } from "./stats";
 import { partsIndex, type CarPartsRecord } from "./repuestos";
+import type { PatenteIndex } from "./declaredCosts";
 import type { CarListing } from "./types";
 import type {
   PublicCarAdvisorModel,
@@ -27,6 +28,7 @@ import type {
   PublicCarAdvisorSnapshotData,
   PublicCarAdvisorVariant,
   PublicCarBodyType,
+  PublicCarCostBase,
   PublicCarEquipment,
   PublicCarSpecs,
 } from "./publicTypes";
@@ -52,7 +54,7 @@ function shareOf(specs: readonly PublicCarSpecs[], key: PublicCarEquipment): Pub
   return yes + no >= CAR_ADVISOR_POLICY.minimumShareN ? { share: round3(yes / (yes + no)), n: yes + no } : null;
 }
 
-function variantsOf(rows: readonly CarListing[]): PublicCarAdvisorVariant[] {
+function variantsOf(rows: readonly CarListing[], patente?: PatenteIndex): PublicCarAdvisorVariant[] {
   const groups = new Map<string, CarListing[]>();
   for (const row of rows) {
     if (!row.fuel || !row.transmission || row.fuel === "gnc") continue;
@@ -80,13 +82,16 @@ function variantsOf(rows: readonly CarListing[]): PublicCarAdvisorVariant[] {
           .map(([year, cohort]) => {
             const prices = cohort.map(row => row.priceUsd);
             const kms = cohort.filter(row => row.kmQuality === "ok" && row.km !== null).map(row => row.km!);
+            const middle = Math.round(quantile(prices, 0.5));
+            const { marketSlug, fuel } = cohort[0]!;
             return {
               year,
               n: cohort.length,
               p25: Math.round(quantile(prices, 0.25)),
-              median: Math.round(quantile(prices, 0.5)),
+              median: middle,
               p75: Math.round(quantile(prices, 0.75)),
               kmMedian: rounded(median(kms)),
+              ...(patente ? { patenteUyu: patente.lookup({ marketSlug, year, electric: fuel === "electrico", priceUsd: middle }).annualUyu } : {}),
             };
           }),
       };
@@ -109,7 +114,9 @@ function bodyOf(rows: readonly CarListing[]): { body: PublicCarBodyType | null; 
 
 export function buildCarAdvisor(
   listings: readonly CarListing[],
-  options: { maxYear: number; parts: readonly CarPartsRecord[]; typicalDrop: number | null },
+  options: {
+    maxYear: number; parts: readonly CarPartsRecord[]; typicalDrop: number | null; patente?: PatenteIndex; costs?: PublicCarCostBase | null;
+  },
 ): PublicCarAdvisorSnapshotData {
   const byModel = new Map<string, CarListing[]>();
   for (const row of listings.filter(reportable)) byModel.set(row.marketSlug, [...(byModel.get(row.marketSlug) ?? []), row]);
@@ -121,7 +128,7 @@ export function buildCarAdvisor(
   const included: Array<{ marketSlug: string; group: CarListing[]; variants: PublicCarAdvisorVariant[] }> = [];
   for (const [marketSlug, group] of byModel) {
     if (group.length < CAR_ADVISOR_POLICY.minimumAdverts) continue;
-    const variants = variantsOf(group.filter(row => !risky.has(row.key)));
+    const variants = variantsOf(group.filter(row => !risky.has(row.key)), options.patente);
     if (variants.length) included.push({ marketSlug, group, variants });
   }
   // La base del índice de repuestos es la de los modelos que hoy están en el asesor: un relevamiento
@@ -165,5 +172,5 @@ export function buildCarAdvisor(
     });
   }
   models.sort((a, b) => b.adverts - a.adverts || a.marketSlug.localeCompare(b.marketSlug));
-  return { typicalDrop: options.typicalDrop, partsBaseline: baseline, models };
+  return { typicalDrop: options.typicalDrop, partsBaseline: baseline, models, costs: options.costs ?? null };
 }
