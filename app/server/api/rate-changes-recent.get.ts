@@ -50,9 +50,11 @@ export function recentChangesFilter(input: Record<string, unknown> | null | unde
   // Un origen es un id de scraper (`brou`, `cambio_18`) y una moneda un código ISO o
   // una unidad local (`USD`, `UI`); cualquier otra cosa no llega al backend.
   if (!/^[a-z0-9_-]{1,40}$/.test(origin) || !/^[A-Z]{2,8}$/.test(code)) return null
+  // Sin `type`, todos los precios de la casa. Con `type` vacío, sólo el de mostrador o pizarra
+  // (el backend filtra por `type: ""`): la página de una moneda pide cada precio por separado.
   const rawType = query.type
   const type =
-    rawType === undefined || rawType === null || rawType === ''
+    rawType === undefined || rawType === null
       ? undefined
       : String(rawType).trim().toUpperCase().slice(0, 24)
   const parsed = Number(query.limit)

@@ -2,6 +2,7 @@ import "dotenv/config";
 import OpenAI from "openai";
 import { CambioObj } from "../interfaces/Cambio";
 import { aiInsightCache } from "./ai_insight_cache";
+import { rowsOfType } from "./evolution_stats";
 import { offMarketSide } from "./market_outlier";
 import { BCU_ORIGIN, isPublicRate } from "./rate_source";
 import { redisCache } from "./redis_cache";
@@ -455,9 +456,10 @@ class AIService {
           evolutionSummary += `  ${L.period}: ${stats.dateRange.periodMonths} ${L.months} (${stats.totalDataPoints} ${L.dataPoints})\n`;
         }
       }
-      // Include recent data points for trend detection (last 10)
+      // Include recent data points for trend detection (last 10), of the series the statistics
+      // describe: two interleaved prices read as a market that swings every day.
       if (evo.evolution && evo.evolution.length > 0) {
-        const recent = evo.evolution.slice(-10);
+        const recent = rowsOfType<any>(evo.evolution, evo.statistics?.type ?? "").slice(-10);
         evolutionSummary += `  ${L.lastNData.replace("{n}", String(recent.length))}:\n`;
         for (const point of recent) {
           const d = typeof point.date === "string" ? point.date.split("T")[0] : new Date(point.date).toISOString().split("T")[0];

@@ -241,6 +241,12 @@ export function rankBranches<T extends { name: string; dept: string }>(
     .map(entry => entry.branch)
 }
 
+/** Localidad y departamento sin repetir «Montevideo, Montevideo». */
+export function branchPlace(branch: { locality?: string; dept?: string }): string {
+  const parts = [branch.locality, branch.dept].map(part => part?.trim()).filter(Boolean)
+  return [...new Set(parts)].join(', ')
+}
+
 /** Una franja de atención: días (0 = lunes) y horas `HH:MM`, como `parseOpeningHours`. */
 export interface OpeningDayWindow {
   days: number[]

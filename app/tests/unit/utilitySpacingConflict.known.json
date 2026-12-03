@@ -27,7 +27,6 @@
   "pages/factura-de-ose-uruguay.vue: .decree-quote + mb-3 (margin-bottom)",
   "pages/garantia-de-alquiler-uruguay.vue: .req-list + mb-3 (margin-bottom)",
   "pages/herramientas/calculadora-plazo-fijo.vue: .ref-note + mb-0 (margin-bottom)",
-  "pages/historico/[origin]/[currency]/[[type]].vue: .cu-changes__list + mb-2 (margin-bottom)",
   "pages/importar-a-uruguay-siendo-extranjero.vue: .route-strip + mt-5 (margin-top)",
   "pages/impuesto-autos-electricos-uruguay.vue: .practica-list + mb-3 (margin-bottom)",
   "pages/impuestos-inversiones-uruguay.vue: .imp-list + mb-2 (margin-bottom)",

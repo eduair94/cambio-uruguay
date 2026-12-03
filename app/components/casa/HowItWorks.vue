@@ -53,7 +53,7 @@
             v-bind="
               selectable ? { type: 'button', 'aria-pressed': quote.access === active?.access } : {}
             "
-            @click="selectable && (picked = quote.access)"
+            @click="selectable && pick(quote)"
           >
             <span class="chw__channel">{{ t(`channel.${quote.access}`) }}</span>
             <span class="chw__price">
@@ -183,93 +183,12 @@
       </div>
 
       <div v-if="hasAside" class="chw__col">
-        <div
-          v-if="branches && branches.shown.length"
+        <CasaBranches
+          v-if="showBranches && branches && branches.shown.length"
           class="chw__group"
-          data-testid="casa-how-branches"
-        >
-          <h3 class="chw__subtitle">
-            {{ t('branches.title') }}
-            <span v-if="branches.total > branches.shown.length" class="chw__count">
-              · {{ t('branches.count', { shown: branches.shown.length, total: branches.total }) }}
-            </span>
-          </h3>
-          <ul class="chw__branches">
-            <li v-for="branch in branches.shown" :key="branch.slug" class="chw__branch">
-              <div class="chw__branch-head">
-                <NuxtLink :to="localePath(`/sucursal/${branch.slug}`)" class="chw__link">
-                  {{ branch.name }}
-                </NuxtLink>
-                <span
-                  v-if="statusOf(branch)"
-                  class="chw__status"
-                  :class="`chw__status--${statusOf(branch)}`"
-                >
-                  {{ t(`branches.${statusOf(branch)}`) }}
-                </span>
-              </div>
-              <p class="chw__branch-line">
-                {{ branch.address }}
-                <template v-if="placeOf(branch)">· {{ placeOf(branch) }}</template>
-              </p>
-              <p v-if="branch.hours" class="chw__branch-line">{{ branch.hours }}</p>
-              <p
-                v-if="branch.phone || branch.mapUrl || branch.whatsapp"
-                class="chw__branch-actions"
-              >
-                <a v-if="branch.tel" :href="branch.tel" class="chw__link chw__action">
-                  <VIcon size="16" aria-hidden="true">mdi-phone-outline</VIcon>
-                  {{ branch.phone }}
-                </a>
-                <span v-else-if="branch.phone" class="chw__action">
-                  <VIcon size="16" aria-hidden="true">mdi-phone-outline</VIcon>
-                  {{ branch.phone }}
-                </span>
-                <a
-                  v-if="branch.whatsapp"
-                  :href="branch.whatsapp.href"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="chw__link chw__action"
-                  :aria-label="t('whatsapp.branch', { branch: branch.name })"
-                  :data-cta="`casa-how-branch-whatsapp-${origin}`"
-                >
-                  <VIcon size="16" aria-hidden="true">mdi-whatsapp</VIcon>
-                  WhatsApp
-                </a>
-                <a
-                  v-if="branch.mapUrl"
-                  :href="branch.mapUrl"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="chw__link chw__action"
-                >
-                  <VIcon size="16" aria-hidden="true">mdi-directions</VIcon>
-                  {{ t('branches.directions') }}
-                </a>
-              </p>
-            </li>
-          </ul>
-          <p class="chw__branch-more">
-            <NuxtLink
-              v-if="branches.total > branches.shown.length"
-              :to="localePath(`/sucursales/${origin}`)"
-              class="chw__link chw__action"
-              :data-cta="`casa-how-branches-${origin}`"
-            >
-              {{ t('branches.all', { n: branches.total }) }}
-            </NuxtLink>
-            <NuxtLink
-              v-if="branches.total > 1"
-              :to="localePath('/casa-de-cambio-cerca-de-mi')"
-              class="chw__link chw__action"
-              :data-cta="`casa-how-nearest-${origin}`"
-            >
-              {{ t('branches.nearest') }}
-            </NuxtLink>
-          </p>
-          <p class="chw__note">{{ t('branches.note') }}</p>
-        </div>
+          :origin="origin"
+          :branches="branches"
+        />
 
         <CollapsibleSection
           v-if="access && hasCosts"
@@ -341,8 +260,8 @@
 
     <nav class="chw__links" :aria-label="t('title', { casa })">
       <a
-        v-if="profile?.website"
-        :href="profile.website"
+        v-if="websiteUrl"
+        :href="websiteUrl"
         target="_blank"
         rel="noopener noreferrer"
         class="chw__link"
@@ -351,14 +270,12 @@
         {{ t('links.website') }}
         <VIcon size="16" aria-hidden="true">mdi-open-in-new</VIcon>
       </a>
-      <a
-        v-if="profile?.bcu"
-        :href="profile.bcu"
-        target="_blank"
-        rel="noopener noreferrer"
-        class="chw__link"
-      >
+      <a v-if="bcuUrl" :href="bcuUrl" target="_blank" rel="noopener noreferrer" class="chw__link">
         {{ t('links.bcu') }}
+        <VIcon size="16" aria-hidden="true">mdi-open-in-new</VIcon>
+      </a>
+      <a v-if="maps" :href="maps" target="_blank" rel="noopener noreferrer" class="chw__link">
+        {{ t('links.maps') }}
         <VIcon size="16" aria-hidden="true">mdi-open-in-new</VIcon>
       </a>
       <NuxtLink
@@ -377,19 +294,20 @@
 </template>
 
 <script setup lang="ts">
-import type { AccessTopic, CasaBranchCard, CasaProfile } from '~/utils/casaProfile'
+import type { AccessTopic } from '~/utils/casaProfile'
 import { casaHowItWorksMessages } from '~/utils/casaHowItWorksMessages'
 import {
   accountAnswer,
+  branchPlace,
   convertAtQuote,
   exampleAmount,
   examplePesos,
   isoDayToDmy,
   journeyFor,
-  openStatus,
   quotesFor,
   type AccessJourney,
   type AmountUnit,
+  type CasaQuote,
   type HowItWorksRow,
   type QuoteAccess,
 } from '~/utils/casaHowItWorks'
@@ -416,6 +334,13 @@ const props = withDefaults(
     historyAnchor?: string
     /** Texto del salto cuando lo que sigue no es un histórico (la tabla de todas las monedas). */
     historyLabel?: string
+    /** Falso cuando la página muestra las sucursales en otro lado (la pestaña «Sucursales»). */
+    showBranches?: boolean
+    /** Sitio oficial, ficha del BCU y búsqueda en el mapa que conoce la página, por si el perfil
+     *  no los trae. */
+    website?: string
+    bcu?: string
+    maps?: string
   }>(),
   {
     code: 'USD',
@@ -425,6 +350,10 @@ const props = withDefaults(
     asOfLabel: '',
     historyAnchor: '',
     historyLabel: '',
+    showBranches: true,
+    website: '',
+    bcu: '',
+    maps: '',
   }
 )
 
@@ -443,14 +372,9 @@ const currencyCode = computed(() => props.code.toUpperCase())
 // Sucursales, sitio, lo relevado y lo que la entidad publica llegan aparte, para que esos archivos
 // no entren al paquete de la página. Si falla, el bloque se dibuja igual con lo que se deduce de
 // las cotizaciones.
-const { data: profile } = await useFetch<CasaProfile | null>(
-  () => `/api/casa-profile/${props.origin}`,
-  {
-    key: `casa-profile-${props.origin}`,
-    immediate: visible.value,
-    default: () => null,
-  }
-)
+const { data: profile } = await useCasaProfile(props.origin, visible.value)
+const websiteUrl = computed(() => profile.value?.website || props.website)
+const bcuUrl = computed(() => profile.value?.bcu || props.bcu)
 
 const category = computed(() => profile.value?.category ?? categoryForOrigin(props.origin))
 const access = computed(() => profile.value?.access ?? null)
@@ -461,7 +385,10 @@ const hasReputation = computed(() =>
 )
 const hasCosts = computed(() => Boolean(access.value?.costs.length))
 const hasAside = computed(
-  () => hasCosts.value || hasReputation.value || Boolean(branches.value?.shown.length)
+  () =>
+    hasCosts.value ||
+    hasReputation.value ||
+    (props.showBranches && Boolean(branches.value?.shown.length))
 )
 
 const quotes = computed(() => quotesFor(props.rows, props.origin, currencyCode.value))
@@ -476,6 +403,20 @@ const primary = computed(() => {
   return (wanted && quotes.value.find(quote => quote.type === wanted)) || quotes.value[0] || null
 })
 const picked = ref<QuoteAccess | null>(null)
+/** Una página que también elige el precio (la de una moneda, arriba) escucha `update:type` y
+ *  devuelve el elegido por `type`: así los dos controles muestran siempre lo mismo. */
+const emit = defineEmits<{ 'update:type': [type: string] }>()
+const pick = (quote: CasaQuote) => {
+  picked.value = quote.access
+  emit('update:type', quote.type)
+}
+// Si el precio cambia desde afuera, manda ése.
+watch(
+  () => props.type,
+  () => {
+    picked.value = null
+  }
+)
 const active = computed(
   () => quotes.value.find(quote => quote.access === picked.value) ?? primary.value
 )
@@ -562,7 +503,7 @@ const glance = computed(() => {
     where = category.value === 'banco' ? t('glance.where.digital') : t('glance.where.app')
   } else if (own && own.total === 1) {
     const only = own.shown[0]
-    where = t('glance.where.one', { place: only ? placeOf(only) || only.dept : '' })
+    where = t('glance.where.one', { place: only ? branchPlace(only) || only.dept : '' })
   } else if (own && own.total > 1) {
     where =
       own.departments.length > 1
@@ -656,47 +597,24 @@ const lossPct = computed(() =>
   active.value ? ((active.value.sell - active.value.buy) / active.value.sell) * 100 : 0
 )
 
-// --- Sucursales -------------------------------------------------------------------------------
-/** Localidad y departamento sin repetir «Montevideo, Montevideo». */
-function placeOf(branch: CasaBranchCard): string {
-  const parts = [branch.locality, branch.dept].filter(Boolean)
-  return [...new Set(parts.map(part => part.trim()))].join(', ')
-}
-
-// «Abierto ahora» depende de la hora del lector: el servidor no lo sabe y la página se guarda en
-// el borde, así que se calcula recién en el navegador.
-const now = ref<Date | null>(null)
-onMounted(() => {
-  now.value = new Date()
-})
-const statusOf = (branch: CasaBranchCard) =>
-  now.value ? openStatus(branch.windows, now.value) : null
-
 const otherCurrencies = computed(() =>
   (profile.value?.currencies ?? []).filter(other => other.toUpperCase() !== currencyCode.value)
 )
 </script>
 
+<style scoped src="./howItWorksShared.css"></style>
 <style scoped>
 /* Tres intervalos: 4–8px entre un rótulo y su dato, 16px entre los ítems de un grupo y 24px entre
    grupos. Hasta el 30/11/2026 eran dos (8 y 24) y el dato quedaba pegado a su rótulo y cada ítem
    al siguiente: la lista de costos se leía como un solo bloque (reportado por el dueño). Los
    bloques de texto llegan sin margen y cada uno declara el suyo. */
 .chw {
+  container: chw / inline-size;
   border: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
   border-radius: 12px;
   background: rgb(var(--v-theme-surface));
   padding: 16px;
 }
-/* El reset va en la capa de resets del sitio: una regla sin capa le gana a las utilidades de
-   Vuetify (`mt-*`, `mb-*`) sin importar la especificidad. Y con `:where()`, para que no pese más
-   que las clases de abajo y les borre el margen que declaran. */
-@layer vuetify-overrides.cu-reset {
-  :where(.chw) :where(p, h2, h3, h4, ul, ol, dl, dd) {
-    margin: 0;
-  }
-}
-
 .chw__head {
   display: flex;
   flex-wrap: wrap;
@@ -766,27 +684,6 @@ const otherCurrencies = computed(() =>
 .chw__col > :first-child {
   margin-top: 0;
 }
-.chw__subtitle {
-  font-size: 1rem;
-  font-weight: 700;
-  line-height: 1.5;
-}
-.chw__count {
-  font-size: 0.875rem;
-  font-weight: 400;
-  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
-}
-.chw__text,
-.chw__note {
-  margin-top: 12px;
-  max-width: 72ch;
-  line-height: 1.5;
-}
-.chw__note {
-  font-size: 0.875rem;
-  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
-}
-
 /* Cotizaciones: una fila por canal. En el teléfono cada fila es una tarjeta apilada que se lee de
    izquierda a derecha; desde 600px, cuatro columnas con las cifras alineadas. */
 .chw__quotes {
@@ -945,51 +842,15 @@ const otherCurrencies = computed(() =>
   margin-top: 20px;
 }
 
-/* Sucursales: nombre y estado en una línea, dirección, horario, y las dos acciones. */
-.chw__branches {
-  display: grid;
-  gap: 16px;
-  margin-top: 8px;
-  padding: 0;
-  list-style: none;
-}
-.chw__branch-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 4px 12px;
-}
-.chw__branch-line {
-  font-size: 0.95rem;
-  line-height: 1.5;
-}
-.chw__branch-actions,
-.chw__branch-more,
 .chw__currencies {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 4px 24px;
 }
-.chw__branch-more {
-  margin-top: 8px;
-}
 .chw__currencies-label {
   font-size: 0.875rem;
   font-weight: 700;
-}
-.chw__status {
-  font-size: 0.8rem;
-  font-weight: 700;
-}
-/* El tono se mezcla hacia la tinta de la superficie para llegar a contraste AA en los dos temas;
-   la primera declaración queda para un navegador sin `color-mix`. */
-.chw__status--open {
-  color: rgb(var(--v-theme-success));
-  color: color-mix(in srgb, rgb(var(--v-theme-success)) 62%, rgb(var(--v-theme-on-surface)));
-}
-.chw__status--closed {
-  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
 }
 
 .chw__points {
@@ -1014,32 +875,20 @@ const otherCurrencies = computed(() =>
   flex-wrap: wrap;
   gap: 4px 24px;
 }
-.chw__link {
-  color: rgb(var(--v-theme-link));
-  font-weight: 600;
-  text-decoration: none;
-}
-.chw__link:hover {
-  text-decoration: var(--cu-link-hover, underline);
-}
 .chw__links .chw__link,
-.chw__skip,
-.chw__action {
+.chw__skip {
   display: inline-flex;
   align-items: center;
   gap: 4px;
   /* Enlaces sueltos: alto de toque de 44px. */
   min-height: 44px;
 }
-.chw__skip,
-.chw__action {
+.chw__skip {
   font-size: 0.875rem;
 }
 
-@media (min-width: 600px) {
-  .chw {
-    padding: 24px;
-  }
+/* Por el ancho del bloque y no de la pantalla: en la página de una moneda vive en una columna. */
+@container chw (min-width: 500px) {
   .chw__quote {
     grid-template-columns: minmax(7rem, 9rem) repeat(2, minmax(6rem, 8rem)) minmax(0, 1fr);
     align-items: center;
@@ -1049,14 +898,19 @@ const otherCurrencies = computed(() =>
     grid-column: auto;
   }
 }
-
-@media (min-width: 960px) {
+@container chw (min-width: 800px) {
   .chw__glance {
     grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
     grid-auto-flow: column;
   }
   .chw__cols--two {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 600px) {
+  .chw {
+    padding: 24px;
   }
 }
 </style>

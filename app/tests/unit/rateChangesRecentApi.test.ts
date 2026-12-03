@@ -50,7 +50,9 @@ describe('recentChangesFilter', () => {
       type: undefined,
       limit: 8,
     })
-    expect(recentChangesFilter({ origin: 'brou', code: 'USD', type: '' })?.type).toBeUndefined()
+    // Vacío no es «todos»: es el precio de mostrador o pizarra, que el backend guarda con tipo "".
+    expect(recentChangesFilter({ origin: 'brou', code: 'USD', type: '' })?.type).toBe('')
+    expect(recentChangesFilter({ origin: 'brou', code: 'USD', type: null })?.type).toBeUndefined()
     expect(recentChangesFilter({ origin: 'brou', code: 'USD', limit: '500' })?.limit).toBe(20)
     expect(recentChangesFilter({ origin: 'brou', code: 'USD', limit: '0' })?.limit).toBe(1)
     expect(recentChangesFilter({ origin: 'brou', code: 'USD', limit: 'x' })?.limit).toBe(8)
@@ -73,6 +75,7 @@ describe('/api/rate-changes-recent', () => {
     expect(recentChangesKey({ origin: 'brou', code: 'usd', type: 'billete', limit: 5 })).toBe(
       'brou:USD:BILLETE:5'
     )
+    expect(recentChangesKey({ origin: 'brou', code: 'usd', type: '' })).toBe('brou:USD::8')
     expect(recentChangesKey({})).toBe('invalid')
     getQuery.mockReturnValue({ origin: 'itau', code: 'eur' })
     expect(cacheOptions.getKey?.({})).toBe('itau:EUR:*:8')
