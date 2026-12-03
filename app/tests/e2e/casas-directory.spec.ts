@@ -158,3 +158,36 @@ test('an unknown type slug 404s instead of rendering an empty table', async ({ p
   const response = await page.goto('/casas-de-cambio/cripto')
   expect(response?.status()).toBe(404)
 })
+
+test('on a phone the filters live in the drawer, over the same list', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/casas-de-cambio')
+  await expect(page.locator('h1')).toContainText(/casas de cambio/i, { timeout: 90_000 })
+
+  // The first house is in the first screens, not after the picks and the methodology.
+  const first = await visibleRows(page).first().boundingBox()
+  expect(first!.y).toBeLessThan(1000)
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390)
+
+  const dialog = page.getByTestId('car-mobile-filters-dialog')
+  await expect(async () => {
+    if (!(await dialog.isVisible())) await page.getByTestId('car-filters-trigger').click()
+    await expect(dialog.getByTestId('casas-cat-banco')).toBeVisible({ timeout: 2_000 })
+  }).toPass({ timeout: 60_000 })
+  await dialog.getByTestId('casas-cat-banco').click()
+
+  const { CASAS_REPUTATION } = await import('../../utils/casasDirectory')
+  const banks = CASAS_REPUTATION.filter(c => c.category === 'banco').length
+  const apply = dialog.getByTestId('car-filters-apply')
+  await expect(apply).toContainText(String(banks))
+  await apply.click()
+  await expect(dialog).toBeHidden()
+  await expect(visibleRows(page)).toHaveCount(banks)
+  await expect(page.getByTestId('car-filters-trigger')).toContainText('(1)')
+
+  // Ten houses at first; the button brings the rest.
+  await page.getByTestId('casas-clear').click()
+  await expect(visibleRows(page)).toHaveCount(10)
+  await page.getByTestId('casas-show-all').click()
+  await expect(visibleRows(page)).toHaveCount(CASAS_REPUTATION.length)
+})
