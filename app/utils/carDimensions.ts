@@ -33,14 +33,16 @@ export const engravingFor = (body: PublicCarBodyType | null | undefined): string
 
 const metres = (mm: number): string =>
   (mm / 1000).toLocaleString('es-UY', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
-const centimetres = (mm: number): string => `${Math.round(mm / 10)} cm`
+/** "54 cm"; desde un metro, "1,00 m". */
+const centimetres = (mm: number): string =>
+  mm >= 1000 ? `${metres(mm)} m` : `${Math.round(mm / 10)} cm`
 
 /** "4,46 m". */
 export const formatMetres = (mm: number | null | undefined): string | null =>
   mm ? `${metres(mm)} m` : null
 
 /**
- * El escenario del dibujo, en metros: la persona (0,55 m) y medio metro de aire, el auto, y lugar
+ * El escenario del dibujo, en metros: la persona (0,55 m) y 40 cm de aire, el auto, y lugar
  * para el rótulo del alto. Un furgón largo agranda el escenario en vez de salirse.
  */
 export function dimensionsStage(dimensions: Pick<PublicCarDimensions, 'lengthMm' | 'heightMm'>) {
@@ -51,7 +53,8 @@ export function dimensionsStage(dimensions: Pick<PublicCarDimensions, 'lengthMm'
   return {
     carLeft,
     personWidth,
-    width: Math.max(6.4, carLeft + length + 0.75),
+    // Un metro a la derecha del auto: el rótulo del alto entra aun a 360 px con un furgón de 6 m.
+    width: Math.max(6.5, carLeft + length + 1),
     height: Math.max(2.1, height + 0.45, PERSON_HEIGHT_M + 0.45),
     length,
     carHeight: height,

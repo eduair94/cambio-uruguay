@@ -184,9 +184,10 @@ const stageStyle = computed(() => {
   font-weight: 600;
 }
 .car-dims__person-label {
+  /* Centrado bajo la persona aunque el rótulo sea más ancho que el dibujo. */
   display: block;
-  width: calc(var(--person-w) * 100cqw / var(--sw));
-  min-width: max-content;
+  width: max-content;
+  transform: translateX(calc(var(--person-w) * 50cqw / var(--sw) - 50%));
   padding-top: 2px;
   font-size: 0.75rem;
   text-align: center;

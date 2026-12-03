@@ -507,6 +507,12 @@ function onArrow(event: KeyboardEvent, direction: 'prev' | 'next') {
   overflow-y: auto;
   overscroll-behavior: contain;
 }
+/* El cuerpo scrollea: cada bloque mide su contenido. Sin esto la tabla (overflow: hidden) quedaba
+   en 0 px al sumar consumo y medidas, y VAlert, que trae `flex: 1 1 0%`, quedaba en un renglón
+   cortado. */
+.quick-view__body > * {
+  flex: none;
+}
 .quick-view__title {
   margin: 0;
   /* Rol Title de DESIGN.md con el peso de Headline, como el encabezado del cajón de filtros. */

@@ -140,9 +140,12 @@ describe('car dimensions', () => {
   })
 
   it('grows the stage for a long van instead of letting it overflow', () => {
-    expect(dimensionsStage(corollaCross).width).toBe(6.4)
+    expect(dimensionsStage(corollaCross).width).toBe(6.5)
     const van = dimensionsStage({ lengthMm: 6000, heightMm: 2500 })
     expect(van.width).toBeGreaterThan(van.carLeft + 6)
+    expect(garageNote({ lengthMm: 6000, widthMm: 2020 })).toBe(
+      'No entra en un garaje común de 5 m de largo: le faltan 1,00 m.'
+    )
     expect(van.height).toBeGreaterThan(2.5)
   })
 
