@@ -1034,7 +1034,7 @@ Por eso el catálogo se arma DESPUÉS del asesor, de donde salen el consumo y lo
 precios de ANCAP, `monthly` es null y el aviso sale igual.
 
 **Dónde se ve:** filtros `costMax`, `patenteMax`, `costKm` y `cover`, órdenes `cost_asc` y `patente_asc`, el
-botón «Ver desglose» de cada tarjeta y de la vista rápida (`<CarsMonthlyCost>` abre `<CarsCostPanel>`, que pide
+botón del costo mensual de cada tarjeta y de la vista rápida (`<CarsMonthlyCost>` abre `<CarsCostPanel>`, que pide
 `/api/cars/costos/<aviso>` —los `costs` de la ficha, sin sus pares— y usa sus mismos renglones; «Usar en la lista» pasa ese seguro y esos km a los filtros), el bloque «Cuánto cuesta tener este…» debajo del
 precio en la ficha (`<CarsOwnershipCosts>`, sobre el `<VehiclesCostBreakdown>` del tasador), la tabla de
 patente por año en la página del modelo y la calculadora de patente cuando estima por modelo.
