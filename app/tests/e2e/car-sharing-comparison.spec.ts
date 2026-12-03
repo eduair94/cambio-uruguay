@@ -188,15 +188,16 @@ test('select cars, compare sourced facts, share the exact shortlist and restore 
   const priceRow = table
     .getByRole('row')
     .filter({ has: page.getByRole('rowheader', { name: 'Precio publicado', exact: true }) })
-  await expect(priceRow.locator('td')).toHaveText(['US$ 15.900', 'US$ 13.900'])
+  await expect(priceRow.locator('.cmp-value')).toHaveText(['US$ 15.900', 'US$ 13.900'])
+  await expect(priceRow.locator('.best-tag')).toHaveText(['Menor precio'])
   const absRow = table
     .getByRole('row')
     .filter({ has: page.getByRole('rowheader', { name: 'Frenos ABS', exact: true }) })
-  await expect(absRow.locator('td')).toHaveText(['Sí', 'Sin dato'])
+  await expect(absRow.locator('.cmp-value')).toHaveText(['Sí', 'Sin dato'])
   const kmRow = table
     .getByRole('row')
     .filter({ has: page.getByRole('rowheader', { name: 'Kilómetros', exact: true }) })
-  await expect(kmRow.locator('td')).toHaveText(['68.000 km', 'Sin dato'])
+  await expect(kmRow.locator('.cmp-value')).toHaveText(['68.000 km', 'Sin dato'])
   await expect(table.getByText('Declarado en este aviso', { exact: true })).toBeVisible()
   await expect(
     table.getByText('Estimado con otros avisos; no medido en este auto', { exact: true })
@@ -205,6 +206,13 @@ test('select cars, compare sourced facts, share the exact shortlist and restore 
   await expect(
     table.getByText('Declara problemas mecánicos: «No arranca»', { exact: true })
   ).toBeVisible()
+  // Los dos tienen ABS o no se sabe, el mismo departamento y la misma lectura: eso se oculta.
+  const placeRow = table.getByRole('rowheader', { name: 'Ubicación', exact: true })
+  await expect(placeRow).toBeVisible()
+  await page.getByLabel('Sólo diferencias', { exact: true }).click()
+  await expect(placeRow).toHaveCount(0)
+  await expect(priceRow).toBeVisible()
+  await page.getByLabel('Sólo diferencias', { exact: true }).click()
   await page.locator('.car-comparison .share-trigger').first().click()
   const dialog = page.getByRole('dialog')
   await expect(dialog.getByLabel('Enlace corto', { exact: true })).toHaveValue(
@@ -238,7 +246,7 @@ test('select cars, compare sourced facts, share the exact shortlist and restore 
   await expect(table).toHaveCount(0)
   await page.goBack()
   await expect.poll(() => new URL(page.url()).searchParams.get('autos')).toBe(selection)
-  await expect(priceRow.locator('td')).toHaveText(['US$ 15.900', 'US$ 13.900'])
+  await expect(priceRow.locator('.cmp-value')).toHaveText(['US$ 15.900', 'US$ 13.900'])
 
   await page.getByLabel('Marca, modelo o versión', { exact: true }).fill('BYD')
   await page.getByRole('button', { name: 'Buscar autos', exact: true }).click()
