@@ -60,7 +60,7 @@ describe('encabezado de los popups', () => {
   })
 
   it('ningún popup le vuelve a dibujar el recuadro a su título', () => {
-    const ring = /h2[^{},]*:focus(?:-visible)?[^{}]*\{[^}]*outline:(?!\s*none)/
+    const ring = /h2[^{},]*:focus[^{}]*\{[^}]*outline:(?!\s*none)/
     expect(opening.filter(({ text }) => ring.test(text)).map(({ name }) => name)).toEqual([])
   })
 
