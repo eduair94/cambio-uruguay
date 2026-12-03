@@ -135,6 +135,13 @@ describe('historico detail: phone layout', () => {
     expect(order.indexOf('Line')).toBeLessThan(order.indexOf('VAlert'))
   })
 
+  it('the canvas is out of the flow, so the column can shrink when the ad rail appears', () => {
+    const rule = rules.find(r =>
+      r.selectors.some(sel => /^\.chart-container > :deep\(canvas\)$/.test(sel))
+    )
+    expect(rule?.body).toMatch(/position:\s*absolute/)
+  })
+
   it('the branches tab has its own h2, like «Cómo cambiar»', () => {
     const panel = all.find(el => attr(el, 'id') === 'sucursales')
     expect(panel).toBeDefined()

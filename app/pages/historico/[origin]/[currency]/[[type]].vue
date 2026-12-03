@@ -1812,6 +1812,13 @@ useHead(() => ({
   width: 100%;
   height: 260px;
 }
+/* El lienzo va fuera del flujo: con el ancho que Chart.js le escribe, la columna no podía achicarse
+   cuando aparece el riel de anuncios (llega después de hidratar) y la pestaña entera quedaba más
+   ancha que su columna, cortada por debajo del riel. */
+.chart-container > :deep(canvas) {
+  position: absolute;
+  inset: 0;
+}
 .cu-hist__under {
   display: flex;
   flex-wrap: wrap;
