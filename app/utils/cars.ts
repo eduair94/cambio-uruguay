@@ -1,4 +1,11 @@
 import type { PriceHistorySeries } from './priceHistory'
+import {
+  CAR_ECONOMY_UNIT_LABELS,
+  DEFAULT_CAR_ECONOMY_UNIT,
+  carFuelEconomySourceIn,
+  formatEconomyNumber,
+  type CarEconomyUnit,
+} from './carEconomyUnits'
 import type { CarInsight } from './carInsight'
 import {
   CAR_COST_COVERS,
@@ -783,37 +790,25 @@ export const carBodySource = (body: PublicCarBody | null | undefined): string | 
       : 'Estimada: es la carrocería que declaran los demás avisos del mismo modelo.'
     : null
 
-const oneDecimal = (value: number): string => String(Math.round(value * 10) / 10).replace('.', ',')
-
-/** "6,3 L/100 km" si lo dice el aviso; "≈ 6,3 L/100 km" si es una estimación. */
+/**
+ * "14,3 km/L" si lo dice el aviso; "≈ 14,3 km/L" si es una estimación. Con `unit: 'per100'`, en
+ * litros cada 100 km (la unidad en que el directorio mide y filtra). Ver utils/carEconomyUnits.ts.
+ */
 export function formatCarFuelEconomy(
-  economy: PublicCarFuelEconomy | null | undefined
+  economy: PublicCarFuelEconomy | null | undefined,
+  unit: CarEconomyUnit = DEFAULT_CAR_ECONOMY_UNIT
 ): string | null {
   if (!economy) return null
-  return `${economy.basis === 'advert' ? '' : '≈ '}${oneDecimal(economy.litersPer100Km)} L/100 km`
+  const label = CAR_ECONOMY_UNIT_LABELS.fuel[unit].short
+  return `${economy.basis === 'advert' ? '' : '≈ '}${formatEconomyNumber(economy.litersPer100Km, unit)} ${label}`
 }
 
-/**
- * De dónde sale el número, dicho entero. Una estimación nunca se presenta como dato del aviso: dice
- * cuántos vendedores la sostienen y de qué autos.
- */
+/** De dónde sale el número, dicho entero (utils/carEconomyUnits.ts). */
 export function carFuelEconomySource(
-  economy: PublicCarFuelEconomy | null | undefined
+  economy: PublicCarFuelEconomy | null | undefined,
+  unit: CarEconomyUnit = DEFAULT_CAR_ECONOMY_UNIT
 ): string | null {
-  if (!economy) return null
-  if (economy.basis === 'advert') {
-    const parts = [
-      economy.city !== null ? `ciudad ${oneDecimal(economy.city)} L/100 km` : null,
-      economy.highway !== null ? `ruta ${oneDecimal(economy.highway)} L/100 km` : null,
-    ].filter(Boolean)
-    return parts.length ? `Según el aviso: ${parts.join(', ')}.` : 'Según el aviso.'
-  }
-  const sellers = economy.sellers ?? 0
-  if (economy.basis === 'model_engine')
-    return `Estimado: lo que declaran ${sellers} vendedores del mismo modelo y motor.`
-  if (economy.basis === 'model')
-    return `Estimado: lo que declaran ${sellers} vendedores del mismo modelo.`
-  return `Estimación gruesa: lo que declaran ${sellers} vendedores de autos con el mismo motor y combustible.`
+  return economy ? carFuelEconomySourceIn(economy, unit) : null
 }
 export const formatCarDate = (iso: string | null | undefined): string =>
   iso

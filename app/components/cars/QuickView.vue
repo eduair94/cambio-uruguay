@@ -17,10 +17,14 @@
     :has-prev="(index ?? 0) > 0"
     :has-next="(index ?? 0) < cars.length - 1"
     :loading="loading"
+    :download-name="downloadName"
     @update:open="open => !open && emit('update:index', null)"
     @prev="move(-1)"
     @next="move(1)"
-  />
+  >
+    <CarsConsumption :fuel="car.fuel" :economy="car.fuelEconomy" :costs="ficha?.insight?.costs" />
+    <CarsDimensions :dimensions="ficha?.car.dimensions" :body="car.body?.type" />
+  </DirectoryQuickView>
 </template>
 
 <script setup lang="ts">
@@ -30,12 +34,12 @@ import {
   CAR_FUEL_LABELS,
   CAR_SELLER_LABELS,
   CAR_TRANSMISSION_LABELS,
+  type CarDetailResponse,
   carListedPriceNote,
   carPath,
   carPercent,
   formatCarBody,
   formatCarDate,
-  formatCarFuelEconomy,
   formatCarKm,
   formatCarPrice,
   formatCarUsd,
@@ -49,11 +53,13 @@ import {
 } from '~/utils/carOwnership'
 import type { PublicCarListing } from '~/utils/carsPublic'
 import { CAR_RISK_GUIDE } from '~/utils/carsRisk'
+import { slugifyText } from '~/utils/longform'
 
 /**
  * La vista rápida de un aviso del directorio de autos (components/directory/QuickView.vue).
- * Todo lo que muestra ya vino con la lista, así que se pinta al instante; lo único que se pide
- * aparte es la galería, que sólo sirve la ficha (`/api/cars/ficha/<key>`, hasta 6 fotos).
+ * Todo lo que muestra ya vino con la lista, así que se pinta al instante; lo que se pide aparte
+ * sólo lo sirve la ficha (`/api/cars/ficha/<key>`): la galería (hasta 6 fotos), las medidas y los
+ * precios del combustible con que se calcula cuánto cuestan 100 km.
  */
 const props = defineProps<{
   cars: readonly PublicCarListing[]
@@ -84,15 +90,15 @@ function move(step: number) {
   if (next >= 0 && next < props.cars.length) emit('update:index', next)
 }
 
-/** Galerías ya pedidas, por aviso: volver a uno no vuelve a pedirla. */
-const galleries = reactive(new Map<string, string[]>())
+/** Fichas ya pedidas, por aviso: volver a uno no vuelve a pedirla. Null = la ficha no contestó. */
+const fichas = reactive(new Map<string, CarDetailResponse | null>())
 const loading = ref(false)
 let controller: AbortController | null = null
 
-async function loadGallery(listing: PublicCarListing) {
+async function loadFicha(listing: PublicCarListing) {
   // Pasar rápido de aviso cancela el pedido del anterior, que ya no se va a ver.
   controller?.abort()
-  if (galleries.has(listing.key)) {
+  if (fichas.has(listing.key)) {
     loading.value = false
     return
   }
@@ -100,14 +106,14 @@ async function loadGallery(listing: PublicCarListing) {
   controller = own
   loading.value = true
   try {
-    const response = await $fetch<{ car: PublicCarListing }>(
+    const response = await $fetch<CarDetailResponse>(
       `/api/cars/ficha/${encodeURIComponent(listing.key)}`,
       { signal: own.signal, retry: 0 }
     )
-    galleries.set(listing.key, response.car?.pictures ?? [])
+    fichas.set(listing.key, response?.car ? response : null)
   } catch {
     // Sin la ficha queda la foto de la lista: la vista rápida sigue sirviendo.
-    if (!own.signal.aborted) galleries.set(listing.key, [])
+    if (!own.signal.aborted) fichas.set(listing.key, null)
   } finally {
     if (controller === own) loading.value = false
   }
@@ -115,16 +121,21 @@ async function loadGallery(listing: PublicCarListing) {
 watch(
   () => (props.index === null ? null : props.cars[props.index]),
   next => {
-    if (next) void loadGallery(next)
+    if (next) void loadFicha(next)
   },
   { immediate: true }
 )
 onBeforeUnmount(() => controller?.abort())
 
+const ficha = computed(() => (car.value ? (fichas.get(car.value.key) ?? null) : null))
+const downloadName = computed(() =>
+  car.value ? slugifyText(`${car.value.brand} ${car.value.model} ${car.value.year}`) : ''
+)
+
 const pictures = computed(() => {
   const listing = car.value
   if (!listing) return []
-  const gallery = galleries.get(listing.key)
+  const gallery = ficha.value?.car.pictures
   if (gallery?.length) return gallery
   return listing.picture ? [listing.picture] : []
 })
@@ -172,7 +183,6 @@ const notices = computed<QuickViewNotice[]>(() => {
 const facts = computed<QuickViewFact[]>(() => {
   const listing = car.value
   if (!listing) return []
-  const economy = formatCarFuelEconomy(listing.fuelEconomy)
   const preference = props.costs ?? CAR_COST_DEFAULT
   const monthly = carMonthlyCost(listing.ownership, preference)
   const rows: Array<[string, string | null | undefined]> = [
@@ -181,7 +191,6 @@ const facts = computed<QuickViewFact[]>(() => {
     ['Caja', listing.transmission && CAR_TRANSMISSION_LABELS[listing.transmission]],
     ['Combustible', listing.fuel && CAR_FUEL_LABELS[listing.fuel]],
     ['Carrocería', formatCarBody(listing.body)],
-    ['Consumo', economy],
     ['Versión', [listing.trim, listing.engine].filter(Boolean).join(' · ') || null],
     [
       preference.cover === 'soa' ? 'Costo de tenerlo' : 'Costo con seguro',

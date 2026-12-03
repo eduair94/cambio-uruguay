@@ -278,6 +278,7 @@ import type {
   RentalAnalysisSummary,
 } from '~/utils/rentalAnalysis'
 import { rentalMarketDetailMessages } from '~/utils/rentalMarketDetailMessages'
+import { saveBlob } from '~/utils/download'
 import { RENTAL_SOURCE_LABEL } from '~/utils/rentals'
 
 const props = defineProps<{ analysis: RentalAnalysisResponse }>()
@@ -537,14 +538,10 @@ function downloadCsv() {
     return `"${text.replaceAll('"', '""')}"`
   }
   const csv = `\uFEFF${rows.map(row => row.map(cell).join(',')).join('\r\n')}`
-  const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }))
-  const link = document.createElement('a')
-  link.href = url
-  link.download = `alquileres-${query.currency.toLowerCase()}-${data.analyzedAt.slice(0, 10)}.csv`
-  document.body.appendChild(link)
-  link.click()
-  link.remove()
-  window.setTimeout(() => URL.revokeObjectURL(url), 1000)
+  saveBlob(
+    new Blob([csv], { type: 'text/csv;charset=utf-8;' }),
+    `alquileres-${query.currency.toLowerCase()}-${data.analyzedAt.slice(0, 10)}.csv`
+  )
   downloaded.value = true
 }
 </script>

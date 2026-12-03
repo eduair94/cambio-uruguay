@@ -63,6 +63,7 @@ export function publicCarListing(
     body: listing.body ? { ...listing.body } : null,
     doors: listing.doors ?? null,
     color: listing.color ?? null,
+    dimensions: listing.dimensions ? { ...listing.dimensions } : null,
     engine: listing.engine,
     trim: listing.trimLabel,
     department: listing.department,

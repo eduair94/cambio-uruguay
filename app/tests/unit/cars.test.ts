@@ -251,10 +251,13 @@ describe('fuel economy', () => {
       basis: 'advert',
       sellers: null,
     } as const
-    expect(formatCarFuelEconomy(advert)).toBe('6,3 L/100 km')
-    expect(carFuelEconomySource(advert)).toBe(
+    expect(formatCarFuelEconomy(advert, 'per100')).toBe('6,3 L/100 km')
+    expect(carFuelEconomySource(advert, 'per100')).toBe(
       'Según el aviso: ciudad 7,1 L/100 km, ruta 5,6 L/100 km.'
     )
+    // Por defecto, en km por litro: como lo escriben y lo piensan los vendedores.
+    expect(formatCarFuelEconomy(advert)).toBe('15,9 km/L')
+    expect(carFuelEconomySource(advert)).toBe('Según el aviso: ciudad 14,1 km/L, ruta 17,9 km/L.')
     const estimate = {
       litersPer100Km: 7.4,
       city: null,
@@ -263,7 +266,8 @@ describe('fuel economy', () => {
       basis: 'model_engine',
       sellers: 7,
     } as const
-    expect(formatCarFuelEconomy(estimate)).toBe('≈ 7,4 L/100 km')
+    expect(formatCarFuelEconomy(estimate, 'per100')).toBe('≈ 7,4 L/100 km')
+    expect(formatCarFuelEconomy(estimate)).toBe('≈ 13,5 km/L')
     expect(carFuelEconomySource(estimate)).toBe(
       'Estimado: lo que declaran 7 vendedores del mismo modelo y motor.'
     )

@@ -132,8 +132,12 @@ function onPhotoClick(event: MouseEvent, href: string) {
   else void router.push(href)
 }
 const listedNote = computed(() => carListedPriceNote(props.car))
-const fuelEconomy = computed(() => formatCarFuelEconomy(props.car.fuelEconomy))
-const fuelEconomySource = computed(() => carFuelEconomySource(props.car.fuelEconomy))
+// km/L o L/100 km, lo que la persona eligió en la vista rápida o en la ficha.
+const { unit: economyUnit } = useCarEconomyUnit()
+const fuelEconomy = computed(() => formatCarFuelEconomy(props.car.fuelEconomy, economyUnit.value))
+const fuelEconomySource = computed(() =>
+  carFuelEconomySource(props.car.fuelEconomy, economyUnit.value)
+)
 const localePath = useLocalePath()
 const failed = ref(false)
 const facts = computed(() =>

@@ -1,6 +1,7 @@
 // Internal shapes of the used-car directory (/autos-usados-uruguay). Public wire shapes live in
 // ./publicTypes.ts; nothing here is served as-is.
 import type { CarBody } from "./bodyType";
+import type { CarDimensions } from "./dimensions";
 import type { CarFuelEconomy } from "./fuelEconomy";
 import type { CarPhotoVerdict } from "./llm/vision";
 export type CarCurrency = "USD" | "UYU";
@@ -167,6 +168,8 @@ export interface CarListing extends RawCarListing {
   /** Puertas y color, de la ficha propia y de ningún otro lado. */
   doors?: number | null;
   color?: string | null;
+  /** Largo, ancho, alto y entre ejes: de la ficha propia o del consenso de su modelo (./dimensions.ts). */
+  dimensions?: CarDimensions | null;
   firstSeen: string;
   lastSeen: string;
   priceDrop: { from: number; currency: CarCurrency; since: string } | null;
