@@ -292,6 +292,8 @@ describe('la página del índice', () => {
 
   it('pide las filas al servidor y no importa el catálogo de guías', () => {
     // `utils/guides.ts` son 1,6 MB de fuente: importarlo acá lo mandaba entero al navegador.
+    // Esto sólo mira lo ESCRITO. Lo que Nuxt agrega solo (y agregó: un parámetro llamado `guides`)
+    // lo vigila guideIndexBrowser.test.ts, sobre el módulo compilado.
     expect(page).toContain("'/api/guides-index'")
     expect(page).not.toMatch(/from\s+'~\/utils\/guides'/)
     expect(page).not.toMatch(/from\s+'~\/utils\/guideHubs'/)

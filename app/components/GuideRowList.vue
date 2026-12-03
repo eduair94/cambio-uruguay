@@ -1,12 +1,9 @@
 <template>
-  <ul class="guide-rows">
+  <!-- Plain anchors, one delegated click handler and the icon font's own class: no component per
+       row. See the note in the script. -->
+  <ul class="guide-rows" @click="onRowClick">
     <li v-for="row in rows" :key="row.slug">
-      <NuxtLink
-        :to="localePath(`/guias/${row.slug}`)"
-        :prefetch="false"
-        class="guide-row"
-        :data-testid="rowTestid"
-      >
+      <a :href="localePath(`/guias/${row.slug}`)" class="guide-row" :data-testid="rowTestid">
         <span class="guide-row-main">
           <span class="guide-row-title">{{ row.title }}</span>
           <span class="guide-row-desc">{{ row.description }}</span>
@@ -23,14 +20,15 @@
           >
           <span v-if="showDate" class="guide-row-date">{{ rowDate(row.updatedAt) }}</span>
         </span>
-        <VIcon size="18" class="guide-row-arrow" aria-hidden="true">mdi-arrow-right</VIcon>
-      </NuxtLink>
+        <i class="mdi mdi-arrow-right guide-row-arrow" aria-hidden="true" />
+      </a>
     </li>
   </ul>
 </template>
 
 <script setup lang="ts">
 import type { GuideIndexRow } from '~/utils/guideIndex'
+import { createSpaLinkHandler } from '~/utils/spaLinks'
 
 /**
  * A list of guides as rows: title, one line of its description, and its theme and date.
@@ -38,6 +36,15 @@ import type { GuideIndexRow } from '~/utils/guideIndex'
  * One definition for the two places that list guides this way: the index (/guias) and the
  * "most read" block at the foot of every guide. A row is one whole link, so it carries no
  * underline: it tints and its arrow steps forward (DESIGN.md, «Links»).
+ *
+ * NO COMPONENT PER ROW. The index lists every guide (166), and a row made of a NuxtLink and a
+ * VIcon is three component instances (NuxtLink, RouterLink, VIcon): ~500 that the page had to
+ * hydrate before it answered a tap. Measured on the published index with the CPU slowed 4x, like
+ * a phone (2026-12-03): starting the VIcons alone took ~0.4 s, for an arrow the phone layout
+ * hides. So a row is a plain anchor (same href for crawlers, no-JS, middle click and "open in a
+ * new tab"), the whole list has ONE click handler that navigates client-side
+ * (`utils/spaLinks.ts`, as the footer and the mobile menu do), and the arrow is the icon font's
+ * own class.
  */
 withDefaults(
   defineProps<{
@@ -54,17 +61,30 @@ withDefaults(
 
 const { locale } = useI18n()
 const localePath = useLocalePath()
+const onRowClick = createSpaLinkHandler(path => navigateTo(path))
 
 // A guide's date is a calendar day (`YYYY-MM-DD`), so it reads the same for every reader. The long
 // month, not the short one: abbreviations differ between the server's ICU and each browser's
 // ("dic" / "dic."), and the row would change under the reader on hydration.
-const rowDate = (iso: string): string =>
-  new Date(iso).toLocaleDateString(dateLocale(locale.value), {
-    timeZone: siteTimeZone(iso),
-    year: 'numeric',
-    month: 'long',
-    day: 'numeric',
-  })
+//
+// One formatter for the whole list: `toLocaleDateString` with options builds an
+// `Intl.DateTimeFormat` on every call, and 166 of them took ~0.2 s on the same measurement.
+const formatters = new Map<string, Intl.DateTimeFormat>()
+const rowDate = (iso: string): string => {
+  const timeZone = siteTimeZone(iso)
+  const id = `${locale.value}|${timeZone}`
+  let formatter = formatters.get(id)
+  if (!formatter) {
+    formatter = new Intl.DateTimeFormat(dateLocale(locale.value), {
+      timeZone,
+      year: 'numeric',
+      month: 'long',
+      day: 'numeric',
+    })
+    formatters.set(id, formatter)
+  }
+  return formatter.format(new Date(iso))
+}
 </script>
 
 <style scoped>
@@ -143,7 +163,15 @@ const rowDate = (iso: string): string =>
   display: none;
 }
 
+/* The box a `VIcon size="18"` drew, on a plain element. */
 .guide-row-arrow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  font-size: 18px;
+  line-height: 1;
   color: var(--guide-row-muted);
   transition:
     transform 0.15s ease-out,
