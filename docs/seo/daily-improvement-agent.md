@@ -56,6 +56,10 @@ corta, la corrida siguiente la retoma.
 La segunda red está en CI: el job `automerge` de `deploy.yml` marca listo y mergea un PR de rama
 `diaria/*` aunque llegue en borrador. Para frenar uno a propósito: etiqueta `no-automerge`.
 
+**Encargos con fecha.** Un archivo `C:\Servidor\Agentes\puntuales\2026-12-10-tributos.md` es un trabajo puntual:
+desde ese día, la corrida `mejora` lo hace en vez de elegir, de a uno por día, y al terminar lo mueve a
+`hechos\`. Reemplazan a las tareas de una sola vez que corrían en la nube. Viven fuera del repo.
+
 No hace nada si no hay nada que valga la pena: un PR de relleno ensucia el libro de cambios.
 
 ## Instalación y operación
