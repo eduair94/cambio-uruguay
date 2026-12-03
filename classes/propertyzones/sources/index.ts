@@ -60,6 +60,20 @@ export function crimeCsvLocalDir(): string {
   return process.env.PROPERTY_ZONES_CRIME_DIR || join(homedir(), '.cache', 'cambio-uruguay', 'crime');
 }
 
+/**
+ * The CSV did not arrive as published: HTTP error, dropped connection, timeout, or a byte count that
+ * is not the declared one. The file itself was never judged, so the refresh keeps the previous layer
+ * and warns (the VPS loses the connection after ~225 s, see crimeCsvLocalDir) instead of failing the
+ * job every day until someone copies the file over. A CSV that arrives whole and is invalid is a
+ * plain Error, and so is everything before the download (metadata, version, resource).
+ */
+export class CrimeDownloadError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = 'CrimeDownloadError';
+  }
+}
+
 function localFileSize(path: string): number {
   try {
     return statSync(path).size;
@@ -184,11 +198,19 @@ export async function loadPropertyZoneSources(options: PropertyZoneSourcesOption
       }
       aggregated = await aggregateCrimeCsvWindows(fromDisk(), geometry.zones, periods);
     } else {
+      const failed = (error: unknown) => new CrimeDownloadError(`Official crime CSV download failed: ${error instanceof Error ? error.message : 'error'}`);
       try {
-        const response = await fetcher(resource.url, { signal: controller.signal, redirect: 'error', headers: { 'User-Agent': USER_AGENT, Accept: 'text/csv' } });
-        if (response.status !== 200) throw new Error('Official crime CSV unavailable');
+        const response = await fetcher(resource.url, { signal: controller.signal, redirect: 'error', headers: { 'User-Agent': USER_AGENT, Accept: 'text/csv' } })
+          .catch(error => { throw failed(error); });
+        if (response.status !== 200) throw new CrimeDownloadError('Official crime CSV unavailable');
+        // Only the transfer is classified here: a read that rejects (reset, abort, timeout) or a body
+        // that ends short of the catalog's size. When the aggregator rejects the content it stops
+        // pulling, and that early stop is not a short transfer, so it stays a plain Error.
         async function* counted() {
-          for await (const chunk of responseChunks(response, Math.min(resource.size, CRIME_MAX_BYTES))) { received += chunk.byteLength; yield chunk; }
+          try {
+            for await (const chunk of responseChunks(response, Math.min(resource.size, CRIME_MAX_BYTES))) { received += chunk.byteLength; yield chunk; }
+          } catch (error) { throw failed(error); }
+          if (received !== resource.size) throw new CrimeDownloadError('Official crime CSV does not match metadata size');
         }
         aggregated = await aggregateCrimeCsvWindows(counted(), geometry.zones, periods);
       } catch (error) {

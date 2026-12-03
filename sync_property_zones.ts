@@ -26,7 +26,8 @@ async function main(): Promise<void> {
       officialZones: result.context?.geometry.zones.length, crimePeriodTo: result.context?.crime?.periodTo,
       servicesDataAsOf: result.context?.services?.dataAsOf, power: result.context?.utilities?.power?.status,
       waterNotices: result.context?.utilities?.water?.notices, claimsPeriodTo: result.context?.utilities?.claims?.periodTo,
-      assignment: result.assignment, errors: result.errors }));
+      assignment: result.assignment, errors: result.errors, warnings: result.warnings }));
+    // Warnings are printed, never an exit code: a kept layer is not a failed run.
     if (result.errors.length) process.exitCode = 1;
   } finally { clearTimeout(deadline); await appConnection().close(); }
 }

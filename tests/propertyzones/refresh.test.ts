@@ -35,7 +35,9 @@ vi.mock("../../classes/propertyzones/services", () => ({
   buildZoneImpact: fake.impact,
   refreshUtilityPower: fake.power,
 }));
-vi.mock("../../classes/propertyzones/sources", () => ({
+// The real module's exports (CrimeDownloadError, URLs) with the two loaders replaced.
+vi.mock("../../classes/propertyzones/sources", async (original) => ({
+  ...(await original<typeof import("../../classes/propertyzones/sources")>()),
   loadOfficialPropertyZoneGeometry: fake.geometry,
   loadPropertyZoneSources: fake.loadSources,
 }));
@@ -49,6 +51,8 @@ import {
   captureZoneMarket,
   refreshPropertyZones,
 } from "../../classes/propertyzones/refresh";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 
 const stamp = "2026-09-08T12:00:00.000Z";
 const generated = "2026-09-08T10:00:00.000Z";
@@ -450,5 +454,78 @@ describe("independent offline layer refresh", () => {
     expect(result).toMatchObject({ context: null, errors: ["power: ledger unavailable; stored context retained"], assignment: { written: 3 } });
     expect(fake.publishContext).not.toHaveBeenCalled();
     expect(JSON.stringify(result.errors)).not.toContain("secret");
+  });
+});
+
+describe("a crime CSV that does not arrive over a layer that can be kept", () => {
+  // Sentry CAMBIO-URUGUAY-BACKEND-1R: the catalog drops the VPS after ~225 s. The real loader runs
+  // here against a scripted catalog that publishes a NEW version (the stored one is "crime-old").
+  const header = "ID_EVENTO;DELITO;VICT_RAP;VICT_HUR;TENTATIVA;FECHA;AÑO;MES;SEMESTRE;TRIMESTRE;DIA_SEMANA;HORA;DEPTO;JURISDICCION;BARRIO_MONTEVIDEO";
+  // Valid rows with unique ids: a duplicate before the cut would rightly be a content error.
+  const file = `${header}\r\n${Array.from({ length: 200 }, (_, i) => `synthetic${i};HURTO;X;X;NO;01.07.2025;2025;JULIO;2;3;MARTES;10;MONTEVIDEO;1;CORDON\r\n`).join("")}`;
+  const size = Buffer.byteLength(file);
+  const warning = "crime: official CSV download failed; previous period retained";
+  const crimeError = "crime: official source unavailable or invalid; previous period retained when compatible";
+  async function withCatalog(csv: () => Response | Promise<Response>, declared = size) {
+    const real = await vi.importActual<typeof import("../../classes/propertyzones/sources")>("../../classes/propertyzones/sources");
+    const metadata = { success: true, result: { id: real.CRIME_DATASET_ID, license_id: "odc-uy", resources: [{
+      id: real.CRIME_RESOURCE_ID, name: real.CRIME_RESOURCE_NAME, state: "active", format: "CSV", url: real.CRIME_CSV_URL, size: declared,
+      temporal_coverage: "2013-01 – 2026-06", last_modified: "2026-11-30T10:00:00" }] } };
+    const fetchImpl = vi.fn(async (url: string | URL | Request) => url === real.CRIME_METADATA_URL ? new Response(JSON.stringify(metadata)) : csv());
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    fake.loadSources.mockImplementation((options) => real.loadPropertyZoneSources({ ...options, now, fetchImpl: fetchImpl as typeof fetch,
+      localDir: join(tmpdir(), "no-crime-csv-here") }));
+    return fetchImpl;
+  }
+  const cut = (error?: Error) => new Response(new ReadableStream<Uint8Array>({ start(controller) {
+    controller.enqueue(Buffer.from(file.slice(0, 1000)));
+    if (error) controller.error(error); else controller.close();
+  } }));
+
+  it.each([
+    ["a 503 on the CSV", () => new Response("", { status: 503 })],
+    ["a body that ends early", () => cut()],
+    ["a connection reset mid-file", () => cut(new Error("ECONNRESET"))],
+  ])("%s keeps the previous layer, its date and version, and only warns", async (_, csv) => {
+    const fetchImpl = await withCatalog(csv);
+    const result = await refreshPropertyZones();
+    expect(fetchImpl).toHaveBeenCalledTimes(2);
+    expect(result.errors).toEqual([]);
+    expect(result.warnings).toEqual([warning]);
+    expect(result.context?.crime).toEqual(previousCrime);
+    expect(result.context?.crime?.periodTo).toBe("2026-06-30");
+    expect(result.context?.crime?.source).toMatchObject({ dataAsOf: "2026-06-30", version: "crime-old" });
+    // The source cache is not replaced, so the next run still compares against the kept version.
+    expect(fake.publishContext).toHaveBeenCalledWith(result.context, undefined);
+  });
+
+  it.each([
+    ["no stored crime layer", () => fake.readSnapshot.mockImplementation(async (id) => (id === "context" ? { ...previous, crime: null } : null))],
+    ["a changed polygon version", () => fake.geometry.mockReturnValue({ ...geometry, source: { ...geometry.source, version: "geometry-v2" } })],
+  ])("is still an error when the download fails with %s (nothing compatible to keep)", async (_, setup) => {
+    setup();
+    await withCatalog(() => new Response("", { status: 503 }));
+    const result = await refreshPropertyZones();
+    expect(result.errors).toEqual([crimeError]);
+    expect(result.warnings).toEqual([]);
+    expect(result.context?.crime).toBeNull();
+  });
+
+  it("is still an error when the CSV arrives whole but its content is invalid", async () => {
+    const bad = "ID_EVENTO;DELITO\r\n1;1\r\n";
+    await withCatalog(() => new Response(bad), Buffer.byteLength(bad));
+    const result = await refreshPropertyZones();
+    expect(result.errors).toEqual([crimeError]);
+    expect(result.warnings).toEqual([]);
+    expect(result.context?.crime).toEqual(previousCrime);
+  });
+
+  it("is still an error when the catalog metadata is unavailable", async () => {
+    const real = await vi.importActual<typeof import("../../classes/propertyzones/sources")>("../../classes/propertyzones/sources");
+    fake.loadSources.mockImplementation((options) => real.loadPropertyZoneSources({ ...options, now,
+      fetchImpl: (async () => new Response("", { status: 503 })) as typeof fetch }));
+    const result = await refreshPropertyZones();
+    expect(result.errors).toEqual([crimeError]);
+    expect(result.warnings).toEqual([]);
   });
 });
