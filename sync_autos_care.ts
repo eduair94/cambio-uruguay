@@ -96,7 +96,7 @@ async function main(): Promise<void> {
   try {
     const fresh = await readNewNotices(new Set(stored.map(notice => notice.path)), now.getUTCDay() === 0 || !stored.length, now);
     if (fresh.length && !dryRun) {
-      await CarRecallNoticeModel.collection.createIndex({ path: 1 }, { unique: true });
+      await CarRecallNoticeModel.createIndexes();
       await CarRecallNoticeModel.bulkWrite(fresh.map(notice => ({ replaceOne: { filter: { path: notice.path }, replacement: notice, upsert: true } })));
     }
     notices = [...stored, ...fresh];
@@ -141,7 +141,7 @@ async function main(): Promise<void> {
   // The two daily sources down: nothing new to say, and the exit code opens the issue.
   if (failures.filter(failure => !failure.startsWith("eléctricos")).length === 2) throw new Error(failures.join("; "));
   if (records.length < previous.size * 0.5) throw new Error(`corrida flaca: ${records.length} modelos contra ${previous.size}`);
-  await CarCareModel.collection.createIndex({ marketSlug: 1 }, { unique: true });
+  await CarCareModel.createIndexes();
   await CarCareModel.bulkWrite(records.map(record => ({ replaceOne: { filter: { marketSlug: record.marketSlug }, replacement: record, upsert: true } })));
   await CarCareModel.deleteMany({ marketSlug: { $nin: records.map(record => record.marketSlug) } });
 }
