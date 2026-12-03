@@ -13,23 +13,29 @@
 //
 // Uso (desde app/): node scripts/e2e-merge-check.mjs   (lee ./all-blob-reports)
 import { spawnSync } from 'node:child_process'
-import { appendFileSync, existsSync, readdirSync } from 'node:fs'
+import { appendFileSync, existsSync, mkdtempSync, readdirSync, readFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 
 const BLOBS = 'all-blob-reports'
 
+// El reporte JSON va a un ARCHIVO (PLAYWRIGHT_JSON_OUTPUT_FILE), no a stdout: en la primera corrida
+// real (2026-12-03) `merge-reports --reporter=json` terminó en 0 sin escribir nada en stdout.
 function playwrightJson(args) {
+  const out = join(mkdtempSync(join(tmpdir(), 'e2e-json-')), 'report.json')
   const run = spawnSync('npx', ['playwright', ...args], {
     encoding: 'utf8',
     maxBuffer: 512 * 1024 * 1024,
     shell: process.platform === 'win32',
+    env: { ...process.env, PLAYWRIGHT_JSON_OUTPUT_FILE: out },
   })
   if (run.error) throw run.error
-  const text = run.stdout.slice(run.stdout.indexOf('{'))
   try {
-    return JSON.parse(text)
+    return JSON.parse(readFileSync(out, 'utf8'))
   } catch {
     throw new Error(
-      `playwright ${args.join(' ')} no devolvió JSON (exit ${run.status}):\n${run.stderr}`
+      `playwright ${args.join(' ')} no dejó el JSON en ${out} (exit ${run.status}):\n` +
+        `${run.stderr}\n${run.stdout.slice(0, 2000)}`
     )
   }
 }

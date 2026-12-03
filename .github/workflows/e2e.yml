@@ -234,6 +234,7 @@ jobs:
         id: merge
         run: node scripts/e2e-merge-check.mjs
         env:
+          E2E_NO_SERVER: '1'
           BUILD_RESULT: ${{ needs.e2e-build.result }}
           SHARDS_RESULT: ${{ needs.e2e-shard.result }}
 
