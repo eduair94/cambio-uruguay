@@ -57,7 +57,7 @@ URL y la página vuelve a pedir el listado.
       @open="openFilters"
       @update:sort="value => update({ orden: value as EmprendimientoOrden })"
     />
-    <div class="emp-dir__filters d-none d-md-grid">
+    <div class="emp-dir__filters">
       <EmprendimientosFilterFields :filters="current" :facets="response.facets" @update="go" />
       <VSelect
         :model-value="state.orden"
@@ -339,10 +339,17 @@ async function azar() {
 .emp-dir__toolbar {
   margin-block: -8px;
 }
+/* `d-md-grid` no existe en las utilidades de Vuetify: la fila del escritorio se muestra acá. */
 .emp-dir__filters {
+  display: none;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 12px 16px;
   align-items: center;
+}
+@media (min-width: 960px) {
+  .emp-dir__filters {
+    display: grid;
+  }
 }
 .emp-dir__title {
   font-size: clamp(1.35rem, 3vw, 1.75rem);
