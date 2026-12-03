@@ -1,10 +1,9 @@
-﻿# Carga o cambia una credencial del ejecutor diario sin mostrarla, y la prueba antes de guardarla.
+﻿# Carga o cambia el token de GitHub del ejecutor diario sin mostrarlo, y lo prueba antes de guardarlo.
 # En el mini PC:  powershell -ExecutionPolicy Bypass -File credenciales.ps1
-# Enter en blanco deja la que ya está. Qué es cada una: docs/seo/daily-improvement-agent.md.
+# Enter en blanco deja el que ya está. Permisos del token: docs/seo/daily-improvement-agent.md.
 $ErrorActionPreference = 'Stop'
 $Base = 'C:\Servidor\Agentes'
 $Archivo = "$Base\agente.env"
-$Claude = "$Base\cli\node_modules\@anthropic-ai\claude-code\bin\claude.exe"
 
 $valores = [ordered]@{}
 if (Test-Path $Archivo) {
@@ -17,7 +16,6 @@ function Pedir([string]$nombre, [string]$ayuda) {
     if ($texto) { $valores[$nombre] = $texto }
 }
 
-Pedir 'CLAUDE_CODE_OAUTH_TOKEN' 'lo que imprime: claude setup-token'
 Pedir 'GH_TOKEN' 'token fino de GitHub, sólo cambio-uruguay'
 
 if ($valores['GH_TOKEN']) {
@@ -26,14 +24,6 @@ if ($valores['GH_TOKEN']) {
     Remove-Item Env:\GH_TOKEN
     if ($permiso -ne 'true') { throw 'El token de GitHub no puede escribir en cambio-uruguay: no se guardó nada.' }
     'GitHub: bien.'
-}
-if ($valores['CLAUDE_CODE_OAUTH_TOKEN']) {
-    $env:CLAUDE_CODE_OAUTH_TOKEN = $valores['CLAUDE_CODE_OAUTH_TOKEN']
-    $respuesta = 'Contestá sólo: listo' | & $Claude -p --model claude-haiku-5-5 --permission-mode dontAsk
-    $codigo = $LASTEXITCODE
-    Remove-Item Env:\CLAUDE_CODE_OAUTH_TOKEN
-    if ($codigo) { throw "Claude no aceptó el token: no se guardó nada. $respuesta" }
-    'Claude: bien.'
 }
 
 $lineas = $valores.GetEnumerator() | ForEach-Object { "$($_.Key)=$($_.Value)" }
