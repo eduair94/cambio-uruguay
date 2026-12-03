@@ -13,6 +13,7 @@ const CarCareSchema = new Schema(
     service: { type: Schema.Types.Mixed, default: null },
     belt: { type: Schema.Types.Mixed, default: null },
     electric: { type: Schema.Types.Mixed, default: null },
+    official: { type: Schema.Types.Mixed, default: null },
     recalls: { type: Schema.Types.Mixed, default: [] },
   },
   { autoCreate: false, autoIndex: false, minimize: false },

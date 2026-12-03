@@ -1051,6 +1051,10 @@ botón del costo mensual de cada tarjeta y de la vista rápida (`<CarsMonthlyCos
 precio en la ficha (`<CarsOwnershipCosts>`, sobre el `<VehiclesCostBreakdown>` del tasador), la tabla de
 patente por año en la página del modelo y la calculadora de patente cuando estima por modelo.
 
+**El service oficial** (Peugeot, Opel y BYD, en dólares con IVA) va en «Lo que se viene» debajo del de
+Multicenter: el próximo kilometraje de la lista del representante para ese auto. Ver «Campañas de retiro y
+service por modelo».
+
 **La inspección técnica** es la de Montevideo (Digesto, art. R.424.156.5) con el precio de Aut/ok de abril
 de 2026 (`CAR_INSPECTION`): se revisa a mano una vez por año y no se afirma para otros departamentos.
 
@@ -1156,8 +1160,25 @@ tenga problemas.
 **Service.** Multicenter, taller independiente: 337 packs y 50 cambios de correa; 231 y 38 modelos del
 directorio (72 % y 25 % de los avisos). Se muestra como «taller independiente», con su enlace y fecha, y deja
 de mostrarse a los 60 días sin releer. El mantenimiento de la cuenta mensual sigue siendo el supuesto del
-sitio: un pack no incluye cubiertas ni frenos. Las listas oficiales por kilómetro de Peugeot, Opel y BYD no
-declaran la moneda y quedan afuera hasta confirmarla con el representante.
+sitio: un pack no incluye cubiertas ni frenos.
+
+**Service oficial (Peugeot, Opel, BYD).** Las tres publican la misma página (`classes/autos/care/official.ts`):
+cada versión es un `<option data-km='[{"km":"10000","precio":"197"}]'>`, y el resultado dice «COSTO
+MANTENIMIENTO USD 197» y «expresados en dólares americanos e incluyen IVA, Mano de Obra y Repuestos». Cada
+corrida pide el resultado de una versión y exige ese texto y ese precio antes de creerle a la lista; menos de
+30, 3 o 6 versiones es una lectura rota y la marca conserva lo anterior. robots.txt de las tres: todo permitido.
+BYD sólo contesta por http. La versión cae en un modelo si el nombre del modelo es su COMIENZO, palabra por
+palabra («208 NEW 1.2» es el 208, nunca el 2008; «Partner K9» vale para la Partner K9 y para la Partner), y por
+kilometraje se guarda el rango entre sus versiones, con las eléctricas aparte (`electricSteps`, cada 20.000
+km; los híbridos de BYD van cada 12.000). `OFFICIAL_FROM_YEAR` deja afuera la Expert anterior a 2016 y el
+Corsa anterior a 2019, que la lista no tiene. La ficha muestra, debajo de Multicenter, el próximo service de
+la lista (pasado el último kilometraje, el ciclo se repite) en dólares y en pesos al dólar del día, con enlace,
+fecha de lectura y la aclaración: precio sugerido, sin piezas de desgaste y, en Peugeot y Opel, sin el aceite
+de la caja automática. La nota «vigente a partir de 23/08/2023» no cambia aunque cambien los precios: vale la
+fecha de nuestra lectura, y a los 60 días sin releer deja de mostrarse. Medido el 2026-12-03: 75, 7 y 15
+versiones; 16 modelos del directorio; **1.147 de 21.776 avisos del catálogo** (5 %) reciben el precio oficial
+(109 más de esos modelos no dicen los km y no se muestra). La página del modelo no lleva el service, así que
+tampoco la lista oficial.
 
 **Batería y autonomía (tercera tanda).** El registro de etiquetado de URSEA, los domingos: un formulario JSF
 público sin captcha (`classes/autos/care/electric.ts`), 530 versiones eléctricas en un pedido. La ficha de un
