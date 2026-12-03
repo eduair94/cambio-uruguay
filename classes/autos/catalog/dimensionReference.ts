@@ -394,6 +394,13 @@ export const CAR_DIMENSION_REFERENCE: Readonly<Record<string, readonly Reference
     ["pickup",1992,1996,5156,1725,1613,null,"Chevrolet S-10"],
     ["pickup",1999,2013,5156,1725,1613,null,"Chevrolet S-10"],
   ],
+  "chevrolet-silverado": [
+    ["pickup",2019,2027,5885,2062,1920,3744,"Chevrolet Silverado"],
+  ],
+  "chevrolet-sonic": [
+    ["hatchback",2011,2020,4039,1735,1516,2525,"Chevrolet Aveo"],
+    ["sedan",2011,2020,4397,1735,1516,2525,"Chevrolet Aveo"],
+  ],
   "chevrolet-spark": [
     ["hatchback",1997,2004,3495,1495,1485,2340,"Chevrolet Spark"],
     ["hatchback",2005,2008,3495,1495,1493,2343,"Chevrolet Spark"],
@@ -1960,6 +1967,9 @@ export const CAR_DIMENSION_REFERENCE: Readonly<Record<string, readonly Reference
   "suzuki-fronx": [
     ["suv",2022,2027,3995,1765,1550,2520,"Suzuki Fronx"],
     ["*",2022,2027,3995,1765,1550,2520,"Suzuki Fronx"],
+  ],
+  "suzuki-grand-vitara": [
+    ["suv",2006,2017,4500,1810,1695,2640,"Suzuki Vitara"],
   ],
   "suzuki-kizashi": [
     ["sedan",2008,2016,4650,1820,1480,2700,"Suzuki Kizashi"],
