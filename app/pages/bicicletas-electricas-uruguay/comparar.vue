@@ -46,11 +46,10 @@ FIRST VIEWPORT: el H1, el selector y la tabla con los modelos de la URL.
       >.
     </p>
 
-    <MovilidadCompareTable
+    <CompareTable
       v-if="chosen.length"
-      :models="tableModels"
+      :columns="tableColumns"
       :rows="rows"
-      hub="/bicicletas-electricas-uruguay"
       icon="mdi-bicycle-electric"
       @remove="remove"
     />
@@ -95,8 +94,14 @@ const chosen = computed(() =>
 )
 const options = computed(() => all.value.filter(model => !slugs.value.includes(model.slug)))
 const rows = computed(() => bicicletaCompareRows(chosen.value))
-const tableModels = computed(() =>
-  chosen.value.map(model => ({ ...model, shortName: bicicletaModelShortName(model) }))
+const tableColumns = computed(() =>
+  chosen.value.map(model => ({
+    key: model.slug,
+    name: model.name,
+    shortName: bicicletaModelShortName(model),
+    image: model.image,
+    to: `/bicicletas-electricas-uruguay/${model.slug}`,
+  }))
 )
 
 function setSlugs(next: string[]) {
