@@ -1104,10 +1104,14 @@ sin referencia externa y con 25 avisos o más. La primera revisión leyó hasta 
 | Chevrolet Silverado 2021–2023 | 4,94 | 5,89 (doble cabina) | sin identificar |
 
 Entraron a `FILED_UNDER` (Oroch) o a `BY_HAND` (las otras tres: su infobox junta versiones que el lector no
-separa o sigue con otro auto) de `scripts/oneoff/car_reference.ts`. Límites: una Grand Vitara de tres puertas (3,95–4,00 m)
-archivada como SUV toma el largo de la de cinco, y una Silverado de cabina simple el de la doble.
-**Pendiente:** el Chery Tiggo 2 dice 4,39 m y mide 4,20; la diferencia (4,5 %) no llega al 5 % que hace mandar a
-la referencia, y por eso sale «mediano» y no «chico». Corsa y Corsa Classic, revisados: dentro del margen.
+separa o sigue con otro auto) de `scripts/oneoff/car_reference.ts`. Límite: una Silverado de cabina simple toma el
+largo de la doble. Corsa y Corsa Classic, revisados: dentro del margen.
+
+Después (3/12, tarde): la Grand Vitara de tres puertas tiene filas propias (clave `modelo/3`, 3,98 m; la usa el
+aviso que declara 3 puertas; el que no las declara sigue con la de cinco). El Chery Tiggo 2 toma la referencia del
+Tiggo 3x (4,20 m) aunque su ficha (4,39) esté a menos de 5 %: manda también cuando el largo se aparta más de 2,5 %
+**y** el alto más de 8 % (`DIMENSIONS_REFERENCE_BOTH`). Simulado sobre 21.113 avisos: 28 Tiggo 2 y un Clase E. La
+misma simulación mostró que la referencia de la S10 era la S-10 de EE.UU.: excluida (la usaban 3 avisos).
 
 ## Campañas de retiro y service por modelo (2026-12-03)
 
