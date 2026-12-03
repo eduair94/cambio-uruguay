@@ -80,6 +80,18 @@ module.exports = {
       log_date_format: "YYYY-MM-DD HH:mm Z",
     },
     {
+      // Salario real del INE (dos planillas, sin LLM) para /salario-real-uruguay. Dos veces por día
+      // porque el INE publica el índice una vez por mes sin fecha fija y a media tarde: la planilla
+      // de setiembre de 2026 se subió el 30/10 a las 14:23 UTC, así que una sola corrida a las 12:27
+      // la habría tomado al día siguiente. Las 21:27 la toman el mismo día.
+      name: "currency-salario-real",
+      autorestart: false,
+      exec_mode: "fork",
+      script: "dist/sync_salario_real.js",
+      cron_restart: "27 12,21 * * *",
+      log_date_format: "YYYY-MM-DD HH:mm Z",
+    },
+    {
       // Cost-of-living live figures (salario mínimo, boleto STM, alquileres típicos) for
       // /herramientas/costo-de-vida. Only the validated figures are stored — the arithmetic that
       // turns them into a full cost model stays in the app (COST_MODEL). Daily 09:43 UTC ≈ 06:43
