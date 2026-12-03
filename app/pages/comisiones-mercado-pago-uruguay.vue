@@ -206,23 +206,19 @@
     <!-- Seguir leyendo -->
     <section class="mb-12">
       <h2 class="text-h6 font-weight-bold mb-3">Seguir leyendo</h2>
-      <div class="d-flex flex-wrap ga-2">
-        <VBtn :to="localePath('/que-empresa-abrir-uruguay')" variant="tonal" size="small">
-          Qué empresa abrir
-        </VBtn>
-        <VBtn :to="localePath('/facturar-en-monotributo-uruguay')" variant="tonal" size="small">
+      <RowList>
+        <RowItem :to="localePath('/que-empresa-abrir-uruguay')"> Qué empresa abrir </RowItem>
+        <RowItem :to="localePath('/facturar-en-monotributo-uruguay')">
           Facturar en monotributo
-        </VBtn>
-        <VBtn :to="localePath('/comisiones-de-transferencia-uruguay')" variant="tonal" size="small">
+        </RowItem>
+        <RowItem :to="localePath('/comisiones-de-transferencia-uruguay')">
           Comisiones de transferencia
-        </VBtn>
-        <VBtn :to="localePath('/tarjetas-de-debito-uruguay')" variant="tonal" size="small">
-          Tarjetas de débito
-        </VBtn>
-        <VBtn :to="localePath('/pagar-cuentas-con-tarjeta')" variant="tonal" size="small">
+        </RowItem>
+        <RowItem :to="localePath('/tarjetas-de-debito-uruguay')"> Tarjetas de débito </RowItem>
+        <RowItem :to="localePath('/pagar-cuentas-con-tarjeta')">
           Pagar cuentas con tarjeta
-        </VBtn>
-      </div>
+        </RowItem>
+      </RowList>
     </section>
 
     <!-- Fuentes -->

@@ -68,10 +68,8 @@
         <template v-else>
           Lo dejamos de mostrar en este y en cualquier otro aviso del sitio.
           <span class="car-phone__confirm">
-            <VBtn size="small" variant="tonal" color="error" :loading="removing" @click="optOut">
-              Sí, sacarlo
-            </VBtn>
-            <VBtn size="small" variant="text" @click="confirming = false">Cancelar</VBtn>
+            <VBtn color="danger" :loading="removing" @click="optOut"> Sí, sacarlo </VBtn>
+            <VBtn variant="text" @click="confirming = false">Cancelar</VBtn>
           </span>
         </template>
       </div>

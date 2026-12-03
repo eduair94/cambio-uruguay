@@ -3,6 +3,7 @@ import {
   carInspectionDue,
   carInsuranceAnswerOf,
   carInsuranceBand,
+  carInsuranceFuelNote,
   carInsuranceSummary,
   carMonthlyCost,
   carOwnershipRow,
@@ -132,6 +133,29 @@ describe('tasador y seguro', () => {
     expect(carInsuranceBand(costs, 8_999)?.median).toBe(2)
     expect(carInsuranceBand(costs, 9_000)?.median).toBe(9)
     expect(carInsuranceBand(null, 9_000)).toBeNull()
+  })
+
+  it('ajusta la franja al combustible sólo si hay muestra de ese combustible', () => {
+    const own = { factor: 0.89, adverts: 21, sellers: 9 }
+    const costs = {
+      patenteFactor: 1.14,
+      patenteAdverts: 0,
+      patenteSellers: 0,
+      insuranceTotal: [{ maxUsd: null, p25: 35_000, median: 43_050, p75: 60_000, adverts: 15 }],
+      insuranceTerceros: null,
+      insuranceFuel: { electrico: own, hibrido: { factor: 1, adverts: 18, sellers: 8 } },
+      insuranceAdverts: 0,
+    }
+    expect(carInsuranceBand(costs, 28_900, 'nafta')).toEqual(costs.insuranceTotal[0])
+    const electric = carInsuranceBand(costs, 28_900, 'electrico')
+    expect(electric).toMatchObject({ p25: 31_200, median: 38_300, p75: 53_400, fuel: own })
+    expect(carInsuranceFuelNote(electric, 'electrico')).toBe(
+      '21 avisos uruguayos de eléctricos, de 9 vendedores, declaran 11 % menos que uno a nafta de este precio.'
+    )
+    const hybrid = carInsuranceBand(costs, 28_900, 'hibrido')
+    expect(hybrid?.median).toBe(43_100)
+    expect(carInsuranceFuelNote(hybrid, 'hibrido')).toContain('declaran lo mismo que uno a nafta')
+    expect(carInsuranceFuelNote(costs.insuranceTotal[0], 'nafta')).toBeNull()
   })
 
   it('la respuesta de un lector se valida entera', () => {

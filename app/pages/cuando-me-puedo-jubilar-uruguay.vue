@@ -338,17 +338,11 @@
 
     <section>
       <h2 class="text-h6 font-weight-bold mb-3">Seguí leyendo</h2>
-      <div class="d-flex flex-wrap ga-2">
-        <VBtn
-          v-for="link in relatedLinks"
-          :key="link.to"
-          :to="localePath(link.to)"
-          variant="tonal"
-          size="small"
-        >
-          {{ link.label }}
-        </VBtn>
-      </div>
+      <RowList>
+        <RowItem v-for="link in relatedLinks" :key="link.to" :to="localePath(link.to)">{{
+          link.label
+        }}</RowItem>
+      </RowList>
     </section>
   </VContainer>
 </template>

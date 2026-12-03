@@ -27,23 +27,21 @@
             </a>
           </VCard>
 
-          <VCard class="pa-6" variant="outlined">
+          <section>
             <h2 class="text-h6 font-weight-bold mb-4">{{ t('legal.contact.socialTitle') }}</h2>
-            <div class="d-flex flex-wrap ga-2">
-              <VBtn
+            <RowList>
+              <RowItem
                 v-for="s in socials"
                 :key="s.label"
                 :href="s.href"
                 target="_blank"
                 rel="noopener noreferrer"
-                variant="tonal"
-                color="primary"
+                :icon="s.icon"
               >
-                <VIcon start>{{ s.icon }}</VIcon>
-                {{ s.label }}
-              </VBtn>
-            </div>
-          </VCard>
+                {{ s.label }}</RowItem
+              >
+            </RowList>
+          </section>
         </VCol>
       </VRow>
     </VContainer>

@@ -216,7 +216,7 @@
         <strong>devolución</strong> de una multa que no correspondía. Lo que no cambia es que
         <strong>no hay plazo</strong> para pagar y que se debe una multa por cada elección.
       </p>
-      <div class="d-flex flex-wrap ga-2">
+      <div class="d-flex flex-wrap ga-2 cu-actions">
         <VBtn
           :href="VOTING_FINE_SOURCES['corte-multas']!.url"
           target="_blank"

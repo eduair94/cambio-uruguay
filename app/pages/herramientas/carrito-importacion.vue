@@ -32,9 +32,9 @@
               <VBtn
                 v-if="store.items.length"
                 variant="text"
-                color="error"
-                size="small"
-                @click="store.clear()"
+                color="danger-ink"
+                prepend-icon="mdi-trash-can-outline"
+                @click="clearCart"
               >
                 {{ t('importCart.clear') }}
               </VBtn>
@@ -59,10 +59,11 @@
               v-for="line in result.lines"
               :key="line.item.id"
               :line="line"
-              @remove="store.removeItem"
+              @remove="removeLine"
               @qty="onQty"
             />
           </div>
+          <UndoSnackbar :undo="undo" testid="cart-undo" />
 
           <!-- Settings -->
           <VCard variant="outlined" class="mt-6 pa-4 settings-card">
@@ -223,6 +224,27 @@ import { useAuthStore } from '~/stores/auth'
 const { t, locale } = useI18n()
 const localePath = useLocalePath()
 const store = useImportCartStore()
+const undo = useUndo()
+const { t: tUndo } = useI18n({
+  useScope: 'local',
+  messages: {
+    es: { lineRemoved: 'Producto quitado del carrito', cleared: 'Carrito vaciado' },
+    en: { lineRemoved: 'Product removed from the cart', cleared: 'Cart emptied' },
+    pt: { lineRemoved: 'Produto removido do carrinho', cleared: 'Carrinho esvaziado' },
+  },
+})
+function offerUndo(text: string) {
+  const before = [...store.items]
+  undo.offer({ text, undo: () => (store.items = before) })
+}
+function removeLine(id: string) {
+  offerUndo(tUndo('lineRemoved'))
+  store.removeItem(id)
+}
+function clearCart() {
+  offerUndo(tUndo('cleared'))
+  store.clear()
+}
 const auth = useAuthStore()
 const { bestSell } = useExchangeRates()
 

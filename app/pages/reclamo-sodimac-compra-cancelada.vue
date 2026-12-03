@@ -21,7 +21,7 @@ puesta en escena directa, sin seed por tratarse de una ruta estrechamente especi
           para plantear el caso. Pero la respuesta jurídica depende de una pregunta central:
           <strong>¿el precio parecía una oferta posible o un error obvio?</strong>
         </p>
-        <div class="hero-actions">
+        <div class="hero-actions cu-actions">
           <VBtn
             color="primary"
             size="large"
@@ -34,6 +34,7 @@ puesta en escena directa, sin seed por tratarse de una ruta estrechamente especi
             href="https://www.gub.uy/ministerio-economia-finanzas/comunicacion/publicaciones/me-equivoque-precio-informe-mailing-mi-portal-ventas-estoy-obligado"
             target="_blank"
             rel="noopener noreferrer"
+            color="white"
             variant="outlined"
             size="large"
             prepend-icon="mdi-open-in-new"

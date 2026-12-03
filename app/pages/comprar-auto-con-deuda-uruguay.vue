@@ -69,7 +69,7 @@
         class="mt-4"
       />
 
-      <div class="d-flex flex-wrap ga-2 mt-5">
+      <div class="d-flex flex-wrap ga-2 mt-5 cu-actions">
         <VBtn
           :href="CONSULTA_DEUDA_URL"
           target="_blank"
@@ -438,20 +438,20 @@
     <!-- 10. Related -->
     <section class="mb-12">
       <h2 class="text-h6 font-weight-bold mb-3">Seguir por acá</h2>
-      <div class="d-flex flex-wrap ga-2">
-        <VBtn :to="localePath(CAR_DEBT_OWNER_PAGE)" variant="tonal" size="small">
+      <RowList>
+        <RowItem :to="localePath(CAR_DEBT_OWNER_PAGE)">
           Cómo se calcula la patente y cómo se descarga una multa
-        </VBtn>
-        <VBtn :to="localePath('/guias/transferir-un-auto-uruguay')" variant="tonal" size="small">
+        </RowItem>
+        <RowItem :to="localePath('/guias/transferir-un-auto-uruguay')">
           Transferir un auto
-        </VBtn>
-        <VBtn :to="localePath('/guias/costos-de-tener-auto-uruguay')" variant="tonal" size="small">
+        </RowItem>
+        <RowItem :to="localePath('/guias/costos-de-tener-auto-uruguay')">
           Cuánto cuesta tener auto
-        </VBtn>
-        <VBtn :to="localePath('/estafas-uruguay')" variant="tonal" size="small">
+        </RowItem>
+        <RowItem :to="localePath('/estafas-uruguay')">
           Estafas y compras entre particulares
-        </VBtn>
-      </div>
+        </RowItem>
+      </RowList>
     </section>
 
     <!-- 11. Fuentes -->

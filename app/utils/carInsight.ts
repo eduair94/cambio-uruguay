@@ -592,7 +592,7 @@ export function buildCarInsight(input: CarInsightInput): CarInsight {
       patente,
       insurance: {
         terceros: advisor?.data.costs?.insuranceTerceros ?? null,
-        total: carInsuranceBand(advisor?.data.costs, car.priceUsd),
+        total: carInsuranceBand(advisor?.data.costs, car.priceUsd, carFuel),
       },
     }
   }

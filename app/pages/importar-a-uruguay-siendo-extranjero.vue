@@ -368,7 +368,7 @@ FORM: Mesa de decisión editorial, extensión Read/Operate de “La Mesa de Merc
           </StepListItem>
         </StepList>
 
-        <div class="action-row">
+        <div class="action-row cu-actions">
           <VBtn
             :to="localePath('/herramientas/carrito-importacion')"
             color="primary"

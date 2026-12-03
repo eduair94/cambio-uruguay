@@ -22,6 +22,13 @@
     @prev="move(-1)"
     @next="move(1)"
   >
+    <CarsMonthlyCost
+      :key="car.key"
+      :car="car"
+      :preference="costs"
+      adjustable
+      @use="emit('use-costs', $event)"
+    />
     <CarsSafety :safety="car.safety" />
     <CarsConsumption :fuel="car.fuel" :economy="car.fuelEconomy" :costs="ficha?.insight?.costs" />
     <CarsDimensions
@@ -50,13 +57,7 @@ import {
   formatCarPrice,
   formatCarUsd,
 } from '~/utils/cars'
-import {
-  CAR_COST_DEFAULT,
-  carMonthlyCost,
-  formatCarPatente,
-  formatCarUyu,
-  type CarCostPreference,
-} from '~/utils/carOwnership'
+import type { CarCostPreference } from '~/utils/carOwnership'
 import { formatCarSize } from '~/utils/carSize'
 import type { PublicCarListing } from '~/utils/carsPublic'
 import { CAR_RISK_GUIDE } from '~/utils/carsRisk'
@@ -77,7 +78,10 @@ const props = defineProps<{
   total: number | null
   costs?: CarCostPreference
 }>()
-const emit = defineEmits<{ 'update:index': [value: number | null] }>()
+const emit = defineEmits<{
+  'update:index': [value: number | null]
+  'use-costs': [preference: CarCostPreference]
+}>()
 const localePath = useLocalePath()
 
 // El último aviso abierto queda dibujado mientras el diálogo se cierra con su animación.
@@ -190,8 +194,6 @@ const notices = computed<QuickViewNotice[]>(() => {
 const facts = computed<QuickViewFact[]>(() => {
   const listing = car.value
   if (!listing) return []
-  const preference = props.costs ?? CAR_COST_DEFAULT
-  const monthly = carMonthlyCost(listing.ownership, preference)
   const rows: Array<[string, string | null | undefined]> = [
     ['Año', String(listing.year)],
     ['Kilómetros', formatCarKm(listing.km)],
@@ -200,11 +202,6 @@ const facts = computed<QuickViewFact[]>(() => {
     ['Carrocería', formatCarBody(listing.body)],
     ['Tamaño', formatCarSize(listing.size)],
     ['Versión', [listing.trim, listing.engine].filter(Boolean).join(' · ') || null],
-    [
-      preference.cover === 'soa' ? 'Costo de tenerlo' : 'Costo con seguro',
-      monthly === null ? null : `${formatCarUyu(monthly)} por mes`,
-    ],
-    ['Patente', listing.ownership && `${formatCarPatente(listing.ownership.patente)} por año`],
     [
       'Dónde',
       [listing.department, listing.sellerType && CAR_SELLER_LABELS[listing.sellerType]]

@@ -69,18 +69,19 @@
 
         <div v-if="t.related.length" class="related">
           <span class="related-label">Nuestra respuesta:</span>
-          <VBtn
-            v-for="r in t.related"
-            :key="r.to"
-            :to="localePath(r.to)"
-            size="x-small"
-            variant="tonal"
-            color="primary"
-            class="mr-2 mb-2"
-          >
-            {{ r.label }}
-            <VIcon end size="14" icon="mdi-arrow-right" />
-          </VBtn>
+          <div class="cu-actions">
+            <VBtn
+              v-for="r in t.related"
+              :key="r.to"
+              :to="localePath(r.to)"
+              size="small"
+              variant="tonal"
+              color="primary"
+            >
+              {{ r.label }}
+              <VIcon end size="14" icon="mdi-arrow-right" />
+            </VBtn>
+          </div>
         </div>
       </VCard>
     </div>

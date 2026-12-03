@@ -465,29 +465,17 @@
     <!-- Related -->
     <section class="mb-12">
       <h2 class="text-h6 font-weight-bold mb-3">Seguir por acá</h2>
-      <div class="d-flex flex-wrap ga-2">
-        <VBtn
-          :to="localePath('/guias/reforma-jubilatoria-uruguay-que-cambia')"
-          variant="tonal"
-          size="small"
-        >
+      <RowList>
+        <RowItem :to="localePath('/guias/reforma-jubilatoria-uruguay-que-cambia')">
           Qué cambió con la reforma
-        </VBtn>
-        <VBtn
-          :to="localePath('/guias/jubilacion-y-afap-como-funciona-uruguay')"
-          variant="tonal"
-          size="small"
-        >
+        </RowItem>
+        <RowItem :to="localePath('/guias/jubilacion-y-afap-como-funciona-uruguay')">
           Cómo funciona la jubilación y la AFAP
-        </VBtn>
-        <VBtn
-          :to="localePath('/guias/elegir-o-cambiar-de-afap-uruguay')"
-          variant="tonal"
-          size="small"
-        >
+        </RowItem>
+        <RowItem :to="localePath('/guias/elegir-o-cambiar-de-afap-uruguay')">
           Elegir o cambiar de AFAP
-        </VBtn>
-      </div>
+        </RowItem>
+      </RowList>
     </section>
 
     <!-- Sources -->

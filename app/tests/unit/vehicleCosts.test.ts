@@ -6,6 +6,7 @@ import type { PublicCarFuel } from '../../utils/carsPublic'
 import { TRANSPORT_MODE_ASSUMPTIONS } from '../../utils/transportAssumptions'
 import {
   carCostItems,
+  carCoverOptions,
   MOTO_COST_KWH_PER_100_KM,
   motoAnnualDrop,
   motoCostItems,
@@ -79,6 +80,22 @@ describe('los costos de un auto con los kilómetros de la persona', () => {
     const items = carCostItems(costs, { kmYear: 12_000, consumption: 13 })
     expect(amount(items, 'energia')).toBeCloseTo(costs.fuelUyu * 2, 6)
     expect(items[0]!.note).toMatch(/13 L cada 100 km \(el que escribiste\)/)
+  })
+
+  it('ofrece sólo los seguros con rango medido y siempre la cotización propia', () => {
+    const band = { maxUsd: null, p25: 34_000, median: 42_000, p75: 60_000, adverts: 15, sellers: 9 }
+    const costs = { ...insightCosts(12_000), insurance: { terceros: null, total: band } }
+    expect(carCoverOptions(costs).map(option => [option.value, option.price])).toEqual([
+      ['soa', 'obligatorio'],
+      ['total', '+ $ 3.500 por mes'],
+      ['own', 'lo que te cotizaron'],
+    ])
+    const total = carCostItems(costs, { kmYear: 12_000, cover: 'total' })
+    expect(total[0]).toMatchObject({ id: 'voluntario', annualUyu: 42_000 })
+    expect(total[0]!.note).toContain('15 avisos uruguayos de autos de este precio de 9 vendedores')
+    const own = carCostItems(costs, { kmYear: 12_000, cover: 'own', ownInsuranceUyu: 38_000 })
+    expect(own[0]).toMatchObject({ id: 'voluntario', label: 'Tu seguro', annualUyu: 38_000 })
+    expect(amount(carCostItems(costs, { kmYear: 12_000, cover: 'own' }), 'voluntario')).toBeNull()
   })
 
   it('suma lo que la persona paga de seguro voluntario o cochera, y sólo si lo escribió', () => {

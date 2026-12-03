@@ -22,7 +22,10 @@
               decibeles, las multas, qué canales no tienen costo y una plantilla lista para
               completar y enviar.
             </p>
-            <nav :aria-label="t('navigation')" class="noise-navigation d-flex flex-wrap ga-2 mt-4">
+            <nav
+              :aria-label="t('navigation')"
+              class="noise-navigation d-flex flex-wrap ga-2 mt-4 cu-actions"
+            >
               <VBtn
                 :href="`tel:${nightLine.replace(/\s/g, '')}`"
                 color="primary"

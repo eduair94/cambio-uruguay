@@ -348,7 +348,7 @@
         <VCard variant="flat" class="reply-box pa-4 mb-3">
           <p class="reply-text mb-0">{{ replyText }}</p>
         </VCard>
-        <div class="d-flex flex-wrap ga-2">
+        <div class="d-flex flex-wrap ga-2 cu-actions">
           <VBtn
             :color="replyCopied ? 'success' : 'primary'"
             variant="tonal"

@@ -389,6 +389,7 @@ export default defineNuxtConfig({
     // El aspecto de todo plegable (VExpansionPanels), en capa: DESIGN.md, «Collapsibles».
     '~/assets/css/collapsibles.css',
     '~/assets/css/dialogs.css',
+    '~/assets/css/records.css',
     '~/assets/css/responsive-tables.css',
   ],
   // Server Configuration

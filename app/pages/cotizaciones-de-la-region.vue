@@ -16,7 +16,7 @@
         Cada precio dice de dónde salió y qué tipo de precio es. Un fixing oficial y un precio de
         calle no son lo mismo, y un tablero que los apila sin decirlo miente por diseño.
       </p>
-      <div class="d-flex flex-wrap ga-2">
+      <div class="d-flex flex-wrap ga-2 cu-actions">
         <VBtn
           color="white"
           variant="flat"

@@ -229,7 +229,7 @@
               <NuxtLink :to="localePath(CAR_RISKS_PATH)">autos con deuda o chocados</NuxtLink>.
             </p>
           </section>
-          <div class="d-flex flex-wrap ga-2">
+          <div class="d-flex flex-wrap ga-2 cu-actions">
             <VBtn
               v-if="car.permalink"
               color="primary"

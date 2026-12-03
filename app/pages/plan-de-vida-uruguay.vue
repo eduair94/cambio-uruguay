@@ -207,7 +207,7 @@
         >. Antes de repartir un ingreso que no cubre el piso, conviene revisar qué apoyos del Estado
         te corresponden: repartir un faltante no lo hace desaparecer.
       </p>
-      <div class="d-flex flex-wrap ga-2">
+      <div class="d-flex flex-wrap ga-2 cu-actions">
         <VBtn size="small" color="primary" :to="localePath('/vivir-con-25000-pesos-uruguay')">
           Vivir con un ingreso bajo
         </VBtn>

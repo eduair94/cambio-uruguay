@@ -38,7 +38,7 @@
       />
       <VTextField
         v-model="extraText"
-        :label="covers.length > 1 ? 'Cochera y otros ($ por mes)' : 'Seguro y cochera ($ por mes)'"
+        :label="covers.length ? 'Cochera y otros ($ por mes)' : 'Seguro y cochera ($ por mes)'"
         inputmode="numeric"
         placeholder="Opcional"
         density="comfortable"
@@ -48,24 +48,13 @@
       />
     </div>
 
-    <div v-if="covers.length > 1" class="mb-4">
-      <p :id="coverLabel" class="text-body-2 font-weight-bold mb-2">Sumar seguro</p>
-      <VBtnToggle
-        v-model="cover"
-        mandatory
-        divided
-        density="comfortable"
-        variant="outlined"
-        color="primary"
-        class="vehicle-costs__cover"
-        :aria-labelledby="coverLabel"
-        data-testid="vehicle-cost-cover"
-      >
-        <VBtn v-for="item in covers" :key="item" :value="item">{{
-          CAR_COST_COVER_LABELS[item]
-        }}</VBtn>
-      </VBtnToggle>
-    </div>
+    <VehiclesCoverPicker
+      v-if="covers.length"
+      v-model:cover="cover"
+      v-model:own="ownText"
+      :options="covers"
+      class="mb-4"
+    />
 
     <VChipGroup
       v-model="period"
@@ -104,33 +93,7 @@
       El total no incluye la patente: para esta moto no hay una fórmula publicada.
     </VAlert>
 
-    <div class="vehicle-costs__bar mb-3" aria-hidden="true">
-      <span
-        v-for="item in cashItems"
-        :key="item.id"
-        :class="`vehicle-costs__tone--${item.id}`"
-        :style="{ flexGrow: Math.round(item.annualUyu) }"
-      />
-    </div>
-
-    <VTable density="compact" class="vehicle-costs__table">
-      <tbody>
-        <tr v-for="item in summary.items" :key="item.id">
-          <th scope="row">
-            <span
-              v-if="item.cash && item.annualUyu"
-              class="vehicle-costs__swatch"
-              :class="`vehicle-costs__tone--${item.id}`"
-              aria-hidden="true"
-            />{{ item.label }}
-            <span class="d-block text-caption text-medium-emphasis">{{ item.note }}</span>
-          </th>
-          <td class="text-end">
-            {{ item.annualUyu === null ? 'Sin fórmula' : format(item.annualUyu) }}
-          </td>
-        </tr>
-      </tbody>
-    </VTable>
+    <VehiclesCostTable :items="summary.items" :format="format" />
 
     <!-- Con algo en el slot (la ficha: «Lo que se viene»), las cuotas de la patente las dice quien lo llena. -->
     <p
@@ -161,12 +124,7 @@
 </template>
 
 <script setup lang="ts">
-import {
-  CAR_COST_COVER_LABELS,
-  CAR_COST_DEFAULT,
-  type CarCostPreference,
-} from '~/utils/carOwnership'
-import type { PublicCarCover } from '~/utils/carsPublic'
+import { CAR_COST_DEFAULT, type CarCostPreference } from '~/utils/carOwnership'
 import { patenteAmounts, PATENTE_CALCULATOR_PATH } from '~/utils/patenteCalculator'
 import {
   VEHICLE_COST_PERIODS,
@@ -178,6 +136,8 @@ import {
   type VehicleCostItem,
   type VehicleCostOptions,
   type VehicleCostPeriod,
+  type VehicleCover,
+  type VehicleCoverOption,
 } from '~/utils/vehicleCosts'
 
 const props = defineProps<{
@@ -193,22 +153,22 @@ const props = defineProps<{
   /** En qué se mide el consumo: litros, o kWh en un eléctrico. */
   energyUnit?: 'L' | 'kWh'
   heading?: string
-  /** Las coberturas con rango medido: con más de una se ofrece sumarlas. */
-  covers?: readonly PublicCarCover[]
+  /** Los seguros que se pueden sumar (`carCoverOptions`); una moto no tiene ninguno medido. */
+  covers?: readonly VehicleCoverOption[]
   /** Con qué kilómetros y cobertura venía mirando la persona en el directorio. */
   preference?: CarCostPreference
 }>()
 const localePath = useLocalePath()
 
 const covers = computed(() => props.covers ?? [])
-const coverLabel = useId()
-const cover = ref<PublicCarCover>(
-  props.preference && covers.value.includes(props.preference.cover)
+const cover = ref<VehicleCover>(
+  props.preference && covers.value.some(item => item.value === props.preference?.cover)
     ? props.preference.cover
     : CAR_COST_DEFAULT.cover
 )
 const kmMonthText = ref(String(Math.round((props.preference?.km ?? props.defaultKmYear) / 12)))
 const extraText = ref('')
+const ownText = ref('')
 const consumptionText = ref('')
 const period = ref<VehicleCostPeriod>('mes')
 
@@ -223,13 +183,9 @@ const summary = computed(() =>
       extraMonthlyUyu: extraMonthlyUyu.value,
       consumption: vehicleCostConsumption(consumptionText.value),
       cover: cover.value,
+      ownInsuranceUyu: Math.min(digits(ownText.value), 500_000),
     }),
     kmYear.value
-  )
-)
-const cashItems = computed(() =>
-  summary.value.items.filter(
-    (item): item is VehicleCostItem & { annualUyu: number } => item.cash && !!item.annualUyu
   )
 )
 const hasDepreciation = computed(() =>
@@ -259,62 +215,5 @@ const uyu = (value: number): string => `$ ${Math.round(value).toLocaleString('es
   color: var(--cu-primary-ink);
   border-color: rgb(var(--v-theme-primary));
   font-weight: 700;
-}
-.vehicle-costs__cover {
-  width: 100%;
-  max-width: 480px;
-}
-.vehicle-costs__cover :deep(.v-btn) {
-  flex: 1 1 0;
-  min-width: 0;
-  padding-inline: 8px;
-  text-transform: none;
-  letter-spacing: 0;
-}
-/* El reparto de lo que sale del bolsillo, en tonos de la misma tinta; el ámbar es sólo del seguro que se suma. */
-.vehicle-costs__bar {
-  display: flex;
-  gap: 2px;
-  height: 16px;
-  border-radius: 4px;
-  overflow: hidden;
-}
-.vehicle-costs__bar span {
-  flex-basis: 0;
-  min-width: 4px;
-}
-.vehicle-costs__swatch {
-  display: inline-block;
-  width: 12px;
-  height: 12px;
-  margin-right: 8px;
-  border-radius: 4px;
-}
-.vehicle-costs__tone--energia {
-  background: rgb(var(--v-theme-primary));
-}
-.vehicle-costs__tone--patente {
-  background: color-mix(in srgb, rgb(var(--v-theme-primary)) 70%, rgb(var(--v-theme-surface)));
-}
-.vehicle-costs__tone--mantenimiento {
-  background: color-mix(in srgb, rgb(var(--v-theme-primary)) 48%, rgb(var(--v-theme-surface)));
-}
-.vehicle-costs__tone--seguro {
-  background: color-mix(in srgb, rgb(var(--v-theme-primary)) 28%, rgb(var(--v-theme-surface)));
-}
-.vehicle-costs__tone--voluntario {
-  background: rgb(var(--v-theme-secondary));
-}
-.vehicle-costs__tone--extra {
-  background: rgba(var(--v-theme-on-surface), 0.3);
-}
-.vehicle-costs__table th {
-  font-weight: 500;
-  padding-top: 8px !important;
-  padding-bottom: 8px !important;
-}
-.vehicle-costs__table td {
-  white-space: nowrap;
-  font-variant-numeric: tabular-nums;
 }
 </style>

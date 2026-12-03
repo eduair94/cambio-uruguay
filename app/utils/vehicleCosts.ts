@@ -17,7 +17,13 @@
 //     valor sería inventado (la prima casi no crece con el precio del auto). Si la persona lo suma, se
 //     usa el rango que declaran los avisos para autos de ese precio, o lo que ella escribe que paga.
 import type { CarInsightCosts } from './carInsight'
-import { carPatenteSource } from './carOwnership'
+import {
+  CAR_COST_COVER_HINTS,
+  CAR_COST_COVER_LABELS,
+  CAR_COST_COVERS,
+  carInsuranceFuelNote,
+  carPatenteSource,
+} from './carOwnership'
 import type { PublicCarCover } from './carsPublic'
 import { CAR_ADVISOR_FIGURES } from './carAdvisorFigures'
 import { calculatePatente, patenteValueFromUsd, PATENTE_MISS_SHORT } from './patenteCalculator'
@@ -116,6 +122,9 @@ const decimal = (value: number): string =>
   value.toLocaleString('es-UY', { maximumFractionDigits: 1 })
 const grouped = (value: number): string => Math.round(value).toLocaleString('es-UY')
 
+/** A centenas: un rango orientativo no tiene precisión de pesos. */
+const roughly = (value: number): string => grouped(Math.round(value / 100) * 100)
+
 const extraItem = (monthlyUyu: number): VehicleCostItem[] =>
   monthlyUyu > 0
     ? [
@@ -129,6 +138,44 @@ const extraItem = (monthlyUyu: number): VehicleCostItem[] =>
       ]
     : []
 
+/** Las coberturas con cifra medida, más «Otro precio»: la cotización que escribe la persona. */
+export type VehicleCover = PublicCarCover | 'own'
+
+export interface VehicleCoverOption {
+  value: VehicleCover
+  label: string
+  /** Cuánto suma por mes, o qué es si no suma una cifra conocida. */
+  price: string
+  hint: string
+}
+
+/** Las opciones de seguro de un auto: sólo las que tienen rango medido, y siempre la propia. */
+export function carCoverOptions(costs: CarInsightCosts): VehicleCoverOption[] {
+  const measured = CAR_COST_COVERS.filter(cover => cover === 'soa' || !!costs.insurance?.[cover])
+  return [
+    ...measured.map(value => ({
+      value,
+      label: CAR_COST_COVER_LABELS[value],
+      price:
+        value === 'soa'
+          ? 'obligatorio'
+          : `+ $ ${grouped((costs.insurance?.[value]?.median ?? 0) / 12)} por mes`,
+      hint: [
+        CAR_COST_COVER_HINTS[value],
+        value === 'total' && carInsuranceFuelNote(costs.insurance?.total, costs.fuel),
+      ]
+        .filter(Boolean)
+        .join(' '),
+    })),
+    {
+      value: 'own',
+      label: 'Otro precio',
+      price: 'lo que te cotizaron',
+      hint: 'Escribí el total del año que te pasó la compañía o el corredor.',
+    },
+  ]
+}
+
 export interface VehicleCostOptions {
   kmYear: number
   /** Lo que la persona paga por mes de seguro voluntario, cochera u otros. */
@@ -136,7 +183,9 @@ export interface VehicleCostOptions {
   /** El consumo que la persona mide en SU vehículo (L o kWh cada 100 km); manda sobre el estimado. */
   consumption?: number | null
   /** Cobertura voluntaria que se suma, con lo que declaran los avisos (sólo autos). */
-  cover?: PublicCarCover
+  cover?: VehicleCover
+  /** Lo que le cotizaron por año, con `cover: 'own'`. */
+  ownInsuranceUyu?: number
 }
 
 /** Un consumo creíble escrito por la persona, o null: «6,5» y «6.5» valen; «65» de un auto no. */
@@ -148,14 +197,29 @@ export function vehicleCostConsumption(value: unknown): number | null {
 }
 
 /** El seguro voluntario elegido: la mediana que declaran los avisos, con su rango al lado. */
-function voluntaryItem(costs: CarInsightCosts, cover: PublicCarCover = 'soa'): VehicleCostItem[] {
+function voluntaryItem(
+  costs: CarInsightCosts,
+  { cover = 'soa', ownInsuranceUyu = 0 }: VehicleCostOptions
+): VehicleCostItem[] {
+  if (cover === 'own')
+    return ownInsuranceUyu > 0
+      ? [
+          {
+            id: 'voluntario',
+            label: 'Tu seguro',
+            note: 'Lo que te cotizaron',
+            annualUyu: ownInsuranceUyu,
+            cash: true,
+          },
+        ]
+      : []
   const band = cover === 'soa' ? null : costs.insurance?.[cover]
   if (!band) return []
   return [
     {
       id: 'voluntario',
-      label: cover === 'total' ? 'Seguro todo riesgo' : 'Seguro contra terceros',
-      note: `Orientativo: ${band.adverts} avisos${cover === 'total' ? ' de autos de este precio' : ''} declaran entre $ ${grouped(band.p25)} y $ ${grouped(band.p75)} por año. Puede incluir el SOA, y la misma cobertura varía hasta el doble entre compañías`,
+      label: cover === 'total' ? 'Seguro todo riesgo' : 'Seguro contra terceros o triple',
+      note: `Orientativo: entre $\u00A0${roughly(band.p25)} y $\u00A0${roughly(band.p75)} por año, según ${band.adverts} avisos uruguayos${cover === 'total' ? ' de autos de este precio' : ''}${band.sellers ? ` de ${band.sellers} vendedores` : ''}. Puede incluir el SOA`,
       annualUyu: band.median,
       cash: true,
     },
@@ -193,6 +257,8 @@ export function carCostItems(
     ? `${consumption} kWh cada 100 km${own ? ' (el que escribiste)' : ''}, cargando en casa con la tarifa residencial de UTE`
     : `${consumption} L cada 100 km (${origin}), ${costs.fuel === 'diesel' ? 'gasoil' : 'nafta'} a $ ${decimal(perUnit)}`
   return [
+    // Primero, porque es lo que la persona acaba de elegir.
+    ...voluntaryItem(costs, options),
     {
       id: 'energia',
       label: electric ? 'Electricidad' : 'Combustible',
@@ -223,7 +289,6 @@ export function carCostItems(
       annualUyu: fixedMaintenance + variableMaintenance * ratio,
       cash: true,
     },
-    ...voluntaryItem(costs, options.cover),
     ...extraItem(options.extraMonthlyUyu ?? 0),
     ...(costs.depreciationKnown
       ? [

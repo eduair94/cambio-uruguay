@@ -30,7 +30,7 @@ aviso + noindex.
             {{ HECHAS_EN_UY_PLATFORM_LABELS[platform] }}
           </li>
         </ul>
-        <div class="af-actions">
+        <div class="af-actions cu-actions">
           <VBtn
             v-for="(link, index) in links.site"
             :key="link.href"

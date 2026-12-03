@@ -23,7 +23,7 @@
 
       <VCard class="consulta-card pa-5 pa-md-6 mb-6" variant="flat">
         <div class="text-overline mb-3">¿Estás comprendido? Consultalo</div>
-        <div class="d-flex flex-wrap ga-3 mb-3">
+        <div class="d-flex flex-wrap ga-3 mb-3 cu-actions">
           <VBtn
             :href="FONASA_CONSULTA.web"
             target="_blank"
@@ -439,34 +439,24 @@
     <!-- Related -->
     <section class="mb-12">
       <h2 class="text-h6 font-weight-bold mb-3">Seguir por acá</h2>
-      <div class="d-flex flex-wrap ga-2">
-        <VBtn :to="localePath('/cambiar-de-mutualista-uruguay')" variant="tonal" size="small">
+      <RowList>
+        <RowItem :to="localePath('/cambiar-de-mutualista-uruguay')">
           Cambiar de mutualista
-        </VBtn>
-        <VBtn :to="localePath('/declaracion-de-irpf-uruguay')" variant="tonal" size="small">
-          La declaración de IRPF
-        </VBtn>
-        <VBtn
-          :to="localePath('/herramientas/calculadora-sueldo-liquido')"
-          variant="tonal"
-          size="small"
-        >
+        </RowItem>
+        <RowItem :to="localePath('/declaracion-de-irpf-uruguay')"> La declaración de IRPF </RowItem>
+        <RowItem :to="localePath('/herramientas/calculadora-sueldo-liquido')">
           Calculadora de sueldo líquido
-        </VBtn>
-        <VBtn :to="localePath('/desvincularme-de-la-afap-uruguay')" variant="tonal" size="small">
+        </RowItem>
+        <RowItem :to="localePath('/desvincularme-de-la-afap-uruguay')">
           Desvincularme de una AFAP
-        </VBtn>
-        <VBtn :to="localePath('/seguro-de-paro-uruguay')" variant="tonal" size="small">
+        </RowItem>
+        <RowItem :to="localePath('/seguro-de-paro-uruguay')">
           Seguro de paro: cuánto y por cuánto tiempo
-        </VBtn>
-        <VBtn
-          :to="localePath('/guias/me-quede-sin-trabajo-mutualista-fonasa-uruguay')"
-          variant="tonal"
-          size="small"
-        >
+        </RowItem>
+        <RowItem :to="localePath('/guias/me-quede-sin-trabajo-mutualista-fonasa-uruguay')">
           Sin trabajo: hasta cuándo te cubre FONASA
-        </VBtn>
-      </div>
+        </RowItem>
+      </RowList>
     </section>
 
     <!-- Sources -->

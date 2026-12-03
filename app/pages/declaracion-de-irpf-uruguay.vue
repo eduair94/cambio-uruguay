@@ -669,21 +669,15 @@
     <!-- Related -->
     <section class="mb-12">
       <h2 class="text-h6 font-weight-bold mb-3">Seguir por acá</h2>
-      <div class="d-flex flex-wrap ga-2">
-        <VBtn :to="localePath('/guias/como-funciona-el-irpf-uruguay')" variant="tonal" size="small">
+      <RowList>
+        <RowItem :to="localePath('/guias/como-funciona-el-irpf-uruguay')">
           Cómo funciona el IRPF
-        </VBtn>
-        <VBtn :to="localePath('/herramientas/calculadora-irpf')" variant="tonal" size="small">
-          Calculadora de IRPF
-        </VBtn>
-        <VBtn
-          :to="localePath('/prescripcion-de-deudas-con-el-estado-uruguay')"
-          variant="tonal"
-          size="small"
-        >
+        </RowItem>
+        <RowItem :to="localePath('/herramientas/calculadora-irpf')"> Calculadora de IRPF </RowItem>
+        <RowItem :to="localePath('/prescripcion-de-deudas-con-el-estado-uruguay')">
           ¿Prescriben las deudas con el Estado?
-        </VBtn>
-      </div>
+        </RowItem>
+      </RowList>
     </section>
 
     <!-- Sources -->

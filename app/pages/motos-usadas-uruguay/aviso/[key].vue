@@ -185,7 +185,7 @@ ficha técnica, historia de precio, comparación, parecidas).
             <p class="text-body-2 mb-0">Lo dice el vendedor, no nosotros.</p>
           </section>
 
-          <div class="d-flex flex-wrap ga-2">
+          <div class="d-flex flex-wrap ga-2 cu-actions">
             <VBtn
               v-if="safePermalink"
               color="primary"
