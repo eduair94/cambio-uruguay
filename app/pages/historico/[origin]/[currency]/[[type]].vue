@@ -265,13 +265,18 @@
                 />
                 <div v-if="evolutionData.localData.departments.length">
                   <h3 class="cu-hist__h3">{{ tx('departments') }}</h3>
-                  <CollapsibleChips
-                    :items="evolutionData.localData.departments"
-                    :max-visible="evolutionData.localData.departments.length"
-                    size="default"
-                    chip-class="cu-hist__dept"
-                    icon="mdi-map-marker"
-                  />
+                  <ul class="cu-hist__depts">
+                    <li v-for="dept in evolutionData.localData.departments" :key="dept">
+                      <VChip
+                        :to="localePath(`/?location=${dept}`)"
+                        variant="outlined"
+                        prepend-icon="mdi-map-marker-outline"
+                        class="cu-hist__dept"
+                      >
+                        {{ dept }}
+                      </VChip>
+                    </li>
+                  </ul>
                 </div>
               </section>
             </VTabsWindowItem>
@@ -1252,7 +1257,13 @@ const answerSentence = computed(() => {
   // cotiza a $41,30» — un precio de 28 dias atras presentado como el de hoy, porque el scraper de
   // esa casa llevaba semanas mudo. La cifra era real; la palabra «Hoy» no. Un scraper se puede
   // volver a romper, asi que la guarda vive aca y no en el scraper.
-  return t(f.ageDays >= 1 ? 'historical.answerStale' : 'historical.answer', {
+  const key = f.ageDays >= 1 ? 'answerStale' : 'answer'
+  // Las frases del sitio dicen «en los últimos N meses»; con un mes, la propia de la página.
+  const say =
+    f.periodMonths === 1
+      ? (k: string, v: object) => tx(`${k}1`, v)
+      : (k: string, v: object) => t(`historical.${k}`, v)
+  return say(key, {
     currency: currencyLabel.value,
     origin: exchangeHouseName.value,
     date: asOfDate.value,
@@ -1272,6 +1283,14 @@ const tableData = computed(
       .map(item => ({ ...item, spread: item.sell - item.buy }))
       .reverse() // Show most recent first
 )
+
+/** `#fff` o `#ffffff` con transparencia, como `rgba()`. */
+const withAlpha = (hex: string, alpha: number) => {
+  const digits = hex.replace('#', '')
+  const full = digits.length === 3 ? [...digits].map(d => d + d).join('') : digits.slice(0, 6)
+  const [r, g, b] = [0, 2, 4].map(i => Number.parseInt(full.slice(i, i + 2), 16))
+  return `rgba(${r}, ${g}, ${b}, ${alpha})`
+}
 
 /** Los colores del lienzo, del tema: un <canvas> no lee variables CSS. */
 const palette = computed(() => {
@@ -1407,8 +1426,8 @@ const chartOptions = computed(() => ({
             ? value.toLocaleString(localeTag.value, { maximumFractionDigits: 4 })
             : value,
       },
-      // El mismo hilo que usan los bordes del sitio, en la tinta del tema.
-      grid: { color: `${palette.value.ink}24` },
+      // Un hilo fino de la tinta del tema.
+      grid: { color: withAlpha(palette.value.ink, 0.14) },
     },
   },
 }))
@@ -1448,10 +1467,11 @@ const formatDate = (dateString: string): string => {
 
 /** Dónde cae un precio dentro del rango de su propia serie: bajo, medio o alto. */
 const rangeColor = (value: number, side: SideStats | null | undefined): string => {
-  if (!side || side.max === side.min) return 'grey-darken-2'
+  if (!side || side.max === side.min) return 'blue-grey-darken-2'
   const position = (value - side.min) / (side.max - side.min)
-  if (position > 0.7) return 'red-darken-2'
-  return position > 0.3 ? 'orange-darken-2' : 'green-darken-2'
+  // Texto blanco sobre los tres a 4,5:1 o más: el naranja y el verde de antes daban 2,7 y 4,1.
+  if (position > 0.7) return 'red-darken-3'
+  return position > 0.3 ? 'blue-grey-darken-2' : 'green-darken-3'
 }
 
 // The one URL that represents this page. BILLETE/CABLE/INTERBANCARIO/eBROU are
@@ -1887,7 +1907,14 @@ useHead(() => ({
   max-width: 22rem;
 }
 
-.cu-hist :deep(.cu-hist__dept) {
+.cu-hist__depts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 0;
+  list-style: none;
+}
+.cu-hist__dept {
   min-height: 44px;
 }
 

@@ -37,6 +37,10 @@ const es = {
   stale: 'Último precio publicado: {date}. Desde entonces no hay otro.',
   chartType: 'Tipo de gráfico',
   departments: 'Departamentos',
+  answer1:
+    'Hoy {date}, el {currency} en {origin} cotiza a ${sell} venta y ${buy} compra. En el último mes varió {change} %; máximo del período ${max}, mínimo ${min}.',
+  answerStale1:
+    'La última cotización que publicó {origin} para el {currency} es del {date}: ${sell} venta y ${buy} compra. Desde entonces no publicó precios nuevos. En el último mes varió {change} %; máximo del período ${max}, mínimo ${min}.',
 }
 
 const en: typeof es = {
@@ -67,6 +71,10 @@ const en: typeof es = {
   stale: 'Last published price: {date}. Nothing newer since then.',
   chartType: 'Chart type',
   departments: 'Departments',
+  answer1:
+    'On {date}, the {currency} at {origin} trades at ${sell} sell and ${buy} buy. Over the last month it moved {change} %; period high ${max}, low ${min}.',
+  answerStale1:
+    'The last quote {origin} published for the {currency} is from {date}: ${sell} sell and ${buy} buy. It has published no new prices since. Over the last month it moved {change} %; period high ${max}, low ${min}.',
 }
 
 const pt: typeof es = {
@@ -97,6 +105,10 @@ const pt: typeof es = {
   stale: 'Último preço publicado: {date}. Desde então não há outro.',
   chartType: 'Tipo de gráfico',
   departments: 'Departamentos',
+  answer1:
+    'Hoje {date}, o {currency} no {origin} está a ${sell} venda e ${buy} compra. No último mês variou {change} %; máximo do período ${max}, mínimo ${min}.',
+  answerStale1:
+    'A última cotação que {origin} publicou para o {currency} é de {date}: ${sell} venda e ${buy} compra. Desde então não publicou preços novos. No último mês variou {change} %; máximo do período ${max}, mínimo ${min}.',
 }
 
 export const historyDetailMessages = { es, en, pt }
