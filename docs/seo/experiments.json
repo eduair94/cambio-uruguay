@@ -4570,34 +4570,6 @@
       "hypothesis": "La segunda guia huerfana del dia, y va a emprender-y-empresa-uruguay y no al tema del sueldo, que es lo que la etiqueta FACTURACION podria sugerir: contesta con que cotizacion se convierte a pesos una operacion en moneda extranjera para liquidar IVA o IRPF, o sea la pregunta de quien EMITE la factura y no la de quien lee su recibo. El empleado no liquida IVA, y iva, dgi e irae ya son terms de este hub y no del otro; su tercera seccion explica que el eFactura de la DGI controla el tipo de cambio del comprobante y el intro del hub promete textual entender la e-factura, con su recurso /facturar-en-monotributo-uruguay descrito como Talonario o e-factura: cual te obliga la DGI. Fila aparte de la otra guia del dia porque van a temas distintos, no son un hueco del mismo hub. Se mira a 28 dias si gana porcion de clics del sitio al recibir las puertas de entrada del tema, sin el dia del deploy."
     },
     {
-      "id": "descripciones-de-pareja-que-no-contestaban",
-      "shippedOn": "2026-12-03",
-      "routes": [
-        "/guias/regimen-patrimonial-matrimonio-uruguay",
-        "/guias/separacion-de-bienes-uruguay",
-        "/guias/como-dividir-gastos-en-pareja-uruguay",
-        "/guias/cuenta-conjunta-o-separada-pareja-uruguay",
-        "/guias/hablar-de-dinero-en-pareja-uruguay",
-        "/guias/proteger-tu-patrimonio-en-pareja-uruguay"
-      ],
-      "hypothesis": "Las seis guias del cluster de pareja y regimen de bienes cuya descripcion era una ETIQUETA del tema y no una respuesta. Mismo eje que las siete de credito (2026-11-15) y las nueve del dolar (2026-11-16), y por el mismo motivo: guideSnippetBudget.test.ts cerro en 0 el pozo de descripciones pasadas de 155 el 2026-10-29, asi que estas seis estaban en verde con 129 a 152 caracteres y publicando un indice en vez de un dato ('Que es el regimen de separacion de bienes en Uruguay, como pactarlo...'; 'Metodos practicos para dividir los gastos en pareja: 50/50, proporcional...'; 'Cuenta conjunta, separada o mixta: como organizar las finanzas...'; 'Como hablar de dinero en pareja sin conflictos: transparencia, objetivos comunes...'). El presupuesto mide el LARGO y nada mide si el unico renglon que el SERP publica dice algo. El caso es mas nitido aca que en los dos anteriores porque los TITULOS de estas seis ya se arreglaron en las tandas de titulos-de-las-guias-respuesta-primero de octubre (del 2 al 10), o sea que la mitad de arriba del snippet contesta y la de abajo seguia enumerando el indice de la pagina. Las seis arrancan ahora por la respuesta que decide el clic y que la guia YA publicaba en su propio cuerpo: que lo traido y lo heredado queda propio y lo comprado estando casados se reparte por mitades sin importar a nombre de quien figure; que las capitulaciones se otorgan ante escribano ANTES del casamiento y se inscriben en Actos Personales, y que ya casados solo queda la disolucion judicial; que ninguna ley fija el reparto de los gastos corrientes y el proporcional es el porcentaje que cada uno pone del ingreso del hogar; que la cuenta conjunta indistinta se opera con una sola firma y su saldo suele presumirse de ambos, por lo que queda expuesto al embargo de cualquiera de los dos; que lo que rompe la confianza es la deuda oculta y no el monto; y que la proteccion del patrimonio es la prueba guardada (escritura, sucesion, donacion y constancia de cada aporte), mas que el concubinato no crea bienes comunes sin reconocimiento judicial de la union. Ninguna cifra ni afirmacion es nueva: todas estaban en las secciones de la propia guia, que el encabezado de guidesPareja.ts declara verificadas contra el Codigo Civil y la Ley 18.246. Dos claims se escribieron MAS DEBILES que el borrador para no pasarse de lo que la guia sostiene: el saldo de la conjunta 'suele presumirse' y no se presume, y el concubinato 'no crea bienes comunes sin reconocimiento judicial' en vez de 'los crea a los 5 anos', porque los cinco anos son el minimo de convivencia y no un plazo automatico. No se toco titulo, H1, cuerpo, URL, canonical, tema, enlace ni anuncio. Es el tramo contenido (8x el promedio del sitio). Las seis rutas estaban libres de toda ventana abierta (npm run seo_debt y el cruce contra las filas de los ultimos 28 dias: la ultima fila de cada una es de hace 44 a 52 dias). Se espera mas clics desde la misma posicion, como midieron las tandas anteriores; se mide por cuota de clics del sitio con 28 dias archivados antes y despues, sin el dia del deploy."
-    },
-    {
-      "id": "declarar-efectivo-titulo-con-el-umbral",
-      "shippedOn": "2026-12-03",
-      "routes": [
-        "/declarar-dinero-en-efectivo-uruguay"
-      ],
-      "queries": [
-        "cuanto dinero puedo sacar de uruguay",
-        "declarar efectivo uruguay",
-        "declarar dolares aeropuerto uruguay",
-        "10000 dolares frontera uruguay",
-        "multa por no declarar dinero uruguay"
-      ],
-      "hypothesis": "El titulo de /declarar-dinero-en-efectivo-uruguay media 80 caracteres con la marca y era la ultima fila del pozo de piso de titulo de seoTitleBudget.test.ts, que con esto cierra en 0. Google publica unos 60: el SERP cortaba en 'Declarar efectivo en Uruguay: hasta US$ 10.000 no declaras', o sea se llevaba el 'nada' que contesta la consulta y la marca entera. Queda en 56 con el umbral puesto: suelta 'en Uruguay' (la marca lo repite) y el verbo que escribio quien busca, y conserva la cifra, que es la respuesta. La cifra sale de DECLARATION_THRESHOLD_USD y no de un literal congelado, como en /prestamos-uruguay, y su medicion exacta entra en titlesCutBySerp.test.ts, incluido el peor caso de un umbral dos ordenes de magnitud mayor. No se toco la descripcion (154, entra), ni el H1, que conserva la pregunta entera, ni el cuerpo, ni la URL, ni el canonical, ni el tema, ni un enlace, ni un anuncio. Se esperan mas clics desde la misma posicion, como midieron las tandas de titulos de octubre y noviembre; se mide por cuota de clics del sitio con 28 dias archivados antes y despues, sin el dia del deploy. Es el tramo contenido (8x el promedio del sitio)."
-    },
-    {
       "id": "tarjeta-en-argentina-recibe-su-enlace-de-contexto",
       "shippedOn": "2026-12-03",
       "routes": [
