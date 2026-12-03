@@ -301,7 +301,7 @@
         </thead>
         <tbody>
           <tr v-for="f in snapshot.families.slice(0, 40)" :key="f.family">
-            <td data-label="Familia" class="pr-subject">{{ f.family }}</td>
+            <td data-label="" class="pr-subject">{{ f.family }}</td>
             <td data-label="Tramo" class="text-caption">
               {{ f.tier }} <span class="text-medium-emphasis">×{{ f.multiplier }}</span>
             </td>

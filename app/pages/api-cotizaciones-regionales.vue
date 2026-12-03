@@ -141,7 +141,7 @@
           </thead>
           <tbody>
             <tr v-for="param in endpoint.params" :key="param.name">
-              <td data-label="Parámetro">
+              <td data-label="">
                 <code>{{ param.name }}</code>
               </td>
               <td data-label="Por defecto">{{ param.def }}</td>
@@ -218,7 +218,7 @@
         </thead>
         <tbody>
           <tr v-for="row in longSeries" :key="row.key">
-            <td data-label="Serie">
+            <td data-label="">
               <code>{{ row.key }}</code>
             </td>
             <td data-label="País">{{ row.country }}</td>
@@ -244,7 +244,7 @@
         en <code>GET /regional/sources</code> y trae la URL de cada original—. Si además nos
         mencionás, mejor, pero lo importante es lo primero.
       </p>
-      <DataTableTools :headers="sourceHeaders" :items="catalogue">
+      <DataTableTools :headers="sourceHeaders" noun="fuentes" :items="catalogue">
         <template #item.id="{ item: source }">
           <code>{{ source.id }}</code>
         </template>

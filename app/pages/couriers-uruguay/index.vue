@@ -80,7 +80,13 @@
 
       <!-- Desktop: table -->
       <div class="d-none d-md-block">
-        <DataTableTools :headers="courierHeaders" :items="couriers" class="couriers-table">
+        <DataTableTools
+          :headers="courierHeaders"
+          noun="couriers"
+          noun-gender="m"
+          :items="couriers"
+          class="couriers-table"
+        >
           <template #item.name="{ item: c }">
             <NuxtLink v-if="courierLink(c.id)" :to="courierLink(c.id)" class="couriers-link">
               {{ c.name }}

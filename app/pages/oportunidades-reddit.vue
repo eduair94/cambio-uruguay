@@ -45,19 +45,16 @@
           Lo que se leyó de cada sub en la última actualización (hilos de los últimos 30 días).
         </p>
         <!-- Tabla de registros: en el teléfono cada sub es una fila apilada con sus rótulos. -->
-        <VDataTable
+        <DataTableTools
+          :tools="false"
           :headers="runHeaders"
           :items="meta.subs"
-          item-value="sub"
-          :items-per-page="-1"
-          :mobile="smAndDown"
-          hide-default-footer
           density="compact"
           class="ro-run-table"
           aria-labelledby="ro-run-caption"
         >
           <template #item.sub="{ item }">r/{{ item.sub }}</template>
-        </VDataTable>
+        </DataTableTools>
         <ul v-if="meta.notes?.length" class="ro-notes mt-3">
           <li v-for="note in meta.notes" :key="note">{{ note }}</li>
         </ul>
@@ -228,7 +225,7 @@
 </template>
 
 <script setup lang="ts">
-import { VDataTable, VPagination } from 'vuetify/components'
+import { VPagination } from 'vuetify/components'
 import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
 import { useDisplay } from 'vuetify'
 import {
@@ -308,7 +305,7 @@ const { authFetch } = useAuthFetch()
 const auth = useAuthStore()
 const route = useRoute()
 const router = useRouter()
-const { mobile, smAndDown } = useDisplay()
+const { mobile } = useDisplay()
 
 const END = 'end' as const
 /** «Qué se leyó»: una fila por sub, ordenable por cualquiera de sus conteos. */

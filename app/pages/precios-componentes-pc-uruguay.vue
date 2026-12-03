@@ -486,10 +486,6 @@ useHead(() => ({
 .pc-jump a:hover {
   text-decoration: var(--cu-link-hover, underline);
 }
-.pc-frame {
-  border: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
-  border-radius: 12px;
-}
 .pc-table th,
 .pc-table td {
   vertical-align: top;
@@ -506,9 +502,6 @@ useHead(() => ({
    una pantalla intermedia igual no entra, se desplaza dentro de su marco en vez de ensanchar la
    página; en el teléfono no hay nada que desplazar. */
 @media (min-width: 600px) {
-  .pc-frame {
-    overflow-x: auto;
-  }
   .pc-table__name {
     width: 26%;
   }
@@ -535,10 +528,6 @@ useHead(() => ({
 /* Teléfono: cada pieza es una tarjeta (cu-mobile-cards) con su propio marco; el del contenedor
    se va y ninguna celda conserva un ancho de columna. */
 @media (max-width: 599.98px) {
-  .pc-frame {
-    border: 0;
-    border-radius: 0;
-  }
   .pc-table .num {
     text-align: start;
   }

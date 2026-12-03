@@ -67,7 +67,7 @@
         </thead>
         <tbody>
           <tr v-for="pair in sameYearPairs" :key="`${pair.slug}-${pair.protocol}-${pair.testYear}`">
-            <td data-label="Modelo" class="font-weight-medium">{{ pair.label }}</td>
+            <td data-label="" class="font-weight-medium">{{ pair.label }}</td>
             <td data-label="Año del ensayo">{{ pair.testYear }}</td>
             <td data-label="Versión peor calificada">
               <a :href="pair.lower.url" target="_blank" rel="noopener noreferrer nofollow">
@@ -151,7 +151,7 @@
                    tarjetas (`cu-mobile-cards`) y una celda vacía dejaría una tarjeta con el rótulo
                    «Modelo» y nada al lado. -->
               <tr v-for="entry in model.entries" :key="entry.url + entry.testedName">
-                <td data-label="Modelo" class="font-weight-medium">{{ model.model }}</td>
+                <td data-label="" class="font-weight-medium">{{ model.model }}</td>
                 <td data-label="Ensayo">
                   <a :href="entry.url" target="_blank" rel="noopener noreferrer nofollow">
                     {{ entry.testedName }}

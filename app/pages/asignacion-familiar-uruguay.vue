@@ -51,7 +51,7 @@
         </thead>
         <tbody>
           <tr v-for="f in COMPARACION" :key="f.key">
-            <td data-label="Concepto" class="font-weight-medium text-no-wrap">{{ f.label }}</td>
+            <td data-label="" class="font-weight-medium text-no-wrap">{{ f.label }}</td>
             <td data-label="Contributiva" class="text-body-2">{{ f.contributiva }}</td>
             <td data-label="Plan de Equidad" class="text-body-2">{{ f.equidad }}</td>
           </tr>

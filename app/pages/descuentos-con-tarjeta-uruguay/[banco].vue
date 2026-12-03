@@ -169,7 +169,7 @@
           </thead>
           <tbody>
             <tr v-for="promo in mpPromos" :key="promo.campaignId">
-              <td data-label="Marca">
+              <td data-label="">
                 <a :href="promo.termsUrl" target="_blank" rel="noopener nofollow">
                   {{ promo.brandLabel }}
                 </a>
@@ -226,7 +226,7 @@
               :key="row.bankId"
               :class="{ self: row.bankId === bank?.id }"
             >
-              <td data-label="Emisor">
+              <td data-label="">
                 <NuxtLink v-if="row.to" :to="row.to">{{ row.name }}</NuxtLink>
                 <span v-else>{{ row.name }}</span>
                 <VChip v-if="row.bankId === bank?.id" size="x-small" variant="tonal" class="ml-1">

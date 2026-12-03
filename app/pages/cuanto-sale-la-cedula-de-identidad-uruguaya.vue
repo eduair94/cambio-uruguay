@@ -52,7 +52,7 @@
         </thead>
         <tbody>
           <tr v-for="fee in ID_CARD_FEES" :key="fee.key">
-            <td data-label="Trámite">
+            <td data-label="">
               <span class="font-weight-medium">{{ fee.label }}</span>
             </td>
             <td data-label="Costo" class="text-right text-no-wrap">
@@ -160,7 +160,7 @@
         </thead>
         <tbody>
           <tr v-for="row in ID_CARD_DEADLINES" :key="row.key">
-            <td data-label="Caso">
+            <td data-label="">
               <span class="font-weight-medium">{{ row.quien }}</span>
             </td>
             <td data-label="Plazo">{{ row.plazo }}</td>

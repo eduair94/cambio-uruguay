@@ -151,7 +151,7 @@
         </thead>
         <tbody>
           <tr v-for="change in CHANGES_2026" :key="change.aspect">
-            <td data-label="Qué" class="font-weight-bold">{{ change.aspect }}</td>
+            <td data-label="" class="font-weight-bold">{{ change.aspect }}</td>
             <td data-label="Antes">{{ change.before }}</td>
             <td data-label="Ahora">{{ change.after }}</td>
           </tr>

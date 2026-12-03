@@ -601,6 +601,14 @@ export const CLEARING_LABELS: Record<ClearingStance, string> = Object.freeze({
   desconocido: 'No lo publica',
 })
 
+/** El color de la etiqueta de cada postura (siempre con su texto al lado, nunca solo el color). */
+export const CLEARING_TONES: Record<ClearingStance, string | undefined> = Object.freeze({
+  si: 'success',
+  parcial: 'warning',
+  no: 'warning',
+  desconocido: undefined,
+})
+
 export const BCU_LABELS: Record<BcuStatus, string> = Object.freeze({
   supervisada: 'Supervisada por el BCU',
   registrada: 'Registrada ante el BCU',

@@ -54,7 +54,7 @@
         </thead>
         <tbody>
           <tr v-for="cap in GARNISHMENT_CAPS" :key="cap.kind">
-            <td data-label="Motivo">
+            <td data-label="">
               <div class="font-weight-medium">{{ cap.label }}</div>
               <div class="text-caption text-medium-emphasis cap-detail">{{ cap.detail }}</div>
             </td>

@@ -67,7 +67,12 @@ FORM: Read mode. Filters are client state only; the table itself is server-rende
         Orden alfabético. Tocá el nombre de una tienda con ficha propia para ver su detalle.
       </p>
 
-      <DataTableTools :headers="storeHeaders" :items="filteredStores" class="tiendas-table">
+      <DataTableTools
+        :headers="storeHeaders"
+        noun="tiendas"
+        :items="filteredStores"
+        class="tiendas-table"
+      >
         <template #item.name="{ item: store }">
           <NuxtLink
             v-if="store.hasProfile"

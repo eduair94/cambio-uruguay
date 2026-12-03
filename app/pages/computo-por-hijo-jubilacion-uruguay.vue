@@ -169,7 +169,7 @@
               </thead>
               <tbody>
                 <tr v-for="scheme in CREDIT_SCHEMES" :key="scheme.id">
-                  <td data-label="Caja">
+                  <td data-label="">
                     <strong>{{ scheme.name }}</strong>
                     <VChip
                       class="ml-2"

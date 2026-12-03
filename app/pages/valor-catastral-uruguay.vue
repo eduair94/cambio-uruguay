@@ -73,7 +73,7 @@
               </thead>
               <tbody>
                 <tr v-for="row in serviceRows" :key="row.id">
-                  <td data-label="Trámite">
+                  <td data-label="">
                     <a :href="row.url" target="_blank" rel="noopener noreferrer">
                       <strong>{{ row.label }}</strong>
                     </a>
@@ -119,7 +119,7 @@
               </thead>
               <tbody>
                 <tr v-for="item in cedulaDatos" :key="item.regimen">
-                  <td data-label="Régimen">
+                  <td data-label="">
                     <strong>{{ item.regimen }}</strong>
                   </td>
                   <td data-label="Datos que pide">{{ item.datos }}</td>

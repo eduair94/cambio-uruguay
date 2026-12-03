@@ -58,7 +58,7 @@
         </thead>
         <tbody>
           <tr v-for="tier in VOTING_FINE_TIERS" :key="tier.key">
-            <td data-label="Omisión">{{ tier.label }}</td>
+            <td data-label="">{{ tier.label }}</td>
             <td data-label="Multa" class="text-right font-weight-medium">{{ tier.ur }} UR</td>
             <td data-label="Duplicada" class="text-right font-weight-medium">
               {{ tier.urDuplicada }} UR
@@ -190,7 +190,7 @@
         </thead>
         <tbody>
           <tr v-for="causa in VOTING_JUSTIFICATIONS" :key="causa.literal">
-            <td data-label="Causa">
+            <td data-label="">
               <strong>{{ causa.literal }})</strong> {{ causa.label }}
             </td>
             <td data-label="Cómo se prueba">{{ causa.prueba }}</td>

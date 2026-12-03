@@ -49,7 +49,7 @@
           </thead>
           <tbody>
             <tr v-for="fila in anio.filas" :key="fila.key">
-              <td data-label="Feriado">
+              <td data-label="">
                 <span class="font-weight-medium">{{ fila.nombre }}</span>
               </td>
               <td data-label="Fecha de la ley" class="text-no-wrap">
@@ -104,7 +104,7 @@
         </thead>
         <tbody>
           <tr v-for="f in FERIADOS_FIJOS" :key="f.key">
-            <td data-label="Feriado">
+            <td data-label="">
               <span class="font-weight-medium">{{ f.nombre }}</span>
             </td>
             <td data-label="Cuándo" class="text-no-wrap">{{ f.cuando }}</td>

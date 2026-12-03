@@ -221,7 +221,7 @@
         </thead>
         <tbody>
           <tr v-for="row in RETIREMENT_AMOUNTS_2026" :key="row.label">
-            <td data-label="Concepto">{{ row.label }}</td>
+            <td data-label="">{{ row.label }}</td>
             <td data-label="Monto mensual">{{ formatUYU(row.amount, 0) }}</td>
           </tr>
         </tbody>

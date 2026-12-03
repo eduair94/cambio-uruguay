@@ -97,7 +97,7 @@
           </thead>
           <tbody>
             <tr v-for="b in ROUTING_BODIES" :key="b.id">
-              <td data-label="Organismo" class="font-weight-medium">{{ b.name }}</td>
+              <td data-label="" class="font-weight-medium">{{ b.name }}</td>
               <td data-label="Espera">
                 <span v-if="b.waitAfterProvider">{{ b.waitAfterProvider }}</span>
                 <span v-else class="text-medium-emphasis">Confirmalo en su canal oficial</span>

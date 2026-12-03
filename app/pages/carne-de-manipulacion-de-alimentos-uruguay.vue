@@ -47,7 +47,12 @@
       <VCard variant="flat" class="table-card pa-0">
         <!-- Cinco columnas con texto: tampoco entran en un teléfono acostado, así que la tabla se
              apila sola hasta 960 px. -->
-        <DataTableTools :headers="departmentHeaders" :items="departments">
+        <DataTableTools
+          :headers="departmentHeaders"
+          noun="departamentos"
+          noun-gender="m"
+          :items="departments"
+        >
           <template #item.department="{ item: row }">
             {{ row.department }}
             <span class="d-block text-caption text-medium-emphasis">

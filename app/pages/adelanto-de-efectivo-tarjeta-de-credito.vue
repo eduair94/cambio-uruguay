@@ -175,29 +175,27 @@
             </thead>
             <tbody>
               <tr>
-                <td data-label="Concepto">Plata que te llevás</td>
+                <td data-label="">Plata que te llevás</td>
                 <td data-label="Pesos" class="text-right">${{ fmtPesos(advance.montoPesos) }}</td>
               </tr>
               <tr v-if="advance.comisionSinIva > 0">
-                <td data-label="Concepto">Comisión por el adelanto</td>
+                <td data-label="">Comisión por el adelanto</td>
                 <td data-label="Pesos" class="text-right">
                   ${{ fmtPesos(advance.comisionSinIva) }}
                 </td>
               </tr>
               <tr v-if="advance.ivaComision > 0">
-                <td data-label="Concepto">IVA sobre la comisión (22 %)</td>
+                <td data-label="">IVA sobre la comisión (22 %)</td>
                 <td data-label="Pesos" class="text-right">${{ fmtPesos(advance.ivaComision) }}</td>
               </tr>
               <tr>
-                <td data-label="Concepto">
-                  Interés por {{ dias }} días al {{ pct(teaInfo.tea) }} TEA
-                </td>
+                <td data-label="">Interés por {{ dias }} días al {{ pct(teaInfo.tea) }} TEA</td>
                 <td data-label="Pesos" class="text-right">
                   ${{ fmtPesos(advance.interesSinIva) }}
                 </td>
               </tr>
               <tr>
-                <td data-label="Concepto">
+                <td data-label="">
                   IVA sobre el interés (22 %)
                   <VTooltip
                     text="Título 10 T.O. 2023, art. 38, num. 2 lit. E): los intereses de tarjetas de crédito están gravados en todos los casos."
@@ -210,11 +208,11 @@
                 <td data-label="Pesos" class="text-right">${{ fmtPesos(advance.ivaInteres) }}</td>
               </tr>
               <tr v-if="advance.seguro > 0">
-                <td data-label="Concepto">Seguro sobre saldos</td>
+                <td data-label="">Seguro sobre saldos</td>
                 <td data-label="Pesos" class="text-right">${{ fmtPesos(advance.seguro) }}</td>
               </tr>
               <tr class="total-row">
-                <td data-label="Concepto"><strong>Total a pagar</strong></td>
+                <td data-label=""><strong>Total a pagar</strong></td>
                 <td data-label="Pesos" class="text-right">
                   <strong>${{ fmtPesos(advance.totalAPagar) }}</strong>
                 </td>
@@ -301,7 +299,7 @@
           </thead>
           <tbody>
             <tr v-for="row in issuerRows" :key="row.id">
-              <td data-label="Emisor">
+              <td data-label="">
                 <strong>{{ row.name }}</strong>
                 <div class="text-caption text-medium-emphasis">{{ row.kindLabel }}</div>
               </td>
@@ -717,7 +715,7 @@
           </thead>
           <tbody>
             <tr v-for="alt in ALTERNATIVES" :key="alt.id">
-              <td data-label="Alternativa">
+              <td data-label="">
                 <VIcon :color="toneColor(alt.tono)" size="18" class="mr-1">
                   {{ toneIcon(alt.tono) }}
                 </VIcon>

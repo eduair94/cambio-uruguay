@@ -63,19 +63,19 @@
             <VTable class="cu-mobile-cards mb-0" density="comfortable">
               <tbody>
                 <tr>
-                  <td data-label="Concepto">Comisión ({{ pctLabel(selectedRow.pct) }} %)</td>
+                  <td data-label="">Comisión ({{ pctLabel(selectedRow.pct) }} %)</td>
                   <td data-label="Monto" class="text-right">
                     −{{ result ? formatUYU(result.fee) : '—' }}
                   </td>
                 </tr>
                 <tr>
-                  <td data-label="Concepto">IVA de la comisión (22 %)</td>
+                  <td data-label="">IVA de la comisión (22 %)</td>
                   <td data-label="Monto" class="text-right">
                     −{{ result ? formatUYU(result.iva) : '—' }}
                   </td>
                 </tr>
                 <tr>
-                  <td data-label="Concepto" class="font-weight-medium">Neto para vos</td>
+                  <td data-label="" class="font-weight-medium">Neto para vos</td>
                   <td data-label="Monto" class="text-right font-weight-medium">
                     {{ result ? formatUYU(result.net) : '—' }}
                   </td>
@@ -96,7 +96,12 @@
         más altas que las locales: están en la tabla, en las filas del Point.
       </p>
       <div class="table-wrap">
-        <DataTableTools :headers="feeHeaders" :items="MP_FEES" label="la tabla de comisiones">
+        <DataTableTools
+          :headers="feeHeaders"
+          noun="comisiones"
+          :items="MP_FEES"
+          label="la tabla de comisiones"
+        >
           <template #item.pct="{ item: row }">{{ pctLabel(row.pct) }} %</template>
           <template #item.net="{ item: row }">
             {{ formatUYU(feeForSale(1000, row.pct)?.net ?? 0) }}

@@ -161,7 +161,7 @@
           </thead>
           <tbody>
             <tr v-for="r in debitRows" :key="r.bankId">
-              <td data-label="Emisor" class="font-weight-medium">
+              <td data-label="" class="font-weight-medium">
                 <span class="np-dot" :style="{ background: r.color }" aria-hidden="true" />{{
                   r.name
                 }}

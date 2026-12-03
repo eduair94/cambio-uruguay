@@ -343,7 +343,7 @@
               </thead>
               <tbody>
                 <tr v-for="limit in P2P_LIMITS" :key="limit.concept">
-                  <td data-label="Concepto" class="cu-cell-prose">{{ limit.concept }}</td>
+                  <td data-label="" class="cu-cell-prose">{{ limit.concept }}</td>
                   <td data-label="Límite" class="text-right">
                     <template v-if="limit.pctNote">{{ limit.pctNote }}</template>
                     <template v-else>

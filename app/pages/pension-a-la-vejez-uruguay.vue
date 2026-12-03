@@ -133,7 +133,7 @@
         </thead>
         <tbody>
           <tr v-for="row in VS_OTHERS" :key="row.id">
-            <td data-label="Prestación" class="font-weight-medium">{{ row.name }}</td>
+            <td data-label="" class="font-weight-medium">{{ row.name }}</td>
             <td data-label="A cargo de">{{ row.managedBy }}</td>
             <td data-label="A quién le corresponde">{{ row.who }}</td>
           </tr>

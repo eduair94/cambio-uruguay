@@ -57,7 +57,7 @@
               </thead>
               <tbody>
                 <tr v-for="fee in fees" :key="fee.key">
-                  <td data-label="Modalidad">
+                  <td data-label="">
                     <strong>{{ fee.label }}</strong>
                   </td>
                   <td data-label="Precio en UI">{{ formatUi(fee.ui) }} UI</td>
@@ -120,7 +120,7 @@
               </thead>
               <tbody>
                 <tr v-for="item in cases" :key="item.key">
-                  <td data-label="Tu situación">{{ item.situacion }}</td>
+                  <td data-label="">{{ item.situacion }}</td>
                   <td data-label="Cuál corresponde">
                     <strong>{{ item.cual }}</strong>
                   </td>

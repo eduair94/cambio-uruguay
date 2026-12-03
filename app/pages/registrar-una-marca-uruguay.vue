@@ -111,7 +111,12 @@
           <!-- 2. La tabla -->
           <section class="mb-8">
             <h2 class="text-h5 font-weight-bold mb-3">La tabla de tasas de marcas</h2>
-            <DataTableTools :headers="feeHeaders" :items="TRADEMARK_FEES" class="trm-table">
+            <DataTableTools
+              :headers="feeHeaders"
+              noun="tasas"
+              :items="TRADEMARK_FEES"
+              class="trm-table"
+            >
               <template #item.label="{ item: fee }">
                 {{ fee.label }}
                 <span v-if="fee.note" class="d-block text-caption text-medium-emphasis">{{

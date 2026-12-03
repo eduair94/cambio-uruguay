@@ -32,6 +32,14 @@ const LOOK_PROPS = new Set([
   'rounded',
 ])
 
+// Un valor anidado es el de un componente que Vuetify dibuja DENTRO de otro: el «Ordenado por» de una
+// tabla apilada. Sus props siguen siendo sólo de aspecto.
+const NESTED = new Set([
+  'VDataTable.VSelect',
+  'VDataTableServer.VSelect',
+  'VDataTableVirtual.VSelect',
+])
+
 function vueFiles(dir: string): string[] {
   return readdirSync(dir, { withFileTypes: true }).flatMap(entry => {
     const full = join(dir, entry.name)
@@ -49,7 +57,11 @@ describe('valores por defecto de Vuetify', () => {
 
   it('son los del sitio', () => {
     const field = { variant: 'outlined', density: 'comfortable' }
-    const dataTable = { density: 'comfortable', mobileBreakpoint: 'md' }
+    const dataTable = {
+      density: 'comfortable',
+      mobileBreakpoint: 'md',
+      VSelect: { variant: 'outlined' },
+    }
     expect(VUETIFY_DEFAULTS).toEqual({
       VTextField: field,
       VSelect: field,
@@ -72,8 +84,10 @@ describe('valores por defecto de Vuetify', () => {
 
   it('sólo declaran aspecto, nunca comportamiento', () => {
     for (const [component, props] of Object.entries(VUETIFY_DEFAULTS)) {
-      for (const prop of Object.keys(props))
-        expect(LOOK_PROPS.has(prop), `${component}.${prop}`).toBe(true)
+      for (const [prop, value] of Object.entries(props)) {
+        const names = NESTED.has(`${component}.${prop}`) ? Object.keys(value as object) : [prop]
+        for (const name of names) expect(LOOK_PROPS.has(name), `${component}.${name}`).toBe(true)
+      }
     }
   })
 

@@ -53,23 +53,14 @@
       </p>
       <IneStepsStrip class="ine-block" />
       <h3 class="ine-h3">Lo que el servidor valida antes de contestar</h3>
-      <VDataTable
-        :headers="stepHeaders"
-        :items="stepRows"
-        :mobile="smAndDown"
-        :items-per-page="-1"
-        item-value="tool"
-        density="comfortable"
-        class="ine-vt"
-        hide-default-footer
-      >
+      <DataTableTools :tools="false" :headers="stepHeaders" :items="stepRows" class="ine-vt">
         <template #item.tool="{ item }">
           <code class="ine-vt__code">{{ item.tool }}</code>
         </template>
         <template #item.blockedWhen="{ item }">
           <span class="ine-vt__prose">{{ item.blockedWhen }}</span>
         </template>
-      </VDataTable>
+      </DataTableTools>
       <p class="ine-prose ine-prose--small">
         Sin un período, el último paso devuelve el dato más reciente. Cada resultado trae la
         operación, la tabla, el enlace a la planilla del INE, la página de gub.uy, los filtros y el
@@ -208,8 +199,6 @@
 </template>
 
 <script setup lang="ts">
-import { useDisplay } from 'vuetify'
-import { VDataTable } from 'vuetify/components'
 import {
   INE_CATALOG_DATE,
   INE_CATALOG_TOTALS,
@@ -222,7 +211,6 @@ import {
 } from '~/utils/ineMcp'
 
 const localePath = useLocalePath()
-const { smAndDown } = useDisplay()
 
 const stepHeaders = [
   { title: 'Paso', key: 'step', sortable: false, width: 160 },
@@ -524,28 +512,6 @@ useHead(() => ({
   font-size: 0.8rem;
 }
 
-/* ── The validation table (steps) ── */
-.ine-vt {
-  border: 1px solid rgba(var(--v-border-color), 0.12);
-  border-radius: 12px;
-  overflow: hidden;
-  background: rgb(var(--v-theme-surface));
-}
-
-.ine-vt :deep(th) {
-  font-size: 0.75rem !important;
-  font-weight: 700 !important;
-  letter-spacing: 0.0333em;
-  color: rgba(var(--v-theme-on-surface), 0.6) !important;
-  white-space: nowrap;
-}
-
-.ine-vt :deep(td) {
-  vertical-align: top;
-  padding-top: 12px !important;
-  padding-bottom: 12px !important;
-}
-
 .ine-vt__code {
   font-size: 0.8rem;
   color: rgb(var(--v-theme-link));
@@ -557,24 +523,6 @@ useHead(() => ({
   display: block;
   font-size: 0.875rem;
   line-height: 1.45;
-}
-
-.ine-vt :deep(.v-data-table__tr--mobile) {
-  border-bottom: 1px solid rgba(var(--v-border-color), 0.12);
-}
-
-.ine-vt :deep(.v-data-table__tr--mobile > td) {
-  display: grid !important;
-  /* Vuetify's mobile cell is a two-column grid (label | value); prose needs one column. */
-  grid-template-columns: minmax(0, 1fr) !important;
-  gap: 4px;
-  height: auto !important;
-  padding-top: 8px !important;
-  padding-bottom: 8px !important;
-}
-
-.ine-vt :deep(.v-data-table__tr--mobile .v-data-table__td-value) {
-  text-align: left;
 }
 
 /* ── Where the idea comes from: prose beside the rosette, an emblem not a background ── */
@@ -678,12 +626,5 @@ useHead(() => ({
   margin: 8px 0 0;
   line-height: 1.6;
   color: rgba(var(--v-theme-on-surface), 0.82);
-}
-/* Mobile card labels at the Label step, so the value leads. */
-.ine-vt :deep(.v-data-table__tr--mobile .v-data-table__td-title) {
-  font-size: 0.75rem;
-  font-weight: 700;
-  letter-spacing: 0.0333em;
-  color: rgba(var(--v-theme-on-surface), 0.6);
 }
 </style>

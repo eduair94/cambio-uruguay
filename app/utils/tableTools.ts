@@ -60,6 +60,14 @@ export function isBlankTableCell(text: string): boolean {
   return /^[\s\p{Pd}−·.…]*$/u.test(text) || /^(?:n\/[da]|s\/d|sin datos?)$/i.test(text.trim())
 }
 
+/** Además de la raya, las formas en que las tablas del sitio escriben que el dato falta. */
+export function isMissingTableCell(text: string): boolean {
+  return (
+    isBlankTableCell(text) ||
+    /^(?:no (?:l[ao]s? )?publican?|no calculable|sin (?:datos?|publicar))\b/i.test(text.trim())
+  )
+}
+
 export interface TableCell {
   /** El texto visible, con espacios simples. */
   text: string
@@ -152,21 +160,69 @@ export function compareTableCells(
   return x.localeCompare(y, 'es', { numeric: true, sensitivity: 'base' }) * sign
 }
 
-/** ¿La fila pasa la búsqueda y los filtros elegidos? `picked` va por índice de columna. */
+/** ¿La fila pasa la búsqueda y los filtros elegidos? `picked` va por índice de columna; dentro de
+ *  una columna alcanza con una de las opciones, y entre columnas tienen que cumplirse todas. */
 export function tableRowMatches(
   cells: TableCell[],
   query: string,
-  picked: Record<number, string | undefined>
+  picked: Record<number, readonly string[] | undefined>
 ): boolean {
-  for (const [index, option] of Object.entries(picked)) {
-    if (!option) continue
-    if (normalizeTableText(cells[Number(index)]?.text ?? '') !== normalizeTableText(option))
-      return false
+  for (const [index, options] of Object.entries(picked)) {
+    if (!options?.length) continue
+    const text = normalizeTableText(cells[Number(index)]?.text ?? '')
+    if (!options.some(option => normalizeTableText(option) === text)) return false
   }
   const words = normalizeTableText(query).split(' ').filter(Boolean)
   if (!words.length) return true
   const text = normalizeTableText(cells.map(cell => cell.text).join(' '))
   return words.every(word => text.includes(word))
+}
+
+/**
+ * El papel de una columna en la ficha apilada (assets/css/responsive-tables.css): el nombre que
+ * encabeza, la cifra principal a su lado, un dato debajo del nombre, un texto a todo el ancho o un
+ * dato más (`fact`, de a dos por renglón).
+ */
+export type StackRole = 'title' | 'lead' | 'sub' | 'prose' | 'fact'
+
+/** Más que esto no entra en dos renglones de media ficha a 360 px. */
+const MAX_FACT_LENGTH = 28
+const MAX_LEAD_LENGTH = 24
+
+/**
+ * El papel de cada columna. Se decide por COLUMNA y no por celda, para que el mismo dato caiga en
+ * el mismo lugar en todas las fichas. La primera encabeza; es cifra principal la única columna de
+ * cifras que haya (con dos, compra y venta por ejemplo, separarlas impediría compararlas).
+ */
+export function stackRoles(
+  headers: readonly Partial<Pick<DataTableToolsHeader, 'title' | 'stack' | 'cellProps'>>[],
+  rows: TableCell[][],
+  columns: readonly TableColumn[]
+): StackRole[] {
+  const declared = headers.map((header): StackRole | undefined => {
+    if (header.stack) return header.stack
+    const own = typeof header.cellProps === 'object' ? String(header.cellProps.class ?? '') : ''
+    return /cu-cell-title/.test(own) ? 'title' : /cu-cell-prose/.test(own) ? 'prose' : undefined
+  })
+  const title = declared.includes('title') ? -1 : declared.findIndex(role => role === undefined)
+  const longest = (index: number) => Math.max(0, ...rows.map(row => row[index]?.text.length ?? 0))
+  const figures = headers.flatMap((_, index) =>
+    index !== title && declared[index] !== 'title' && columns[index]?.numeric ? [index] : []
+  )
+  const lead =
+    !declared.includes('lead') &&
+    figures.length === 1 &&
+    declared[figures[0]!] === undefined &&
+    longest(figures[0]!) <= MAX_LEAD_LENGTH
+      ? figures[0]
+      : -1
+  return headers.map((_, index) => {
+    if (declared[index]) return declared[index]
+    if (index === title) return 'title'
+    if (index === lead) return 'lead'
+    // Sin título es la columna de acciones: va en un renglón propio.
+    return headers[index]!.title === '' || longest(index) > MAX_FACT_LENGTH ? 'prose' : 'fact'
+  })
 }
 
 /**
@@ -187,6 +243,8 @@ export interface DataTableToolsHeader<Item = any> {
   sortable?: boolean
   /** `false` para que nunca se ofrezca como filtro aunque sus valores se repitan. */
   filterable?: boolean
+  /** El papel de la columna en la ficha apilada, cuando `stackRoles` no acierta. */
+  stack?: StackRole
   /** El texto que la celda muestra, cuando no es `String(item[key])`. */
   text?: (item: Item) => string | number | null | undefined
   /** El número por el que se ordena, cuando el texto no lo dice. */

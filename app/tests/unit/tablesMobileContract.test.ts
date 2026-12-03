@@ -74,7 +74,10 @@ const SWEPT: readonly string[] = Object.freeze([
 ])
 
 const TABLE = /<(VTable|v-table|table)\b([^>]*)>([\s\S]*?)<\/\1>/g
-const DATA_TABLE = /<(VDataTable|v-data-table|VDataTableServer|v-data-table-server)\b([^>]*?)\/?>/g
+// `DataTableTools` es la tabla de registros del sitio: un VDataTable que ya trae su marco, su barra y
+// su pie, y no deja pasar props que le apaguen la fila apilada.
+const DATA_TABLE =
+  /<(VDataTable|v-data-table|VDataTableServer|v-data-table-server|DataTableTools)\b([^>]*?)\/?>/g
 
 function vueFiles(dir: string): string[] {
   return readdirSync(dir, { withFileTypes: true }).flatMap(entry => {
@@ -212,6 +215,7 @@ describe('las tablas barridas el 2026-11-30', () => {
       // Se apila sola: el modo de teléfono es el valor por defecto del sitio. Lo que no puede
       // hacer es apagarlo.
       expect(match[2]).not.toMatch(/:mobile="false"/)
+      if (match[1] === 'DataTableTools') continue
       expect(match[2]).toMatch(/hide-default-footer/)
       expect(match[2]).toMatch(/:items-per-page="-1"/)
     }
@@ -291,6 +295,7 @@ describe('las páginas del tasador y de la comparativa', () => {
       // Se apila sola: el modo de teléfono es el valor por defecto del sitio. Lo que no puede
       // hacer es apagarlo.
       expect(match[2]).not.toMatch(/:mobile="false"/)
+      if (match[1] === 'DataTableTools') continue
       expect(match[2]).toMatch(/hide-default-footer/)
       expect(match[2]).toMatch(/:items-per-page="-1"/)
     }

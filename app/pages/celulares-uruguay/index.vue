@@ -188,7 +188,7 @@ FIRST VIEWPORT: Migas, H1, cuántos modelos y vendedores hay y cuándo se leyó,
             </thead>
             <tbody>
               <tr v-for="row in importRows" :key="row.card.slug">
-                <td data-label="Modelo">
+                <td data-label="">
                   <NuxtLink
                     :to="localePath(`/celulares-uruguay/${row.card.slug}`)"
                     class="cel-link"

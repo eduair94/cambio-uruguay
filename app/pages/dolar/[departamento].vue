@@ -50,20 +50,17 @@
       <v-row class="mt-2">
         <v-col cols="12">
           <v-card variant="elevated">
-            <v-card-title class="d-flex align-center py-3">
+            <v-card-title class="d-flex align-center py-3 text-wrap">
               <v-icon start>mdi-table</v-icon>
               {{ $t('dolarDepto.tableTitle', { department: departmentTitle }) }}
             </v-card-title>
 
-            <VDataTable
+            <DataTableTools
               v-if="houses.length"
+              :noun="$i18n.locale === 'en' ? 'exchange houses' : 'casas'"
               :headers="headers"
               :items="houses"
-              :mobile="smAndDown"
-              hide-default-footer
-              :items-per-page="-1"
               density="compact"
-              class="elevation-1"
               data-testid="dolar-houses"
             >
               <template #item.name="{ item }">
@@ -81,17 +78,19 @@
                 <span class="d-sr-only">{{ actionsHeaderLabel(locale) }}</span>
               </template>
               <template #item.actions="{ item }">
-                <v-btn
-                  :to="localePath(`/sucursales/${item.origin}`)"
-                  color="primary"
-                  variant="tonal"
-                  size="small"
-                >
-                  <v-icon start size="small">mdi-map-marker</v-icon>
-                  {{ $t('dolarDepto.viewBranches') }}
-                </v-btn>
+                <div class="cu-table-actions">
+                  <v-btn
+                    :to="localePath(`/sucursales/${item.origin}`)"
+                    color="link"
+                    variant="text"
+                    size="small"
+                  >
+                    <v-icon start size="small">mdi-map-marker</v-icon>
+                    {{ $t('dolarDepto.viewBranches') }}
+                  </v-btn>
+                </div>
               </template>
-            </VDataTable>
+            </DataTableTools>
 
             <!-- No houses -->
             <v-card-text v-else class="text-center pa-8" data-testid="dolar-empty">
@@ -127,7 +126,7 @@
       <v-row v-if="relatedDepartments.length" class="mt-2">
         <v-col cols="12">
           <v-card variant="elevated">
-            <v-card-title class="d-flex align-center py-3">
+            <v-card-title class="d-flex align-center py-3 text-wrap">
               <v-icon start>mdi-map-marker-multiple</v-icon>
               {{ $t('dolarDepto.otherDepartments') }}
             </v-card-title>
@@ -152,11 +151,9 @@
 </template>
 
 <script setup lang="ts">
-import { VDataTable } from 'vuetify/components'
 import { useSeoMeta } from '#imports'
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { useDisplay } from 'vuetify'
 import type { ExchangeRate } from '~/types/api'
 import {
   departmentFromSlug,
@@ -198,7 +195,6 @@ definePageMeta({
 const { t, locale } = useI18n()
 const localePath = useLocalePath()
 const route = useRoute()
-const { smAndDown } = useDisplay()
 const { getProcessedExchangeData } = useApiService()
 
 const MAX_RELATED = 12

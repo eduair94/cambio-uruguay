@@ -54,7 +54,7 @@
         </thead>
         <tbody>
           <tr v-for="serie in SERIES_BCU" :key="serie.key">
-            <td data-label="Serie">
+            <td data-label="">
               <span class="font-weight-medium">{{ serie.nombre }}</span>
             </td>
             <td data-label="Qué es">
@@ -151,7 +151,7 @@
         </thead>
         <tbody>
           <tr v-for="fila in ejemplos" :key="fila.operacion">
-            <td data-label="Operación" class="text-no-wrap">{{ fila.operacionLabel }}</td>
+            <td data-label="" class="text-no-wrap">{{ fila.operacionLabel }}</td>
             <td data-label="Cotización" class="text-no-wrap">
               <span class="font-weight-medium">{{ fila.cotizacionLabel }}</span>
             </td>

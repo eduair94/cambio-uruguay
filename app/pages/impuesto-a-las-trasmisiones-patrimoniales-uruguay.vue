@@ -195,7 +195,7 @@
               </thead>
               <tbody>
                 <tr v-for="criterion in criteria" :key="criterion.id">
-                  <td data-label="Criterio">
+                  <td data-label="">
                     <strong>{{ criterion.label }}</strong>
                   </td>
                   <td data-label="Quién puede usarlo">{{ criterion.eligibility }}</td>
@@ -265,7 +265,7 @@
               </thead>
               <tbody>
                 <tr v-for="row in deadlines" :key="row.id">
-                  <td data-label="Acto">{{ row.act }}</td>
+                  <td data-label="">{{ row.act }}</td>
                   <td data-label="Plazo">
                     <strong>{{ row.deadline }}</strong>
                   </td>

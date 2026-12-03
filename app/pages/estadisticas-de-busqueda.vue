@@ -351,7 +351,7 @@
           </thead>
           <tbody>
             <tr v-for="item in demand.items" :key="item.query">
-              <td data-label="Consulta" class="gsc-subject">{{ item.query }}</td>
+              <td data-label="" class="gsc-subject">{{ item.query }}</td>
               <td data-label="Tema" class="text-caption">{{ item.topic }}</td>
               <td data-label="SERP">
                 <VChip size="x-small" variant="tonal" :color="scDemandColor(item.serp?.verdict)">
@@ -423,7 +423,7 @@
         </thead>
         <tbody>
           <tr v-for="row in familyEconomics" :key="row.bucket">
-            <td data-label="Familia">{{ row.bucket }}</td>
+            <td data-label="">{{ row.bucket }}</td>
             <td data-label="Impresiones" class="text-right">{{ formatNumber(row.impressions) }}</td>
             <td data-label="Clics" class="text-right">{{ formatNumber(row.clicks) }}</td>
             <td data-label="CTR" class="text-right" :class="ctrClass(row.ctr)">
@@ -469,7 +469,7 @@
         </thead>
         <tbody>
           <tr v-for="row in topPageTypes" :key="row.bucket">
-            <td data-label="Familia">{{ row.bucket }}</td>
+            <td data-label="">{{ row.bucket }}</td>
             <td data-label="URLs" class="text-right">{{ row.urls }}</td>
             <td data-label="Impresiones" class="text-right">{{ formatNumber(row.impressions) }}</td>
             <td data-label="Clics" class="text-right">{{ formatNumber(row.clicks) }}</td>

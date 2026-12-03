@@ -190,7 +190,7 @@
         </thead>
         <tbody>
           <tr v-for="p in EQUIFAX_PRODUCTS" :key="p.id">
-            <td data-label="Producto" class="font-weight-medium">{{ p.name }}</td>
+            <td data-label="" class="font-weight-medium">{{ p.name }}</td>
             <td data-label="Precio" class="text-right text-no-wrap">{{ p.price }}</td>
             <td data-label="Qué es">{{ p.note }}</td>
           </tr>
@@ -229,7 +229,7 @@
         </thead>
         <tbody>
           <tr v-for="c in BCU_RISK_CATEGORIES" :key="c.id">
-            <td data-label="Categoría" class="font-weight-bold text-no-wrap">{{ c.code }}</td>
+            <td data-label="" class="font-weight-bold text-no-wrap">{{ c.code }}</td>
             <td data-label="Definición del BCU">{{ c.definition }}</td>
           </tr>
         </tbody>

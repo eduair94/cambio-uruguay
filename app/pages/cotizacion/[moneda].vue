@@ -77,20 +77,17 @@
       <v-row class="mt-2">
         <v-col cols="12">
           <v-card variant="elevated">
-            <v-card-title class="d-flex align-center py-3">
+            <v-card-title class="d-flex align-center py-3 text-wrap">
               <v-icon start>mdi-table</v-icon>
               {{ $t('cotizacion.tableTitle', { currency: currencyName, prep }) }}
             </v-card-title>
 
-            <VDataTable
+            <DataTableTools
               v-if="quotes.length"
+              :noun="$i18n.locale === 'en' ? 'exchange houses' : 'casas'"
               :headers="headers"
               :items="quotes"
-              :mobile="smAndDown"
-              hide-default-footer
-              :items-per-page="-1"
               density="compact"
-              class="elevation-1"
               data-testid="cotizacion-quotes"
             >
               <template #item.name="{ item }">
@@ -130,11 +127,11 @@
                 <span class="d-sr-only">{{ actionsHeaderLabel(locale) }}</span>
               </template>
               <template #item.actions="{ item }">
-                <div class="d-flex ga-1 justify-end flex-wrap">
+                <div class="cu-table-actions">
                   <v-btn
                     :to="localePath(`/casa/${item.origin}`)"
-                    color="primary"
-                    variant="tonal"
+                    color="link"
+                    variant="text"
                     size="small"
                   >
                     <v-icon start size="small">mdi-bank</v-icon>
@@ -142,7 +139,7 @@
                   </v-btn>
                   <v-btn
                     :to="localePath(canonicalRoutePath(`/historico/${item.origin}/${code}`))"
-                    color="secondary"
+                    color="link"
                     variant="text"
                     size="small"
                   >
@@ -151,7 +148,7 @@
                   </v-btn>
                 </div>
               </template>
-            </VDataTable>
+            </DataTableTools>
 
             <!-- No quotes -->
             <v-card-text v-else class="text-center pa-8" data-testid="cotizacion-empty">
@@ -176,7 +173,7 @@
       <v-row v-if="context" class="mt-2">
         <v-col cols="12">
           <v-card variant="elevated">
-            <v-card-title class="d-flex align-center py-3">
+            <v-card-title class="d-flex align-center py-3 text-wrap">
               <v-icon start>mdi-information-outline</v-icon>
               {{ $t('cotizacion.aboutTitle', { currency: currencyName, prep }) }}
             </v-card-title>
@@ -191,7 +188,7 @@
       <v-row v-if="currencyFaqs.length" class="mt-2">
         <v-col cols="12">
           <v-card variant="elevated">
-            <v-card-title class="d-flex align-center py-3">
+            <v-card-title class="d-flex align-center py-3 text-wrap">
               <v-icon start>mdi-frequently-asked-questions</v-icon>
               {{ $t('cotizacion.faqTitle') }}
             </v-card-title>
@@ -213,7 +210,7 @@
       <v-row v-if="goldGrams.length" class="mt-2">
         <v-col cols="12">
           <v-card variant="elevated">
-            <v-card-title class="d-flex align-center py-3">
+            <v-card-title class="d-flex align-center py-3 text-wrap">
               <v-icon start>mdi-gold</v-icon>
               Precio del oro por gramo en Uruguay
             </v-card-title>
@@ -273,7 +270,7 @@
       <v-row v-if="fronteraLinks.length" class="mt-2">
         <v-col cols="12">
           <v-card variant="elevated">
-            <v-card-title class="d-flex align-center py-3">
+            <v-card-title class="d-flex align-center py-3 text-wrap">
               <v-icon start>mdi-bridge</v-icon>
               {{ $t('frontera.currencyLinksTitle', { currency: currencyName }) }}
             </v-card-title>
@@ -299,7 +296,7 @@
       <v-row v-if="relatedCurrencies.length" class="mt-2">
         <v-col cols="12">
           <v-card variant="elevated">
-            <v-card-title class="d-flex align-center py-3">
+            <v-card-title class="d-flex align-center py-3 text-wrap">
               <v-icon start>mdi-cash-multiple</v-icon>
               {{ $t('cotizacion.otherCurrencies') }}
             </v-card-title>
@@ -324,11 +321,9 @@
 </template>
 
 <script setup lang="ts">
-import { VDataTable } from 'vuetify/components'
 import { useSeoMeta } from '#imports'
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { useDisplay } from 'vuetify'
 import type { ExchangeRate } from '~/types/api'
 import {
   currencyContext,
@@ -363,7 +358,6 @@ definePageMeta({
 const { t, locale } = useI18n()
 const localePath = useLocalePath()
 const route = useRoute()
-const { smAndDown } = useDisplay()
 const { getProcessedExchangeData } = useApiService()
 
 // Resolved currency code for this slug (validated by the guard above; the `??`

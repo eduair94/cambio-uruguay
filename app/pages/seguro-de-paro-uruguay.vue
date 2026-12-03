@@ -283,7 +283,7 @@
           </thead>
           <tbody>
             <tr v-for="row in partialTable" :key="row.situation">
-              <td data-label="Situación">{{ row.situation }}</td>
+              <td data-label="">{{ row.situation }}</td>
               <td data-label="Cuánto cobrás">{{ row.amount }}</td>
               <td data-label="Tope" class="text-right">{{ formatUYU(row.cap) }}</td>
               <td data-label="Duración">{{ row.duration }}</td>

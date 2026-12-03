@@ -186,7 +186,7 @@ describe('celulares-uruguay/[modelo].vue seller links', () => {
   })
 
   it('does not nest the store link inside the external "Ver oferta" anchor', () => {
-    const sellerCellMatch = celularesSource.match(/<td data-label="Vendedor">([\s\S]*?)<\/td>/)
+    const sellerCellMatch = celularesSource.match(/<td data-label="(?:Vendedor)?">([\s\S]*?)<\/td>/)
     expect(sellerCellMatch).not.toBeNull()
     expect(sellerCellMatch![1]).toContain('<NuxtLink')
     expect(sellerCellMatch![1]).not.toMatch(/<a\s/)

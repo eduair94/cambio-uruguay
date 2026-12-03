@@ -502,11 +502,6 @@ useHead(() => ({
   font-weight: 400;
 }
 
-.pz-table-wrap {
-  border: 1px solid var(--pz-line);
-  border-radius: 12px;
-}
-
 /* Sólo las cifras y la etiqueta quedan en un renglón; el nombre de la casa parte donde haga
    falta, así la tabla entra en la pantalla. */
 .pz-table .pz-r,
@@ -600,11 +595,6 @@ useHead(() => ({
    (cu-mobile-cards): el nombre con su tipo, y debajo la compra y la venta con su rótulo. A 360 px
    las cuatro columnas medían 596 px en una pantalla de 326. */
 @media (max-width: 599.98px) {
-  .pz-table-wrap {
-    border: 0;
-    border-radius: 0;
-  }
-
   .pz-table.cu-mobile-cards tbody tr {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
@@ -613,13 +603,11 @@ useHead(() => ({
       'buy sell';
     column-gap: 16px;
     align-items: baseline;
-    margin-bottom: 8px;
-    padding: 4px 12px;
-    border-color: var(--pz-line);
+    row-gap: 8px;
+    padding: 12px 16px;
   }
 
   .pz-table.cu-mobile-cards tbody td {
-    border-bottom: 0 !important;
     text-align: start;
   }
 

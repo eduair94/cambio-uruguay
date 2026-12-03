@@ -299,7 +299,7 @@
           </thead>
           <tbody>
             <tr v-for="row in siblingRows" :key="row.key">
-              <td data-label="Vivienda">{{ row.label }}</td>
+              <td data-label="">{{ row.label }}</td>
               <td data-label="Viviendas" class="text-right">{{ marketCount(row.n) }}</td>
               <td data-label="Mediana" class="text-right">
                 {{ marketMoney(row.med, seriesCurrency) }}

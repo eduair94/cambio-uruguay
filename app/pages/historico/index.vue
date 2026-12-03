@@ -729,10 +729,6 @@ onMounted(() => {
   text-transform: none;
 }
 
-.v-data-table :deep(th) {
-  font-weight: 600 !important;
-}
-
 .v-avatar img {
   border-radius: 4px;
 }

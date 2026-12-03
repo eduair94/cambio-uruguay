@@ -111,7 +111,7 @@
         </thead>
         <tbody>
           <tr v-for="limit in FGCH_LIMITS" :key="limit.id">
-            <td data-label="Qué" class="font-weight-medium">{{ limit.label }}</td>
+            <td data-label="" class="font-weight-medium">{{ limit.label }}</td>
             <td data-label="Cuánto">{{ limit.value }}</td>
             <td data-label="Lo que publica la ANV" class="text-medium-emphasis">
               «{{ limit.quote }}»

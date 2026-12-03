@@ -268,13 +268,10 @@
       </p>
 
       <VCard variant="flat" class="clearing-card pa-4 pa-sm-5 mb-4">
-        <VDataTable
+        <DataTableTools
+          :tools="false"
           :headers="clearingHeaders"
           :items="clearingRows"
-          :items-per-page="-1"
-          :mobile="smAndDown"
-          hide-default-footer
-          density="comfortable"
           class="clearing-table"
         >
           <template #item.name="{ item }">
@@ -292,9 +289,9 @@
             </span>
           </template>
           <template #item.clearing="{ item }">
-            <span class="clearing-pill" :class="`clearing-pill--${item.clearing}`">
+            <VChip size="small" variant="tonal" :color="CLEARING_TONES[item.clearing]">
               {{ CLEARING_LABELS[item.clearing] }}
-            </span>
+            </VChip>
           </template>
           <template #item.teaSort="{ item }">
             {{ teaLabel(item) }}
@@ -302,7 +299,7 @@
           <template #item.clearingNote="{ item }">
             <span class="text-body-2">{{ item.clearingNote }}</span>
           </template>
-        </VDataTable>
+        </DataTableTools>
       </VCard>
 
       <VAlert type="warning" variant="tonal" density="comfortable" class="mb-4" icon="mdi-alert">
@@ -418,7 +415,7 @@
           </thead>
           <tbody>
             <tr v-for="c in BCU_CATEGORIES" :key="c.id">
-              <td data-label="Categoría" class="font-weight-bold">{{ c.id }}</td>
+              <td data-label="" class="font-weight-bold">{{ c.id }}</td>
               <td data-label="Qué es">{{ c.label }}</td>
               <td data-label="Atraso">{{ c.days }}</td>
             </tr>
@@ -721,10 +718,10 @@
 </template>
 
 <script setup lang="ts">
-import { VDataTable } from 'vuetify/components'
 import {
   BCU_LABELS,
   CLEARING_LABELS,
+  CLEARING_TONES,
   LENDER_TIERLIST,
   LOAN_DIM_IDS,
   LOAN_PROFILE_PRESETS,
@@ -745,10 +742,8 @@ import {
 import { monoStyle, monogram, readableOn } from '~/utils/brandColors'
 import type { FaqItem } from '~/utils/faqAnswers'
 import { BCU_CAPS, BCU_IN_FORCE_SINCE, type BcuCapRow } from '~/utils/cashAdvance'
-import { useDisplay } from 'vuetify'
 
 const localePath = useLocalePath()
-const { smAndDown } = useDisplay()
 
 // --- weekly refreshed facts (SSR, so the board Google sees is the fresh one) ---
 // The route returns null when the snapshot row is missing or Mongo is down; `mergeLenderFacts`
@@ -835,7 +830,7 @@ const clearingCount = computed(
 // with real numbers. The visible text still comes from `teaLabel()` via the item slot.
 const clearingHeaders = [
   { title: 'Prestamista', key: 'name', sortable: true },
-  { title: 'Política', key: 'clearing', sortable: true },
+  { title: 'Política', key: 'clearing', sortable: true, stack: 'prose' },
   { title: 'TEA publicada', key: 'teaSort', sortable: true },
   { title: 'Qué te van a pedir', key: 'clearingNote', sortable: false },
 ] as const
@@ -1564,31 +1559,6 @@ useHead(() => ({
 }
 
 /* Clearing table -------------------------------------------------------- */
-.clearing-pill {
-  display: inline-block;
-  padding: 2px 9px;
-  border-radius: 999px;
-  font-size: 0.75rem;
-  font-weight: 700;
-  white-space: nowrap;
-}
-
-.clearing-pill--si {
-  background: rgba(16, 185, 129, 0.16);
-  color: #059669;
-}
-
-.clearing-pill--parcial {
-  background: rgba(234, 179, 8, 0.18);
-  color: #a16207;
-}
-
-.clearing-pill--no,
-.clearing-pill--desconocido {
-  background: rgba(148, 163, 184, 0.2);
-  color: #64748b;
-}
-
 /* Fichas ---------------------------------------------------------------- */
 .section-heading {
   font-size: 1.25rem;
@@ -1758,9 +1728,6 @@ useHead(() => ({
 }
 
 .cat-table :deep(td),
-.cat-table :deep(th) {
-  font-size: 0.875rem;
-}
 
 /* FaqBlock ---------------------------------------------------------------
  * FaqBlock ships its own <VContainer><VRow><VCol cols="12" md="10" lg="8">, sized against the

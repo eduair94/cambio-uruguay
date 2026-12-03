@@ -131,7 +131,7 @@
                   :key="d.departamento"
                   :class="{ 'cv-dep-mvd': d.departamento === 'Montevideo' }"
                 >
-                  <td data-label="Departamento">{{ d.departamento }}</td>
+                  <td data-label="">{{ d.departamento }}</td>
                   <td data-label="Vigentes" class="text-right">{{ formatUYU(d.vigentes, 0) }}</td>
                   <td data-label="Nuevos" class="text-right">{{ formatUYU(d.nuevos, 0) }}</td>
                 </tr>

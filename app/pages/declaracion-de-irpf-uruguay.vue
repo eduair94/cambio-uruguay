@@ -131,7 +131,7 @@
         <VTable class="cu-mobile-cards" density="comfortable">
           <tbody>
             <tr v-for="f in IRPF_FORMS" :key="f.code">
-              <td data-label="Formulario" class="font-weight-medium form-code">{{ f.code }}</td>
+              <td data-label="" class="font-weight-medium form-code">{{ f.code }}</td>
               <td data-label="Para qué">{{ f.use }}</td>
             </tr>
           </tbody>
@@ -238,7 +238,7 @@
           </thead>
           <tbody>
             <tr v-for="ex in examples" :key="ex.id">
-              <td data-label="Caso" class="font-weight-medium">{{ ex.label }}</td>
+              <td data-label="" class="font-weight-medium">{{ ex.label }}</td>
               <td data-label="Impuesto de escala" class="text-right">
                 {{ formatUYU(ex.estimate.tax, 0) }}
               </td>

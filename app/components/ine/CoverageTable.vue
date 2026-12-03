@@ -128,28 +128,6 @@ const tableCount = computed(() => rows.value.reduce((n, op) => n + op.tables, 0)
   font-variant-numeric: tabular-nums;
 }
 
-.ine-dt__table {
-  border: 1px solid rgba(var(--v-border-color), 0.12);
-  border-radius: 12px;
-  overflow: hidden;
-  font-variant-numeric: tabular-nums;
-  background: rgb(var(--v-theme-surface));
-}
-
-.ine-dt__table :deep(th) {
-  font-size: 0.75rem !important;
-  font-weight: 700 !important;
-  letter-spacing: 0.0333em;
-  color: rgba(var(--v-theme-on-surface), 0.6) !important;
-  white-space: nowrap;
-}
-
-.ine-dt__table :deep(td) {
-  vertical-align: top;
-  padding-top: 12px !important;
-  padding-bottom: 12px !important;
-}
-
 .ine-dt__name {
   font-weight: 600;
 }
@@ -171,30 +149,5 @@ const tableCount = computed(() => rows.value.reduce((n, op) => n + op.tables, 0)
   margin: 0;
   padding: 16px 0;
   color: rgba(var(--v-theme-on-surface), 0.76);
-}
-
-/* Mobile rows: Vuetify's card mode, with the label column narrow so the value keeps the width. */
-.ine-dt__table :deep(.v-data-table__tr--mobile > td) {
-  padding-top: 4px !important;
-  padding-bottom: 4px !important;
-}
-
-.ine-dt__table :deep(.v-data-table__tr--mobile) {
-  border-bottom: 1px solid rgba(var(--v-border-color), 0.12);
-}
-
-.ine-dt__table :deep(.v-data-table__tr--mobile > td:first-child) {
-  padding-top: 12px !important;
-}
-
-.ine-dt__table :deep(.v-data-table__tr--mobile > td:last-child) {
-  padding-bottom: 12px !important;
-}
-/* Mobile card labels at the Label step, so the value leads. */
-.ine-dt__table :deep(.v-data-table__tr--mobile .v-data-table__td-title) {
-  font-size: 0.75rem;
-  font-weight: 700;
-  letter-spacing: 0.0333em;
-  color: rgba(var(--v-theme-on-surface), 0.6);
 }
 </style>

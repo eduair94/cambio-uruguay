@@ -49,7 +49,13 @@
         “no calculable”, y eso también es información: entrás sin poder comparar.
       </p>
 
-      <DataTableTools :headers="returnHeaders" :items="returnRows" class="cu-roomy">
+      <DataTableTools
+        :headers="returnHeaders"
+        noun="programas"
+        noun-gender="m"
+        :items="returnRows"
+        class="cu-roomy"
+      >
         <template #item.name="{ item: row }">
           <a :href="`#${row.id}`" class="benefits-anchor">{{ row.name }}</a>
           <div class="text-caption text-medium-emphasis">{{ row.operator }}</div>

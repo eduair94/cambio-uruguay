@@ -157,6 +157,7 @@
 
       <DataTableTools
         :headers="rankHeaders"
+        noun="vías"
         :items="ranking"
         :row-props="({ item }) => ({ class: { 'best-row': item === ranking[0] } })"
         class="cu-roomy rank-table mt-4"
@@ -198,7 +199,12 @@
         plata si viajan dos.
       </p>
 
-      <DataTableTools :headers="cardHeaders" :items="cardRoutes" class="cu-roomy cards-table">
+      <DataTableTools
+        :headers="cardHeaders"
+        noun="tarjetas"
+        :items="cardRoutes"
+        class="cu-roomy cards-table"
+      >
         <template #item.provider="{ item: route }">
           <div class="font-weight-bold">{{ route.provider }}</div>
           <div class="text-caption">{{ route.product }}</div>

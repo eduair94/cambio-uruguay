@@ -49,7 +49,7 @@
         </thead>
         <tbody>
           <tr v-for="rate in EMPLOYER_CESS" :key="rate.id">
-            <td data-label="Concepto">{{ rate.label }}</td>
+            <td data-label="">{{ rate.label }}</td>
             <td data-label="Tasa patronal" class="text-right font-weight-bold">
               {{ rate.display }}
             </td>
@@ -57,7 +57,7 @@
             <td data-label="Qué financia">{{ rate.what }}</td>
           </tr>
           <tr class="total-row">
-            <td data-label="Concepto" class="font-weight-bold">Total sobre el nominal</td>
+            <td data-label="" class="font-weight-bold">Total sobre el nominal</td>
             <td data-label="Tasa patronal" class="text-right font-weight-bold">
               {{ EMPLOYER_CESS_TOTAL_DISPLAY }}
             </td>

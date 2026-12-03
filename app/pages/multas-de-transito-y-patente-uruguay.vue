@@ -133,7 +133,7 @@
           </thead>
           <tbody>
             <tr v-for="r in PATENTE_RATES" :key="r.vehicle">
-              <td data-label="Categoría">{{ r.category }}</td>
+              <td data-label="">{{ r.category }}</td>
               <td data-label="Vehículo" class="font-weight-medium">{{ r.vehicle }}</td>
               <td data-label="Alícuota">{{ r.rate }}</td>
               <td data-label="Sobre qué" class="text-medium-emphasis">{{ r.base }}</td>
@@ -165,7 +165,7 @@
               </thead>
               <tbody>
                 <tr v-for="b in PATENTE_FIXED_BANDS" :key="b.years">
-                  <td data-label="Modelo">{{ b.years }}</td>
+                  <td data-label="">{{ b.years }}</td>
                   <td data-label="Patente anual" class="font-weight-medium">{{ b.amount }}</td>
                 </tr>
               </tbody>
@@ -275,7 +275,7 @@
           </thead>
           <tbody>
             <tr v-for="c in PATENTE_PAYMENT_CHANNELS" :key="c.label">
-              <td data-label="Canal" class="font-weight-medium">{{ c.label }}</td>
+              <td data-label="" class="font-weight-medium">{{ c.label }}</td>
               <td data-label="Cómo" class="text-medium-emphasis">{{ c.detail }}</td>
             </tr>
           </tbody>
@@ -304,7 +304,7 @@
           </thead>
           <tbody>
             <tr v-for="r in motoRates" :key="r.vehicle">
-              <td data-label="Moto" class="font-weight-medium">{{ r.vehicle }}</td>
+              <td data-label="" class="font-weight-medium">{{ r.vehicle }}</td>
               <td data-label="Alícuota">{{ r.rate }}</td>
               <td data-label="Sobre qué" class="text-medium-emphasis">{{ r.base }}</td>
             </tr>

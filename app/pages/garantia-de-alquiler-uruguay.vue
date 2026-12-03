@@ -70,7 +70,7 @@
         </thead>
         <tbody>
           <tr v-for="o in GUARANTEE_OPTIONS" :key="o.id">
-            <td data-label="Opción" class="font-weight-medium">
+            <td data-label="" class="font-weight-medium">
               {{ o.name }}
               <div class="text-caption text-medium-emphasis">{{ issuerLabel(o.issuer) }}</div>
             </td>

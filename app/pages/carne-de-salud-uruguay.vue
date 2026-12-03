@@ -141,9 +141,7 @@
           </thead>
           <tbody>
             <tr>
-              <td data-label="Documento" class="font-weight-medium">
-                Constancia de Control en Salud
-              </td>
+              <td data-label="" class="font-weight-medium">Constancia de Control en Salud</td>
               <td data-label="Vigencia">{{ MAX_VALIDITY_MONTHS }} meses como máximo</td>
               <td data-label="Letra chica" class="cu-cell-prose text-medium-emphasis">
                 Es un techo, no un plazo garantizado: puede durar menos según la edad y las
@@ -151,7 +149,7 @@
               </td>
             </tr>
             <tr>
-              <td data-label="Documento" class="font-weight-medium">Constancia provisoria</td>
+              <td data-label="" class="font-weight-medium">Constancia provisoria</td>
               <td data-label="Vigencia">{{ PROVISIONAL_VALIDITY_MONTHS }} meses</td>
               <td data-label="Letra chica" class="cu-cell-prose text-medium-emphasis">
                 Si la emite una institución que no es tu prestador, no te puede dar provisorias

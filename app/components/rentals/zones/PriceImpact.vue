@@ -164,20 +164,17 @@
           <VExpansionPanelText>
             <!-- Una fila por barrio: tabla de registros. En el teléfono cada barrio se apila con sus
              rótulos, y en pantallas anchas se ordena por cualquier columna. -->
-            <VDataTable
+            <DataTableTools
+              :tools="false"
               :headers="zoneHeaders"
               :items="sortedPoints"
-              item-value="zone"
-              :items-per-page="-1"
-              :mobile="smAndDown"
-              hide-default-footer
               density="compact"
               class="zones-table"
             >
               <template #item.x="{ item }">{{ decimal(item.x, 1) }}</template>
               <template #item.y="{ item }">$ {{ number(item.y) }}</template>
               <template #item.n="{ item }">{{ number(item.n) }}</template>
-            </VDataTable>
+            </DataTableTools>
           </VExpansionPanelText>
         </VExpansionPanel>
       </VExpansionPanels>
@@ -187,8 +184,6 @@
 </template>
 
 <script setup lang="ts">
-import { useDisplay } from 'vuetify'
-import { VDataTable } from 'vuetify/components'
 import type { RentalImpactAttribute, RentalZoneImpact } from '~/utils/rentalZoneTypes'
 import { rentalZoneImpactMessages } from '~/utils/rentalZoneImpactMessages'
 
@@ -232,7 +227,6 @@ const points = computed<Point[]>(() =>
   }))
 )
 const sortedPoints = computed(() => [...points.value].sort((a, b) => b.y - a.y))
-const { smAndDown } = useDisplay()
 /** La tabla de barrios: las columnas llevan el número crudo, así que ordenan como números. */
 const zoneHeaders = computed(() => [
   { title: t('zone'), key: 'name' },

@@ -25,7 +25,7 @@
           :class="{ 'wl-row-best': i === 0 }"
           data-testid="wl-card-row"
         >
-          <td data-label="Tarjeta">
+          <td data-label="">
             <div class="wl-card-cell">
               <span class="wl-card-name">{{ item.card.name }}</span>
               <VChip

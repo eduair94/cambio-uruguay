@@ -81,7 +81,7 @@
         </thead>
         <tbody>
           <tr v-for="f in FINES" :key="f.who">
-            <td data-label="Quién" class="font-weight-medium" style="min-width: 220px">
+            <td data-label="" class="font-weight-medium" style="min-width: 220px">
               {{ f.who }}
               <div class="text-caption text-medium-emphasis">{{ f.note }}</div>
             </td>

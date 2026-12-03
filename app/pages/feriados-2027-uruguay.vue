@@ -150,7 +150,7 @@
         </thead>
         <tbody>
           <tr v-for="fila in calendario" :key="fila.key">
-            <td data-label="Feriado">
+            <td data-label="">
               <span class="font-weight-medium">{{ fila.nombre }}</span>
               <span v-if="fila.declarada" class="d-block text-caption text-medium-emphasis mt-1">
                 La ley lo declara el {{ formatoLargo(fila.declarada) }}; {{ explicacion(fila) }}

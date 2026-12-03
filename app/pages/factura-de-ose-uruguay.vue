@@ -66,7 +66,7 @@ depende de vos.
           </thead>
           <tbody>
             <tr v-for="c in components" :key="`${c.servicio}-${c.concepto}`">
-              <td data-label="Servicio">{{ c.servicio }}</td>
+              <td data-label="">{{ c.servicio }}</td>
               <td data-label="Concepto">
                 <strong>{{ c.concepto }}</strong>
               </td>

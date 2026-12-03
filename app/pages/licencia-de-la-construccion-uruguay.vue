@@ -231,14 +231,14 @@
               </thead>
               <tbody>
                 <tr v-for="component in aucComponents" :key="component.id">
-                  <td data-label="Componente">
+                  <td data-label="">
                     <strong>{{ component.label }}</strong>
                   </td>
                   <td data-label="Tasa">{{ formatRate(component.rate) }} %</td>
                   <td data-label="Qué financia">{{ component.detail }}</td>
                 </tr>
                 <tr class="constr-total">
-                  <td data-label="Componente"><strong>Total</strong></td>
+                  <td data-label=""><strong>Total</strong></td>
                   <td data-label="Tasa">
                     <strong>{{ formatRate(AUC_TOTAL_RATE) }} %</strong>
                   </td>

@@ -495,7 +495,7 @@
               </thead>
               <tbody>
                 <tr v-for="row in usuryRows" :key="row.id">
-                  <td data-label="Préstamo">{{ row.segment }}</td>
+                  <td data-label="">{{ row.segment }}</td>
                   <td data-label="Plazo">{{ row.plazo }}</td>
                   <td data-label="Tope legal">
                     <strong>{{ retireePct(row.capPct) }}</strong>

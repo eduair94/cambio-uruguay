@@ -122,7 +122,7 @@
               <VTable density="comfortable" class="cu-mobile-cards ledger">
                 <tbody>
                   <tr>
-                    <td data-label="Concepto">
+                    <td data-label="">
                       Diferencia de pizarra
                       <span class="cu-hint d-block">
                         {{ money(viaBuy) }} −
@@ -135,7 +135,7 @@
                     </td>
                   </tr>
                   <tr>
-                    <td data-label="Concepto">
+                    <td data-label="">
                       Ida: {{ homeLabel }} → {{ viaLabel }}, en dólares
                       <span class="cu-hint d-block">{{
                         route.outbound.quote || 'sin tarifario publicado'
@@ -146,14 +146,14 @@
                     </td>
                   </tr>
                   <tr v-if="route.ret">
-                    <td data-label="Concepto">
+                    <td data-label="">
                       Vuelta: {{ viaLabel }} → {{ homeLabel }}, en pesos
                       <span class="cu-hint d-block">{{ route.ret.quote }}</span>
                     </td>
                     <td data-label="Importe" class="text-right num">{{ feeText(route.ret) }}</td>
                   </tr>
                   <tr v-else>
-                    <td data-label="Concepto">
+                    <td data-label="">
                       Vuelta
                       <span class="cu-hint d-block">
                         Los pesos se gastan desde {{ viaLabel }}: esta comisión no existe.
@@ -162,7 +162,7 @@
                     <td data-label="Importe" class="text-right num">—</td>
                   </tr>
                   <tr class="total-row">
-                    <td data-label="Concepto"><strong>Te queda</strong></td>
+                    <td data-label=""><strong>Te queda</strong></td>
                     <td data-label="Importe" class="text-right num">
                       <strong :class="route.netUyu > 0 ? 'text-success' : 'text-error'">
                         {{ homeBuy === null ? 'sin dato' : formatUYU(route.netUyu) }}
@@ -264,7 +264,7 @@
               :class="{ 'is-picked': row.origin === via }"
               @click="onRankingRowClick($event, row.origin)"
             >
-              <td data-label="Destino">
+              <td data-label="">
                 <VBtn
                   variant="text"
                   size="small"
@@ -365,7 +365,7 @@
         escrita a mano: si la institución mueve el corte, el número de acá se mueve con él.
       </p>
       <div class="table-scroll">
-        <DataTableTools :headers="cliffHeaders" :items="cliffs">
+        <DataTableTools :headers="cliffHeaders" noun="saltos" noun-gender="m" :items="cliffs">
           <template #item.below="{ item: c }">
             <!-- Sin decimales: es el borde de una banda del tarifario, no un importe cobrado. -->
             {{ formatUYU(c.below, 0) }}

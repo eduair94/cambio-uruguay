@@ -118,7 +118,12 @@
           <section id="horarios" class="mb-8">
             <h2 class="text-h5 font-weight-bold mb-3">Hasta qué hora se puede hacer ruido</h2>
             <p class="text-body-1 noise-prose mb-3">{{ hoursAnswer }}</p>
-            <DataTableTools :headers="hourRuleHeaders" :items="hourRules" class="noise-table" />
+            <DataTableTools
+              :headers="hourRuleHeaders"
+              noun="reglas"
+              :items="hourRules"
+              class="noise-table"
+            />
             <p class="text-body-2 text-medium-emphasis mt-3 mb-0">
               En Maldonado los niveles son los del ruido de fondo aceptable, con una tolerancia
               máxima del 10 %, y la regla de diciembre a febrero rige en el conurbano
@@ -291,7 +296,12 @@
                 el valor de la UR del día</NuxtLink
               >.
             </p>
-            <DataTableTools :headers="fineHeaders" :items="fines" class="noise-table" />
+            <DataTableTools
+              :headers="fineHeaders"
+              noun="multas"
+              :items="fines"
+              class="noise-table"
+            />
             <p class="text-body-2 text-medium-emphasis mt-3 mb-0">
               Montevideo: Régimen Punitivo Departamental, art. 10, y Digesto, art. D.2014.1 para el
               ruido de bailes, espectáculos o reuniones que llega a las viviendas vecinas (arts.

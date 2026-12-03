@@ -850,13 +850,6 @@ useHead(() => ({
 }
 
 /* coverage table */
-.coverage-table :deep(th) {
-  font-family: 'SFMono-Regular', ui-monospace, Consolas, monospace;
-  font-size: 10.5px !important;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: rgba(var(--v-theme-on-surface), 0.5) !important;
-}
 .coverage-row {
   cursor: pointer;
 }

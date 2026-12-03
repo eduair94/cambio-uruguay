@@ -93,7 +93,7 @@
           </thead>
           <tbody>
             <tr v-for="row in bankRows" :key="row.bankId">
-              <td data-label="Emisor">
+              <td data-label="">
                 <span class="bank-dot mr-2" :style="{ background: row.color }" />
                 <NuxtLink v-if="row.to" :to="row.to">{{ row.bankName }}</NuxtLink>
                 <span v-else>{{ row.bankName }}</span>
