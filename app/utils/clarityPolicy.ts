@@ -37,6 +37,7 @@ export const CLARITY_EXCLUDED_ROUTES: readonly string[] = Object.freeze([
   '/asistente-ia',
   '/opinion-alquileres',
   '/opiniones-alquileres',
+  '/opinion-detallada',
   '/contactos-comerciales',
   '/oportunidades-reddit',
   '/offline',

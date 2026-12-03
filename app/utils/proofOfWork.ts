@@ -69,3 +69,82 @@ export async function solveChallenge(
   }
   return null
 }
+
+/**
+ * The reason a failed `$fetch` carries: the status text, and the JSON body's `statusMessage` that
+ * h3 also sends — over HTTP/2 there is no status text, so the body is the one that survives.
+ */
+export function requestErrorReasons(error: unknown): string[] {
+  const e = error as {
+    statusMessage?: unknown
+    data?: { statusMessage?: unknown; message?: unknown }
+  } | null
+  return [e?.data?.statusMessage, e?.data?.message, e?.statusMessage]
+    .map(value => (typeof value === 'string' ? value : ''))
+    .filter(Boolean)
+}
+
+/** Whether a failed request was refused by the bot check (`403 bot-check:<motivo>`). */
+export const isBotCheckError = (error: unknown): boolean =>
+  requestErrorReasons(error).some(reason => reason.startsWith('bot-check'))
+
+export interface ProofSession {
+  /** Starts solving a challenge now (on the first focus in the form), if none is in flight. */
+  prepare(): void
+  /**
+   * Sends with a solved proof, waiting out POW_MIN_AGE_MS if the form was quick. A proof the
+   * server refuses (expired or already used: the page stayed open) is replaced once and the
+   * request sent again.
+   */
+  send<T>(post: (pow: PowSolution) => Promise<T>): Promise<T>
+  /** Forgets the current proof: the next send asks for a new one. */
+  reset(): void
+}
+
+/**
+ * The client side of a form guarded by the proof of work, shared by every public form that uses it
+ * (the guest rate alert, the detailed site review). `fetchChallenge` is the page's own `$fetch` of
+ * /api/pow/challenge, so this file stays free of Nuxt.
+ */
+export function createProofSession(
+  fetchChallenge: () => Promise<PowChallenge>,
+  signal?: AbortSignal
+): ProofSession {
+  let proof: { solution: Promise<PowSolution | null>; fetchedAt: number } | null = null
+  const fresh = () => {
+    const fetchedAt = Date.now()
+    const solution = fetchChallenge()
+      .then(challenge => solveChallenge(challenge, signal))
+      .catch(() => null)
+    return { solution, fetchedAt }
+  }
+  const attempt = async <T>(
+    current: NonNullable<typeof proof>,
+    post: (pow: PowSolution) => Promise<T>
+  ) => {
+    const pow = await current.solution
+    if (!pow) throw Object.assign(new Error('no proof'), { statusMessage: 'bot-check:unsolved' })
+    // The server refuses a proof younger than POW_MIN_AGE_MS: with a margin for the clock.
+    const wait = current.fetchedAt + POW_MIN_AGE_MS + 300 - Date.now()
+    if (wait > 0) await new Promise(resolve => setTimeout(resolve, wait))
+    return post(pow)
+  }
+  return {
+    prepare() {
+      proof ??= fresh()
+    },
+    async send(post) {
+      proof ??= fresh()
+      try {
+        return await attempt(proof, post)
+      } catch (error) {
+        if (!isBotCheckError(error)) throw error
+        proof = fresh()
+        return await attempt(proof, post)
+      }
+    },
+    reset() {
+      proof = null
+    },
+  }
+}

@@ -49,6 +49,7 @@ const OWN_QUESTION = [
   '/alquileres',
   '/opinion-alquileres',
   '/opiniones-alquileres',
+  '/opinion-detallada',
   '/contactos-comerciales',
   '/contacto',
   '/estadisticas-de-busqueda',
