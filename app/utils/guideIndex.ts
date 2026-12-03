@@ -18,6 +18,8 @@ export const GUIDE_ORDER_MAX_AGE_DAYS = 3
 export const GUIDE_SEARCH_MAX = 60
 /** How many guides the "new and updated" block shows. */
 export const GUIDE_NEWEST = 3
+/** How many guides the "most read" block at the foot of a guide shows. */
+export const GUIDE_MOST_READ = 4
 
 export type GuideSort = 'leidas' | 'recientes'
 
@@ -95,6 +97,36 @@ export function guideReadOrder(doc: unknown, nowMs: number): GuideReadOrder {
     ...new Set(guideOrder.filter((s): s is string => typeof s === 'string' && SLUG.test(s))),
   ]
   return order.length ? { asOf, order } : NO_READ_ORDER
+}
+
+/** What `/api/guides-most-read` returns: the block at the foot of a guide. */
+export interface GuideMostRead {
+  rows: GuideIndexRow[]
+  /** How many guides the catalogue has, for "see all N guides". */
+  total: number
+}
+
+export const NO_MOST_READ: GuideMostRead = Object.freeze({ rows: [], total: 0 }) as GuideMostRead
+
+/**
+ * The first `limit` guides of the read order, without the one being read. No read order, no
+ * rows: the block is a ranking, and a list by date under that title would be a lie.
+ */
+export function mostReadGuideRows(
+  rows: readonly GuideIndexRow[],
+  order: readonly string[],
+  exclude: string,
+  limit: number
+): GuideIndexRow[] {
+  const bySlug = new Map(rows.map(row => [row.slug, row]))
+  const out: GuideIndexRow[] = []
+  for (const slug of order) {
+    if (out.length >= limit) break
+    if (slug === exclude) continue
+    const row = bySlug.get(slug)
+    if (row) out.push(row)
+  }
+  return out
 }
 
 /** The themes of the filter: one per hub, most guides first, then by label. */

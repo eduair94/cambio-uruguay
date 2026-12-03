@@ -141,7 +141,6 @@ describe('routeRules cache-control', () => {
   // Un cambio accidental de TTL no rompe nada y no lo ve nadie: se fija acá por familia.
   // Los tres idiomas y las dos formas (índice pelado y `/**`) tienen que decir lo mismo.
   it.each([
-    ['guias', 86400],
     ['comparativas', 86400],
     ['glosario', 86400],
     ['importar', 86400],
@@ -155,6 +154,17 @@ describe('routeRules cache-control', () => {
       for (const route of [`${locale}/${family}`, `${locale}/${family}/**`]) {
         expect(rules.get(route), route).toMatch(new RegExp(`(?:^|[\\s,])s-maxage=${ttl}(?:,|$)`))
       }
+    }
+  })
+
+  // The guides are editorial (a day); their index is not: it is ordered by a read count that the
+  // analytics job republishes daily, and a copy cached for a day right after a deploy showed the
+  // by-date fallback until the next one (2026-12-03).
+  it('edge-caches each guide for a day and the guides index for an hour, in every locale', () => {
+    const rules = cacheControlByRoute()
+    for (const locale of ['', '/en', '/pt']) {
+      expect(rules.get(`${locale}/guias/**`), locale).toMatch(/(?:^|[\s,])s-maxage=86400(?:,|$)/)
+      expect(rules.get(`${locale}/guias`), locale).toMatch(/(?:^|[\s,])s-maxage=3600(?:,|$)/)
     }
   })
 
