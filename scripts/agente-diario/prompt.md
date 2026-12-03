@@ -42,9 +42,11 @@ No hagas cambios de forma sobre texto que ya contesta. Si nada lo justifica, no 
 
 Las dependencias ya están instaladas (no corras `npm ci`).
 
-- `app/`: `npx eslint <tus archivos>` y `npx vitest run` ENTERO. `npm run typecheck` está roto.
-- Raíz, si tocaste `classes/`, `tests/` o el libro: `npx vitest run` y `npx tsc -p tsconfig.production.json --noEmit` (el único error esperado es `./sheet_key.json`).
+- `app/`: `npx eslint <tus archivos>` y `npx vitest run --testTimeout=90000` ENTERO. `npm run typecheck` está roto.
+- Raíz, si tocaste `classes/`, `tests/` o el libro: `npx vitest run --testTimeout=90000` y `npx tsc -p tsconfig.production.json --noEmit` (el único error esperado es `./sheet_key.json`).
 - Si cambiaste algo que se ve: levantá `npx nuxt dev --host 127.0.0.1 --port 3399` en `app/` en segundo plano, abrí la página con el navegador (`mcp__navegador__*`) a 360 px y a 1280 px, mirá la captura y la consola, y **bajá el servidor antes de terminar**. Sin base de datos los directorios salen vacíos: eso es esperado y no es tu defecto.
+
+Esta máquina es Windows, tiene cuatro hilos y los comparte: la suite tarda unos 15 minutos y algún test puede fallar por tiempo o por el sistema (`deployBuildFingerprint` necesita Linux). Ante un rojo en algo que no tocaste, corré ese archivo solo; si falla igual con tu cambio guardado en `git stash`, no es tuyo: seguí y nombralo en el PR. La autoridad es el CI.
 
 Si algo queda en rojo y no lo podés arreglar, deshacé ese cambio. No entregues nada con tests en rojo.
 
