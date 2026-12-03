@@ -42,6 +42,17 @@ el ranking por hogar admite ~10 consultas por minuto.
 - `GET /api/cars/ficha/<key>`, `GET /api/cars/market/<marca-modelo>`.
 - `GET /api/car-opportunities`, `GET /api/car-risks?category=`, `GET /api/car-report`.
 
+## Computadoras usadas
+
+- `GET /api/computadoras` — `q` (título), `tipo` (notebook, desktop, all-in-one, mini-pc, gpu, cpu, ram, storage,
+  motherboard, psu, combo, piezas), `marcaEquipo`, `marca` (intel, amd, apple), `familia` (core-i5, ryzen-7…),
+  `procesador` (`cpu:i7-8700`), `placa` (`gpu:rtx-3060`), `dedicada=1`, `vramMin` (4, 6, 8, 12), `ramMin` (4, 6, 8, 12,
+  16, 24, 32, 48, 64), `ramTipo`, `ssd=1`, `discoMin` (256, 512, 1000), `cpuAnio` (2015, 2018, 2020, 2022, 2024),
+  `precioMinUsd`/`precioMaxUsd` (dólares ENTEROS), `departamento`, `fuente`, `sinFallas=1`, `oportunidad=1`,
+  `dias` (1, 3, 7, 30), `orden` (recientes, precio_asc, precio_desc, relacion, ahorro, ram, cpu_nuevo, disco), `pagina`.
+  Un valor fuera de esos escalones se ignora sin avisar.
+- `GET /api/computadoras/aviso/<slug>`, `GET /api/computadoras/oportunidades`, `GET /api/computadoras/componentes`.
+
 ## Productos
 
 - `GET /api/phones`, `GET /api/chairs`, `GET /api/equipar`,
@@ -60,4 +71,5 @@ el ranking por hogar admite ~10 consultas por minuto.
 - Ficha de alquiler: `https://cambio-uruguay.com/alquileres/<key>`
 - Búsqueda de alquiler: `https://cambio-uruguay.com/alquileres-uruguay?<mismos parámetros>`
 - Ficha de auto: `https://cambio-uruguay.com/autos-usados-uruguay/<key>`
+- Ficha de computadora: `https://cambio-uruguay.com/computadoras-usadas-uruguay/aviso/<slug>`
 - Modelo: `https://cambio-uruguay.com/autos-usados-uruguay/precios/<marca-modelo>`

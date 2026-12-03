@@ -68,6 +68,8 @@ FAMILY: Sólo español, como autos y motos: el canonical es literal, sin prefijo
       </VBtn>
     </div>
 
+    <AssistantCta topic="computadoras" :filters="chips.map(chip => chip.label)" class="mb-6" />
+
     <!-- El relevamiento arranca: la página existe antes que el primer dato y lo dice, en vez de
          parecer un mercado vacío. -->
     <VAlert

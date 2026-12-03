@@ -109,8 +109,8 @@
 
     <h2 class="text-h6 font-weight-bold mb-2">Sólo lo que usás</h2>
     <p class="text-body-2 mb-3" style="max-width: 68ch">
-      La dirección de arriba trae las {{ toolCount }} herramientas. Si tu asistente se confunde con
-      tantas, conectá sólo la parte que te sirve:
+      La dirección de arriba trae las {{ AI_TOOL_COUNT }} herramientas. Si tu asistente se confunde
+      con tantas, conectá sólo la parte que te sirve:
     </p>
     <VTable density="compact" class="cu-mobile-cards mb-6">
       <thead>
@@ -226,6 +226,7 @@
 import {
   AI_CONNECTORS,
   AI_PROMPT_EXAMPLES,
+  AI_TOOL_COUNT,
   AI_TOOLSETS,
   MCP_ENDPOINT,
   SKILL_SOURCE_URL,
@@ -241,7 +242,6 @@ const exampleGroups = AI_TOOLSETS.filter(set => set.id !== 'cambio').map(set => 
   summary: set.summary,
   examples: AI_PROMPT_EXAMPLES.filter(example => example.vertical === set.id).map(e => e.text),
 }))
-const toolCount = AI_TOOLSETS.reduce((sum, set) => sum + set.tools.length, 0)
 
 const copied = ref('')
 let timer: ReturnType<typeof setTimeout> | undefined

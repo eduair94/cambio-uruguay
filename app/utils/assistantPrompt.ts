@@ -18,6 +18,8 @@ export const ASSISTANT_TOPICS = [
   'autos',
   'oportunidadesAutos',
   'motos',
+  'computadoras',
+  'oportunidadesComputadoras',
   'equipar',
   'celulares',
   'sillas',

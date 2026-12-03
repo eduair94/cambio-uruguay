@@ -17,7 +17,7 @@ Key pages: [comparador](https://cambio-uruguay.com) · [conversor](https://cambi
 
 ## MCP server for AI assistants
 
-34 read-only tools (exchange rates, rentals, used cars, prices, site guides, INE statistics) in any
+39 read-only tools (exchange rates, rentals, used cars, used computers, prices, site guides, INE statistics) in any
 [Model Context Protocol](https://modelcontextprotocol.io) client. Use the hosted server, no key:
 
 ```bash
@@ -25,7 +25,7 @@ claude mcp add --transport http cambio-uruguay https://mcp.cambio-uruguay.com/mc
 ```
 
 Other clients: point them to `https://mcp.cambio-uruguay.com/mcp` (Streamable HTTP), or run it locally
-over stdio with `npx -y cambio-uruguay-mcp` (same 34 tools). See
+over stdio with `npx -y cambio-uruguay-mcp` (same 39 tools). See
 [mcp/README.md](./mcp/README.md) and [/buscar-con-ia](https://cambio-uruguay.com/buscar-con-ia).
 
 ## Agent Skill

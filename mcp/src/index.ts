@@ -45,7 +45,7 @@ async function runHttp(): Promise<void> {
       res.end(JSON.stringify({ status: "ok", api: API_BASE_URL, site: SITE_BASE_URL, toolsets: parseToolsets("") }));
       return;
     }
-    // /mcp = every toolset; /mcp/alquileres, /mcp/autos, /mcp/productos, /mcp/cambio = one.
+    // /mcp = every toolset; /mcp/alquileres, /mcp/autos, /mcp/computadoras, /mcp/productos, /mcp/cambio = one.
     const toolsets = toolsetsFromUrl(url);
     if (!toolsets) {
       res.writeHead(404).end("Not found");

@@ -7,6 +7,11 @@ tiendas de informática) y el precio usado (las piezas sueltas del mismo directo
 `currency-computadoras` (diaria) y `currency-computadoras-hourly` (`sync_computadoras.ts --fast`).
 Diseño: `docs/superpowers/specs/2026-11-23-computadoras-usadas-design.md`.
 
+**Asistente con IA (3/12/2026):** el toolset `computadoras` del MCP (`mcp/src/computers/`,
+`https://mcp.cambio-uruguay.com/mcp/computadoras`) lee `/api/computadoras*` y recomienda según el uso y el
+presupuesto; `/asistente-ia` dibuja sus resultados como tarjetas y las páginas de la familia enlazan con
+`AssistantCta`. Cambiar la forma de esas rutas rompe el MCP sin romper la página: `cd mcp && npm run smoke`.
+
 ## Fuentes (medido el 23/11/2026)
 
 | fuente | qué aporta | cómo se lee |
