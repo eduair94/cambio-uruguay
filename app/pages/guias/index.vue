@@ -311,7 +311,9 @@ const formatDate = (value: string, options: Intl.DateTimeFormatOptions): string 
     ...options,
   })
 const shortDate = (iso: string) =>
-  formatDate(iso, { year: 'numeric', month: 'short', day: 'numeric' })
+  // The long month, not the short one: abbreviations differ between the server's ICU and each
+  // browser's ("dic" / "dic."), and the row would change under the reader on hydration.
+  formatDate(iso, { year: 'numeric', month: 'long', day: 'numeric' })
 const longDate = (iso: string) => formatDate(iso, { month: 'long', day: 'numeric' })
 const monthLabel = (month: string) => {
   const label = formatDate(`${month}-01`, { month: 'long', year: 'numeric' })
@@ -441,6 +443,13 @@ useHead({
 
 .gi-themes :deep(.v-slide-group__content) {
   justify-content: center;
+}
+
+/* The chosen theme is a filled chip with white text. Vuetify lays a state overlay in the text's
+   colour over a chip that is selected, hovered and focused at once (the moment after a click),
+   which washed the fill to a pale blue the white label could not be read on. */
+.gi-themes :deep(.v-chip--variant-flat .v-chip__overlay) {
+  opacity: 0;
 }
 
 .gi-chip-n {
