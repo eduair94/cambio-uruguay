@@ -10,11 +10,8 @@ URL y la página vuelve a pedir el listado.
     <div class="emp-dir__search">
       <VTextField
         v-model="q"
-        :label="
-          rubro
-            ? `Buscar en ${rubroInfo?.label.toLowerCase()}`
-            : 'Buscar: tortas, mates, velas, Pocitos…'
-        "
+        :label="rubro ? `Buscar en ${rubroInfo?.label.toLowerCase()}` : 'Buscar'"
+        placeholder="Tortas, mates, velas, Pocitos…"
         prepend-inner-icon="mdi-magnify"
         density="comfortable"
         variant="outlined"

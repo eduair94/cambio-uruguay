@@ -204,9 +204,6 @@ const followers = computed(() => (props.compact ? null : followersLabel(props.it
 }
 /* En la grilla de a dos (163 px por tarjeta) el nombre va a todo el ancho, con dos renglones
    reservados para que las filas queden parejas; uno más largo se lee entero. */
-.emp-card--compact .emp-card__who {
-  grid-template-columns: minmax(0, 1fr) 44px;
-}
 .emp-card--compact .emp-card__names {
   display: contents;
 }
@@ -217,6 +214,18 @@ const followers = computed(() => (props.compact ? null : followersLabel(props.it
 }
 .emp-card--compact .emp-card__body {
   padding: 12px;
+}
+/* El botón de Instagram va sobre la foto: así el @ de la cuenta tiene el ancho entero. */
+.emp-card--compact .emp-card__ig {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  margin: 0;
+  background: rgb(var(--v-theme-surface));
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.24);
+}
+.emp-card--compact .emp-card__who {
+  grid-template-columns: minmax(0, 1fr);
 }
 .emp-card--compact .emp-card__handle {
   white-space: normal;
