@@ -38,7 +38,7 @@ export function useRecentSearches(id: string) {
     }
   }
 
-  /** La búsqueda que se acaba de ver: pasa adelante, sin repetirse. */
+  /** La búsqueda que se acaba de ver: pasa adelante, sin repetirse ni dejar sus pasos. */
   function remember(entry: Omit<RecentSearch, 'at'>) {
     if (!import.meta.client) return
     read()
@@ -56,6 +56,12 @@ export function useRecentSearches(id: string) {
     write()
   }
 
+  /** Deshacer un borrado: la lista vuelve a ser la de antes. */
+  function restore(list: readonly RecentSearch[]) {
+    items.value = [...list]
+    write()
+  }
+
   // Otra pestaña del mismo sitio buscó algo: esta lista lo muestra sin recargar.
   function onStorage(event: StorageEvent) {
     if (event.key === storageKey || event.key === null) read()
@@ -67,5 +73,5 @@ export function useRecentSearches(id: string) {
   })
   onBeforeUnmount(() => window.removeEventListener('storage', onStorage))
 
-  return { items: readonly(items), now: readonly(now), remember, forget, clear }
+  return { items: readonly(items), now: readonly(now), remember, forget, clear, restore }
 }

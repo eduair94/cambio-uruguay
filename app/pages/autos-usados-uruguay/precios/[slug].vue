@@ -77,6 +77,13 @@
         <CarsPatenteTable :years="data.market.patentes" />
       </section>
 
+      <CarsRecalls
+        v-if="data.care?.recalls.length"
+        :recalls="data.care.recalls"
+        :name="name"
+        class="mb-8"
+      />
+
       <section v-if="data.market.rows.length" class="mb-8">
         <h2 class="text-h6 mb-2">Precio por año y versión</h2>
         <CarsMarketTable

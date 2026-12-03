@@ -7,6 +7,7 @@ import type { PublicCarMarketSnapshot } from '../../../../utils/carsPublic'
 import { CarCatalogModel } from '../../../models/CarCatalog'
 import {
   carListingProjection,
+  loadCarCare,
   loadCarCatalogMeta,
   loadCarMarket,
   loadCarModelInfo,
@@ -32,7 +33,7 @@ export default defineEventHandler(async event => {
     })
   }
   if (!market) throw createError({ statusCode: 404, statusMessage: 'Model not found' })
-  const [listings, opportunities, modelInfo] = await Promise.all([
+  const [listings, opportunities, modelInfo, care] = await Promise.all([
     CarCatalogModel.find({
       marketSlug: slug,
       lastSeen: { $gte: new Date(Date.now() - freshDays * 86_400_000).toISOString() },
@@ -51,6 +52,7 @@ export default defineEventHandler(async event => {
       )
       .catch(() => []),
     loadCarModelInfo(slug).catch(() => null),
+    loadCarCare(slug).catch(() => null),
   ])
   setResponseHeader(event, 'cache-control', 'public, max-age=120, s-maxage=300')
   const response: CarMarketResponse = {
@@ -59,6 +61,7 @@ export default defineEventHandler(async event => {
     opportunities,
     indexable: market.listings >= CAR_MARKET_INDEX_MIN,
     modelInfo,
+    care,
   }
   return response
 })

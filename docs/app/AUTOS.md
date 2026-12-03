@@ -994,3 +994,29 @@ de 2026 (`CAR_INSPECTION`): se revisa a mano una vez por año y no se afirma par
 **De paso:** el precio imposible tiene techo (`PRICE_ABSOLUTE_CEILING_USD`, y ocho veces la mediana del modelo
 y año): había diez avisos con un teléfono o pesos en el campo del precio. Y quitar un chip del directorio
 ya no borra los filtros numéricos (`text()` de `app/utils/cars.ts` descartaba los números).
+
+## Campañas de retiro y service por modelo (2026-12-03)
+
+`currency-autos-care` (`classes/autos/care/`), segunda tanda del costo de tenerlo. Un documento por modelo
+en `carcares`.
+
+**Campañas.** Las notas «Alerta/Recall» de la Unidad Defensa del Consumidor (MEF). Leídas enteras el
+2026-12-02: 321 notas, 320 con los rótulos esperados, 254 de autos, 228 cruzan con un modelo del
+directorio; los modelos con alguna campaña suman la mitad de los avisos. El cruce exige la marca y el
+nombre entero del modelo en el título o en «Producto:», y el nombre más largo gana («Corolla Cross» no es
+también «Corolla»). Los años salen sólo de «Producto:» y después del nombre del modelo, porque un Peugeot
+2008 no es de 2008; la nota mezcla año de fabricación y de venta, así que la ficha admite uno de margen.
+**Lo que no se afirma:** que ESE auto tenga la campaña (depende del chasis) ni que un modelo sin campaña no
+tenga problemas.
+
+**Service.** Multicenter, taller independiente: 337 packs y 50 cambios de correa; 231 y 38 modelos del
+directorio (72 % y 25 % de los avisos). Se muestra como «taller independiente», con su enlace y fecha, y deja
+de mostrarse a los 60 días sin releer. El mantenimiento de la cuenta mensual sigue siendo el supuesto del
+sitio: un pack no incluye cubiertas ni frenos. Las listas oficiales por kilómetro de Peugeot, Opel y BYD no
+declaran la moneda y quedan afuera hasta confirmarla con el representante.
+
+**Batería y autonomía (tercera tanda).** El registro de etiquetado de URSEA, los domingos: un formulario JSF
+público sin captcha (`classes/autos/care/electric.ts`), 530 versiones eléctricas en un pedido. La ficha de un
+eléctrico muestra el rango de las versiones de su modelo, rotulado como homologación del 0 km. No se usa
+para la cuenta mensual: el rendimiento viene redondeado a un entero. Los autos a combustión del registro
+tampoco: son 0 km en ciclo de homologación, y el consumo que declaran los vendedores es más real.

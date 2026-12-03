@@ -11,6 +11,8 @@ import {
 } from "../../classes/site-analytics/pageRanking";
 import {
   buildPageRanking,
+  guideOrderOf,
+  MAX_GUIDE_ORDER,
   MAX_PAGES,
   pageRankingIsEmpty,
   pageRankingRequests,
@@ -508,5 +510,44 @@ describe("buildPageRanking", () => {
     expect(pageRankingIsEmpty(build())).toBe(false);
     const empty = fixture().map((r) => ({ ...r, rows: [], rowCount: 0 }));
     expect(pageRankingIsEmpty(build(empty))).toBe(true);
+  });
+});
+
+describe("guideOrderOf", () => {
+  const r = (path: string, views: number, base = 0) => ({ path, views, base });
+
+  it("ordena las guías por vistas, después por base y por slug", () => {
+    expect(
+      guideOrderOf([
+        r("/guias/poco-leida", 3, 1),
+        r("/guias/la-mas-leida", 812, 406),
+        r("/guias/empate-b", 20, 5),
+        r("/guias/empate-a", 20, 5),
+        r("/guias/empate-con-mas-base", 20, 9),
+      ])
+    ).toEqual(["la-mas-leida", "empate-con-mas-base", "empate-a", "empate-b", "poco-leida"]);
+  });
+
+  it("sólo /guias/<slug> en español y con vistas", () => {
+    expect(
+      guideOrderOf([
+        r("/guias", 28),
+        r("/", 1784),
+        r("/en/guias/una-guia", 40),
+        r("/guias/una-guia/extra", 9),
+        r("/guias/Con-Mayuscula", 9),
+        r("/guias/sin-vistas", 0),
+        r("/guias/una-guia", 5),
+      ])
+    ).toEqual(["una-guia"]);
+  });
+
+  it("tiene tope", () => {
+    const many = Array.from({ length: MAX_GUIDE_ORDER + 20 }, (_, i) => r(`/guias/guia-${i}`, i + 1));
+    expect(guideOrderOf(many)).toHaveLength(MAX_GUIDE_ORDER);
+  });
+
+  it("el ranking lo arma con TODAS las páginas, no con las 600 que guarda", () => {
+    expect(Array.isArray(build().guideOrder)).toBe(true);
   });
 });

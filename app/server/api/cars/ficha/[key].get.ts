@@ -6,6 +6,7 @@ import {
   carListingProjection,
   loadCarCatalogMeta,
   loadCarMarket,
+  loadCarCare,
   loadCarModelInfo,
   loadCarOpportunities,
   publicCarRow,
@@ -37,28 +38,30 @@ export default defineEventHandler(async event => {
   const car = publicCarRow(row)
   // Market, similar adverts and the opportunity are optional: a slow read never hides the advert.
   const marketRead = loadCarMarket(car.marketSlug).catch(() => null)
-  const [market, similar, opportunities, priceHistory, insight, modelInfo] = await Promise.all([
-    marketRead,
-    CarCatalogModel.find({
-      marketSlug: car.marketSlug,
-      key: { $ne: car.key },
-      year: { $gte: car.year - 1, $lte: car.year + 1 },
-      lastSeen: { $gte: new Date(Date.now() - freshDays * 86_400_000).toISOString() },
-    })
-      .select(carListingProjection)
-      .sort({ priceUsd: 1, key: 1 })
-      .limit(8)
-      .maxTimeMS(3_000)
-      .lean()
-      .then(rows => rows.map(entry => publicCarRow(entry as Record<string, unknown>)))
-      .catch(() => []),
-    loadCarOpportunities().catch(() => null),
-    // El historial por aviso es opcional igual que el resto: una lectura lenta nunca esconde la ficha.
-    carHistory(key).catch(() => null),
-    // La comparativa y el modelo explicado tampoco: sin ellos la ficha sigue siendo la ficha.
-    marketRead.then(snapshot => loadCarInsight(car, snapshot, freshDays)).catch(() => null),
-    loadCarModelInfo(car.marketSlug).catch(() => null),
-  ])
+  const [market, similar, opportunities, priceHistory, insight, modelInfo, care] =
+    await Promise.all([
+      marketRead,
+      CarCatalogModel.find({
+        marketSlug: car.marketSlug,
+        key: { $ne: car.key },
+        year: { $gte: car.year - 1, $lte: car.year + 1 },
+        lastSeen: { $gte: new Date(Date.now() - freshDays * 86_400_000).toISOString() },
+      })
+        .select(carListingProjection)
+        .sort({ priceUsd: 1, key: 1 })
+        .limit(8)
+        .maxTimeMS(3_000)
+        .lean()
+        .then(rows => rows.map(entry => publicCarRow(entry as Record<string, unknown>)))
+        .catch(() => []),
+      loadCarOpportunities().catch(() => null),
+      // El historial por aviso es opcional igual que el resto: una lectura lenta nunca esconde la ficha.
+      carHistory(key).catch(() => null),
+      // La comparativa y el modelo explicado tampoco: sin ellos la ficha sigue siendo la ficha.
+      marketRead.then(snapshot => loadCarInsight(car, snapshot, freshDays)).catch(() => null),
+      loadCarModelInfo(car.marketSlug).catch(() => null),
+      loadCarCare(car.marketSlug).catch(() => null),
+    ])
   const cohort =
     market?.rows.find(
       entry =>
@@ -81,6 +84,7 @@ export default defineEventHandler(async event => {
     priceHistory,
     insight,
     modelInfo,
+    care,
   }
   return response
 })

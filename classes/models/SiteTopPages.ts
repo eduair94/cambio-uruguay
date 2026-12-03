@@ -20,6 +20,7 @@ const SiteTopPagesSchema = new Schema(
     aiCited: { type: [Schema.Types.Mixed], default: [] },
     topics: { type: [Schema.Types.Mixed], default: [] },
     guides: { type: [Schema.Types.Mixed], default: [] },
+    guideOrder: { type: [String], default: [] },
   },
   { timestamps: true }
 );
