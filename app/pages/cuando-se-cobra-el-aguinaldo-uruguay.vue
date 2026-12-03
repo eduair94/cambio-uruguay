@@ -87,7 +87,7 @@
         </thead>
         <tbody>
           <tr v-for="row in AGUINALDO_2026_CALENDAR" :key="row.who">
-            <td data-label="Quién">
+            <td data-label="">
               <span class="font-weight-medium">{{ row.who }}</span>
             </td>
             <td data-label="Junio" class="cu-cell-prose text-caption text-medium-emphasis">
@@ -149,7 +149,7 @@
         </thead>
         <tbody>
           <tr v-for="rule in AGUINALDO_BASE_RULES" :key="rule.item">
-            <td data-label="Partida">
+            <td data-label="">
               <span class="font-weight-medium">{{ rule.item }}</span>
             </td>
             <td data-label="¿Integra?" class="text-no-wrap">
@@ -203,7 +203,7 @@
         </thead>
         <tbody>
           <tr v-for="c in AGUINALDO_LATE_PAYMENT_CONSEQUENCES" :key="c.label">
-            <td data-label="Consecuencia">
+            <td data-label="">
               <span class="font-weight-medium">{{ c.label }}</span>
             </td>
             <td data-label="Detalle" class="cu-cell-prose text-caption text-medium-emphasis">
@@ -297,7 +297,7 @@
         </thead>
         <tbody>
           <tr v-for="l in AGUINALDO_LEAVE_CASES" :key="l.situation">
-            <td data-label="Situación">
+            <td data-label="">
               <span class="font-weight-medium">{{ l.situation }}</span>
             </td>
             <td

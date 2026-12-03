@@ -235,7 +235,7 @@
             </thead>
             <tbody>
               <tr v-for="row in visibleArticles" :key="row.articleId">
-                <td data-label="Artículo">
+                <td data-label="">
                   <NuxtLink :to="localePath(`/precio/${preciosSlug(row.name)}`)">
                     {{ row.name }}
                   </NuxtLink>
@@ -368,7 +368,7 @@
                   </td>
                 </tr>
                 <tr v-for="line in group.lines" :key="line.articleId">
-                  <td data-label="Artículo">
+                  <td data-label="">
                     <!-- Texto plano a propósito hasta el 30/11/2026: la familia /precio/*
                          está en una ventana de medición (super-mediana-en-el-titulo) y 33
                          enlaces nuevos la contaminarían. Después, volver a NuxtLink con
@@ -486,7 +486,7 @@
             </thead>
             <tbody>
               <tr v-for="store in visibleStores" :key="store.storeId">
-                <td data-label="Local">
+                <td data-label="">
                   {{ store.storeName }}
                   <span v-if="store.address" class="d-block text-caption text-medium-emphasis">
                     {{ store.address }}
@@ -538,7 +538,7 @@
             </thead>
             <tbody>
               <tr v-for="scope in rankedDepartments" :key="scope.scope">
-                <td data-label="Departamento">{{ scopeName(scope.scope) }}</td>
+                <td data-label="">{{ scopeName(scope.scope) }}</td>
                 <td data-label="Nivel de precios" class="text-right">
                   {{ levelLabel(scope.median) }}
                 </td>
@@ -593,7 +593,7 @@
             </thead>
             <tbody>
               <tr v-for="scope in rankedChains" :key="scope.scope">
-                <td data-label="Cadena">
+                <td data-label="">
                   {{ preciosChainLabel(scopeName(scope.scope), rankedStores) }}
                 </td>
                 <td data-label="Nivel de precios" class="text-right">

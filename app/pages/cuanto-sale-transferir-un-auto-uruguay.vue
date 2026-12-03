@@ -65,6 +65,8 @@
            partiendo renglón. La tabla se apila sola hasta 960 px y ordena con el menú. -->
       <DataTableTools
         :headers="departmentHeaders"
+        noun="departamentos"
+        noun-gender="m"
         :items="CAR_TRANSFER_DEPARTMENTS"
         class="transfer-table"
       >
@@ -102,7 +104,13 @@
         un veredicto: si vas a presentarte, la ficha de tu departamento manda.
       </p>
 
-      <DataTableTools :headers="requisitoHeaders" :items="requisitoRows" class="transfer-table">
+      <DataTableTools
+        :headers="requisitoHeaders"
+        noun="requisitos"
+        noun-gender="m"
+        :items="requisitoRows"
+        class="transfer-table"
+      >
         <template #item.label="{ item: req }">
           <span class="font-weight-medium">{{ req.label }}</span>
         </template>

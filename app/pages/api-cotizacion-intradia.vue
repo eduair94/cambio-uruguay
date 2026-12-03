@@ -189,7 +189,7 @@
         </thead>
         <tbody>
           <tr v-for="param in PARAMS" :key="param.name">
-            <td data-label="Parámetro">
+            <td data-label="">
               <code>{{ param.name }}</code>
             </td>
             <td data-label="Por defecto">
@@ -210,7 +210,7 @@
         </thead>
         <tbody>
           <tr v-for="field in FIELDS" :key="field.name">
-            <td data-label="Campo">
+            <td data-label="">
               <code>{{ field.name }}</code>
             </td>
             <td data-label="Qué es">{{ field.what }}</td>
@@ -261,7 +261,7 @@
         </VRow>
 
         <!-- Seis columnas: no entra en un teléfono acostado, así que sigue en tarjetas hasta 960 px. -->
-        <DataTableTools :headers="moverHeaders" :items="movers">
+        <DataTableTools :headers="moverHeaders" noun="casas" :items="movers">
           <template #item.houseName="{ item: row }">
             <span class="font-weight-medium">{{ row.houseName }}</span>
             <span v-if="row.type" class="text-caption text-medium-emphasis"> · {{ row.type }}</span>

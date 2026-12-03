@@ -200,7 +200,7 @@
         </thead>
         <tbody>
           <tr v-for="c in SALARIO_VACACIONAL_COMPONENTES" :key="c.id">
-            <td data-label="Concepto" class="font-weight-medium">{{ c.concepto }}</td>
+            <td data-label="" class="font-weight-medium">{{ c.concepto }}</td>
             <td data-label="Regla" class="text-no-wrap">
               <VChip
                 size="small"

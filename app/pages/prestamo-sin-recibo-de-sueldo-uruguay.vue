@@ -84,15 +84,21 @@
         referencia: la que te obliga es el costo total que figura en tu contrato.
         <template v-if="asOfLabel">Tasas revisadas el {{ asOfLabel }}.</template>
       </p>
-      <VCard variant="outlined">
-        <DataTableTools :headers="lenderHeaders" :items="rows" class="loan-np__table">
-          <template #item.name="{ item: r }">
-            <a :href="r.sourceUrl" target="_blank" rel="noopener noreferrer nofollow">{{
-              r.name
-            }}</a>
-          </template>
-        </DataTableTools>
-      </VCard>
+      <DataTableTools
+        :headers="lenderHeaders"
+        :items="rows"
+        noun="instituciones"
+        label="las instituciones que prestan sin recibo"
+      >
+        <template #item.name="{ item: r }">
+          <a :href="r.sourceUrl" target="_blank" rel="noopener noreferrer nofollow">{{ r.name }}</a>
+        </template>
+        <template #item.clearingLabel="{ item: r }">
+          <VChip size="small" variant="tonal" :color="CLEARING_TONES[r.clearing]">
+            {{ r.clearingLabel }}
+          </VChip>
+        </template>
+      </DataTableTools>
       <p class="text-body-2 mt-3 mb-0">
         El tope legal para un préstamo en pesos de menos de 10.000 UI a menos de un año es
         <strong>{{ capLabel }}</strong
@@ -130,7 +136,7 @@
           </thead>
           <tbody>
             <tr v-for="l in CLEARING_LENDERS" :key="l.name">
-              <td data-label="Institución" class="font-weight-medium">
+              <td data-label="" class="font-weight-medium">
                 <a :href="l.sourceUrl" target="_blank" rel="noopener noreferrer nofollow">{{
                   l.name
                 }}</a>
@@ -200,7 +206,7 @@
           </thead>
           <tbody>
             <tr v-for="l in SOLO_CEDULA_LENDERS" :key="l.name">
-              <td data-label="Institución" class="font-weight-medium">
+              <td data-label="" class="font-weight-medium">
                 <a :href="l.sourceUrl" target="_blank" rel="noopener noreferrer nofollow">{{
                   l.name
                 }}</a>
@@ -238,23 +244,28 @@
         >. Tope = media más 55 %; con retención de haberes, más 30 %; crédito de nómina, más 20 %;
         mora, más 80 %.
       </p>
-      <VCard variant="outlined" class="mb-3">
-        <DataTableTools :headers="capHeaders" :items="caps" class="loan-np__table">
-          <template #item.segment="{ item: c }">
-            {{ c.segment }}
-            <span class="text-caption text-medium-emphasis"> ({{ capRowDate(c) }})</span>
-          </template>
-          <template #item.meanPct="{ item: c }">
-            {{ usuryPct(c.meanPct) }}
-          </template>
-          <template #item.capPct="{ item: c }">
-            {{ usuryPct(c.capPct) }}
-          </template>
-          <template #item.moraPct="{ item: c }">
-            {{ c.moraPct != null ? usuryPct(c.moraPct) : '—' }}
-          </template>
-        </DataTableTools>
-      </VCard>
+      <DataTableTools
+        :headers="capHeaders"
+        :items="caps"
+        noun="topes"
+        noun-gender="m"
+        label="los topes del BCU"
+        class="mb-3"
+      >
+        <template #item.segment="{ item: c }">
+          {{ c.segment }}
+          <span class="text-caption text-medium-emphasis"> ({{ capRowDate(c) }})</span>
+        </template>
+        <template #item.meanPct="{ item: c }">
+          {{ usuryPct(c.meanPct) }}
+        </template>
+        <template #item.capPct="{ item: c }">
+          {{ usuryPct(c.capPct) }}
+        </template>
+        <template #item.moraPct="{ item: c }">
+          {{ c.moraPct != null ? usuryPct(c.moraPct) : '—' }}
+        </template>
+      </DataTableTools>
       <p class="text-caption text-medium-emphasis mb-4">
         Fuente de las filas históricas: BCU — Tasas medias de interés,
         <a :href="BCU_CAPS_SOURCE_URL" target="_blank" rel="noopener noreferrer">comunicación</a>
@@ -584,16 +595,17 @@ const capRowDate = (row: (typeof caps.value)[number]): string => {
 }
 const lenderHeaders: DataTableToolsHeader<(typeof rows.value)[number]>[] = [
   { title: 'Institución', key: 'name', cellProps: { class: 'font-weight-medium' } },
-  { title: 'Tipo', key: 'segmentLabel' },
+  { title: 'Tipo', key: 'segmentLabel', stack: 'sub' },
   {
     title: 'TEA publicada',
     key: 'teaLabel',
+    stack: 'lead',
     align: 'end',
     cellProps: { class: 'text-no-wrap' },
     sortValue: r => r.teaSort,
   },
-  { title: 'Clearing', key: 'clearingLabel' },
-  { title: 'Banco Central', key: 'bcuLabel' },
+  { title: 'Clearing', key: 'clearingLabel', stack: 'fact' },
+  { title: 'Banco Central', key: 'bcuLabel', stack: 'fact' },
 ]
 const capHeaders: DataTableToolsHeader<(typeof caps.value)[number]>[] = [
   {

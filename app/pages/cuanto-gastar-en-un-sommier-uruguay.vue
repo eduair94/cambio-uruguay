@@ -106,12 +106,10 @@ FAMILY: Spanish only, like the category pages: the canonical carries no locale p
       <template v-else>
         <!-- Diez columnas: por debajo de 960 px el VDataTable apila cada tramo con el rótulo de
              cada columna (ninguna tabla se desliza de costado en el teléfono). -->
-        <VDataTable
+        <DataTableTools
+          :tools="false"
           :headers="tramoHeaders"
           :items="tramoRows"
-          :items-per-page="-1"
-          hide-default-footer
-          item-value="key"
           class="mt-4"
           data-testid="sommier-tramos"
         >
@@ -142,7 +140,7 @@ FAMILY: Spanish only, like the category pages: the canonical carries no locale p
           <template #item.tachado="{ item }">
             {{ sommierShare(item.tramo.tachado, item.n) }}
           </template>
-        </VDataTable>
+        </DataTableTools>
         <p class="table-note">
           {{ analysis.listings }} avisos nuevos de sommier de {{ sizeLabel }} vistos en los últimos
           {{ windowDays }} días. Los cortes de 25&nbsp;% y 75&nbsp;% son los de la banda publicada;
@@ -365,7 +363,6 @@ FAMILY: Spanish only, like the category pages: the canonical carries no locale p
 
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { VDataTable } from 'vuetify/components'
 import type { FaqItem } from '~/utils/faqAnswers'
 import {
   SOMMIER_CATEGORY_PATH,

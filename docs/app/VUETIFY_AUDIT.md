@@ -296,6 +296,37 @@ Lo que sí salió del inventario:
   relleno dentro de una pista crecen ahora con `transform`; la de distribución, que son tramos
   repartiéndose el ancho, perdió la transición.
 
+## 10. Una sola tabla (3/12/2026)
+
+Pedido del dueño con capturas de `/prestamo-sin-recibo-de-sueldo-uruguay` en el teléfono: línea doble a
+la izquierda del buscador, «5 de 14 filas · VER TODAS» pegado al marco, «Ordenado por» suelto en un
+hueco. Aprobó la comp con una condición: que las etiquetas no desparejen las filas.
+
+**Causa.** `DataTableTools` no tenía marco ni relleno propios y cada página le ponía el suyo (una
+`VCard` con borde, un `div`, nada). Y la fila apilada de fábrica de Vuetify es un renglón por dato, sin
+encabezado: 261 px por registro.
+
+**Qué quedó.**
+
+- `components/DataTableTools.vue` trae marco, barra, ficha apilada, hojas de filtros y de orden, y pie.
+  Lo usan las 25 tablas que ya lo tenían y 25 `VDataTable` más (`:tools="false"` en las cortas).
+- `assets/css/responsive-tables.css` es una piel y una geometría para todas: `VTable`, `VDataTable` y
+  el componente. Cada distancia es un token `--cu-table-*`.
+- 14 `VDataTable` siguen sueltos porque traen paginación, buscador o estado propios (histórico,
+  sucursales, pizarra, marcas con descuento, modelos de monopatín y bicicleta, tráfico). Toman la
+  misma piel.
+- 175 primeras celdas de tablas a mano perdieron un rótulo que no informaba («Concepto» arriba del
+  concepto): en la ficha son el encabezado.
+
+**Cosas que muerden.**
+
+- Las capas de CSS en `nuxt dev` no tienen el orden de producción: la piel de escritorio (encabezado,
+  relleno) sólo se juzga en un build. La ficha apilada va fuera de capa y sí se ve igual.
+- Una utilidad de Vuetify (`d-md-none`) pierde contra `display: flex` de un `<style scoped>`: la barra y
+  el pie del componente se esconden con su propia clase.
+- La fila apilada de Vuetify trae `align-items: center` en la celda: una celda `flex` tiene que
+  declarar `stretch`.
+
 ## Cómo se vuelve a medir
 
 - El censo estático: contar las cinco etiquetas en el `<template>` de cada `.vue`, como hace

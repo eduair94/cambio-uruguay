@@ -132,15 +132,11 @@
           <h2 class="text-subtitle-1 font-weight-medium">Tabla comparativa</h2>
         </v-card-item>
         <v-card-text>
-          <VDataTable
+          <DataTableTools
+            :tools="false"
             :headers="bankHeaders"
             :items="analysis.banks"
-            :items-per-page="-1"
-            :mobile-breakpoint="960"
-            density="comfortable"
-            hide-default-footer
-            item-value="bankId"
-            :sort-by="[{ key: 'brands', order: 'desc' }]"
+            :initial-sort="[{ key: 'brands', order: 'desc' }]"
             class="bank-table"
           >
             <template #item.name="{ item }">
@@ -157,7 +153,7 @@
                 Ver locales
               </v-btn>
             </template>
-          </VDataTable>
+          </DataTableTools>
           <p class="text-caption text-medium-emphasis mt-2 mb-1">
             Cobertura = porcentaje de todas las marcas con descuento que cubre ese emisor. Una marca
             puede tener descuento con varios bancos, así que la suma supera el 100%.
@@ -191,7 +187,7 @@
             </thead>
             <tbody>
               <tr v-for="c in topCategories" :key="c.category">
-                <td data-label="Rubro">
+                <td data-label="">
                   <NuxtLink
                     :to="mapForCategory(c.category, c.ranking[0]?.bankId)"
                     class="bank-link"
@@ -275,7 +271,6 @@
 </template>
 
 <script setup lang="ts">
-import { VDataTable } from 'vuetify/components'
 import { computed } from 'vue'
 import { useTheme } from 'vuetify'
 import { BANKOS_BANKS } from '~/utils/bankos'

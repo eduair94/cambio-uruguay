@@ -415,7 +415,7 @@
         </thead>
         <tbody>
           <tr v-for="row in channelRows" :key="row.label">
-            <td data-label="Canal">{{ row.label }}</td>
+            <td data-label="">{{ row.label }}</td>
             <td data-label="Lo que se queda">{{ row.fee }}</td>
             <td class="text-right font-weight-bold" data-label="De una prenda de $ 250, te quedan">
               {{ row.keep }}
@@ -510,7 +510,7 @@
             </thead>
             <tbody>
               <tr v-for="row in TOP_EXPORTERS_2024" :key="row.label">
-                <td data-label="País">{{ row.label }}</td>
+                <td data-label="">{{ row.label }}</td>
                 <td class="text-right" data-label="Valor">{{ usdShort(row.valueUsd) }}</td>
                 <td class="text-right" data-label="Toneladas">{{ int(row.tonnes) }}</td>
                 <td class="text-right font-weight-bold" data-label="US$/kg">{{ perKg(row) }}</td>
@@ -532,7 +532,7 @@
         </thead>
         <tbody>
           <tr v-for="row in regionRows" :key="row.label">
-            <td data-label="País">{{ row.label }}</td>
+            <td data-label="">{{ row.label }}</td>
             <td class="text-right" data-label="Valor">{{ usdShort(row.valueUsd) }}</td>
             <td class="text-right" data-label="Toneladas">{{ int(row.tonnes) }}</td>
             <td class="text-right font-weight-bold" data-label="US$/kg">{{ perKg(row) }}</td>

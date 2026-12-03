@@ -208,7 +208,7 @@
           </thead>
           <tbody>
             <tr v-for="p in PLAZOS_CONTRATO" :key="p.id">
-              <td data-label="Plan" class="font-weight-medium">{{ p.plan }}</td>
+              <td data-label="" class="font-weight-medium">{{ p.plan }}</td>
               <td data-label="Plazo">{{ p.plazo }}</td>
               <td data-label="Mensualidad">{{ p.precio }}</td>
               <td data-label="Fuente" class="text-right text-caption">

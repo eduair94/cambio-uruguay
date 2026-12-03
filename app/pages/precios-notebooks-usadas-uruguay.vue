@@ -582,8 +582,6 @@ useHead(() => ({
   /* El texto para lectores de pantalla va en posición absoluta: sin este ancla se ubica contra
      la página entera y la ensancha (medido: 461 px en un celular de 400). */
   position: relative;
-  border: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
-  border-radius: 12px;
 }
 .pc-table th,
 .pc-table td {
@@ -599,9 +597,6 @@ useHead(() => ({
 /* Desde 600 px vuelve a ser una tabla. Si en una pantalla intermedia no entra, se desplaza
    dentro de su marco en vez de ensanchar la página; en el teléfono no hay nada que desplazar. */
 @media (min-width: 600px) {
-  .pc-frame {
-    overflow-x: auto;
-  }
   .pc-table .num {
     white-space: nowrap;
   }
@@ -609,10 +604,6 @@ useHead(() => ({
 /* Teléfono: cada fila es una tarjeta (cu-mobile-cards) con su propio marco; el del contenedor se
    va, y la barra de proporción, que repite la columna «Parte», no se dibuja. */
 @media (max-width: 599.98px) {
-  .pc-frame {
-    border: 0;
-    border-radius: 0;
-  }
   .pc-table .num {
     text-align: start;
   }

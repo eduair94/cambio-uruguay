@@ -349,12 +349,10 @@
               Visitas desde Uruguay por semana, según de dónde vienen. Sitio por sitio, en
               <NuxtLink to="/origen-del-trafico">de dónde viene la gente</NuxtLink>.
             </p>
-            <VDataTable
+            <DataTableTools
+              :tools="false"
               :headers="channelHeaders"
               :items="channelRows"
-              :items-per-page="-1"
-              hide-default-footer
-              item-value="label"
               density="compact"
               class="top-pages__table"
               data-testid="top-pages-channels"
@@ -367,7 +365,7 @@
                   {{ series.change === null ? '—' : prTrend(series.change) }}
                 </span>
               </template>
-            </VDataTable>
+            </DataTableTools>
           </section>
         </VCol>
         <VCol cols="12" md="5">

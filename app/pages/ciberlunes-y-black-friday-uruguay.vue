@@ -265,7 +265,7 @@ FORM: página de lectura; sin calculadora ni estado que el visitante edite.
           </thead>
           <tbody>
             <tr v-for="row in dropRows" :key="row.listingId">
-              <td data-label="Producto">{{ row.title }}</td>
+              <td data-label="">{{ row.title }}</td>
               <td data-label="Tienda">{{ row.sellerName }}</td>
               <td
                 :data-label="isToday ? 'Precio de hoy' : `Precio del ${snapshotDayLabel}`"
@@ -335,7 +335,7 @@ FORM: página de lectura; sin calculadora ni estado que el visitante edite.
           </thead>
           <tbody>
             <tr v-for="seller in sellerRows" :key="seller.sellerKey">
-              <td data-label="Tienda">{{ seller.sellerName }}</td>
+              <td data-label="">{{ seller.sellerName }}</td>
               <td data-label="Con precio tachado" class="text-right">{{ seller.withListPrice }}</td>
               <td data-label="Por encima del historial" class="text-right">
                 {{ seller.inflated }}

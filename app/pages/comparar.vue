@@ -195,13 +195,12 @@
                  de teléfono que VDataTable trae por defecto en el sitio): la tabla no se desliza
                  de costado. -->
             <div>
-              <VDataTable
+              <DataTableTools
+                :tools="false"
                 :headers="headers"
                 :items="summaryRows"
-                hide-default-footer
-                :items-per-page="-1"
                 density="compact"
-                class="elevation-1 summary-table"
+                class="summary-table"
                 data-testid="compare-summary"
               >
                 <template #item.house="{ item }">
@@ -228,7 +227,7 @@
                 <template #item.avg="{ item }">
                   {{ formatCurrency(item.avg) }}
                 </template>
-              </VDataTable>
+              </DataTableTools>
             </div>
           </v-card>
         </v-col>
@@ -248,7 +247,7 @@
 </template>
 
 <script setup lang="ts">
-import { VAutocomplete, VDataTable } from 'vuetify/components'
+import { VAutocomplete } from 'vuetify/components'
 import { useSeoMeta } from '#imports'
 import { format, parseISO } from 'date-fns'
 import { computed, ref, watch } from 'vue'

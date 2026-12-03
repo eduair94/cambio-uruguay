@@ -42,7 +42,7 @@
           </thead>
           <tbody>
             <tr v-for="p in products" :key="p.key">
-              <td data-label="Producto">
+              <td data-label="">
                 {{ p.label }}
                 <span class="text-medium-emphasis">(por {{ p.unit }})</span>
               </td>

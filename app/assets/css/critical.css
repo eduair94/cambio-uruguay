@@ -178,16 +178,6 @@ ins.adsbygoogle {
   padding: 0 16px;
 }
 
-/* Table critical styles (dark-scoped; light uses the default surface). */
-.v-theme--dark .money_table {
-  background-color: #1e1e1e;
-  border-radius: 4px;
-}
-
-.v-data-table {
-  background-color: transparent !important;
-}
-
 /* Button styles */
 .v-btn {
   text-transform: none;

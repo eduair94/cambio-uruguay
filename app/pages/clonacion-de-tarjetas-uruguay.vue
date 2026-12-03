@@ -118,13 +118,7 @@
       <!-- VDataTable: siete columnas no entran en un teléfono, ni acostado. Por debajo de 960 px
            cada emisor es una tarjeta con el rótulo de cada control; en la pantalla ancha la tabla
            ordena por emisor o por puntaje. -->
-      <VDataTable
-        :headers="rankingHeaders"
-        :items="rankingRows"
-        :items-per-page="-1"
-        hide-default-footer
-        class="mb-3"
-      >
+      <DataTableTools :tools="false" :headers="rankingHeaders" :items="rankingRows" class="mb-3">
         <template #item.label="{ item }">
           <!-- Botón nativo a propósito: el nombre del emisor tiene que poder partir en dos renglones
                dentro de la tarjeta apilada, y el contenido de un VBtn no parte (a 390 px ensanchaba
@@ -152,7 +146,7 @@
             </span>
           </span>
         </template>
-      </VDataTable>
+      </DataTableTools>
 
       <p class="text-caption text-medium-emphasis mb-4">
         Tocá el nombre de un emisor para ver qué dice exactamente cada casilla y su fuente.
@@ -334,7 +328,6 @@
 
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { VDataTable } from 'vuetify/components'
 import {
   CARD_COMMUNITY_CLAIMS,
   CARD_MYTHS,

@@ -246,7 +246,7 @@
           </thead>
           <tbody>
             <tr v-for="row in comparison.rows" :key="row.id" :class="{ 'best-row': row.best }">
-              <td data-label="Opción">
+              <td data-label="">
                 <span class="font-weight-medium">{{ row.label }}</span>
                 <span class="d-block text-caption text-medium-emphasis">{{ row.detail }}</span>
               </td>

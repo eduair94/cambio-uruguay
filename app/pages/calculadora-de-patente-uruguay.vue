@@ -333,14 +333,10 @@
         aforo suele quedar por encima. Es una estimación: en la página de cada modelo está la
         patente que declaran sus avisos, año por año.
       </p>
-      <VDataTable
+      <DataTableTools
+        :tools="false"
         :headers="modelHeaders"
         :items="modelRows"
-        :items-per-page="-1"
-        :mobile="smAndDown"
-        hide-default-footer
-        density="comfortable"
-        item-value="slug"
         data-testid="patente-model-table"
       >
         <template #item.name="{ item }">
@@ -353,7 +349,7 @@
           {{ uyu(item.instalmentOnTimeUyu) }}
         </template>
         <template #item.yearUpfrontUyu="{ item }">{{ uyu(item.yearUpfrontUyu) }}</template>
-      </VDataTable>
+      </DataTableTools>
       <p class="text-body-2 mt-3 mb-0">
         Para un auto en particular, con sus kilómetros y lo que cuesta tenerlo por mes:
         <NuxtLink :to="localePath(CAR_VALUATION_PATH)">tasador de autos usados</NuxtLink>.
@@ -434,9 +430,8 @@
 </template>
 
 <script setup lang="ts">
+import { VAutocomplete } from 'vuetify/components'
 import { CAR_PATENTE_DEFAULT_FACTOR } from '~/utils/carOwnership'
-import { useDisplay } from 'vuetify'
-import { VAutocomplete, VDataTable } from 'vuetify/components'
 import { PATENTE_2026 } from '~/utils/carAdvisorFigures'
 import { CARS_PATH, carMarketPath } from '~/utils/cars'
 import type { PublicCarMarketSnapshot } from '~/utils/carsPublic'
@@ -470,7 +465,6 @@ interface CarsFacetsResponse {
 const localePath = useLocalePath()
 // En el teléfono ninguna tabla se desliza de costado: la de modelos es un VDataTable que apila cada
 // fila con su rótulo, y las demás llevan `cu-mobile-cards`.
-const { smAndDown } = useDisplay()
 const END = 'end' as const
 const modelHeaders = [
   { title: 'Modelo', key: 'name', cellProps: { class: 'cu-cell-title' } },

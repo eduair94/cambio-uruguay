@@ -134,7 +134,7 @@
         </thead>
         <tbody>
           <tr v-for="channel in BPS_CONSULT_CHANNELS" :key="channel.id">
-            <td data-label="Vía" class="font-weight-medium">
+            <td data-label="" class="font-weight-medium">
               <a
                 v-if="channel.href"
                 :href="channel.href"
@@ -172,19 +172,19 @@
       <VTable density="comfortable" class="cu-mobile-cards">
         <tbody>
           <tr>
-            <td data-label="Modalidad">Banco o dinero electrónico</td>
+            <td data-label="">Banco o dinero electrónico</td>
             <td data-label="Dónde" class="font-weight-medium">
               Directo en la cuenta: {{ BPS_ELECTRONIC_INSTRUMENTS.join(', ') }}
             </td>
           </tr>
           <tr>
-            <td data-label="Modalidad">Presencial en Montevideo</td>
+            <td data-label="">Presencial en Montevideo</td>
             <td data-label="Dónde" class="font-weight-medium">
               Edificio Sede del BPS y red descentralizada: {{ BPS_NETWORKS_MONTEVIDEO.join(', ') }}
             </td>
           </tr>
           <tr>
-            <td data-label="Modalidad">Presencial en el interior</td>
+            <td data-label="">Presencial en el interior</td>
             <td data-label="Dónde" class="font-weight-medium">
               Red descentralizada de tu localidad: {{ BPS_NETWORKS_INTERIOR.join(', ') }}
             </td>

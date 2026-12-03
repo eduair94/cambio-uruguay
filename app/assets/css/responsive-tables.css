@@ -1,173 +1,343 @@
-/* Mobile card tables.
+/* The site's tables (DESIGN.md, «Tables»).
  *
- * Any semantic table (a Vuetify `<VTable>` or a plain `<table>`) tagged with
- * `class="cu-mobile-cards"` collapses, on phone-width screens, from a
- * horizontal-scrolling grid into a vertical stack of cards — one card per row,
- * each cell shown as a "Label: value" line. The column label comes from each
- * cell's `data-label` attribute (set it to the column's header text).
+ * One skin for every Vuetify table and one geometry for the stacked record, whichever way the
+ * table is written:
+ *   - records: `<DataTableTools>` (or a bare `VDataTable` that brings its own controls). Vuetify
+ *     stacks each row below 960px (`mobileBreakpoint: 'md'`, utils/vuetifyDefaults.ts).
+ *   - small or explanatory tables: `<VTable class="cu-mobile-cards">`, CSS only, below 600px;
+ *     add `cu-stack-md` when the table does not fit between 600 and 960px either.
  *
- * Contract:
- *   - Put `cu-mobile-cards` on the <VTable>/<table> element.
- *   - Give every <td> a `data-label="<column header>"`.
- *   - A <td> with `data-label=""` (or none) renders full-width with no label —
- *     use it for the row's title/name cell.
- *   - A cell whose value is PROSE (a sentence, a quote, an explanation — not a
- *     number or a short tag) also gets `class="cu-cell-prose"`. The label then
- *     sits on its own line above and the text runs full width, left-aligned.
+ * `cu-mobile-cards` contract:
+ *   - Give every <td> a `data-label="<column header>"`: it becomes the label above the value.
+ *   - The first cell of the row is the record's heading. Its label says nothing when the cell is
+ *     a name («Institución»): leave it empty (`data-label=""`). Keep it when the cell is a figure
+ *     or a range that needs its unit («Edad», «Tramo»).
+ *   - A cell that always holds a sentence also takes `cu-cell-prose`: it gets a line of its own.
+ *     One that does not say so still gets it whenever its text does not fit in half the record.
  *
- * Why the prose modifier exists: the default puts the label left and the value
- * right on one line, which is right for numbers and wrong for sentences — a
- * 200-character explanation gets squeezed into whatever the label leaves over
- * (about 180px of a 390px phone) and renders as a tall ragged ribbon. That is
- * not a styling nicety: on the job-ads table it made the column that carries
- * the actual argument the hardest one to read.
- *
- * Desktop is untouched: the rules live entirely inside the phone media query,
- * so >= 600px keeps the normal table (with its usual overflow-x scroll intact
- * as a fallback for genuinely huge tables). Colors use Vuetify theme tokens so
- * the cards track light/dark automatically.
+ * Every distance is a token, all on the 4px grid, so no two tables can disagree by a pixel.
  */
-/* ───────────────────────────────────────────────────────────────────────────
- * Every table cell has room above and below its text, by default.
- *
- * Vuetify sizes a cell with `height` and `padding: 0 16px`: the height centres ONE line, and
- * the moment a cell wraps (a sentence in a comparison table) its first and last line sit flat
- * on the row dividers. The owner read it on /tarjetas-sin-recibo-de-sueldo-uruguay on desktop,
- * 2026-11-30: «sin espacio en tabla vertical queda difícil la lectura». `cu-roomy` fixed it
- * only where a page remembered to ask (23 files); this is the floor for all of them.
- *
- * The padding sits INSIDE each density's own height (a 52px comfortable row holds a 20px line
- * plus 2 × 10px with room to spare), so a one-line row keeps its exact height and only a cell
- * that wraps grows. In the overrides layer: it beats Vuetify's component CSS and loses to a
- * page's `py-*` utility and to `cu-roomy` / `cu-mobile-cards`, which keep their own values.
- * ─────────────────────────────────────────────────────────────────────────── */
-@layer vuetify-overrides.cu-tables {
-  .v-table > .v-table__wrapper > table > tbody > tr > td,
-  .v-table > .v-table__wrapper > table > thead > tr > th {
-    padding-block: 12px;
-  }
-
-  .v-table--density-comfortable > .v-table__wrapper > table > tbody > tr > td,
-  .v-table--density-comfortable > .v-table__wrapper > table > thead > tr > th {
-    padding-block: 10px;
-  }
-
-  .v-table--density-compact > .v-table__wrapper > table > tbody > tr > td,
-  .v-table--density-compact > .v-table__wrapper > table > thead > tr > th {
-    padding-block: 6px;
-  }
+:root {
+  --cu-table-gutter: 16px;
+  /* Between two facts of a record, and between two lines of facts. */
+  --cu-table-gap: 12px;
+  /* A label and the value under it. */
+  --cu-table-label-gap: 4px;
+  --cu-table-line: 20px;
+  --cu-table-band: rgba(var(--v-theme-on-surface), 0.035);
+  --cu-table-rule: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
+  --cu-table-muted: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
 }
 
 /* ───────────────────────────────────────────────────────────────────────────
- * `cu-roomy` — vertical rhythm for a DESKTOP table whose cells are more than
- * one line.
+ * The skin. In the overrides layer: it beats Vuetify's component CSS and loses to a page's own
+ * rule and to the utilities.
  *
- * Why this exists as a shared rule instead of a page fix: `cu-mobile-cards`
- * solved the phone and left the wide viewport on Vuetify's stock density,
- * which is calibrated for one-line cells. The moment a cell carries a value
- * PLUS a caption — the idiom every comparison table here uses — rows run
- * together into a grey slab: 8px of padding separating three lines of text
- * reads as no separation at all. The comparativa of arrangements shipped that
- * way and the whole table looked compressed.
+ * Every cell has room above and below its text. Vuetify sizes a cell with `height` and
+ * `padding: 0 16px`: the height centres ONE line, and the moment a cell wraps its first and last
+ * line sit flat on the row dividers (owner, 2026-11-30: «sin espacio en tabla vertical queda
+ * difícil la lectura»). With the 20px line, 12 / 12 / 8px of padding give 44 / 44 / 36px rows.
+ * ─────────────────────────────────────────────────────────────────────────── */
+@layer vuetify-overrides.cu-tables {
+  .v-table {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .v-table > .v-table__wrapper > table > :is(tbody, tfoot) > tr > :is(td, th) {
+    padding-block: 12px;
+    line-height: var(--cu-table-line);
+  }
+
+  .v-table--density-compact > .v-table__wrapper > table > :is(tbody, tfoot) > tr > :is(td, th) {
+    padding-block: 8px;
+  }
+
+  /* A row with a sentence in it starts on one line; a name centred on ten lines of prose belongs to
+     none of them. */
+  .v-table > .v-table__wrapper > table > tbody > tr:has(> .cu-cell-prose) > td {
+    vertical-align: top;
+  }
+
+  .v-table > .v-table__wrapper > table > thead > tr > th {
+    padding-block: 12px;
+    background: var(--cu-table-band);
+    color: var(--cu-table-muted);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.0333em;
+    line-height: 16px;
+  }
+
+  .v-table--density-compact > .v-table__wrapper > table > thead > tr > th {
+    padding-block: 8px;
+  }
+
+  /* A right-aligned figure ends where the next column's text begins: they need a channel. */
+  .v-data-table
+    .v-table__wrapper
+    > table
+    > :is(thead, tbody)
+    > tr:not(.v-data-table__tr--mobile)
+    > .v-data-table-column--align-end
+    + .v-data-table-column--align-start {
+    padding-inline-start: 24px;
+  }
+
+  /* Many columns: the gutter at the edges stays and the room between columns gives way, so the
+     table does not slide inside its frame on a laptop. */
+  .v-table:has(> .v-table__wrapper > table > thead > tr > th:nth-child(6))
+    > .v-table__wrapper
+    > table
+    > *
+    > tr
+    > :is(td, th) {
+    padding-inline: 12px;
+  }
+
+  .v-table:has(> .v-table__wrapper > table > thead > tr > th:nth-child(7))
+    > .v-table__wrapper
+    > table
+    > *
+    > tr
+    > :is(td, th) {
+    padding-inline: 8px;
+  }
+
+  .v-table:has(> .v-table__wrapper > table > thead > tr > th:nth-child(6))
+    > .v-table__wrapper
+    > table
+    > *
+    > tr
+    > :is(td, th):first-child {
+    padding-inline-start: 16px;
+  }
+
+  .v-table:has(> .v-table__wrapper > table > thead > tr > th:nth-child(6))
+    > .v-table__wrapper
+    > table
+    > *
+    > tr
+    > :is(td, th):last-child {
+    padding-inline-end: 16px;
+  }
+
+  .v-table:has(> .v-table__wrapper > table > thead > tr > th:nth-child(10))
+    > .v-table__wrapper
+    > table
+    > tbody
+    > tr
+    > td {
+    font-size: 0.8rem;
+  }
+
+  /* A column that can be sorted says so before the pointer is over it. */
+  .v-data-table
+    .v-table__wrapper
+    > table
+    > thead
+    > tr
+    > th.v-data-table__th--sortable:not(.v-data-table__th--sorted)
+    .v-data-table-header__sort-icon {
+    opacity: 0.45;
+  }
+
+  .v-data-table .v-table__wrapper > table > thead > tr > th.v-data-table__th--sorted {
+    color: rgb(var(--v-theme-link));
+  }
+
+  .v-data-table-header__content {
+    gap: 4px;
+  }
+
+  .v-data-table-header__sort-icon {
+    font-size: 1rem;
+  }
+
+  /* The frame: 1px and 12px, drawn once. A table that sits edge to edge in a card has the card's;
+     one that a page frames by hand says so with `cu-table-frame` on the wrapper. */
+  .v-table:not(
+    :where(
+      .cu-data-tools > *,
+      .cu-table-frame > *,
+      .v-card:is(.pa-0, :not([class*=' pa-'], [class*=' px-']))
+        > :is(.table-scroll, .table-wrap)
+        > *,
+      .v-card:is(.pa-0, :not([class*=' pa-'], [class*=' px-'])) > *,
+      .v-card-text.pa-0 > *
+    )
+  ) {
+    border: var(--cu-table-rule);
+    border-radius: 12px;
+  }
+
+  /* An outlined card draws its border in the text's own colour (white on the dark theme). */
+  .v-card--variant-outlined:has(> .v-table, > .cu-data-tools) {
+    border-color: rgba(var(--v-border-color), var(--v-border-opacity));
+  }
+}
+
+/* `DataTableTools` edge to edge in a card: one frame, the card's. */
+.v-card:is(.pa-0, :not([class*=' pa-'], [class*=' px-'])) > .cu-data-tools {
+  border: 0;
+  border-radius: inherit;
+}
+
+.v-card:is(.pa-0, :not([class*=' pa-'], [class*=' px-']))
+  > :not(.v-card__loader, .v-card__underlay)
+  ~ .cu-data-tools {
+  border-top: var(--cu-table-rule);
+  border-start-start-radius: 0;
+  border-start-end-radius: 0;
+}
+
+/* ───────────────────────────────────────────────────────────────────────────
+ * A chip in a cell is as tall as a line of text, to the layout.
  *
- * The rhythm follows DESIGN.md, The Two Intervals Rule: the interval INSIDE a
- * cell (value to its caption, 4px) and the interval BETWEEN rows (20px) stay
- * about five times apart, so grouping is carried by space rather than by the
- * row divider alone.
+ * Vuetify's sizes are 20 and 26px and sit on the baseline, so a row with a chip was taller than
+ * the one beside it, by a different amount per size, and the chip hung lower than the text next to
+ * it (owner, 2026-12-03: «espaciado inconsistente del chip en las filas»). Here every small chip is
+ * 24px and gives 2px back above and below: a 20px line either way, centred on the same axis. Two
+ * chips that can wrap keep their own room instead, or their rows would touch.
+ * Unlayered: the size tokens have to beat Vuetify's, whatever the page adds.
+ * ─────────────────────────────────────────────────────────────────────────── */
+.v-table td .v-chip:is(.v-chip--size-small, .v-chip--size-x-small) {
+  --v-chip-height: 24px;
+  min-height: 24px;
+  padding: 4px 8px;
+  font-size: 0.75rem;
+  line-height: 16px;
+  vertical-align: top;
+}
+
+.v-table
+  :is(td, .v-data-table__td-value, .cu-cell-value)
+  > .v-chip:is(.v-chip--size-small, .v-chip--size-x-small) {
+  margin-block: -2px;
+}
+
+.v-table
+  :is(td, .v-data-table__td-value, .cu-cell-value):has(> .v-chip ~ .v-chip)
+  > .v-chip:is(.v-chip--size-small, .v-chip--size-x-small) {
+  margin-block: 2px;
+}
+
+/* ───────────────────────────────────────────────────────────────────────────
+ * `cu-roomy` — a DESKTOP table whose cells hold a value plus its caption.
  *
- * Contract:
- *   - Add `cu-roomy` next to `cu-mobile-cards` on any table with multi-line
- *     cells. Everything below 600px is untouched — the card mode already owns
- *     that width.
- *   - A caption inside a cell gets `.text-caption` or `.cu-cell-note`; it drops
- *     to its own line with its own leading and a 4px lead-in. Alignment is
- *     INHERITED on purpose: a two-word caption under a right-aligned number
- *     belongs flush right with it, and forcing prose alignment there would
- *     leave the pair visibly unhooked.
- *   - A cell whose text genuinely wraps as prose keeps using `cu-cell-prose`,
- *     which is what turns the alignment left — right-aligned wrapped text is
- *     ragged exactly where the eye returns for the next line.
- *   - `th` gets the same treatment so the header stops sitting flush on row 1.
+ * The rhythm follows DESIGN.md, The Two Intervals Rule: the interval inside a cell (value to its
+ * caption, 4px) against the one between rows (32px), so grouping is carried by space rather than by
+ * the divider alone. Captions are `.text-caption` or `.cu-cell-note`; their alignment is inherited,
+ * because a short caption under a right-aligned figure belongs flush with it. A cell that wraps as
+ * a sentence takes `cu-cell-prose`, which is what turns the alignment left.
  * ─────────────────────────────────────────────────────────────────────────── */
 @media (min-width: 600px) {
   .cu-roomy tbody td,
   .cu-roomy thead th {
-    padding-top: 0.9rem !important;
-    padding-bottom: 0.9rem !important;
-    /* `!important` is load-bearing, not lazy: Vuetify's own rule is
-       `.v-table > .v-table__wrapper > table > tbody > tr > td`, four classes and
-       four elements deep, so a two-token selector here loses in silence. Without
-       it the tall cells top-align and the short ones stay centred, and a row
-       whose name wraps to three lines shows its amount floating at the middle
-       with no baseline shared by anything. */
+    padding-top: 16px !important;
+    padding-bottom: 16px !important;
+    /* `!important` is load-bearing: Vuetify's own rule is four classes and four elements deep. */
     vertical-align: top !important;
   }
 
   .cu-roomy thead th {
-    padding-bottom: 0.75rem !important;
-    line-height: 1.35;
+    padding-bottom: 12px !important;
   }
 
-  /* Numbers and their captions are one group; the gap inside it is tight. */
   .cu-roomy tbody td > .text-caption,
   .cu-roomy tbody td > .cu-cell-note {
     display: block;
-    margin-top: 0.25rem;
+    margin-top: 4px;
     line-height: 1.45;
     text-wrap: pretty;
   }
 
-  /* Prose reads from a straight left edge, so a cell that wraps as a sentence
-     drops the right alignment for itself and for its caption. */
   .cu-roomy tbody td.cu-cell-prose,
   .cu-roomy tbody td.cu-cell-prose > .text-caption,
   .cu-roomy tbody td.cu-cell-prose > .cu-cell-note {
     text-align: left;
   }
 
-  /* The row's first cell is its name: it leads, so it keeps a clear channel
-     between itself and the first number. */
   .cu-roomy tbody td:first-child {
-    padding-right: 1.5rem !important;
+    padding-right: 24px !important;
   }
 }
 
 /* ───────────────────────────────────────────────────────────────────────────
- * La fila apilada de un `VDataTable` (el modo de teléfono de Vuetify, hasta 960px).
+ * The stacked record of a `VDataTable` (below 960px).
  *
- * Vuetify reparte cada celda en dos mitades: el rótulo a la izquierda y el valor a
- * la derecha, alineado al final. Está bien para una cifra y mal para dos casos, los
- * mismos dos que `cu-mobile-cards` ya resuelve:
+ * Vuetify gives every cell a row of its own, label on the left half and value on the right half,
+ * aligned to the end: five fields were five rows with no heading, 261px per record, and a sentence
+ * became a ribbon in half a phone. Here the name leads, the facts sit two by two with their label
+ * above, and whatever does not fit in half takes the whole width.
  *
- *   - el NOMBRE del registro (el modelo, la casa, el régimen): en media fila, un
- *     nombre largo con su foto se partía en cuatro renglones debajo de un rótulo
- *     «Modelo» que no informa nada;
- *   - una celda de PROSA: ocho renglones alineados a la derecha en media fila
- *     (DESIGN.md, The Stack Reads From The Left Rule).
- *
- * Contrato: la columna lo pide desde sus `headers`, con la API de Vuetify:
+ * A column says what it is from its `headers`:
  *     { title: 'Modelo', key: 'name', cellProps: { class: 'cu-cell-title' } }
  *     { title: 'Qué aporta', key: 'covers', cellProps: { class: 'cu-cell-prose' } }
- * `cu-cell-title` usa el ancho entero y esconde el rótulo a la vista (sigue para el
- * lector de pantalla); `cu-cell-prose` pone el rótulo en su renglón y el texto
- * debajo, desde la izquierda. Fuera del modo apilado las dos clases no hacen nada.
+ * `DataTableTools` works it out by itself (`stack` in its headers to overrule it) and adds two
+ * more: `cu-cell-lead`, the key figure beside the name, and `cu-cell-sub`, a fact under it.
  * ─────────────────────────────────────────────────────────────────────────── */
-.v-data-table__tr--mobile > td.cu-cell-title,
-.v-data-table__tr--mobile > td.cu-cell-prose {
-  position: relative;
-  grid-template-columns: minmax(0, 1fr);
-  row-gap: 2px;
-  padding-block: 8px;
+.v-data-table .v-data-table__tr--mobile {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--cu-table-gap);
+  padding: var(--cu-table-gutter);
 }
 
-.v-data-table__tr--mobile > td.cu-cell-title > .v-data-table__td-value,
-.v-data-table__tr--mobile > td.cu-cell-prose > .v-data-table__td-value {
+/* Above and not below: the last row a phone shows is not always the last child. */
+.v-data-table .v-data-table__tr--mobile:not(:first-child) {
+  border-top: var(--cu-table-rule);
+}
+
+.v-data-table .v-table__wrapper > table > tbody > tr.v-data-table__tr--mobile > td {
+  display: block;
+  flex: 0 1 auto;
+  /* Half the record. A cell whose text is wider starts its own line, by the flex line break. */
+  min-width: calc(50% - var(--cu-table-gap) / 2);
+  position: relative;
+  max-width: 100%;
+  height: auto;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  text-align: start;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.v-data-table__tr--mobile > td > .v-data-table__td-title {
+  width: 0;
+  min-width: 100%;
+  margin-bottom: var(--cu-table-label-gap);
+  color: var(--cu-table-muted);
+  font-size: 0.75rem;
+  font-weight: 400;
+  line-height: 16px;
+}
+
+.v-data-table__tr--mobile > td > .v-data-table__td-title:empty {
+  display: none;
+}
+
+/* A value is 24px on one line, text or chip: the text has 2px above and below, the chip has none, and
+   both start 4px under their label. */
+.v-data-table__tr--mobile > td > .v-data-table__td-value {
+  padding-block: 2px;
+  line-height: var(--cu-table-line);
   text-align: start;
 }
 
-.v-data-table__tr--mobile > td.cu-cell-title > .v-data-table__td-title {
+.v-data-table .v-table__wrapper > table > tbody > tr.v-data-table__tr--mobile > td.cu-cell-title,
+.v-data-table .v-table__wrapper > table > tbody > tr.v-data-table__tr--mobile > td.cu-cell-sub,
+.v-data-table .v-table__wrapper > table > tbody > tr.v-data-table__tr--mobile > td.cu-cell-prose {
+  flex: 1 0 100%;
+}
+
+.v-data-table__tr--mobile > td.cu-cell-title > .v-data-table__td-title,
+.v-data-table__tr--mobile > td.cu-cell-sub > .v-data-table__td-title {
   position: absolute;
   width: 1px;
+  /* Over the `min-width: 100%` of a visible label: out of the flow that would be the page's width. */
+  min-width: 0;
   height: 1px;
   overflow: hidden;
   clip: rect(0, 0, 0, 0);
@@ -175,46 +345,261 @@
 }
 
 .v-data-table__tr--mobile > td.cu-cell-title > .v-data-table__td-value {
-  font-size: 0.975rem;
+  padding-block: 0;
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 24px;
+}
+
+.v-data-table__tr--mobile > td.cu-cell-title > .v-data-table__td-value > .font-weight-medium {
+  font-weight: inherit;
+}
+
+/* The heading with its key figure: eight tracks, five and three. A grid and not the flex row above,
+   because the figure spans the name and the fact under it. */
+.v-data-table .v-data-table__tr--mobile.cu-record {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 0 var(--cu-table-gap);
+}
+
+.v-data-table .v-table__wrapper > table > tbody > tr.v-data-table__tr--mobile.cu-record > td {
+  grid-column: span 4;
+  min-width: 0;
+  margin-top: var(--cu-table-gap);
+}
+
+/* Label and value are two shared rows: when one label takes two lines, the values of that line of
+   facts still start together. */
+.v-data-table
+  .v-table__wrapper
+  > table
+  > tbody
+  > tr.v-data-table__tr--mobile.cu-record
+  > td.cu-cell-fact {
+  display: grid;
+  grid-row: span 2;
+  grid-template-rows: subgrid;
+  /* Vuetify's own stacked cell is a grid of two halves. */
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+  align-items: start;
+}
+
+.v-data-table__tr--mobile.cu-record > td.cu-cell-fact > .v-data-table__td-title {
+  align-self: end;
+}
+
+.v-data-table
+  .v-table__wrapper
+  > table
+  > tbody
+  > tr.v-data-table__tr--mobile.cu-record
+  > td.cu-cell-prose {
+  grid-column: 1 / -1;
+}
+
+.v-data-table
+  .v-table__wrapper
+  > table
+  > tbody
+  > tr.v-data-table__tr--mobile.cu-record
+  > td.cu-cell-title {
+  grid-row: 1;
+  grid-column: 1 / -1;
+  margin-top: 0;
+}
+
+.v-data-table
+  .v-table__wrapper
+  > table
+  > tbody
+  > tr.v-data-table__tr--mobile.cu-record
+  > td.cu-cell-sub {
+  grid-row: 2;
+  grid-column: 1 / -1;
+  margin-top: 0;
+}
+
+.v-data-table
+  .v-table__wrapper
+  > table
+  > tbody
+  > tr.v-data-table__tr--mobile.cu-record--lead
+  > td.cu-cell-title,
+.v-data-table
+  .v-table__wrapper
+  > table
+  > tbody
+  > tr.v-data-table__tr--mobile.cu-record--lead
+  > td.cu-cell-sub {
+  grid-column: 1 / span 5;
+}
+
+.v-data-table
+  .v-table__wrapper
+  > table
+  > tbody
+  > tr.v-data-table__tr--mobile.cu-record--lead
+  > td.cu-cell-lead {
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: stretch;
+  justify-content: flex-end;
+  grid-row: 1 / span 2;
+  grid-column: 6 / span 3;
+  margin-top: 0;
+  text-align: end;
+}
+
+/* A figure that needs more than three tracks («hasta 129,92 %») shares the line in halves. */
+.v-data-table
+  .v-table__wrapper
+  > table
+  > tbody
+  > tr.v-data-table__tr--mobile.cu-record--half
+  > td:is(.cu-cell-title, .cu-cell-sub) {
+  grid-column: 1 / span 4;
+}
+
+.v-data-table
+  .v-table__wrapper
+  > table
+  > tbody
+  > tr.v-data-table__tr--mobile.cu-record--half
+  > td.cu-cell-lead {
+  grid-column: 5 / span 4;
+}
+
+.v-data-table
+  .v-table__wrapper
+  > table
+  > tbody
+  > tr.v-data-table__tr--mobile.cu-record--lead:not(:has(> .cu-cell-sub))
+  > td.cu-cell-lead {
+  grid-row: 1;
+}
+
+.v-data-table__tr--mobile > td.cu-cell-sub > .v-data-table__td-value {
+  padding-block: 0;
+  color: var(--cu-table-muted);
+  font-size: 0.8rem;
+}
+
+.v-data-table__tr--mobile.cu-record--lead > td.cu-cell-lead > .v-data-table__td-value {
+  padding-block: 0;
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 24px;
+  text-align: end;
+}
+
+.v-data-table__tr--mobile.cu-record--lead > td.cu-cell-lead > .v-data-table__td-title {
+  margin-bottom: 0;
+  line-height: var(--cu-table-line);
+  text-align: end;
+}
+
+/* The name and the key figure lead in the wide table too; a figure nobody published does not. */
+.cu-record > td:is(.cu-cell-title, .cu-cell-lead) {
   font-weight: 600;
 }
 
-.v-data-table__tr--mobile > td.cu-cell-prose > .v-data-table__td-title {
-  font-size: 0.75rem;
-  font-weight: 600;
-  letter-spacing: 0.03em;
-  text-transform: uppercase;
-  opacity: 0.65;
+.cu-record > td.cu-cell-none,
+.v-data-table__tr--mobile.cu-record--lead > td.cu-cell-none > .v-data-table__td-value {
+  color: var(--cu-table-muted);
+  font-weight: 400;
+}
+
+.v-data-table__tr--mobile.cu-record--lead > td.cu-cell-none > .v-data-table__td-value {
+  font-size: 0.875rem;
+}
+
+/* A slot that pushes its figure to the right does it for the wide table; in the record every fact
+   starts where its label starts. A text button loses its own padding for the same reason. */
+.v-data-table__tr--mobile
+  > td:not(.cu-cell-lead)
+  > .v-data-table__td-value
+  :is(.text-right, .text-end, .text-center) {
+  text-align: start;
+}
+
+.v-data-table__tr--mobile > td > .v-data-table__td-value :is(.justify-end, .justify-center) {
+  justify-content: flex-start;
+}
+
+.v-data-table__tr--mobile
+  > td
+  > .v-data-table__td-value
+  > .v-btn--variant-text.v-btn--size-small:first-child {
+  height: 28px;
+  margin-block: -4px;
+  margin-inline-start: -12px;
+}
+
+/* What explains the name or the figure under it is not the name nor the figure. */
+.v-table
+  tbody
+  td
+  :is(.text-caption, .text-medium-emphasis, .cu-cell-note, small, .cu-hint, .ine-alt__kind) {
+  font-weight: 400;
+}
+
+/* A caption inside a stacked value is a line of its own, as it is in the wide table. */
+.v-data-table__tr--mobile > td > .v-data-table__td-value > :is(div, p) {
+  margin-bottom: 0;
+}
+
+/* The actions of a row: quiet links on the right of the wide table; in the record, a line of their own
+   whose first label starts where the facts start (the button keeps its own padding, DESIGN.md
+   «Buttons»). They give back what they measure over a line of text, like the chips do. */
+.cu-table-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 4px;
+  margin-block: -6px;
+}
+
+.cu-table-actions .v-btn.v-btn {
+  height: 32px;
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+.v-data-table__tr--mobile .cu-table-actions {
+  justify-content: flex-start;
+  margin-inline-start: -12px;
+}
+
+/* «Ordenado por», the select Vuetify puts above the records of a bare `VDataTable`: a field like the
+   site's others, on the table's own gutter, instead of an underline in the middle of a void. */
+.v-data-table .v-table__wrapper > table > thead > tr > th:has(> * > .v-data-table__td-sort-select) {
+  height: auto;
+  padding: var(--cu-table-gutter);
+  background: none;
+  letter-spacing: normal;
+}
+
+.v-data-table__td-sort-select .v-input__details {
+  display: none;
 }
 
 /* ───────────────────────────────────────────────────────────────────────────
- * `cu-stack-md` — una tabla que tampoco entra en un teléfono APAISADO.
- *
- * El teléfono vertical lo cubre `cu-mobile-cards` (hasta 599,98 px). Entre 600 y
- * 960 px —un teléfono acostado, una tablet angosta— la tabla vuelve a ser tabla,
- * y una de seis o siete columnas no entra: el 2026-11-30, medidas a 740 px las
- * 312 rutas del sitio, 36 tablas se deslizaban de costado dentro de su marco en
- * 26 páginas. La regla del dueño («ninguna tabla se desliza de costado en mobile,
- * nunca») vale también acostado.
- *
- * Contrato: sumá `cu-stack-md` junto a `cu-mobile-cards` en la tabla que NO
- * entra a 600–959 px; sigue apilada en tarjetas hasta 960 px, que es el mismo
- * corte en que un `VDataTable` deja de apilarse (utils/vuetifyDefaults.ts). Una
- * tabla que sí entra a 600 px no lo lleva: una tabla de tres columnas apilada en
- * una pantalla de 900 px es peor que la tabla.
- *
- * Estas reglas son las del bloque del teléfono de más abajo, con el selector
- * calificado; `tests/unit/responsiveTablesStackMd.test.ts` falla si una de las
- * dos copias cambia sin la otra. La hoja de una página que acomoda su tabla en
- * el teléfono (`@media (max-width: 599.98px)`) tiene que subir ese corte a
- * 959.98px para la tabla que lleve este modificador.
+ * `cu-mobile-cards`, the same record for a table written by hand, and `cu-stack-md`, which keeps it
+ * up to 960px for a table that does not fit a phone held sideways either (on 2026-11-30, at 740px,
+ * 36 tables on 26 pages slid). Two copies of one block: tests/unit/responsiveTablesStackMd.test.ts
+ * fails when one changes without the other.
  * ─────────────────────────────────────────────────────────────────────────── */
 @media (min-width: 600px) and (max-width: 959.98px) {
+  /* Once rows stack there is nothing to scroll. */
   .cu-mobile-cards.cu-stack-md.v-table > .v-table__wrapper,
   .cu-mobile-cards.cu-stack-md .v-table__wrapper {
     overflow-x: visible;
   }
 
+  /* Column headers move into each cell via data-label. */
   .cu-mobile-cards.cu-stack-md thead {
     position: absolute;
     width: 1px;
@@ -227,91 +612,119 @@
     border: 0;
   }
 
-  .cu-mobile-cards.cu-stack-md tbody tr {
+  .cu-mobile-cards.cu-stack-md caption,
+  .cu-mobile-cards.cu-stack-md table,
+  .cu-mobile-cards.cu-stack-md tbody {
     display: block;
-    margin-bottom: 0.75rem;
-    padding: 0.35rem 0.85rem;
-    border: 1px solid rgba(var(--v-border-color), var(--v-border-opacity, 0.12));
-    border-radius: 12px;
-    background: rgb(var(--v-theme-surface));
+    width: 100%;
   }
 
-  .cu-mobile-cards.cu-stack-md tbody tr:hover {
-    background: rgb(var(--v-theme-surface));
-  }
-
-  .cu-mobile-cards.cu-stack-md tbody td {
+  .cu-mobile-cards.cu-stack-md tbody tr {
     display: flex;
     flex-wrap: wrap;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 0.15rem 1rem;
+    gap: var(--cu-table-gap);
+    padding: var(--cu-table-gutter);
+  }
+
+  /* Side by side, a label that takes two lines must not push its value below the neighbour's. Facts
+     are one line there (a longer one takes its own), so they share the bottom edge, unless a caption
+     under the figure would break it. */
+  .cu-mobile-cards.cu-stack-md
+    tbody
+    tr:not(:has(.text-caption)):not(:has(.text-medium-emphasis)):not(:has(.cu-cell-note)):not(
+      :has(small)
+    ):not(:has(.d-block)) {
+    align-items: flex-end;
+  }
+
+  .cu-mobile-cards.cu-stack-md tbody tr:not(:first-child) {
+    border-top: var(--cu-table-rule);
+  }
+
+  /* Half the record, and a line of its own when the text is wider than that. `!important` against
+     Vuetify's and the page's desktop cell: below this width only this geometry exists. */
+  .cu-mobile-cards.cu-stack-md tbody td,
+  .cu-mobile-cards.cu-stack-md tbody th {
+    display: block;
+    flex: 0 1 auto;
     width: auto !important;
+    min-width: calc(50% - var(--cu-table-gap) / 2) !important;
+    max-width: 100% !important;
     height: auto !important;
     min-height: 0 !important;
-    min-width: 0;
-    padding: 0.4rem 0 !important;
-
-    text-align: start;
+    padding: 0 0 2px !important;
+    border: 0 !important;
+    /* A highlighted row is the row: a cell is no longer its whole width. */
+    background: none !important;
+    line-height: var(--cu-table-line);
+    text-align: start !important;
     white-space: normal !important;
-
     overflow-wrap: anywhere;
-    border: none !important;
   }
 
-  .cu-mobile-cards.cu-stack-md tbody td > .text-caption,
-  .cu-mobile-cards.cu-stack-md tbody td > .cu-cell-note {
-    flex: 1 0 100%;
-  }
-
-  .cu-mobile-cards.cu-stack-md tbody td:not(:last-child) {
-    border-bottom: 1px solid rgba(var(--v-border-color), var(--v-border-opacity, 0.08)) !important;
+  .cu-mobile-cards.cu-stack-md tbody td:empty {
+    display: none;
   }
 
   .cu-mobile-cards.cu-stack-md tbody td::before {
     content: attr(data-label);
-    flex: 0 0 auto;
-    margin-right: 0.5rem;
-    font-weight: 600;
-    text-align: start;
-    color: rgb(var(--v-theme-on-surface));
-    opacity: 0.65;
-  }
-
-  .cu-mobile-cards.cu-stack-md tbody td.cu-cell-prose {
     display: block;
-    text-align: left;
-  }
-  .cu-mobile-cards.cu-stack-md tbody td.cu-cell-prose::before {
-    display: block;
-    margin: 0 0 0.15rem;
+    /* A long label wraps in its half; only a long VALUE earns the whole line. */
+    width: 0;
+    min-width: 100%;
+    margin-bottom: calc(var(--cu-table-label-gap) + 2px);
+    color: var(--cu-table-muted);
     font-size: 0.75rem;
-    letter-spacing: 0.03em;
-    text-transform: uppercase;
+    font-weight: 400;
+    letter-spacing: normal;
+    line-height: 16px;
+    text-align: start;
   }
 
   .cu-mobile-cards.cu-stack-md tbody td[data-label='']::before,
   .cu-mobile-cards.cu-stack-md tbody td:not([data-label])::before {
     content: none;
   }
+
+  /* The heading, a sentence, and a cell with nothing to label take the whole width. */
+  .cu-mobile-cards.cu-stack-md tbody td:first-child,
+  .cu-mobile-cards.cu-stack-md tbody th:first-child,
+  .cu-mobile-cards.cu-stack-md tbody td.cu-cell-prose,
+  .cu-mobile-cards.cu-stack-md tbody td[colspan],
   .cu-mobile-cards.cu-stack-md tbody td[data-label=''],
   .cu-mobile-cards.cu-stack-md tbody td:not([data-label]) {
+    flex: 1 0 100%;
+  }
+
+  .cu-mobile-cards.cu-stack-md tbody tr > td:first-child:not([colspan]),
+  .cu-mobile-cards.cu-stack-md tbody tr > th:first-child:not([colspan]) {
+    padding-bottom: 0 !important;
+    font-size: 1rem;
+    font-weight: 700;
+    line-height: 24px;
+  }
+
+  .cu-mobile-cards.cu-stack-md tbody tr > td:first-child > .font-weight-medium {
+    font-weight: inherit;
+  }
+
+  .cu-mobile-cards.cu-stack-md tbody td > .text-caption,
+  .cu-mobile-cards.cu-stack-md tbody td > .cu-cell-note {
     display: block;
-    text-align: left;
-    font-weight: 600;
-    font-size: 0.975rem;
+    font-weight: 400;
+    line-height: 1.45;
   }
 }
 
 @media (max-width: 599.98px) {
-  /* Kill the horizontal scroll: once rows stack, there is nothing to scroll. */
+  /* Once rows stack there is nothing to scroll. */
   .cu-mobile-cards.v-table > .v-table__wrapper,
   .cu-mobile-cards .v-table__wrapper {
     overflow-x: visible;
   }
 
+  /* Column headers move into each cell via data-label. */
   .cu-mobile-cards thead {
-    /* Column headers move into each cell via data-label. */
     position: absolute;
     width: 1px;
     height: 1px;
@@ -323,97 +736,106 @@
     border: 0;
   }
 
-  .cu-mobile-cards tbody tr {
+  .cu-mobile-cards caption,
+  .cu-mobile-cards table,
+  .cu-mobile-cards tbody {
     display: block;
-    margin-bottom: 0.75rem;
-    padding: 0.35rem 0.85rem;
-    border: 1px solid rgba(var(--v-border-color), var(--v-border-opacity, 0.12));
-    border-radius: 12px;
-    background: rgb(var(--v-theme-surface));
+    width: 100%;
   }
 
-  /* Vuetify draws a hover/stripe background on rows; neutralize it in card mode. */
-  .cu-mobile-cards tbody tr:hover {
-    background: rgb(var(--v-theme-surface));
-  }
-
-  .cu-mobile-cards tbody td {
+  .cu-mobile-cards tbody tr {
     display: flex;
     flex-wrap: wrap;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 0.15rem 1rem;
+    gap: var(--cu-table-gap);
+    padding: var(--cu-table-gutter);
+  }
+
+  /* Side by side, a label that takes two lines must not push its value below the neighbour's. Facts
+     are one line there (a longer one takes its own), so they share the bottom edge, unless a caption
+     under the figure would break it. */
+  .cu-mobile-cards
+    tbody
+    tr:not(:has(.text-caption)):not(:has(.text-medium-emphasis)):not(:has(.cu-cell-note)):not(
+      :has(small)
+    ):not(:has(.d-block)) {
+    align-items: flex-end;
+  }
+
+  .cu-mobile-cards tbody tr:not(:first-child) {
+    border-top: var(--cu-table-rule);
+  }
+
+  /* Half the record, and a line of its own when the text is wider than that. `!important` against
+     Vuetify's and the page's desktop cell: below this width only this geometry exists. */
+  .cu-mobile-cards tbody td,
+  .cu-mobile-cards tbody th {
+    display: block;
+    flex: 0 1 auto;
     width: auto !important;
+    min-width: calc(50% - var(--cu-table-gap) / 2) !important;
+    max-width: 100% !important;
     height: auto !important;
     min-height: 0 !important;
-    min-width: 0;
-    padding: 0.4rem 0 !important;
-    /* The value reaches the right edge because `space-between` puts it there, and
-       only while it shares the line with its label. Text alignment stays at the
-       start on purpose: a value too long for that line drops below the label and
-       fills the card's width, and with `text-align: right` (how this rule read
-       until 2026-11-30) it kept hugging the right edge under a label that starts
-       on the left — a chip on the left and its note on the right, in the same
-       cell. DESIGN.md, The Stack Reads From The Left Rule;
-       `node scripts/stacked-align-audit.mjs` measures it. */
-    text-align: start;
+    padding: 0 0 2px !important;
+    border: 0 !important;
+    /* A highlighted row is the row: a cell is no longer its whole width. */
+    background: none !important;
+    line-height: var(--cu-table-line);
+    text-align: start !important;
     white-space: normal !important;
-    /* A URL, a tracking code or a long unbroken token would otherwise push the
-       card past the viewport (see DESIGN.md, The Min-Width Zero Rule). */
     overflow-wrap: anywhere;
-    border: none !important;
   }
 
-  /* A cell that carries a value AND a small caption ("$ 13.788" + "servicios $ 8.500 ·
-     boletos $ 2.288 …") is three flex items on one line, and the caption wins the space:
-     the amount gets squeezed into a two-character column and breaks as "$ / 13. / 788".
-     Dropping the caption to its own full-width line gives the number the row back.
-     It is a line of its own under the label, so it starts where the label starts: the
-     cell's alignment, which is the start edge in every kind of cell. */
-  .cu-mobile-cards tbody td > .text-caption,
-  .cu-mobile-cards tbody td > .cu-cell-note {
-    flex: 1 0 100%;
-  }
-
-  /* Separator between cells within a card, except the last. */
-  .cu-mobile-cards tbody td:not(:last-child) {
-    border-bottom: 1px solid rgba(var(--v-border-color), var(--v-border-opacity, 0.08)) !important;
+  .cu-mobile-cards tbody td:empty {
+    display: none;
   }
 
   .cu-mobile-cards tbody td::before {
     content: attr(data-label);
-    flex: 0 0 auto;
-    margin-right: 0.5rem;
-    font-weight: 600;
-    text-align: start;
-    color: rgb(var(--v-theme-on-surface));
-    opacity: 0.65;
-  }
-
-  /* Prose cell: the label becomes a line of its own and the sentence gets the
-     full width of the card, reading left to right like the paragraph it is. */
-  .cu-mobile-cards tbody td.cu-cell-prose {
     display: block;
-    text-align: left;
-  }
-  .cu-mobile-cards tbody td.cu-cell-prose::before {
-    display: block;
-    margin: 0 0 0.15rem;
+    /* A long label wraps in its half; only a long VALUE earns the whole line. */
+    width: 0;
+    min-width: 100%;
+    margin-bottom: calc(var(--cu-table-label-gap) + 2px);
+    color: var(--cu-table-muted);
     font-size: 0.75rem;
-    letter-spacing: 0.03em;
-    text-transform: uppercase;
+    font-weight: 400;
+    letter-spacing: normal;
+    line-height: 16px;
+    text-align: start;
   }
 
-  /* Title/name cell: no label, full width, a touch larger. */
   .cu-mobile-cards tbody td[data-label='']::before,
   .cu-mobile-cards tbody td:not([data-label])::before {
     content: none;
   }
+
+  /* The heading, a sentence, and a cell with nothing to label take the whole width. */
+  .cu-mobile-cards tbody td:first-child,
+  .cu-mobile-cards tbody th:first-child,
+  .cu-mobile-cards tbody td.cu-cell-prose,
+  .cu-mobile-cards tbody td[colspan],
   .cu-mobile-cards tbody td[data-label=''],
   .cu-mobile-cards tbody td:not([data-label]) {
+    flex: 1 0 100%;
+  }
+
+  .cu-mobile-cards tbody tr > td:first-child:not([colspan]),
+  .cu-mobile-cards tbody tr > th:first-child:not([colspan]) {
+    padding-bottom: 0 !important;
+    font-size: 1rem;
+    font-weight: 700;
+    line-height: 24px;
+  }
+
+  .cu-mobile-cards tbody tr > td:first-child > .font-weight-medium {
+    font-weight: inherit;
+  }
+
+  .cu-mobile-cards tbody td > .text-caption,
+  .cu-mobile-cards tbody td > .cu-cell-note {
     display: block;
-    text-align: left;
-    font-weight: 600;
-    font-size: 0.975rem;
+    font-weight: 400;
+    line-height: 1.45;
   }
 }

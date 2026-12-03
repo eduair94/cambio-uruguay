@@ -100,13 +100,10 @@
       </p>
       <!-- Tabla de registros: se ordena por pedidos, y en el teléfono cada programa es una fila
            apilada con sus rótulos. -->
-      <VDataTable
+      <DataTableTools
+        :tools="false"
         :headers="leadHeaders"
         :items="data.usage.anonymous ?? []"
-        item-value="userAgent"
-        :items-per-page="-1"
-        :mobile="smAndDown"
-        hide-default-footer
         density="compact"
         no-data-text="Todavía no hay uso anónimo medido."
       >
@@ -118,7 +115,7 @@
         <template #item.routes="{ item }">
           <span class="text-caption">{{ routesText(item.routes) }}</span>
         </template>
-      </VDataTable>
+      </DataTableTools>
       <h3 class="text-subtitle-1 font-weight-bold mt-8 mb-2">
         Monitores de competencia ({{ monitors.length }})
       </h3>
@@ -155,8 +152,6 @@
 </template>
 
 <script setup lang="ts">
-import { useDisplay } from 'vuetify'
-import { VDataTable } from 'vuetify/components'
 import {
   API_PLAN_LABELS,
   ASSIGNABLE_PLANS,
@@ -182,7 +177,6 @@ interface AdminMonitor {
 }
 const monitors = ref<AdminMonitor[]>([])
 
-const { smAndDown } = useDisplay()
 const END = 'end' as const
 /** «Sin clave»: una fila por programa. Los conteos van crudos para que la tabla ordene números. */
 const leadHeaders = [

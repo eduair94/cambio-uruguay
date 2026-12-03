@@ -148,7 +148,7 @@
           </thead>
           <tbody>
             <tr v-for="model in topModels" :key="model.marketSlug">
-              <td data-label="Modelo">
+              <td data-label="">
                 <NuxtLink :to="localePath(carMarketPath(model.marketSlug))">
                   {{ model.brand }} {{ model.model }}
                 </NuxtLink>
@@ -195,7 +195,7 @@
               </thead>
               <tbody>
                 <tr v-for="entry in keepsValue" :key="entry.marketSlug">
-                  <td data-label="Modelo">{{ entry.brand }} {{ entry.model }}</td>
+                  <td data-label="">{{ entry.brand }} {{ entry.model }}</td>
                   <td data-label="Pierde por año">
                     {{ carReportPercent(entry.annualDrop, 1) }}
                   </td>
@@ -218,7 +218,7 @@
               </thead>
               <tbody>
                 <tr v-for="entry in losesValue" :key="entry.marketSlug">
-                  <td data-label="Modelo">{{ entry.brand }} {{ entry.model }}</td>
+                  <td data-label="">{{ entry.brand }} {{ entry.model }}</td>
                   <td data-label="Pierde por año">
                     {{ carReportPercent(entry.annualDrop, 1) }}
                   </td>

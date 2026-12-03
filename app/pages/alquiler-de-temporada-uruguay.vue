@@ -87,7 +87,7 @@
               </thead>
               <tbody>
                 <tr v-for="duty in duties" :key="duty.id">
-                  <td data-label="Obligación" class="font-weight-medium">{{ duty.label }}</td>
+                  <td data-label="" class="font-weight-medium">{{ duty.label }}</td>
                   <td data-label="Qué dice" class="cu-cell-prose">{{ duty.detail }}</td>
                   <td data-label="Artículo">{{ duty.article }}</td>
                 </tr>

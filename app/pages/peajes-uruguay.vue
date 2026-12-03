@@ -52,7 +52,7 @@
         </thead>
         <tbody>
           <tr v-for="category in TOLL_CATEGORIES" :key="category.id">
-            <td data-label="Categoría">
+            <td data-label="">
               <code>{{ category.id }}</code>
             </td>
             <td data-label="Vehículo">{{ category.vehicles }}</td>
@@ -176,7 +176,7 @@
         </thead>
         <tbody>
           <tr v-for="exemption in TOLL_LOCAL_EXEMPTIONS" :key="exemption.plaza">
-            <td data-label="Peaje" class="font-weight-bold">{{ exemption.plaza }}</td>
+            <td data-label="" class="font-weight-bold">{{ exemption.plaza }}</td>
             <td data-label="Quién queda exonerado">{{ exemption.who }}</td>
             <td data-label="Artículo">
               <code>{{ exemption.article }}</code>
@@ -204,7 +204,7 @@
         </thead>
         <tbody>
           <tr v-for="discount in TOLL_DISCOUNTS" :key="discount.who">
-            <td data-label="Quién">
+            <td data-label="">
               {{ discount.who }}
               <span v-if="discount.note" class="d-block text-caption text-medium-emphasis">
                 {{ discount.note }}

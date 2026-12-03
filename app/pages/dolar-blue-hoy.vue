@@ -164,7 +164,7 @@
         porque lo que falla es el dato, no la casa.
       </VAlert>
 
-      <DataTableTools :headers="arsHeaders" :items="arsQuotes" class="cu-roomy">
+      <DataTableTools :headers="arsHeaders" noun="casas" :items="arsQuotes" class="cu-roomy">
         <template #item.name="{ item: q }">
           <NuxtLink :to="localePath(`/casa/${q.origin}`)" class="blue-page__link">
             {{ q.name }}

@@ -369,10 +369,10 @@ Desktop can support side rails, sticky markers, wide
 comparison regions, and dense controls; mobile reorders the same evidence into one readable column
 with 44px-or-larger interactive targets. No table ever scrolls sideways on a phone — an owner rule
 since 2026-11-30, guarded by `tests/unit/tablesMobileContract.test.ts`: a table that slides hides
-columns and reads as broken. Wide tables use, in order of preference, a `VDataTable` with Vuetify's
-native `:mobile` mode (records: each row stacks with its column label, and the server already
-renders it stacked) or the `cu-mobile-cards` contract (small or explanatory tables, CSS only): put the class on the table, give every `<td>` a `data-label`, and
-below 600px each row stacks into a labelled card. A table whose cells run past one line adds
+columns and reads as broken. Wide tables use, in order of preference, `<DataTableTools>` (records: each row
+stacks into a record below 960px, and the server already renders it stacked) or the `cu-mobile-cards`
+contract (small or explanatory tables, CSS only): put the class on the table, give every `<td>` a
+`data-label`, and below 600px each row stacks into the same record. A table whose cells run past one line adds
 `cu-roomy` alongside it, which owns the ≥600px rhythm the card mode never covered.
 
 ### Named Rules
@@ -478,9 +478,9 @@ sub-text that sits under its title and still hugs the right edge.
 way to find a row and to put the rows in the reader's order. On a phone each row stacks into a
 card of four or five lines, so eight rows are already two screens of scrolling to find the
 cheapest. `<DataTableTools>` is Vuetify's `VDataTable` with that bar on top: a search field, a
-filter menu for the text columns whose few values repeat, and sorting — a click on the header, or,
-while the table is stacked (below 960px) and has no header to click, the "Ordenado por" select
-Vuetify itself puts above the rows. The page
+filter with counts for each text column whose few values repeat (a menu on desktop, one bottom sheet
+on a phone), and sorting — a click on the header or, while the table is stacked (below 960px), the
+«Ordenar» button. The page
 hands it `headers` and `items` and draws each cell in the usual `#item.<key>` slot.
 Searching, filtering and sorting read what a cell SAYS, not the raw datum, so a column whose text
 on screen is not the bare value (a formatted price, a name built from two fields) states it with
@@ -753,9 +753,26 @@ slot machine.
 
 ### Tables
 
-- **Every cell has air above and below:** 12 / 10 / 6 px by density, inside the row's own height,
-  so one-line rows keep their height and a cell that wraps stops touching the row dividers. It is
-  the floor for every `VTable`; `cu-roomy` still adds the generous rhythm for comparison tables.
+One skin and one geometry for every table (`assets/css/responsive-tables.css`); every distance is a
+`--cu-table-*` token on the 4px grid. Owner's approval of the comp: 2026-12-03.
+
+- **One frame, drawn once:** 1px hairline, 12px radius, 16px gutter. `DataTableTools` and a standalone
+  `VTable` bring their own; a table edge to edge in an unpadded card uses the card's. A page never
+  adds a second border: two frames 0 to 4px apart read as a double line.
+- **The record table is `<DataTableTools>`** (`:tools="false"` when it is short): toolbar, rows and foot
+  share the gutter. A bare `VDataTable` is for a page with its own pagination or controls.
+- **The stacked record:** the name is the heading, the key figure sits beside it, short facts go two
+  by two with the label above, a sentence takes the whole width. Roles come from `stackRoles`; a
+  column overrules them with `stack`.
+- **A value is 24px, whatever it holds:** text is a 20px line with 2px above and below, a chip is
+  24px. Both start 4px under their label, so a chip never makes its row taller nor hangs lower than
+  the text beside it.
+- **Phones open with 10 rows** when there are more than 12; the rest is in the HTML and «Ver las N»
+  in the foot shows it. The foot has the count and a real button.
+- **Every cell has air above and below:** 12 / 12 / 8px by density with the 20px line, so one-line
+  rows are 44 / 44 / 36px and a cell that wraps never touches the dividers. `cu-roomy` adds the
+  generous rhythm for comparison tables.
+- **A figure nobody published is muted, not bold:** «No la publica» is not a rate.
 - **A column of sentences is not a table:** when most cells of a row are prose, each row is a
   record card (name, then a label/value list) instead — /tarjetas-sin-recibo-de-sueldo-uruguay.
 

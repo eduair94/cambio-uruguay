@@ -47,7 +47,7 @@
         </thead>
         <tbody>
           <tr v-for="fee in PASSPORT_FEES" :key="fee.key">
-            <td data-label="Trámite">
+            <td data-label="">
               <span class="font-weight-medium">{{ fee.label }}</span>
             </td>
             <td data-label="Arancel" class="text-right text-no-wrap">{{ pesos(fee.arancel) }}</td>
@@ -137,7 +137,7 @@
         </thead>
         <tbody>
           <tr v-for="row in PASSPORT_DELIVERY" :key="row.key">
-            <td data-label="Sede">
+            <td data-label="">
               <span class="font-weight-medium">{{ row.sede }}</span>
             </td>
             <td data-label="Trámite" class="text-no-wrap">{{ row.tramite }}</td>

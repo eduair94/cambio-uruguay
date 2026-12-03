@@ -113,9 +113,7 @@
         </thead>
         <tbody>
           <tr v-for="fila in tabla" :key="fila.operacionUi">
-            <td data-label="Operación" class="text-no-wrap">
-              {{ formatUiCantidad(fila.operacionUi) }} UI
-            </td>
+            <td data-label="" class="text-no-wrap">{{ formatUiCantidad(fila.operacionUi) }} UI</td>
             <td data-label="Efectivo" class="text-no-wrap">
               <VChip color="primary" size="small" variant="tonal">
                 {{ formatUiCantidad(fila.efectivoUi) }} UI

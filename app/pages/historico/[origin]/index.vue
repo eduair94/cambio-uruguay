@@ -389,6 +389,7 @@ const retailHeaders = [
   {
     title: 'Moneda',
     key: 'code',
+    cellProps: { class: 'cu-cell-title' },
     sortable: true,
     width: '120px',
   },
@@ -429,7 +430,12 @@ const retailHeaders = [
 const headers = computed(() =>
   isBcu.value
     ? [
-        { title: t('monedaLabel'), key: 'code', sortable: true },
+        {
+          title: t('monedaLabel'),
+          key: 'code',
+          sortable: true,
+          cellProps: { class: 'cu-cell-title' },
+        },
         { title: t('tipoLabel'), key: 'type', sortable: true },
         { title: bcuText.value.value, key: 'reference', sortable: false },
         { title: bcuText.value.recordDate, key: 'date', sortable: true },
@@ -830,10 +836,6 @@ useHead(() => ({
 
 .v-btn[variant='text'] {
   text-transform: none;
-}
-
-.v-data-table :deep(th) {
-  font-weight: 600 !important;
 }
 
 .v-avatar img {

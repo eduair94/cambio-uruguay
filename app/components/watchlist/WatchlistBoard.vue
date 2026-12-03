@@ -27,7 +27,7 @@
             :class="{ 'wl-row-best': row.best }"
             data-testid="wl-board-row"
           >
-            <td data-label="Casa">
+            <td data-label="">
               <div class="wl-casa">
                 <span class="wl-casa-name">{{ nameFor(row.origin) }}</span>
                 <VChip v-if="row.best" size="x-small" color="success" variant="flat" label>

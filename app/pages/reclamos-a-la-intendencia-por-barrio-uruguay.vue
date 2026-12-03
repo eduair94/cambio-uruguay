@@ -84,7 +84,7 @@
           </thead>
           <tbody>
             <tr v-for="row in worstImClaimRows(family)" :key="row.id">
-              <td data-label="Barrio">{{ row.name }}</td>
+              <td data-label="">{{ row.name }}</td>
               <td data-label="Cada 1.000 clientes" class="text-right">
                 {{ formatClaimRate(row.rate) }}
               </td>
@@ -104,7 +104,7 @@
           </thead>
           <tbody>
             <tr v-for="row in bestImClaimRows(family)" :key="row.id">
-              <td data-label="Barrio">{{ row.name }}</td>
+              <td data-label="">{{ row.name }}</td>
               <td data-label="Cada 1.000 clientes" class="text-right">
                 {{ formatClaimRate(row.rate) }}
               </td>

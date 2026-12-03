@@ -46,7 +46,7 @@
         </thead>
         <tbody>
           <tr v-for="row in DUELO_POR_PARENTESCO" :key="row.parentesco">
-            <td data-label="Parentesco">{{ row.parentesco }}</td>
+            <td data-label="">{{ row.parentesco }}</td>
             <td data-label="Días hábiles" class="text-right">
               <VChip
                 size="small"
@@ -77,7 +77,7 @@
         </thead>
         <tbody>
           <tr v-for="lic in LICENCIAS_ESPECIALES" :key="lic.slug">
-            <td data-label="Licencia" class="font-weight-medium">
+            <td data-label="" class="font-weight-medium">
               {{ lic.nombre }}
               <div v-if="lic.verTambien" class="text-caption">
                 <NuxtLink :to="localePath(lic.verTambien.to)" class="cu-link">

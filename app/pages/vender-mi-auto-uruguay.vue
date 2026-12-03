@@ -133,7 +133,7 @@
           </thead>
           <tbody>
             <tr v-for="entry in waiting" :key="entry.marketSlug">
-              <td data-label="Modelo">{{ entry.brand }} {{ entry.model }}</td>
+              <td data-label="">{{ entry.brand }} {{ entry.model }}</td>
               <td data-label="Pierde por año">{{ carReportPercent(entry.annualDrop, 1) }}</td>
               <td data-label="Sobre su precio mediano">{{ carReportUsd(entry.loss) }}</td>
             </tr>

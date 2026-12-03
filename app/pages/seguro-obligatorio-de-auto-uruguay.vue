@@ -136,7 +136,7 @@
         </thead>
         <tbody>
           <tr v-for="item in SOA_DEADLINES" :key="item.id">
-            <td data-label="Qué">{{ item.label }}</td>
+            <td data-label="">{{ item.label }}</td>
             <td data-label="Plazo" class="font-weight-bold">{{ item.deadline }}</td>
             <td data-label="Detalle" class="soa-detail">{{ item.detail }}</td>
             <td data-label="Artículo">

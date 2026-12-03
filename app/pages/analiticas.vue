@@ -534,13 +534,11 @@
 
         <!-- VDataTable: por debajo de 960 px cada casa es una tarjeta con el rótulo de cada columna, y
              en la pantalla ancha la tabla ordena por compra, venta o variación. -->
-        <VDataTable
+        <DataTableTools
+          :tools="false"
           :headers="houseHeaders"
           :items="houseTableRows"
-          :items-per-page="-1"
-          item-value="origin"
           density="default"
-          hide-default-footer
           class="analytics-table"
         >
           <template #item.houseName="{ item }">
@@ -568,7 +566,7 @@
           <template #item.purchasingPower="{ item }">
             {{ formatForeign(item.purchasingPower) }}
           </template>
-        </VDataTable>
+        </DataTableTools>
       </VCard>
     </template>
 
@@ -582,7 +580,7 @@
 </template>
 
 <script setup lang="ts">
-import { VAutocomplete, VDataTable } from 'vuetify/components'
+import { VAutocomplete } from 'vuetify/components'
 import { useTheme } from 'vuetify'
 import LineChart from '~/components/charts/LineChart.vue'
 import type { RateAnalyticsInterval, RateAnalyticsResponse } from '~/types/api'

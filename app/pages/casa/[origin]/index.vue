@@ -123,20 +123,17 @@
       <v-row id="cotizaciones" class="mt-2 casa-rates-row">
         <v-col cols="12">
           <v-card variant="elevated">
-            <v-card-title class="d-flex align-center py-3">
+            <v-card-title class="d-flex align-center py-3 text-wrap">
               <v-icon start>mdi-table</v-icon>
               {{ $t('casaPage.tableTitle', { casa: casaName }) }}
             </v-card-title>
 
-            <VDataTable
+            <DataTableTools
               v-if="rates.length"
+              :tools="false"
               :headers="headers"
               :items="rates"
-              :mobile="smAndDown"
-              hide-default-footer
-              :items-per-page="-1"
               density="compact"
-              class="elevation-1"
               data-testid="casa-rates"
             >
               <template #item.code="{ item }">
@@ -155,17 +152,19 @@
                 <span class="d-sr-only">{{ actionsHeaderLabel(locale) }}</span>
               </template>
               <template #item.actions="{ item }">
-                <v-btn
-                  :to="localePath(canonicalRoutePath(`/historico/${origin}/${item.code}`))"
-                  color="secondary"
-                  variant="text"
-                  size="small"
-                >
-                  <v-icon start size="small">mdi-chart-line</v-icon>
-                  {{ $t('casaPage.viewHistory') }}
-                </v-btn>
+                <div class="cu-table-actions">
+                  <v-btn
+                    :to="localePath(canonicalRoutePath(`/historico/${origin}/${item.code}`))"
+                    color="link"
+                    variant="text"
+                    size="small"
+                  >
+                    <v-icon start size="small">mdi-chart-line</v-icon>
+                    {{ $t('casaPage.viewHistory') }}
+                  </v-btn>
+                </div>
               </template>
-            </VDataTable>
+            </DataTableTools>
 
             <!-- La página de marca de la casa, con su nombre en el ancla: es la canónica de esta
                  ficha (utils/casaBrandPage.ts). -->
@@ -195,7 +194,7 @@
       <v-row v-if="departments.length" class="mt-2">
         <v-col cols="12">
           <v-card variant="elevated">
-            <v-card-title class="d-flex align-center py-3">
+            <v-card-title class="d-flex align-center py-3 text-wrap">
               <v-icon start>mdi-map-marker-multiple</v-icon>
               {{ $t('casaPage.departmentsTitle', { casa: casaName }) }}
             </v-card-title>
@@ -332,11 +331,9 @@
 </template>
 
 <script setup lang="ts">
-import { VDataTable } from 'vuetify/components'
 import { useSeoMeta } from '#imports'
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { useDisplay } from 'vuetify'
 import type { ExchangeRate } from '~/types/api'
 import { slugifyDepartment, type LocalDataMap } from '~/utils/departments'
 import { ratesForOrigin, type CasaRate } from '~/utils/currencyPages'
@@ -380,7 +377,6 @@ const { t, locale } = useI18n()
 const { t: hubT } = useI18n({ useScope: 'local', messages: casaHubMessages })
 const localePath = useLocalePath()
 const route = useRoute()
-const { smAndDown } = useDisplay()
 const { getProcessedExchangeData } = useApiService()
 
 const origin = computed(() => String(route.params.origin ?? ''))

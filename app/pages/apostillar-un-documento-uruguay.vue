@@ -51,7 +51,7 @@
               </thead>
               <tbody>
                 <tr v-for="fee in fees" :key="fee.key">
-                  <td data-label="Trámite">
+                  <td data-label="">
                     <strong>{{ fee.label }}</strong>
                   </td>
                   <td data-label="Arancel">{{ formatPesos(fee.pesos) }}</td>

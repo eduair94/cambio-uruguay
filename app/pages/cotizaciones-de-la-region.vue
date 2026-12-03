@@ -136,13 +136,7 @@
         entre promedios, la del turismo brasileño da 2,6 %; medida como acá, da lo que realmente
         pagás.
       </p>
-      <VDataTable
-        :headers="GAP_HEADERS"
-        :items="gapRows"
-        :items-per-page="-1"
-        item-value="country"
-        hide-default-footer
-      >
+      <DataTableTools :tools="false" :headers="GAP_HEADERS" :items="gapRows">
         <template #item.countryLabel="{ item }">
           {{ flagOf(item.country) }} {{ item.countryLabel }}
         </template>
@@ -153,7 +147,7 @@
             {{ regionalPct(item.gapPct) }}
           </VChip>
         </template>
-      </VDataTable>
+      </DataTableTools>
     </section>
 
     <!-- 3. Rutas -->
@@ -268,14 +262,7 @@
       <!-- Cada fila es una moneda y cada columna otra: apilada, la tarjeta de una moneda lista lo
            que vale en las demás. Las celdas son el cruce crudo (ordena por número) y el slot de la
            columna lo formatea; la diagonal es null y se dibuja como raya. -->
-      <VDataTable
-        :headers="crossHeaders"
-        :items="crossRows"
-        :items-per-page="-1"
-        item-value="base"
-        hide-default-footer
-        class="cross-table"
-      >
+      <DataTableTools :tools="false" :headers="crossHeaders" :items="crossRows" class="cross-table">
         <template
           v-for="currency in crossCurrencies"
           :key="currency"
@@ -284,7 +271,7 @@
           <span v-if="item.base === currency" class="text-disabled">—</span>
           <span v-else>{{ regionalRate(item[currency] as number | null, currency) }}</span>
         </template>
-      </VDataTable>
+      </DataTableTools>
     </section>
 
     <!-- 5. Todas las cotizaciones -->
@@ -301,12 +288,11 @@
         <h3 class="text-subtitle-1 font-weight-bold mb-2">
           {{ flagOf(group.country) }} {{ countryName(group.country) }}
         </h3>
-        <VDataTable
+        <DataTableTools
+          :tools="false"
           :headers="QUOTE_HEADERS"
           :items="group.rows"
-          :items-per-page="-1"
           density="compact"
-          hide-default-footer
         >
           <template #item.label="{ item }">
             {{ item.label }}
@@ -340,7 +326,7 @@
             </span>
             <span v-else class="text-disabled">—</span>
           </template>
-        </VDataTable>
+        </DataTableTools>
       </div>
     </section>
 
@@ -361,12 +347,7 @@
         </VCol>
       </VRow>
 
-      <VDataTable
-        :headers="SOURCE_HEADERS"
-        :items="catalogueRows"
-        :items-per-page="-1"
-        hide-default-footer
-      >
+      <DataTableTools :tools="false" :headers="SOURCE_HEADERS" :items="catalogueRows">
         <template #item.name="{ item }">
           <a :href="item.url" target="_blank" rel="noopener noreferrer nofollow">{{ item.name }}</a>
         </template>
@@ -416,7 +397,7 @@
         <template #item.covers="{ item }">
           <span class="text-body-2">{{ item.covers }}</span>
         </template>
-      </VDataTable>
+      </DataTableTools>
 
       <p class="text-body-2 mt-3 mb-0">
         <strong>Publica</strong> es en cuántos mercados su lectura es la que se muestra;
@@ -496,7 +477,6 @@
 
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { VDataTable } from 'vuetify/components'
 import type { FaqItem } from '~/utils/faqAnswers'
 import {
   REGIONAL_COUNTRIES,

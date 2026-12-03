@@ -62,7 +62,7 @@
         </thead>
         <tbody>
           <tr v-for="r in SMALL_CLAIM_ROUTES" :key="r.id">
-            <td data-label="Vía" class="font-weight-medium" style="min-width: 180px">
+            <td data-label="" class="font-weight-medium" style="min-width: 180px">
               {{ r.label }}
               <div class="text-caption text-medium-emphasis">{{ r.articulo }}</div>
             </td>

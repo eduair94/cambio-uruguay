@@ -534,7 +534,7 @@
                   :key="line.id"
                   :class="`is-${line.kind}`"
                 >
-                  <td data-label="Concepto">
+                  <td data-label="">
                     <VTooltip :text="line.hint" location="top" max-width="340">
                       <template #activator="{ props: tip }">
                         <span v-bind="tip" class="bd-label">{{ line.label }}</span>
@@ -672,7 +672,7 @@
         </thead>
         <tbody>
           <tr v-for="row in liveFigureRows" :key="row.id">
-            <td data-label="Concepto">{{ row.label }}</td>
+            <td data-label="">{{ row.label }}</td>
             <td data-label="Valor" class="text-right money">{{ row.value }}</td>
             <td data-label="De dónde sale">{{ row.source }}</td>
           </tr>

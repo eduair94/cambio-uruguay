@@ -132,19 +132,19 @@
       <VTable density="comfortable" class="cu-mobile-cards">
         <tbody>
           <tr>
-            <td data-label="Referencia">Jubilación mínima</td>
+            <td data-label="">Jubilación mínima</td>
             <td data-label="Valor" class="font-weight-medium">
               {{ formatUYU(JUBILACION_MINIMA_2026, 0) }}
             </td>
           </tr>
           <tr>
-            <td data-label="Referencia">Pensión a la vejez e invalidez</td>
+            <td data-label="">Pensión a la vejez e invalidez</td>
             <td data-label="Valor" class="font-weight-medium">
               {{ formatUYU(PENSION_VEJEZ_INVALIDEZ_2026, 0) }}
             </td>
           </tr>
           <tr>
-            <td data-label="Referencia">Aumento general de pasividades 2026</td>
+            <td data-label="">Aumento general de pasividades 2026</td>
             <td data-label="Valor" class="font-weight-medium">
               {{ formatNumber(AUMENTO_2026_PCT) }} % desde el {{ aumentoDesde }}
             </td>

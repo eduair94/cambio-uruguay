@@ -71,7 +71,7 @@ FORM: Ficha de tarifario, hereda el sistema visual de /tickets-mutualistas-urugu
         </thead>
         <tbody>
           <tr v-for="concept in page.concepts" :key="concept.id">
-            <td data-label="Concepto">{{ concept.label }}</td>
+            <td data-label="">{{ concept.label }}</td>
             <td data-label="Máximo autorizado" class="text-right amount">
               {{ money(concept.maximumUyu) }}
               <p v-if="concept.maximumUyu === 0" class="value-note">

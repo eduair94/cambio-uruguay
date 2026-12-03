@@ -428,6 +428,7 @@ const headers = computed(() => [
   {
     title: t('historical.exchangeHouse'),
     key: 'localData.name',
+    cellProps: { class: 'cu-cell-title' },
     sortable: true,
     width: '180px',
   },
@@ -727,10 +728,6 @@ onMounted(() => {
 
 .v-btn[variant='text'] {
   text-transform: none;
-}
-
-.v-data-table :deep(th) {
-  font-weight: 600 !important;
 }
 
 .v-avatar img {

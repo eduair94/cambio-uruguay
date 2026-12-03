@@ -550,7 +550,7 @@ const mapBranches = computed(() =>
 // Table headers
 const headers = computed(() => [
   { title: t('codigo'), key: 'NroSucursal', width: 100, sortable: true },
-  { title: t('nombre'), key: 'Nombre', sortable: true },
+  { title: t('nombre'), key: 'Nombre', sortable: true, cellProps: { class: 'cu-cell-title' } },
   { title: t('departamento'), key: 'Departamento', sortable: true },
   { title: t('localidad'), key: 'Localidad', sortable: true },
   { title: t('direccion'), key: 'Direccion', sortable: false },

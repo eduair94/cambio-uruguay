@@ -226,7 +226,7 @@
             <VTable class="cu-mobile-cards mb-3" density="comfortable">
               <tbody>
                 <tr>
-                  <td data-label="Concepto">
+                  <td data-label="">
                     Tope anual ({{ cpeUnits.toLocaleString('es-UY') }} CPE × {{ months }} meses ×
                     1,25)
                   </td>
@@ -235,15 +235,15 @@
                   </td>
                 </tr>
                 <tr>
-                  <td data-label="Concepto">Lo que aportaste</td>
+                  <td data-label="">Lo que aportaste</td>
                   <td data-label="Monto" class="text-right">{{ money(contributionsSafe) }}</td>
                 </tr>
                 <tr>
-                  <td data-label="Concepto">Excedente bruto</td>
+                  <td data-label="">Excedente bruto</td>
                   <td data-label="Monto" class="text-right">{{ money(refund.excess) }}</td>
                 </tr>
                 <tr>
-                  <td data-label="Concepto">Retención de IRPF ({{ IRPF_RETENTION_PCT }} %)</td>
+                  <td data-label="">Retención de IRPF ({{ IRPF_RETENTION_PCT }} %)</td>
                   <td data-label="Monto" class="text-right">−{{ money(refund.retention) }}</td>
                 </tr>
               </tbody>

@@ -511,7 +511,7 @@
         </thead>
         <tbody>
           <tr v-for="line in result.lines" :key="line.id" data-testid="linea-desglose">
-            <td data-label="Etapa" class="text-caption">{{ stageLabel(line.stage) }}</td>
+            <td data-label="" class="text-caption">{{ stageLabel(line.stage) }}</td>
             <td data-label="Concepto">
               {{ line.label }}
               <span v-if="line.isFloor" class="text-caption tool-muted"> (piso, no exacto)</span>
@@ -535,7 +535,7 @@
             </td>
           </tr>
           <tr class="total-row">
-            <td data-label="Etapa" />
+            <td data-label="" />
             <td class="font-weight-bold" data-label="Concepto">Total</td>
             <td class="text-right font-weight-bold" data-label="Costo">
               {{ usd(result.totals.totalCostsUsd + result.totals.totalTaxesUsd) }}

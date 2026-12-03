@@ -275,7 +275,7 @@
             </thead>
             <tbody>
               <tr v-for="row in visibleRows" :key="row.storeId">
-                <td data-label="Local">
+                <td data-label="">
                   {{ row.storeName }}
                   <span v-if="row.address" class="d-block text-caption text-medium-emphasis">
                     {{ row.address }}

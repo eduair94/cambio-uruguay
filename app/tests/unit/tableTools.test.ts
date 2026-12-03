@@ -3,8 +3,10 @@ import {
   compareTableCells,
   describeTableColumns,
   isBlankTableCell,
+  isMissingTableCell,
   normalizeTableText,
   parseTableValue,
+  stackRoles,
   tableRowMatches,
   type TableCell,
 } from '~/utils/tableTools'
@@ -213,9 +215,92 @@ describe('tableRowMatches', () => {
   })
 
   it('applies the picked option of each filter column', () => {
-    expect(tableRowMatches(row, '', { 0: 'Código QR' })).toBe(true)
-    expect(tableRowMatches(row, '', { 0: 'Point' })).toBe(false)
-    expect(tableRowMatches(row, '', { 0: 'Código QR', 1: undefined })).toBe(true)
-    expect(tableRowMatches(row, 'credito', { 0: 'Point' })).toBe(false)
+    expect(tableRowMatches(row, '', { 0: ['Código QR'] })).toBe(true)
+    expect(tableRowMatches(row, '', { 0: ['Point'] })).toBe(false)
+    expect(tableRowMatches(row, '', { 0: ['Código QR'], 1: undefined })).toBe(true)
+    expect(tableRowMatches(row, 'credito', { 0: ['Point'] })).toBe(false)
   })
+
+  it('takes any of the options of one column, and needs every column', () => {
+    expect(tableRowMatches(row, '', { 0: ['Point', 'codigo qr'] })).toBe(true)
+    expect(tableRowMatches(row, '', { 0: [] })).toBe(true)
+    expect(tableRowMatches(row, '', { 0: ['Código QR'], 1: ['Débito'] })).toBe(false)
+  })
+})
+
+describe('stackRoles: where each column goes in the stacked record', () => {
+  const roles = (headers: Parameters<typeof stackRoles>[0], texts: string[][]) => {
+    const rows = texts.map(row => row.map(text => cell(text)))
+    return stackRoles(
+      headers,
+      rows,
+      describeTableColumns(
+        headers.map(() => 'x'),
+        rows
+      )
+    )
+  }
+
+  it('the first column leads and the only column of figures sits beside it', () => {
+    expect(
+      roles(
+        [{}, {}, {}],
+        [
+          ['BROU', '31 %', 'Banco'],
+          ['OCA', '78 %', 'Financiera'],
+        ]
+      )
+    ).toEqual(['title', 'lead', 'fact'])
+  })
+
+  it('two columns of figures stay together, to be compared', () => {
+    expect(
+      roles(
+        [{}, {}, {}],
+        [
+          ['Aeromar', '$ 39,75', '$ 42,15'],
+          ['BROU', '$ 39,70', '$ 42,10'],
+        ]
+      )
+    ).toEqual(['title', 'fact', 'fact'])
+  })
+
+  it('a column with one long text takes the whole width in every record', () => {
+    expect(
+      roles(
+        [{}, {}],
+        [
+          ['Puntos', 'Con documento uruguayo, seis meses que se renuevan'],
+          ['PLUS', 'Tres meses'],
+        ]
+      )
+    ).toEqual(['title', 'prose'])
+  })
+
+  it('what the page declares wins', () => {
+    expect(
+      roles(
+        [{ stack: 'fact' }, { cellProps: { class: 'cu-cell-title' } }, { stack: 'sub' }],
+        [
+          ['1', 'BROU', 'Banco'],
+          ['2', 'OCA', 'Financiera'],
+        ]
+      )
+    ).toEqual(['fact', 'title', 'sub'])
+  })
+})
+
+describe('isMissingTableCell: the ways a table says the figure is not there', () => {
+  it.each(['—', 'No la publica', 'No lo publica', 'No publica', 'No calculable', 'sin datos'])(
+    '%s',
+    text => {
+      expect(isMissingTableCell(text)).toBe(true)
+    }
+  )
+  it.each(['No tiene costo', 'sin costo', 'Prohibidas (art. D.2001)', '0 %'])(
+    '%s is an answer',
+    text => {
+      expect(isMissingTableCell(text)).toBe(false)
+    }
+  )
 })

@@ -79,7 +79,7 @@
 
       <section v-if="report.brands.length" class="mb-10">
         <h2 class="text-h5 mb-3">Qué marcas tienen más avisos</h2>
-        <DataTableTools :headers="brandHeaders" :items="topBrands">
+        <DataTableTools :headers="brandHeaders" noun="marcas" :items="topBrands">
           <template #item.share="{ item: brand }">
             {{ motoReportPercent(brand.adverts / report.adverts) }}
           </template>

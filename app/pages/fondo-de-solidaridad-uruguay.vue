@@ -68,7 +68,7 @@
         </thead>
         <tbody>
           <tr v-for="row in SOLIDARITY_BRACKETS" :key="row.id">
-            <td data-label="Carrera">{{ row.career }}</td>
+            <td data-label="">{{ row.career }}</td>
             <td data-label="Años desde el egreso">{{ row.window }}</td>
             <td data-label="Aporte" class="text-right">
               <code>{{ row.bpc }} BPC</code>

@@ -191,7 +191,7 @@
         </thead>
         <tbody>
           <tr v-for="risk in risks" :key="risk.name">
-            <td class="font-weight-medium" data-label="Riesgo">
+            <td class="font-weight-medium" data-label="">
               <VIcon :icon="risk.icon" color="warning" size="18" class="mr-1" />{{ risk.name }}
             </td>
             <td class="text-body-2 cu-cell-prose" data-label="Qué exigir para mitigarlo">

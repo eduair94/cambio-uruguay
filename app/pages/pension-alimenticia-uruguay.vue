@@ -135,7 +135,7 @@
         </thead>
         <tbody>
           <tr v-for="t in SUPPORT_TRAITS" :key="t.key">
-            <td data-label="Regla">
+            <td data-label="">
               <span class="font-weight-medium">{{ t.label }}</span>
             </td>
             <td data-label="Qué significa" class="text-body-2">{{ t.detail }}</td>

@@ -682,13 +682,7 @@
          columna (antes, 8 columnas con un ancho mínimo de 1050 px se deslizaban de costado). En
          la pantalla ancha ordena por costo: la fila lleva el número y el slot lo escribe. -->
     <VCard variant="flat" class="section-card mb-6">
-      <VDataTable
-        :headers="CMP_HEADERS"
-        :items="comparison"
-        :items-per-page="-1"
-        hide-default-footer
-        class="cmp-table"
-      >
+      <DataTableTools :tools="false" :headers="CMP_HEADERS" :items="comparison" class="cmp-table">
         <template #item.name="{ item }">
           <span class="font-weight-bold">{{ item.name }}</span>
         </template>
@@ -704,7 +698,7 @@
             {{ item.liability }}
           </VChip>
         </template>
-      </VDataTable>
+      </DataTableTools>
     </VCard>
 
     <!-- ══ 6. LOS DOS HALLAZGOS ══ -->
@@ -1274,7 +1268,6 @@
 </template>
 
 <script setup lang="ts">
-import { VDataTable } from 'vuetify/components'
 import {
   EXPLAINERS,
   FIGURES,
@@ -2444,10 +2437,6 @@ useHead(() => ({
 }
 .cell-out {
   opacity: 0.65;
-}
-.mini-table td,
-.mini-table th {
-  font-size: 0.8rem;
 }
 
 /* ── Hallazgos ── */

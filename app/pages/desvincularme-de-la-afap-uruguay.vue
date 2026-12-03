@@ -99,7 +99,7 @@
         <VTable class="cu-mobile-cards" density="comfortable">
           <tbody>
             <tr v-for="c in AFAP_CONDITIONS" :key="c.id">
-              <td data-label="Condición" class="font-weight-medium">{{ c.label }}</td>
+              <td data-label="" class="font-weight-medium">{{ c.label }}</td>
               <td data-label="Detalle" class="text-medium-emphasis">{{ c.detail }}</td>
             </tr>
           </tbody>
@@ -184,21 +184,21 @@
             <VTable class="cu-mobile-cards mb-3" density="comfortable">
               <tbody>
                 <tr>
-                  <td data-label="Concepto">Aporte total</td>
+                  <td data-label="">Aporte total</td>
                   <td data-label="Monto" class="text-right font-weight-medium">
                     {{ money(split.aporte) }}
                   </td>
                 </tr>
                 <tr>
-                  <td data-label="Concepto">Va al BPS (reparto)</td>
+                  <td data-label="">Va al BPS (reparto)</td>
                   <td data-label="Monto" class="text-right">{{ money(split.aBps) }}</td>
                 </tr>
                 <tr>
-                  <td data-label="Concepto">Va a tu AFAP (cuenta individual)</td>
+                  <td data-label="">Va a tu AFAP (cuenta individual)</td>
                   <td data-label="Monto" class="text-right">{{ money(split.aAfap) }}</td>
                 </tr>
                 <tr v-if="split.excedente > 0">
-                  <td data-label="Concepto">
+                  <td data-label="">
                     Sueldo por encima del último nivel (fuera del aporte obligatorio)
                   </td>
                   <td data-label="Monto" class="text-right">{{ money(split.excedente) }}</td>
@@ -352,7 +352,7 @@
         <VTable class="cu-mobile-cards" density="comfortable">
           <tbody>
             <tr v-for="(l, i) in AFAP_PORTFOLIO" :key="`${l.label}-${i}`">
-              <td data-label="Instrumento" class="font-weight-medium">{{ l.label }}</td>
+              <td data-label="" class="font-weight-medium">{{ l.label }}</td>
               <td data-label="Moneda" class="text-medium-emphasis">{{ monedaLabel(l.moneda) }}</td>
               <td data-label="% del activo" class="text-right">{{ pct(l.pct) }}</td>
             </tr>
@@ -393,7 +393,7 @@
             </thead>
             <tbody>
               <tr v-for="f in AFAP_FEES" :key="f.afap">
-                <td data-label="AFAP" class="font-weight-medium">{{ f.afap }}</td>
+                <td data-label="" class="font-weight-medium">{{ f.afap }}</td>
                 <td data-label="Comisión">
                   {{ pct(f.comisionSobreAporte) }} del aporte
                   <span class="text-caption text-medium-emphasis d-block">

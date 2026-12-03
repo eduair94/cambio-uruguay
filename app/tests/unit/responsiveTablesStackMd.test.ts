@@ -50,17 +50,24 @@ describe('cu-stack-md', () => {
     expect(CSS).toMatch(/@media \(min-width: 600px\) and \(max-width: 959\.98px\)/)
   })
 
-  // Apilada, la tabla no tiene encabezado, que es por donde se ordena. Ahí Vuetify pone su propio
-  // selector «Ordenado por» arriba de las filas, y corta en el mismo ancho en que apila (960 px,
-  // `mobileBreakpoint: 'md'`). Por eso DataTableTools NO trae un botón de orden propio: con el
-  // componente anterior el botón y la tabla cortaban en anchos distintos, y entre 600 y 960 px
-  // una tabla apilada no se podía ordenar de ninguna forma. Lo que no puede pasar es que alguien
-  // le apague ese selector o le cambie el corte.
-  it('DataTableTools deja el orden apilado en manos de Vuetify', () => {
+  // Apilada, la tabla no tiene encabezado, que es por donde se ordena. El botón «Ordenar» de la barra
+  // tiene que aparecer en el MISMO ancho en que la tabla se apila (960 px, `mobileBreakpoint: 'md'`):
+  // con un componente anterior los dos cortes eran distintos, y entre 600 y 960 px una tabla
+  // apilada no se podía ordenar de ninguna forma.
+  it('DataTableTools ordena la tabla apilada en el mismo corte en que la apila', () => {
     const tools = readFileSync(join(__dirname, '..', '..', 'components/DataTableTools.vue'), 'utf8')
     expect(tools).toMatch(/<VDataTableServer\s/)
-    expect(tools).not.toMatch(/mobile-breakpoint|:mobile=|hide-default-header|disable-sort/)
-    expect(tools).not.toMatch(/data-testid="table-tools-sort"/)
+    expect(tools).not.toMatch(/mobile-breakpoint|:mobile=|disable-sort/)
+    const button =
+      /<VBtn\s(?:[^>"]|"[^"]*")*data-testid="table-tools-sort"(?:[^>"]|"[^"]*")*>/.exec(tools)
+    expect(button?.[0]).toMatch(/class="[^"]*\bd-md-none\b/)
+  })
+
+  it('las fichas que el teléfono esconde se esconden sólo mientras la tabla está apilada', () => {
+    const tools = readFileSync(join(__dirname, '..', '..', 'components/DataTableTools.vue'), 'utf8')
+    const at = tools.indexOf('.cu-record--more) {')
+    expect(at).toBeGreaterThan(0)
+    expect(tools.lastIndexOf('@media', at)).toBe(tools.lastIndexOf('@media (max-width: 959.98px)'))
   })
 })
 
@@ -81,12 +88,12 @@ describe('la fila apilada de un VDataTable', () => {
     const title = selectors.filter(selector => selector.includes('cu-cell-title'))
     expect(title.length).toBeGreaterThanOrEqual(4)
     for (const selector of title)
-      expect(selector, selector).toMatch(/^\.v-data-table__tr--mobile > td\.cu-cell-title/)
+      expect(selector, selector).toMatch(/\.v-data-table__tr--mobile|\.cu-record/)
   })
 
   it('la prosa de una fila apilada se lee desde la izquierda', () => {
     expect(bare).toMatch(
-      /\.v-data-table__tr--mobile > td\.cu-cell-prose > \.v-data-table__td-value \{\s*text-align: start;/
+      /\.v-data-table__tr--mobile > td > \.v-data-table__td-value \{[^}]*text-align: start;/
     )
   })
 
@@ -101,5 +108,16 @@ describe('la fila apilada de un VDataTable', () => {
   ])('%s declara la columna del nombre', page => {
     const source = readFileSync(join(__dirname, '..', '..', page), 'utf8')
     expect(source).toMatch(/cellProps: \{ class: 'cu-cell-title' \}/)
+  })
+})
+
+/** Una etiqueta no cambia el alto de su fila: mide 24 px y devuelve 2 arriba y 2 abajo, es decir un
+ *  renglón de 20 como el texto de al lado (dueño, 2026-12-03). */
+describe('una etiqueta en una celda', () => {
+  const px = (pattern: RegExp) => Number(pattern.exec(CSS)?.[1])
+  it('ocupa lo mismo que un renglón de texto', () => {
+    const chip = px(/--v-chip-height: (\d+)px/)
+    const offset = px(/margin-block: -(\d+)px/)
+    expect(chip - 2 * offset).toBe(px(/--cu-table-line: (\d+)px/))
   })
 })

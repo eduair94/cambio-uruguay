@@ -89,7 +89,7 @@
         </thead>
         <tbody>
           <tr v-for="row in worst" :key="row.id">
-            <td data-label="Barrio o localidad">{{ row.name }}</td>
+            <td data-label="">{{ row.name }}</td>
             <td data-label="Departamento">{{ row.department }}</td>
             <td data-label="Sin luz al mes" class="text-right">
               {{ formatOutageMinutes(row.minutes) }}
@@ -111,7 +111,7 @@
         </thead>
         <tbody>
           <tr v-for="row in best" :key="row.id">
-            <td data-label="Barrio o localidad">{{ row.name }}</td>
+            <td data-label="">{{ row.name }}</td>
             <td data-label="Departamento">{{ row.department }}</td>
             <td data-label="Sin luz al mes" class="text-right">
               {{ formatOutageMinutes(row.minutes) }}

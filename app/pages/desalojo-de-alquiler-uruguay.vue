@@ -120,7 +120,7 @@
         </thead>
         <tbody>
           <tr v-for="term in EXCEPTIONAL_CAUSE_TERMS" :key="term.label">
-            <td data-label="Causal">{{ term.label }}</td>
+            <td data-label="">{{ term.label }}</td>
             <td data-label="Plazo">
               <strong>{{ term.deadline }}</strong>
             </td>

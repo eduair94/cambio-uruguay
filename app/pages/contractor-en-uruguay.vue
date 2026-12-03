@@ -83,13 +83,13 @@
             <VTable class="cu-mobile-cards" density="comfortable">
               <tbody>
                 <tr>
-                  <td data-label="Concepto">Facturación al año (12 meses)</td>
+                  <td data-label="">Facturación al año (12 meses)</td>
                   <td data-label="Importe" class="text-right">
                     {{ formatUYU(result.contractorAnnual) }}
                   </td>
                 </tr>
                 <tr>
-                  <td data-label="Concepto">
+                  <td data-label="">
                     Sueldo al año ({{ CONTRACTOR_EMPLOYEE_MONTHS_PER_YEAR }} con aguinaldo)
                   </td>
                   <td data-label="Importe" class="text-right">
@@ -97,7 +97,7 @@
                   </td>
                 </tr>
                 <tr>
-                  <td data-label="Concepto">Tu facturación, en sueldos equivalentes</td>
+                  <td data-label="">Tu facturación, en sueldos equivalentes</td>
                   <td data-label="Importe" class="text-right">
                     {{ result.contractorMonthsEquivalent }}
                   </td>

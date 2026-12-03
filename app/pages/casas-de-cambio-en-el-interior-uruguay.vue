@@ -41,6 +41,7 @@
 
               <DataTableTools
                 :headers="casaHeaders"
+                noun="casas"
                 :items="casas"
                 label="la cobertura de cada casa"
                 class="mb-2"
@@ -77,6 +78,8 @@
 
               <DataTableTools
                 :headers="deptHeaders"
+                noun="departamentos"
+                noun-gender="m"
                 :items="departments"
                 label="los mostradores por departamento"
                 class="mb-2"

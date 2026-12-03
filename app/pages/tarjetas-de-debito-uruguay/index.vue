@@ -530,7 +530,7 @@
         de <strong>${{ fmtNum(tableFxMid) }}</strong
         >. Ordenado del más barato al más caro.
       </p>
-      <DataTableTools :headers="h2hHeaders" :items="h2hRows" class="h2h">
+      <DataTableTools :headers="h2hHeaders" noun="tarjetas" :items="h2hRows" class="h2h">
         <template #item.name="{ item: row }">
           <NuxtLink v-if="cardLink(row.id)" :to="cardLink(row.id)" class="inline-link">
             {{ row.name }}

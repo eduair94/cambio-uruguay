@@ -199,7 +199,7 @@
           </thead>
           <tbody>
             <tr v-for="(l, i) in comparison.simple.lines" :key="i">
-              <td data-label="Concepto">{{ l.label }}</td>
+              <td data-label="">{{ l.label }}</td>
               <td data-label="Cómo sale" class="text-medium-emphasis text-caption">
                 {{ l.detail || '—' }}
               </td>
@@ -211,13 +211,13 @@
               <td data-label="Importe" class="text-right">{{ formatUYU(l.amount) }}</td>
             </tr>
             <tr class="subtotal-row">
-              <td data-label="Concepto" colspan="3">IVA (22 % sobre lo gravado)</td>
+              <td data-label="" colspan="3">IVA (22 % sobre lo gravado)</td>
               <td data-label="Importe" class="text-right">
                 {{ formatUYU(comparison.simple.iva) }}
               </td>
             </tr>
             <tr class="total-row">
-              <td data-label="Concepto" colspan="3"><strong>Total del mes</strong></td>
+              <td data-label="" colspan="3"><strong>Total del mes</strong></td>
               <td data-label="Importe" class="text-right">
                 <strong>{{ formatUYU(comparison.simple.total) }}</strong>
               </td>

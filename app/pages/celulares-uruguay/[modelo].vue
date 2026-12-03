@@ -67,7 +67,7 @@ hay un precio para hoy).
           </thead>
           <tbody>
             <tr v-for="(offer, index) in offerRows" :key="`${offer.condition}:${index}`">
-              <td data-label="Vendedor">
+              <td data-label="">
                 <NuxtLink
                   v-if="storeKeyFor(offer)"
                   :to="localePath(`/tiendas-online-uruguay/${storeKeyFor(offer)}`)"

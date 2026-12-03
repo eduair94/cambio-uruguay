@@ -265,7 +265,13 @@
     </p>
 
     <div class="table-wrap mb-2">
-      <DataTableTools :headers="hogarHeaders" :items="STUDENT_HOGARES" class="cu-roomy">
+      <DataTableTools
+        :headers="hogarHeaders"
+        noun="hogares"
+        noun-gender="m"
+        :items="STUDENT_HOGARES"
+        class="cu-roomy"
+      >
         <template #item.department="{ item: hogar }">
           <a :href="hogar.url" target="_blank" rel="noopener noreferrer">
             {{ hogar.department }}
@@ -295,7 +301,7 @@
         </thead>
         <tbody>
           <tr v-for="row in STUDENT_HOUSING_VS_RENT" :key="row.topic">
-            <td data-label="Tema">
+            <td data-label="">
               <strong>{{ row.topic }}</strong>
             </td>
             <td data-label="Pensión o residencia">{{ row.pension }}</td>

@@ -62,7 +62,7 @@
         </thead>
         <tbody>
           <tr v-for="l in LIMITES_JORNADA" :key="l.rama">
-            <td data-label="Rama" class="font-weight-medium">{{ l.rama }}</td>
+            <td data-label="" class="font-weight-medium">{{ l.rama }}</td>
             <td data-label="Por día">{{ l.diario }}</td>
             <td data-label="Por semana">{{ l.semanal }}</td>
             <td data-label="Norma" class="text-right text-caption text-medium-emphasis">

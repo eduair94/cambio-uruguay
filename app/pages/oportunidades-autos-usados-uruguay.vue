@@ -262,7 +262,7 @@
           </thead>
           <tbody>
             <tr v-for="row in summary.models" :key="row.marketSlug">
-              <td data-label="Modelo">{{ row.brand }} {{ row.model }}</td>
+              <td data-label="">{{ row.brand }} {{ row.model }}</td>
               <td data-label="Oportunidades">{{ formatCarCount(row.count) }}</td>
               <td data-label="Con comparación sólida">{{ formatCarCount(row.strict) }}</td>
               <td data-label="Precio pedido">{{ formatCarUsdSpan(row.minUsd, row.maxUsd) }}</td>

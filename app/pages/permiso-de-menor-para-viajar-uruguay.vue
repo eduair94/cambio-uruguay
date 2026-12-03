@@ -50,7 +50,7 @@
         </thead>
         <tbody>
           <tr v-for="waiver in PERMIT_WAIVERS" :key="waiver.id">
-            <td data-label="El caso">
+            <td data-label="">
               <span class="font-weight-medium">{{ waiver.caso }}</span>
             </td>
             <td data-label="Qué hay que probar">{{ waiver.prueba ?? '—' }}</td>

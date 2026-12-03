@@ -821,13 +821,11 @@ function fmtDate(iso: string): string {
 }
 .breakdown .total td {
   font-weight: 700;
-  font-size: 1.02rem;
   border-bottom: none;
 }
 .breakdown .year-row td {
   border-bottom: none;
   border-top: 1px dashed rgba(var(--v-border-color), 0.4);
-  padding-top: 0.7rem;
   opacity: 0.85;
 }
 .breakdown .muted {

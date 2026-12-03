@@ -93,7 +93,7 @@ de vigencia que la búsqueda. Si la lectura falla, el bloque no se muestra — n
           </thead>
           <tbody>
             <tr v-for="row in COMPARISON" :key="row.what">
-              <td data-label="Qué">{{ row.what }}</td>
+              <td data-label="">{{ row.what }}</td>
               <td data-label="Acá">
                 <VIcon v-if="row.usIcon" :color="row.usIcon.color" size="small" class="mr-1">
                   {{ row.usIcon.icon }}

@@ -437,9 +437,12 @@ useHead(() => ({
   max-width: 72ch;
   line-height: 1.65;
 }
+@media (min-width: 600px) {
+  .tariff-table td {
+    padding-block: 16px !important;
+  }
+}
 .tariff-table td {
-  padding-top: 16px !important;
-  padding-bottom: 16px !important;
   vertical-align: top;
 }
 .tariff-table td:first-child {
@@ -538,10 +541,6 @@ useHead(() => ({
   }
   .value-note {
     max-width: none;
-  }
-  .tariff-table td {
-    padding-top: 10px !important;
-    padding-bottom: 10px !important;
   }
   .comparison-table .source-cell {
     font-size: 0.8rem;

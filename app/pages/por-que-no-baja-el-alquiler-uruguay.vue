@@ -49,7 +49,7 @@
                 'is-low': d.department === 'Montevideo',
               }"
             >
-              <td data-label="Departamento" class="font-weight-medium">{{ d.department }}</td>
+              <td data-label="" class="font-weight-medium">{{ d.department }}</td>
               <td data-label="Viviendas vacías" class="text-right">
                 <strong>{{ d.vacancyPct }} %</strong>
               </td>
@@ -90,7 +90,7 @@
           </thead>
           <tbody>
             <tr v-for="r in VACANCY_REASONS" :key="r.label">
-              <td data-label="Motivo" class="font-weight-medium">{{ r.label }}</td>
+              <td data-label="" class="font-weight-medium">{{ r.label }}</td>
               <td data-label="Montevideo" class="text-right">{{ r.montevideoPct }} %</td>
               <td data-label="Maldonado" class="text-right">{{ r.maldonadoPct }} %</td>
               <td data-label="Qué significa" class="cu-cell-prose text-medium-emphasis">

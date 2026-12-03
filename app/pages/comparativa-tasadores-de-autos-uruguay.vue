@@ -67,13 +67,10 @@
         tasador el mismo auto con esos mismos kilómetros. Elegimos los modelos antes de mirar los
         resultados. Van ordenados del que menos se diferencia al que más.
       </p>
-      <VDataTable
+      <DataTableTools
+        :tools="false"
         :headers="carHeaders"
         :items="carRows"
-        :items-per-page="-1"
-        :mobile="smAndDown"
-        hide-default-footer
-        density="comfortable"
         class="comparison__data"
         data-testid="comparison-cars"
       >
@@ -89,7 +86,7 @@
           </span>
         </template>
         <template #item.gap="{ item }">{{ signed(item.gap, 1) }}</template>
-      </VDataTable>
+      </DataTableTools>
       <p class="text-body-2 text-medium-emphasis mt-2 mb-0">
         «Diferencia» es nuestro centro contra el centro de su rango (su página publica el rango, no
         el número del medio). Los avisos no son lo mismo en cada columna: los suyos son los del
@@ -383,13 +380,10 @@
       </p>
 
       <h3 class="text-subtitle-1 font-weight-bold mb-2">Los doce autos, pagando el año en enero</h3>
-      <VDataTable
+      <DataTableTools
+        :tools="false"
         :headers="patenteHeaders"
         :items="carRows"
-        :items-per-page="-1"
-        :mobile="smAndDown"
-        hide-default-footer
-        density="comfortable"
         class="comparison__data"
         data-testid="comparison-patente"
       >
@@ -398,7 +392,7 @@
         </template>
         <template #item.patenteUpfront="{ item }">{{ uyu(item.patenteUpfront) }}</template>
         <template #item.patenteGap="{ item }">{{ signed(item.patenteGap, 0) }}</template>
-      </VDataTable>
+      </DataTableTools>
       <p class="text-body-2 text-medium-emphasis mt-2 mb-0">
         La diferencia no es siempre el 22 % del IVA porque cada una parte de su propio valor del
         auto y de su propio dólar: ellos usan el del día ({{
@@ -465,13 +459,10 @@
         del modelo, los lleva al pedido y, si ni así llega a cinco, usa las motos de la misma marca
         y cilindrada.
       </p>
-      <VDataTable
+      <DataTableTools
+        :tools="false"
         :headers="motoHeaders"
         :items="motoRows"
-        :items-per-page="-1"
-        :mobile="smAndDown"
-        hide-default-footer
-        density="comfortable"
         class="comparison__data"
         data-testid="comparison-motos"
       >
@@ -488,7 +479,7 @@
           </span>
         </template>
         <template #item.gap="{ item }">{{ signed(item.gap, 0) }}</template>
-      </VDataTable>
+      </DataTableTools>
       <p class="text-body-1 mt-3 mb-3">
         En cinco de las ocho la diferencia ronda el 5 % o menos, y en dos más el 10 %: para tres o
         cuatro avisos por año, eso es coincidir. La que no cierra es la {{ fz.name }} {{ fz.year }},
@@ -599,8 +590,6 @@
 </template>
 
 <script setup lang="ts">
-import { useDisplay } from 'vuetify'
-import { VDataTable } from 'vuetify/components'
 import { PATENTE_2026 } from '~/utils/carAdvisorFigures'
 import { CARS_PATH } from '~/utils/cars'
 import { CAR_VALUATION_PATH } from '~/utils/carsValuation'
@@ -637,7 +626,6 @@ import {
 const localePath = useLocalePath()
 // En el teléfono ninguna tabla se desliza de costado: las de registros (autos, patente, motos)
 // son VDataTable y apilan cada fila con su rótulo; las chicas llevan `cu-mobile-cards`.
-const { smAndDown } = useDisplay()
 
 /** Los enlaces a la otra herramienta y a las fuentes abren en otra pestaña. */
 const NEW_TAB = { target: '_blank', rel: 'noopener noreferrer' }
