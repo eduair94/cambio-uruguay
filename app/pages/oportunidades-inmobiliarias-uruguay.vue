@@ -1057,4 +1057,40 @@ useHead(() => ({
     padding-inline: 10px;
   }
 }
+/* A 320 px el encabezado se llevaba la primera pantalla: título en tres renglones, la tercera
+   pestaña partida en dos y el estado de resultados en tres, y la comparación de la primera
+   oportunidad quedaba entera debajo del borde (320×820). Medido sobre producción con el texto de
+   las pruebas: título en dos renglones, pestañas en una fila y estado en dos («Análisis
+   actualizado:» mide 112 px en una columna de 118); ninguna etiqueta del orden se corta a 140 px. */
+@media (max-width: 360px) {
+  .opportunities h1 {
+    font-size: 1.25rem;
+    margin-bottom: 6px;
+  }
+  .opportunities__header p,
+  .opportunities__intro-links {
+    font-size: 0.8rem;
+  }
+  .opportunities__modes {
+    flex-wrap: nowrap;
+  }
+  /* Cada pestaña ocupa su texto y se achica sin partir una palabra: la larga («Alquileres
+     económicos») baja a dos renglones por su espacio. Con `flex: 1 1 auto` la larga se quedaba
+     en un renglón y a 320 px apretaba a las otras dos hasta cortar «Alquile-r» y «Compr-a»
+     (medido en producción el 2/12/2026; a 340 px ya no pasaba). */
+  .opportunities__modes a {
+    flex: 0 1 auto;
+    padding-inline: 8px;
+    font-size: 0.8rem;
+    overflow-wrap: normal;
+    word-break: normal;
+  }
+  .opportunities__toolbar {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 140px);
+    gap: 6px;
+  }
+  .opportunities__toolbar p {
+    font-size: 0.75rem;
+  }
+}
 </style>

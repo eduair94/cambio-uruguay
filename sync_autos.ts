@@ -7,6 +7,8 @@ import { buildCarDictionary } from "./classes/autos/catalog/dictionary";
 import { guideKey, type CarGuideEntry } from "./classes/autos/catalog/guide";
 import { attachReferences, dedupeAcrossSources, referenceMedians, sourceCoverage } from "./classes/autos/dedupe";
 import { attachBodyType } from "./classes/autos/bodyType";
+import { attachModelFuel } from "./classes/autos/modelFuel";
+import { dropImpossibleYears } from "./classes/autos/modelYears";
 import { dropImplausiblePrices, priceDropSummary } from "./classes/autos/priceSanity";
 import { attachFuelEconomy } from "./classes/autos/fuelEconomy";
 import { inferDealerAccounts } from "./classes/autos/contacts/accounts";
@@ -218,7 +220,12 @@ async function main(): Promise<void> {
   // (classes/autos/priceSanity.ts). Un precio que no es un precio tampoco es una cohorte ni un
   // comparable.
   const enrichAll = (docs: readonly StoredCar[], extra: ReadonlyMap<string, CarDetail>): CarListing[] => {
-    const enriched = attachBodyType(attachFuelEconomy(attachReferences(docs.map(doc => enrich(doc, extra.get(doc.key) ?? doc.detail)), guide)));
+    // Un año que el modelo no puede tener sale antes de armar cohortes (classes/autos/modelYears.ts).
+    const years = dropImpossibleYears(docs.map(doc => enrich(doc, extra.get(doc.key) ?? doc.detail)));
+    if (years.dropped.length)
+      console.log(`[autos] años imposibles para el modelo: ${years.dropped.length} retirados (${years.dropped.slice(0, 10).map(c => `${c.key} ${c.year}`).join(" | ")})`);
+    // The model's fuel goes first: it can put an electric car in its EV cohort (./classes/autos/modelFuel.ts).
+    const enriched = attachBodyType(attachFuelEconomy(attachReferences(attachModelFuel(years.kept), guide)));
     // Un repuesto publicado en la categoría de autos tiene precio de repuesto, así que ninguna banda
     // de precios lo va a agarrar: se va por lo que dice ser (classes/autos/sources/common.ts).
     const parts = enriched.filter(listing => IS_A_PART.test(fold(listing.title).trim()));

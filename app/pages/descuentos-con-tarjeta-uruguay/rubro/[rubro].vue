@@ -81,32 +81,30 @@
           que ningún otro emisor del mapa descuenta, y son la mejor medida de cuánto agrega esa
           tarjeta a las que ya tenés.
         </p>
-        <div class="table-scroll">
-          <table class="cmp cu-mobile-cards">
-            <thead>
-              <tr>
-                <th>Emisor</th>
-                <th class="num">Marcas</th>
-                <th class="num">Locales</th>
-                <th class="num">Con débito</th>
-                <th class="num">Exclusivas</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr v-for="row in bankRows" :key="row.bankId">
-                <td data-label="Emisor">
-                  <span class="bank-dot mr-2" :style="{ background: row.color }" />
-                  <NuxtLink v-if="row.to" :to="row.to">{{ row.bankName }}</NuxtLink>
-                  <span v-else>{{ row.bankName }}</span>
-                </td>
-                <td class="num" data-label="Marcas">{{ fmt(row.brands) }}</td>
-                <td class="num" data-label="Locales">{{ fmt(row.locations) }}</td>
-                <td class="num" data-label="Con débito">{{ fmt(row.debit) }}</td>
-                <td class="num" data-label="Exclusivas">{{ fmt(row.exclusive) }}</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
+        <VTable class="cmp cu-mobile-cards">
+          <thead>
+            <tr>
+              <th>Emisor</th>
+              <th class="num">Marcas</th>
+              <th class="num">Locales</th>
+              <th class="num">Con débito</th>
+              <th class="num">Exclusivas</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="row in bankRows" :key="row.bankId">
+              <td data-label="Emisor">
+                <span class="bank-dot mr-2" :style="{ background: row.color }" />
+                <NuxtLink v-if="row.to" :to="row.to">{{ row.bankName }}</NuxtLink>
+                <span v-else>{{ row.bankName }}</span>
+              </td>
+              <td class="num" data-label="Marcas">{{ fmt(row.brands) }}</td>
+              <td class="num" data-label="Locales">{{ fmt(row.locations) }}</td>
+              <td class="num" data-label="Con débito">{{ fmt(row.debit) }}</td>
+              <td class="num" data-label="Exclusivas">{{ fmt(row.exclusive) }}</td>
+            </tr>
+          </tbody>
+        </VTable>
       </section>
 
       <!-- 2. Qué dice cada emisor, con el texto sin tocar y deduplicado -->
@@ -463,20 +461,6 @@ useHead(() => ({
   font-style: italic;
   font-size: 0.95rem;
   line-height: 1.5;
-}
-.table-scroll {
-  overflow-x: auto;
-}
-.cmp {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 0.875rem;
-}
-.cmp th,
-.cmp td {
-  padding: 8px 10px;
-  border-bottom: 1px solid rgba(var(--v-theme-on-surface), 0.12);
-  text-align: left;
 }
 .cmp .num {
   text-align: right;

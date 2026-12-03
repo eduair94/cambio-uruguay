@@ -117,37 +117,35 @@
             Alquiler promedio por departamento (INE, {{ rentPeriod }})
           </VExpansionPanelTitle>
           <VExpansionPanelText>
-            <div class="cv-dep-table-wrap">
-              <table class="cv-dep-table cu-mobile-cards">
-                <thead>
-                  <tr>
-                    <th>Departamento</th>
-                    <th class="text-right">Contratos vigentes</th>
-                    <th class="text-right">Contratos nuevos</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr
-                    v-for="d in departmentRents"
-                    :key="d.departamento"
-                    :class="{ 'cv-dep-mvd': d.departamento === 'Montevideo' }"
-                  >
-                    <td data-label="Departamento">{{ d.departamento }}</td>
-                    <td data-label="Vigentes" class="text-right">{{ formatUYU(d.vigentes, 0) }}</td>
-                    <td data-label="Nuevos" class="text-right">{{ formatUYU(d.nuevos, 0) }}</td>
-                  </tr>
-                  <tr class="cv-dep-total">
-                    <td data-label="Total">Total país</td>
-                    <td data-label="Vigentes" class="text-right">
-                      {{ formatUYU(rentCountry.vigentes, 0) }}
-                    </td>
-                    <td data-label="Nuevos" class="text-right">
-                      {{ formatUYU(rentCountry.nuevos, 0) }}
-                    </td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
+            <VTable class="cv-dep-table cu-mobile-cards" density="compact">
+              <thead>
+                <tr>
+                  <th>Departamento</th>
+                  <th class="text-right">Contratos vigentes</th>
+                  <th class="text-right">Contratos nuevos</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr
+                  v-for="d in departmentRents"
+                  :key="d.departamento"
+                  :class="{ 'cv-dep-mvd': d.departamento === 'Montevideo' }"
+                >
+                  <td data-label="Departamento">{{ d.departamento }}</td>
+                  <td data-label="Vigentes" class="text-right">{{ formatUYU(d.vigentes, 0) }}</td>
+                  <td data-label="Nuevos" class="text-right">{{ formatUYU(d.nuevos, 0) }}</td>
+                </tr>
+                <tr class="cv-dep-total">
+                  <td data-label="Total">Total país</td>
+                  <td data-label="Vigentes" class="text-right">
+                    {{ formatUYU(rentCountry.vigentes, 0) }}
+                  </td>
+                  <td data-label="Nuevos" class="text-right">
+                    {{ formatUYU(rentCountry.nuevos, 0) }}
+                  </td>
+                </tr>
+              </tbody>
+            </VTable>
             <p class="text-caption text-grey-lighten-1 mt-3 mb-2">
               Maldonado, las {{ maldonadoLocalities.length }} filas que el INE publica por localidad
               (contratos vigentes; están todas, no es una selección):
@@ -355,7 +353,7 @@
         <div v-for="line in result.essentialLines" :key="line.key" class="cv-line">
           <span class="cv-line-label">{{ line.label }}</span>
           <div class="cv-line-track">
-            <div class="cv-line-fill" :style="{ width: linePct(line.amount) + '%' }" />
+            <div class="cv-line-fill" :style="{ '--cv-fill': linePct(line.amount) / 100 }" />
           </div>
           <span class="cv-line-amount">{{ formatUYU(line.amount) }}</span>
         </div>
@@ -1021,9 +1019,10 @@ const faq = computed(() => [
   overflow: hidden;
   background: rgba(var(--v-theme-on-surface), 0.06);
 }
+/* Sin transición: son tramos que se reparten el ancho entre sí, y animar el `width` de cada uno
+   rehace el layout de la barra entera en cada cuadro. */
 .cv-dist-seg {
   height: 100%;
-  transition: width 0.35s ease;
 }
 .cv-seg-ess {
   background: #6366f1;
@@ -1083,11 +1082,17 @@ const faq = computed(() => [
   background: rgba(var(--v-theme-on-surface), 0.06);
   overflow: hidden;
 }
+/* Crece con `transform`, no con `width`: la pista ya recorta y redondea. */
 .cv-line-fill {
   height: 100%;
-  border-radius: 8px;
   background: #6366f1;
-  transition: width 0.35s ease;
+  transform: scaleX(var(--cv-fill, 0));
+  transform-origin: left center;
+  transition: transform 0.35s ease;
+}
+
+[dir='rtl'] .cv-line-fill {
+  transform-origin: right center;
 }
 .cv-line-amount {
   font-size: 0.85rem;
@@ -1177,26 +1182,6 @@ const faq = computed(() => [
 }
 
 /* Tabla de alquiler por departamento */
-.cv-dep-table-wrap {
-  overflow-x: auto;
-}
-.cv-dep-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 0.85rem;
-}
-.cv-dep-table th,
-.cv-dep-table td {
-  padding: 6px 8px;
-  border-bottom: 1px solid rgba(var(--v-theme-on-surface), 0.1);
-}
-.cv-dep-table th {
-  font-size: 0.75rem;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  opacity: 0.7;
-  text-align: left;
-}
 .cv-dep-table td.text-right,
 .cv-dep-table th.text-right {
   text-align: right;

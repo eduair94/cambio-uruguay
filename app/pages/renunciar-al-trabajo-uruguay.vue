@@ -55,6 +55,15 @@
           :class="p.corresponde ? 'partida--si' : 'partida--no'"
           variant="flat"
         >
+          <VChip
+            size="small"
+            variant="tonal"
+            :color="p.corresponde ? 'success' : 'error'"
+            label
+            class="mb-2"
+          >
+            {{ p.corresponde ? 'Se cobra' : 'Se pierde' }}
+          </VChip>
           <div class="d-flex align-center mb-3">
             <VIcon
               :icon="p.corresponde ? 'mdi-check-circle-outline' : 'mdi-close-circle-outline'"
@@ -461,14 +470,6 @@ useHead(() => ({
   height: 100%;
 }
 
-.partida--si {
-  border-left: 4px solid rgb(var(--v-theme-success));
-}
-
-.partida--no {
-  border-left: 4px solid rgb(var(--v-theme-error));
-}
-
 .partida__label,
 .partida__detail,
 .partida__source {
@@ -486,7 +487,7 @@ useHead(() => ({
 }
 
 .milestone {
-  border-left: 3px solid rgba(var(--v-theme-primary), 0.4);
+  border-left: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
   padding: 4px 0 4px 18px;
 }
 

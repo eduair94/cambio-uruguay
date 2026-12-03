@@ -294,10 +294,14 @@ test('re-enabling an email-unsubscribed alert requires choosing a channel', asyn
   expect(state.writes).toEqual([])
   await dialog.getByRole('checkbox', { name: 'Correo electrónico', exact: true }).check()
   await dialog.getByRole('button', { name: 'Activar alerta', exact: true }).click()
-  expect(state.writes[0]).toMatchObject({
-    method: 'PATCH',
-    body: { active: true, channels: { email: true, push: false } },
-  })
+  // The click only starts the save (auth token, then the request): wait for the intercepted write.
+  await expect
+    .poll(() => state.writes[0])
+    .toMatchObject({
+      method: 'PATCH',
+      body: { active: true, channels: { email: true, push: false } },
+    })
+  expect(state.writes).toHaveLength(1)
 })
 
 test('a creation rate limit retains the selected channels and exact draft', async ({ page }) => {
@@ -398,8 +402,12 @@ test('removing email preserves push consent even during a push outage', async ({
   const dialog = page.getByRole('dialog', { name: 'Nuevos alquileres', exact: true })
   await dialog.getByRole('checkbox', { name: 'Correo electrónico', exact: true }).uncheck()
   await dialog.getByRole('button', { name: 'Guardar canales y frecuencia', exact: true }).click()
-  expect(state.writes[0]).toMatchObject({
-    method: 'PATCH',
-    body: { channels: { email: false, push: true } },
-  })
+  // The click only starts the save (auth token, then the request): wait for the intercepted write.
+  await expect
+    .poll(() => state.writes[0])
+    .toMatchObject({
+      method: 'PATCH',
+      body: { channels: { email: false, push: true } },
+    })
+  expect(state.writes).toHaveLength(1)
 })

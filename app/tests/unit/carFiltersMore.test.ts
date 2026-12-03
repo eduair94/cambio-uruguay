@@ -223,7 +223,7 @@ describe('«Más filtros» del directorio de autos', () => {
     await view.toggle(false)
     expect(view.isOpen()).toBe(false)
     const applied = await view.apply()
-    expect(applied.fuel).toBe(fuel)
+    expect(applied.fuel).toEqual([fuel])
     expect(applied.priceDrop).toBe(true)
   })
 
@@ -263,7 +263,7 @@ describe('«Más filtros» del directorio de autos', () => {
     await vue.nextTick()
     // El conteo sigue en 1: el grupo no se reabre.
     expect(view.isOpen()).toBe(false)
-    expect((await view.apply()).fuel).toBe(second)
+    expect((await view.apply()).fuel).toEqual([second])
   })
 
   it('en una página traducida por máquina el grupo cerrado monta sus campos igual', async () => {

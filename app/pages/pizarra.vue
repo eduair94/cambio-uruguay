@@ -101,7 +101,7 @@
             <span class="pz-count">{{ group.rows.length }}</span>
           </h3>
           <div class="pz-table-wrap">
-            <table class="pz-table cu-mobile-cards" :data-testid="`pizarra-table-${group.code}`">
+            <VTable class="pz-table cu-mobile-cards" :data-testid="`pizarra-table-${group.code}`">
               <thead>
                 <tr>
                   <th scope="col">{{ t('pizarra.house') }}</th>
@@ -141,7 +141,7 @@
                   </td>
                 </tr>
               </tbody>
-            </table>
+            </VTable>
           </div>
         </div>
       </section>
@@ -507,19 +507,6 @@ useHead(() => ({
   border-radius: 12px;
 }
 
-.pz-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 1rem;
-}
-
-.pz-table th,
-.pz-table td {
-  padding: 8px 16px;
-  border-bottom: 1px solid var(--pz-line);
-  text-align: left;
-}
-
 /* Sólo las cifras y la etiqueta quedan en un renglón; el nombre de la casa parte donde haga
    falta, así la tabla entra en la pantalla. */
 .pz-table .pz-r,
@@ -533,18 +520,6 @@ useHead(() => ({
   .pz-table-wrap {
     overflow-x: auto;
   }
-}
-
-.pz-table th {
-  font-size: 0.75rem;
-  letter-spacing: 0.0333em;
-  text-transform: uppercase;
-  color: var(--pz-soft);
-  font-weight: 700;
-}
-
-.pz-table tr:last-child td {
-  border-bottom: 0;
 }
 
 .pz-r {

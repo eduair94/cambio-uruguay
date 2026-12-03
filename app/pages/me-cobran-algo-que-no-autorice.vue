@@ -59,42 +59,40 @@
         La columna que decide es la tercera. Poner meses de expectativa en la ventanilla equivocada
         es el error caro de este tema.
       </p>
-      <div class="table-scroll">
-        <table class="who-table cu-mobile-cards">
-          <thead>
-            <tr>
-              <th>Dónde</th>
-              <th>Supervisa</th>
-              <th>Sanciona</th>
-              <th>Ordena la devolución</th>
-              <th>Qué logra de verdad</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="a in AUTHORITIES" :key="a.id" :class="{ 'is-refund': a.ordersRefund }">
-              <td>
-                <span class="font-weight-bold">{{ a.name }}</span>
-                <p class="text-caption text-medium-emphasis mb-0 mt-1">{{ a.fullName }}</p>
-              </td>
-              <td data-label="Supervisa">{{ a.supervises ? 'Sí' : '—' }}</td>
-              <td data-label="Sanciona">{{ a.sanctions ? 'Sí' : '—' }}</td>
-              <td data-label="Ordena la devolución">
-                <VChip size="small" :color="a.ordersRefund ? 'success' : 'error'" variant="flat">
-                  {{ a.ordersRefund ? 'Sí' : 'No' }}
-                </VChip>
-              </td>
-              <td data-label="Qué logra de verdad">
-                {{ a.achieves }}
-                <p class="text-caption text-medium-emphasis mb-0 mt-2">
-                  <VIcon size="13">mdi-clock-outline</VIcon>
-                  {{ a.deadline }}
-                </p>
-                <SourceChips :sources="a.sources" class="mt-2" />
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
+      <VTable class="who-table cu-mobile-cards">
+        <thead>
+          <tr>
+            <th>Dónde</th>
+            <th>Supervisa</th>
+            <th>Sanciona</th>
+            <th>Ordena la devolución</th>
+            <th>Qué logra de verdad</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr v-for="a in AUTHORITIES" :key="a.id" :class="{ 'is-refund': a.ordersRefund }">
+            <td>
+              <span class="font-weight-bold">{{ a.name }}</span>
+              <p class="text-caption text-medium-emphasis mb-0 mt-1">{{ a.fullName }}</p>
+            </td>
+            <td data-label="Supervisa">{{ a.supervises ? 'Sí' : '—' }}</td>
+            <td data-label="Sanciona">{{ a.sanctions ? 'Sí' : '—' }}</td>
+            <td data-label="Ordena la devolución">
+              <VChip size="small" :color="a.ordersRefund ? 'success' : 'error'" variant="flat">
+                {{ a.ordersRefund ? 'Sí' : 'No' }}
+              </VChip>
+            </td>
+            <td data-label="Qué logra de verdad">
+              {{ a.achieves }}
+              <p class="text-caption text-medium-emphasis mb-0 mt-2">
+                <VIcon size="13">mdi-clock-outline</VIcon>
+                {{ a.deadline }}
+              </p>
+              <SourceChips :sources="a.sources" class="mt-2" />
+            </td>
+          </tr>
+        </tbody>
+      </VTable>
       <p class="text-caption text-medium-emphasis mt-3 mb-0">
         <VIcon size="14" class="mr-1">mdi-sign-direction</VIcon>
         Si tu problema no es con un banco ni con una aseguradora, el organismo cambia.
@@ -386,7 +384,7 @@ useHead({
  * que es una transcripción textual.
  */
 .norm-quote {
-  border-left: 2px solid rgba(var(--v-border-color), 0.28);
+  border-left: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
   padding: 4px 0 4px 14px;
   margin: 0;
   font-style: italic;
@@ -406,30 +404,9 @@ useHead({
   margin-top: 8px;
 }
 
-.table-scroll {
-  overflow-x: auto;
-}
-
-.who-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 0.9rem;
-}
-
 .who-table th,
 .who-table td {
-  padding: 12px;
-  border-bottom: 1px solid rgba(var(--v-border-color), 0.12);
-  text-align: left;
   vertical-align: top;
-}
-
-.who-table thead th {
-  font-weight: 700;
-  font-size: 0.78rem;
-  text-transform: uppercase;
-  letter-spacing: 0.03em;
-  color: rgba(var(--v-theme-on-surface), 0.6);
 }
 
 .who-table tbody tr.is-refund {

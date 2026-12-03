@@ -1,10 +1,11 @@
-// Lo que `components/TableTools.vue` necesita saber de una tabla para ordenarla y filtrarla,
-// sin navegador: cómo se lee una celda como número, cómo se comparan dos filas y qué columnas
-// sirven de filtro. El componente lee el texto de las celdas ya dibujadas y le pasa eso acá.
+// Lo que `components/DataTableTools.vue` necesita saber de una tabla para ordenarla y
+// filtrarla, sin navegador: cómo se lee una celda como número, cómo se comparan dos filas y qué
+// columnas sirven de filtro.
 //
-// La tabla se lee por su TEXTO, no por sus datos, porque es lo único que tienen en común las
-// ~500 tablas del sitio: unas salen de un `v-for`, otras están escritas a mano. Una celda cuyo
-// texto no alcanza («instante», «sin costo») declara su valor con `data-sort`.
+// La tabla se lee por lo que cada celda DICE, no por el dato crudo: es lo que el lector ve y lo
+// que escribe en el buscador. Hasta el 1/12/2026 ese texto se leía del DOM ya dibujado
+// (`TableTools`); ahora lo arma el componente desde las filas, con el `text` de cada columna.
+// Una celda cuyo texto no alcanza («instante», «sin costo») declara su valor con `sortValue`.
 
 /** El texto como lo compara un lector: minúsculas, sin tildes, espacios simples. */
 export function normalizeTableText(raw: string): string {
@@ -166,4 +167,28 @@ export function tableRowMatches(
   if (!words.length) return true
   const text = normalizeTableText(cells.map(cell => cell.text).join(' '))
   return words.every(word => text.includes(word))
+}
+
+/**
+ * Una columna de `components/DataTableTools.vue`: lo de un encabezado de `VDataTable`, más cómo
+ * se lee su celda para buscar, filtrar y ordenar.
+ */
+export interface DataTableToolsHeader<Item = any> {
+  title: string
+  key: string
+  align?: 'start' | 'center' | 'end'
+  width?: string | number
+  minWidth?: string | number
+  maxWidth?: string | number
+  nowrap?: boolean
+  cellProps?: Record<string, unknown> | ((data: { item: Item }) => Record<string, unknown>)
+  headerProps?: Record<string, unknown>
+  /** `false` para una columna que no tiene sentido ordenar (una de acciones, una de prosa). */
+  sortable?: boolean
+  /** `false` para que nunca se ofrezca como filtro aunque sus valores se repitan. */
+  filterable?: boolean
+  /** El texto que la celda muestra, cuando no es `String(item[key])`. */
+  text?: (item: Item) => string | number | null | undefined
+  /** El número por el que se ordena, cuando el texto no lo dice. */
+  sortValue?: (item: Item) => number | null | undefined
 }

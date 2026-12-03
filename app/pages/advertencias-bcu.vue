@@ -35,7 +35,7 @@
     </section>
 
     <!-- The single most important thing on the page -->
-    <VAlert type="warning" variant="tonal" class="mb-6" icon="mdi-alert-outline" border="start">
+    <VAlert type="warning" variant="tonal" class="mb-6" icon="mdi-alert-outline">
       <p class="mb-1"><strong>Que NO aparezca acá no quiere decir que sea confiable.</strong></p>
       <p class="mb-0 text-body-2">
         El BCU advierte sobre lo que detecta, no sobre todo lo que existe: una estafa nueva todavía
@@ -326,22 +326,15 @@ useHead(() => ({
   border: 1px solid rgba(var(--v-border-color), 0.14);
   border-radius: 12px;
 }
-.aka {
-  border-left: 3px solid rgba(202, 138, 4, 0.7);
-}
 /* Cuando la búsqueda ES el esquema, el bloque deja de ser contexto y pasa a ser la respuesta. */
 .aka-hit {
   border-color: rgba(var(--v-theme-primary), 0.5);
-  border-left-color: rgb(var(--v-theme-primary));
   background: rgba(var(--v-theme-primary), 0.06);
 }
 .aka-hit-line {
   font-size: 0.78rem;
   font-weight: 700;
   color: var(--cu-primary-ink);
-}
-.warn {
-  border-left: 3px solid rgba(202, 138, 4, 0.7);
 }
 .warn-date {
   font-size: 0.75rem;

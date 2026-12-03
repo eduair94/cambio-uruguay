@@ -1421,16 +1421,6 @@ useHead(() => ({
   line-height: 1.6;
 }
 
-.imp-title {
-  border-left: 3px solid rgb(var(--v-theme-primary));
-  padding-left: 10px;
-}
-
-.imp-title-reform {
-  border-left: 3px solid rgb(var(--v-theme-warning));
-  padding-left: 10px;
-}
-
 .imp-section {
   background: rgba(255, 255, 255, 0.03);
   border: 1px solid rgba(255, 255, 255, 0.08);

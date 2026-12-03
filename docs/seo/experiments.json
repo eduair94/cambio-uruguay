@@ -4476,8 +4476,210 @@
       "hypothesis": "Pagina nueva, y no de un tema nuevo: el informe del mercado de motos ya se calculaba todos los dias y la mitad no la leia nadie. sync_motos.ts guarda el informe entero en motomarketsnapshots bajo la clave _informe (PublicMotoReport) y del lado del app solo se leia un recorte, motoMarketSummaryOf, que alimenta el bloque 'El mercado en numeros' del directorio con tres listas (cilindrada, tipo y tramos de presupuesto). Quedaban sin publicar las marcas con su mediana, el combustible, quien vende, la depreciacion por modelo (la pendiente de la mediana por año), los modelos de cada tramo y los caveats que escribe el propio job. Autos tiene su pagina de informe desde el 18/9/2026 y motos no tenia ninguna. La proyeccion es campo por campo (utils/motosReport.ts, con su test): el documento vecino de la misma coleccion es la ficha de un modelo y un select ancho publicaria cosas que esta pagina no reviso; un informe a medio calcular no tira la pagina abajo y una mediana en cero nunca se publica como precio. La pagina conserva la fila 'sin dato' de cilindrada en vez de filtrarla, que es lo que hace el recorte del directorio y lo que la regla de la casa pide: la ausencia del dato se declara, no se reparte entre los demas tramos. Y dice en su encabezado que mide OFERTA y no ventas, porque en Uruguay las transferencias de usados no se publican por modelo. La ruta cuelga del directorio y no es una ruta raiz como su gemela de autos para que nazca en el mismo tramo medido de esa familia (DIRECTORIO_PREFIXES ya tiene /motos-usadas-uruguay/) en vez de caer en 'otro' y valer 1x hasta que alguien la liste a mano. Recibe enlace desde el bloque del mercado del directorio y desde el tema de autos y movilidad. Las consultas son las del mercado y de la decision de compra, distintas de las de compra del directorio (fila del 23/11) y de las de tasacion (fila del 30/11). Pagina nueva: el antes es cero; se mira si entra al indice, con que consultas y en que posicion a 28 dias."
     },
     {
-      "id": "descuentos-ficha-de-marca-y-pagina-por-local",
+      "id": "apps-hechas-fichas",
       "shippedOn": "2026-12-01",
+      "routes": [
+        "/apps-hechas-en-uruguay/luce",
+        "/apps-hechas-en-uruguay/carpincho",
+        "/apps-hechas-en-uruguay/datosuruguay",
+        "/apps-hechas-en-uruguay/clara-bienestar-digital",
+        "/apps-hechas-en-uruguay/subtitio",
+        "/apps-hechas-en-uruguay/your-starry-map",
+        "/apps-hechas-en-uruguay/mapa-en-clave",
+        "/apps-hechas-en-uruguay/kiosko",
+        "/apps-hechas-en-uruguay/gymapp",
+        "/apps-hechas-en-uruguay/python-social-auth",
+        "/apps-hechas-en-uruguay/firmauy",
+        "/apps-hechas-en-uruguay/librecourseuy"
+      ],
+      "queries": [
+        "luce uruguay",
+        "carpincho app",
+        "datos uruguay api",
+        "clara bienestar digital",
+        "subtitio",
+        "your starry map",
+        "el mapa en clave",
+        "kiosko.uy",
+        "gymapp uruguay",
+        "python social auth",
+        "firmauy",
+        "librecourseuy"
+      ],
+      "hypothesis": "Paginas nuevas: una ficha por proyecto de /apps-hechas-en-uruguay, con como funciona en pasos, que ofrece, para quien, precio solo si el proyecto lo publica, de donde sale lo de hecho en Uruguay, fuentes fechadas y capturas propias de escritorio y celular. Hasta ahora cada proyecto era una tarjeta con un ancla del indice, y una consulta por el nombre de una app uruguaya chica no tenia en el sitio una URL que la contestara. Los datos pasan a la coleccion hechasenuyapps de la base del app (carga validada, job semanal de salud y capturas) y el indice lee la misma API, sin tocar su titulo ni su descripcion hasta el 2026-12-19 porque su fila apps-hechas-en-uruguay-pagina-propia mide hasta ese dia; por eso esta fila declara las doce fichas una por una y no la familia. Consultas por nombre de proyecto, ninguna de las cuatro del indice. Paginas nuevas: el antes es cero; se mira si entran al indice, con que consultas y en que posicion a 28 dias, sin el dia del deploy."
+    },
+    {
+      "id": "casas-de-cambio-en-el-interior-pagina-nueva",
+      "shippedOn": "2026-12-02",
+      "routes": [
+        "/casas-de-cambio-en-el-interior-uruguay"
+      ],
+      "queries": [
+        "casas de cambio en el interior",
+        "casas de cambio por departamento",
+        "casas de cambio en todo el pais",
+        "hay casa de cambio en mi departamento",
+        "sucursales casas de cambio uruguay"
+      ],
+      "hypothesis": "Pagina nueva, y no de un tema nuevo: el dato estaba entero en el registro y ninguna pagina lo cruzaba. El sitio ya publica DONDE esta cada mostrador (/sucursal agrupa los 527 por departamento, una grilla de mas de quinientas tarjetas) y QUE precio hay en cada departamento (/dolar/<departamento>). Lo que faltaba es el cruce al reves, que es la pregunta de quien no vive en Montevideo: de las entidades que el sitio compara lado a lado, cuantas llegan de verdad a su departamento. Medido el 2/12/2026 sobre /api/branches: 45 casas y bancos con mostrador, 527 mostradores, una sola entidad (BROU) en los 19 departamentos, 14 de las 45 sin un solo mostrador fuera de la capital y Flores con 4. Eso es un ranking y no una lista, y por eso ordena por departamentos alcanzados antes que por cantidad de mostradores: la entidad con 182 mostradores en 18 departamentos le sirve a mas gente que una con todo en Montevideo, y el conteo crudo no distingue los dos casos. Nada esta escrito a mano (utils/casaCoverage.ts, con su test) y el titulo y la descripcion llevan las dos cifras del dia. La unidad geografica es el DEPARTAMENTO y no la ciudad porque el campo de localidad del registro viene mal en parte de las filas, y la pagina lo dice. Sin lectura del registro no publica ceros: dice que no pudo leerlo. Pagina nueva: el antes es cero; se mira si entra al indice, con que consultas y en que posicion a 28 dias, sin el dia del deploy."
+    },
+    {
+      "id": "snippets-de-la-home-y-conectar-que-el-serp-cortaba",
+      "shippedOn": "2026-12-02",
+      "routes": [
+        "/",
+        "/conectar"
+      ],
+      "queries": [
+        "cotizacion del dolar en uruguay",
+        "casas de cambio uruguay",
+        "api cotizacion dolar uruguay",
+        "mcp cambio uruguay",
+        "bot de telegram del dolar"
+      ],
+      "hypothesis": "Dos snippets que el SERP cortaba, los dos del noveno pozo de descripciones (las que viven en i18n) y los dos recien liberados. La home: seo.homeDescription, la descripcion que se sirve cuando no llega el payload del mercado, medida en 227 caracteres en espanol, 198 en ingles y 157 en portugues, o sea la peor del archivo y cortada a la mitad de la segunda frase. Lo que gastaba era repeticion: decia cotizacion del dolar dos veces, Uruguay dos veces y cerraba con Montevideo y todo Uruguay, donde la marca ya dice Uruguay. Queda en 148/150/151 con lo mismo que afirmaba (mas de 40 casas de cambio, cada 10 minutos, las cuatro monedas) y ahora dice Montevideo Y el interior, que es lo que la cosecha cubre. En la misma tanda entra seo.homeDescriptionLive, la descripcion viva de la misma pagina, que media 156/156/157 con cifras de tres digitos contra un presupuesto propio de 160 escrito antes de que existieran los otros cinco pozos: los dos presupuestos de la home se unifican en 155 y la plantilla viva queda en 147/152/146 sin perder ninguna de las dos cifras ni el conteo de casas. La reserva que las frenaba era home-descripcion-por-idioma del 1/11, que cerro el 30/11. /conectar: el titulo media 62/64/64 porque escribia Conectar con Cambio Uruguay, y la marca la agrega sola el titleTemplate de app.vue cuando el titulo no la nombra, asi que se pagaba dos veces; pasa a nombrar el dato (El dolar por API, MCP, Telegram y RSS) y queda en 54/57/53 CON la marca. Su descripcion media 217/226/210, la peor de su pozo, y lo que la pasaba era el andamio (desde donde ya estas, la web, la API publica con, el blog con) y no los datos: queda en 147/152/145 con los 8 canales contados y nombrados igual que antes. Ninguna cifra es nueva y ninguna afirmacion cambia; lo que cambia es que el renglon entra entero. Se mira el CTR de esas consultas a 28 dias, sin el dia del deploy."
+    },
+    {
+      "id": "proyeccion-del-dolar-entra-al-tema-de-economia",
+      "shippedOn": "2026-12-03",
+      "routes": [
+        "/guias/proyeccion-dolar-uruguay-se-puede-predecir"
+      ],
+      "queries": [
+        "a cuanto va a llegar el dolar uruguay",
+        "proyeccion del dolar uruguay",
+        "se puede predecir el dolar uruguay",
+        "pronostico dolar uruguay",
+        "encuesta de expectativas bcu dolar"
+      ],
+      "hypothesis": "Guia huerfana que entra a un tema: hasta hoy no estaba en ninguno de los 16, asi que no recibia NI UN enlace del bloque Mas sobre este tema, que es reciproco por construccion. Entra a economia-y-mercado-uruguay sin inventarle un padre: el intro del hub abre con por que sube el dolar, sus resources ya llevan /por-que-sube-el-dolar, /historico, /noticias y el termometro del mercado -que son las referencias que esta guia manda mirar en vez de un pronostico- y entre sus terms ya estan flotacion-cambiaria, devaluacion y apreciacion, que es la tesis de su primera seccion. El vinculo ademas ya existia en una sola direccion: su related nombra como-afecta-la-fed-al-dolar, que YA era miembro del hub, asi que ella lo enlazaba y el hub no la enlazaba a ella. Se mira a 28 dias si la guia gana porcion de clics del sitio al recibir las puertas de entrada del tema (la pagina del tema, sus guias hermanas y sus terminos del glosario), sin el dia del deploy."
+    },
+    {
+      "id": "dolar-fiscal-entra-al-tema-de-emprender",
+      "shippedOn": "2026-12-03",
+      "routes": [
+        "/guias/tipo-de-cambio-fiscal-dgi-uruguay"
+      ],
+      "queries": [
+        "dolar fiscal uruguay",
+        "tipo de cambio para facturar uruguay",
+        "tipo de cambio fiscal dgi",
+        "cotizacion para facturar en dolares uruguay",
+        "tipo de cambio brou dia anterior"
+      ],
+      "hypothesis": "La segunda guia huerfana del dia, y va a emprender-y-empresa-uruguay y no al tema del sueldo, que es lo que la etiqueta FACTURACION podria sugerir: contesta con que cotizacion se convierte a pesos una operacion en moneda extranjera para liquidar IVA o IRPF, o sea la pregunta de quien EMITE la factura y no la de quien lee su recibo. El empleado no liquida IVA, y iva, dgi e irae ya son terms de este hub y no del otro; su tercera seccion explica que el eFactura de la DGI controla el tipo de cambio del comprobante y el intro del hub promete textual entender la e-factura, con su recurso /facturar-en-monotributo-uruguay descrito como Talonario o e-factura: cual te obliga la DGI. Fila aparte de la otra guia del dia porque van a temas distintos, no son un hueco del mismo hub. Se mira a 28 dias si gana porcion de clics del sitio al recibir las puertas de entrada del tema, sin el dia del deploy."
+    },
+    {
+      "id": "tarjeta-en-argentina-recibe-su-enlace-de-contexto",
+      "shippedOn": "2026-12-03",
+      "routes": [
+        "/guias/usar-tarjeta-uruguaya-en-argentina"
+      ],
+      "hypothesis": "La guia de pagar con tarjeta uruguaya en Argentina no recibia UN SOLO enlace de contexto, y esta vez no se descubrio a mano: se midio. `enlacesDeContexto.test.ts` exige desde el 15/10 que toda pagina RAIZ reciba un enlace desde el contenido de otra, y deja fuera a las familias programaticas porque \"resuelven su enlazado con la barra y el bloque directorio <-> analisis\". Las guias son una familia programatica que NO tiene ninguna de esas dos cosas -no llevan chip en la barra de ninguna familia y no son un directorio-, asi que lo unico que una guia tenia garantizado es justo lo que ese trinquete declara que NO cuenta como enlace de contexto: el bloque \"Mas sobre este tema\" y el \"Segui leyendo\" del pie, que docs/app/INTERCONEXIONES.md ubico a 11.341 px de una pagina de 15.868, o sea enlazada para un rastreador e invisible para un lector. Es el mismo agujero que la fila propinas-guia-recibe-su-enlace-de-contexto (26/11) encontro a mano, y que una busqueda a mano no puede cerrar: medido hoy con el criterio exacto de ese trinquete, 32 de las 165 guias indexables no recibian ninguna puerta de entrada y otras 49 recibian una sola, en la familia /guias/* que classes/revenueplan/value.ts valua en el tramo contenido (8x el promedio del sitio). Por eso el cambio trae su propio trinquete, el decimosexto pozo de `npm run seo_debt`: app/tests/unit/enlacesDeContextoGuias.test.ts declara las 31 que quedan, EXACTAS, y el informe ya las cruza contra el libro (ocho libres hoy, que es el trabajo que antes habia que descubrir ruta por ruta). El enlace sale de /cotizaciones-de-la-region por las tres razones de la fila del 26/11 y no por cercania tematica: el vinculo ya existia de ida sola (la guia enlaza a ese tablero y a /dolar-blue-hoy, y el tablero no le devolvia nada), el origen esta sin tramo y vale 1x mientras el destino vale 8x, que es el sentido que pide docs/analytics/REVENUE_PLAN.md, y sobre todo la propia pagina deja la pregunta hecha y sin contestar: su seccion \"Compro la moneda aca o llevo dolares?\" compara dos rutas con precio de mostrador, y la tercera que usa cualquier viajero -pagar alla con la tarjeta- no aparecia en ninguna parte del tablero. El parrafo va dentro del aviso \"Lo que esta cuenta no incluye\", a mitad de pagina y en flujo, no en el pie, por la misma medicion de INTERCONEXIONES. No se publica ninguna cifra nueva: que el tipo de cambio lo pone la red (Visa o Mastercard) y no la pizarra de ningun banco uruguayo, que arriba va la comision del emisor y que los consumos de no residentes con tarjetas emitidas en el exterior tienen su propia regla del BCRA son las tres afirmaciones de la guia, con sus fuentes (cartilla de BBVA, manuales de tarifas y el texto ordenado del BCRA al 25/8/2025), y los porcentajes de cada emisor se quedan en la guia. No se toco el titulo, la descripcion ni el cuerpo de la pagina medida, ni los numeros del tablero, ni los anuncios. Se declara SOLO el destino, como las filas de enlace de contexto anteriores: lo que se mide es la porcion de clics de la guia, y el origen queda sin reservar. Las dos rutas estaban libres de toda ventana abierta (npm run seo_debt y el cruce contra el libro). Sin consultas declaradas: desde esta corrida no hay acceso a Search Console, y una consulta inventada mediria otra cosa. Se mide por cuota de clics del sitio con 28 dias archivados antes y despues, sin el dia del deploy."
+    },
+    {
+      "id": "tres-guias-del-mostrador-entran-al-tema-del-dolar",
+      "shippedOn": "2026-12-03",
+      "routes": [
+        "/guias/horarios-casas-de-cambio-uruguay",
+        "/guias/dolares-deteriorados-billetes-rechazados-uruguay",
+        "/guias/cambiar-monedas-poco-comunes-uruguay"
+      ],
+      "queries": [
+        "horario casas de cambio uruguay",
+        "casas de cambio abiertas domingo uruguay",
+        "dolares rotos uruguay",
+        "aceptan dolares cara chica uruguay",
+        "donde cambiar yenes en uruguay",
+        "cambiar guaranies en uruguay"
+      ],
+      "hypothesis": "Las tres eran guias huerfanas: sin entrada en ningun tema no dibujan 'Mas sobre este tema' y por eso no reciben NINGUN enlace del bloque, que es reciproco por construccion (temaHuerfanas.test.ts, 11 a 8). Entran las tres al mismo hub, dolar-y-casas-de-cambio-uruguay, y por eso declaran una fila y no tres, igual que las tres guias de viaje del 2026-11-04. Ninguna inventa un padre, que es la regla que dejo a propinas-en-uruguay afuera dos veces: la de horarios es la mas literal, porque el hub ya lleva /casas-de-cambio-abiertas-fin-de-semana entre sus recursos, descrito textual como 'que casas de cambio atienden sabado y domingo', y sus tres related -/sucursales, /cotizacion/dolar y la guia del aeropuerto, miembro desde el 2026-11-03- ya estaban todos adentro del tema; la de dolares deteriorados entra pegada a billete-roto-o-manchado-uruguay, que es su hermana por el otro lado del mostrador, y sus tres related (billetes-y-monedas-de-uruguay, el termino dolar-billete y /cotizacion/dolar) ya eran miembros; y la de monedas poco comunes completa lo que euros-reales-donde-cambiar y cambiar-pesos-argentinos-uruguay dejan afuera, porque el intro del hub promete 'dolares, euros o reales' y su recurso /pizarra se describe como 'Dolar, euro, real y peso argentino', o sea las cuatro monedas que el sitio releva, y esta es la unica guia del catalogo sobre el yen, el franco, el guarani y el peso chileno. Se espera que las tres ganen enlaces internos desde el resto del tema (veintiuna guias hermanas, veintiun recursos y los terminos del glosario) y que el lector que llega por una consulta de mostrador -a que hora abren, me toman este billete, cotizan esta moneda- termine comparando en la pizarra en vez de en un callejon sin salida. Se mide por cuota de clics del sitio con 28 dias archivados antes y despues, excluyendo el dia del deploy. No se toco el texto, el titulo ni la descripcion de ninguna de las tres guias, ni de las paginas que solo reciben el enlace."
+    },
+    {
+      "id": "tres-guias-de-otro-activo-entran-al-tema-de-invertir",
+      "shippedOn": "2026-12-03",
+      "routes": [
+        "/guias/precio-del-oro-en-uruguay",
+        "/guias/dolar-cripto-usdt-uruguay",
+        "/guias/criptomonedas-regulacion-impuestos-uruguay"
+      ],
+      "queries": [
+        "cuanto vale un gramo de oro en uruguay",
+        "donde vender oro en uruguay",
+        "oro 18k precio uruguay",
+        "dolar cripto uruguay",
+        "comprar usdt en uruguay",
+        "impuestos criptomonedas uruguay",
+        "ley de activos virtuales uruguay"
+      ],
+      "hypothesis": "Las tres eran guias huerfanas: sin entrada en ningun tema no dibujan 'Mas sobre este tema' y por eso no reciben NINGUN enlace del bloque, que es reciproco por construccion (temaHuerfanas.test.ts, 11 a 8). Entran las tres al mismo hub, ahorrar-e-invertir-uruguay, y por eso declaran una fila y no tres, igual que las tres guias de viaje del 2026-11-04. Caen del mismo lado de la linea por el motivo que el propio repo ya tenia escrito para no mandarlas al tema del dolar: no son el mostrador de la pizarra, son OTRO ACTIVO. Y ninguna inventa un padre, que es la regla que dejo a propinas-en-uruguay afuera tres veces, porque el hub ya las nombra en el registro con el que se DIBUJA el bloque: sus terms llevan moneda-refugio, oro, onza-troy y quilate -las cuatro palabras que la guia del oro define y usa- y criptomoneda, stablecoin y usdt, que son el related escrito a mano de las dos de cripto; o sea que el glosario de este tema venia explicando desde siempre lo que estas tres calculan. La del oro entra detras del par conviene-ahorrar-en-dolares-uruguay / ahorrar-en-dolares-o-pesos, que es la decision de en que moneda ahorrar, y su propio cuerpo dice que el oro 'se lo considera un activo de refugio'. Las dos de cripto entran pegadas a comprar-criptomonedas-en-uruguay, que ya era miembro y contesta COMO se compra, y le faltaban las otras dos mitades: que es lo que se compra cuando el precio dice 'dolar' (el USDT no es billete ni deposito) y bajo que marco se opera y como tributa; el primer related de esa segunda es /impuestos-inversiones-uruguay, que ya es uno de los resources del hub, y el hub lleva ademas /herramientas/calculadora-impuestos-inversiones y /inversiones-uruguay, cuya propia descripcion dice textual 'Bancos, brokers, renta fija y cripto'. Medido: cada una pasa de cero vecinos a los diez recursos del tema mas ocho terminos del glosario mas la tarjeta del tema. Los tres terminos de cripto quedan por debajo del corte de TEMA_VECINOS_MAX_TERMS (8) y no se reordena la lista a proposito: reordenarla cambiaria el bloque de TODOS los miembros del hub (sus catorce guias, sus diez recursos y sus diecisiete terminos), varios con ventana de medicion abierta, y las dos guias ya enlazan esos terminos a mano en su related. Se espera que las tres ganen enlaces internos desde el resto del tema y que el lector que llega preguntando por el gramo de oro, por el USDT o por como tributa su cripto termine en una pagina del sitio que le contesta el paso siguiente en vez de en un callejon sin salida. Se mide por cuota de clics del sitio con 28 dias archivados antes y despues, excluyendo el dia del deploy. No se toco el texto, el titulo ni la descripcion de ninguna de las tres guias."
+    },
+    {
+      "id": "guias-del-visitante-entran-al-tema-del-dolar",
+      "shippedOn": "2026-12-03",
+      "routes": [
+        "/guias/cajeros-automaticos-uruguay-turistas",
+        "/guias/devolucion-iva-turistas-uruguay"
+      ],
+      "queries": [
+        "cajeros automaticos uruguay tarjeta extranjera",
+        "sacar plata en uruguay con tarjeta del exterior",
+        "comision cajero uruguay turista",
+        "devolucion de iva turistas uruguay",
+        "tax free uruguay",
+        "hoteles sin iva uruguay turistas"
+      ],
+      "hypothesis": "Las dos guías del visitante que no estaban en ningún tema entran a `dolar-y-casas-de-cambio-uruguay`, y con eso pasan de cero enlaces de bloque a 29 cada una (el tema, sus 20 recursos y 8 términos del glosario; medido antes y después sobre las 193 rutas raíz más las 146 guías: cambian exactamente esas dos y ninguna otra, porque el bloque se arma con `hub.resources` y `hub.terms`, nunca con `hub.guides`). Una guía sin tema no es una guía con menos enlaces: `temaVecinosParaRuta` devuelve `[]`, así que no recibe NINGUNO del bloque recíproco y el hub tampoco la lista. El tema no es inventado —la regla que dejó a `propinas-en-uruguay` afuera dos veces—: los TRES enlaces de contenido que las dos recibían en todo el sitio salen de guías de este hub (a la de cajeros la enlazan `pagar-en-dolares-o-pesos-uruguay` y `documentos-para-cambiar-dolares-uruguay`, y a la del IVA `cambiar-dolares-aeropuerto-carrasco`), que es el racimo del visitante que el hub ya tenía armado desde el 2026-11-04. Y el bloque les contesta algo, que es la objeción de propinas: el lector de las dos tiene plata de afuera y necesita pesos, así que los recursos del hub (dónde cambiar, el mapa de sucursales, el conversor, el aeropuerto) son su próximo paso; la de cajeros dice en su propio cuerpo que la alternativa a la doble comisión es cambiar billetes en una casa de cambio. No se tocó título, descripción, H1, cuerpo, URL, canonical ni anuncio de ninguna de las dos, así que lo único que cambia es el enlazado interno: se esperan más impresiones y clics por el enlace recíproco y la tarjeta en `/temas/dolar-y-casas-de-cambio-uruguay`, sin movimiento de snippet. Van en UNA fila porque son UN hueco del mismo hub, no dos decisiones. Pozo `GUIAS_SIN_TEMA` de `temaHuerfanas.test.ts`: 11 → 9. Las dos rutas estaban libres de toda ventana abierta (`npm run seo_debt`) y ningún PR abierto las toca."
+    },
+    {
+      "id": "trabajo-zafral-pagina-nueva",
+      "shippedOn": "2026-12-03",
+      "routes": [
+        "/trabajo-zafral-uruguay"
+      ],
+      "queries": [
+        "trabajo zafral uruguay",
+        "contrato zafral",
+        "trabajo de temporada uruguay",
+        "zafral aguinaldo",
+        "seguro de paro zafral"
+      ],
+      "hypothesis": "Pagina nueva, y sale el 30/11 porque la temporada de verano se contrata ahora. El sitio contestaba cada partida por separado — el aguinaldo, la licencia y el salario vacacional, la indemnización, el seguro de paro — y todas lo hacían para la relación laboral COMÚN; quien entra por una zafra o una temporada busca «trabajo zafral» y necesita la combinación, que ninguna de las cuatro da. La palabra «zafral» aparecía UNA sola vez en todo app/, de pasada. El dato que más cambia la decisión es nuevo en el sitio y no estaba en ninguna página: el MTSS enumera a «los trabajadores zafrales» entre quienes NO tienen derecho a indemnización por despido, junto con los contratados para tareas transitorias y a término. Las otras cuatro partidas se derivan de los catálogos ya verificados (salarioVacacional.ts, aguinaldo.ts, despido.ts, unemploymentBenefit.ts) en vez de reescribirse, con un test que lo ata en los dos sentidos. Cero importes: lo que cobra cada persona sale de su jornal, y las calculadoras del sitio ya lo resuelven. Entra al tema sueldo-trabajo-e-impuestos-uruguay y recibe su enlace de contexto desde /indemnizacion-por-despido-uruguay, en flujo y a mitad de página, que es justo donde lo que esa sección gradúa deja de aplicar. Se declara sólo el destino, como las filas de enlace de contexto anteriores."
+    },
+    {
+      "id": "cuanto-cuesta-un-empleado-pagina-nueva",
+      "shippedOn": "2026-12-03",
+      "routes": [
+        "/cuanto-cuesta-un-empleado-uruguay"
+      ],
+      "queries": [
+        "cuanto cuesta un empleado en uruguay",
+        "costo de contratar un empleado uruguay",
+        "aportes patronales uruguay",
+        "aporte patronal bps",
+        "costo laboral uruguay"
+      ],
+      "hypothesis": "Pagina nueva. El sitio contesta hace mucho la cuenta del que cobra (del nominal al liquido, con aportes personales e IRPF, en /herramientas/calculadora-sueldo-liquido) y no contestaba la del que paga. La frase aporte patronal aparecia suelta en tres paginas -/contractor-en-uruguay la pone como una linea de su tabla, /que-empresa-abrir-uruguay la nombra en una respuesta sobre el monotributo- y el numero no estaba en ninguna: para armarlo hay que sumar cuatro paginas del BPS. La pagina publica las cuatro tasas con su norma (7,5 % jubilatorio desde el 1/7/07, 5 % de FONASA, 0,10 % de FRL por la Ley 19.689 art. 17 y 0,025 % del Fondo de Garantia de Creditos Laborales por la Ley 19.690 art. 10, las dos ultimas desde el 1/1/2019), su suma de 12,625 % declarada como cuenta nuestra, la unica asimetria -el aguinaldo esta excluido del aporte patronal a FONASA por el Decreto 2/008 art. 4, asi que lleva 7,625 %- y el anio en nominales (14,59 con un sueldo parejo). El total se publica como PARCIAL con los cinco faltantes nombrados al lado: la prima del seguro del BSE (obligatoria por la Ley 16.074 art. 1, pero no encontramos una tasa unica publicada), el Complemento de Cuota Mutual, el salario vacacional (la ley lo fija sobre el jornal liquido, no sobre el nominal), la indemnizacion por despido y lo que no es sueldo. No se afirma nada sobre el tope de cotizacion del lado patronal: el tope verificado es del aporte personal y la pagina de topes del BPS no dice si alcanza al patronal, asi que los tres ejemplos quedan por debajo y la pagina lo dice. Recibe su enlace de contexto desde /contractor-en-uruguay (ruta libre, un parrafo despues de su cuadro de tasas) y entra al tema emprender-y-empresa-uruguay. Medir contra las 28 jornadas posteriores archivadas, sin el dia del deploy."
+    },
+    {
+      "id": "salario-real-pagina-nueva",
+      "shippedOn": "2026-12-03",
+      "routes": [
+        "/salario-real-uruguay"
+      ],
+      "queries": [
+        "salario real uruguay",
+        "salario real",
+        "poder de compra uruguay",
+        "salarios e inflacion uruguay",
+        "indice medio de salarios",
+        "los sueldos le ganan a la inflacion"
+      ],
+      "hypothesis": "Pagina nueva. La pregunta <<los sueldos le ganan a la inflacion?>> no tenia pagina en el sitio: la encontro la tarea de respuestas en X, que descarto una nota de El Pais sobre la caida del poder de compra porque no habia a donde mandar al lector. Responde con el Indice de Salario Real del INE (general, privado y publico, base julio 2008 = 100) y el nominal, leidos de sus planillas todos los dias por el job currency-salario-real: la variacion de doce meses con la inflacion implicita de los mismos meses, de modo que las tres cifras cierran entre si; el maximo desde 1996, el promedio contra 2019 y la tabla anio por anio. El titulo y la descripcion llevan la cifra viva. La apuesta es que el INE publica el indice como planilla y los medios lo citan un dia al mes: nadie mantiene la serie legible con privado y publico al lado. Se mide en clics a la ruta por las consultas declaradas; el enlace entrante nace en /cuanto-me-tienen-que-pagar-uruguay (boton de seguir leyendo), que no se declara porque no se toco su titulo, descripcion ni cuerpo."
+    },
+    {
+      "id": "descuentos-ficha-de-marca-y-pagina-por-local",
+      "shippedOn": "2026-12-03",
       "routes": [
         "/descuentos-con-tarjeta-uruguay/marca/",
         "/descuentos-con-tarjeta-uruguay/local/"

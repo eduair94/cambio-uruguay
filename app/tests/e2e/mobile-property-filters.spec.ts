@@ -1,4 +1,4 @@
-import { expect, test, type Locator, type Page } from '@playwright/test'
+import { expect, test, type Locator, type Page, type Request } from '@playwright/test'
 import { usePublicCatalogue } from './support/publicCatalogue'
 
 test.use({ extraHTTPHeaders: { 'Accept-Language': 'es-UY,es;q=0.9' } })
@@ -18,6 +18,7 @@ const directories = [
     hasMap: true,
     cheapest: 'Menor alquiler',
     card: '.rental-card',
+    zoneBars: true,
   },
   {
     name: 'sales',
@@ -32,6 +33,7 @@ const directories = [
     hasMap: true,
     cheapest: 'Menor precio',
     card: '.sale-card',
+    zoneBars: false,
   },
   {
     name: 'opportunities',
@@ -46,8 +48,30 @@ const directories = [
     hasMap: false,
     cheapest: 'Menor precio',
     card: '.opportunity-card',
+    zoneBars: true,
   },
 ]
+
+/**
+ * Follows the browser's reads of one API path: `idle()` is true once at least one was made and
+ * none is still in flight.
+ */
+function trackRequests(page: Page, path: string) {
+  let seen = 0
+  let pending = 0
+  const matches = (request: Request) => new URL(request.url()).pathname === path
+  page.on('request', request => {
+    if (!matches(request)) return
+    seen++
+    pending++
+  })
+  const done = (request: Request) => {
+    if (matches(request)) pending--
+  }
+  page.on('requestfinished', done)
+  page.on('requestfailed', done)
+  return { idle: () => seen > 0 && pending === 0 }
+}
 
 async function clearConsentByChoice(page: Page) {
   const consent = page.getByTestId('cookie-consent-inline')
@@ -78,6 +102,31 @@ async function revealBudget(page: Page, dialog: Locator, label: string) {
     ))
   )
     await group.locator(':scope > summary, :scope > .v-expansion-panel-title').click()
+}
+
+// A collapsible group of the dialog: a VExpansionPanel (the rentals directory, since #498) or still
+// a <details> elsewhere. `has` is built from `page`: it is resolved inside each candidate.
+function filterGroup(page: Page, dialog: Locator, title: string) {
+  return dialog
+    .locator('details, .v-expansion-panel')
+    .filter({ has: page.locator('summary, .v-expansion-panel-title').filter({ hasText: title }) })
+    .first()
+}
+
+function groupHeader(group: Locator) {
+  return group.locator(':scope > summary, :scope > .v-expansion-panel-title')
+}
+
+async function expectGroupOpen(group: Locator, open: boolean) {
+  await expect
+    .poll(() =>
+      group.evaluate(element =>
+        element instanceof HTMLDetailsElement
+          ? element.open
+          : element.classList.contains('v-expansion-panel--active')
+      )
+    )
+    .toBe(open)
 }
 
 async function expectReachable(button: Locator) {
@@ -111,6 +160,7 @@ for (const width of [320, 390]) {
       const errors: string[] = []
       page.on('pageerror', error => errors.push(error.message))
       await usePublicCatalogue(page)
+      const zoneScores = directory.zoneBars ? trackRequests(page, '/api/rentals/zone-scores') : null
       await page.goto(directory.path, { waitUntil: 'domcontentloaded' })
       await clearConsentByChoice(page)
       // Real client navigation also supports review previews whose SSR database
@@ -122,6 +172,17 @@ for (const width of [320, 390]) {
         .click()
       await page.getByRole('option', { name: directory.cheapest, exact: true }).click()
       await expect(page.locator(directory.card).first()).toBeVisible()
+      // The neighbourhood bars (components/rentals/ZoneBars.vue) arrive with their own late read and
+      // add a row to every card: 99 px at 320, 82 at 390. Landing while the page sits at 1200 px,
+      // the browser's scroll anchoring moved scrollY by exactly that row between `origin` and the
+      // tap, and the test blamed the dialog for a jump no visitor sees (the page restores the
+      // position it saved). Measure once that read is over and the rows are laid out.
+      if (zoneScores) {
+        await expect.poll(() => zoneScores.idle(), { timeout: 30_000 }).toBe(true)
+        await page.evaluate(
+          () => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))
+        )
+      }
       const trigger = page.getByTestId(directory.trigger)
       const dialog = page.getByRole('dialog', { name: 'Filtros', exact: true })
       await expect(dialog).toBeHidden()
@@ -131,10 +192,8 @@ for (const width of [320, 390]) {
       const url = page.url()
       await trigger.click()
       await expect(dialog).toBeVisible()
-      const advanced = dialog
-        .locator('details')
-        .filter({ has: page.locator('summary').filter({ hasText: directory.advanced }) })
-      await expect(advanced).not.toHaveAttribute('open', '')
+      const advanced = filterGroup(page, dialog, directory.advanced)
+      await expectGroupOpen(advanced, false)
       const budget = dialog.getByRole('spinbutton', { name: directory.budget, exact: true })
       await revealBudget(page, dialog, directory.budget)
       await expect(budget).toHaveValue(directory.original)
@@ -149,10 +208,11 @@ for (const width of [320, 390]) {
       await trigger.click()
       await revealBudget(page, dialog, directory.budget)
       await expect(budget).toHaveValue(directory.original)
-      const summary = dialog.locator('summary').filter({ hasText: directory.advanced })
+      const summary = groupHeader(advanced)
       await summary.click()
-      await expect(advanced).toHaveAttribute('open', '')
+      await expectGroupOpen(advanced, true)
       await summary.click()
+      await expectGroupOpen(advanced, false)
       await budget.fill(directory.next)
       await dialog.getByRole('button', { name: directory.apply, exact: true }).click()
       await expect(dialog).toBeHidden()

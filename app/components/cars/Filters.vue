@@ -108,13 +108,22 @@
         </span>
       </template>
       <div class="car-filters__group-fields">
+        <!-- Varios a la vez, como «Tipo» en alquileres: quien quiere un eléctrico casi siempre
+             mira también los híbridos. -->
         <VSelect
           v-model="draft.fuel"
           :items="fuelItems"
           label="Combustible"
+          placeholder="Cualquier combustible"
+          persistent-placeholder
+          multiple
+          chips
+          closable-chips
+          clearable
           density="comfortable"
           variant="outlined"
           hide-details
+          data-testid="car-filter-fuel"
         />
         <VSelect
           v-model="draft.l100Max"
@@ -260,7 +269,7 @@ const toDraft = (query: CarsQuery) => ({
   priceMax: query.priceMax?.toString() ?? '',
   kmMax: query.kmMax?.toString() ?? '',
   l100Max: query.l100Max?.toString() ?? '',
-  fuel: query.fuel as string,
+  fuel: [...query.fuel] as string[],
   transmission: query.transmission as string,
   body: query.body as string,
   doors: query.doors?.toString() ?? '',
@@ -283,7 +292,7 @@ watch(
 const moreCount = computed(
   () =>
     [
-      draft.fuel,
+      draft.fuel.length,
       draft.l100Max,
       draft.transmission,
       draft.doors,
@@ -340,10 +349,7 @@ const bodyItems = computed(() => [
     ? facet(props.facets.bodies)
     : Object.entries(CAR_BODY_LABELS).map(([value, title]) => ({ title, value }))),
 ])
-const fuelItems = [
-  { title: 'Cualquier combustible', value: '' },
-  ...CAR_FUELS.map(value => ({ title: CAR_FUEL_LABELS[value], value })),
-]
+const fuelItems = CAR_FUELS.map(value => ({ title: CAR_FUEL_LABELS[value], value }))
 const consumptionItems = [
   { title: 'Cualquier consumo', value: '' },
   ...CAR_CONSUMPTION_STEPS.map(value => ({
@@ -392,6 +398,8 @@ function apply() {
     normalizeCarsQuery({
       ...draft,
       q: draft.q ?? '',
+      // `clearable` deja null en una lista.
+      fuel: draft.fuel ?? [],
       priceDrop: draft.priceDrop ? '1' : '',
       opportunity: draft.opportunity ? '1' : '',
       noRisk: draft.noRisk ? '1' : '',

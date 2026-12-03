@@ -70,7 +70,7 @@
           </p>
         </div>
       </div>
-      <VAlert type="warning" variant="tonal" density="comfortable" border="start" class="mt-4">
+      <VAlert type="warning" variant="tonal" density="comfortable" class="mt-4">
         Para empatar esos dos puntos de IVA harían falta
         <strong>{{ fmtPlain(breakEvenGeneralDays) }} días</strong> de flote. Un ciclo de tarjeta da
         {{ fmtPlain(floatDays) }}.
@@ -213,7 +213,7 @@
       />
 
       <div class="calc-result mt-4">
-        <table class="breakdown">
+        <VTable class="breakdown">
           <tbody>
             <tr>
               <td>
@@ -259,13 +259,12 @@
               </td>
             </tr>
           </tbody>
-        </table>
+        </VTable>
 
         <VAlert
           :type="monthlyNet >= 0 ? 'success' : 'error'"
           variant="tonal"
           density="comfortable"
-          border="start"
           class="mt-4"
         >
           <template v-if="monthlyNet >= 0">
@@ -316,42 +315,40 @@
         La asimetría que decide la elección: Prex exonera un banco por su nombre y cobra a todos los
         demás; Mercado Pago no le cobra a ninguno, pero tampoco acredita en el día.
       </p>
-      <div class="table-scroll">
-        <table class="routes cu-mobile-cards">
-          <thead>
-            <tr>
-              <th scope="col">Ruta</th>
-              <th scope="col">Transferencia</th>
-              <th scope="col">Cuándo llega</th>
-              <th scope="col">Mínimo</th>
-              <th scope="col">Lo que hay que saber</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="r in FLOAT_ROUTES" :key="r.id">
-              <td data-label="Ruta">
-                <strong>{{ r.wallet }}</strong>
-                <span class="route-dest">→ {{ r.destination }}</span>
-              </td>
-              <td data-label="Transferencia">
-                <strong :class="r.transferCostUyu === 0 ? 'pos' : 'neg'">
-                  {{ r.transferCostUyu === 0 ? 'Gratis' : `$ ${fmtPesos(r.transferCostUyu)}` }}
-                </strong>
-                <span class="route-quote">“{{ r.quote }}”</span>
-              </td>
-              <td data-label="Cuándo llega">{{ r.settlement }}</td>
-              <td data-label="Mínimo">
-                {{
-                  r.minInvestmentUyu
-                    ? `$ ${fmtPesos(r.minInvestmentUyu)} por partida de inversión`
-                    : 'Sin mínimo'
-                }}
-              </td>
-              <td data-label="Lo que hay que saber">{{ r.caveat }}</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
+      <VTable class="routes cu-mobile-cards">
+        <thead>
+          <tr>
+            <th scope="col">Ruta</th>
+            <th scope="col">Transferencia</th>
+            <th scope="col">Cuándo llega</th>
+            <th scope="col">Mínimo</th>
+            <th scope="col">Lo que hay que saber</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr v-for="r in FLOAT_ROUTES" :key="r.id">
+            <td data-label="Ruta">
+              <strong>{{ r.wallet }}</strong>
+              <span class="route-dest">→ {{ r.destination }}</span>
+            </td>
+            <td data-label="Transferencia">
+              <strong :class="r.transferCostUyu === 0 ? 'pos' : 'neg'">
+                {{ r.transferCostUyu === 0 ? 'Gratis' : `$ ${fmtPesos(r.transferCostUyu)}` }}
+              </strong>
+              <span class="route-quote">“{{ r.quote }}”</span>
+            </td>
+            <td data-label="Cuándo llega">{{ r.settlement }}</td>
+            <td data-label="Mínimo">
+              {{
+                r.minInvestmentUyu
+                  ? `$ ${fmtPesos(r.minInvestmentUyu)} por partida de inversión`
+                  : 'Sin mínimo'
+              }}
+            </td>
+            <td data-label="Lo que hay que saber">{{ r.caveat }}</td>
+          </tr>
+        </tbody>
+      </VTable>
       <p class="text-caption text-medium-emphasis mt-3 mb-0">
         Las comisiones del fondo van por otro lado y no se ven como línea: el reglamento del fondo
         de BIND (Mercado Pago) fija un tope anual de
@@ -758,7 +755,7 @@ function fmtDate(iso: string): string {
   display: inline-flex;
   align-items: flex-start;
   padding: 0.5rem 0.8rem;
-  border-radius: 10px;
+  border-radius: 12px;
   background: rgba(255, 255, 255, 0.14);
   font-size: 0.86rem;
   line-height: 1.45;
@@ -815,16 +812,7 @@ function fmtDate(iso: string): string {
 /* Calculator */
 .calc-card {
   border: 1px solid rgba(var(--v-border-color), 0.2);
-  border-radius: 14px;
-}
-.breakdown {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 0.92rem;
-}
-.breakdown td {
-  padding: 0.5rem 0.4rem;
-  border-bottom: 1px solid rgba(var(--v-border-color), 0.16);
+  border-radius: 12px;
 }
 .breakdown .num {
   text-align: right;
@@ -859,24 +847,11 @@ function fmtDate(iso: string): string {
 }
 
 /* Routes */
-.table-scroll {
-  overflow-x: auto;
-}
-.routes {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 0.88rem;
-}
 .routes th,
 .routes td {
-  text-align: left;
   vertical-align: top;
-  padding: 0.6rem 0.7rem;
-  border-bottom: 1px solid rgba(var(--v-border-color), 0.16);
-  line-height: 1.55;
 }
 .routes th {
-  font-weight: 700;
   white-space: nowrap;
 }
 .route-dest {
@@ -890,11 +865,6 @@ function fmtDate(iso: string): string {
   opacity: 0.7;
   font-style: italic;
   margin-top: 0.2rem;
-}
-
-/* Risk */
-.risk {
-  border-left: 3px solid rgb(var(--v-theme-error));
 }
 
 /* Sources */

@@ -45,51 +45,32 @@
       </p>
 
       <VCard variant="flat" class="table-card pa-0">
-        <!-- Cinco columnas con texto: tampoco entran en un teléfono acostado, así que la tabla sigue
-             en tarjetas hasta 960 px (cu-stack-md). -->
-        <TableTools>
-          <VTable class="cu-mobile-cards cu-stack-md">
-            <thead>
-              <tr>
-                <th>Departamento</th>
-                <th>Cuánto sale</th>
-                <th>Cuánto dura</th>
-                <th>Cómo se hace</th>
-                <th>La letra chica</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr v-for="row in departments" :key="row.department">
-                <td data-label="Departamento" class="font-weight-medium">
-                  {{ row.department }}
-                  <span class="d-block text-caption text-medium-emphasis">
-                    {{ row.documentName }}
-                  </span>
-                </td>
-                <td data-label="Cuánto sale" :class="row.costKind === 'sin-costo' ? 'is-free' : ''">
-                  {{ row.cost }}
-                </td>
-                <td data-label="Cuánto dura">{{ validityLabel(row.validityYears) }}</td>
-                <td data-label="Cómo se hace">{{ channelLabel(row.channel) }}</td>
-                <td data-label="La letra chica" class="cu-cell-prose text-medium-emphasis">
-                  {{ row.note }}
-                  <span class="d-block mt-2">
-                    <a
-                      :href="sourceFor(row.sourceIndex).url"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      >{{ sourceLabel(row.sourceKind).link }}</a
-                    >
-                    <template v-if="row.updatedAt">
-                      — {{ sourceLabel(row.sourceKind).dated }} {{ shortDate(row.updatedAt) }}
-                    </template>
-                    <template v-else> — sin fecha de actualización publicada </template>
-                  </span>
-                </td>
-              </tr>
-            </tbody>
-          </VTable>
-        </TableTools>
+        <!-- Cinco columnas con texto: tampoco entran en un teléfono acostado, así que la tabla se
+             apila sola hasta 960 px. -->
+        <DataTableTools :headers="departmentHeaders" :items="departments">
+          <template #item.department="{ item: row }">
+            {{ row.department }}
+            <span class="d-block text-caption text-medium-emphasis">
+              {{ row.documentName }}
+            </span>
+          </template>
+          <template #item.validityYears="{ item: row }">
+            {{ validityLabel(row.validityYears) }}
+          </template>
+          <template #item.channel="{ item: row }">{{ channelLabel(row.channel) }}</template>
+          <template #item.note="{ item: row }">
+            {{ row.note }}
+            <span class="d-block mt-2">
+              <a :href="sourceFor(row.sourceIndex).url" target="_blank" rel="noopener noreferrer">{{
+                sourceLabel(row.sourceKind).link
+              }}</a>
+              <template v-if="row.updatedAt">
+                — {{ sourceLabel(row.sourceKind).dated }} {{ shortDate(row.updatedAt) }}
+              </template>
+              <template v-else> — sin fecha de actualización publicada </template>
+            </span>
+          </template>
+        </DataTableTools>
       </VCard>
 
       <VAlert type="info" variant="tonal" density="comfortable" class="table-alert">
@@ -241,7 +222,9 @@ import {
   foodHandlerSourceLabel,
   foodHandlerValidityLabel,
   foodHandlerWithoutValidity,
+  type FoodHandlerDepartment,
 } from '~/utils/foodHandlerCard'
+import type { DataTableToolsHeader } from '~/utils/tableTools'
 
 const localePath = useLocalePath()
 
@@ -299,6 +282,40 @@ const shortDate = (iso: string) =>
     month: '2-digit',
     day: '2-digit',
   })
+
+const departmentHeaders: DataTableToolsHeader<FoodHandlerDepartment>[] = [
+  {
+    title: 'Departamento',
+    key: 'department',
+    cellProps: { class: 'font-weight-medium' },
+    text: row => `${row.department} ${row.documentName}`,
+  },
+  {
+    title: 'Cuánto sale',
+    key: 'cost',
+    cellProps: ({ item }) => ({ class: item.costKind === 'sin-costo' ? 'is-free' : '' }),
+    sortValue: row => row.costPesos,
+  },
+  {
+    title: 'Cuánto dura',
+    key: 'validityYears',
+    text: row => validityLabel(row.validityYears),
+    sortValue: row => row.validityYears,
+  },
+  { title: 'Cómo se hace', key: 'channel', text: row => channelLabel(row.channel) },
+  {
+    title: 'La letra chica',
+    key: 'note',
+    sortable: false,
+    cellProps: { class: 'cu-cell-prose text-medium-emphasis' },
+    text: row =>
+      `${row.note} ${sourceLabel(row.sourceKind).link}${
+        row.updatedAt
+          ? ` — ${sourceLabel(row.sourceKind).dated} ${shortDate(row.updatedAt)}`
+          : ' — sin fecha de actualización publicada'
+      }`,
+  },
+]
 
 const checkedDisplay = computed(() => dateFormat(FOOD_HANDLER_CHECKED_AT))
 
@@ -406,7 +423,7 @@ useHead({
   overflow: hidden;
 }
 
-.is-free {
+:deep(.is-free) {
   font-weight: 600;
   color: var(--cu-primary-ink);
 }
@@ -429,7 +446,7 @@ useHead({
 .rule-quote {
   margin: 0 0 12px;
   padding-left: 14px;
-  border-left: 3px solid rgba(var(--v-theme-primary), 0.4);
+  border-left: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
   font-style: italic;
   line-height: 1.7;
   color: rgba(var(--v-theme-on-surface), 0.78);

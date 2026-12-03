@@ -83,7 +83,7 @@ FAMILY: Sólo español, como el directorio: el canonical es literal.
       <section v-if="report.priceBands.length" class="pc-section" aria-labelledby="nb-franjas">
         <h2 id="nb-franjas">Cuántas hay en cada franja de precio</h2>
         <div class="pc-frame">
-          <table class="pc-table cu-mobile-cards">
+          <VTable class="pc-table cu-mobile-cards">
             <thead>
               <tr>
                 <th scope="col">Franja</th>
@@ -108,7 +108,7 @@ FAMILY: Sólo español, como el directorio: el canonical es literal.
                 </td>
               </tr>
             </tbody>
-          </table>
+          </VTable>
         </div>
       </section>
 
@@ -210,7 +210,7 @@ FAMILY: Sólo español, como el directorio: el canonical es literal.
           100 %, menos conviene la usada: la nueva trae garantía y batería sin uso.
         </p>
         <div class="pc-frame">
-          <table class="pc-table cu-mobile-cards">
+          <VTable class="pc-table cu-mobile-cards">
             <thead>
               <tr>
                 <th scope="col">Procesador</th>
@@ -233,7 +233,7 @@ FAMILY: Sólo español, como el directorio: el canonical es literal.
                 <td data-label="La usada pide">el {{ computerPercent(row.share) }} de la nueva</td>
               </tr>
             </tbody>
-          </table>
+          </VTable>
         </div>
       </section>
 
@@ -585,23 +585,9 @@ useHead(() => ({
   border: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
   border-radius: 12px;
 }
-.pc-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 0.875rem;
-}
 .pc-table th,
 .pc-table td {
-  padding: 8px 12px;
-  text-align: left;
   vertical-align: middle;
-  border-top: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
-}
-.pc-table thead th {
-  border-top: 0;
-  font-size: 0.75rem;
-  font-weight: 600;
-  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
 }
 .pc-table__name {
   font-weight: 600;

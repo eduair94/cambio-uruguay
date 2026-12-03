@@ -705,7 +705,7 @@ useHead(() => ({
 }
 .formula .term {
   border: 1px solid rgba(var(--v-border-color), 0.2);
-  border-radius: 10px;
+  border-radius: 12px;
   padding: 6px 12px;
   font-weight: 600;
 }

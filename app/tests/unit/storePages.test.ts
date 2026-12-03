@@ -32,9 +32,12 @@ describe('tiendas-online-uruguay/index.vue', () => {
     expect(indexSource).toContain('kindFilter')
   })
 
-  it('renders the table with cu-mobile-cards and per-cell data-label', () => {
-    expect(indexSource).toMatch(/<VTable[^>]*cu-mobile-cards/)
-    expect(indexSource).toContain('data-label')
+  // Since 2026-12-01 the hub's table is a `<DataTableTools>` (Vuetify's data table with search,
+  // filters and sort): it stacks on a phone by itself, so the hand-table classes must be gone.
+  it('renders the table as a DataTableTools fed with headers and the filtered stores', () => {
+    expect(indexSource).toMatch(/<DataTableTools\s[^>]*:headers="storeHeaders"/)
+    expect(indexSource).toMatch(/<DataTableTools\s[^>]*:items="filteredStores"/)
+    expect(indexSource).not.toMatch(/cu-mobile-cards|data-label/)
   })
 
   it('links a row to its own page only when the hub knows it has a profile', () => {

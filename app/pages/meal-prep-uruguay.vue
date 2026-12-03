@@ -1165,7 +1165,7 @@ useHead(() => ({
 }
 .mp-stat {
   border: 1px solid rgb(var(--v-border-color), var(--v-border-opacity));
-  border-radius: 10px;
+  border-radius: 12px;
   padding: 0.75rem 0.9rem;
   display: flex;
   flex-direction: column;

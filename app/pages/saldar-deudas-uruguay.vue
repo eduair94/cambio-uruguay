@@ -647,8 +647,6 @@ useHead(() => ({
 .section-heading {
   font-size: 1.25rem;
   font-weight: 750;
-  border-left: 4px solid rgb(var(--v-theme-primary));
-  padding-left: 0.6rem;
   margin: 2rem 0 1rem;
 }
 .cross-link {

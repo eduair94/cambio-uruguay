@@ -63,8 +63,11 @@
                   listingLabel(item)
                 }}</NuxtLink>
                 <span class="rental-reaction-channels__meta">
-                  · {{ t('at', { at: formatVideoSecond(item.startSec) }) }}</span
-                >
+                  · {{ t('at', { at: formatVideoSecond(item.startSec) }) }}
+                  <template v-if="item.copies">
+                    · {{ t('copies', { n: item.copies }, item.copies) }}
+                  </template>
+                </span>
               </li>
             </ul>
           </li>
@@ -97,6 +100,7 @@ const { t, locale } = useI18n({
       found:
         'ningún aviso en el directorio | {found} de {shown} avisos en el directorio | {found} de {shown} avisos en el directorio',
       at: 'minuto {at}',
+      copies: 'y {n} publicación más del mismo aviso | y {n} publicaciones más del mismo aviso',
       listing: '{hood} · {bedrooms} · {price}',
       mono: 'monoambiente',
       bedrooms: '{n} dorm.',
@@ -109,6 +113,8 @@ const { t, locale } = useI18n({
       found:
         'no listing in the directory | {found} of {shown} listings in the directory | {found} of {shown} listings in the directory',
       at: 'minute {at}',
+      copies:
+        'and {n} more posting of the same listing | and {n} more postings of the same listing',
       listing: '{hood} · {bedrooms} · {price}',
       mono: 'studio',
       bedrooms: '{n} bed.',
@@ -121,6 +127,7 @@ const { t, locale } = useI18n({
       found:
         'nenhum anúncio no diretório | {found} de {shown} anúncios no diretório | {found} de {shown} anúncios no diretório',
       at: 'minuto {at}',
+      copies: 'e mais {n} publicação do mesmo anúncio | e mais {n} publicações do mesmo anúncio',
       listing: '{hood} · {bedrooms} · {price}',
       mono: 'quitinete',
       bedrooms: '{n} dorm.',

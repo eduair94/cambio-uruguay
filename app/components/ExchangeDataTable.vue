@@ -295,9 +295,6 @@ const formatDistance = (distance: number) => {
 :deep(.preferential-row) {
   background: rgba(0, 137, 123, 0.14);
 }
-:deep(.preferential-row td:first-child) {
-  box-shadow: inset 3px 0 0 #4db6ac;
-}
 .v-chip {
   font-weight: 600;
   .v-chip__content {

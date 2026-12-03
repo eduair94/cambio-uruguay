@@ -481,6 +481,23 @@ export const NAV_SECTIONS: readonly NavSection[] = Object.freeze([
         ],
       },
       {
+        to: '/casas-de-cambio-en-el-interior-uruguay',
+        localized: true,
+        labelKey: 'nav.casasInterior',
+        icon: 'mdi-map-marker-multiple',
+        priority: 0.8,
+        changefreq: 'weekly',
+        keywords: [
+          'casas de cambio en el interior',
+          'casas de cambio por departamento',
+          'cambio fuera de montevideo',
+          'casas de cambio en todo el pais',
+          'hay casa de cambio en mi departamento',
+          'cuantas sucursales tiene',
+          'cobertura sucursales',
+        ],
+      },
+      {
         to: '/feriados-que-se-corren-uruguay',
         labelKey: 'nav.feriadosCorrimiento',
         icon: 'mdi-calendar-star',
@@ -1764,6 +1781,26 @@ export const NAV_SECTIONS: readonly NavSection[] = Object.freeze([
         ],
       },
       {
+        // ¿Los sueldos le ganan a la inflación? Índice de salario real del INE (general, privado y
+        // público), leído todos los días por el job `currency-salario-real`.
+        to: '/salario-real-uruguay',
+        labelKey: 'nav.salarioReal',
+        icon: 'mdi-scale-balance',
+        priority: 0.8,
+        changefreq: 'weekly',
+        fresh: true,
+        keywords: [
+          'salario real uruguay',
+          'salario real',
+          'poder de compra uruguay',
+          'los sueldos le ganan a la inflacion',
+          'salarios e inflacion uruguay',
+          'indice medio de salarios',
+          'ims ine uruguay',
+          'cuanto subieron los salarios',
+        ],
+      },
+      {
         to: '/contractor-en-uruguay',
         labelKey: 'nav.contractorUy',
         icon: 'mdi-laptop-account',
@@ -1934,6 +1971,28 @@ export const NAV_SECTIONS: readonly NavSection[] = Object.freeze([
           'startups uruguay',
           'economia real',
           'invertir local',
+        ],
+      },
+      {
+        // La otra mitad de la cuenta de la calculadora de sueldo líquido: lo que paga el que paga.
+        // «aporte patronal» aparecía suelto en tres páginas y el número no estaba en ninguna; hay
+        // que sumar cuatro páginas del BPS para armarlo (utils/employerCost.ts).
+        to: '/cuanto-cuesta-un-empleado-uruguay',
+        labelKey: 'nav.cuantoCuestaUnEmpleado',
+        icon: 'mdi-account-hard-hat',
+        priority: 0.7,
+        changefreq: 'monthly',
+        keywords: [
+          'cuanto cuesta un empleado uruguay',
+          'costo de contratar un empleado uruguay',
+          'aportes patronales uruguay',
+          'aporte patronal bps',
+          'cuanto le cuesta al empleador un sueldo',
+          'costo laboral uruguay',
+          'fonasa patronal',
+          'fondo de reconversion laboral',
+          'fondo de garantia de creditos laborales',
+          'tomar un empleado en planilla',
         ],
       },
       {
@@ -2453,6 +2512,28 @@ export const NAV_SECTIONS: readonly NavSection[] = Object.freeze([
           'ley 16074',
           'me accidente trabajando que hago',
           'la empresa me echa la culpa del accidente',
+        ],
+      },
+      {
+        // Va pegada a trabajo en negro y a accidente de trabajo porque es la otra mitad de lo que
+        // pregunta quien entra por una temporada: no cómo reclamar que no lo declaren, sino qué se
+        // le liquida cuando el contrato se termina en la fecha prevista.
+        to: '/trabajo-zafral-uruguay',
+        labelKey: 'nav.trabajoZafral',
+        icon: 'mdi-calendar-clock-outline',
+        priority: 0.8,
+        changefreq: 'monthly',
+        fresh: true,
+        keywords: [
+          'trabajo zafral',
+          'trabajo zafral uruguay',
+          'contrato zafral',
+          'trabajo de temporada uruguay',
+          'zafral cobra aguinaldo',
+          'zafral indemnizacion por despido',
+          'seguro de paro zafral',
+          'cuantos dias de licencia genera una temporada',
+          'trabajo por temporada en balneario',
         ],
       },
       {
@@ -5603,6 +5684,9 @@ export const DYNAMIC_ROUTE_KEYS: Readonly<Record<string, string>> = Object.freez
   'tiendas-online-uruguay/[tienda]': 'consumer',
   // /emprendimientos-de-instagram-uruguay: una página por rubro de la taxonomía
   // (utils/emprendimientos.ts) y una ficha por cuenta publicada (noindex). Misma sección que el hub.
+  // Una ficha por proyecto de /apps-hechas-en-uruguay (1/12/2026, colección `hechasenuyapps`);
+  // misma sección que el hub.
+  'apps-hechas-en-uruguay/[slug]': 'tools',
   'emprendimientos-de-instagram-uruguay/[rubro]': 'consumer',
   'emprendimientos-de-instagram-uruguay/cuenta/[handle]': 'consumer',
   // Una página por modelo de celular (marca+familia+almacenamiento) de /celulares-uruguay. El slug

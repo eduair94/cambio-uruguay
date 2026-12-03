@@ -68,41 +68,54 @@
           :label="t('bedrooms')"
           v-bind="field"
         />
+        <!--
+          En el diálogo, «Más filtros» es un panel de Vuetify (DESIGN.md, «Collapsibles»), como los
+          grupos del directorio de alquileres; en la columna del escritorio, los campos a la vista.
+          Un solo juego de campos para los dos: cambia sólo lo que los envuelve.
+        -->
         <component
-          :is="mobile ? 'details' : 'div'"
+          :is="mobile ? VExpansionPanels : 'div'"
           class="opportunity-filters__advanced"
-          :open="advancedOpen"
-          @toggle="advancedOpen = ($event.target as HTMLDetailsElement).open"
+          v-bind="advancedPanelsProps"
         >
-          <summary v-if="mobile" data-testid="opportunity-advanced-toggle">
-            {{ t('moreFilters') }}
-            <span v-if="advancedSummary" class="opportunity-filters__selected">{{
-              advancedSummary
-            }}</span>
-          </summary>
-          <VSelect
-            v-if="query.operation === 'rent'"
-            v-model="draft.availability"
-            :items="availabilityItems"
-            :label="availabilityCopy.filter"
-            v-bind="field"
-          />
-          <p v-if="query.operation === 'rent'" class="opportunity-filters__hint">
-            {{ availabilityCopy.filterHint }}
-          </p>
-          <VSelect
-            v-model="draft.signal"
-            :items="signalItems"
-            :label="t('signalFilter')"
-            v-bind="field"
-          />
-          <VSelect
-            v-model="draft.evidence"
-            :items="evidenceItems"
-            :label="t('evidenceFilter')"
-            v-bind="field"
-          />
-          <p class="opportunity-filters__hint">{{ t('confidenceHint') }}</p>
+          <component :is="mobile ? VExpansionPanel : 'div'" v-bind="advancedPanelProps">
+            <VExpansionPanelTitle v-if="mobile" data-testid="opportunity-advanced-toggle">
+              <span class="opportunity-filters__advanced-title">
+                {{ t('moreFilters') }}
+                <span v-if="advancedSummary" class="opportunity-filters__selected">{{
+                  advancedSummary
+                }}</span>
+              </span>
+            </VExpansionPanelTitle>
+            <component
+              :is="mobile ? VExpansionPanelText : 'div'"
+              class="opportunity-filters__advanced-fields"
+            >
+              <VSelect
+                v-if="query.operation === 'rent'"
+                v-model="draft.availability"
+                :items="availabilityItems"
+                :label="availabilityCopy.filter"
+                v-bind="field"
+              />
+              <p v-if="query.operation === 'rent'" class="opportunity-filters__hint">
+                {{ availabilityCopy.filterHint }}
+              </p>
+              <VSelect
+                v-model="draft.signal"
+                :items="signalItems"
+                :label="t('signalFilter')"
+                v-bind="field"
+              />
+              <VSelect
+                v-model="draft.evidence"
+                :items="evidenceItems"
+                :label="t('evidenceFilter')"
+                v-bind="field"
+              />
+              <p class="opportunity-filters__hint">{{ t('confidenceHint') }}</p>
+            </component>
+          </component>
         </component>
       </div>
       <footer>
@@ -115,7 +128,13 @@
 
 <script setup lang="ts">
 import { rentalAvailabilityCopy } from '~/utils/rentalAvailabilityMessages'
-import { VAutocomplete, VDialog } from 'vuetify/components'
+import {
+  VAutocomplete,
+  VDialog,
+  VExpansionPanel,
+  VExpansionPanels,
+  VExpansionPanelText,
+} from 'vuetify/components'
 import { propertyOpportunityMessages } from '~/utils/propertyOpportunityMessages'
 import { normalizeOpportunityQuery, type OpportunityQuery } from '~/utils/propertyOpportunityQuery'
 
@@ -151,6 +170,18 @@ const draft = ref({ ...props.query })
 const budget = ref<string | number | null>(props.query.maxPrice)
 const invalidBudget = ref(false)
 const advancedOpen = ref(false)
+// Sólo en el diálogo hay panel: en el escritorio los envoltorios son <div> sin propiedades.
+const advancedPanelsProps = computed(() =>
+  props.mobile
+    ? {
+        modelValue: advancedOpen.value ? 'advanced' : null,
+        'onUpdate:modelValue': (value: unknown) => {
+          advancedOpen.value = value === 'advanced'
+        },
+      }
+    : {}
+)
+const advancedPanelProps = computed(() => (props.mobile ? { value: 'advanced', eager: true } : {}))
 const viewport = ref<{ height: number; top: number } | null>(null)
 const field = { variant: 'outlined' as const, density: 'comfortable' as const, hideDetails: true }
 const departmentItems = computed(() =>
@@ -329,23 +360,23 @@ h2 {
   line-height: 1.55;
   color: rgba(var(--v-theme-on-surface), 0.8);
 }
-.opportunity-filters__advanced {
+.opportunity-filters__advanced-fields {
   display: grid;
   gap: 20px;
 }
-.opportunity-filters--dialog .opportunity-filters__advanced {
+/* En el diálogo la grilla es la del contenido del panel: el componente envuelve los campos en
+   su propio `__wrapper`. */
+.opportunity-filters--dialog .opportunity-filters__advanced-fields {
   display: block;
 }
-.opportunity-filters__advanced > summary {
-  min-height: 44px;
-  padding-block: 10px;
-  cursor: pointer;
-  font-weight: 700;
-  color: rgb(var(--v-theme-link));
+.opportunity-filters--dialog
+  .opportunity-filters__advanced-fields
+  :deep(.v-expansion-panel-text__wrapper) {
+  display: grid;
+  gap: 12px;
 }
-.opportunity-filters__advanced > summary:focus-visible {
-  outline: 2px solid rgb(var(--v-theme-link));
-  outline-offset: 2px;
+.opportunity-filters__advanced-title {
+  min-width: 0;
 }
 .opportunity-filters__selected {
   display: block;
@@ -355,12 +386,6 @@ h2 {
   line-height: 1.5;
   overflow-wrap: anywhere;
   color: rgba(var(--v-theme-on-surface), 0.8);
-}
-.opportunity-filters--dialog .opportunity-filters__advanced > .v-input {
-  margin-top: 12px;
-}
-.opportunity-filters--dialog .opportunity-filters__advanced > p {
-  margin-top: 12px;
 }
 .opportunity-filters--dialog .opportunity-filters__scroll {
   gap: 12px;

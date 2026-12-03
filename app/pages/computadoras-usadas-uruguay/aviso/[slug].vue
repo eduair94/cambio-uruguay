@@ -117,7 +117,7 @@ después el desglose, la comparación y las parecidas).
           aviso. Es lo que escribió el vendedor: no lo verificamos.
         </p>
         <div v-if="specRows.length" class="pc-scroll">
-          <table class="pc-table">
+          <VTable class="pc-table">
             <tbody>
               <tr v-for="row in specRows" :key="row.label">
                 <th scope="row">{{ row.label }}</th>
@@ -127,7 +127,7 @@ después el desglose, la comparación y las parecidas).
                 </td>
               </tr>
             </tbody>
-          </table>
+          </VTable>
         </div>
         <p v-else class="text-body-1">
           El aviso no dice qué tiene adentro: ni procesador, ni memoria, ni disco. Preguntalo antes
@@ -170,7 +170,13 @@ después el desglose, la comparación y las parecidas).
         <h2 class="text-h6 mb-2">¿Cómo está el precio?</h2>
         <!-- La oportunidad va primero: es la conclusión más fuerte que la página hace de un aviso,
              y por eso viene con su referencia en números y con el enlace a cómo se decide. -->
-        <div v-if="deal" class="pc-deal mb-4" data-testid="pc-opportunity-detail">
+        <VAlert
+          v-if="deal"
+          color="success"
+          density="compact"
+          class="pc-deal mb-4"
+          data-testid="pc-opportunity-detail"
+        >
           <p class="mb-1">
             <strong>Oportunidad: {{ deal.text }}</strong>
             <span class="text-medium-emphasis"> · {{ deal.tier }}</span>
@@ -182,7 +188,7 @@ después el desglose, la comparación y las parecidas).
               Cómo se eligen las oportunidades
             </NuxtLink>
           </p>
-        </div>
+        </VAlert>
         <p v-if="verdict && ratioText" class="text-body-1">
           <strong>{{ verdict }}.</strong> {{ ratioText }}
           {{ verdictNote }}
@@ -518,10 +524,6 @@ useHead(() => ({
   overflow-wrap: anywhere;
 }
 .pc-deal {
-  border: 1px solid rgba(var(--v-theme-success), 0.4);
-  padding: 8px 12px;
-  border-radius: 8px;
-  background: rgba(var(--v-theme-success), 0.06);
   max-width: 76ch;
 }
 .pc-flag {
@@ -557,21 +559,9 @@ useHead(() => ({
   border-radius: 12px;
   max-width: 760px;
 }
-.pc-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 0.875rem;
-}
 .pc-table th,
 .pc-table td {
-  padding: 8px 12px;
-  text-align: left;
   vertical-align: top;
-  border-top: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
-}
-.pc-table tr:first-child th,
-.pc-table tr:first-child td {
-  border-top: 0;
 }
 .pc-table th {
   width: 34%;

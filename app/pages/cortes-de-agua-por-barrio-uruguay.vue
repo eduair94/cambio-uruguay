@@ -312,7 +312,7 @@ useHead(() => ({
 }
 .method-card {
   border: 1px solid rgba(var(--v-border-color), 0.16);
-  border-radius: 14px;
+  border-radius: 12px;
 }
 .method-list {
   padding-left: 1.1rem;

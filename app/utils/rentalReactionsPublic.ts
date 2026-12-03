@@ -36,6 +36,8 @@ export interface PublicListingVideo extends PublicReactionVideo {
 /** En el hub: cada aviso que el video mostró y el directorio tiene. */
 export interface PublicFoundListing {
   key: string
+  /** Otras fichas del directorio con el MISMO inmueble (el anunciante lo publicó varias veces). */
+  copies: number
   startSec: number
   neighborhood: string | null
   bedrooms: number | null
@@ -158,7 +160,10 @@ export function feedVideos(
     if (!video) continue
     const segments = segmentsOf(doc)
     const found: PublicFoundListing[] = []
+    // Un enlace por aviso DEL VIDEO: el mismo departamento publicado cinco veces es una línea con
+    // «y 4 publicaciones más», no cinco líneas iguales (Jacinto Vera, Parte 8, medido 2026-12-01).
     for (const segment of segments) {
+      const keys: string[] = []
       for (const match of matchesOf(segment)) {
         const key = resolve({
           key: text(match.key, 200),
@@ -166,22 +171,37 @@ export function feedVideos(
             ? match.listingIds.filter((id): id is string => typeof id === 'string')
             : [],
         })
-        if (!key || found.some(item => item.key === key)) continue
-        found.push({
-          key,
-          startSec: int(segment.startSec, 0, 3_600) ?? 0,
-          neighborhood: text(segment.neighborhood, 60) || null,
-          bedrooms: int(segment.bedrooms, 0, 10),
-          price:
-            segment.currency === 'UYU' || segment.currency == null
-              ? int(segment.price, 1, 10_000_000)
-              : null,
-        })
+        if (key && !keys.includes(key) && !found.some(item => item.key === key)) keys.push(key)
       }
+      if (!keys.length) continue
+      found.push({
+        key: keys[0]!,
+        copies: keys.length - 1,
+        startSec: int(segment.startSec, 0, 3_600) ?? 0,
+        neighborhood: placeName(text(segment.neighborhood, 60)),
+        bedrooms: int(segment.bedrooms, 0, 10),
+        price:
+          segment.currency === 'UYU' || segment.currency == null
+            ? int(segment.price, 1, 10_000_000)
+            : null,
+      })
     }
     out.push({ ...video, shown: segments.length, found })
   }
   return out.sort((a, b) => b.publishedAt.localeCompare(a.publishedAt))
+}
+
+/** El barrio como lo escribe la etiqueta del canal («CENTRO») pasa a «Centro»; el resto, tal cual. */
+export function placeName(value: string): string | null {
+  const clean = value.trim()
+  if (!clean) return null
+  if (clean !== clean.toUpperCase()) return clean
+  return clean
+    .toLowerCase()
+    .replace(
+      /(^|[\s-])(\p{L})/gu,
+      (_all, lead: string, letter: string) => lead + letter.toUpperCase()
+    )
 }
 
 /** Los canales del feed, sin repetir, en el orden en que aparecen. */

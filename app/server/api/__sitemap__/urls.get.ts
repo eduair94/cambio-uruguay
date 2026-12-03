@@ -43,6 +43,8 @@ import { storeIndexable, type StorePublicProfile } from '../../../utils/storePro
 import { ChairCatalogProductModel } from '../../models/ChairCatalogProduct'
 import { EquiparItemModel } from '../../models/EquiparItem'
 import { EmprendimientoListingModel } from '../../models/EmprendimientoListing'
+import { AppUyModel } from '../../models/AppUy'
+import { appsHechasShotSrc, isAppStale } from '../../utils/appsHechas'
 import {
   EMPRENDIMIENTOS_RUBRO_MIN_INDEX,
   isEmprendimientoRubro,
@@ -67,6 +69,8 @@ interface SitemapUrl {
   changefreq?: string
   priority?: number
   alternatives?: Array<{ hreflang: string; href: string }>
+  /** Image sitemap entries (`<image:image>`), absolute URLs. */
+  images?: Array<{ loc: string; title?: string }>
 }
 
 // hreflang per core locale (nuxt.config `language`); the extra locales carry their own.
@@ -476,6 +480,47 @@ export async function buildSitemapUrls(): Promise<{ urls: SitemapUrl[]; complete
     } catch (emprendimientosError) {
       complete = false
       console.warn('Failed to add emprendimientos rubro pages to sitemap:', emprendimientosError)
+    }
+
+    // --- /apps-hechas-en-uruguay/<slug>: one page per published project (`hechasenuyapps`) ---
+    // A project whose site has been down for more than 14 days stays out (its page is `noindex`).
+    // Spanish only, like the index. Own try.
+    try {
+      // Each page also declares its screenshots (`<image:image>`) so they can be found in image
+      // search, and the index takes the most recent edit of any project as its `lastmod`.
+      const apps = await AppUyModel.find(
+        { status: 'published' },
+        { _id: 0, slug: 1, name: 1, updatedAt: 1, health: 1, shots: 1 }
+      ).lean<
+        {
+          slug: string
+          name: string
+          updatedAt?: string
+          health?: { downSince: string | null } | null
+          shots?: { kind: string; hash: string }[]
+        }[]
+      >()
+      let latest = ''
+      for (const app of apps) {
+        if (isAppStale(app.health ?? null)) continue
+        const lastmod = String(app.updatedAt || '').slice(0, 10)
+        if (lastmod > latest) latest = lastmod
+        urls.push({
+          loc: `/apps-hechas-en-uruguay/${app.slug}`,
+          lastmod: lastmod || undefined,
+          changefreq: 'weekly',
+          priority: 0.5,
+          images: (app.shots ?? []).map(shot => ({
+            loc: `https://cambio-uruguay.com${appsHechasShotSrc(app.slug, shot.kind, shot.hash)}`,
+            title: `${app.name} en ${shot.kind === 'mobile' ? 'el celular' : 'la computadora'}`,
+          })),
+        })
+      }
+      const index = urls.find(url => url.loc === '/apps-hechas-en-uruguay')
+      if (index && latest && !index.lastmod) index.lastmod = latest
+    } catch (appsHechasError) {
+      complete = false
+      console.warn('Failed to add apps-hechas pages to sitemap:', appsHechasError)
     }
 
     // --- /tiendas-online-uruguay/<slug>: one page per store profile the backend HAS written ---

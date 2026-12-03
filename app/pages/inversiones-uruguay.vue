@@ -1019,11 +1019,6 @@ useHead(() => ({
   color: #fff;
 }
 
-.inversiones-group-title {
-  border-left: 3px solid rgb(var(--v-theme-primary));
-  padding-left: 10px;
-}
-
 .inversiones-card,
 .inversiones-section {
   background: rgba(255, 255, 255, 0.03);

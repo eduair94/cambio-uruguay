@@ -470,7 +470,7 @@ defineOgImageComponent('Cambio', {
 }
 .sale-detail__facts {
   border: 1px solid rgba(var(--v-theme-on-surface), 0.15);
-  border-radius: 14px;
+  border-radius: 12px;
   background: rgb(var(--v-theme-surface));
   padding: 24px;
 }
@@ -521,11 +521,10 @@ defineOgImageComponent('Cambio', {
   font-size: 0.95rem;
 }
 .sale-detail__conditions {
-  border-left: 3px solid rgb(var(--v-theme-warning));
   padding: 16px;
   background: rgba(var(--v-theme-warning), 0.04);
   border-top: 0;
-  border-radius: 0 10px 10px 0;
+  border-radius: 12px;
 }
 .sale-detail__conditions ul {
   padding-left: 20px;

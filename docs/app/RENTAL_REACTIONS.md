@@ -10,6 +10,22 @@ fuentes del directorio, `classes/rentals/sources/`). Cuando un aviso que muestra
   [@holacamilanesas](https://www.instagram.com/holacamilanesas/) (verificado 2026-12-01: el perfil de
   TikTok enlaza a `instagram.com/holacamilan…` y el de X, @camilanesas, a `holacamilanesas`). Segmento
   semanal «Sufrimiento colectivo: alquileres en Montevideo» y, desde el 30/11/2026, «Alquileres que sí».
+  Y desde el 1/12/2026 **n!ck** — TikTok [@nickhunds](https://www.tiktok.com/@nickhunds), sección de
+  humor («Vivir es un lujo pero no para vos») con capturas de avisos reales de InfoCasas, Mercado Libre
+  y Marketplace de Montevideo y Canelones. Sin Instagram verificado.
+- **Cómo se buscaron más canales (1/12/2026).** La web casi no indexa TikTok ni Instagram: Google y
+  Reddit devolvieron sólo inmobiliarias (que ya son fuentes del directorio) y videos sueltos. Lo que
+  sirvió fue **nuestra propia cosecha**: `rentaltiktokposts` y `rentalinstagramposts` guardan cada video
+  leído de los hashtags de alquiler con su motivo de rechazo, así que un autor con videos rechazados
+  «sin precio» y palabras de comentario (humor, horror, opinión, reacción) es un candidato. Se miraron
+  ~20; quedó @nickhunds. Descartados con motivo: inmobiliarias y corredores que publican sus propios
+  avisos (@loganjupiterr, @agustincallejas16, @rafareimundo, @fernandoschulkin — esos videos son
+  avisos, no comentarios), un dueño que anuncia lo suyo con teléfono (@tytuloiu), influencers de
+  turismo o actualidad con un video suelto sobre alquileres (@mateoexperience, @leandrososa_uy,
+  @vickyygallego, @topic.media, @arael_espinosa) y cuentas sin el tema (@uruwhy, @tinga.uy,
+  @angeldemas). Para repetirla: agrupar esas dos colecciones por `uniqueId` con `rejected != null` y
+  una expresión de comentario sobre `text`, sacar las cuentas de inmobiliaria por nombre, y mirar cada
+  autor con `/embed/@<cuenta>` antes de sumarlo.
 - Job: `sync_rental_reactions.ts`, pm2 `currency-rental-reactions`, `27 22 * * *` (19:27 en Uruguay).
 - Base: APP DB `rentalreactionvideos`, un documento por video (`_id: tiktok:<id>`).
 - Sitio: `/api/rentals/videos/<key>` (ficha, `components/rentals/RentalReactionVideos.vue`) y
@@ -29,6 +45,10 @@ fuentes del directorio, `classes/rentals/sources/`). Cuando un aviso que muestra
    copie) y hasta 4 cuadros donde el inmueble se ve bien. ~US$ 0,006-0,012 por video la lectura.
 3. **Candidatos.** Precio exacto en pesos (+ dormitorios, si se leen) filtran por el índice
    `department+propertyType+bedrooms+priceUyu`, visto entre 60 días antes y 7 después del video.
+   El departamento es el del lugar que el video **escribe** (barrio o ciudad de la etiqueta o de la
+   captura, `neighborhoodFromText`, que se abstiene ante «Centro» o nombres de dos departamentos); si
+   no escribe ninguno, el del canal. Sin eso la casa de Parque del Plata que mostró @nickhunds se
+   buscaba en Montevideo y no aparecía nunca (`listingDepartment` en `match.ts`).
    **Solos no identifican nada** (medido: $ 21.000 y 1 dormitorio son 575 propiedades), así que
    puntúan gastos comunes iguales (+3), barrio igual (+2) y palabras del aviso en la dirección/título
    (+1 c/u, hasta 3), y sin 2 puntos no hay candidato. Unos GC distintos (>15 %) descartan. Pasan los
@@ -79,7 +99,9 @@ Y una del cruce: «uruguay» no suma (Mercado Libre la pega a cada dirección).
   la corrida no empieza un video si no quedan US$ 0,30. `RENTAL_REACTIONS_MAX_VIDEOS` (4 por corrida).
 - `RENTAL_REACTIONS_ENABLED=0` lo apaga. Necesita `APP_MONGO_URI`, Claude y ffmpeg
   (`FFMPEG_PATH`/`FFPROBE_PATH` si no están en el PATH).
-- `--dry-run` lista qué videos tocan; `--probe=N` procesa N de punta a punta y no escribe nada.
+- `--dry-run` lista qué videos tocan; `--probe=N` procesa N de punta a punta y no escribe nada;
+  `--channel=<id>` limita la corrida a un canal (así se prueba uno nuevo antes de publicarlo: el
+  1/12/2026 `--channel=nickhunds --probe=4` leyó 4 avisos y vinculó 1, verificado a ojo, US$ 0,03).
   `scripts/oneoff/probe_rental_reactions_read.ts` (sólo la lectura de un `.mp4`) y
   `scripts/oneoff/probe_rental_reactions_confirm.ts` (la confirmación de un par) sirven para medir
   cambios de prompt sin la base.

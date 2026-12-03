@@ -645,7 +645,7 @@ useHead(() => ({
    color es el mismo en las tres causales, no codifica nada — así que va fino y atenuado. */
 .causal-item {
   padding-left: 0.9rem;
-  border-left: 2px solid rgba(var(--v-theme-primary), 0.45);
+  border-left: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
 }
 .causal-h {
   font-size: 0.78rem;

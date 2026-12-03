@@ -26,19 +26,22 @@
       </span>
     </div>
 
-    <p v-if="view.warning" class="ua-card__warning">
-      <VIcon size="16" aria-hidden="true">mdi-alert-outline</VIcon>
-      <span>
-        {{ view.warning }}
-        <template v-if="view.alternative">
-          La oficial es
-          <a :href="view.alternative.href" :data-app-link="view.alternative.id">{{
-            view.alternative.name
-          }}</a
-          >.
-        </template>
-      </span>
-    </p>
+    <VAlert
+      v-if="view.warning"
+      type="warning"
+      icon="mdi-alert-outline"
+      density="compact"
+      class="ua-card__warning"
+    >
+      {{ view.warning }}
+      <template v-if="view.alternative">
+        La oficial es
+        <a :href="view.alternative.href" :data-app-link="view.alternative.id">{{
+          view.alternative.name
+        }}</a
+        >.
+      </template>
+    </VAlert>
     <p v-if="view.note" class="ua-card__note">{{ view.note }}</p>
     <p v-for="line in view.unavailable" :key="line" class="ua-card__note">{{ line }}</p>
 
@@ -188,13 +191,7 @@ const view = computed(() =>
   color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
 }
 .ua-card__warning {
-  display: flex;
-  gap: 8px;
-  align-items: flex-start;
   margin-top: 12px;
-  padding: 8px 12px;
-  border-radius: 8px;
-  background: rgba(var(--v-theme-warning), 0.14);
   font-size: 0.875rem;
   line-height: 1.45;
 }

@@ -616,15 +616,6 @@ useHead(() => ({
   border: 1px solid rgba(var(--v-border-color), 0.14);
   border-radius: 12px;
 }
-.verdict.v-success {
-  border-left: 3px solid #16a34a;
-}
-.verdict.v-warning {
-  border-left: 3px solid #ca8a04;
-}
-.verdict.v-error {
-  border-left: 3px solid #dc2626;
-}
 .verdict-answer {
   font-size: 0.95rem;
   line-height: 1.7;
@@ -663,9 +654,6 @@ useHead(() => ({
   font-size: 0.78rem;
   opacity: 0.75;
   line-height: 1.6;
-}
-.gap-card--bad {
-  border-left: 3px solid rgba(220, 38, 38, 0.6);
 }
 .letter-text {
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
@@ -725,7 +713,6 @@ useHead(() => ({
 }
 .pattern {
   border: 1px solid rgba(var(--v-border-color), 0.14);
-  border-left: 3px solid rgba(202, 138, 4, 0.75);
   border-radius: 12px;
 }
 .pattern-how {

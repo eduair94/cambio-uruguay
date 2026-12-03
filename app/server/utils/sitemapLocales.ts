@@ -1,3 +1,4 @@
+import { CANONICAL_TRANSLATION_LOCALES } from '../../utils/autoTranslate'
 import { CORE_LOCALES, EXTRA_LOCALES, hasExtraLocales } from '../../utils/locales'
 import { isLocalizedRoute, isSpanishOnlyRoute, splitLocalePath } from '../../utils/localizedRoutes'
 
@@ -40,7 +41,9 @@ const localeLoc = (locale: string, path: string) =>
  *
  * - is localized for English and Portuguese (`isLocalizedRoute`), or carries vue-i18n copy in an
  *   extra locale (`EXTRA_LOCALE_ROUTES`) — as before;
- * - or is machine-translated into it (`translations`), outside an embargo. Those URLs are ADDED
+ * - or is machine-translated into it (`translations`) and the locale is one of
+ *   `CANONICAL_TRANSLATION_LOCALES` (utils/autoTranslate.ts: only Portuguese since 2026-12-01,
+ *   the other translations canonicalise to Spanish), outside an embargo. Those URLs are ADDED
  *   when no source listed them, next to their Spanish entry. Never for a route whose page exists
  *   only in Spanish (`isSpanishOnlyRoute`): its text gets translated, but its /en or /fr URL is a
  *   404, and listing it sent the five `/autos-usados-uruguay/hasta-*` pages to every other
@@ -79,7 +82,9 @@ export function keepCanonicalLocales<T extends SitemapInput>(
     if (!locales) {
       locales =
         translations && !translations.isEmbargoed(path) && !isSpanishOnlyRoute(path)
-          ? (translations.pages.get(path) ?? [])
+          ? (translations.pages.get(path) ?? []).filter(locale =>
+              CANONICAL_TRANSLATION_LOCALES.includes(locale)
+            )
           : []
       translatedMemo.set(path, locales)
     }

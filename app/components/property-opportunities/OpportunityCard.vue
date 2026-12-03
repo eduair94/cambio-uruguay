@@ -63,8 +63,12 @@
         </h3>
         <p class="opportunity-card__specs">{{ specs(subject) }}</p>
       </div>
-    </div>
-    <div class="opportunity-card__summary">
+      <!--
+        Dentro de la grilla y no al principio del resumen: en el teléfono va ANTES de la línea de
+        características, para que precio y evidencia entren juntos en la primera pantalla (a
+        320×820 quedaba entera debajo del borde). En el escritorio ocupa el ancho entero debajo
+        de la foto, en el mismo lugar de siempre.
+      -->
       <div v-if="metric && !stale" class="opportunity-card__comparison">
         <strong class="opportunity-card__difference">{{
           t(metric.signal === 'price_per_m2' ? 'belowPerArea' : 'below', {
@@ -89,6 +93,8 @@
           }}
         </p>
       </div>
+    </div>
+    <div class="opportunity-card__summary">
       <p v-if="subject.operation === 'rent' && subject.expenses" class="opportunity-card__meta">
         {{
           t('rentBreakdown', {
@@ -419,7 +425,7 @@ html[data-theme='dark'] .opportunity-card__labels .opportunity-card__label--caut
   align-items: center;
   gap: 5px;
   padding: 4px 9px;
-  border-radius: 6px;
+  border-radius: 8px;
   background: rgb(var(--v-theme-surface));
   color: rgb(var(--v-theme-on-surface));
   font-size: 0.7rem;
@@ -525,6 +531,13 @@ html[data-theme='dark'] .opportunity-card__labels .opportunity-card__label--caut
   margin-bottom: 8px;
   border-top: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
   border-bottom: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
+}
+/* Hija de la grilla de la vista general: el ancho entero debajo de la foto. Los márgenes
+   negativos le devuelven la separación que tenía como primer elemento del resumen (16 px arriba
+   en vez del `gap` de 20; abajo, los 8 px que absorbían el margen de la línea siguiente). */
+.opportunity-card__overview > .opportunity-card__comparison {
+  grid-column: 1 / -1;
+  margin: -4px 0 -13px;
 }
 .opportunity-card__comparison p {
   margin-top: 4px;
@@ -643,9 +656,15 @@ html[data-theme='dark'] .opportunity-card__labels .opportunity-card__label--caut
      de la primera pantalla. */
   .opportunity-card__overview {
     grid-template-columns: 96px minmax(0, 1fr);
-    grid-template-rows: auto auto 1fr auto;
+    grid-template-rows: auto auto 1fr auto auto;
     gap: 4px 12px;
     padding: 12px 16px 0;
+  }
+  /* Precio y evidencia juntos: la comparación sube por encima de la línea de características
+     (en el DOM sigue después, que es el orden en que se lee). */
+  .opportunity-card__overview > .opportunity-card__comparison {
+    grid-row: 4;
+    margin: 4px 0;
   }
   .opportunity-card__body {
     display: contents;
@@ -661,6 +680,7 @@ html[data-theme='dark'] .opportunity-card__labels .opportunity-card__label--caut
   }
   .opportunity-card__specs {
     grid-column: 1 / -1;
+    grid-row: 5;
   }
   .opportunity-card__labels {
     padding: 10px 16px 0;

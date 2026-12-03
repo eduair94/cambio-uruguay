@@ -1,3 +1,4 @@
 prex-casa.env
 tokens.json
 *.log
+state.json

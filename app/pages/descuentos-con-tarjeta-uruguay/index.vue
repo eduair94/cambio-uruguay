@@ -623,44 +623,38 @@
         {{ readLabel }}.
       </p>
       <template v-if="hub.issuers.length">
-        <div class="table-scroll">
-          <table class="cmp cu-mobile-cards">
-            <thead>
-              <tr>
-                <th scope="col">Emisor</th>
-                <th scope="col" class="num">Marcas</th>
-                <th scope="col" class="num">Locales</th>
-                <th scope="col" class="num">Con débito</th>
-                <th scope="col" class="num">Sólo ese emisor</th>
-                <th scope="col">Donde más tiene</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr v-for="row in hub.issuers" :key="row.bankId">
-                <td data-label="">
-                  <span
-                    class="bank-dot mr-1"
-                    :style="{ background: row.color }"
-                    aria-hidden="true"
-                  />
-                  <a v-if="cardBankIds.has(row.bankId)" :href="`#descuentos-${row.bankId}`">{{
-                    row.name
-                  }}</a>
-                  <template v-else>{{ row.name }}</template>
-                </td>
-                <td class="num" data-label="Marcas">{{ fmt(row.brands) }}</td>
-                <td class="num" data-label="Locales">{{ fmt(row.locations) }}</td>
-                <td class="num" data-label="Con débito">
-                  {{ row.debit === null ? '—' : fmt(row.debit) }}
-                </td>
-                <td class="num" data-label="Sólo ese emisor">{{ fmt(row.exclusive) }}</td>
-                <td class="cu-cell-prose" data-label="Donde más tiene">
-                  {{ topCategoriesLabel(row) }}
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
+        <VTable class="cmp cu-mobile-cards">
+          <thead>
+            <tr>
+              <th scope="col">Emisor</th>
+              <th scope="col" class="num">Marcas</th>
+              <th scope="col" class="num">Locales</th>
+              <th scope="col" class="num">Con débito</th>
+              <th scope="col" class="num">Sólo ese emisor</th>
+              <th scope="col">Donde más tiene</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="row in hub.issuers" :key="row.bankId">
+              <td data-label="">
+                <span class="bank-dot mr-1" :style="{ background: row.color }" aria-hidden="true" />
+                <a v-if="cardBankIds.has(row.bankId)" :href="`#descuentos-${row.bankId}`">{{
+                  row.name
+                }}</a>
+                <template v-else>{{ row.name }}</template>
+              </td>
+              <td class="num" data-label="Marcas">{{ fmt(row.brands) }}</td>
+              <td class="num" data-label="Locales">{{ fmt(row.locations) }}</td>
+              <td class="num" data-label="Con débito">
+                {{ row.debit === null ? '—' : fmt(row.debit) }}
+              </td>
+              <td class="num" data-label="Sólo ese emisor">{{ fmt(row.exclusive) }}</td>
+              <td class="cu-cell-prose" data-label="Donde más tiene">
+                {{ topCategoriesLabel(row) }}
+              </td>
+            </tr>
+          </tbody>
+        </VTable>
         <p class="text-caption text-medium-emphasis mt-2 mb-1" style="max-width: 75ch">
           "Sólo ese emisor" son las marcas que ningún otro emisor del mapa descuenta. Es cobertura
           contada del catálogo: no dice cuánto ahorrás, porque el catálogo trae el texto de cada
@@ -757,28 +751,26 @@
         siguen.
       </p>
       <template v-if="hub.categories.length">
-        <div class="table-scroll">
-          <table class="cmp cu-mobile-cards">
-            <thead>
-              <tr>
-                <th scope="col">Rubro</th>
-                <th scope="col" class="num">Marcas</th>
-                <th scope="col">Lidera</th>
-                <th scope="col">Le siguen</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr v-for="row in hub.categories" :key="row.category">
-                <td data-label="">{{ row.label }}</td>
-                <td class="num" data-label="Marcas">{{ fmt(row.brands) }}</td>
-                <td data-label="Lidera">{{ podiumLabel(row.podium.slice(0, 1)) }}</td>
-                <td class="cu-cell-prose" data-label="Le siguen">
-                  {{ podiumLabel(row.podium.slice(1)) || '—' }}
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
+        <VTable class="cmp cu-mobile-cards">
+          <thead>
+            <tr>
+              <th scope="col">Rubro</th>
+              <th scope="col" class="num">Marcas</th>
+              <th scope="col">Lidera</th>
+              <th scope="col">Le siguen</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="row in hub.categories" :key="row.category">
+              <td data-label="">{{ row.label }}</td>
+              <td class="num" data-label="Marcas">{{ fmt(row.brands) }}</td>
+              <td data-label="Lidera">{{ podiumLabel(row.podium.slice(0, 1)) }}</td>
+              <td class="cu-cell-prose" data-label="Le siguen">
+                {{ podiumLabel(row.podium.slice(1)) || '—' }}
+              </td>
+            </tr>
+          </tbody>
+        </VTable>
         <p class="text-caption text-medium-emphasis mt-2 mb-4" style="max-width: 75ch">
           Una marca puede tener beneficio con más de un emisor, así que las cuentas de un rubro se
           superponen.
@@ -1988,20 +1980,6 @@ useHead(() => ({
   font-variant-numeric: tabular-nums;
 }
 /* Las dos tablas del resumen: las mismas reglas que la comparación de [banco].vue. */
-.table-scroll {
-  overflow-x: auto;
-}
-.cmp {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 0.875rem;
-}
-.cmp th,
-.cmp td {
-  padding: 8px 10px;
-  border-bottom: 1px solid rgba(var(--v-theme-on-surface), 0.12);
-  text-align: left;
-}
 .cmp .num {
   text-align: right;
   font-variant-numeric: tabular-nums;

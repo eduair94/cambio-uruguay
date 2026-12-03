@@ -660,7 +660,6 @@
         variant="tonal"
         density="comfortable"
         class="mt-4"
-        border="start"
       >
         Con esa comisión, el rendimiento no le gana a la inflación: la plata crece en pesos y encoge
         en poder de compra. Es exactamente por qué la comisión del fondo importa tanto cuando la
@@ -1160,7 +1159,7 @@ function fmtDate(iso: string): string {
 
 /* The law quote */
 .law-quote {
-  border-left: 4px solid rgb(var(--v-theme-primary));
+  border-left: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
   padding: 0.75rem 0 0.75rem 1rem;
   margin: 0 0 1rem;
 }
@@ -1175,7 +1174,7 @@ function fmtDate(iso: string): string {
   opacity: 0.7;
 }
 .norm-quote {
-  border-left: 3px solid rgba(var(--v-theme-primary), 0.5);
+  border-left: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
   padding-left: 0.75rem;
   font-style: italic;
   font-size: 0.9rem;
@@ -1273,7 +1272,7 @@ function fmtDate(iso: string): string {
 /* Calculator */
 .calc-card {
   border: 1px solid rgba(var(--v-border-color), 0.2);
-  border-radius: 14px;
+  border-radius: 12px;
 }
 .breakdown .num {
   text-align: right;

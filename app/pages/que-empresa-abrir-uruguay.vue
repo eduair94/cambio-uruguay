@@ -864,17 +864,20 @@
           </div>
           <p class="text-body-2 mb-3">{{ reg.short }}</p>
 
-          <div v-if="reg.lockout" class="lockout-box mb-3">
-            <div class="text-overline mb-1">
-              <VIcon size="14" color="warning" class="mr-1">mdi-lock-clock</VIcon>
-              Cerrojo de salida — {{ reg.lockout.years }} años
-            </div>
+          <VAlert
+            v-if="reg.lockout"
+            type="warning"
+            icon="mdi-lock-clock"
+            density="compact"
+            class="lockout-box mb-3"
+          >
+            <div class="text-overline mb-1">Cerrojo de salida — {{ reg.lockout.years }} años</div>
             <p class="text-body-2 mb-1">{{ reg.lockout.text }}</p>
             <a :href="reg.lockout.url" target="_blank" rel="noopener noreferrer" class="norm-link">
               {{ reg.lockout.norm }}
               <VIcon size="12">mdi-open-in-new</VIcon>
             </a>
-          </div>
+          </VAlert>
 
           <div class="text-overline text-medium-emphasis mb-1">Fuentes</div>
           <ul class="sources-list mb-0">
@@ -2238,8 +2241,6 @@ useHead(() => ({
   font-size: 1.25rem;
   font-weight: 800;
   letter-spacing: -0.01em;
-  border-left: 3px solid rgb(var(--v-theme-primary));
-  padding-left: 10px;
 }
 .section-card,
 .regime-card,
@@ -2394,13 +2395,6 @@ useHead(() => ({
 /* ── Descartes ── */
 .ruled-card--excluido {
   opacity: 0.92;
-  border-left: 3px solid rgb(var(--v-theme-error));
-}
-.ruled-card--dudoso {
-  border-left: 3px solid rgb(var(--v-theme-warning));
-}
-.ruled-card--elegible {
-  border-left: 3px solid rgb(var(--v-theme-success));
 }
 .reasons {
   list-style: none;
@@ -2472,12 +2466,6 @@ useHead(() => ({
 }
 
 /* ── Régimen ── */
-.lockout-box {
-  border-left: 3px solid rgba(var(--v-theme-warning), 0.8);
-  background: rgba(var(--v-theme-warning), 0.08);
-  border-radius: 0 8px 8px 0;
-  padding: 10px 12px;
-}
 .lockout-box .text-body-2 {
   font-size: 0.83rem;
   line-height: 1.55;

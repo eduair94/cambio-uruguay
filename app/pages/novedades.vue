@@ -29,6 +29,7 @@
       <p class="text-body-2 text-medium-emphasis mt-4 mb-0">
         Leemos cada mensaje. Cuando un arreglo sale de algo que nos escribieron, lo marcamos acá.
       </p>
+      <RssFeedLink id="novedades" class="mt-2 ms-n3" />
     </header>
 
     <nav class="mb-6" aria-label="Filtrar novedades">

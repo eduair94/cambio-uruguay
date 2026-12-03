@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "navegador": {
+      "command": "node",
+      "args": [
+        "C:/Servidor/Agentes/cli/node_modules/chrome-devtools-mcp/out/Default/gen/src/bin/chrome-devtools-mcp.js",
+        "--headless",
+        "--isolated"
+      ]
+    }
+  }
+}

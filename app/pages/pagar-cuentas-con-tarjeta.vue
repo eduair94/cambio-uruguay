@@ -497,11 +497,6 @@ useHead(() => ({
   line-height: 1.6;
 }
 
-.pagar-section-title {
-  border-left: 3px solid rgb(var(--v-theme-primary));
-  padding-left: 10px;
-}
-
 .pagar-section,
 .calc-card {
   background: rgba(255, 255, 255, 0.03);

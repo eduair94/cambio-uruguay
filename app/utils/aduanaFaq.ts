@@ -53,6 +53,9 @@ export const ADUANA_FAQ_HECHOS_IMPORTACION_VERIFIED_AT = '2026-08-15'
  */
 export const ADUANA_FAQ_REGLAS_OCTUBRE_VERIFIED_AT = '2026-10-19'
 
+// Revisión parcial de las respuestas sobre el registro del emisor, no de toda la FAQ.
+export const ADUANA_FAQ_REGISTRO_EMISOR_VERIFIED_AT = '2026-11-30'
+
 export type AduanaFaqCategoryId =
   | 'antes-de-comprar'
   | 'franquicia-impuestos'
@@ -218,7 +221,7 @@ export const ADUANA_FAQ_SOURCES: Readonly<Record<string, AduanaFaqSource>> = Obj
   'dna-franquicia': {
     label: 'Régimen de Franquicia vigente y empresas registradas',
     authority: 'Dirección Nacional de Aduanas',
-    url: 'https://www.aduanas.gub.uy/innovaportal/v/28221/1/innova.front/',
+    url: 'https://www.aduanas.gub.uy/innovaportal/v/28221/15/innova.front/regimen-de-franquicia-vigente-desde-1%C2%BA-de-mayo-de-2026.html',
     kind: 'fuente-oficial',
   },
   'mef-faq': {
@@ -735,15 +738,15 @@ export const ADUANA_FAQS: readonly AduanaFaq[] = Object.freeze([
     id: 'vendedor-registrado',
     question: '¿Cómo sé si el vendedor de Estados Unidos está registrado?',
     shortAnswer:
-      'En la lista que la Aduana tiene que publicar en su sitio. El requisito ya corre, y tu courier puede pedir que agreguen a un vendedor que falta.',
+      'Buscá al emisor de la factura en el registro oficial de Aduanas. El requisito rige desde el 1.º de febrero de 2027.',
     answer:
-      'La exoneración de IVA de las compras de EE.UU. exige que el vendedor que emite la factura figure en el registro de empresas extranjeras de la DNA (RG 09/2026). Las fechas no coinciden: la RG 21/2026 lo hizo exigible desde el 1.º de octubre de 2026 y la página de franquicia de la DNA lo anuncia «a partir del 3 de noviembre», que es cuando arranca la validación automática del sistema (RG 26/2026 num. 10). Contá con que ya se exige. Desde el 5 de octubre la lista ya no depende sólo de que cada empresa se presente: la DNA puede incorporar vendedores de oficio, el operador postal puede pedir el alta de uno que falta y la DNA tiene que publicar la lista en su sitio (RG 26/2026). Al 26 de julio la lista oficial incluía Xipron Inc (Tiendamía), United States Xpress Inc, Grinbox Corp, Netbox Corp, Miami box latinoamérica LLC y Eshop Miami INC; con las altas nuevas puede haber cambiado, así que verificá siempre la página de Aduanas.',
+      'Desde el 1.º de febrero de 2027, para exonerar el IVA en envíos elegibles de Estados Unidos de hasta US$ 200, el emisor de la factura tiene que figurar como habilitado en el registro de Aduanas. Compará el nombre que aparece en la factura con el del listado oficial: que figure la plataforma no alcanza si el emisor es un tercero distinto. El registro no sustituye los demás requisitos de la franquicia. Aduanas puede dar de alta empresas de oficio y tu operador postal puede solicitar que incorpore un emisor que no figura (RG 26/2026).',
     category: 'antes-de-comprar',
-    sourceIds: ['rg-dna-09-2026', 'rg-dna-21-2026', 'rg-dna-26-2026', 'dna-franquicia'],
+    sourceIds: ['dna-franquicia', 'rg-dna-09-2026', 'rg-dna-26-2026'],
     basis: 'procedimiento',
-    tags: ['vendedor registrado', 'tiendamia', 'usx', 'grinbox', 'netbox', 'eshop miami'],
+    tags: ['vendedor registrado', 'emisor de factura', 'registro aduanas', 'tiendamia'],
     related: {
-      label: 'Ver la explicación del cambio de octubre',
+      label: 'Ver cuándo se exige el registro',
       to: '/franquicia-aduana-uruguay',
     },
   },
@@ -771,9 +774,9 @@ export const ADUANA_FAQS: readonly AduanaFaq[] = Object.freeze([
     id: 'origen-estados-unidos',
     question: '¿Alcanza con que el paquete pase por Miami para ser “de Estados Unidos”?',
     shortAnswer:
-      'No: cuenta la residencia fiscal del vendedor que factura, y ese vendedor tiene que estar en el registro de la Aduana.',
+      'No. Cuenta la residencia fiscal del vendedor que factura; el registro del emisor se exige desde el 1.º de febrero de 2027 para exonerar el IVA.',
     answer:
-      'El Decreto 50/026 (art. 3) define como procedente de Estados Unidos al envío embarcado por el vendedor residente fiscal allí, con destino a Uruguay, y dice que eso se acredita con la factura. La RG DNA 09/2026 lo ata al registro: el país de procedencia es el de residencia fiscal del emisor de la factura registrado ante la DNA (Anexo I num. 3), y no cuenta como procedencia de EE.UU. si la documentación muestra que la mercadería se embarcó en otro país (num. 10 lit. b). Reenviar por un casillero de Miami una compra hecha a un vendedor de otro país no la convierte en una compra de EE.UU.: el vendedor sigue siendo el de afuera.',
+      'El Decreto 50/026 (art. 3) considera procedente de Estados Unidos el envío embarcado por un vendedor residente fiscal allí con destino a Uruguay. La factura acredita esa residencia. Pasar por un casillero de Miami no convierte en elegible una compra facturada por un vendedor de otro país. Para exonerar el IVA de envíos elegibles de hasta US$ 200, desde el 1.º de febrero de 2027 Aduanas también exige que esté registrado el emisor de la factura.',
     category: 'antes-de-comprar',
     sourceIds: ['decreto-50-026', 'dna-franquicia', 'rg-dna-09-2026'],
     basis: 'procedimiento',
@@ -1286,7 +1289,7 @@ export const ADUANA_FAQS: readonly AduanaFaq[] = Object.freeze([
     question: '¿Tiendamia tiene una franquicia distinta?',
     shortAnswer: 'No; es un operador/plataforma y usa el mismo régimen del destinatario.',
     answer:
-      'Tiendamia puede integrar compra, flete, gestión y tributos, pero no crea un cupo adicional. Xipron Inc (Tiendamía) figuraba en la lista oficial de vendedores registrados al 26 de julio de 2026; como el registro ya se exige y la lista cambia, verificá la vigente antes de comprar.',
+      'Tiendamia puede integrar compra, flete, gestión y tributos, pero no crea un cupo adicional. Para exonerar el IVA en envíos elegibles de Estados Unidos de hasta US$ 200 desde el 1.º de febrero de 2027, verificá que el emisor que figura en tu factura esté habilitado en el registro vigente de Aduanas.',
     category: 'correo-courier-plataformas',
     sourceIds: ['dna-franquicia', 'rg-dna-09-2026'],
     basis: 'procedimiento',
@@ -2085,7 +2088,7 @@ export const ADUANA_FAQS: readonly AduanaFaq[] = Object.freeze([
     shortAnswer:
       'Usa tu misma franquicia: la plataforma no crea un cupo aparte y verifica el tuyo dos veces.',
     answer:
-      'El canal existe y Mercado Libre lo documenta: su ayuda para Uruguay ofrece "productos enviados desde China" que llegan "sin trámites de aduana", y aclara que corren "las siguientes normas vigentes en Uruguay". Traducido: no hay franquicia de Mercado Libre. La propia página publica la franquicia anual de hasta US$ 800 usable "en un máximo de 3 envíos por año, en compras en Mercado Libre como en otras plataformas", el máximo de 20 kg por envío y que el nombre y número de identificación de la compra deben coincidir con los del titular del medio de pago. Es el art. 4 del Decreto 50/026 escrito con las palabras de la plataforma. Los importes tampoco son un recargo de la plataforma: con franquicia, exento de aranceles y con IVA del 22%; sin franquicia, el 60%. El mínimo de US$ 20 por envío que la plataforma publica también sale de la norma, y de dos lugares distintos: es el mínimo de la prestación única (Ley 20.446 art. 627) y, para el IVA de los envíos postales, el del art. 13 lit. B del Título 10 del Texto Ordenado 2023 — que además trae una salvedad que la plataforma no menciona, porque no se aplica cuando el envío está "integrado exclusivamente por bienes cuya importación se encuentra exonerada de este impuesto". No lo trates como el Import Fees Deposit de Amazon: ahí el checkout recauda una estimación. Acá el Decreto 50/026 art. 8 pone la liquidación y el pago en cabeza del operador postal que desconsolida, y le prohíbe entregarte la mercadería "hasta haber acreditado dicho pago" ante la DNA. Lo que Mercado Libre sí publica es la contracara de eso, y conviene leerla antes de comprar: si en la segunda verificación ya no te quedan cupos, "la compra se canceló (no podrás retirarla), por lo que recibirás el reembolso". O sea que un cupo mal contado no termina en un pago extra, termina en un paquete que no vas a recibir. Dos aclaraciones más. Mercado Libre no figura en la nómina de vendedores extranjeros registrados que publica la DNA (Xipron Inc/Tiendamía, United States Xpress Inc, Grinbox Corp, Netbox Corp, Miami box latinoamérica LLC y Eshop Miami INC), y eso no es una falla: ese registro sólo condiciona la exoneración de IVA de los envíos embarcados por vendedores residentes fiscales en Estados Unidos, y no alcanza a mercadería embarcada desde China. Y el tope de "un máximo de 5 unidades del mismo producto por orden" es una regla de la plataforma, no de la norma: ninguna disposición fija ese número, el test legal de uso personal sigue siendo cualitativo. Si necesitás saber quién responde por el envío, pedile a la plataforma el operador postal que hace la entrega y verificalo en el registro de URSEC: Mercado Libre es el marketplace, no el operador.',
+      'El canal existe y Mercado Libre lo documenta: su ayuda para Uruguay ofrece "productos enviados desde China" que llegan "sin trámites de aduana", y aclara que corren "las siguientes normas vigentes en Uruguay". Traducido: no hay franquicia de Mercado Libre. La propia página publica la franquicia anual de hasta US$ 800 usable "en un máximo de 3 envíos por año, en compras en Mercado Libre como en otras plataformas", el máximo de 20 kg por envío y que el nombre y número de identificación de la compra deben coincidir con los del titular del medio de pago. Es el art. 4 del Decreto 50/026 escrito con las palabras de la plataforma. Los importes tampoco son un recargo de la plataforma: con franquicia, exento de aranceles y con IVA del 22%; sin franquicia, el 60%. El mínimo de US$ 20 por envío que la plataforma publica también sale de la norma, y de dos lugares distintos: es el mínimo de la prestación única (Ley 20.446 art. 627) y, para el IVA de los envíos postales, el del art. 13 lit. B del Título 10 del Texto Ordenado 2023 — que además trae una salvedad que la plataforma no menciona, porque no se aplica cuando el envío está "integrado exclusivamente por bienes cuya importación se encuentra exonerada de este impuesto". No lo trates como el Import Fees Deposit de Amazon: ahí el checkout recauda una estimación. Acá el Decreto 50/026 art. 8 pone la liquidación y el pago en cabeza del operador postal que desconsolida, y le prohíbe entregarte la mercadería "hasta haber acreditado dicho pago" ante la DNA. Lo que Mercado Libre sí publica es la contracara de eso, y conviene leerla antes de comprar: si en la segunda verificación ya no te quedan cupos, "la compra se canceló (no podrás retirarla), por lo que recibirás el reembolso". O sea que un cupo mal contado no termina en un pago extra, termina en un paquete que no vas a recibir. Dos aclaraciones más. El registro del emisor que Aduanas exige desde el 1.º de febrero de 2027 para exonerar el IVA en envíos elegibles de Estados Unidos de hasta US$ 200 no se aplica a los envíos desde China que describe esta ayuda de Mercado Libre. Y el tope de "un máximo de 5 unidades del mismo producto por orden" es una regla de la plataforma, no de la norma: ninguna disposición fija ese número, el test legal de uso personal sigue siendo cualitativo. Si necesitás saber quién responde por el envío, pedile a la plataforma el operador postal que hace la entrega y verificalo en el registro de URSEC: Mercado Libre es el marketplace, no el operador.',
     category: 'correo-courier-plataformas',
     sourceIds: [
       'ml-compra-internacional',
@@ -2229,6 +2232,7 @@ export function aduanaFaqLastModified(): string {
     ADUANA_FAQ_CARGOS_OPERADOR_VERIFIED_AT,
     ADUANA_FAQ_HECHOS_IMPORTACION_VERIFIED_AT,
     ADUANA_FAQ_REGLAS_OCTUBRE_VERIFIED_AT,
+    ADUANA_FAQ_REGISTRO_EMISOR_VERIFIED_AT,
   ]
   // ISO-8601 dates sort lexicographically, so the last one is the most recent.
   return [...stamps].sort().at(-1)!

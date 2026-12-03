@@ -213,7 +213,7 @@ useHead({
   margin: 0;
 }
 .law-quote {
-  border-left: 4px solid rgb(var(--v-theme-primary));
+  border-left: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
   padding: 0.75rem 0 0.75rem 1rem;
   margin: 0 0 1rem;
 }

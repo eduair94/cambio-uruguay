@@ -286,6 +286,7 @@ import { normalizeAdPath } from '~/utils/ads'
 import { LOCALE_PREFIX_RE } from '~/utils/locales'
 import { authorReference } from '~/utils/authorEntity'
 import { NAV_SECTIONS, type NavEntry, type NavSection } from '~/utils/siteNav'
+import { feedDiscoveryLinks } from '~/utils/publicFeeds'
 
 const route = useRoute()
 const router = useRouter()
@@ -500,6 +501,12 @@ useHead(() => {
     ),
   }
 })
+
+// RSS autodiscovery: a `<link rel="alternate" type="application/rss+xml">` per public feed
+// (utils/publicFeeds.ts), on every page. It is what lets a reader, a browser extension or an
+// automation tool find the feeds when someone pastes ANY page of the site instead of the feed URL.
+// Static and absolute, so the edge-cached HTML is the same for everyone. See docs/app/RSS_FEEDS.md.
+useHead({ link: feedDiscoveryLinks() })
 
 // Head configuration
 //

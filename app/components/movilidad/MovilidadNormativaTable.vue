@@ -134,15 +134,8 @@ const revisadoEl = movilidadLongDate(MOVILIDAD_NORMATIVA_REVISADA)
 .normativa-card {
   padding: 18px;
   border: 1px solid rgba(var(--v-border-color), 0.25);
-  border-left-width: 4px;
-  border-radius: 0 12px 12px 0;
+  border-radius: 12px;
   background: rgb(var(--v-theme-surface));
-}
-.normativa-card.estado-vigente {
-  border-left-color: rgb(var(--v-theme-success));
-}
-.normativa-card.estado-en-estudio {
-  border-left-color: rgb(var(--v-theme-warning));
 }
 .normativa-card h3 {
   display: flex;

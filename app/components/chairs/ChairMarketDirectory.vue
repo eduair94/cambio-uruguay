@@ -280,7 +280,7 @@ STORY: Set a budget and a type, watch the count fall, open the chair that fits.
           <p class="market-sources__note">
             {{ t('chairMarket.sourcesNote', { rate: meta.usdUyu.toFixed(2) }) }}
           </p>
-          <table class="cu-mobile-cards">
+          <VTable class="cu-mobile-cards" density="compact">
             <thead>
               <tr>
                 <th scope="col">{{ t('chairMarket.sourceName') }}</th>
@@ -308,7 +308,7 @@ STORY: Set a budget and a type, watch the count fall, open the chair that fits.
                 </td>
               </tr>
             </tbody>
-          </table>
+          </VTable>
         </CollapsibleSection>
       </div>
     </div>
@@ -847,17 +847,8 @@ const ratingAria = (product: ChairCatalogCard): string =>
   opacity: 0.85;
 }
 
-.market-sources table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 0.75rem;
-}
-
 .market-sources th,
 .market-sources td {
-  text-align: left;
-  padding: 6px 8px;
-  border-bottom: 1px solid rgba(var(--v-border-color), 0.12);
   vertical-align: top;
 }
 

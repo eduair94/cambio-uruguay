@@ -3,6 +3,7 @@ import {
   feedChannels,
   feedVideos,
   formatVideoSecond,
+  placeName,
   publicChannel,
   tiktokPlayerUrl,
   videosForListing,
@@ -111,6 +112,7 @@ describe('feedVideos', () => {
       found: [
         {
           key: 'montevideo-centro-gratht-v2',
+          copies: 0,
           startSec: 90,
           neighborhood: 'Centro',
           bedrooms: 1,
@@ -119,6 +121,38 @@ describe('feedVideos', () => {
       ],
     })
     expect(JSON.stringify(out)).not.toMatch(/mesada|098|Uruguay y Ejido/)
+  })
+
+  it('collapses the same property published several times into one line, and fixes an all-caps place', () => {
+    const many = doc('7712222094121094421', '2026-11-25T21:20:34.000Z', [
+      segment(
+        0,
+        [
+          { key: 'jv-1', listingIds: [] },
+          { key: 'jv-2', listingIds: [] },
+          { key: 'jv-3', listingIds: [] },
+          { key: 'gone', listingIds: [] },
+        ],
+        { neighborhood: 'JACINTO VERA' }
+      ),
+    ])
+    const [video] = feedVideos([many], match => (match.key === 'gone' ? null : match.key))
+    expect(video!.found).toEqual([
+      {
+        key: 'jv-1',
+        copies: 2,
+        startSec: 0,
+        neighborhood: 'Jacinto Vera',
+        bedrooms: 1,
+        price: 21000,
+      },
+    ])
+  })
+
+  it('leaves a place written in mixed case alone', () => {
+    expect(placeName('Punta Carretas')).toBe('Punta Carretas')
+    expect(placeName('CENTRO')).toBe('Centro')
+    expect(placeName('')).toBeNull()
   })
 
   it('does not print a dollar price as pesos', () => {

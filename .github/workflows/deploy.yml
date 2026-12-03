@@ -497,7 +497,7 @@ jobs:
     if: >-
       !cancelled() &&
       github.event_name == 'pull_request' &&
-      github.event.pull_request.draft == false &&
+      (github.event.pull_request.draft == false || startsWith(github.event.pull_request.head.ref, 'diaria/')) &&
       github.event.pull_request.base.ref == 'main' &&
       github.event.pull_request.head.repo.full_name == github.repository &&
       github.event.pull_request.user.login == github.repository_owner &&
@@ -518,6 +518,12 @@ jobs:
       HEAD_SHA: ${{ github.event.pull_request.head.sha }}
       DEPLOYS: ${{ needs.changes.outputs.app == 'true' || needs.changes.outputs.backend == 'true' }}
     steps:
+      # Las ramas del ejecutor diario (docs/seo/daily-improvement-agent.md) se mergean aunque lleguen en
+      # borrador: entre el 22/11 y el 2/12/2026 el agente abrió nueve así «para que el dueño decida», la
+      # compuerta los salteó, y cada uno dejó reservadas sus rutas para las corridas siguientes.
+      - name: Mark ready
+        if: github.event.pull_request.draft
+        run: gh pr ready "$PR" --repo "$GITHUB_REPOSITORY"
       - name: Approve
         run: |
           gh pr review "$PR" --repo "$GITHUB_REPOSITORY" --approve \

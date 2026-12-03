@@ -17,7 +17,7 @@ export interface ReactionChannel {
   instagram: string | null;
   /** Qué videos del canal son del segmento: se prueba contra la leyenda entera. */
   captionMatch: RegExp;
-  /** Dónde buscar los avisos que muestra. */
+  /** Dónde buscar un aviso cuando el video no nombra un lugar (si lo nombra, manda el lugar: match.ts). */
   department: string;
   /** Una línea, para la tarjeta del hub. Escrita a mano: no es texto del canal. */
   blurb: string;
@@ -34,6 +34,19 @@ export const REACTION_CHANNELS: readonly ReactionChannel[] = [
     captionMatch: /\balquiler(?:es)?\b/i,
     department: "Montevideo",
     blurb: "Reacciona cada semana a alquileres reales de Montevideo: los que dan miedo y, desde noviembre de 2026, los que valen la pena.",
+  },
+  {
+    id: "nickhunds",
+    name: "n!ck",
+    tiktok: "nickhunds",
+    // Encontrado 2026-12-01 en la propia cosecha de TikTok de alquileres (#alquiler #humor): una
+    // sección fija que comenta capturas de avisos reales de InfoCasas y Marketplace, de Montevideo y
+    // de Canelones. Sin Instagram verificado: su perfil sólo enlaza a YouTube.
+    instagram: null,
+    // «ALQUILERES DE MIERDA», «alquileres del horror», «cómo van a alquilar eso?» y #alquiler.
+    captionMatch: /\balquil(?:er|eres|ar)\b/i,
+    department: "Montevideo",
+    blurb: "Sección de humor «Vivir es un lujo pero no para vos»: comenta avisos reales de alquiler de Montevideo y Canelones.",
   },
 ];
 

@@ -50,20 +50,17 @@ describe('cu-stack-md', () => {
     expect(CSS).toMatch(/@media \(min-width: 600px\) and \(max-width: 959\.98px\)/)
   })
 
-  // Apilada, la tabla esconde su encabezado, que es por donde se ordena. TableTools muestra su
-  // menú «Ordenar» mientras la tabla está en tarjetas: con `cu-stack-md` eso es hasta 960 px, no
-  // hasta 600. Sin esto, entre 600 y 960 px una tabla apilada dentro de TableTools no se podía
-  // ordenar de ninguna forma.
-  it('TableTools conserva el menú de orden mientras la tabla sigue apilada', () => {
-    const tools = readFileSync(join(__dirname, '..', '..', 'components/TableTools.vue'), 'utf8')
-    expect(tools).toMatch(/stackMd\.value = !!table\.closest\('\.cu-stack-md'\)/)
-    expect(tools).toMatch(/'cu-table-tools--stack-md': stackMd/)
-    expect(tools).toMatch(
-      /@media \(min-width: 600px\) \{\s*\.cu-table-tools--cards:not\(\.cu-table-tools--stack-md\) \.cu-table-tools__sort \{\s*display: none;/
-    )
-    expect(tools).toMatch(
-      /@media \(min-width: 960px\) \{\s*\.cu-table-tools--stack-md \.cu-table-tools__sort \{\s*display: none;/
-    )
+  // Apilada, la tabla no tiene encabezado, que es por donde se ordena. Ahí Vuetify pone su propio
+  // selector «Ordenado por» arriba de las filas, y corta en el mismo ancho en que apila (960 px,
+  // `mobileBreakpoint: 'md'`). Por eso DataTableTools NO trae un botón de orden propio: con el
+  // componente anterior el botón y la tabla cortaban en anchos distintos, y entre 600 y 960 px
+  // una tabla apilada no se podía ordenar de ninguna forma. Lo que no puede pasar es que alguien
+  // le apague ese selector o le cambie el corte.
+  it('DataTableTools deja el orden apilado en manos de Vuetify', () => {
+    const tools = readFileSync(join(__dirname, '..', '..', 'components/DataTableTools.vue'), 'utf8')
+    expect(tools).toMatch(/<VDataTableServer\s/)
+    expect(tools).not.toMatch(/mobile-breakpoint|:mobile=|hide-default-header|disable-sort/)
+    expect(tools).not.toMatch(/data-testid="table-tools-sort"/)
   })
 })
 

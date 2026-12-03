@@ -155,44 +155,33 @@
         </span>
       </VAlert>
 
-      <TableTools>
-        <!-- A 640 px medía 558 px en 527 (la columna de prosa con los montos al lado): tarjetas
-             hasta 960 px (cu-stack-md); el menú de TableTools ordena igual apilada. -->
-        <VTable class="cu-mobile-cards cu-stack-md cu-roomy rank-table mt-4" density="comfortable">
-          <thead>
-            <tr>
-              <th>Vía</th>
-              <th>Cómo se compone</th>
-              <th class="text-right">Costo del año</th>
-              <th class="text-right">Por ingreso</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="(row, i) in ranking" :key="row.route.id" :class="{ 'best-row': i === 0 }">
-              <td data-label="Vía">
-                <div class="font-weight-bold">{{ row.route.provider }}</div>
-                <div class="text-caption text-medium-emphasis">{{ row.route.product }}</div>
-                <VChip size="x-small" variant="tonal" class="mt-1">
-                  {{ KIND_LABEL[row.route.kind] }}
-                </VChip>
-              </td>
-              <td data-label="Cómo se compone">
-                <span class="text-caption">{{ row.cost.steps.join(' + ') || 'Sin costo' }}</span>
-              </td>
-              <td data-label="Costo del año" class="text-right">
-                <strong v-if="row.cost.total !== null">US$ {{ fmtUsd(row.cost.total) }}</strong>
-                <span v-else class="text-medium-emphasis">no publicado</span>
-              </td>
-              <td data-label="Por ingreso" class="text-right">
-                <span v-if="costPerVisit(row.cost, visits) !== null">
-                  US$ {{ fmtUsd(costPerVisit(row.cost, visits) as number) }}
-                </span>
-                <span v-else class="text-medium-emphasis">—</span>
-              </td>
-            </tr>
-          </tbody>
-        </VTable>
-      </TableTools>
+      <DataTableTools
+        :headers="rankHeaders"
+        :items="ranking"
+        :row-props="({ item }) => ({ class: { 'best-row': item === ranking[0] } })"
+        class="cu-roomy rank-table mt-4"
+      >
+        <template #item.via="{ item: row }">
+          <div class="font-weight-bold">{{ row.route.provider }}</div>
+          <div class="text-caption text-medium-emphasis">{{ row.route.product }}</div>
+          <VChip size="x-small" variant="tonal" class="mt-1">
+            {{ KIND_LABEL[row.route.kind] }}
+          </VChip>
+        </template>
+        <template #item.steps="{ item: row }">
+          <span class="text-caption">{{ row.cost.steps.join(' + ') || 'Sin costo' }}</span>
+        </template>
+        <template #item.total="{ item: row }">
+          <strong v-if="row.cost.total !== null">US$ {{ fmtUsd(row.cost.total) }}</strong>
+          <span v-else class="text-medium-emphasis">no publicado</span>
+        </template>
+        <template #item.perVisit="{ item: row }">
+          <span v-if="costPerVisit(row.cost, visits) !== null">
+            US$ {{ fmtUsd(costPerVisit(row.cost, visits) as number) }}
+          </span>
+          <span v-else class="text-medium-emphasis">—</span>
+        </template>
+      </DataTableTools>
       <p class="text-caption text-medium-emphasis mt-3 mb-0">
         Los beneficios de tarjeta no incluyen el cargo anual del plástico ni el ingreso mínimo que
         exige cada emisor: entran acá como costo marginal de usar la sala, que es la comparación
@@ -209,63 +198,46 @@
         plata si viajan dos.
       </p>
 
-      <TableTools>
-        <!-- Cinco columnas con chips y montos medían 733 px: tarjetas hasta 960 px (cu-stack-md), y
-             el orden lo da el menú de TableTools, que sirve igual con la tabla apilada. -->
-        <VTable class="cu-mobile-cards cu-stack-md cu-roomy cards-table" density="comfortable">
-          <thead>
-            <tr>
-              <th>Tarjeta</th>
-              <th>Programa</th>
-              <th class="text-right">Gratis / año</th>
-              <th class="text-right">Acceso extra</th>
-              <th>Fuente</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="route in cardRoutes" :key="route.id">
-              <td data-label="Tarjeta">
-                <div class="font-weight-bold">{{ route.provider }}</div>
-                <div class="text-caption">{{ route.product }}</div>
-              </td>
-              <td data-label="Programa">
-                <VChip size="x-small" variant="tonal">{{ PROGRAM_LABEL[route.program] }}</VChip>
-              </td>
-              <td data-label="Gratis / año" class="text-right">
-                <strong v-if="route.freeAccesses !== null">{{ route.freeAccesses }}</strong>
-                <span v-else class="text-medium-emphasis">según emisor</span>
-                <div v-if="route.freeAccesses" class="text-caption text-medium-emphasis">
-                  {{ SCOPE_LABEL[route.freeScope] }}
-                </div>
-              </td>
-              <td data-label="Acceso extra" class="text-right">
-                <span v-if="route.extraUsd !== null">
-                  <strong>US$ {{ route.extraUsd }}</strong>
-                  <span v-if="route.extraPool" class="text-caption text-medium-emphasis">
-                    ×{{ route.extraPool }}</span
-                  >
-                  <div v-if="route.overflowUsd" class="text-caption text-medium-emphasis">
-                    después US$ {{ route.overflowUsd }}
-                  </div>
-                </span>
-                <span v-else class="text-medium-emphasis">no publicado</span>
-              </td>
-              <td data-label="Fuente">
-                <a
-                  v-if="route.sources[0]"
-                  :href="route.sources[0].url"
-                  target="_blank"
-                  rel="noopener nofollow"
-                  class="text-caption"
-                >
-                  {{ shortHost(route.sources[0].url) }}
-                  <VIcon size="12">mdi-open-in-new</VIcon>
-                </a>
-              </td>
-            </tr>
-          </tbody>
-        </VTable>
-      </TableTools>
+      <DataTableTools :headers="cardHeaders" :items="cardRoutes" class="cu-roomy cards-table">
+        <template #item.provider="{ item: route }">
+          <div class="font-weight-bold">{{ route.provider }}</div>
+          <div class="text-caption">{{ route.product }}</div>
+        </template>
+        <template #item.program="{ item: route }">
+          <VChip size="x-small" variant="tonal">{{ PROGRAM_LABEL[route.program] }}</VChip>
+        </template>
+        <template #item.freeAccesses="{ item: route }">
+          <strong v-if="route.freeAccesses !== null">{{ route.freeAccesses }}</strong>
+          <span v-else class="text-medium-emphasis">según emisor</span>
+          <div v-if="route.freeAccesses" class="text-caption text-medium-emphasis">
+            {{ SCOPE_LABEL[route.freeScope] }}
+          </div>
+        </template>
+        <template #item.extraUsd="{ item: route }">
+          <span v-if="route.extraUsd !== null">
+            <strong>US$ {{ route.extraUsd }}</strong>
+            <span v-if="route.extraPool" class="text-caption text-medium-emphasis">
+              ×{{ route.extraPool }}</span
+            >
+            <div v-if="route.overflowUsd" class="text-caption text-medium-emphasis">
+              después US$ {{ route.overflowUsd }}
+            </div>
+          </span>
+          <span v-else class="text-medium-emphasis">no publicado</span>
+        </template>
+        <template #item.source="{ item: route }">
+          <a
+            v-if="route.sources[0]"
+            :href="route.sources[0].url"
+            target="_blank"
+            rel="noopener nofollow"
+            class="text-caption"
+          >
+            {{ shortHost(route.sources[0].url) }}
+            <VIcon size="12">mdi-open-in-new</VIcon>
+          </a>
+        </template>
+      </DataTableTools>
 
       <VExpansionPanels variant="accordion" class="mt-4">
         <VExpansionPanel v-for="route in cardRoutes" :key="route.id" :value="route.id">
@@ -477,6 +449,7 @@ import {
   type LoungeId,
 } from '~/utils/airportLounge'
 import { adDensityForPath } from '~/utils/ads'
+import type { DataTableToolsHeader } from '~/utils/tableTools'
 
 const localePath = useLocalePath()
 const route = useRoute()
@@ -518,6 +491,76 @@ const cardRoutes = computed(() =>
       return bv - av
     })
 )
+
+const rankHeaders: DataTableToolsHeader<(typeof ranking.value)[number]>[] = [
+  {
+    title: 'Vía',
+    key: 'via',
+    text: row => `${row.route.provider} ${row.route.product} ${KIND_LABEL[row.route.kind]}`,
+  },
+  {
+    title: 'Cómo se compone',
+    key: 'steps',
+    text: row => row.cost.steps.join(' + ') || 'Sin costo',
+    sortable: false,
+  },
+  {
+    title: 'Costo del año',
+    key: 'total',
+    align: 'end',
+    text: row => (row.cost.total !== null ? `US$ ${fmtUsd(row.cost.total)}` : 'no publicado'),
+    sortValue: row => row.cost.total,
+  },
+  {
+    title: 'Por ingreso',
+    key: 'perVisit',
+    align: 'end',
+    text: row => {
+      const perVisit = costPerVisit(row.cost, visits.value)
+      return perVisit !== null ? `US$ ${fmtUsd(perVisit)}` : '—'
+    },
+    sortValue: row => costPerVisit(row.cost, visits.value),
+  },
+]
+
+const cardHeaders: DataTableToolsHeader<(typeof cardRoutes.value)[number]>[] = [
+  { title: 'Tarjeta', key: 'provider', text: r => `${r.provider} ${r.product}` },
+  { title: 'Programa', key: 'program', text: r => PROGRAM_LABEL[r.program] },
+  {
+    title: 'Gratis / año',
+    key: 'freeAccesses',
+    align: 'end',
+    text: r =>
+      r.freeAccesses === null
+        ? 'según emisor'
+        : r.freeAccesses
+          ? `${r.freeAccesses} ${SCOPE_LABEL[r.freeScope]}`
+          : String(r.freeAccesses),
+    sortValue: r => r.freeAccesses,
+  },
+  {
+    title: 'Acceso extra',
+    key: 'extraUsd',
+    align: 'end',
+    text: r =>
+      r.extraUsd === null
+        ? 'no publicado'
+        : [
+            `US$ ${r.extraUsd}`,
+            r.extraPool ? `×${r.extraPool}` : '',
+            r.overflowUsd ? `después US$ ${r.overflowUsd}` : '',
+          ]
+            .filter(Boolean)
+            .join(' '),
+    sortValue: r => r.extraUsd,
+  },
+  {
+    title: 'Fuente',
+    key: 'source',
+    text: r => (r.sources[0] ? shortHost(r.sources[0].url) : ''),
+    sortable: false,
+  },
+]
 
 const nonCardRoutes = computed(() => ACCESS_ROUTES.filter(r => r.kind !== 'tarjeta'))
 
@@ -685,7 +728,7 @@ useHead(() => ({
 .calc-card,
 .sources-card {
   border: 1px solid rgba(var(--v-border-color), 0.14);
-  border-radius: 14px;
+  border-radius: 12px;
 }
 .answer-list,
 .plain-list,
@@ -712,11 +755,13 @@ useHead(() => ({
   font-size: 1.05rem;
   white-space: nowrap;
 }
-.best-row {
+/* Las filas y celdas las dibuja DataTableTools, sin el atributo de este scope: el selector entero
+   va dentro de :deep() para anclarse en la página. */
+:deep(.best-row) {
   background: rgba(var(--v-theme-success), 0.08);
 }
-.rank-table :deep(td),
-.cards-table :deep(td) {
+:deep(.rank-table td),
+:deep(.cards-table td) {
   vertical-align: top;
 }
 </style>

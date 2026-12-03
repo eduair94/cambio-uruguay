@@ -502,35 +502,33 @@
         Precios verificados el 12 de julio de 2026. Las promos en Uruguay rotan todas las semanas:
         verificá antes de comprar.
       </p>
-      <div class="table-frame">
-        <table class="market-table cu-mobile-cards">
-          <thead>
-            <tr>
-              <th>Dónde</th>
-              <th class="num">Contado</th>
-              <th class="num">Plan</th>
-              <th class="num">Tasa implícita</th>
-              <th>Qué significa</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="c in CASOS" :key="c.id" :class="{ 'is-featured': c.destacado }">
-              <td data-label="">
-                <strong>{{ c.vendedor }}</strong>
-                <div class="text-caption text-medium-emphasis">{{ c.producto }}</div>
-              </td>
-              <td data-label="Contado" class="num">{{ money(c.precioContado) }}</td>
-              <td data-label="Plan" class="num">{{ c.cuotas }} × {{ money(c.cuota) }}</td>
-              <td data-label="Tasa implícita" class="num">
-                <span class="rate-pill" :class="ratePillClass(casoTea(c))">
-                  {{ casoTea(c).toFixed(2).replace('.', ',') }}%
-                </span>
-              </td>
-              <td data-label="Qué significa" class="cu-cell-prose text-caption">{{ c.nota }}</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
+      <VTable class="market-table cu-mobile-cards">
+        <thead>
+          <tr>
+            <th>Dónde</th>
+            <th class="num">Contado</th>
+            <th class="num">Plan</th>
+            <th class="num">Tasa implícita</th>
+            <th>Qué significa</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr v-for="c in CASOS" :key="c.id" :class="{ 'is-featured': c.destacado }">
+            <td data-label="">
+              <strong>{{ c.vendedor }}</strong>
+              <div class="text-caption text-medium-emphasis">{{ c.producto }}</div>
+            </td>
+            <td data-label="Contado" class="num">{{ money(c.precioContado) }}</td>
+            <td data-label="Plan" class="num">{{ c.cuotas }} × {{ money(c.cuota) }}</td>
+            <td data-label="Tasa implícita" class="num">
+              <span class="rate-pill" :class="ratePillClass(casoTea(c))">
+                {{ casoTea(c).toFixed(2).replace('.', ',') }}%
+              </span>
+            </td>
+            <td data-label="Qué significa" class="cu-cell-prose text-caption">{{ c.nota }}</td>
+          </tr>
+        </tbody>
+      </VTable>
     </section>
 
     <!-- What actually matters -->
@@ -561,35 +559,33 @@
           Cuanto más caro el plan, más "barato" el celular. Pero el celular más barato viene con el
           plan más caro, y a 24 meses lo pagás con creces. Mirá el total real:
         </p>
-        <div class="table-frame">
-          <table class="plan-table cu-mobile-cards">
-            <thead>
-              <tr>
-                <th>Plan</th>
-                <th class="num">Celular</th>
-                <th class="num">Plan × 24</th>
-                <th class="num">Total 24 meses</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr
-                v-for="p in PLANES_ANTEL"
-                :key="p.plan"
-                :class="{
-                  'is-best': p.total === mejorPlanTotal,
-                  'is-worst': p.total === peorPlanTotal,
-                }"
-              >
-                <td data-label="">{{ p.plan }}</td>
-                <td data-label="Celular" class="num">{{ money(p.equipo) }}</td>
-                <td data-label="Plan × 24" class="num">{{ money(p.mensual * 24) }}</td>
-                <td data-label="Total 24 meses" class="num">
-                  <strong>{{ money(p.total) }}</strong>
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
+        <VTable class="plan-table cu-mobile-cards">
+          <thead>
+            <tr>
+              <th>Plan</th>
+              <th class="num">Celular</th>
+              <th class="num">Plan × 24</th>
+              <th class="num">Total 24 meses</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr
+              v-for="p in PLANES_ANTEL"
+              :key="p.plan"
+              :class="{
+                'is-best': p.total === mejorPlanTotal,
+                'is-worst': p.total === peorPlanTotal,
+              }"
+            >
+              <td data-label="">{{ p.plan }}</td>
+              <td data-label="Celular" class="num">{{ money(p.equipo) }}</td>
+              <td data-label="Plan × 24" class="num">{{ money(p.mensual * 24) }}</td>
+              <td data-label="Total 24 meses" class="num">
+                <strong>{{ money(p.total) }}</strong>
+              </td>
+            </tr>
+          </tbody>
+        </VTable>
         <p class="mt-4 mb-0">
           El plan de 40 GB tiene el celular <strong>más caro</strong> y el total
           <strong>más barato</strong>. Entretenimiento Plus tiene el celular más barato y te sale
@@ -607,33 +603,31 @@
       <p class="text-medium-emphasis mb-5">
         Rendimientos para ~$50.000 a 24 meses. El "neto" ya descuenta comisión e IRPF.
       </p>
-      <div class="table-frame">
-        <table class="inv-table cu-mobile-cards">
-          <thead>
-            <tr>
-              <th>Instrumento</th>
-              <th class="num">Bruto</th>
-              <th class="num">IRPF</th>
-              <th class="num">Neto</th>
-              <th>Liquidez</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="i in rates.instrumentos" :key="i.id">
-              <td data-label="">
-                <strong>{{ i.nombre }}</strong>
-                <div v-if="i.nota" class="text-caption text-medium-emphasis">{{ i.nota }}</div>
-              </td>
-              <td data-label="Bruto" class="num">{{ i.bruto.toFixed(2).replace('.', ',') }}%</td>
-              <td data-label="IRPF" class="num">{{ i.irpf }}%</td>
-              <td data-label="Neto" class="num">
-                <strong>{{ i.neto.toFixed(2).replace('.', ',') }}%</strong>
-              </td>
-              <td data-label="Liquidez" class="cu-cell-prose text-caption">{{ i.liquidez }}</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
+      <VTable class="inv-table cu-mobile-cards">
+        <thead>
+          <tr>
+            <th>Instrumento</th>
+            <th class="num">Bruto</th>
+            <th class="num">IRPF</th>
+            <th class="num">Neto</th>
+            <th>Liquidez</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr v-for="i in rates.instrumentos" :key="i.id">
+            <td data-label="">
+              <strong>{{ i.nombre }}</strong>
+              <div v-if="i.nota" class="text-caption text-medium-emphasis">{{ i.nota }}</div>
+            </td>
+            <td data-label="Bruto" class="num">{{ i.bruto.toFixed(2).replace('.', ',') }}%</td>
+            <td data-label="IRPF" class="num">{{ i.irpf }}%</td>
+            <td data-label="Neto" class="num">
+              <strong>{{ i.neto.toFixed(2).replace('.', ',') }}%</strong>
+            </td>
+            <td data-label="Liquidez" class="cu-cell-prose text-caption">{{ i.liquidez }}</td>
+          </tr>
+        </tbody>
+      </VTable>
       <VAlert type="warning" variant="tonal" class="mt-5">
         <strong>La trampa que arruina el plan.</strong> Si tenés justo la plata del celular, vas a
         tener que ir sacándola del fondo para pagar cada cuota. Tu saldo invertido promedio termina
@@ -652,13 +646,17 @@
         daño hacen, porque todos empujan la decisión para el <strong>mismo lado equivocado</strong>.
       </p>
       <div class="bad-list">
-        <div v-for="b in BAD_NUMBERS" :key="b.dato" class="bad-item">
-          <div class="bad-h">
-            <VIcon icon="mdi-alert-outline" size="18" class="mr-2" />{{ b.dato }}
-          </div>
+        <VAlert
+          v-for="b in BAD_NUMBERS"
+          :key="b.dato"
+          type="warning"
+          icon="mdi-alert-outline"
+          class="bad-item"
+        >
+          <div class="bad-h">{{ b.dato }}</div>
           <div class="text-caption text-medium-emphasis mb-1">{{ b.donde }}</div>
           <p class="mb-0 text-body-2">{{ b.porQueEsFalso }}</p>
-        </div>
+        </VAlert>
       </div>
     </section>
 
@@ -1052,19 +1050,6 @@ useHead(() => ({
   grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
   gap: 1.25rem;
 }
-.verdict-item {
-  padding-left: 0.9rem;
-  border-left: 3px solid transparent;
-}
-.verdict-item.is-bad {
-  border-color: rgb(var(--v-theme-error));
-}
-.verdict-item.is-mid {
-  border-color: rgb(var(--v-theme-warning));
-}
-.verdict-item.is-good {
-  border-color: rgb(var(--v-theme-success));
-}
 .verdict-h {
   font-size: 0.78rem;
   text-transform: uppercase;
@@ -1086,7 +1071,6 @@ useHead(() => ({
 
 .rule-card {
   background: rgba(var(--v-theme-primary), 0.07);
-  border-left: 3px solid rgb(var(--v-theme-primary));
   border-radius: 8px;
 }
 
@@ -1233,40 +1217,10 @@ useHead(() => ({
 }
 
 /* Tables. En el teléfono cada fila es una tarjeta (cu-mobile-cards): nada se desliza de costado. */
-.market-table,
-.plan-table,
-.inv-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 0.9rem;
-}
-.market-table th,
-.plan-table th,
-.inv-table th {
-  text-align: left;
-  font-size: 0.75rem;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  opacity: 0.6;
-  padding: 0.6rem 0.75rem;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.14);
-}
-.v-theme--light .market-table th,
-.v-theme--light .plan-table th,
-.v-theme--light .inv-table th {
-  border-bottom-color: rgba(0, 0, 0, 0.16);
-}
 .market-table td,
 .plan-table td,
 .inv-table td {
-  padding: 0.7rem 0.75rem;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
   vertical-align: top;
-}
-.v-theme--light .market-table td,
-.v-theme--light .plan-table td,
-.v-theme--light .inv-table td {
-  border-bottom-color: rgba(0, 0, 0, 0.07);
 }
 .num {
   text-align: right;
@@ -1276,9 +1230,6 @@ useHead(() => ({
    entra, se desplaza dentro de su marco en vez de ensanchar la página; en el teléfono no hay nada
    que desplazar. */
 @media (min-width: 600px) {
-  .table-frame {
-    overflow-x: auto;
-  }
   .num {
     white-space: nowrap;
   }
@@ -1340,16 +1291,7 @@ useHead(() => ({
   display: grid;
   gap: 0.85rem;
 }
-.bad-item {
-  padding: 1rem 1.2rem;
-  border-left: 3px solid rgb(var(--v-theme-warning));
-  background: rgba(var(--v-theme-warning), 0.05);
-  border-radius: 0 8px 8px 0;
-}
 .bad-h {
-  display: flex;
-  align-items: center;
   font-weight: 700;
-  color: rgb(var(--v-theme-warning));
 }
 </style>

@@ -34,15 +34,16 @@
             <NuxtLink :to="`${hub}/${model.slug}`" class="cmp-model__name" :title="model.name">
               {{ model.shortName ?? model.name }}
             </NuxtLink>
-            <button
-              type="button"
-              class="cmp-model__remove"
+            <VBtn
+              variant="text"
+              size="small"
+              prepend-icon="mdi-close"
+              class="cmp-model__remove text-none"
               :aria-label="`Sacar ${model.name} de la comparación`"
               @click="emit('remove', model.slug)"
             >
-              <VIcon icon="mdi-close" size="16" aria-hidden="true" />
               <span class="cmp-model__remove-text">Sacar</span>
-            </button>
+            </VBtn>
           </th>
         </tr>
       </thead>
@@ -118,19 +119,12 @@ const emit = defineEmits<{ remove: [slug: string] }>()
   color: rgb(var(--v-theme-link));
   font-weight: 600;
 }
+/* Es un VBtn de texto: el tamaño, el foco y la respuesta al puntero son los de la biblioteca. */
 .cmp-model__remove {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
   min-height: 32px;
   margin-top: 4px;
-  font-size: 0.875rem;
-  opacity: 0.8;
-}
-.cmp-model__remove:hover,
-.cmp-model__remove:focus-visible {
-  opacity: 1;
-  text-decoration: var(--cu-link-hover, underline);
+  /* El relleno del botón no corre el texto respecto del nombre que tiene arriba. */
+  margin-inline-start: -12px;
 }
 .is-best {
   font-weight: 700;
@@ -202,10 +196,15 @@ const emit = defineEmits<{ remove: [slug: string] }>()
     position: absolute;
     top: 4px;
     right: 2px;
-    justify-content: center;
     width: 32px;
-    min-height: 32px;
+    min-width: 32px;
+    height: 32px;
+    padding: 0;
     margin: 0;
+  }
+  /* Sólo queda el ícono: sin el margen que lo separaba del texto. */
+  .cmp-model__remove :deep(.v-btn__prepend) {
+    margin-inline: 0;
   }
   .cmp-model__remove-text {
     position: absolute;

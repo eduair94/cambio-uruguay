@@ -342,8 +342,6 @@ useHead(() => ({
 }
 
 .economia-topic-title {
-  border-left: 3px solid rgb(var(--v-theme-primary));
-  padding-left: 10px;
   scroll-margin-top: 90px;
 }
 

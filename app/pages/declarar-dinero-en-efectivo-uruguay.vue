@@ -62,7 +62,7 @@
           </VCol>
         </VRow>
 
-        <VAlert :type="verdictTone" variant="tonal" class="mt-4" :icon="verdictIcon" border="start">
+        <VAlert :type="verdictTone" variant="tonal" class="mt-4" :icon="verdictIcon">
           <p class="text-subtitle-1 font-weight-bold mb-1">{{ verdictTitle }}</p>
           <p class="mb-0 text-body-2">
             <template v-if="decision.mustDeclare">
@@ -141,24 +141,22 @@
         importan a alguien que cruza con plata.
       </p>
 
-      <div class="table-wrap">
-        <table class="cu-mobile-cards changes-table">
-          <thead>
-            <tr>
-              <th scope="col">Qué</th>
-              <th scope="col">Antes (texto de 2017)</th>
-              <th scope="col">Ahora (texto vigente)</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="change in CHANGES_2026" :key="change.aspect">
-              <td data-label="Qué" class="font-weight-bold">{{ change.aspect }}</td>
-              <td data-label="Antes">{{ change.before }}</td>
-              <td data-label="Ahora">{{ change.after }}</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
+      <VTable class="cu-mobile-cards changes-table">
+        <thead>
+          <tr>
+            <th scope="col">Qué</th>
+            <th scope="col">Antes (texto de 2017)</th>
+            <th scope="col">Ahora (texto vigente)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr v-for="change in CHANGES_2026" :key="change.aspect">
+            <td data-label="Qué" class="font-weight-bold">{{ change.aspect }}</td>
+            <td data-label="Antes">{{ change.before }}</td>
+            <td data-label="Ahora">{{ change.after }}</td>
+          </tr>
+        </tbody>
+      </VTable>
     </section>
 
     <!-- FAQ -->
@@ -424,23 +422,11 @@ useHead(() => ({
   font-size: 0.9rem;
   line-height: 1.6;
 }
-.table-wrap {
-  overflow-x: auto;
-}
-.changes-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 0.875rem;
-}
 .changes-table th,
 .changes-table td {
-  text-align: left;
   vertical-align: top;
-  padding: 10px 12px;
-  border-bottom: 1px solid rgba(var(--v-border-color), 0.14);
 }
 .changes-table th {
-  font-weight: 800;
   white-space: nowrap;
 }
 .faq-panels {

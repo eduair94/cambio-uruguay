@@ -403,6 +403,6 @@ useHead(() => ({
 }
 .benchmark {
   border: 1px solid rgba(var(--v-border-color), 0.12);
-  border-radius: 10px;
+  border-radius: 12px;
 }
 </style>

@@ -157,48 +157,46 @@
           «se agota a los». Leído a mano el {{ dateText(MERCADO_PAGO_PROMOS_REVIEWED) }}; cada fila
           enlaza los términos oficiales.
         </p>
-        <div class="table-scroll">
-          <table class="cmp cu-mobile-cards">
-            <thead>
-              <tr>
-                <th>Marca</th>
-                <th class="num">Descuento</th>
-                <th class="num">Tope</th>
-                <th class="num">Se agota a los</th>
-                <th>Vigencia</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr v-for="promo in mpPromos" :key="promo.campaignId">
-                <td data-label="Marca">
-                  <a :href="promo.termsUrl" target="_blank" rel="noopener nofollow">
-                    {{ promo.brandLabel }}
-                  </a>
-                  <span v-if="promo.days" class="d-block text-caption text-medium-emphasis">
-                    {{ promo.days }}
-                  </span>
-                </td>
-                <td data-label="Descuento" class="num">
-                  {{ promo.percent === null ? 'sin dato' : `${promo.percent} %` }}
-                </td>
-                <td data-label="Tope" class="num">
-                  {{ promo.capUyu === null ? 'sin tope declarado' : formatUYU(promo.capUyu, 0) }}
-                  <span v-if="promo.capPeriod" class="text-caption text-medium-emphasis">
-                    {{ promo.capPeriod === 'mes' ? '/mes' : '/campaña' }}
-                  </span>
-                </td>
-                <td data-label="Se agota a los" class="num">
-                  {{
-                    mercadoPagoSaturation(promo) === null
-                      ? '—'
-                      : formatUYU(mercadoPagoSaturation(promo)!, 0)
-                  }}
-                </td>
-                <td data-label="Vigencia">{{ mpValidity(promo) }}</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
+        <VTable class="cmp cu-mobile-cards">
+          <thead>
+            <tr>
+              <th>Marca</th>
+              <th class="num">Descuento</th>
+              <th class="num">Tope</th>
+              <th class="num">Se agota a los</th>
+              <th>Vigencia</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="promo in mpPromos" :key="promo.campaignId">
+              <td data-label="Marca">
+                <a :href="promo.termsUrl" target="_blank" rel="noopener nofollow">
+                  {{ promo.brandLabel }}
+                </a>
+                <span v-if="promo.days" class="d-block text-caption text-medium-emphasis">
+                  {{ promo.days }}
+                </span>
+              </td>
+              <td data-label="Descuento" class="num">
+                {{ promo.percent === null ? 'sin dato' : `${promo.percent} %` }}
+              </td>
+              <td data-label="Tope" class="num">
+                {{ promo.capUyu === null ? 'sin tope declarado' : formatUYU(promo.capUyu, 0) }}
+                <span v-if="promo.capPeriod" class="text-caption text-medium-emphasis">
+                  {{ promo.capPeriod === 'mes' ? '/mes' : '/campaña' }}
+                </span>
+              </td>
+              <td data-label="Se agota a los" class="num">
+                {{
+                  mercadoPagoSaturation(promo) === null
+                    ? '—'
+                    : formatUYU(mercadoPagoSaturation(promo)!, 0)
+                }}
+              </td>
+              <td data-label="Vigencia">{{ mpValidity(promo) }}</td>
+            </tr>
+          </tbody>
+        </VTable>
         <ul v-if="mpCaveats.length" class="mp-caveats mt-3">
           <li v-for="(c, i) in mpCaveats" :key="i" class="text-body-2 mb-1">{{ c }}</li>
         </ul>
@@ -212,38 +210,36 @@
           Cobertura contada del mismo mapa. No mide cuánto ahorrás: mide en cuántas marcas y locales
           tenés beneficio, que es lo único que el catálogo permite comparar sin inventar.
         </p>
-        <div class="table-scroll">
-          <table class="cmp cu-mobile-cards">
-            <thead>
-              <tr>
-                <th>Emisor</th>
-                <th class="num">Marcas</th>
-                <th class="num">Locales</th>
-                <th class="num">Con débito</th>
-                <th class="num">Exclusivas</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr
-                v-for="row in comparison"
-                :key="row.bankId"
-                :class="{ self: row.bankId === bank?.id }"
-              >
-                <td data-label="Emisor">
-                  <NuxtLink v-if="row.to" :to="row.to">{{ row.name }}</NuxtLink>
-                  <span v-else>{{ row.name }}</span>
-                  <VChip v-if="row.bankId === bank?.id" size="x-small" variant="tonal" class="ml-1">
-                    esta página
-                  </VChip>
-                </td>
-                <td class="num" data-label="Marcas">{{ fmt(row.brands) }}</td>
-                <td class="num" data-label="Locales">{{ fmt(row.locations) }}</td>
-                <td class="num" data-label="Con débito">{{ fmt(row.debit) }}</td>
-                <td class="num" data-label="Exclusivas">{{ fmt(row.exclusive) }}</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
+        <VTable class="cmp cu-mobile-cards">
+          <thead>
+            <tr>
+              <th>Emisor</th>
+              <th class="num">Marcas</th>
+              <th class="num">Locales</th>
+              <th class="num">Con débito</th>
+              <th class="num">Exclusivas</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr
+              v-for="row in comparison"
+              :key="row.bankId"
+              :class="{ self: row.bankId === bank?.id }"
+            >
+              <td data-label="Emisor">
+                <NuxtLink v-if="row.to" :to="row.to">{{ row.name }}</NuxtLink>
+                <span v-else>{{ row.name }}</span>
+                <VChip v-if="row.bankId === bank?.id" size="x-small" variant="tonal" class="ml-1">
+                  esta página
+                </VChip>
+              </td>
+              <td class="num" data-label="Marcas">{{ fmt(row.brands) }}</td>
+              <td class="num" data-label="Locales">{{ fmt(row.locations) }}</td>
+              <td class="num" data-label="Con débito">{{ fmt(row.debit) }}</td>
+              <td class="num" data-label="Exclusivas">{{ fmt(row.exclusive) }}</td>
+            </tr>
+          </tbody>
+        </VTable>
         <p class="text-caption text-medium-emphasis mt-2 mb-0">
           "Exclusivas" son las marcas que ningún otro emisor del mapa descuenta: es lo que realmente
           suma agregar esa tarjeta a las que ya tenés.
@@ -667,20 +663,6 @@ useHead(() => ({
 .mp-caveats {
   padding-left: 1.1rem;
   color: rgba(var(--v-theme-on-surface), 0.8);
-}
-.table-scroll {
-  overflow-x: auto;
-}
-.cmp {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 0.875rem;
-}
-.cmp th,
-.cmp td {
-  padding: 8px 10px;
-  border-bottom: 1px solid rgba(var(--v-theme-on-surface), 0.12);
-  text-align: left;
 }
 .cmp .num {
   text-align: right;

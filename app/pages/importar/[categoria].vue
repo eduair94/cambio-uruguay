@@ -98,35 +98,33 @@
           <!-- Tributo por tributo -->
           <section class="mb-8">
             <h2 class="text-h6 font-weight-bold mb-3">Impuestos, uno por uno</h2>
-            <div class="table-scroll">
-              <table class="category-table cu-mobile-cards">
-                <thead>
-                  <tr>
-                    <th>Tributo</th>
-                    <th>Esta categoría</th>
-                    <th>Por qué</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr v-for="line in category.taxes" :key="line.concept">
-                    <td>{{ line.concept }}</td>
-                    <td data-label="Esta categoría" class="font-weight-bold">{{ line.value }}</td>
-                    <td data-label="Por qué">
-                      {{ line.detail }}
-                      <a
-                        v-if="line.source"
-                        :href="line.source.url"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        class="category-link"
-                      >
-                        {{ line.source.label }}
-                      </a>
-                    </td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
+            <VTable class="category-table cu-mobile-cards">
+              <thead>
+                <tr>
+                  <th>Tributo</th>
+                  <th>Esta categoría</th>
+                  <th>Por qué</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-for="line in category.taxes" :key="line.concept">
+                  <td>{{ line.concept }}</td>
+                  <td data-label="Esta categoría" class="font-weight-bold">{{ line.value }}</td>
+                  <td data-label="Por qué">
+                    {{ line.detail }}
+                    <a
+                      v-if="line.source"
+                      :href="line.source.url"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="category-link"
+                    >
+                      {{ line.source.label }}
+                    </a>
+                  </td>
+                </tr>
+              </tbody>
+            </VTable>
           </section>
 
           <!-- Beneficios -->
@@ -552,30 +550,9 @@ useHead({
   background: rgba(var(--v-theme-on-surface), 0.03);
 }
 
-.table-scroll {
-  overflow-x: auto;
-}
-
-.category-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 0.9rem;
-}
-
 .category-table th,
 .category-table td {
-  padding: 10px 12px;
-  border-bottom: 1px solid rgba(var(--v-border-color), 0.12);
-  text-align: left;
   vertical-align: top;
-}
-
-.category-table thead th {
-  font-weight: 700;
-  font-size: 0.78rem;
-  text-transform: uppercase;
-  letter-spacing: 0.03em;
-  color: rgba(var(--v-theme-on-surface), 0.6);
 }
 
 .category-table tbody td:first-child {

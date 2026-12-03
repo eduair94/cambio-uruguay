@@ -14,9 +14,18 @@ import pt from '../../i18n/locales/json/pt.json'
  * ("se vende desde $40.63" en la página inglesa) y decía "Datos del BCU" cuando las cifras son las
  * pizarras de las casas. Se mide con cifras de tres dígitos enteros, el peor caso plausible, como
  * el título en `seoTitleBudget.test.ts`.
+ *
+ * 160 → 155 el 2026-12-02. El 160 nació acá porque este archivo fue el primero que midió una
+ * descripción y eligió su propio número; los cinco pozos que vinieron después miden contra 155, y
+ * entre ellos `seoDescriptionI18n.test.ts`, que mide la OTRA descripción de ESTA MISMA página (la
+ * de respaldo, `seo.homeDescription`). Dos presupuestos distintos para las dos descripciones de la
+ * home no describen nada del SERP: describen el orden en que se escribieron los tests. Con el 160
+ * esta plantilla pasaba a 156/156/157, o sea que el renglón que Google publica se cortaba en los
+ * tres idiomas y ningún test lo decía. Queda en 147/152/146 sin perder ni las dos cifras del día,
+ * ni el conteo de casas, ni las otras tres monedas.
  */
 const SAMPLE = { sell: '140,65', buy: '140,00', count: 45 }
-const MAX_DESCRIPTION = 160
+const MAX_DESCRIPTION = 155
 
 const LOCALES = [
   ['es', es, '$140,65'],

@@ -116,10 +116,14 @@
             <dt>Beneficio fijo</dt>
             <dd>{{ p.beneficioFijo }}</dd>
           </dl>
-          <p class="np-warn text-body-2">
-            <VIcon size="18" color="warning" aria-hidden="true">mdi-alert-circle-outline</VIcon>
-            <span><strong>Ojo:</strong> {{ p.ojo }}</span>
-          </p>
+          <VAlert
+            type="warning"
+            icon="mdi-alert-circle-outline"
+            density="compact"
+            class="np-warn text-body-2"
+          >
+            <strong>Ojo:</strong> {{ p.ojo }}
+          </VAlert>
           <p class="np-source text-caption">
             Fuente:
             <a :href="p.sourceUrl" target="_blank" rel="noopener noreferrer nofollow">{{
@@ -608,18 +612,8 @@ useHead({
   gap: 12px;
 }
 .np-warn {
-  display: flex;
-  align-items: flex-start;
-  gap: 8px;
   margin: 12px 0 0;
-  padding: 10px 12px;
-  border-radius: 8px;
-  background: rgba(var(--v-theme-warning), 0.08);
   line-height: 1.55;
-}
-.np-warn .v-icon {
-  margin-top: 2px;
-  flex-shrink: 0;
 }
 .np-source {
   margin: 12px 0 0;

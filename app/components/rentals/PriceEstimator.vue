@@ -342,7 +342,7 @@ FORM: Inline estimator within the rental analysis page, with a responsive compar
           />
           <p class="rent-estimator__small">{{ t('comparableReading') }}</p>
         </div>
-        <table class="cu-mobile-cards rent-estimator__table">
+        <VTable class="cu-mobile-cards rent-estimator__table">
           <caption class="rent-estimator__sr-only">
             {{
               t('comparableTitle')
@@ -402,7 +402,7 @@ FORM: Inline estimator within the rental analysis page, with a responsive compar
               </td>
             </tr>
           </tbody>
-        </table>
+        </VTable>
         <VBtn
           v-if="result.comparables.length > INITIAL_COMPARABLES"
           variant="text"
@@ -1007,19 +1007,14 @@ onBeforeUnmount(() => {
   margin: 0 0 4px;
 }
 .rent-estimator__table {
-  width: 100%;
-  table-layout: fixed;
-  border-collapse: collapse;
   margin-top: 14px;
-  font-size: 0.8125rem;
-  line-height: 1.5;
+}
+.rent-estimator__table :deep(table) {
+  table-layout: fixed;
 }
 .rent-estimator__table th,
 .rent-estimator__table td {
-  padding: 14px 10px;
-  text-align: left;
   vertical-align: top;
-  border-bottom: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
   overflow-wrap: anywhere;
 }
 .rent-estimator__table th:first-child {
@@ -1087,7 +1082,7 @@ onBeforeUnmount(() => {
   .rent-estimator__range dd {
     font-size: 1rem;
   }
-  .rent-estimator__table {
+  .rent-estimator__table :deep(table) {
     table-layout: auto;
   }
   .rent-estimator__table td {

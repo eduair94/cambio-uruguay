@@ -24,13 +24,7 @@
       </div>
     </header>
 
-    <VAlert
-      type="warning"
-      variant="tonal"
-      border="start"
-      class="mb-8"
-      icon="mdi-timer-alert-outline"
-    >
+    <VAlert type="warning" variant="tonal" class="mb-8" icon="mdi-timer-alert-outline">
       <strong>Si el problema es esta noche, no empieces por un contrato.</strong> Primero asegurá un
       lugar seguro con los canales de emergencia de abajo. La búsqueda permanente puede empezar en
       paralelo, sin pagar señas por desesperación.
@@ -203,7 +197,7 @@
 
       <!-- El directorio propio va ANTES de los portales: es lo que evita abrir los tres y
            encontrar el mismo apartamento repetido. -->
-      <VAlert type="success" variant="tonal" density="comfortable" class="mb-5" border="start">
+      <VAlert type="success" variant="tonal" density="comfortable" class="mb-5">
         <strong>Buscá los tres de una sola vez:</strong> en
         <NuxtLink :to="localePath('/alquileres-uruguay')">alquileres en Uruguay</NuxtLink>
         reunimos lo publicado en estos portales y unificamos el mismo inmueble cuando aparece en
@@ -266,7 +260,7 @@
         </div>
       </div>
 
-      <VAlert type="error" variant="tonal" density="comfortable" class="mb-8" border="start">
+      <VAlert type="error" variant="tonal" density="comfortable" class="mb-8">
         <strong>Regla que no cambia según el canal:</strong> los grupos abiertos concentran estafas.
         Difundí tu búsqueda donde quieras, pero nunca envíes seña, reserva ni depósito antes de ver
         el lugar en persona y confirmar quién alquila.
@@ -965,7 +959,7 @@ useHead(() => ({
   grid-template-columns: repeat(3, 1fr);
 }
 .route-step {
-  border-left: 3px solid rgb(var(--v-theme-primary));
+  border-left: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
   padding: 4px 16px;
 }
 .route-step span {

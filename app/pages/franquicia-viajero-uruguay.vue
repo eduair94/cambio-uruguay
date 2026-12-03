@@ -64,7 +64,7 @@
           </VCol>
         </VRow>
 
-        <VAlert :type="verdictTone" variant="tonal" class="mt-4" :icon="verdictIcon" border="start">
+        <VAlert :type="verdictTone" variant="tonal" class="mt-4" :icon="verdictIcon">
           <p class="text-subtitle-1 font-weight-bold mb-1">{{ verdictTitle }}</p>
           <p class="mb-0 text-body-2">
             Franquicia: <strong>US$ {{ decision.franchiseUsd }}</strong>

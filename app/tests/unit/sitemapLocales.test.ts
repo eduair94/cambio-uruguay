@@ -60,12 +60,12 @@ describe('sitemap locale filter', () => {
   it('adds no machine translation for a path whose Spanish entry is absent', () => {
     const urls = keepCanonicalLocales([{ loc: '/mapa' }], {
       pages: new Map([
-        ['/mapa', ['fr']],
-        ['/guias/ausente', ['en', 'fr']],
+        ['/mapa', ['pt']],
+        ['/guias/ausente', ['en', 'fr', 'pt']],
       ]),
       isEmbargoed: () => false,
     })
-    expect(urls.map(url => url.loc)).toEqual(['/mapa', '/fr/mapa'])
+    expect(urls.map(url => url.loc)).toEqual(['/mapa', '/pt/mapa'])
   })
 
   it('passes Spanish entries without alternates and entries without a loc through', () => {

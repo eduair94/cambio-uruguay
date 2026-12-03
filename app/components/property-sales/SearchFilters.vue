@@ -117,113 +117,129 @@
           </div>
           <p>{{ t('priceHint') }}</p>
         </fieldset>
+        <!--
+          En el diálogo, «Características» es un panel de Vuetify (DESIGN.md, «Collapsibles»), como
+          en alquileres y en oportunidades; en la columna del escritorio, los campos a la vista. Un
+          solo juego de campos para los dos: cambia sólo lo que los envuelve.
+        -->
         <component
-          :is="mobile ? 'details' : 'div'"
+          :is="mobile ? VExpansionPanels : 'div'"
           class="sale-search__advanced"
-          :open="advancedOpen"
-          @toggle="advancedOpen = ($event.target as HTMLDetailsElement).open"
+          v-bind="advancedPanelsProps"
         >
-          <summary v-if="mobile">{{ t('features') }}</summary>
-          <fieldset>
-            <legend v-if="!mobile">{{ t('features') }}</legend>
-            <VSelect
-              v-model="draft.bathrooms"
-              :items="bathroomItems"
-              :label="t('bathroomsMin')"
-              v-bind="field"
-            />
-            <VCheckbox
-              v-for="key in checks"
-              :key="key"
-              v-model="draft[key]"
-              :label="t(key)"
-              density="compact"
-              hide-details
-            />
-            <VSelect
-              v-model="draft.amenity"
-              :items="[
-                { title: t('any'), value: '' },
-                ...PROPERTY_SALES_AMENITIES.map(value => ({ title: t(value), value })),
-              ]"
-              :label="t('amenity')"
-              v-bind="field"
-            />
-          </fieldset>
-          <fieldset>
-            <legend>{{ t('area') }}</legend>
-            <VSelect
-              v-model="draft.areaBasis"
-              :items="
-                ['built', 'total', 'land', 'reported'].map(value => ({ title: t(value), value }))
-              "
-              :label="t('areaBasis')"
-              v-bind="field"
-            />
-            <div class="sale-search__pair">
-              <VTextField
-                v-model="draft.minArea"
-                name="minArea"
-                :label="t('minArea')"
-                :error="invalidFields.includes('minArea')"
-                :aria-describedby="
-                  invalidFields.includes('minArea') ? 'sale-filter-error' : undefined
-                "
-                type="number"
-                min="0"
-                step="any"
-                inputmode="decimal"
-                v-bind="field"
-              />
-              <VTextField
-                v-model="draft.maxArea"
-                name="maxArea"
-                :label="t('maxArea')"
-                :error="invalidFields.includes('maxArea')"
-                :aria-describedby="
-                  invalidFields.includes('maxArea') ? 'sale-filter-error' : undefined
-                "
-                type="number"
-                min="0"
-                step="any"
-                inputmode="decimal"
-                v-bind="field"
-              />
-            </div>
-            <p>{{ t('areaHint') }}</p>
-          </fieldset>
-          <fieldset>
-            <legend>{{ t('source') }}</legend>
-            <VCheckbox v-model="draft.owner" :label="t('owner')" hide-details color="primary" />
-            <VSelect
-              v-model="draft.source"
-              :items="[
-                { title: t('all'), value: 'all' },
-                ...facets.sources.map(item => ({
-                  title: propertySaleSourceName(item.value),
-                  value: item.value,
-                })),
-              ]"
-              :label="t('source')"
-              v-bind="field"
-            />
-            <VAutocomplete
-              v-model="draft.seller"
-              :items="facetItems('sellers')"
-              :label="t('seller')"
-              v-bind="field"
-              clearable
-            />
-            <VSelect
-              v-model="draft.recent"
-              :items="[
-                { title: t('all'), value: 'all' },
-                ...['1', '3', '7'].map(value => ({ title: t(`recent${value}`), value })),
-              ]"
-              :label="t('recent')"
-              v-bind="field"
-            />
-          </fieldset>
+          <component :is="mobile ? VExpansionPanel : 'div'" v-bind="advancedPanelProps">
+            <VExpansionPanelTitle v-if="mobile" data-testid="sale-advanced-toggle">
+              {{ t('features') }}
+            </VExpansionPanelTitle>
+            <component
+              :is="mobile ? VExpansionPanelText : 'div'"
+              class="sale-search__advanced-fields"
+            >
+              <fieldset>
+                <legend v-if="!mobile">{{ t('features') }}</legend>
+                <VSelect
+                  v-model="draft.bathrooms"
+                  :items="bathroomItems"
+                  :label="t('bathroomsMin')"
+                  v-bind="field"
+                />
+                <VCheckbox
+                  v-for="key in checks"
+                  :key="key"
+                  v-model="draft[key]"
+                  :label="t(key)"
+                  density="compact"
+                  hide-details
+                />
+                <VSelect
+                  v-model="draft.amenity"
+                  :items="[
+                    { title: t('any'), value: '' },
+                    ...PROPERTY_SALES_AMENITIES.map(value => ({ title: t(value), value })),
+                  ]"
+                  :label="t('amenity')"
+                  v-bind="field"
+                />
+              </fieldset>
+              <fieldset>
+                <legend>{{ t('area') }}</legend>
+                <VSelect
+                  v-model="draft.areaBasis"
+                  :items="
+                    ['built', 'total', 'land', 'reported'].map(value => ({
+                      title: t(value),
+                      value,
+                    }))
+                  "
+                  :label="t('areaBasis')"
+                  v-bind="field"
+                />
+                <div class="sale-search__pair">
+                  <VTextField
+                    v-model="draft.minArea"
+                    name="minArea"
+                    :label="t('minArea')"
+                    :error="invalidFields.includes('minArea')"
+                    :aria-describedby="
+                      invalidFields.includes('minArea') ? 'sale-filter-error' : undefined
+                    "
+                    type="number"
+                    min="0"
+                    step="any"
+                    inputmode="decimal"
+                    v-bind="field"
+                  />
+                  <VTextField
+                    v-model="draft.maxArea"
+                    name="maxArea"
+                    :label="t('maxArea')"
+                    :error="invalidFields.includes('maxArea')"
+                    :aria-describedby="
+                      invalidFields.includes('maxArea') ? 'sale-filter-error' : undefined
+                    "
+                    type="number"
+                    min="0"
+                    step="any"
+                    inputmode="decimal"
+                    v-bind="field"
+                  />
+                </div>
+                <p>{{ t('areaHint') }}</p>
+              </fieldset>
+              <fieldset>
+                <legend>{{ t('source') }}</legend>
+                <VCheckbox v-model="draft.owner" :label="t('owner')" hide-details color="primary" />
+                <VSelect
+                  v-model="draft.source"
+                  :items="[
+                    { title: t('all'), value: 'all' },
+                    ...facets.sources.map(item => ({
+                      title: propertySaleSourceName(item.value),
+                      value: item.value,
+                    })),
+                  ]"
+                  :label="t('source')"
+                  v-bind="field"
+                />
+                <VAutocomplete
+                  v-model="draft.seller"
+                  :items="facetItems('sellers')"
+                  :label="t('seller')"
+                  v-bind="field"
+                  clearable
+                />
+                <VSelect
+                  v-model="draft.recent"
+                  :items="[
+                    { title: t('all'), value: 'all' },
+                    ...['1', '3', '7'].map(value => ({ title: t(`recent${value}`), value })),
+                  ]"
+                  :label="t('recent')"
+                  v-bind="field"
+                />
+              </fieldset>
+            </component>
+          </component>
         </component>
       </div>
       <footer>
@@ -239,7 +255,13 @@
   </component>
 </template>
 <script setup lang="ts">
-import { VAutocomplete, VDialog } from 'vuetify/components'
+import {
+  VAutocomplete,
+  VDialog,
+  VExpansionPanel,
+  VExpansionPanels,
+  VExpansionPanelText,
+} from 'vuetify/components'
 import {
   normalizePropertySalesQuery,
   PROPERTY_SALES_AMENITIES,
@@ -273,6 +295,19 @@ const invalid = ref<'number' | 'price' | 'area' | null>(null)
 const amountFields = ['minPrice', 'maxPrice', 'minArea', 'maxArea'] as const
 const invalidFields = ref<(typeof amountFields)[number][]>([])
 const advancedOpen = ref(false)
+// Sólo en el diálogo hay panel: en el escritorio los envoltorios son <div> sin propiedades.
+// `eager` deja los campos en el DOM con el panel cerrado, como los dejaba el <details>.
+const advancedPanelsProps = computed(() =>
+  props.mobile
+    ? {
+        modelValue: advancedOpen.value ? 'advanced' : null,
+        'onUpdate:modelValue': (value: unknown) => {
+          advancedOpen.value = value === 'advanced'
+        },
+      }
+    : {}
+)
+const advancedPanelProps = computed(() => (props.mobile ? { value: 'advanced', eager: true } : {}))
 const viewportHeight = ref('100dvh')
 const viewportTop = ref('0px')
 const bedroomItems = computed(() => [
@@ -416,7 +451,7 @@ onBeforeUnmount(() => {
 <style scoped>
 .sale-search {
   border: 1px solid rgba(var(--v-theme-on-surface), 0.14);
-  border-radius: 14px;
+  border-radius: 12px;
   background: rgb(var(--v-theme-surface));
   color: rgb(var(--v-theme-on-surface));
   overflow: hidden;
@@ -448,26 +483,17 @@ onBeforeUnmount(() => {
 .sale-search__body > .v-input {
   flex: 0 0 auto;
 }
-.sale-search__advanced {
+.sale-search__advanced-fields {
   display: flex;
   flex-direction: column;
   gap: 24px;
 }
-.sale-search--mobile .sale-search__advanced {
+/* En el diálogo los grupos van dentro del panel, que los envuelve en su propio `__wrapper`:
+   la separación la pone cada grupo, menos el primero, que ya tiene el relleno del panel. */
+.sale-search--mobile .sale-search__advanced-fields {
   display: block;
 }
-.sale-search__advanced > summary {
-  min-height: 44px;
-  padding-block: 10px;
-  font-weight: 700;
-  color: rgb(var(--v-theme-link));
-  cursor: pointer;
-}
-.sale-search__advanced > summary:focus-visible {
-  outline: 2px solid rgb(var(--v-theme-link));
-  outline-offset: 2px;
-}
-.sale-search--mobile .sale-search__advanced fieldset {
+.sale-search--mobile .sale-search__advanced fieldset + fieldset {
   margin-top: 16px;
 }
 .sale-search fieldset {

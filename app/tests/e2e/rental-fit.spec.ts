@@ -257,6 +257,17 @@ async function select(page: Page, scope: Locator, label: string, option: string)
     .filter({ has: scope.page().getByLabel(label, { exact: true }) })
     .locator('.v-field__append-inner')
     .click()
+  // When its opening transition ends the menu focuses the selected row and scrolls the list to it
+  // (Vuetify 4.2 VSelect `onAfterEnter` → `focusItem`). The department starts on "Todo Uruguay", so
+  // a pick made before that jump loses the row it was about to click: Montevideo, the 11th of 20,
+  // is unmounted when the list returns to the top. Wait for that focus, the menu's own signal that
+  // it finished opening (only when a row is selected: otherwise the menu moves nothing).
+  const listbox = page.locator('.v-overlay--active [role="listbox"]').last()
+  await expect(listbox).toBeVisible()
+  if (await listbox.locator('[role="option"][aria-selected="true"]').count())
+    await expect
+      .poll(() => listbox.evaluate(element => element.contains(document.activeElement)))
+      .toBe(true)
   await pickOption(page, option)
 }
 async function confirmAddress(place: Locator) {

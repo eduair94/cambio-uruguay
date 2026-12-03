@@ -4,12 +4,23 @@
 // donde están los proxies del VPS: el VPS ya no habla con Prex (PREX_PUSH=1) y
 // este script es el único que lo hace. No ejecuta transferencias.
 //
-// Uso: node push.mjs  (Task Scheduler, cada 5 minutos)
+// Uso: node push.mjs            (Task Scheduler `PrexPush`, cada 30 minutos)
+//      node push.mjs pausa [min] (deja libre la cuenta para el celular; 60 por defecto)
+//      node push.mjs seguir      (levanta la pausa)
 // Variables en prex-casa.env junto al script:
 //   PREX_LOGIN_USER, PREX_LOGIN_PASSWORD  credenciales
 //   PUSH_URL                              https://api.cambio-uruguay.com/rates/prex
 //   API_ADMIN_TOKEN                       token de admin de la API
 //   PREX_EMAIL_CODE_URL                   lector del buzón (fallback de autorización)
+//   PREX_PHONE_GRACE_MIN                  pausa tras un login del celular (60)
+//
+// La cuenta es la del dueño, que también usa la app en el celular. Un login del
+// celular revoca el refresh_token de este script; hasta el 2/12/2026 el script
+// contestaba con un login propio en la corrida siguiente (5 min después), y ese
+// login sacaba al celular: la app no se podía usar. Ahora un refresh rechazado
+// se lee como "el dueño entró desde el celular" y el script no vuelve a iniciar
+// sesión hasta que pasa la pausa. Un corte de red o un 5xx tampoco dispara un
+// login: sólo se saltea la corrida.
 import fs from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
@@ -17,11 +28,28 @@ import crypto from "node:crypto";
 const DIR = path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, "$1"));
 const ENV_FILE = path.join(DIR, "prex-casa.env");
 const TOKEN_FILE = path.join(DIR, "tokens.json");
+const STATE_FILE = path.join(DIR, "state.json");
 const LOG_FILE = path.join(DIR, "push.log");
 
 for (const line of fs.existsSync(ENV_FILE) ? fs.readFileSync(ENV_FILE, "utf8").split(/\r?\n/) : []) {
   const m = /^([A-Z0-9_]+)=(.*)$/.exec(line.trim());
   if (m) process.env[m[1]] ??= m[2].replace(/^['"]|['"]$/g, "");
+}
+
+const GRACE_MIN = Number(process.env.PREX_PHONE_GRACE_MIN) > 0 ? Number(process.env.PREX_PHONE_GRACE_MIN) : 60;
+
+function readState() {
+  try {
+    return JSON.parse(fs.readFileSync(STATE_FILE, "utf8")) || {};
+  } catch {
+    return {};
+  }
+}
+
+function pauseFor(minutes, reason) {
+  const until = new Date(Date.now() + minutes * 60_000).toISOString();
+  fs.writeFileSync(STATE_FILE, JSON.stringify({ pausedUntil: until, reason }));
+  return until;
 }
 
 const API_UY = "https://app-api.prexcard.com";
@@ -119,28 +147,58 @@ async function login() {
   return null;
 }
 
+// Devuelve { token } o { skip: motivo }. Sólo hace login cuando no hay refresh
+// guardado: un refresh rechazado deja la cuenta al celular (pausa) y borra el
+// refresh, así el login llega recién en la primera corrida después de la pausa.
 async function token() {
   const saved = fs.existsSync(TOKEN_FILE) ? JSON.parse(fs.readFileSync(TOKEN_FILE, "utf8")) : null;
   if (saved?.refresh) {
-    const r = await request(`${API_UY}/access-tokens`, { method: "POST", body: { refresh_token: saved.refresh } }).catch(() => null);
-    if (r) {
-      const d = await body(r, AES_UY, false).catch(() => null);
-      if (r.status >= 200 && r.status < 300 && d?.access_token) {
-        fs.writeFileSync(TOKEN_FILE, JSON.stringify({ refresh: d.refresh_token ?? saved.refresh }));
-        return d.access_token;
-      }
+    let r;
+    try {
+      r = await request(`${API_UY}/access-tokens`, { method: "POST", body: { refresh_token: saved.refresh } });
+    } catch (e) {
+      return { skip: `refresh sin respuesta (${e.message}); sin login esta vez` };
     }
+    const d = await body(r, AES_UY, false).catch(() => null);
+    if (r.status >= 200 && r.status < 300 && d?.access_token) {
+      fs.writeFileSync(TOKEN_FILE, JSON.stringify({ refresh: d.refresh_token ?? saved.refresh }));
+      return { token: d.access_token };
+    }
+    if (r.status >= 500 || r.status === 429) return { skip: `refresh ${r.status}; sin login esta vez` };
+    fs.writeFileSync(TOKEN_FILE, JSON.stringify({}));
+    const until = pauseFor(GRACE_MIN, `refresh ${r.status}`);
+    return { skip: `refresh ${r.status}: sesión revocada (¿login del celular?); sin login hasta ${until}` };
   }
   const d = await login();
   if (d) fs.writeFileSync(TOKEN_FILE, JSON.stringify({ refresh: d.refresh_token }));
-  return d?.access_token ?? null;
+  return d?.access_token ? { token: d.access_token } : { skip: "sin sesión (login/autorización falló)" };
 }
 
 async function main() {
   const at = new Date().toISOString();
   const log = (m) => fs.appendFileSync(LOG_FILE, `[${at}] ${m}\n`);
-  const t = await token();
-  if (!t) return log("sin sesión (login/autorización falló)");
+
+  const [cmd, arg] = process.argv.slice(2);
+  if (cmd === "pausa") {
+    const min = Number(arg) > 0 ? Number(arg) : GRACE_MIN;
+    const until = pauseFor(min, "manual");
+    console.log(`pausa hasta ${until}`);
+    return log(`pausa manual hasta ${until}`);
+  }
+  if (cmd === "seguir") {
+    fs.rmSync(STATE_FILE, { force: true });
+    console.log("pausa levantada");
+    return log("pausa levantada");
+  }
+
+  const state = readState();
+  if (state.pausedUntil && Date.parse(state.pausedUntil) > Date.now()) {
+    return log(`en pausa hasta ${state.pausedUntil} (${state.reason || "?"})`);
+  }
+
+  const session = await token();
+  if (!session.token) return log(session.skip);
+  const t = session.token;
 
   const home = await request(`${API_UY}/home`, { token: t });
   const user = await body(home, AES_UY, false);

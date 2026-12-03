@@ -373,22 +373,20 @@
     <section class="mb-12">
       <h2 class="text-h5 font-weight-bold mb-2">Lo que dice el aviso y lo que significa</h2>
       <p class="text-body-1 cardebt-prose mb-5">Seis frases que suenan a garantía y no lo son.</p>
-      <div class="table-scroll">
-        <table class="cardebt-table cu-mobile-cards">
-          <thead>
-            <tr>
-              <th>Dice</th>
-              <th>Significa</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="trap in LISTING_TRAPS" :key="trap.phrase">
-              <td class="font-weight-medium">{{ trap.phrase }}</td>
-              <td data-label="Significa">{{ trap.reality }}</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
+      <VTable class="cardebt-table cu-mobile-cards">
+        <thead>
+          <tr>
+            <th>Dice</th>
+            <th>Significa</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr v-for="trap in LISTING_TRAPS" :key="trap.phrase">
+            <td class="font-weight-medium">{{ trap.phrase }}</td>
+            <td data-label="Significa">{{ trap.reality }}</td>
+          </tr>
+        </tbody>
+      </VTable>
     </section>
 
     <!-- 7. Mitos -->
@@ -712,32 +710,16 @@ useHead(() => ({
   margin-bottom: 0.5rem;
 }
 
-.table-scroll {
-  overflow-x: auto;
-}
-
-.cardebt-table {
-  width: 100%;
-  border-collapse: collapse;
-}
 .cardebt-table th,
 .cardebt-table td {
-  text-align: left;
-  padding: 12px 14px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.09);
   vertical-align: top;
 }
-.v-theme--light .cardebt-table th,
-.v-theme--light .cardebt-table td {
-  border-bottom-color: rgba(0, 0, 0, 0.1);
-}
 .cardebt-table th {
-  font-weight: 700;
   white-space: nowrap;
 }
 
 .cardebt-total-row td {
-  border-top: 2px solid rgba(var(--v-theme-primary), 0.45);
+  border-top: 2px solid rgba(var(--v-border-color), 0.3);
 }
 
 .sources-list {

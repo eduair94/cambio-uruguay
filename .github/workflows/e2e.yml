@@ -19,6 +19,17 @@ on:
     # 09:40 UTC — after the morning scrape cron has refreshed the rates.
     - cron: '40 9 * * *'
   workflow_dispatch:
+    inputs:
+      spec:
+        # Para mirar una sola cosa sin esperar la suite entera (25 min): la auditoría de tablas
+        # después de un barrido, por ejemplo. El reporte se sube siempre en ese caso.
+        description: 'Un solo spec, relativo a app/ (tests/e2e/table-audit.spec.ts). Vacío: la suite entera.'
+        required: false
+        default: ''
+      shots:
+        description: 'Auditoría de tablas: guardar una captura de cada tabla a 360 y 1280 px.'
+        type: boolean
+        default: false
 
 concurrency:
   group: e2e-${{ github.ref }}
@@ -58,11 +69,19 @@ jobs:
         env:
           NODE_OPTIONS: --max-old-space-size=12288
       - name: Run e2e suite
-        run: npm run test:e2e
+        # El spec llega por el entorno y entre comillas, nunca interpolado en el comando.
+        run: |
+          if [ -n "$E2E_SPEC" ]; then
+            npx playwright test "$E2E_SPEC"
+          else
+            npm run test:e2e
+          fi
         env:
           E2E_PROD_SERVER: '1'
+          E2E_SPEC: ${{ inputs.spec }}
+          TABLE_AUDIT_SHOTS: ${{ inputs.shots && '1' || '' }}
       - name: Upload report on failure
-        if: failure()
+        if: ${{ !cancelled() && (failure() || inputs.spec != '') }}
         uses: actions/upload-artifact@v4
         with:
           name: playwright-report

@@ -80,58 +80,31 @@
 
       <!-- Desktop: table -->
       <div class="d-none d-md-block">
-        <TableTools>
-          <VTable density="comfortable" class="couriers-table cu-mobile-cards">
-            <thead>
-              <tr>
-                <th>Courier</th>
-                <th>Modalidad</th>
-                <th class="text-right">US$/kg (ref.)</th>
-                <th class="text-right">Cargo fijo</th>
-                <th>Demora</th>
-                <th>Reputación</th>
-                <th>Sitio</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr v-for="c in couriers" :key="c.id">
-                <td class="font-weight-medium" data-label="">
-                  <NuxtLink v-if="courierLink(c.id)" :to="courierLink(c.id)" class="couriers-link">
-                    {{ c.name }}
-                  </NuxtLink>
-                  <template v-else>{{ c.name }}</template>
-                </td>
-                <td class="text-grey-lighten-1" data-label="Modalidad">{{ c.modality }}</td>
-                <td class="text-right" data-label="US$/kg (ref.)">{{ rateLabel(c.perKgUsd) }}</td>
-                <td class="text-right" data-label="Cargo fijo">{{ rateLabel(c.baseUsd) }}</td>
-                <td class="text-grey-lighten-1" data-label="Demora">{{ c.transit ?? '—' }}</td>
-                <td data-label="Reputación">
-                  <template v-if="c.rating != null">
-                    <span
-                      class="courier-stars"
-                      role="img"
-                      :aria-label="`${c.rating} de 5 según reseñas`"
-                    >
-                      <StarGlyphs :value="c.rating" size="14" active-color="amber" color="grey" />
-                    </span>
-                    <small class="d-block text-grey-lighten-1">según reseñas</small>
-                  </template>
-                  <template v-else>—</template>
-                </td>
-                <td data-label="Sitio">
-                  <a
-                    :href="c.source"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    class="couriers-link"
-                  >
-                    {{ hostOf(c.website) }}
-                  </a>
-                </td>
-              </tr>
-            </tbody>
-          </VTable>
-        </TableTools>
+        <DataTableTools :headers="courierHeaders" :items="couriers" class="couriers-table">
+          <template #item.name="{ item: c }">
+            <NuxtLink v-if="courierLink(c.id)" :to="courierLink(c.id)" class="couriers-link">
+              {{ c.name }}
+            </NuxtLink>
+            <template v-else>{{ c.name }}</template>
+          </template>
+          <template #item.perKgUsd="{ item: c }">{{ rateLabel(c.perKgUsd) }}</template>
+          <template #item.baseUsd="{ item: c }">{{ rateLabel(c.baseUsd) }}</template>
+          <template #item.transit="{ item: c }">{{ c.transit ?? '—' }}</template>
+          <template #item.rating="{ item: c }">
+            <template v-if="c.rating != null">
+              <span class="courier-stars" role="img" :aria-label="`${c.rating} de 5 según reseñas`">
+                <StarGlyphs :value="c.rating" size="14" active-color="amber" color="grey" />
+              </span>
+              <small class="d-block text-grey-lighten-1">según reseñas</small>
+            </template>
+            <template v-else>—</template>
+          </template>
+          <template #item.website="{ item: c }">
+            <a :href="c.source" target="_blank" rel="noopener noreferrer" class="couriers-link">
+              {{ hostOf(c.website) }}
+            </a>
+          </template>
+        </DataTableTools>
         <ul class="couriers-notes mt-3">
           <li v-for="c in couriers" :key="c.id">
             <strong>{{ c.name }}:</strong> {{ c.note }}
@@ -333,6 +306,7 @@ import {
 } from '~/utils/courierShipping'
 import { directoriosHubListItem } from '~/utils/directorios'
 import { courierPagePath } from '~/utils/entityPageSlugs'
+import type { DataTableToolsHeader } from '~/utils/tableTools'
 
 const localePath = useLocalePath()
 
@@ -399,6 +373,26 @@ function hostOf(url: string): string {
     .replace(/^www\./, '')
     .replace(/\/.*$/, '')
 }
+
+const courierHeaders: DataTableToolsHeader<ApiCourier>[] = [
+  { title: 'Courier', key: 'name', cellProps: { class: 'cu-cell-title font-weight-medium' } },
+  { title: 'Modalidad', key: 'modality', cellProps: { class: 'text-grey-lighten-1' } },
+  { title: 'US$/kg (ref.)', key: 'perKgUsd', align: 'end', text: c => rateLabel(c.perKgUsd) },
+  { title: 'Cargo fijo', key: 'baseUsd', align: 'end', text: c => rateLabel(c.baseUsd) },
+  {
+    title: 'Demora',
+    key: 'transit',
+    cellProps: { class: 'text-grey-lighten-1' },
+    text: c => c.transit ?? '—',
+  },
+  {
+    title: 'Reputación',
+    key: 'rating',
+    text: c => (c.rating != null ? `${c.rating} de 5 según reseñas` : '—'),
+    sortValue: c => c.rating,
+  },
+  { title: 'Sitio', key: 'website', sortable: false, text: c => hostOf(c.website) },
+]
 
 // Internal destinations a courier reader needs next — this page used to link out to nothing but
 // the calculator, a near dead-end at the exact moment someone is about to buy.
@@ -598,11 +592,6 @@ useHead(() => ({
   background: rgba(255, 255, 255, 0.03);
   border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: 12px;
-}
-
-.couriers-table :deep(td),
-.couriers-table :deep(th) {
-  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
 }
 
 .couriers-notes,

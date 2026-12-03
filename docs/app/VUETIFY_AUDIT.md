@@ -193,24 +193,104 @@ perfil tiene pospuesta, y se pueden guardar propiedades sin tocar los datos de n
 
 ## 7. Qué falta
 
-- **105 `<table>` nativas** en 67 archivos. Casi todas ya llevan `cu-mobile-cards` y se apilan bien;
-  pasarlas a `VTable` es parejar el marcado (relleno, líneas, densidad). Las de registros largos
-  son candidatas a `VDataTable`.
-- **Un `VDataTable` con filtros por columna**, para reemplazar a `TableTools` en las 16 páginas que
-  lo usan sin perderles los filtros.
-- **`components/movilidad/MovilidadCompareTable.vue`**: su tabla y su botón «Sacar», de las páginas
-  `/comparar` de monopatines y bicicletas, que no entraron en este barrido.
-- **Piezas que se detectan por nombre de clase y no por etiqueta** (la segunda pasada del
-  inventario): avisos y notas hechos a mano (unos 600 elementos con clases como `note`,
-  `callout`, `notice`), tarjetas y cajas (`result-box`, `cost-box`), pasos numerados, barras de
-  rango. Muchos son disposición legítima y no un `VAlert` o un `VCard` mal copiado: hay que mirarlos
-  de a familias, no reemplazarlos en masa.
-- **Deuda de diseño previa que el barrido encontró y no tocó**, porque cambia el aspecto y no era el
-  pedido. La más extendida: 59 archivos con un borde de color de 2 px o más de un solo lado (DESIGN.md,
-  The No Side Tab Rule: el estado va en un chip rotulado, no en una franja). Siete de ellos comparten
-  el mismo título de sección con franja azul, así que sacarla de una página sola deja al sitio menos
-  parejo que antes: es un barrido propio, con su trinquete. También radios de 14 px en
-  `/cuanto-sale-transferir-un-auto-uruguay` (la escala es 8, 12 y 16).
+Nada de lo que este documento contó como deuda de controles: `DEBT` de
+`nativeControls.test.ts` está vacío en sus cinco etiquetas desde el 2/12/2026 (el último era el
+botón «Sacar» de `MovilidadCompareTable.vue`, ahora un `VBtn` de texto). Lo que sigue a mano
+está en `KEEP`, con su motivo. La sección 9 cuenta qué se hizo con los avisos y las tarjetas, y
+la decisión que queda abierta.
+
+Lo que este documento listaba acá como deuda de diseño previa, el borde de color de un solo lado,
+se pagó el 1/12/2026 en un barrido propio: eran 93 declaraciones en 63 archivos (no los 59 del
+primer conteo, que no veía las franjas disfrazadas de `transparent` ni de sombra interior), más una
+barra dibujada con `::before` en los títulos de las herramientas. Qué va en su lugar está en
+DESIGN.md, «The No Side Tab Rule», y `tests/unit/noSideTab.test.ts` falla si vuelve una. Con él se
+fueron los radios de 14 px de `/cuanto-sale-transferir-un-auto-uruguay`.
+
+## 8. El barrido de tablas del 1/12/2026
+
+Las dos primeras líneas de «Qué falta» se pagaron juntas.
+
+**Las 105 `<table>` nativas.** 96 pasaron a `<VTable>` y 3 a `<DataTableTools>` (estaban dentro de
+`TableTools`). Con la etiqueta se fue de cada página lo que reimplementaba a la biblioteca: relleno
+de celdas, líneas entre filas, tipografía del encabezado, `border-collapse`, y los envoltorios cuyo
+único trabajo era el scroll de costado, que `VTable` ya trae. Quedó lo que es de los datos de cada
+tabla: alineación, anchos, una fila destacada, un total.
+
+Seis se quedan nativas, con motivo escrito en `KEEP` de `nativeControls.test.ts`: el almanaque de
+feriados (una grilla de siete columnas, no registros), el recuadro para incrustar, el panel del
+gráfico de `/analiticas` y tres grillas de comparación cuyo encabezado va pegado a la página o
+cuya caja se recorre con el teclado, que la caja con scroll propia de un `VTable` rompería.
+`DEBT.table` quedó vacío.
+
+**`TableTools` → `DataTableTools`.** Las 22 tablas que lo usaban, en 18 páginas, ya armaban sus
+filas con un `v-for` sobre datos, así que ninguna necesitaba un componente que leyera el DOM. El
+nuevo es el `VDataTable` de Vuetify (`VDataTableServer`, porque ordena y filtra él y no la tabla)
+con buscador y filtros encima. El orden es un clic en el encabezado; apilada, el selector
+«Ordenado por» que trae Vuetify (el componente no agrega un botón propio: se probó, y eran dos
+controles para lo mismo). La regla
+que cuesta si se saltea: buscar, filtrar y ordenar leen lo que la celda DICE, y eso ahora lo
+declara cada columna con `text`. `TableTools` se borró.
+
+**Cómo se midió.** En el servidor de casa y en la PC de trabajo no había memoria para un servidor de
+desarrollo ese día, así que se midió en el CI, contra el build de producción que la suite e2e ya
+compila: `tests/e2e/table-audit.spec.ts` abre cada página estática con una tabla a 360 y a 740 px,
+mide si alguna se puede deslizar de costado y, con la entrada `shots`, guarda una captura de cada
+una. Queda como red permanente de la regla, que hasta ese día se medía a mano.
+
+## 9. Avisos y tarjetas hechos a mano (2/12/2026)
+
+La sección 7 hablaba de «unos 600 elementos» detectados por nombre de clase (`note`, `callout`,
+`box`…). Contados por FORMA —un elemento HTML común cuya clase, en el `<style>` de su archivo, le
+da fondo y relleno, más borde o radio— son 246: la mayoría de los 600 eran párrafos de nota sin
+caja, que no tienen nada que reemplazar.
+
+**19 cajas con color de estado** (fondo de `warning`, `error`, `success` o `info`). Son un
+`VAlert` hecho a mano, y 11 pasaron a serlo: la salvedad de la comparación de autos, el ahorro de
+la vista rápida, el error del buzón, el aviso de app no oficial, los dos de equipar la casa, la
+nota de productos, el cerrojo de salida, el «Ojo» de las tarjetas sin recibo, la oportunidad de una
+computadora y los números mal de comprar en cuotas. Con el componente llegan el contraste que
+`critical.css` ya le corrige a los avisos tonales en los dos temas y el ícono del tipo; se va de
+cada página el fondo, el relleno, el radio y el `display: flex` que acomodaba el ícono. Donde la
+caja no tenía ícono va `color` y no `type`, para no sumarle uno.
+
+Ocho se quedan como están, porque no son un mensaje:
+
+- `.red-flags` (`/alquilar-en-uruguay`): el contenedor de una lista, con un `VAlert` propio abajo.
+- `.honest-gap` y `.mercosur-section`: secciones enteras de la página, con título y acción.
+- `.sale-detail__conditions`: una sección de la ficha de venta, en serie con las demás.
+- `.rental-page__safety` y `.rental-page__stay`: la ficha de alquiler tiene su propia familia de
+  notas (`rental-page__note`); pasar dos de ellas la partiría.
+- `.anomaly-report` y su marca en el teléfono: `/analiticas`, que es un tablero con diseño propio.
+
+**227 cajas neutras** en 124 archivos: tarjetas y paneles. **No se convierten**, y el motivo es de
+la biblioteca, no de tiempo:
+
+- La tarjeta del sitio tiene 12 px de radio y un filete de 1 px. La escala de radios de Vuetify es
+  4, 8 y 24: no hay 12. Por eso las 1.591 `VCard` que ya existen también llevan su radio y su
+  borde en el CSS de cada página.
+- El relleno tonal del sitio es del 2 al 4 %; `variant="tonal"` de Vuetify tiñe al 12 %.
+- Con eso, cambiar `<article class="x-card">` por `<VCard class="x-card">` deja el mismo CSS
+  escrito y le suma un componente a cada tarjeta, en listas que dibujan decenas: costo sin mejora.
+
+**La decisión que queda abierta** es de diseño y es una sola: que la tarjeta del sitio viva en la
+configuración. Sería una regla en la capa `vuetify-overrides` (`.v-card` con 12 px) más un
+`border` por defecto donde corresponda, y recién entonces cada página podría borrar su radio y su
+borde, y las 227 cajas a mano tendrían a qué convertirse. Cambia el aspecto de toda `VCard` que hoy
+no declara su radio (salen con los 4 px de fábrica), así que antes hay que medir cuántas son y
+mirarlas.
+
+Lo que sí salió del inventario:
+
+- **Una caja invisible en el tema claro.** De las 37 cajas con blanco o azul marino literal, 36
+  están en una franja siempre oscura (`.on-dark`) o tienen su regla para el claro.
+  `.rec-box` de `/dolar/records` no: fondo y borde en blanco al 4 y al 8 %. Ahora usa las tintas
+  del tema.
+- **La escala de radios se había corrido otra vez.** 62 declaraciones fuera de 4 / 8 / 12 / 16:
+  36 de 14 px, 14 de 10, 9 de 6 y tres píldoras escritas como la mitad del alto. Volvieron a la
+  escala y `tests/unit/radiusScale.test.ts` las cuenta (DESIGN.md, «Shapes»).
+- **Tres barras animaban `width`**, que rehace el layout en cada cuadro. Las dos que son un
+  relleno dentro de una pista crecen ahora con `transform`; la de distribución, que son tramos
+  repartiéndose el ancho, perdió la transición.
 
 ## Cómo se vuelve a medir
 

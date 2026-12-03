@@ -4,7 +4,7 @@
 //
 // Cards whose link has no slug exist (the site renders them without a detail page): they are
 // counted and dropped, because a row without a permalink cannot be checked by a reader.
-import { descriptionFlags, fuelOf, transmissionOf } from "../normalize";
+import { descriptionFlags, fuelFromText, fuelOf, transmissionOf } from "../normalize";
 import type { CarSourceResult } from "../types";
 import { addCar, autosFetchText, buildWebCar, decodeEntities, htmlText, moneyOf, sourceResult, type WebCarContext } from "./common";
 
@@ -100,7 +100,7 @@ export function duenoDirectoPdpToCar(html: string, card: DuenoDirectoCard, conte
     year: year && year > 1900 ? year : null,
     km: digits(specs.get("kilometraje")),
     transmission: transmissionOf(specs.get("transmisión") ?? ""),
-    fuel: fuelOf(specs.get("combustible") ?? card.title),
+    fuel: specs.has("combustible") ? fuelOf(specs.get("combustible")!) : fuelFromText(card.title, { year }),
     // The site is named after what it sells: adverts of the owner, never a dealer's stock.
     sellerType: "private",
     sellerId: "duenodirecto",

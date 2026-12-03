@@ -248,12 +248,65 @@ export interface FeedSnapshot<T = unknown> {
   gap: number
   autoLoaded: number
   savedAt: number
+  /** Dónde estaba la página. Sólo lo usa la vuelta de una pestaña recargada o descartada. */
+  scrollY?: number
 }
 
 const snapshots = new Map<string, FeedSnapshot>()
+const STORAGE_PREFIX = 'cu-feed:'
 
 export function saveFeedSnapshot(feedId: string, snapshot: FeedSnapshot): void {
   snapshots.set(feedId, snapshot)
+}
+
+/**
+ * La misma ventana, también en `sessionStorage`: sobrevive a que el navegador descarte o recargue
+ * la pestaña. Pasa en celulares con poca memoria: el aviso original (Mercado Libre, Facebook) abre
+ * en otra pestaña, Chrome descarta la del sitio, y al volver se recarga sin nada en memoria — la
+ * lista arrancaba de nuevo arriba de todo, después de haber bajado cinco páginas (2026-12-02).
+ * Si el almacenamiento falla (modo privado, cuota) queda la memoria, como antes.
+ */
+export function persistFeedSnapshot(feedId: string, snapshot: FeedSnapshot): void {
+  snapshots.set(feedId, snapshot)
+  try {
+    window.sessionStorage.setItem(STORAGE_PREFIX + feedId, JSON.stringify(snapshot))
+  } catch {
+    // Sin almacenamiento la vuelta desde una pestaña descartada empieza de cero, como antes.
+  }
+}
+
+function forgetStoredSnapshot(feedId: string): void {
+  try {
+    window.sessionStorage.removeItem(STORAGE_PREFIX + feedId)
+  } catch {
+    // Nada que olvidar.
+  }
+}
+
+/** La ventana de `sessionStorage`, con las mismas condiciones que la de memoria. Se consume. */
+export function takeStoredFeedSnapshot<T>(
+  feedId: string,
+  resetKey: string,
+  startPage: number,
+  now: number
+): FeedSnapshot<T> | null {
+  let raw: string | null
+  try {
+    raw = window.sessionStorage.getItem(STORAGE_PREFIX + feedId)
+  } catch {
+    return null
+  }
+  forgetStoredSnapshot(feedId)
+  if (!raw) return null
+  try {
+    const snapshot = JSON.parse(raw) as FeedSnapshot<T>
+    if (!Array.isArray(snapshot.pages) || !Array.isArray(snapshot.heights)) return null
+    if (snapshot.resetKey !== resetKey || snapshot.startPage !== startPage) return null
+    if (now - snapshot.savedAt > FEED_SNAPSHOT_TTL_MS) return null
+    return snapshot
+  } catch {
+    return null
+  }
 }
 
 /**
@@ -268,6 +321,8 @@ export function takeFeedSnapshot<T>(
 ): FeedSnapshot<T> | null {
   const snapshot = snapshots.get(feedId)
   snapshots.delete(feedId)
+  // La copia de `sessionStorage` es la misma ventana: usada ésta, ya no vale.
+  if (typeof window !== 'undefined') forgetStoredSnapshot(feedId)
   if (!snapshot) return null
   if (snapshot.resetKey !== resetKey || snapshot.startPage !== startPage) return null
   if (now - snapshot.savedAt > FEED_SNAPSHOT_TTL_MS) return null

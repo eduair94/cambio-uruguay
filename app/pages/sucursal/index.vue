@@ -16,6 +16,16 @@
               del Banco Central, más la cotización que publica esa casa hoy. Son
               {{ total }} sucursales en {{ groups.length }} departamentos.
             </p>
+            <p class="text-body-2 branches-lead">
+              Si lo que buscás es con quién operar donde vivís y no una sucursal en particular:
+              <NuxtLink
+                :to="localePath('/casas-de-cambio-en-el-interior-uruguay')"
+                class="branches-link"
+              >
+                qué casas de cambio y bancos llegan a cada departamento
+              </NuxtLink>
+              ordena esta misma lista por alcance.
+            </p>
           </header>
 
           <VTextField
@@ -159,7 +169,7 @@ useHead({
   gap: 2px;
   height: 100%;
   padding: 12px 14px;
-  border-radius: 10px;
+  border-radius: 12px;
   border: 1px solid rgba(var(--v-theme-on-surface), 0.08);
   background: rgba(var(--v-theme-on-surface), 0.03);
   text-decoration: none;

@@ -427,8 +427,6 @@ useHead(() => ({
 }
 
 .tool-article :deep(h2) {
-  position: relative;
-  padding-left: 0.85rem;
   font-size: 1.25rem;
   font-weight: 700;
   margin: 1.75rem 0 0.85rem;
@@ -437,18 +435,6 @@ useHead(() => ({
 .tool-article :deep(section > h2:first-child) {
   margin-top: 0;
 }
-/* Gradient accent bar echoing the page header — the one quiet flourish. */
-.tool-article :deep(h2)::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  top: 0.2em;
-  bottom: 0.1em;
-  width: 3px;
-  border-radius: 4px;
-  background: linear-gradient(180deg, #2f81f7 0%, #16c784 100%);
-}
-
 .tool-article :deep(p),
 .tool-article :deep(li) {
   line-height: 1.7;

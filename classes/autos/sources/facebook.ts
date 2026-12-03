@@ -168,7 +168,7 @@ export function fbCardToCar(card: FbCard, item: FbItem | null, context: FbContex
   // The title only: descriptions say "acepto moto" or "cambio por camión".
   if (NOT_A_CAR.test(fold(card.title))) return null;
   const text = `${card.title} ${item?.description ?? ""}`;
-  const match = matchCar(text, context.dictionary, {}, context.maxYear);
+  const match = matchCar(text, context.dictionary, { title: card.title }, context.maxYear);
   if (!match || !match.year || fbIsNew(card.title, item?.description ?? "", match, context.maxYear)) return null;
   const amount = item?.amount ?? card.amount;
   if (!amount) return null;

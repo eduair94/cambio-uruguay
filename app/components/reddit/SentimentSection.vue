@@ -154,8 +154,6 @@ function displayName(e: RedditEntitySentiment): string {
   font-size: 1.25rem;
   font-weight: 800;
   letter-spacing: -0.01em;
-  border-left: 3px solid rgb(var(--v-theme-primary));
-  padding-left: 10px;
 }
 .reddit-grid {
   display: grid;
@@ -171,15 +169,6 @@ function displayName(e: RedditEntitySentiment): string {
   border: 1px solid rgba(var(--v-border-color), 0.14);
   border-radius: 12px;
   min-width: 0;
-}
-.reddit-card.rd-neg {
-  border-left: 3px solid #dc2626;
-}
-.reddit-card.rd-mix {
-  border-left: 3px solid #ca8a04;
-}
-.reddit-card.rd-pos {
-  border-left: 3px solid #16a34a;
 }
 .entity-name {
   min-width: 0;

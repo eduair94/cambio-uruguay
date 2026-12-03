@@ -293,7 +293,6 @@
           :type="result.verdict === 'conviene' ? 'success' : 'warning'"
           variant="tonal"
           density="comfortable"
-          border="start"
           class="mt-4"
         >
           <template v-if="result.verdict === 'conviene'">
@@ -728,7 +727,7 @@ function fmtDate(iso: string): string {
   display: inline-flex;
   align-items: flex-start;
   padding: 0.5rem 0.8rem;
-  border-radius: 10px;
+  border-radius: 12px;
   background: rgba(255, 255, 255, 0.14);
   font-size: 0.86rem;
   line-height: 1.45;
@@ -773,7 +772,7 @@ function fmtDate(iso: string): string {
 /* Calculators */
 .calc-card {
   border: 1px solid rgba(var(--v-border-color), 0.2);
-  border-radius: 14px;
+  border-radius: 12px;
 }
 .calc-modes {
   border-radius: 999px;

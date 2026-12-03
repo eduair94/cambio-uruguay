@@ -46,33 +46,31 @@
                 en UI tal como lo publica la ficha, sin convertir.
               </template>
             </p>
-            <div class="table-scroll">
-              <table class="caj-table cu-mobile-cards">
-                <thead>
-                  <tr>
-                    <th>Modalidad</th>
-                    <th>Precio en UI</th>
-                    <th>En pesos hoy</th>
-                    <th>Plazo de entrega</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr v-for="fee in fees" :key="fee.key">
-                    <td data-label="Modalidad">
-                      <strong>{{ fee.label }}</strong>
-                    </td>
-                    <td data-label="Precio en UI">{{ formatUi(fee.ui) }} UI</td>
-                    <td data-label="En pesos hoy">
-                      <template v-if="pesos(fee.ui) !== null">
-                        {{ formatPesos(pesos(fee.ui)!, 0) }}
-                      </template>
-                      <span v-else class="text-medium-emphasis">—</span>
-                    </td>
-                    <td data-label="Plazo de entrega">{{ fee.plazo }}</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
+            <VTable class="caj-table cu-mobile-cards">
+              <thead>
+                <tr>
+                  <th>Modalidad</th>
+                  <th>Precio en UI</th>
+                  <th>En pesos hoy</th>
+                  <th>Plazo de entrega</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-for="fee in fees" :key="fee.key">
+                  <td data-label="Modalidad">
+                    <strong>{{ fee.label }}</strong>
+                  </td>
+                  <td data-label="Precio en UI">{{ formatUi(fee.ui) }} UI</td>
+                  <td data-label="En pesos hoy">
+                    <template v-if="pesos(fee.ui) !== null">
+                      {{ formatPesos(pesos(fee.ui)!, 0) }}
+                    </template>
+                    <span v-else class="text-medium-emphasis">—</span>
+                  </td>
+                  <td data-label="Plazo de entrega">{{ fee.plazo }}</td>
+                </tr>
+              </tbody>
+            </VTable>
             <p class="text-caption text-medium-emphasis caj-note">
               El precio en pesos se calcula con el valor de la UI que publica el BCU para hoy y
               cambia todos los días: es orientativo, lo que se cobra son las UI.
@@ -88,7 +86,7 @@
 
           <!-- 2. Caducidad: la trampa práctica -->
           <section class="mb-8">
-            <VAlert type="warning" variant="tonal" border="start" class="caj-alert">
+            <VAlert type="warning" variant="tonal" class="caj-alert">
               <p class="text-subtitle-1 font-weight-bold caj-alert-title">
                 Caduca a los {{ caducidadDias }} días de expedido
               </p>
@@ -112,26 +110,24 @@
               impliquen trato directo con niñas, niños, adolescentes, personas con discapacidad y
               personas mayores en situación de dependencia. Uno no sustituye al otro.
             </p>
-            <div class="table-scroll">
-              <table class="caj-table cu-mobile-cards">
-                <thead>
-                  <tr>
-                    <th>Tu situación</th>
-                    <th>Cuál corresponde</th>
-                    <th>Por qué</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr v-for="item in cases" :key="item.key">
-                    <td data-label="Tu situación">{{ item.situacion }}</td>
-                    <td data-label="Cuál corresponde">
-                      <strong>{{ item.cual }}</strong>
-                    </td>
-                    <td data-label="Por qué">{{ item.porque }}</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
+            <VTable class="caj-table cu-mobile-cards">
+              <thead>
+                <tr>
+                  <th>Tu situación</th>
+                  <th>Cuál corresponde</th>
+                  <th>Por qué</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-for="item in cases" :key="item.key">
+                  <td data-label="Tu situación">{{ item.situacion }}</td>
+                  <td data-label="Cuál corresponde">
+                    <strong>{{ item.cual }}</strong>
+                  </td>
+                  <td data-label="Por qué">{{ item.porque }}</td>
+                </tr>
+              </tbody>
+            </VTable>
             <p class="text-caption text-medium-emphasis caj-note">
               La Ley N° 19.791 está vigente: {{ ley.leyTitulo }}. Reglamentada por el
               {{ ley.reglamentada }}.
@@ -405,25 +401,12 @@ useHead(() => ({
   line-height: 1.65;
 }
 
-.table-scroll {
-  overflow-x: auto;
-}
-
-.caj-table {
-  width: 100%;
-  border-collapse: collapse;
-}
-
 .caj-table th,
 .caj-table td {
-  padding: 10px 12px;
-  text-align: left;
-  border-bottom: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
   vertical-align: top;
 }
 
 .caj-table th {
-  font-weight: 700;
   white-space: nowrap;
 }
 

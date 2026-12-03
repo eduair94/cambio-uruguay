@@ -74,6 +74,10 @@
           "label": "Casas abiertas el fin de semana"
         },
         {
+          "to": "/casas-de-cambio-en-el-interior-uruguay",
+          "label": "Casas de cambio en el interior"
+        },
+        {
           "to": "/donde-conseguir-monedas-uruguay",
           "label": "Dónde conseguir monedas"
         },
@@ -98,12 +102,17 @@
         "evitar-comisiones-cambio",
         "euros-reales-donde-cambiar",
         "cambiar-pesos-argentinos-uruguay",
+        "cambiar-monedas-poco-comunes-uruguay",
         "billetes-y-monedas-de-uruguay",
         "billete-roto-o-manchado-uruguay",
+        "dolares-deteriorados-billetes-rechazados-uruguay",
         "moneda-de-uruguay",
         "pagar-en-dolares-o-pesos-uruguay",
         "documentos-para-cambiar-dolares-uruguay",
+        "horarios-casas-de-cambio-uruguay",
         "cambiar-dolares-aeropuerto-carrasco",
+        "cajeros-automaticos-uruguay-turistas",
+        "devolucion-iva-turistas-uruguay",
         "dolares-para-viajar"
       ],
       "terms": [
@@ -394,6 +403,7 @@
       "guides": [
         "inflacion-y-dolar-uruguay",
         "como-afecta-la-fed-al-dolar",
+        "proyeccion-dolar-uruguay-se-puede-predecir",
         "proteger-ahorros-de-la-inflacion",
         "unidad-indexada-explicada",
         "ui-ur-bpc-diferencias",
@@ -1064,6 +1074,10 @@
           "label": "Cuánto me tienen que pagar"
         },
         {
+          "to": "/salario-real-uruguay",
+          "label": "Salario real"
+        },
+        {
           "to": "/herramientas/calculadora-sueldo-liquido",
           "label": "Calculadora de sueldo líquido"
         },
@@ -1106,6 +1120,10 @@
         {
           "to": "/denunciar-trabajo-en-negro-uruguay",
           "label": "Denunciar trabajo en negro"
+        },
+        {
+          "to": "/trabajo-zafral-uruguay",
+          "label": "Trabajo zafral o de temporada"
         },
         {
           "to": "/que-empresa-abrir-uruguay",
@@ -1349,9 +1367,12 @@
         "bonos-y-renta-fija-uruguay",
         "conviene-ahorrar-en-dolares-uruguay",
         "ahorrar-en-dolares-o-pesos",
+        "precio-del-oro-en-uruguay",
         "interes-compuesto-explicado-uruguay",
         "errores-y-estafas-al-invertir-uruguay",
         "comprar-criptomonedas-en-uruguay",
+        "dolar-cripto-usdt-uruguay",
+        "criptomonedas-regulacion-impuestos-uruguay",
         "impuesto-al-patrimonio-uruguay"
       ],
       "terms": [
@@ -1598,6 +1619,10 @@
           "label": "Qué empresa abrir"
         },
         {
+          "to": "/cuanto-cuesta-un-empleado-uruguay",
+          "label": "Cuánto cuesta un empleado"
+        },
+        {
           "to": "/facturar-en-monotributo-uruguay",
           "label": "Facturar en monotributo"
         },
@@ -1642,6 +1667,7 @@
         "monotributo-uruguay-que-es-y-cuando-conviene",
         "abrir-empresa-unipersonal-uruguay",
         "facturar-como-freelancer-uruguay",
+        "tipo-de-cambio-fiscal-dgi-uruguay",
         "vender-por-mercado-libre-uruguay"
       ],
       "terms": [

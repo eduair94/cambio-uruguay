@@ -128,7 +128,7 @@
           No hay una comisión oficial publicada para {{ selectedCard.name }}; el desglose asume
           comisión 0 y sólo refleja el cambio. Ver la nota de la tarjeta más abajo.
         </div>
-        <table class="breakdown">
+        <VTable class="breakdown">
           <tbody>
             <tr>
               <td>Precio del ítem</td>
@@ -169,7 +169,7 @@
               <td class="num">$ {{ fmtPesos(cost.totalPesos) }}</td>
             </tr>
           </tbody>
-        </table>
+        </VTable>
         <div class="calc-headline mt-3">
           <div class="calc-pill">
             <span class="calc-pill-num">{{ fmtNum(cost.costoEfectivoPct) }}%</span>
@@ -224,7 +224,7 @@
           </p>
         </div>
       </div>
-      <VAlert type="info" variant="tonal" density="comfortable" class="mt-4" border="start">
+      <VAlert type="info" variant="tonal" density="comfortable" class="mt-4">
         <strong>¿Se puede evitar el Costo 2?</strong> En parte. Si la tarjeta te deja
         <strong>mantener saldo en dólares</strong> y la cargás en USD, salteás la conversión (y su
         spread). Seguís pagando la comisión internacional, pero te ahorrás el margen de cambio. En
@@ -530,38 +530,22 @@
         de <strong>${{ fmtNum(tableFxMid) }}</strong
         >. Ordenado del más barato al más caro.
       </p>
-      <div class="table-scroll">
-        <TableTools>
-          <table class="h2h cu-mobile-cards">
-            <thead>
-              <tr>
-                <th>Tarjeta</th>
-                <th class="num">Comisión</th>
-                <th class="num">Total (pesos)</th>
-                <th class="num">Sobreprecio</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr v-for="row in h2hRows" :key="row.id">
-                <td data-label="Tarjeta">
-                  <NuxtLink v-if="cardLink(row.id)" :to="cardLink(row.id)" class="inline-link">
-                    {{ row.name }}
-                  </NuxtLink>
-                  <template v-else>{{ row.name }}</template>
-                  <span v-if="row.estimate" class="muted">· est.</span>
-                  <span v-if="row.noOfficial" class="muted">· sin comisión oficial</span>
-                </td>
-                <td class="num" data-label="Comisión">
-                  <template v-if="row.noOfficial">—</template>
-                  <template v-else>US$ {{ fmtUsd(row.comisionUsd) }}</template>
-                </td>
-                <td class="num" data-label="Total (pesos)">$ {{ fmtPesos(row.totalPesos) }}</td>
-                <td class="num" data-label="Sobreprecio">{{ fmtNum(row.pct) }}%</td>
-              </tr>
-            </tbody>
-          </table>
-        </TableTools>
-      </div>
+      <DataTableTools :headers="h2hHeaders" :items="h2hRows" class="h2h">
+        <template #item.name="{ item: row }">
+          <NuxtLink v-if="cardLink(row.id)" :to="cardLink(row.id)" class="inline-link">
+            {{ row.name }}
+          </NuxtLink>
+          <template v-else>{{ row.name }}</template>
+          <span v-if="row.estimate" class="muted">· est.</span>
+          <span v-if="row.noOfficial" class="muted">· sin comisión oficial</span>
+        </template>
+        <template #item.comisionUsd="{ item: row }">
+          <template v-if="row.noOfficial">—</template>
+          <template v-else>US$ {{ fmtUsd(row.comisionUsd) }}</template>
+        </template>
+        <template #item.totalPesos="{ item: row }">$ {{ fmtPesos(row.totalPesos) }}</template>
+        <template #item.pct="{ item: row }">{{ fmtNum(row.pct) }}%</template>
+      </DataTableTools>
       <p class="text-caption text-disabled mt-2 mb-0">
         Sobreprecio = cuánto pagás de más frente a comprar esos US$ 50 al mayorista (incluye
         comisión + spread). Los tipos de cambio son un supuesto común para comparar; en la práctica
@@ -676,6 +660,7 @@
 import { BANKOS_BANK_BY_DEBIT_CARD, bankosBankName, bankosMapPath } from '~/utils/bankos'
 import { bankPageForBankId } from '~/utils/bankosPages'
 import { debitCardPagePath } from '~/utils/entityPageSlugs'
+import type { DataTableToolsHeader } from '~/utils/tableTools'
 import {
   DEBIT_CARDS,
   DEBIT_CARDS_LAST_REVIEWED,
@@ -800,6 +785,38 @@ const h2hRows = computed(() =>
     })
     .sort((a, b) => a.totalPesos - b.totalPesos)
 )
+
+const h2hHeaders: DataTableToolsHeader<(typeof h2hRows.value)[number]>[] = [
+  {
+    title: 'Tarjeta',
+    key: 'name',
+    text: row =>
+      [row.name, row.estimate ? '· est.' : '', row.noOfficial ? '· sin comisión oficial' : '']
+        .filter(Boolean)
+        .join(' '),
+  },
+  {
+    title: 'Comisión',
+    key: 'comisionUsd',
+    align: 'end',
+    cellProps: { class: 'num' },
+    text: row => (row.noOfficial ? '—' : `US$ ${fmtUsd(row.comisionUsd)}`),
+  },
+  {
+    title: 'Total (pesos)',
+    key: 'totalPesos',
+    align: 'end',
+    cellProps: { class: 'num' },
+    text: row => `$ ${fmtPesos(row.totalPesos)}`,
+  },
+  {
+    title: 'Sobreprecio',
+    key: 'pct',
+    align: 'end',
+    cellProps: { class: 'num' },
+    text: row => `${fmtNum(row.pct)}%`,
+  },
+]
 
 function signalColor(tone: 'pos' | 'neg' | 'neutral'): string | undefined {
   return tone === 'pos' ? 'success' : tone === 'neg' ? 'error' : undefined
@@ -1037,15 +1054,6 @@ function fmtPesos(n: number): string {
   display: flex;
   align-items: flex-start;
 }
-.breakdown {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 0.92rem;
-}
-.breakdown td {
-  padding: 7px 4px;
-  border-bottom: 1px solid rgba(var(--v-border-color), 0.12);
-}
 .breakdown td.num {
   text-align: right;
   font-variant-numeric: tabular-nums;
@@ -1062,7 +1070,6 @@ function fmtPesos(n: number): string {
 .breakdown tr.total td {
   font-weight: 800;
   font-size: 1.02rem;
-  border-bottom: none;
 }
 .calc-headline {
   display: flex;
@@ -1281,32 +1288,9 @@ function fmtPesos(n: number): string {
 }
 
 /* Head-to-head table */
-.table-scroll {
-  overflow-x: auto;
-}
-.h2h {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 0.9rem;
-}
-.h2h th,
-.h2h td {
-  padding: 8px 10px;
-  border-bottom: 1px solid rgba(var(--v-border-color), 0.12);
-  text-align: left;
-}
-.h2h th.num,
-.h2h td.num {
-  text-align: right;
+.h2h :deep(td.num) {
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
-}
-.h2h thead th {
-  font-weight: 700;
-  font-size: 0.78rem;
-  text-transform: uppercase;
-  letter-spacing: 0.03em;
-  color: rgba(var(--v-theme-on-surface), 0.6);
 }
 
 /* Tips / sources */

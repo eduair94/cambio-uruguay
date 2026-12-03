@@ -344,6 +344,28 @@ for (const mobile of [true, false]) {
     const originalUrl = page.url()
     const originalReads = state.reads.length
     let form = mobile ? await openFilters(page) : page.locator('.rental-search--sidebar')
+    if (!mobile) {
+      // The desktop rail leads with location and budget; the type sits further down the rail's own
+      // scroll area since the zones picker (b6aa1320) and the excluded neighbourhoods (#70) joined
+      // "Ubicación". A person scrolls the rail with the wheel, and the field must come into view.
+      const type = form.getByTestId('rental-filter-type')
+      const inView = () =>
+        type.evaluate(
+          element =>
+            new Promise<boolean>(resolve => {
+              const observer = new IntersectionObserver(([entry]) => {
+                observer.disconnect()
+                resolve(entry!.intersectionRatio > 0)
+              })
+              observer.observe(element)
+            })
+        )
+      await form.locator('.rental-search__scroll').hover()
+      await expect(async () => {
+        if (!(await inView())) await page.mouse.wheel(0, 200)
+        await expect(type).toBeInViewport({ timeout: 1_000 })
+      }).toPass({ timeout: 15_000 })
+    }
     await expect(form.getByTestId('rental-filter-type')).toBeInViewport()
     await chooseType(page, form, 'Viviendas')
     expect(page.url()).toBe(originalUrl)

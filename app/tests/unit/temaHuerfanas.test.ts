@@ -446,17 +446,8 @@ describe('ninguna página de lectura queda fuera de todos los temas', () => {
  * (`npx vitest run tests/unit/temaIndex.test.ts -u`). El vínculo queda recíproco solo.
  */
 const GUIAS_SIN_TEMA = [
-  'cajeros-automaticos-uruguay-turistas',
-  'cambiar-monedas-poco-comunes-uruguay',
-  'criptomonedas-regulacion-impuestos-uruguay',
-  'devolucion-iva-turistas-uruguay',
-  'dolar-cripto-usdt-uruguay',
-  'dolares-deteriorados-billetes-rechazados-uruguay',
-  'horarios-casas-de-cambio-uruguay',
-  'precio-del-oro-en-uruguay',
+  // Comentario adentro a propósito: `parseStringList` exige que el cierre abra su propia línea.
   'propinas-en-uruguay',
-  'proyeccion-dolar-uruguay-se-puede-predecir',
-  'tipo-de-cambio-fiscal-dgi-uruguay',
 ]
 
 /**
@@ -648,7 +639,65 @@ const GUIAS_SIN_TEMA = [
  *
  * Sólo puede bajar: subirlo es publicar una guía huérfana.
  */
-const DEUDA_MAXIMA_GUIAS = 11
+/**
+ * 11 → 8 el 2026-11-29: `horarios-casas-de-cambio-uruguay`,
+ * `dolares-deteriorados-billetes-rechazados-uruguay` y `cambiar-monedas-poco-comunes-uruguay`
+ * entran a `dolar-y-casas-de-cambio-uruguay`, y son las TRES únicas de las once con la ruta libre
+ * de toda ventana de medición abierta (`npm run seo_debt`: 20 libres de 28, y de esas ocho son de
+ * este pozo; las otras cinco de este pozo —`criptomonedas-regulacion-impuestos-uruguay` y
+ * `tipo-de-cambio-fiscal-dgi-uruguay` hasta el 2026-11-30, `propinas-en-uruguay` hasta el
+ * 2026-12-25— siguen reservadas, y `dolar-cripto-usdt-uruguay`, `precio-del-oro-en-uruguay`,
+ * `devolucion-iva-turistas-uruguay`, `cajeros-automaticos-uruguay-turistas` y
+ * `proyeccion-dolar-uruguay-se-puede-predecir` quedan por el motivo de abajo).
+ *
+ * Van las tres al MISMO tema, así que declaran UNA fila del libro de cambios y no tres, igual que
+ * las tres guías de viaje del 2026-11-04 y al contrario del par del 2026-11-06, que iba a temas
+ * distintos.
+ *
+ * Ninguna inventa un padre, que es la regla que dejó a `propinas-en-uruguay` afuera dos veces, y
+ * en los tres casos el hueco está ADENTRO del tema y no al lado:
+ *
+ * - `horarios-casas-de-cambio-uruguay` es la más literal del repo entero: el hub ya lleva
+ *   `/casas-de-cambio-abiertas-fin-de-semana` entre sus `resources`, descrito textual como «qué
+ *   casas de cambio atienden sábado y domingo», o sea la misma pregunta que esta guía contesta para
+ *   los siete días. Y sus tres `related` escritos a mano caen todos adentro del tema:
+ *   `/sucursales` (el mapa de sucursales ya es recurso), `/cotizacion/dolar` y
+ *   `/guias/cambiar-dolares-aeropuerto-carrasco`, que es miembro desde el 2026-11-03 y es
+ *   exactamente lo que dice su tercera sección («para cambiar fuera del horario comercial,
+ *   aeropuerto y terminales»). Entra al lado de `documentos-para-cambiar-dolares-uruguay`, que
+ *   contesta qué llevar al mostrador: ésta contesta cuándo está abierto.
+ * - `dolares-deteriorados-billetes-rechazados-uruguay` entra pegada a
+ *   `billete-roto-o-manchado-uruguay`, que es su hermana por el otro lado del mostrador (ésa es el
+ *   billete uruguayo, ésta el dólar que la casa de cambio puede rechazar o pagar menos). Sus tres
+ *   `related` ya eran miembros: `/guias/billetes-y-monedas-de-uruguay` (desde el 2026-11-01),
+ *   `/glosario/dolar-billete` (uno de los `terms` del hub) y `/cotizacion/dolar`. Y su tesis —lo
+ *   que baja el precio es el deterioro, no el diseño— es la del hub: comparar entre casas, que
+ *   «algunas son más flexibles que otras con el estado de los billetes».
+ * - `cambiar-monedas-poco-comunes-uruguay` entra detrás de `euros-reales-donde-cambiar` (2026-11-05)
+ *   y `cambiar-pesos-argentinos-uruguay` (2026-11-06), y completa justo lo que esas dos dejan
+ *   afuera: el `intro` del hub promete «comprar o vender dólares, euros o reales» y su recurso
+ *   `/pizarra` se describe como «dólar, euro, real y peso argentino», o sea las cuatro monedas que
+ *   el sitio releva — ésta es la única guía del catálogo sobre el yen, el franco, el guaraní y el
+ *   peso chileno, y su consejo (menos casas cotizan, más grande el spread, comparar y llamar antes
+ *   por el efectivo) ES la tesis del hub aplicada a la cola larga. El hub se titula «Dólar y casas
+ *   de cambio» pero su primera línea dice «el mejor precio del dólar y las divisas».
+ *
+ * Las cinco que quedan sin reserva NO entran, y por la regla del 15/10 y no por falta de ventana:
+ * `dolar-cripto-usdt-uruguay` y `precio-del-oro-en-uruguay` no son el mostrador de la pizarra sino
+ * otro activo (y el tema que las recibiría les daría un bloque de cotización del dólar, que es el
+ * relleno que esta nota viene rechazando); `devolucion-iva-turistas-uruguay` y
+ * `cajeros-automaticos-uruguay-turistas` son trámite y medio de pago del turista, no cambio de
+ * divisa en el mostrador; y `proyeccion-dolar-uruguay-se-puede-predecir` es macro —su propio
+ * cuerpo dice que no se puede predecir y manda a la Encuesta de Expectativas del BCU—, así que su
+ * tema natural es `economia-y-mercado-uruguay` y eso es otra fila y otro día.
+ *
+ * Sólo puede bajar: subirlo es publicar una guía huérfana.
+ *
+ * 11 → 1 el 2026-12-03: se integran juntas las diez guías que cuatro corridas diarias habían ubicado
+ * (#450, #480, #546, #566) y que quedaron en borradores sin mergear. El motivo de cada tema está en
+ * la fila del libro de cambios que le toca.
+ */
+const DEUDA_MAXIMA_GUIAS = 1
 
 describe('ninguna guía queda fuera de todos los temas', () => {
   const sinTema = guides

@@ -976,6 +976,11 @@ export default defineNuxtConfig({
         'Content-Type': 'application/json',
       },
     },
+    // ChatGPT plugin directory: OpenAI reads this token as plain text to prove we own the
+    // domain of mcp.cambio-uruguay.com (integrations/chatgpt-plugin/README.md).
+    '/.well-known/openai-apps-challenge': {
+      headers: { 'cache-control': 'max-age=300', 'Content-Type': 'text/plain; charset=utf-8' },
+    },
   },
 
   hooks: {

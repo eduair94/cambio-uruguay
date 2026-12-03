@@ -377,6 +377,7 @@ export const CONTENIDO_PATHS = new Set([
   "/credito-fiscal-por-alquiler-uruguay",
   "/cuando-me-puedo-jubilar-uruguay",
   "/cuando-se-cobra-el-aguinaldo-uruguay",
+  "/cuanto-cuesta-un-empleado-uruguay",
   "/cuanto-me-tienen-que-pagar-uruguay",
   "/cuanto-sale-el-pasaporte-uruguayo",
   "/cuanto-sale-la-cedula-de-identidad-uruguaya",
@@ -631,6 +632,19 @@ export const CONTENIDO_PATHS = new Set([
   "/envio-directo-o-casillero-uruguay",
   "/franquicia-aduana-uruguay",
   "/importar-a-uruguay-siendo-extranjero",
+  // 2026-11-30: `/trabajo-zafral-uruguay`, pagina nueva, clasificada en el mismo commit que la
+  // publica. Es la UNICA linea de esa corrida fuera de `app/`, y la pide
+  // `app/tests/unit/contenidoTramoParity.test.ts`: `ads.ts` le da `normal` (dos unidades en flujo,
+  // o sea lectura larga) y sin esta linea `bucketOf` la deja en `otro`, valuada 1x en vez de 8x, y
+  // la cola de trabajo la ordena ocho veces por debajo de sus vecinas del hub
+  // `sueldo-trabajo-e-impuestos-uruguay`, al que entra en el mismo commit.
+  "/trabajo-zafral-uruguay",
+  // 2026-11-30: /salario-real-uruguay nace en el commit que la publica, con la forma de las de
+  // cortes de luz y agua: UN dato vivo (la foto del INE) que llena dos tablas y un gráfico, y el
+  // resto del cuerpo es explicación —cómo se lee el índice, por qué baja entre ajustes, qué no
+  // dice de tu sueldo—. Su tema es `sueldo-trabajo-e-impuestos-uruguay`, cuyas vecinas de lectura
+  // (`/cuanto-me-tienen-que-pagar-uruguay`, `/salario-vacacional-uruguay`) ya están acá.
+  "/salario-real-uruguay",
 ]);
 
 export function tierOf(bucket: string): Tier {

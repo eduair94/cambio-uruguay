@@ -11,6 +11,7 @@
 //
 //   --dry-run   lista los videos que tocan; no baja nada ni llama al modelo.
 //   --probe=N   procesa N videos de punta a punta e imprime el resultado; no escribe nada.
+//   --channel=<id>  sólo ese canal de channels.ts (para probar uno nuevo).
 import "./sentry_job";
 import "dotenv/config";
 import { join } from "node:path";
@@ -81,9 +82,12 @@ async function main(): Promise<void> {
   await appConnection().asPromise();
   const db = appConnection();
   const now = new Date();
+  const only = flag("channel")?.trim();
+  const channels = only ? REACTION_CHANNELS.filter(channel => channel.id === only) : REACTION_CHANNELS;
+  if (only && !channels.length) throw new Error(`no hay canal "${only}" en channels.ts`);
 
   if (dryRun) {
-    for (const channel of REACTION_CHANNELS) {
+    for (const channel of channels) {
       const read = await readChannel(channel.tiktok);
       const segment = read.videos.filter(video => channel.captionMatch.test(video.caption));
       const states = await loadStates(segment.map(video => `tiktok:${video.id}`));
@@ -179,7 +183,7 @@ async function main(): Promise<void> {
 
   const summary = await runReactions(
     {
-      channels: REACTION_CHANNELS,
+      channels,
       now,
       layout: DEFAULT_LAYOUT,
       maxVideos: probe || number("RENTAL_REACTIONS_MAX_VIDEOS", 4),

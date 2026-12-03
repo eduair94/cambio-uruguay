@@ -187,6 +187,11 @@ const NOINDEXED = [
   'alquileres/[key].vue',
   // Index the market analysis itself; user-selected filter combinations opt out.
   'analisis-alquileres-uruguay.vue',
+  // Apps hechas en Uruguay (1/12/2026, datos en la base): el índice sólo se sale cuando la base no
+  // contesta en frío (lista vacía); una ficha, cuando la web del proyecto no responde hace más de
+  // 14 días (aviso + fuera del sitemap). En condiciones normales las dos se indexan.
+  'apps-hechas-en-uruguay/[slug].vue',
+  'apps-hechas-en-uruguay/index.vue',
   // Se indexa la lista de autos con riesgo declarado; las combinaciones de filtros se salen.
   'autos-chocados-y-con-deuda-uruguay.vue',
   // Autos usados: the directory and the model pages index at their own URL; filter combinations,

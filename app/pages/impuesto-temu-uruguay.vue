@@ -50,30 +50,28 @@
       Calculado sobre una factura emitida fuera de EE.UU., que es el caso de las tres plataformas.
       El valor es el total de la factura, incluido el envío que cobre el propio vendedor.
     </p>
-    <div class="table-wrap mb-2">
-      <table class="cu-table cu-mobile-cards">
-        <thead>
-          <tr>
-            <th>Compra</th>
-            <th>Régimen</th>
-            <th>Impuesto</th>
-            <th>Sobre el valor</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr v-for="example in examples" :key="example.id">
-            <td data-label="Compra">{{ example.label }}</td>
-            <td data-label="Régimen">{{ REGIME_LABEL[example.regime] ?? example.regime }}</td>
-            <td data-label="Impuesto">
-              <strong>US$ {{ example.taxUsd }}</strong>
-            </td>
-            <td data-label="Sobre el valor">
-              {{ example.effectiveRatePct === null ? '—' : `${example.effectiveRatePct}%` }}
-            </td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
+    <VTable class="cu-table cu-mobile-cards mb-2">
+      <thead>
+        <tr>
+          <th>Compra</th>
+          <th>Régimen</th>
+          <th>Impuesto</th>
+          <th>Sobre el valor</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr v-for="example in examples" :key="example.id">
+          <td data-label="Compra">{{ example.label }}</td>
+          <td data-label="Régimen">{{ REGIME_LABEL[example.regime] ?? example.regime }}</td>
+          <td data-label="Impuesto">
+            <strong>US$ {{ example.taxUsd }}</strong>
+          </td>
+          <td data-label="Sobre el valor">
+            {{ example.effectiveRatePct === null ? '—' : `${example.effectiveRatePct}%` }}
+          </td>
+        </tr>
+      </tbody>
+    </VTable>
     <p class="text-caption text-medium-emphasis mb-6">
       No incluye el cargo que el courier o el Correo cobran por gestionar la declaración: es una
       tarifa del operador, no un tributo.
@@ -290,9 +288,6 @@ useHead(() => ({
 </script>
 
 <style scoped>
-.table-wrap {
-  overflow-x: auto;
-}
 .rule-card {
   border: 1px solid rgba(var(--v-border-color), 0.16);
   border-radius: 12px;

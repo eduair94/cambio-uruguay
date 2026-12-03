@@ -62,41 +62,25 @@
       </VCard>
 
       <!-- Cinco columnas, una de prosa: a 640 px medía 677 px en 569 aun con los encabezados
-           partiendo renglón. Tarjetas hasta 960 px (cu-stack-md); TableTools ordena apilada. -->
-      <TableTools>
-        <VTable class="transfer-table cu-mobile-cards cu-stack-md" density="comfortable">
-          <thead>
-            <tr>
-              <th>Departamento</th>
-              <th class="text-right">Importe que publica</th>
-              <th>Qué cubre</th>
-              <th>Turno</th>
-              <th>Ficha actualizada</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="dept in CAR_TRANSFER_DEPARTMENTS" :key="dept.slug">
-              <td data-label="Departamento">
-                <span class="font-weight-medium">{{ dept.departamento }}</span>
-              </td>
-              <td data-label="Importe que publica" class="text-right text-no-wrap">
-                <VChip
-                  :color="dept.arancel === null ? 'grey' : 'info'"
-                  variant="tonal"
-                  size="small"
-                >
-                  {{ dept.arancel === null ? 'No publica' : pesos(dept.arancel) }}
-                </VChip>
-              </td>
-              <td data-label="Qué cubre" class="cu-cell-prose">{{ dept.arancelCubre }}</td>
-              <td data-label="Turno">{{ TURNO_LABEL[dept.turno] }}</td>
-              <td data-label="Ficha actualizada">
-                {{ fecha(dept.fichaUpdatedAt) }}
-              </td>
-            </tr>
-          </tbody>
-        </VTable>
-      </TableTools>
+           partiendo renglón. La tabla se apila sola hasta 960 px y ordena con el menú. -->
+      <DataTableTools
+        :headers="departmentHeaders"
+        :items="CAR_TRANSFER_DEPARTMENTS"
+        class="transfer-table"
+      >
+        <template #item.departamento="{ item: dept }">
+          <span class="font-weight-medium">{{ dept.departamento }}</span>
+        </template>
+        <template #item.arancel="{ item: dept }">
+          <VChip :color="dept.arancel === null ? 'grey' : 'info'" variant="tonal" size="small">
+            {{ dept.arancel === null ? 'No publica' : pesos(dept.arancel) }}
+          </VChip>
+        </template>
+        <template #item.turno="{ item: dept }">{{ TURNO_LABEL[dept.turno] }}</template>
+        <template #item.fichaUpdatedAt="{ item: dept }">
+          {{ fecha(dept.fichaUpdatedAt) }}
+        </template>
+      </DataTableTools>
 
       <VCard class="note-card pa-5 mt-6" variant="flat">
         <div class="d-flex align-start">
@@ -118,39 +102,22 @@
         un veredicto: si vas a presentarte, la ficha de tu departamento manda.
       </p>
 
-      <TableTools>
-        <VTable class="transfer-table cu-mobile-cards" density="comfortable">
-          <thead>
-            <tr>
-              <th>Requisito</th>
-              <th class="text-center">Fichas que lo piden</th>
-              <th>Departamentos</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="req in requisitoRows" :key="req.field">
-              <td data-label="Requisito">
-                <span class="font-weight-medium">{{ req.label }}</span>
-              </td>
-              <td data-label="Fichas que lo piden" class="text-center text-no-wrap">
-                <VChip
-                  :color="req.count === cubiertos ? 'success' : 'info'"
-                  variant="tonal"
-                  size="small"
-                >
-                  {{ req.count }} de {{ cubiertos }}
-                </VChip>
-              </td>
-              <td data-label="Departamentos">
-                {{ req.quienes }}
-                <span v-if="req.condicionales" class="text-medium-emphasis">
-                  · en algún caso: {{ req.condicionales }}
-                </span>
-              </td>
-            </tr>
-          </tbody>
-        </VTable>
-      </TableTools>
+      <DataTableTools :headers="requisitoHeaders" :items="requisitoRows" class="transfer-table">
+        <template #item.label="{ item: req }">
+          <span class="font-weight-medium">{{ req.label }}</span>
+        </template>
+        <template #item.count="{ item: req }">
+          <VChip :color="req.count === cubiertos ? 'success' : 'info'" variant="tonal" size="small">
+            {{ req.count }} de {{ cubiertos }}
+          </VChip>
+        </template>
+        <template #item.quienes="{ item: req }">
+          {{ req.quienes }}
+          <span v-if="req.condicionales" class="text-medium-emphasis">
+            · en algún caso: {{ req.condicionales }}
+          </span>
+        </template>
+      </DataTableTools>
     </section>
 
     <!-- Lo propio de cada ficha -->
@@ -293,9 +260,11 @@ import {
   carTransferModalCount,
   carTransferRequisitoCount,
   carTransferUniversalRequisitos,
+  type CarTransferDepartment,
   type CarTransferRequisitos,
   type CarTransferTurno,
 } from '~/utils/carTransferFees'
+import type { DataTableToolsHeader } from '~/utils/tableTools'
 
 const localePath = useLocalePath()
 
@@ -339,6 +308,48 @@ const requisitoRows = CAR_TRANSFER_REQUISITO_LABELS.map(({ field, label }) => ({
   quienes: nombres(field, 'si') || '—',
   condicionales: nombres(field, 'condicional'),
 }))
+
+const departmentHeaders: DataTableToolsHeader<CarTransferDepartment>[] = [
+  { title: 'Departamento', key: 'departamento' },
+  {
+    title: 'Importe que publica',
+    key: 'arancel',
+    align: 'end',
+    cellProps: { class: 'text-no-wrap' },
+    text: dept => (dept.arancel === null ? 'No publica' : pesos(dept.arancel)),
+  },
+  {
+    title: 'Qué cubre',
+    key: 'arancelCubre',
+    sortable: false,
+    cellProps: { class: 'cu-cell-prose' },
+  },
+  { title: 'Turno', key: 'turno', text: dept => TURNO_LABEL[dept.turno] },
+  {
+    title: 'Ficha actualizada',
+    key: 'fichaUpdatedAt',
+    text: dept => fecha(dept.fichaUpdatedAt),
+    sortValue: dept => Date.parse(`${dept.fichaUpdatedAt}T00:00:00Z`),
+  },
+]
+
+const requisitoHeaders: DataTableToolsHeader<(typeof requisitoRows)[number]>[] = [
+  { title: 'Requisito', key: 'label' },
+  {
+    title: 'Fichas que lo piden',
+    key: 'count',
+    align: 'center',
+    cellProps: { class: 'text-no-wrap' },
+    text: req => `${req.count} de ${cubiertos}`,
+    sortValue: req => req.count,
+  },
+  {
+    title: 'Departamentos',
+    key: 'quienes',
+    text: req =>
+      req.condicionales ? `${req.quienes} · en algún caso: ${req.condicionales}` : req.quienes,
+  },
+]
 
 const RELATED = [
   { to: '/guias/transferir-un-auto-uruguay', label: 'Cómo transferir un auto, paso a paso' },
@@ -477,7 +488,7 @@ useHead(() => ({
 .fact-card,
 .unpublished-card {
   border: 1px solid rgba(var(--v-border-color), 0.14);
-  border-radius: 14px;
+  border-radius: 12px;
   background: rgba(var(--v-theme-surface), 1);
 }
 .answer-card {
@@ -489,7 +500,7 @@ useHead(() => ({
 
 /* Los encabezados parten renglón: con `nowrap` la tabla de importes medía 690 px y se deslizaba de
    costado entre 600 y 960 px (30/11/2026). */
-.transfer-table :deep(td) {
+:deep(.transfer-table td) {
   vertical-align: top;
 }
 
@@ -530,7 +541,7 @@ useHead(() => ({
 }
 
 .faq-panels {
-  border-radius: 14px;
+  border-radius: 12px;
   overflow: hidden;
 }
 </style>

@@ -6,7 +6,7 @@
 //
 // The microdata price is NOT always the car's: Motorlider sells the booking deposit as the product
 // (USD 500 for a USD 13.990 car), and only its spec sheet ("precio-ficha") states the car's price.
-import { fold, fuelOf, transmissionOf } from "../normalize";
+import { fold, fuelFromText, fuelOf, transmissionOf } from "../normalize";
 import type { CarCurrency, CarSource, CarSourceResult } from "../types";
 import { addCar, autosFetchText, buildWebCar, decodeEntities, htmlText, sourceResult, type WebCarContext } from "./common";
 import { CAR_SOURCES } from "./registry";
@@ -102,7 +102,7 @@ export function fenicioPdpToCar(html: string, url: string, store: FenicioStore, 
     year: year && year > 1900 ? year : null,
     km: specNumber(specs, "kilometros", "kilometraje-ficha", "kilometraje"),
     transmission: transmissionOf(specs.get("transmision") ?? ""),
-    fuel: fuelOf(specs.get("combustible") ?? name),
+    fuel: specs.has("combustible") ? fuelOf(specs.get("combustible")!) : fuelFromText(name, { year }),
     sellerType: "dealer",
     sellerId: store.sellerId,
     dealerName: CAR_SOURCES[store.source].dealerName,

@@ -56,14 +56,69 @@ export function transmissionOf(label: string): CarTransmission | null {
   return null;
 }
 
+/**
+ * The fuel of a LABEL: a source's own "Combustible" field or an ML card label, where "Eléctrico"
+ * can only mean the car. Free text (a title, a description) goes through fuelFromText instead.
+ */
 export function fuelOf(label: string): CarFuel | null {
   const text = fold(label);
   if (/hibrido/.test(text)) return "hibrido";
   if (/electrico/.test(text)) return "electrico";
-  if (/\bgnc\b/.test(text)) return "gnc";
-  if (/diesel/.test(text)) return "diesel";
-  if (/nafta|gasolina/.test(text)) return "nafta";
+  return combustionFuelOf(text);
+}
+
+function combustionFuelOf(folded: string): CarFuel | null {
+  if (/\bgnc\b/.test(folded)) return "gnc";
+  if (/diesel/.test(folded)) return "diesel";
+  if (/nafta|gasolina/.test(folded)) return "nafta";
   return null;
+}
+
+/*
+ * In an advert's prose "eléctrico" is almost always EQUIPMENT: "vidrios eléctricos", "espejos
+ * eléctricos", "cierre centralizado eléctrico". Read as the fuel it made a 1997 Gol G2 1.6, a Fiat
+ * Strada "1.6 NAFTA" and a Peugeot 206 XRD electric cars: on 2026-12-02, 203 of the 708 "electric"
+ * cars of the directory were from 2016 or before, almost all from Facebook, and each one also got
+ * engine "EV" and so the wrong cohort. In prose the word only counts as the fuel when the advert
+ * says it of the CAR.
+ */
+const EV_EQUIPMENT =
+  "(?:vidrios?|cristales|ventanillas?|levanta ?vidrios?|alza ?vidrios?|espejos?|retrovisor(?:es)?|cierres?|cerraduras?|asientos?|butacas?|techo|sunroof|porton|puertas?|direccion|freno(?: de mano)?|antena|baul|valija|tapa|calefaccion|bomba|regulacion|plegado|ajuste|traba)";
+const EV_STRONG = [
+  /\b100 ?% ?electric[oa]s?\b/,
+  /\b(?:auto|vehiculo|coche|camioneta|utilitario|furgon|suv|carro)s? (?:100 ?% )?electric[oa]s?\b/,
+  /\b(?:motorizacion|propulsion|combustible|tipo de motor) ?:? ?electric[oa]\b/,
+  /\bcero emisiones\b/,
+  /\b\d{2,3}(?:[.,]\d)? ?kwh\b/,
+];
+const EV_IN_TITLE = /\belectric[oa]\b/;
+const EV_AS_EQUIPMENT = new RegExp(`${EV_EQUIPMENT}(?: [a-z0-9]+){0,3} electric[oa]s?\\b|\\belectric[oa]s? ${EV_EQUIPMENT}`);
+/** "Tomo auto eléctrico", "permuto por eléctrico": the car the seller WANTS, not the one sold. */
+const WANTED_IN_TRADE = /\b(?:tomo|permut[oa]|acepto|aceptamos|recibo|cambio)\b[^.!|\n]{0,25}?electric[oa]s?\b/g;
+/** A displacement in the title ("1.6", "2.0 TSI") is an engine that burns something. */
+const DISPLACEMENT = /(?:^|[^\d.])[1-9][.,]\d(?![\d.,])/;
+/** "Motor 1.5", "1600 cc", "1.6 16v" anywhere in the advert: an engine that burns something. */
+const STATED_ENGINE = /\bmotor (?:de )?[1-9][.,]\d\b|\b[1-9][.,]\d ?(?:cc|l|lts|litros|turbo|tsi|16v|8v|mpi)\b|\b\d{3,4} ?cc\b|\bcilindrada\b/;
+/** No electric car was sold used in Uruguay before this; an older one saying "eléctrico" means a part. */
+const FIRST_EV_YEAR = 2010;
+
+/**
+ * The fuel of free text: an advert's title, alone or followed by its description. Precision over
+ * recall: an electric car whose advert never says so of the car stays without a fuel, which costs
+ * one filter hit; a petrol car labelled electric lies on its card and poisons its cohort.
+ */
+export function fuelFromText(text: string, options: { title?: string | null; year?: number | null } = {}): CarFuel | null {
+  const folded = fold(text).replace(WANTED_IN_TRADE, " ");
+  if (/\bhibrid[oa]s?\b|\bhybrid\b|\b[pm]?hev\b/.test(folded)) return "hibrido";
+  const title = fold(options.title ?? text).replace(WANTED_IN_TRADE, " ");
+  const canBeElectric =
+    !DISPLACEMENT.test(title) && !STATED_ENGINE.test(folded) && (options.year == null || options.year >= FIRST_EV_YEAR);
+  if (canBeElectric) {
+    if (EV_STRONG.some(pattern => pattern.test(folded))) return "electrico";
+    const plainTitle = title.replace(/[^a-z0-9%.,]+/g, " ");
+    if (EV_IN_TITLE.test(plainTitle) && !EV_AS_EQUIPMENT.test(plainTitle)) return "electrico";
+  }
+  return combustionFuelOf(folded);
 }
 
 export function parsePrimaryAttribute(value: string, maxYear: number): { year: number | null; km: number | null } {

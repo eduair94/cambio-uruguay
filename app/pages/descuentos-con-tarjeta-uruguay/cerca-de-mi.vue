@@ -337,12 +337,6 @@ const dayLabel = (days: number[] | null) => dayRestrictionLabel(days)
 .cards-picker__choice {
   min-height: 44px;
 }
-.verdict-yes {
-  border-left: 4px solid rgb(var(--v-theme-success));
-}
-.verdict-no {
-  border-left: 4px solid rgba(var(--v-border-color), 0.4);
-}
 .bank-dot {
   display: inline-block;
   width: 9px;
