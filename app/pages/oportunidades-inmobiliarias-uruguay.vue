@@ -1074,9 +1074,16 @@ useHead(() => ({
   .opportunities__modes {
     flex-wrap: nowrap;
   }
+  /* Cada pestaña ocupa su texto y se achica sin partir una palabra: la larga («Alquileres
+     económicos») baja a dos renglones por su espacio. Con `flex: 1 1 auto` la larga se quedaba
+     en un renglón y a 320 px apretaba a las otras dos hasta cortar «Alquile-r» y «Compr-a»
+     (medido en producción el 2/12/2026; a 340 px ya no pasaba). */
   .opportunities__modes a {
-    flex: 1 1 auto;
+    flex: 0 1 auto;
+    padding-inline: 8px;
     font-size: 0.8rem;
+    overflow-wrap: normal;
+    word-break: normal;
   }
   .opportunities__toolbar {
     grid-template-columns: minmax(0, 1fr) minmax(0, 140px);
