@@ -219,7 +219,7 @@ function voluntaryItem(
     {
       id: 'voluntario',
       label: cover === 'total' ? 'Seguro todo riesgo' : 'Seguro contra terceros o triple',
-      note: `Orientativo: entre $ ${roughly(band.p25)} y $ ${roughly(band.p75)} por año, según ${band.adverts} avisos uruguayos${cover === 'total' ? ' de autos de este precio' : ''}${band.sellers ? ` de ${band.sellers} vendedores` : ''}. Puede incluir el SOA`,
+      note: `Orientativo: entre $\u00A0${roughly(band.p25)} y $\u00A0${roughly(band.p75)} por año, según ${band.adverts} avisos uruguayos${cover === 'total' ? ' de autos de este precio' : ''}${band.sellers ? ` de ${band.sellers} vendedores` : ''}. Puede incluir el SOA`,
       annualUyu: band.median,
       cash: true,
     },
