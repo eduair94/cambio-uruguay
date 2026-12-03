@@ -170,7 +170,7 @@ const shown = computed(() =>
 }
 .rental-alert-summary__chips li {
   padding: 4px 12px;
-  border-radius: 14px;
+  border-radius: 16px;
   background: rgba(var(--v-theme-link), 0.12);
   font-size: 0.8125rem;
   font-weight: 600;

@@ -34,6 +34,8 @@ const CATEGORY_BUTTONS = new Set([
   'pages/equipar-casa-uruguay/productos/index.vue',
   'pages/equipar-casa-uruguay/productos/[categoria].vue',
   'pages/comparativas/[familia]/[par].vue',
+  // Tres acciones sobre lo mismo (npm, código, buscar), no páginas para seguir leyendo.
+  'components/McpConfigCard.vue',
 ])
 
 /** Un `<div class="d-flex flex-wrap ga-2">` cuyos hijos son todos VBtn y todos enlaces. */
@@ -66,7 +68,7 @@ describe('listas de filas', () => {
 
   it('una lista de filas no va dentro de una tarjeta: serían dos marcos', () => {
     const bad = files.filter(({ source }) =>
-      /<VCard\b[^>]*>\s*(?:<h[2-4][^>]*>[^<]*<\/h[2-4]>\s*)?<RowList/.test(source)
+      /<VCard(?:\s[^>]*)?>\s*(?:<h[2-4][^>]*>[^<]*<\/h[2-4]>\s*)?<RowList/.test(source)
     )
     expect(bad.map(({ file }) => file)).toEqual([])
   })
@@ -75,7 +77,9 @@ describe('listas de filas', () => {
 describe('el rojo de borrar', () => {
   it('ningún botón de borrar usa el naranja de los errores', () => {
     const bad = files.flatMap(({ file, source }) =>
-      Array.from(source.matchAll(/<VBtn\b[^>]*color="error"[^>]*>\s*([^<]*)/g), m => m[1]!.trim())
+      Array.from(source.matchAll(/<VBtn\s([^>]*)>([^<]*)</g), m => m)
+        .filter(m => m[1]!.includes('color="error"'))
+        .map(m => m[2]!.trim())
         .filter(label =>
           /borrar|eliminar|quitar|vaciar|revocar|desvincular|sacar|remove|clear|unlink/i.test(label)
         )

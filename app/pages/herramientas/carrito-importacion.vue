@@ -63,6 +63,7 @@
               @qty="onQty"
             />
           </div>
+          <UndoSnackbar :undo="undo" testid="cart-undo" />
 
           <!-- Settings -->
           <VCard variant="outlined" class="mt-6 pa-4 settings-card">
@@ -209,7 +210,6 @@
       <ClientOnly>
         <AdSlot placement="after-tool" />
       </ClientOnly>
-      <UndoSnackbar :undo="undo" testid="cart-undo" />
     </VContainer>
   </div>
 </template>
@@ -225,16 +225,24 @@ const { t, locale } = useI18n()
 const localePath = useLocalePath()
 const store = useImportCartStore()
 const undo = useUndo()
+const { t: tUndo } = useI18n({
+  useScope: 'local',
+  messages: {
+    es: { lineRemoved: 'Producto quitado del carrito', cleared: 'Carrito vaciado' },
+    en: { lineRemoved: 'Product removed from the cart', cleared: 'Cart emptied' },
+    pt: { lineRemoved: 'Produto removido do carrinho', cleared: 'Carrinho esvaziado' },
+  },
+})
 function offerUndo(text: string) {
   const before = [...store.items]
   undo.offer({ text, undo: () => (store.items = before) })
 }
 function removeLine(id: string) {
-  offerUndo(t('importCart.lineRemoved'))
+  offerUndo(tUndo('lineRemoved'))
   store.removeItem(id)
 }
 function clearCart() {
-  offerUndo(t('importCart.cleared'))
+  offerUndo(tUndo('cleared'))
   store.clear()
 }
 const auth = useAuthStore()

@@ -23,6 +23,8 @@ export function useUndo() {
   const open = ref(false)
   const text = ref('')
   const canUndo = ref(false)
+  /** One per notice: a second deletion gets its own six seconds. */
+  const round = ref(0)
   let pending: UndoOffer | null = null
 
   async function settle() {
@@ -37,6 +39,7 @@ export function useUndo() {
       // Never over the «Deshacer» of a later deletion.
       if (!current.failed || pending) return
       text.value = current.failed
+      round.value++
       open.value = true
     }
   }
@@ -45,7 +48,13 @@ export function useUndo() {
     pending = next
     text.value = next.text
     canUndo.value = true
+    round.value++
     open.value = true
+  }
+  /** The notice ran out: from here on the deletion is final. */
+  function close() {
+    open.value = false
+    void settle()
   }
   function undo() {
     const current = pending
@@ -54,9 +63,6 @@ export function useUndo() {
     open.value = false
     current?.undo()
   }
-  watch(open, isOpen => {
-    if (!isOpen) void settle()
-  })
 
   const leave = () => void settle()
   onMounted(() => window.addEventListener('pagehide', leave))
@@ -65,5 +71,5 @@ export function useUndo() {
     leave()
   })
 
-  return { open, text, canUndo, offer, undo }
+  return { open, text, canUndo, round, offer, undo, close }
 }

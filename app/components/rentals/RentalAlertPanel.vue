@@ -110,8 +110,8 @@
     <h3 class="rental-alert-panel__create">
       {{ t(alerts.items.value.length ? 'createAnother' : 'createFirst') }}
     </h3>
-    <p class="rental-alert-panel__hint mb-4">{{ t('createHint') }}</p>
-    <RowList>
+    <p class="rental-alert-panel__hint">{{ t('createHint') }}</p>
+    <RowList class="mt-4">
       <RowItem
         v-for="directory in DIRECTORIES"
         :key="directory.label"

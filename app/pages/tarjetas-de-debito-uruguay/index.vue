@@ -590,45 +590,50 @@
     <section class="mb-8">
       <h2 class="text-subtitle-1 font-weight-bold mb-3">Seguí leyendo</h2>
       <RowList>
-        <RowItem :to="localePath('/mejores-bancos-uruguay')" icon="mdi-bank-outline"
-          >Mejores bancos (tier list)
+        <RowItem :to="localePath('/mejores-bancos-uruguay')" icon="mdi-bank-outline">
+          Mejores bancos (tier list)
         </RowItem>
-        <RowItem :to="localePath('/cuenta-remunerada-uruguay')" icon="mdi-chart-line"
-          >La plata que rinde sola
+        <RowItem :to="localePath('/cuenta-remunerada-uruguay')" icon="mdi-chart-line">
+          La plata que rinde sola
         </RowItem>
         <RowItem
           :to="localePath('/tarjetas-de-credito-uruguay')"
           icon="mdi-credit-card-multiple-outline"
-          >Tarjetas de crédito
+        >
+          Tarjetas de crédito
         </RowItem>
         <RowItem
           :to="localePath('/tarjetas-sin-recibo-de-sueldo-uruguay')"
           icon="mdi-card-account-details-star-outline"
-          >Sin recibo de sueldo
+        >
+          Sin recibo de sueldo
         </RowItem>
         <RowItem
           :to="localePath('/descuentos-con-tarjeta-uruguay')"
           icon="mdi-map-marker-radius-outline"
-          >Mapa de descuentos
+        >
+          Mapa de descuentos
         </RowItem>
-        <RowItem :to="localePath('/herramientas/calculadora-spread')" icon="mdi-calculator"
-          >Calculadora de spread
+        <RowItem :to="localePath('/herramientas/calculadora-spread')" icon="mdi-calculator">
+          Calculadora de spread
         </RowItem>
-        <RowItem :to="localePath('/casas-de-cambio')" icon="mdi-cash-multiple"
-          >Casas de cambio
+        <RowItem :to="localePath('/casas-de-cambio')" icon="mdi-cash-multiple">
+          Casas de cambio
         </RowItem>
-        <RowItem :to="localePath('/apps-economia-uruguay')" icon="mdi-cellphone"
-          >Apps de dinero
+        <RowItem :to="localePath('/apps-economia-uruguay')" icon="mdi-cellphone">
+          Apps de dinero
         </RowItem>
         <RowItem
           :to="localePath('/guias/saldo-retenido-tarjeta-debito-uruguay')"
           icon="mdi-lock-clock"
-          >Saldo retenido
+        >
+          Saldo retenido
         </RowItem>
         <RowItem
           :to="localePath('/guias/comercio-no-acepta-debito-uruguay')"
           icon="mdi-store-alert-outline"
-          >Mínimo para pagar con débito
+        >
+          Mínimo para pagar con débito
         </RowItem>
       </RowList>
     </section>

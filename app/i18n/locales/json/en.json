@@ -282,8 +282,6 @@
     "system": "Automatic (system)"
   },
   "importCart": {
-    "lineRemoved": "Product removed from the cart",
-    "cleared": "Cart emptied",
     "nav": "Import cart",
     "tag": "IMPORT CART",
     "h1": "Import cart: the final cost of your overseas purchases",

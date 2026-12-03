@@ -25,26 +25,22 @@
             <template #status>
               {{ $t('account.savedAt') }} {{ formatDate(item.createdAt) }}
             </template>
-            <VTable v-if="item.snapshot?.rates?.length" density="compact" class="saved-rates">
-              <thead>
-                <tr>
-                  <th scope="col">{{ t('rate') }}</th>
-                  <th scope="col">{{ $t('account.then') }}</th>
-                  <th scope="col">{{ $t('account.now') }}</th>
-                  <th scope="col">{{ t('change') }}</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr v-for="d in driftForItem(item.snapshot.rates)" :key="d.rate.label">
-                  <th scope="row">{{ d.rate.currency }} · {{ d.rate.label }}</th>
-                  <td>{{ rate(d.rate.value) }}</td>
-                  <td>{{ d.value == null ? t('none') : rate(d.value) }}</td>
-                  <td :class="{ 'text-success': (d.pct ?? 0) > 0 }">
-                    {{ d.pct == null ? t('none') : percent(d.pct) }}
-                  </td>
-                </tr>
-              </tbody>
-            </VTable>
+            <div v-if="item.snapshot?.rates?.length" role="table" class="saved-rates">
+              <div role="row">
+                <span role="columnheader">{{ t('rate') }}</span>
+                <span role="columnheader">{{ $t('account.then') }}</span>
+                <span role="columnheader">{{ $t('account.now') }}</span>
+                <span role="columnheader">{{ t('change') }}</span>
+              </div>
+              <div v-for="d in driftForItem(item.snapshot.rates)" :key="d.rate.label" role="row">
+                <span role="rowheader">{{ d.rate.currency }} · {{ d.rate.label }}</span>
+                <span role="cell">{{ rate(d.rate.value) }}</span>
+                <span role="cell">{{ d.value == null ? t('none') : rate(d.value) }}</span>
+                <span role="cell" :class="{ 'text-success': (d.pct ?? 0) > 0 }">{{
+                  d.pct == null ? t('none') : percent(d.pct)
+                }}</span>
+              </div>
+            </div>
           </RecordCard>
         </div>
       </VTabsWindowItem>
@@ -225,19 +221,31 @@ onMounted(load)
   color: rgb(var(--v-theme-secondary));
   opacity: 1;
 }
-/* The card already frames it: one frame, and the figures end on the card's vertical. */
-.saved-rates.v-table {
-  border: 0;
-  border-radius: 0;
-  background: none;
+/* Four short figures that fit at 320px: a grid, because a table this wide would have to stack. */
+.saved-rates {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) repeat(3, auto);
+  column-gap: 12px;
+  font-size: 0.875rem;
+  line-height: 20px;
   font-variant-numeric: tabular-nums;
 }
-.saved-rates :is(th, td) {
-  padding-inline: 12px 0 !important;
-  text-align: end !important;
+.saved-rates [role='row'] {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  padding-block: 8px;
 }
-.saved-rates :is(th, td):first-child {
-  padding-inline-start: 0 !important;
-  text-align: start !important;
+.saved-rates [role='row'] + [role='row'] {
+  border-top: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
+}
+.saved-rates [role='row'] > :not(:first-child) {
+  text-align: end;
+}
+.saved-rates [role='row']:first-child {
+  padding-top: 0;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
 }
 </style>

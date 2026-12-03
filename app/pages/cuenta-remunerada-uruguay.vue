@@ -781,20 +781,20 @@
     <section class="mb-8">
       <h2 class="text-subtitle-1 font-weight-bold mb-3">Seguí leyendo</h2>
       <RowList>
-        <RowItem :to="localePath('/tarjetas-de-debito-uruguay')" icon="mdi-credit-card-outline"
-          >Tarjetas de débito (tier list)
+        <RowItem :to="localePath('/tarjetas-de-debito-uruguay')" icon="mdi-credit-card-outline">
+          Tarjetas de débito (tier list)
         </RowItem>
-        <RowItem :to="localePath('/inversiones-uruguay')" icon="mdi-chart-areaspline"
-          >Dónde invertir en Uruguay
+        <RowItem :to="localePath('/inversiones-uruguay')" icon="mdi-chart-areaspline">
+          Dónde invertir en Uruguay
         </RowItem>
-        <RowItem :to="localePath('/impuestos-inversiones-uruguay')" icon="mdi-file-percent-outline"
-          >Impuestos de inversiones
+        <RowItem :to="localePath('/impuestos-inversiones-uruguay')" icon="mdi-file-percent-outline">
+          Impuestos de inversiones
         </RowItem>
-        <RowItem :to="localePath('/mejores-bancos-uruguay')" icon="mdi-bank-outline"
-          >Mejores bancos
+        <RowItem :to="localePath('/mejores-bancos-uruguay')" icon="mdi-bank-outline">
+          Mejores bancos
         </RowItem>
-        <RowItem :to="localePath('/salud-financiera')" icon="mdi-heart-pulse"
-          >Salud financiera
+        <RowItem :to="localePath('/salud-financiera')" icon="mdi-heart-pulse">
+          Salud financiera
         </RowItem>
       </RowList>
     </section>

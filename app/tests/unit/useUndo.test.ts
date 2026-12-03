@@ -3,8 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import * as vue from 'vue'
 
 /** The composable uses Nuxt's auto-imports; here they are Vue's own. */
-for (const name of ['ref', 'watch', 'onMounted', 'onBeforeUnmount'] as const)
-  vi.stubGlobal(name, vue[name])
+for (const name of ['ref', 'onMounted', 'onBeforeUnmount'] as const) vi.stubGlobal(name, vue[name])
 
 const { useUndo } = await import('../../composables/useUndo')
 
@@ -19,8 +18,7 @@ function remove(name: string) {
   undo.offer({ text: `${name} borrado`, undo: () => (items = before), commit, failed: 'sigue ahí' })
 }
 const close = async () => {
-  undo.open.value = false
-  await vue.nextTick()
+  undo.close()
   await Promise.resolve()
   await vue.nextTick()
 }

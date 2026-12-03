@@ -392,21 +392,23 @@
     <section class="mb-8">
       <h2 class="text-subtitle-1 font-weight-bold mb-3">Seguí por acá</h2>
       <RowList>
-        <RowItem :to="localePath('/cuenta-remunerada-uruguay')" icon="mdi-chart-line"
-          >Qué rinde tu saldo
+        <RowItem :to="localePath('/cuenta-remunerada-uruguay')" icon="mdi-chart-line">
+          Qué rinde tu saldo
         </RowItem>
         <RowItem
           :to="localePath('/conviene-comprar-en-cuotas')"
           icon="mdi-numeric-3-box-multiple-outline"
-          >Cuotas contra contado
+        >
+          Cuotas contra contado
         </RowItem>
         <RowItem
           :to="localePath('/descuento-de-iva-con-tarjeta-uruguay')"
           icon="mdi-percent-outline"
-          >El descuento de IVA
+        >
+          El descuento de IVA
         </RowItem>
-        <RowItem :to="localePath('/comisiones-de-transferencia-uruguay')" icon="mdi-bank-transfer"
-          >Comisiones de transferencia
+        <RowItem :to="localePath('/comisiones-de-transferencia-uruguay')" icon="mdi-bank-transfer">
+          Comisiones de transferencia
         </RowItem>
       </RowList>
     </section>

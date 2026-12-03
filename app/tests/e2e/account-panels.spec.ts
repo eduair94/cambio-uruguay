@@ -95,16 +95,14 @@ const KEYS = [
 ]
 
 async function open(page: Page, tab: string, theme = 'dark') {
-  await page
-    .context()
-    .addCookies(
-      ['127.0.0.1', 'localhost'].map(domain => ({
-        name: 'cu_consent',
-        value: 'denied',
-        domain,
-        path: '/',
-      }))
-    )
+  await page.context().addCookies(
+    ['127.0.0.1', 'localhost'].map(domain => ({
+      name: 'cu_consent',
+      value: 'denied',
+      domain,
+      path: '/',
+    }))
+  )
   await page.addInitScript(value => localStorage.setItem('cu_theme', value), theme)
   const state = { failDelete: false, deletes: [] as string[] }
   const replies: Record<string, unknown> = {
@@ -217,14 +215,20 @@ test('las alertas dicen qué siguen y en qué estado están', async ({ page }) =
   await expect(cards).toHaveCount(3)
   await expect(cards.nth(0)).toContainText('Activa, por correo, hasta una vez por hora')
   await expect(cards.nth(0)).toContainText('Montevideo')
-  await cards.nth(0).getByRole('button', { name: /^\+\d+ filtros$/ }).click()
+  await cards
+    .nth(0)
+    .getByRole('button', { name: /^\+\d+ filtros$/ })
+    .click()
   await expect(cards.nth(0)).toContainText('Con bajas de precio')
   await expect(cards.nth(1)).toContainText('Pausada: no te estamos avisando')
   await expect(cards.nth(2)).toContainText('Sin efecto: no te estamos avisando')
   await expect(cards.nth(2).getByRole('button', { name: 'Editar' })).toHaveCount(0)
   await expect(page.getByText('Dólar a $ 41 o más')).toBeVisible()
   await expect(page.getByText('Real a menos de $ 7,5')).toBeVisible()
-  await cards.nth(0).getByRole('button', { name: /^Eliminar alerta/ }).click()
+  await cards
+    .nth(0)
+    .getByRole('button', { name: /^Eliminar alerta/ })
+    .click()
   const dialog = page.getByRole('alertdialog')
   await expect(dialog.getByRole('button', { name: 'Eliminar alerta' })).toBeVisible()
   if (SHOTS) await page.screenshot({ path: 'test-results/account/confirm.png' })

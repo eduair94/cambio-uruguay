@@ -380,19 +380,20 @@
     <section class="mb-8">
       <h2 class="text-subtitle-1 font-weight-bold mb-3">Seguí por acá</h2>
       <RowList>
-        <RowItem :to="localePath('/cuenta-remunerada-uruguay')" icon="mdi-chart-line"
-          >Qué rinde tu saldo
+        <RowItem :to="localePath('/cuenta-remunerada-uruguay')" icon="mdi-chart-line">
+          Qué rinde tu saldo
         </RowItem>
         <RowItem
           :to="localePath('/conviene-pagar-todo-con-credito-uruguay')"
           icon="mdi-credit-card-clock-outline"
-          >Pagar todo con crédito
+        >
+          Pagar todo con crédito
         </RowItem>
-        <RowItem :to="localePath('/tarjetas-de-credito-uruguay')" icon="mdi-credit-card-outline"
-          >Ranking de tarjetas
+        <RowItem :to="localePath('/tarjetas-de-credito-uruguay')" icon="mdi-credit-card-outline">
+          Ranking de tarjetas
         </RowItem>
-        <RowItem :to="localePath('/comisiones-de-transferencia-uruguay')" icon="mdi-bank-transfer"
-          >Comisiones de transferencia
+        <RowItem :to="localePath('/comisiones-de-transferencia-uruguay')" icon="mdi-bank-transfer">
+          Comisiones de transferencia
         </RowItem>
       </RowList>
     </section>

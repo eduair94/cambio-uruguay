@@ -1,6 +1,12 @@
 <!-- The notice of `useUndo()`: what was deleted and «Deshacer», for six seconds. -->
 <template>
-  <VSnackbar v-model="undo.open.value" :timeout="6000" location="bottom">
+  <VSnackbar
+    :key="undo.round.value"
+    :model-value="undo.open.value"
+    :timeout="6000"
+    location="bottom"
+    @update:model-value="undo.close()"
+  >
     {{ undo.text.value }}
     <template v-if="undo.canUndo.value" #actions>
       <VBtn variant="text" :data-testid="testid" @click="undo.undo()">{{ t('undo') }}</VBtn>
