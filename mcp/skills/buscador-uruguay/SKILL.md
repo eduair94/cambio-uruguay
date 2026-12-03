@@ -1,19 +1,19 @@
 ---
 name: buscador-uruguay
-description: Busca alquileres, oportunidades inmobiliarias, autos usados y precios de productos en Uruguay con los datos de cambio-uruguay.com. Usala cuando alguien quiera alquilar (presupuesto, barrio, garantía, mascotas, cerca del trabajo o la facultad), saber si un alquiler o un auto está caro, comparar barrios, comprar un auto usado, equipar una casa, revisar una tienda online o comparar precios de supermercado en Uruguay, y para cualquier pregunta sobre lo que publica cambio-uruguay.com (impuestos, aduana y compras en el exterior, tarjetas, bancos, préstamos, sueldo y BPS) o a qué página del sitio ir.
+description: Busca alquileres, oportunidades inmobiliarias, autos y computadoras usadas y precios de productos en Uruguay con los datos de cambio-uruguay.com. Usala cuando alguien quiera alquilar (presupuesto, barrio, garantía, mascotas, cerca del trabajo o la facultad), saber si un alquiler o un auto está caro, comparar barrios, comprar un auto o una computadora usada, ampliar una PC, equipar una casa, revisar una tienda online o comparar precios de supermercado en Uruguay, y para cualquier pregunta sobre lo que publica cambio-uruguay.com (impuestos, aduana y compras en el exterior, tarjetas, bancos, préstamos, sueldo y BPS) o a qué página del sitio ir.
 ---
 
 # Buscador Uruguay: alquileres, autos, productos y todo el sitio
 
 Datos públicos de cambio-uruguay.com, actualizados a diario: ~57.000 viviendas en alquiler (5 portales),
-~19.000 autos usados (10 fuentes), celulares, sillas, 38 categorías de hogar, movilidad eléctrica,
+~19.000 autos usados (10 fuentes), ~4.400 computadoras y piezas usadas, celulares, sillas, 38 categorías de hogar, movilidad eléctrica,
 tiendas online y precios oficiales de supermercado. Además, el texto de las ~3.300 páginas del sitio
 (guías, herramientas, glosario, fichas) para responder preguntas generales citando la página.
 
 ## Cómo acceder a los datos
 
 1. **Con el MCP conectado** (tools `search_rentals`, `rank_rentals_for_household`, …): usalas directamente.
-   URL: `https://mcp.cambio-uruguay.com/mcp` (o `/mcp/alquileres`, `/mcp/autos`, `/mcp/productos`, `/mcp/sitio`).
+   URL: `https://mcp.cambio-uruguay.com/mcp` (o `/mcp/alquileres`, `/mcp/autos`, `/mcp/computadoras`, `/mcp/productos`, `/mcp/sitio`).
 2. **Sin MCP pero con acceso web/HTTP** (Claude Code, agentes con fetch): llamá la API pública.
    Endpoints, parámetros y ejemplos en `references/api-http.md`.
 3. **Sin ninguna de las dos**: explicá cómo conectar el MCP (https://cambio-uruguay.com/buscar-con-ia)
@@ -23,7 +23,7 @@ tiendas online y precios oficiales de supermercado. Además, el texto de las ~3.
 
 1. **Entrevista corta, en UN mensaje**, sólo con lo que falte. No hagas diez preguntas.
 2. **Buscar** con la tool más específica (tabla abajo).
-3. **Verificar** 2-3 finalistas con la ficha (`get_rental` / `get_car`): precio en cada portal, mercado, riesgos.
+3. **Verificar** 2-3 finalistas con la ficha (`get_rental` / `get_car` / `get_used_computer`): precio en cada portal, mercado, riesgos.
 4. **Cerrar** con una lista corta (3-5), por qué cada una, alertas honestas, próximos pasos y el link
    del sitio para guardar la búsqueda o crear una alerta.
 
@@ -41,6 +41,9 @@ tiendas online y precios oficiales de supermercado. Además, el texto de las ~3.
 | "¿Cuánto vale un Onix 2019?" | `car_model_prices` |
 | "Autos baratos de verdad" | `find_car_opportunities` |
 | "¿Conviene uno con deuda?" | `car_declared_risks` |
+| "Una compu para programar / estudiar / de servidor hasta US$ 400" | `recommend_used_computer` → `get_used_computer` |
+| "ThinkPad T480 con 16 GB" / "RAM usada" | `search_used_computers` |
+| "¿Amplío la RAM o compro otra?" / "¿Cuánto sale una RTX 3060?" | `computer_part_prices` |
 | "¿Cuánto sale equipar el apto?" | `plan_home_setup` |
 | "Heladera / celular / silla más barata" | `search_products` |
 | "¿Es confiable esta tienda?" | `check_online_store` (señales, nunca veredicto) |
@@ -48,7 +51,7 @@ tiendas online y precios oficiales de supermercado. Además, el texto de las ~3.
 | "¿Cuánto puedo traer por courier?" / "¿Cómo se calcula el aguinaldo?" | `search_site` → `read_page` |
 | "¿Dónde está en el sitio…?" / "¿Qué tiene el sitio?" | `search_site` / `site_sections` |
 
-Detalle por vertical: `references/alquileres.md`, `references/autos.md`, `references/productos.md`.
+Detalle por vertical: `references/alquileres.md`, `references/autos.md`, `references/computadoras.md`, `references/productos.md`.
 
 ## Reglas que no se negocian
 

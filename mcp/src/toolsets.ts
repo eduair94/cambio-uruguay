@@ -3,7 +3,7 @@
 // official INE Uruguay statistics, and so on
 // (stdio: MCP_TOOLSETS=a,b).
 
-export const TOOLSETS = ["cambio", "alquileres", "autos", "productos", "sitio", "ine"] as const;
+export const TOOLSETS = ["cambio", "alquileres", "autos", "computadoras", "productos", "sitio", "ine"] as const;
 export type Toolset = (typeof TOOLSETS)[number];
 
 const isToolset = (value: string): value is Toolset => (TOOLSETS as readonly string[]).includes(value);

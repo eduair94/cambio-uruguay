@@ -6,17 +6,18 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import type { CambioApi } from "./api.js";
 import { serverInstructions } from "./instructions.js";
 import { registerCars } from "./register/cars.js";
+import { registerComputers } from "./register/computers.js";
 import { registerExchange } from "./register/exchange.js";
 import { registerIne } from "./register/ine.js";
 import { registerProducts } from "./register/products.js";
-import { registerCarPrompts, registerProductPrompts, registerRentalPrompts } from "./register/prompts.js";
+import { registerCarPrompts, registerComputerPrompts, registerProductPrompts, registerRentalPrompts } from "./register/prompts.js";
 import { registerRentals } from "./register/rentals.js";
 import { registerSite } from "./register/sitio.js";
 import { httpSiteApi, VERSION, type SiteApi } from "./site.js";
 import { TOOLSETS, type Toolset } from "./toolsets.js";
 
 export interface BuildOptions {
-  /** Upstream for rentals, cars, products and the site search; defaults to the public site. */
+  /** Upstream for rentals, cars, computers, products and the site search; defaults to the public site. */
   site?: SiteApi;
   /** Which toolsets to expose; defaults to all of them. */
   toolsets?: readonly Toolset[];
@@ -36,6 +37,10 @@ export function buildServer(api: CambioApi, options: BuildOptions = {}): McpServ
   if (site && toolsets.includes("autos")) {
     registerCars(server, site);
     registerCarPrompts(server);
+  }
+  if (site && toolsets.includes("computadoras")) {
+    registerComputers(server, site);
+    registerComputerPrompts(server);
   }
   if (site && toolsets.includes("productos")) {
     registerProducts(server, site);

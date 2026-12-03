@@ -137,6 +137,7 @@ FAMILY: Sólo español, como el directorio: el canonical es literal.
         </CarsFilterPanel>
       </template>
       <template #default>
+        <AssistantCta topic="oportunidadesComputadoras" class="mb-4" />
         <CarsToolbar
           v-if="smAndDown"
           :sort="query.orden"

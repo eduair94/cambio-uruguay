@@ -42,6 +42,12 @@
         <path d="M60 84h44" />
         <path d="M22 82h18M124 82h14" />
       </template>
+      <template v-else-if="vertical === 'computadora'">
+        <rect x="44" y="32" width="72" height="46" rx="4" />
+        <path d="M54 42h52v26H54z" />
+        <path d="M44 78l-12 12c-1 1 0 4 2 4h92c2 0 3-3 2-4l-12-12" />
+        <path d="M70 86h20" />
+      </template>
       <template v-else>
         <path d="M42 46l38-16 38 16v44l-38 16-38-16z" />
         <path d="M42 46l38 16 38-16" />

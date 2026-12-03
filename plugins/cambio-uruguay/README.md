@@ -20,7 +20,7 @@ Money and prices in Uruguay, answered with the public data of
 
 | Part | What it does |
 |---|---|
-| MCP server `cambio-uruguay` | Remote Streamable HTTP server at `https://mcp.cambio-uruguay.com/mcp`, 34 read-only tools. No authentication. |
+| MCP server `cambio-uruguay` | Remote Streamable HTTP server at `https://mcp.cambio-uruguay.com/mcp`, 39 read-only tools. No authentication. |
 | Skill `cambio-uruguay-connector` | Tells Claude which tool answers which question and the rules for the answer (buy vs sell, asking prices, links, no invented contact data). |
 
 ## Install
