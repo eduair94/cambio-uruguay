@@ -173,9 +173,10 @@
           <a :href="s.url" target="_blank" rel="noopener noreferrer" class="cu-link">{{
             s.label
           }}</a>
-          (<a :href="s.page" target="_blank" rel="noopener noreferrer" class="cu-link"
+          ·
+          <a :href="s.page" target="_blank" rel="noopener noreferrer" class="cu-link"
             >página del INE</a
-          >)
+          >
         </li>
       </ul>
     </section>
