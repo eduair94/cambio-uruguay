@@ -59,6 +59,11 @@ describe('encabezado de los popups', () => {
     expect(css.slice(0, css.indexOf('@layer'))).toContain('.cu-dialog-tone h2:focus-visible {')
   })
 
+  it('ningún popup le vuelve a dibujar el recuadro a su título', () => {
+    const ring = /h2[^{},]*:focus[^{}]*\{[^}]*outline:(?!\s*none)/
+    expect(opening.filter(({ text }) => ring.test(text)).map(({ name }) => name)).toEqual([])
+  })
+
   it('el tono existe en los dos temas y sale del azul de acción', () => {
     const css = readFileSync(join(APP, 'assets/css/dialogs.css'), 'utf8')
     for (const theme of ['light', 'dark'])

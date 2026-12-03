@@ -218,11 +218,6 @@ onBeforeUnmount(() => {
   line-height: 1.3;
   letter-spacing: -0.01em;
 }
-.car-panel__header h2:focus-visible {
-  outline: 2px solid rgb(var(--v-theme-primary));
-  outline-offset: 4px;
-  border-radius: 4px;
-}
 .car-panel__scroll {
   display: flex;
   flex-direction: column;
