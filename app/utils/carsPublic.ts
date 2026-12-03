@@ -49,8 +49,19 @@ export interface PublicCarDimensions {
   widthMm: number | null
   heightMm: number
   wheelbaseMm: number | null
-  basis: 'advert' | 'model_year' | 'model'
+  basis: 'advert' | 'model_year' | 'model' | 'reference'
   sellers: number | null
+  /** basis 'reference': el artículo de en.wikipedia de esa generación. */
+  article?: string | null
+  /** El largo que dice la ficha del aviso cuando la referencia la contradice. */
+  statedLengthMm?: number | null
+}
+
+/** El tamaño del auto entre los de su mismo tipo (classes/autos/size.ts). */
+export type PublicCarSizeType = 'mini' | 'chico' | 'mediano' | 'grande' | 'muy_grande'
+export interface PublicCarSize {
+  type: PublicCarSizeType
+  basis: 'advert' | 'model'
 }
 
 /**
@@ -76,6 +87,22 @@ export interface PublicCarSafety {
 
 /** Lo que Mercado Libre archiva bajo "Control de tracción": la tracción del auto. */
 export type PublicCarDrivetrain = 'delantera' | 'trasera' | '4x4' | '4x2' | 'integral'
+/**
+ * Lo que el aviso no declara y los demás vendedores de su modelo declaran todos igual
+ * (classes/autos/modelFacts.ts). Nunca entra en una cohorte de precio ni cumple un filtro.
+ */
+export interface PublicCarModelFact<T> {
+  value: T
+  basis: 'version' | 'model_year' | 'model'
+  sellers: number
+}
+export interface PublicCarModelFacts {
+  doors: PublicCarModelFact<number> | null
+  transmission: PublicCarModelFact<PublicCarTransmission> | null
+  engine: PublicCarModelFact<string> | null
+  seats: PublicCarModelFact<number> | null
+  drivetrain: PublicCarModelFact<PublicCarDrivetrain> | null
+}
 export type PublicCarSteering = 'hidraulica' | 'electrica' | 'asistida' | 'mecanica'
 /** El equipamiento que la ficha del aviso marca con Sí o No (classes/autos/specs.ts). */
 export type PublicCarEquipment =
@@ -260,6 +287,10 @@ export interface PublicCarListing {
   color: string | null
   /** Medidas exteriores: de la ficha del aviso, o "≈" del consenso de su modelo (classes/autos/dimensions.ts). */
   dimensions: PublicCarDimensions | null
+  /** Muy chico, chico, mediano…: sale de las medidas, así que sin medidas no hay tamaño. */
+  size: PublicCarSize | null
+  /** Sólo lo sirve la ficha, como las medidas. */
+  modelFacts: PublicCarModelFacts | null
   /** Las estrellas de Latin NCAP que le aplican al auto, o null si ningún ensayo le aplica sin dudas. */
   safety: PublicCarSafety | null
   engine: string | null

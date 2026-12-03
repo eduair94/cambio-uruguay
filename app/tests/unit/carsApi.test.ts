@@ -73,6 +73,30 @@ const row = {
 }
 
 describe('publicCarRow', () => {
+  it('rebuilds the size and the facts of the model, and drops malformed ones', async () => {
+    const { publicCarRow } = await import('../../server/utils/cars')
+    const read = (over: Record<string, unknown>) =>
+      publicCarRow({ ...row, source: 'mercadolibre', ...over })
+    expect(read({ size: { type: 'chico', basis: 'model', extra: 1 } }).size).toEqual({
+      type: 'chico',
+      basis: 'model',
+    })
+    expect(read({ size: { type: 'enorme', basis: 'model' } }).size).toBeNull()
+    expect(read({}).size).toBeNull()
+    const facts = {
+      doors: { value: 5, basis: 'model_year', sellers: 12, extra: 1 },
+      transmission: { value: 'tiptronic', basis: 'model', sellers: 9 },
+    }
+    expect(read({ modelFacts: facts }).modelFacts).toEqual({
+      doors: { value: 5, basis: 'model_year', sellers: 12 },
+      transmission: null,
+      engine: null,
+      seats: null,
+      drivetrain: null,
+    })
+    expect(read({ modelFacts: { doors: { value: 5 } } }).modelFacts).toBeNull()
+  })
+
   it('carries the fuel economy, rebuilt, and drops a malformed one', async () => {
     const { publicCarRow } = await import('../../server/utils/cars')
     const economy = {

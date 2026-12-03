@@ -24,7 +24,12 @@
   >
     <CarsSafety :safety="car.safety" />
     <CarsConsumption :fuel="car.fuel" :economy="car.fuelEconomy" :costs="ficha?.insight?.costs" />
-    <CarsDimensions :dimensions="ficha?.car.dimensions" :body="car.body?.type" />
+    <CarsDimensions
+      :dimensions="ficha?.car.dimensions"
+      :body="car.body?.type"
+      :size="ficha?.car.size"
+    />
+    <CarsModelFacts :facts="ficha?.car.modelFacts" />
   </DirectoryQuickView>
 </template>
 
@@ -52,6 +57,7 @@ import {
   formatCarUyu,
   type CarCostPreference,
 } from '~/utils/carOwnership'
+import { formatCarSize } from '~/utils/carSize'
 import type { PublicCarListing } from '~/utils/carsPublic'
 import { CAR_RISK_GUIDE } from '~/utils/carsRisk'
 import { slugifyText } from '~/utils/longform'
@@ -192,6 +198,7 @@ const facts = computed<QuickViewFact[]>(() => {
     ['Caja', listing.transmission && CAR_TRANSMISSION_LABELS[listing.transmission]],
     ['Combustible', listing.fuel && CAR_FUEL_LABELS[listing.fuel]],
     ['Carrocería', formatCarBody(listing.body)],
+    ['Tamaño', formatCarSize(listing.size)],
     ['Versión', [listing.trim, listing.engine].filter(Boolean).join(' · ') || null],
     [
       preference.cover === 'soa' ? 'Costo de tenerlo' : 'Costo con seguro',

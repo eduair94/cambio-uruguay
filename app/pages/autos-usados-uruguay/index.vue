@@ -310,7 +310,7 @@ const filtersOpen = ref(false)
 watch(smAndDown, mobile => {
   if (!mobile) filtersOpen.value = false
 })
-const emptyFacets = { brands: [], models: [], departments: [], sources: [], bodies: [] }
+const emptyFacets = { brands: [], models: [], departments: [], sources: [], bodies: [], sizes: [] }
 // `short` es lo que dice el boton de la barra en mobile; `title`, lo que dice el menu.
 const sortItems: Array<{ title: string; value: CarSort; short: string }> = [
   { title: 'Vistos más recientemente', value: 'recent', short: 'Más recientes' },

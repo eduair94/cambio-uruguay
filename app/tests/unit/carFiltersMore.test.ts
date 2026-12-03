@@ -7,6 +7,7 @@ import * as vue from 'vue'
 import { afterEach, describe, expect, it } from 'vitest'
 import * as autoTranslateUtils from '../../utils/autoTranslate'
 import * as carOwnershipUtils from '../../utils/carOwnership'
+import * as carSizeUtils from '../../utils/carSize'
 import * as carsUtils from '../../utils/cars'
 import { CAR_COLORS, CAR_FUELS, normalizeCarsQuery, type CarsQuery } from '../../utils/cars'
 
@@ -42,6 +43,7 @@ function loadFilters(translation: TranslationState): vue.Component {
   const modules: Record<string, unknown> = {
     vue,
     '~/utils/cars': carsUtils,
+    '~/utils/carSize': carSizeUtils,
     '~/utils/autoTranslate': autoTranslateUtils,
     '~/utils/carOwnership': carOwnershipUtils,
   }

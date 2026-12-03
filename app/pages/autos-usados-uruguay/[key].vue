@@ -118,6 +118,10 @@
                   </span>
                 </td>
               </tr>
+              <tr v-if="car.size" data-testid="car-size-row">
+                <th scope="row">Tamaño</th>
+                <td>{{ formatCarSize(car.size) }}</td>
+              </tr>
               <tr v-if="car.doors || car.color">
                 <th scope="row">Puertas y color</th>
                 <td>
@@ -289,10 +293,12 @@
             />
           </VCol>
           <VCol v-if="car.dimensions" cols="12" :md="car.safety || hasConsumption ? 7 : 12">
-            <CarsDimensions :dimensions="car.dimensions" :body="car.body?.type" />
+            <CarsDimensions :dimensions="car.dimensions" :body="car.body?.type" :size="car.size" />
           </VCol>
         </VRow>
       </section>
+
+      <CarsModelFacts :facts="car.modelFacts" class="mt-4" />
 
       <section v-if="car.specs && hasSpecSheet" class="mt-8" data-testid="car-specs">
         <h2 class="text-h6 mb-1">Ficha técnica</h2>
@@ -425,6 +431,7 @@
 <script setup lang="ts">
 import { carElectricText, carRecallsFor } from '~/utils/carCare'
 import { CAR_RISKS_PATH, CAR_RISK_GUIDE } from '~/utils/carsRisk'
+import { formatCarSize } from '~/utils/carSize'
 import { carConsumptionFigure } from '~/utils/carConsumption'
 import {
   CAR_BODY_LABELS,
