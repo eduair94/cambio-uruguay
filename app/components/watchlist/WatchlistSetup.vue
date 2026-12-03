@@ -109,7 +109,7 @@
       </div>
 
       <div class="wl-step-body">
-        <div v-if="!originOptions.length" class="wl-note mb-4">
+        <div v-if="!originOptions.length" class="wl-note">
           Todavía no hay cotizaciones para mostrar acá. Probá con un radio más grande o con todo el
           departamento.
         </div>
@@ -545,6 +545,10 @@ function applyAdminZone() {
   gap: 8px;
   min-width: 0;
   padding-block: 4px;
+}
+
+.wl-note + .wl-origin-picker {
+  margin-top: 16px;
 }
 
 /* La cruz de cada casa elegida se toca con el dedo: 44 px de alto sin agrandar la ficha. */
