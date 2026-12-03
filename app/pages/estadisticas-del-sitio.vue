@@ -108,8 +108,7 @@
           v-model="scope"
           mandatory
           color="primary"
-          variant="outlined"
-          density="comfortable"
+          class="cu-btn-grid"
           :aria-label="scopeT('scope.aria')"
         >
           <VBtn value="uruguay">{{ scopeT('scope.uruguay') }}</VBtn>

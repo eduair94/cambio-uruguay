@@ -31,18 +31,16 @@
             <div class="text-overline text-medium-emphasis mb-2">¿Por dónde entrás?</div>
             <VBtnToggle
               v-model="entryMode"
-              density="default"
               color="primary"
               mandatory
-              divided
-              variant="outlined"
-              class="w-100 mb-4"
+              class="cu-btn-grid mb-4"
+              style="--cu-btn-grid-min: 12rem"
             >
-              <VBtn value="air-sea" class="flex-grow-1">
+              <VBtn value="air-sea">
                 <VIcon start>mdi-airplane</VIcon>
                 Aéreo / marítimo
               </VBtn>
-              <VBtn value="land" class="flex-grow-1">
+              <VBtn value="land">
                 <VIcon start>mdi-bus</VIcon>
                 Frontera terrestre
               </VBtn>

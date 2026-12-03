@@ -143,15 +143,14 @@
             <div class="text-overline mt-6 mb-2">Si pagaras al contado, ¿con qué?</div>
             <VBtnToggle
               v-model="form.contadoMedio"
-              variant="elevated"
               mandatory
-              density="comfortable"
               color="primary"
-              class="seg-toggle mb-2"
+              class="cu-btn-grid mb-2"
+              style="--cu-btn-grid-min: 6rem"
             >
-              <VBtn value="debito" class="seg-btn">Débito</VBtn>
-              <VBtn value="credito" class="seg-btn">Crédito</VBtn>
-              <VBtn value="efectivo" class="seg-btn">Efectivo</VBtn>
+              <VBtn value="debito">Débito</VBtn>
+              <VBtn value="credito">Crédito</VBtn>
+              <VBtn value="efectivo">Efectivo</VBtn>
             </VBtnToggle>
             <p class="text-caption text-medium-emphasis mb-4">
               No es un detalle: el débito te da 2 puntos de IVA que el crédito
@@ -161,14 +160,12 @@
             <div class="text-overline mb-2">Las cuotas, ¿dónde?</div>
             <VBtnToggle
               v-model="form.financiacion"
-              variant="elevated"
               mandatory
-              density="comfortable"
               color="primary"
-              class="seg-toggle mb-4"
+              class="cu-btn-grid mb-4"
             >
-              <VBtn value="tarjeta" class="seg-btn">Tarjeta de crédito</VBtn>
-              <VBtn value="factura" class="seg-btn">Factura del comercio</VBtn>
+              <VBtn value="tarjeta">Tarjeta de crédito</VBtn>
+              <VBtn value="factura">Factura del comercio</VBtn>
             </VBtnToggle>
 
             <VExpansionPanels variant="accordion" class="mt-2">

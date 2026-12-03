@@ -9,46 +9,25 @@
       <!-- ── Situación ── -->
       <div class="cv-section-title">Tu situación</div>
       <VRow class="mb-1">
-        <VCol cols="12" md="6">
+        <VCol cols="12">
           <label class="cv-label">Convivencia</label>
-          <VBtnToggle
-            v-model="situation"
-            variant="elevated"
-            mandatory
-            density="comfortable"
-            color="primary"
-            class="cv-toggle mt-1"
-          >
+          <VBtnToggle v-model="situation" mandatory color="primary" class="cu-btn-grid mt-1">
             <VBtn value="solo">Solo/a</VBtn>
             <VBtn value="compartido">Compartido</VBtn>
             <VBtn value="pareja">En pareja</VBtn>
             <VBtn value="familia">Familia</VBtn>
           </VBtnToggle>
         </VCol>
-        <VCol cols="6" md="3">
+        <VCol cols="12" sm="6">
           <label class="cv-label">Ciudad</label>
-          <VBtnToggle
-            v-model="city"
-            variant="elevated"
-            mandatory
-            density="comfortable"
-            color="primary"
-            class="cv-toggle mt-1"
-          >
+          <VBtnToggle v-model="city" mandatory color="primary" class="cu-btn-grid mt-1">
             <VBtn value="montevideo">Montevideo</VBtn>
             <VBtn value="interior">Interior</VBtn>
           </VBtnToggle>
         </VCol>
-        <VCol cols="6" md="3">
+        <VCol cols="12" sm="6">
           <label class="cv-label">Vivienda</label>
-          <VBtnToggle
-            v-model="housing"
-            variant="elevated"
-            mandatory
-            density="comfortable"
-            color="primary"
-            class="cv-toggle mt-1"
-          >
+          <VBtnToggle v-model="housing" mandatory color="primary" class="cu-btn-grid mt-1">
             <VBtn value="alquila">Alquilo</VBtn>
             <VBtn value="propia">Propia</VBtn>
           </VBtnToggle>
@@ -80,17 +59,15 @@
       </VRow>
 
       <!-- ── Qué significa la región elegida (antes el "Interior" no mostraba nada) ── -->
-      <div class="cv-region mt-4 pa-4">
-        <div class="d-flex align-center ga-2 mb-2">
-          <VIcon size="18" color="primary">mdi-map-marker-radius-outline</VIcon>
-          <span class="text-subtitle-2 font-weight-bold">
-            Qué estás eligiendo con "{{ cityLabels[city] }}"
-          </span>
-        </div>
+      <CollapsibleSection
+        :title="`Qué cambia si elegís ${cityLabels[city]}`"
+        icon="mdi-map-marker-radius-outline"
+        class="mt-4"
+      >
         <ul class="cv-region-list">
           <li v-for="(n, i) in regionNotes" :key="i">{{ n }}</li>
         </ul>
-      </div>
+      </CollapsibleSection>
 
       <!-- La excepción Maldonado / Punta del Este, con los datos del INE -->
       <VAlert
@@ -175,7 +152,7 @@
       <!-- ── Estilo de vida ── -->
       <div class="cv-section-title mt-5">Tu estilo de vida</div>
       <VRow>
-        <VCol cols="12" md="5">
+        <VCol cols="12">
           <VSelect
             v-model="transport"
             :items="transportItems"
@@ -185,30 +162,28 @@
             hide-details
           />
         </VCol>
-        <VCol cols="12" sm="7" md="4">
+        <VCol cols="12" sm="7">
           <label class="cv-label">Estilo de gasto</label>
           <VBtnToggle
             v-model="lifestyle"
-            variant="elevated"
             mandatory
-            density="comfortable"
             color="primary"
-            class="cv-toggle mt-1"
+            class="cu-btn-grid mt-1"
+            style="--cu-btn-grid-min: 6rem"
           >
             <VBtn value="austero">Austero</VBtn>
             <VBtn value="moderado">Moderado</VBtn>
             <VBtn value="comodo">Cómodo</VBtn>
           </VBtnToggle>
         </VCol>
-        <VCol cols="12" sm="5" md="3">
+        <VCol cols="12" sm="5">
           <label class="cv-label">Salud</label>
           <VBtnToggle
             v-model="health"
-            variant="elevated"
             mandatory
-            density="comfortable"
             color="primary"
-            class="cv-toggle mt-1"
+            class="cu-btn-grid mt-1"
+            style="--cu-btn-grid-min: 6rem"
           >
             <VBtn value="fonasa">FONASA</VBtn>
             <VBtn value="particular">Particular</VBtn>
@@ -223,11 +198,10 @@
           <label class="cv-label">Moneda</label>
           <VBtnToggle
             v-model="currency"
-            variant="elevated"
             mandatory
-            density="comfortable"
             color="primary"
-            class="cv-toggle mt-1"
+            class="cu-btn-grid mt-1"
+            style="--cu-btn-grid-min: 5rem"
           >
             <VBtn value="UYU">Pesos</VBtn>
             <VBtn value="USD">Dólares</VBtn>
@@ -929,13 +903,6 @@ const faq = computed(() => [
   color: rgba(var(--v-theme-on-surface), 0.75);
   display: block;
 }
-.cv-toggle {
-  flex-wrap: wrap;
-  height: auto;
-}
-.cv-toggle :deep(.v-btn) {
-  height: 40px;
-}
 
 .cv-verdict {
   border-radius: 12px;
@@ -1111,7 +1078,6 @@ const faq = computed(() => [
 }
 
 /* Región elegida / canasta oficial / ingreso */
-.cv-region,
 .cv-basket,
 .cv-income {
   border-radius: 12px;

@@ -39,11 +39,10 @@
         <VCol cols="12" sm="4" md="3">
           <VBtnToggle
             v-model="currency"
-            variant="elevated"
             mandatory
-            density="comfortable"
             color="primary"
-            class="q-toggle"
+            class="cu-btn-grid"
+            style="--cu-btn-grid-min: 5rem"
           >
             <VBtn value="UYU">Pesos</VBtn>
             <VBtn value="USD">Dólares</VBtn>
@@ -79,14 +78,7 @@
 
       <!-- Qué vendés -->
       <div class="q-title mt-5">2 · ¿Qué vendés?</div>
-      <VBtnToggle
-        v-model="sells"
-        variant="elevated"
-        mandatory
-        density="comfortable"
-        color="primary"
-        class="q-toggle q-toggle--wrap"
-      >
+      <VBtnToggle v-model="sells" mandatory color="primary" class="cu-btn-grid">
         <VBtn value="bienes">Bienes</VBtn>
         <VBtn value="servicios" data-testid="sells-servicios">Servicios personales</VBtn>
         <VBtn value="ambos">Ambos</VBtn>
@@ -99,14 +91,7 @@
 
       <!-- Clientes -->
       <div class="q-title mt-5">3 · ¿Quiénes te compran?</div>
-      <VBtnToggle
-        v-model="clients"
-        variant="elevated"
-        mandatory
-        density="comfortable"
-        color="primary"
-        class="q-toggle q-toggle--wrap"
-      >
+      <VBtnToggle v-model="clients" mandatory color="primary" class="cu-btn-grid">
         <VBtn value="consumidor-final">Consumidor final</VBtn>
         <VBtn value="empresas">Empresas</VBtn>
         <VBtn value="exterior">Exterior</VBtn>
@@ -196,14 +181,7 @@
 
       <!-- Cuántos son -->
       <div class="q-title mt-5">4 · ¿Cuántos son?</div>
-      <VBtnToggle
-        v-model="people"
-        variant="elevated"
-        mandatory
-        density="comfortable"
-        color="primary"
-        class="q-toggle q-toggle--wrap"
-      >
+      <VBtnToggle v-model="people" mandatory color="primary" class="cu-btn-grid">
         <VBtn value="solo">Solo/a</VBtn>
         <VBtn value="conyuge">Con cónyuge o concubino/a</VBtn>
         <VBtn value="socios">2 o más socios</VBtn>
@@ -256,11 +234,10 @@
       <div class="q-title mt-5">5 · ¿Empleados?</div>
       <VBtnToggle
         v-model="employees"
-        variant="elevated"
         mandatory
-        density="comfortable"
         color="primary"
-        class="q-toggle q-toggle--wrap"
+        class="cu-btn-grid"
+        style="--cu-btn-grid-min: 6rem"
       >
         <VBtn :value="0">Ninguno</VBtn>
         <VBtn :value="1">1</VBtn>
@@ -2256,13 +2233,6 @@ useHead(() => ({
 }
 .v-theme--light .q-title {
   color: #0d47a1;
-}
-.q-toggle {
-  flex-wrap: wrap;
-  height: auto !important;
-}
-.q-toggle--wrap :deep(.v-btn) {
-  height: 40px;
 }
 .q-hint {
   font-size: 0.82rem;

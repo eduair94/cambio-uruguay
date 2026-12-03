@@ -126,8 +126,7 @@
         </VAlert>
 
         <VAlert v-else-if="budgetOutOfRange" type="warning" variant="outlined">
-          El presupuesto tiene que estar entre US$ 1.000 y US$ 500.000. Corregilo a la izquierda y
-          volvé a buscar.
+          El presupuesto tiene que estar entre US$ 1.000 y US$ 500.000. Corregilo y volvé a buscar.
         </VAlert>
 
         <template v-else-if="advice && query.budget">
@@ -364,8 +363,8 @@
 
         <section v-else class="advisor-empty">
           <p class="text-body-1 mb-3">
-            Completá al menos el presupuesto a la izquierda. Si no sabés por dónde empezar, probá
-            uno de estos perfiles:
+            Poné cuánto tenés para el auto y tocá «Buscar mi auto». Si no sabés por dónde empezar,
+            probá uno de estos perfiles:
           </p>
           <ul class="text-body-1 pl-5 mb-0">
             <li v-for="profile in EXAMPLE_PROFILES" :key="profile.title">

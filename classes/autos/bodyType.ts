@@ -66,7 +66,7 @@ const FAMILIES: Record<string, CarBodyType> = {
 /**
  * Modelos con una sola carrocería cuya ficha de Mercado Libre es la plantilla de otro auto. La de la
  * Oroch es la de la Duster de la que sale: 75 de 231 decían SUV (medido el 2026-12-03; en las otras
- * diez pick-ups más publicadas, 2 de 2.063).
+ * diez pick-ups más publicadas, 2 de 2.135).
  */
 const KNOWN_BODIES: Readonly<Record<string, CarBodyType>> = { "renault-oroch": "pickup" };
 
