@@ -435,18 +435,11 @@ The user delegated design choices. The composition study informs hierarchy, neve
             </div>
             <p class="field-hint">{{ t('distanceHint') }}</p></VCardText
           >
-          <VCardActions
-            ><VBtn @click="compareOpen = false">{{ t('close') }}</VBtn></VCardActions
-          >
         </VCard>
       </VDialog>
       <VDialog v-model="resetOpen" max-width="460">
         <VCard variant="elevated">
-          <DialogHeader
-            :title="t('resetTitle')"
-            :close-label="t('cancel')"
-            @close="resetOpen = false"
-          />
+          <DialogHeader :title="t('resetTitle')" />
           <VCardText>{{ t('resetHint') }}</VCardText>
           <VCardActions>
             <VBtn @click="resetOpen = false">{{ t('cancel') }}</VBtn>

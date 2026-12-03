@@ -155,11 +155,7 @@
     <!-- Alert dialog -->
     <VDialog v-model="alertOpen" max-width="460">
       <VCard variant="elevated">
-        <DialogHeader
-          title="Avisame cuando cambie"
-          close-label="Cerrar"
-          @close="alertOpen = false"
-        />
+        <DialogHeader title="Avisame cuando cambie" />
         <VCardText>
           <p class="wl-dialog-note">
             La alerta mira el <strong>mejor precio del mercado</strong> para {{ alertRow?.code }},

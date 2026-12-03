@@ -40,7 +40,8 @@ withDefaults(
     /** Para el `aria-labelledby` del diálogo. */
     titleId?: string
     icon?: string
-    /** El nombre de la cruz; sin esto no hay cruz (sólo si el pie ya cierra y obliga a elegir). */
+    /** El nombre de la cruz. Sin esto no hay cruz: es de un popup que pregunta y cuyo pie ya trae
+     *  «Cancelar»; con las dos cosas había dos botones del mismo nombre haciendo lo mismo. */
     closeLabel?: string
     /** El nombre de la flecha de volver, para un popup de dos pasos. */
     backLabel?: string

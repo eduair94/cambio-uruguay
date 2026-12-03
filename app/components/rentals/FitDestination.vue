@@ -98,9 +98,6 @@
         <VCardText>
           <RentalsFitPointMap v-if="mapOpen" @select="selectMap" />
         </VCardText>
-        <VCardActions
-          ><VBtn @click="mapOpen = false">{{ t('cancel') }}</VBtn></VCardActions
-        >
       </VCard>
     </VDialog>
   </section>

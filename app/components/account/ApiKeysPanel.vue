@@ -177,11 +177,7 @@
 
     <VDialog v-model="revokeOpen" max-width="440">
       <VCard variant="elevated">
-        <DialogHeader
-          :title="`¿Revocar «${revoking?.label ?? ''}»?`"
-          close-label="Cerrar"
-          @close="revokeOpen = false"
-        />
+        <DialogHeader :title="`¿Revocar «${revoking?.label ?? ''}»?`" />
         <VCardText>
           <p class="text-body-2 mb-4">
             Deja de funcionar en menos de un minuto y no se puede reactivar desde acá.
