@@ -403,6 +403,7 @@ async function loadContact() {
   .ar-row__price {
     grid-row: 1 / span 2;
     grid-column: 2;
+    align-self: start;
   }
   .ar-row__more,
   .ar-row--no-price > * {

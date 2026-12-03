@@ -35,6 +35,10 @@ test('casas directory renders the comparison with reputation + live data', async
     expect(await visibleRows(page).count()).toBeGreaterThan(20)
   }).toPass({ timeout: 30_000 })
 
+  // Desktop has its own row of filters; the Filters bar is the phone's.
+  await expect(page.getByTestId('car-toolbar')).toBeHidden()
+  await expect(page.locator('[data-testid="casas-sort"]')).toBeVisible()
+
   for (const origin of ['oca', 'santander', 'scotiabank']) {
     await expect(page.locator(`a[href$="/casa/${origin}"]:visible`).first()).toBeVisible()
   }

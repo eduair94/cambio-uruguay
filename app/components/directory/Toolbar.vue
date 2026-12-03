@@ -1,5 +1,5 @@
 <template>
-  <div class="car-toolbar" data-testid="car-toolbar">
+  <div class="car-toolbar" :class="{ 'car-toolbar--phone': phoneOnly }" data-testid="car-toolbar">
     <VBtn
       class="car-toolbar__filters"
       color="primary"
@@ -56,8 +56,12 @@ const props = withDefaults(
     open: boolean
     /** El rótulo del botón, para las páginas traducidas a mano. */
     filtersLabel?: string
+    /** Para la página que dibuja la barra siempre (también en el servidor) y en el escritorio tiene
+     *  su fila de filtros. Un `d-md-none` de afuera no alcanza: Vuetify lo pone en una capa y el
+     *  `display: flex` de acá le gana. */
+    phoneOnly?: boolean
   }>(),
-  { filtersLabel: 'Filtros' }
+  { filtersLabel: 'Filtros', phoneOnly: false }
 )
 const emit = defineEmits<{ open: []; 'update:sort': [value: string] }>()
 
@@ -87,6 +91,11 @@ const sortLabel = computed(() => {
      distancia, en vez de que cada pagina se lo ponga con una clase distinta (habia `mt-2`
      en una y `mt-3` en las otras dos) y los chips quedaran pegados al borde. */
   margin-bottom: 12px;
+}
+@media (min-width: 960px) {
+  .car-toolbar--phone {
+    display: none;
+  }
 }
 .car-toolbar :deep(.v-btn) {
   min-height: 44px;

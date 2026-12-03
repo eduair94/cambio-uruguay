@@ -50,7 +50,7 @@
 
     <section>
       <DirectoryToolbar
-        class="d-md-none"
+        phone-only
         :sort="sortBy"
         :items="sortOptions"
         :active-count="filterCount"

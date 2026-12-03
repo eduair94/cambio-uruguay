@@ -94,7 +94,7 @@ el teléfono.
     >
       <DirectoryToolbar
         v-if="payload"
-        class="d-md-none"
+        phone-only
         :sort="state.orden"
         :items="ordenItems"
         :active-count="filterCount"
