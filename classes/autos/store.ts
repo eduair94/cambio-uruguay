@@ -598,7 +598,7 @@ export async function loadCostClaims(now: Date): Promise<CarCostClaim[]> {
 
 /**
  * Los avisos que `loadStoredCars` ya no trae y cuya descripción menciona patente o seguro. Sólo la pide
- * la primera corrida, cuando la colección está vacía: recorre todo `carlistings`.
+ * la primera corrida con la colección vacía o con un lector de seguro nuevo: recorre todo `carlistings`.
  */
 export async function loadPastCarsWithCosts(now: Date, days = 21): Promise<StoredCar[]> {
   await nativeReady();

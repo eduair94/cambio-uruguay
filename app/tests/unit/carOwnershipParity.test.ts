@@ -18,7 +18,7 @@ import {
   estimatePatenteUyu,
   PATENTE_2026,
 } from '../../utils/carAdvisorFigures'
-import { CAR_COST_KM, CAR_PATENTE_DEFAULT_FACTOR } from '../../utils/carOwnership'
+import { CAR_COST_KM, CAR_PATENTE_DEFAULT_FACTOR, carInsuranceBand } from '../../utils/carOwnership'
 import type {
   PublicCarAdvisorModel,
   PublicCarAdvisorSnapshot,
@@ -46,6 +46,7 @@ const costs = {
   patenteSellers: 0,
   insuranceTotal: [{ maxUsd: null, p25: 30_000, median: 35_000, p75: 40_000, adverts: 60 }],
   insuranceTerceros: { maxUsd: null, p25: 16_000, median: 17_000, p75: 18_000, adverts: 52 },
+  insuranceFuel: { electrico: { factor: 0.89, adverts: 21, sellers: 9 } },
   insuranceAdverts: 100,
 }
 const listing = (over: Partial<CarListing>) =>
@@ -159,7 +160,7 @@ describe('el costo de tenerlo, backend y app', () => {
       )
       expect(ownership.monthly?.[`soa${km}`]).toBe(Math.round(result.monthlyCashUyu))
       expect(ownership.monthly?.[`total${km}`]).toBe(
-        Math.round(result.monthlyCashUyu + 35_000 / 12)
+        Math.round(result.monthlyCashUyu + carInsuranceBand(costs, car.priceUsd, fuel)!.median / 12)
       )
     }
   })

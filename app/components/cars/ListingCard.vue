@@ -104,9 +104,11 @@
     </div>
     <CarsMonthlyCost
       v-if="car.ownership"
-      :ownership="car.ownership"
+      :car="car"
       :preference="costs"
+      :adjustable="adjustCosts"
       class="car-card__cost"
+      @use="emit('use-costs', $event)"
     />
   </article>
 </template>
@@ -138,10 +140,12 @@ const props = withDefaults(
     quickView?: boolean
     /** Kilómetros y cobertura con que se mira el costo de tenerlo. */
     costs?: CarCostPreference
+    /** La lista sabe mirarse entera con otro seguro u otros kilómetros (`use-costs`). */
+    adjustCosts?: boolean
   }>(),
-  { quickView: false, costs: () => CAR_COST_DEFAULT }
+  { quickView: false, costs: () => CAR_COST_DEFAULT, adjustCosts: false }
 )
-const emit = defineEmits<{ 'quick-view': [] }>()
+const emit = defineEmits<{ 'quick-view': []; 'use-costs': [preference: CarCostPreference] }>()
 const router = useRouter()
 
 /** Un toque común abre la vista rápida; Ctrl, Shift, Cmd o el botón del medio, la ficha. */
