@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import {
   RECENT_SEARCH_LIMIT,
   RECENT_SEARCH_MAX_AGE_MS,
+  RECENT_SEARCH_STEP_MS,
   forgetRecentSearch,
   parseRecentSearches,
   recentSearchKey,
@@ -35,7 +36,79 @@ describe('búsquedas recientes', () => {
     expect(list[0]!.total).toBe(12)
   })
 
-  it('guarda a lo sumo seis y olvida las de más de dos meses', () => {
+  it('cambiar el orden o la cantidad por página no es otra búsqueda', () => {
+    let list = rememberRecentSearch([], entry({ types: 'apartamento,casa' }), NOW)
+    list = rememberRecentSearch(
+      list,
+      entry({ types: 'apartamento,casa', sort: 'precio', perPage: '48' }, { label: 'x' }),
+      NOW
+    )
+    expect(list).toHaveLength(1)
+    expect(list[0]!.params.sort).toBe('precio')
+  })
+
+  it('dos filas con el mismo texto no conviven', () => {
+    const list = rememberRecentSearch([], entry({ department: 'Rocha' }, { label: 'Rocha' }), NOW)
+    const next = entry({ department: 'Rocha', radio: '5' }, { label: 'Rocha', at: NOW + 1 })
+    expect(rememberRecentSearch(list, next, NOW + 1)).toEqual([next])
+  })
+
+  it('armar una búsqueda de a un filtro deja una sola fila', () => {
+    const steps: Array<Record<string, string>> = [
+      { type: 'apartamento' },
+      { types: 'apartamento,casa' },
+      { types: 'apartamento,casa', residencias: 'ocultar' },
+      { types: 'apartamento,casa', residencias: 'ocultar', priceMax: '20000' },
+      { types: 'apartamento,casa', residencias: 'ocultar', priceMax: '25000' },
+    ]
+    let list: RecentSearch[] = [entry({ department: 'Rocha' }, { at: NOW - 60_000 })]
+    steps.forEach((params, n) => {
+      const at = NOW + n * 60_000
+      list = rememberRecentSearch(list, entry(params, { at }), at)
+    })
+    expect(list.map(item => item.params)).toEqual([steps[4], { department: 'Rocha' }])
+  })
+
+  it('la misma búsqueda con más filtros, pasada la media hora, es otra', () => {
+    const old = entry({ brand: 'toyota' }, { at: NOW - RECENT_SEARCH_STEP_MS - 1 })
+    const next = entry({ brand: 'toyota', fuel: 'diesel' })
+    expect(rememberRecentSearch([old], next, NOW)).toEqual([next, old])
+  })
+
+  it('cambiar la marca o el modelo es otra búsqueda', () => {
+    let list = rememberRecentSearch([], entry({ brand: 'peugeot', model: '208' }), NOW)
+    list = rememberRecentSearch(list, entry({ brand: 'peugeot', model: '2008' }), NOW)
+    list = rememberRecentSearch(list, entry({ brand: 'fiat' }), NOW)
+    expect(list).toHaveLength(3)
+  })
+
+  it('al sacar filtros de a uno quedan la más precisa y la más amplia', () => {
+    const steps: Array<Record<string, string>> = [
+      { brand: 'toyota', fuel: 'diesel', color: 'rojo' },
+      { brand: 'toyota', fuel: 'diesel' },
+      { brand: 'toyota' },
+    ]
+    let list: RecentSearch[] = []
+    for (const params of steps) list = rememberRecentSearch(list, entry(params), NOW)
+    expect(list.map(item => item.params)).toEqual([steps[2], steps[0]])
+  })
+
+  it('una sin resultados se reemplaza por la que la aflojó', () => {
+    let list = rememberRecentSearch([], entry({ brand: 'byd', fuel: 'diesel' }, { total: 0 }), NOW)
+    list = rememberRecentSearch(list, entry({ brand: 'byd' }), NOW)
+    expect(list.map(item => item.params)).toEqual([{ brand: 'byd' }])
+  })
+
+  it('lo ya guardado con repetidas se limpia al leerlo', () => {
+    const raw = JSON.stringify([
+      entry({ types: 'casa', priceMax: '20000' }),
+      entry({ types: 'casa', priceMax: '20000', sort: 'precio' }),
+      entry({ type: 'casa' }),
+    ])
+    expect(parseRecentSearches(raw, NOW)).toHaveLength(1)
+  })
+
+  it('guarda a lo sumo cinco y olvida las de más de dos meses', () => {
     let list: RecentSearch[] = [entry({ q: 'vieja' }, { at: NOW - RECENT_SEARCH_MAX_AGE_MS - 1 })]
     for (let n = 0; n < 8; n++) list = rememberRecentSearch(list, entry({ q: `b${n}` }), NOW)
     expect(list).toHaveLength(RECENT_SEARCH_LIMIT)

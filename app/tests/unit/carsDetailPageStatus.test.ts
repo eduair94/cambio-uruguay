@@ -9,6 +9,7 @@ import ts from 'typescript'
 import * as vue from 'vue'
 import { describe, expect, it, vi } from 'vitest'
 import * as cars from '../../utils/cars'
+import * as carCare from '../../utils/carCare'
 import * as carConsumption from '../../utils/carConsumption'
 import * as carsRisk from '../../utils/carsRisk'
 import * as carsSpecs from '../../utils/carsSpecs'
@@ -107,6 +108,7 @@ async function setupPage(scenario: Scenario) {
           withAsyncContext: (getAwaitable: () => unknown) => [getAwaitable(), () => {}],
         },
         '~/utils/cars': cars,
+        '~/utils/carCare': carCare,
         '~/utils/carConsumption': carConsumption,
         '~/utils/carsRisk': carsRisk,
         '~/utils/carsSpecs': carsSpecs,

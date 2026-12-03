@@ -165,10 +165,8 @@ MOBILE: Results first; persistent filters open a right-side drawer with fixed ac
           <DirectoryRecentSearches
             v-if="!filterChips.length"
             class="rentals-recent"
-            :items="recent.items.value"
-            :now="recent.now.value"
+            :searches="recent"
             @select="params => navigate(params)"
-            @clear="recent.clear()"
           />
           <div class="rentals-toolbar">
             <div class="rentals-summary" role="status" aria-live="polite">

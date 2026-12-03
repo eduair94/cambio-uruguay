@@ -18,6 +18,33 @@
   >
     <h3 class="text-subtitle-1 font-weight-bold mt-6 mb-2">Lo que se viene</h3>
     <ul class="car-next">
+      <li v-if="care?.service" data-testid="car-next-service">
+        <VIcon icon="mdi-wrench-outline" size="20" aria-hidden="true" />
+        <span class="car-next__what">
+          {{ nextService ? `Service de los ${km(nextService.atKm)} km` : 'Service' }}
+        </span>
+        <strong>{{ range(care.service) }}</strong>
+        <span class="car-next__why">
+          <template v-if="nextService">Le faltan {{ km(nextService.inKm) }} km. </template>Precio
+          para este modelo en
+          <a :href="care.service.url" target="_blank" rel="noopener nofollow">{{
+            care.service.shop
+          }}</a
+          >, taller independiente, leído el {{ formatCarDate(care.service.readAt) }}; cada
+          {{ km(CAR_SERVICE_EVERY_KM) }} km.
+        </span>
+      </li>
+      <li v-if="care?.belt" data-testid="car-next-belt">
+        <VIcon icon="mdi-cog-outline" size="20" aria-hidden="true" />
+        <span class="car-next__what">Correa de distribución</span>
+        <strong>{{ range(care.belt) }}</strong>
+        <span class="car-next__why">
+          Pedí el comprobante del último cambio: si se corta, puede romper el motor. El intervalo
+          está en el manual. Precio en
+          <a :href="care.belt.url" target="_blank" rel="noopener nofollow">{{ care.belt.shop }}</a
+          >.
+        </span>
+      </li>
       <li>
         <VIcon icon="mdi-calendar-month-outline" size="20" aria-hidden="true" />
         <span class="car-next__what">Patente 2027, seis cuotas</span>
@@ -49,6 +76,12 @@
 </template>
 
 <script setup lang="ts">
+import {
+  CAR_SERVICE_EVERY_KM,
+  carNextService,
+  type PublicCarCare,
+  type PublicCarService,
+} from '~/utils/carCare'
 import type { CarInsightCosts } from '~/utils/carInsight'
 import {
   CAR_COST_COVERS,
@@ -57,7 +90,7 @@ import {
   formatCarUyu,
   type CarCostPreference,
 } from '~/utils/carOwnership'
-import { formatCarUsd } from '~/utils/cars'
+import { formatCarDate, formatCarUsd } from '~/utils/cars'
 import type { PublicCarListing } from '~/utils/carsPublic'
 import { PATENTE_CALCULATOR_PATH, patenteAmounts } from '~/utils/patenteCalculator'
 import { carCostItems, type VehicleCostOptions } from '~/utils/vehicleCosts'
@@ -66,6 +99,7 @@ const props = defineProps<{
   car: PublicCarListing
   costs: CarInsightCosts
   preference?: CarCostPreference
+  care?: PublicCarCare | null
 }>()
 
 const localePath = useLocalePath()
@@ -75,6 +109,13 @@ const covers = computed(() =>
   CAR_COST_COVERS.filter(cover => cover === 'soa' || !!props.costs.insurance?.[cover])
 )
 const patente = computed(() => patenteAmounts(props.costs.patenteUyu))
+const nextService = computed(() => carNextService(props.car.km))
+const km = (value: number): string => value.toLocaleString('es-UY')
+/** Con varias motorizaciones del modelo, el rango entre ellas. */
+const range = (service: PublicCarService): string =>
+  service.minUyu === service.maxUyu
+    ? formatCarUyu(service.minUyu)
+    : `${formatCarUyu(service.minUyu)} a ${formatCarUyu(service.maxUyu)}`
 const inspection = computed(() => carInspectionDue(props.car.year, new Date().getFullYear()))
 </script>
 
