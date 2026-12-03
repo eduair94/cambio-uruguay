@@ -44,6 +44,20 @@ describe("attachModelFuel", () => {
     const own = attachModelFuel([...s1, car({ key: "ml-x", marketSlug: "byd-s1", fuel: "electrico" })]);
     expect(own.at(-1)!.fuel).toBe("electrico");
   });
+  it("an old car labelled electric in a model that burns fuel is not electric", () => {
+    const sentra = ml(20, { marketSlug: "nissan-sentra", fuel: "nafta", engine: "1.8", title: "Nissan Sentra 1.8" });
+    const fixed = (overrides: Partial<CarListing>) =>
+      attachModelFuel([...sentra, car({ key: "ml-x", marketSlug: "nissan-sentra", year: 2014, ...overrides })]).at(-1)!;
+    expect(fixed({ title: "Nissan Sentra" })).toMatchObject({ fuel: "nafta", engine: null });
+    expect(fixed({ title: "Nissan Sentra 100% eléctrico" }).fuel).toBe("electrico");
+    expect(fixed({ title: "Nissan Sentra", year: 2022 }).fuel).toBe("electrico");
+    // Nafta and diésel in the same model: not electric, and no fuel is guessed.
+    const p206 = [...ml(10, { marketSlug: "peugeot-206", fuel: "nafta" }), ...ml(4, { marketSlug: "peugeot-206", fuel: "diesel" })];
+    expect(attachModelFuel([...p206, facebook({ marketSlug: "peugeot-206", year: 2008, fuel: "electrico", engine: "EV", title: "Peugeot 206 1.4 xr confort" })]).at(-1))
+      .toMatchObject({ fuel: null, engine: "1.4" });
+    // A model sold electric keeps its old adverts.
+    expect(attachModelFuel(ml(8, { year: 2015 })).every(listing => listing.fuel === "electrico")).toBe(true);
+  });
   it("keeps the fuel an advert states", () => {
     expect(attachModelFuel([...ml(8), facebook({ fuel: "nafta" })]).at(-1)!.fuel).toBe("nafta");
   });
