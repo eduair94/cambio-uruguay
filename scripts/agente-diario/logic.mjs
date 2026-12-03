@@ -49,11 +49,22 @@ export function parsePr(text) {
   return { title: pr.title.slice(0, 200), body: pr.body, routes };
 }
 
-/** El plan de Claude contesta así cuando no queda cupo; no es una falla del agente. */
-export const isUsageLimit = (text) => /hit your [\w -]*limit|usage limit reached/i.test(text ?? "");
-
 /** Cortes que se reintentan; un 4xx de GitHub es una respuesta y no entra. */
 export const isTransientNetwork = (text) => /timeout|timed out|TLS|connection (?:reset|refused)|no such host|unexpected EOF|HTTP 50[0-4]/i.test(text ?? "");
 
 /** `diaria/2026-12-03-mejora`: una rama por día y modo, así una segunda corrida no abre otra. */
 export const branchFor = (mode, day) => `${BRANCH_PREFIX}${day}-${mode}`;
+
+/** Las dos tareas del día. */
+export const MODES = ["pagina", "mejora"];
+
+/** Modos sin un final hoy. Un error no es un final, y drenar un PR viejo tampoco es la corrida. */
+export function missingModes(history, day) {
+  const done = history
+    .split("\n")
+    .filter(Boolean)
+    .map((line) => JSON.parse(line))
+    .filter((entry) => entry.day === day && entry.result !== "error" && !entry.drained)
+    .map((entry) => entry.mode);
+  return MODES.filter((mode) => !done.includes(mode));
+}
