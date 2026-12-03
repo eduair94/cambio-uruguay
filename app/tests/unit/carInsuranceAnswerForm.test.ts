@@ -122,7 +122,7 @@ beforeEach(() => {
   route.hash = ''
   track.mockReset()
   fetch.mockClear()
-  for (const name of Object.keys(received)) delete received[name]
+  for (const name of Object.keys(received)) Reflect.deleteProperty(received, name)
   fetchImpl = async url => {
     if (url === '/api/cars/seguro') return { items: [] }
     throw new Error(url)

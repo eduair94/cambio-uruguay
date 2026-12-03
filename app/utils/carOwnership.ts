@@ -450,10 +450,10 @@ export function carInsuranceAnswerFieldErrors(
 ): CarInsuranceAnswerError[] {
   const annualUyu = carParseUyu(input.annualUyu)
   const checks: Array<[CarInsuranceAnswerError, boolean]> = [
-    ['deductible', CAR_INSURANCE_DEDUCTIBLES.some(item => item === input.deductible)],
-    ['insurer', CAR_INSURERS.some(item => item === input.insurer)],
-    ['department', departments.some(item => item === input.department)],
-    ['payment', CAR_INSURANCE_PAYMENTS.some(item => item === input.payment)],
+    ['deductible', (CAR_INSURANCE_DEDUCTIBLES as readonly unknown[]).includes(input.deductible)],
+    ['insurer', (CAR_INSURERS as readonly unknown[]).includes(input.insurer)],
+    ['department', (departments as readonly unknown[]).includes(input.department)],
+    ['payment', (CAR_INSURANCE_PAYMENTS as readonly unknown[]).includes(input.payment)],
     [
       'amount',
       annualUyu !== null &&
