@@ -36,7 +36,7 @@ for (const route of ROUTES) {
               )
               .map(
                 option =>
-                  `${option.innerText.trim()}: ${option.offsetHeight} px de alto, texto ${option.scrollWidth} en ${option.clientWidth}`
+                  `${(option.textContent ?? '').trim()}: ${option.offsetHeight} px de alto, texto ${option.scrollWidth} en ${option.clientWidth}`
               )
             if (group.scrollWidth > group.clientWidth + 1) {
               problems.push(`el grupo mide ${group.scrollWidth} en ${group.clientWidth}`)
