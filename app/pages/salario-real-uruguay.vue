@@ -174,9 +174,7 @@
             s.label
           }}</a>
           ·
-          <a :href="s.page" target="_blank" rel="noopener noreferrer" class="cu-link"
-            >página del INE</a
-          >
+          <a :href="s.page" target="_blank" rel="noopener noreferrer" class="cu-link">ficha INE</a>
         </li>
       </ul>
     </section>
