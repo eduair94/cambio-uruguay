@@ -40,10 +40,12 @@ $permisos = @{
 [IO.File]::WriteAllText("$Repo\.claude\settings.local.json", ($permisos | ConvertTo-Json -Depth 5))
 
 # Un Chrome propio, sin ventana y sin sesiones, registrado sólo para esta carpeta.
+# Se identifica: el WAF del sitio desafía a todo lo que diga HeadlessChrome.
+$Agente = 'Mozilla/5.0 (compatible; CambioUruguayBot/1.0; ejecutor-diario)'
 Push-Location $Repo
 $ErrorActionPreference = 'Continue'
 & "$Claude\bin\claude.exe" mcp remove -s local navegador 2>&1 | Out-Null
-& "$Claude\bin\claude.exe" mcp add -s local navegador -- $Node "$Base\cli\node_modules\chrome-devtools-mcp\out\Default\gen\src\bin\chrome-devtools-mcp.js" --headless --isolated
+& "$Claude\bin\claude.exe" mcp add -s local navegador -- $Node "$Base\cli\node_modules\chrome-devtools-mcp\out\Default\gen\src\bin\chrome-devtools-mcp.js" --headless --isolated "--chromeArg=--user-agent=$Agente"
 $registrado = $LASTEXITCODE
 $ErrorActionPreference = 'Stop'
 Pop-Location
