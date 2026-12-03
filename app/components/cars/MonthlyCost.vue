@@ -30,7 +30,8 @@
           aria-hidden="true"
         />
         <span class="car-cost__note">{{ carCoverNote(preference.cover) }}</span>
-        <span class="car-cost__more">Ver desglose</span>
+        <!-- A la vista alcanza la flecha (dueño, 2026-12-03); a quien no la ve se lo dice el texto. -->
+        <span class="d-sr-only">Ver el desglose</span>
       </span>
     </VBtn>
     <p class="car-cost__patente">
@@ -96,14 +97,14 @@ async function toggle() {
 
 <style scoped>
 .car-cost {
-  /* Encima del enlace del título, que cubre la tarjeta entera. */
-  position: relative;
-  z-index: 1;
   display: grid;
   gap: 8px;
   font-variant-numeric: tabular-nums;
 }
 .car-cost__open {
+  /* Encima del enlace del título, que cubre la tarjeta entera; la patente queda debajo y lleva a la ficha. */
+  position: relative;
+  z-index: 1;
   min-height: 48px;
   padding: 8px 8px 8px 12px;
   border: 1px solid rgba(var(--v-theme-primary), 0.45);
@@ -130,21 +131,14 @@ async function toggle() {
   font-size: 1rem;
   white-space: nowrap;
 }
-.car-cost__chevron,
-.car-cost__more {
-  justify-self: end;
-  color: var(--cu-primary-ink);
-}
 .car-cost__chevron {
-  align-self: center;
+  grid-area: 1 / 2 / span 2;
+  place-self: center end;
+  color: var(--cu-primary-ink);
   transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .car-cost__chevron--open {
   transform: rotate(180deg);
-}
-.car-cost__more {
-  font-weight: 600;
-  white-space: nowrap;
 }
 .car-cost__note {
   color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));

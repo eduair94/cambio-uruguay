@@ -59,11 +59,40 @@ describe("readDeclaredInsurance", () => {
     expect(readDeclaredInsurance("Seguro contra terceros $ 15.000. Seguro todo riesgo $ 30.000 aproximadamente."))
       .toEqual({ terceros: 15_000, total: 30_000 });
   });
+  // Revisión del 2026-12-03: los textos de avisos reales que el lector anterior tomaba mal, y sus contraejemplos.
+  it.each([
+    ["Seguro contra terceros Porto Seguro $ 17.000", 17_000, null],
+    ["Seguro triple en Porto Seguro: 17.000", 17_000, null],
+    ["Seguro terceros Porto Seguro $ 17.000. Seguro total Porto Seguro $ 45.000", 17_000, 45_000],
+    ["Porto Seguro anual $ 40.000", null, 40_000],
+    ["Seguro: aproximadamente 16.000 pesos, cobertura básica de terceros con incendio, robo y granizo", 16_000, null],
+    ["Costo patente 26000, seguro básico aproximadamente 14000", 14_000, null],
+    ["Seguro todo riesgo (hurto, incendio, responsabilidad civil) $ 48.000", null, 48_000],
+    ["Seguro total con responsabilidad civil $ 48.000 anual", null, 48_000],
+    ["Seguro triple (terceros, hurto total e incendio total) $17000", 17_000, null],
+    ["Seguro hurto total e incendio $ 14.000", 14_000, null],
+    ["Seguro anual $ 42.000. Seguro terceros $ 16.000", 16_000, 42_000],
+    ["Seguro: $ 40.000 (terceros $ 16.000)", null, 40_000],
+    ["Seguro todo riesgo $ 30.000, terceros $ 15.000", null, 30_000],
+    ["Seguro $31558 + IVA", null, 38_501],
+    ["Patente y Seguro $ 40.000 c/u. Todos los servicios", null, 40_000],
+    ["Seguro total $ 53.000 Patente $ 22.000", null, 53_000],
+    ["Seguro total Porto $ 35.000 Patente $ 21.000 anual", null, 35_000],
+    ["Seguro $ 42.000 patente al día", null, 42_000],
+    ["Seguro todo riesgo BSE. $ 45.000", null, 45_000],
+  ] as Array<[string, number | null, number | null]>)("cobertura y monto: %s", (text, terceros, total) => {
+    expect(readDeclaredInsurance(text)).toEqual({ terceros, total });
+  });
   it.each([
     "Asesoramiento en seguro y empadronamiento. Entrega $ 100.000 y saldo",
     "Seguro total. 120.000 km reales",
     "Seguro total en BSE U$S 1.200.000",
     "Seguro total $ 12.500 mensuales, por mes",
+    "Seguro mensual Porto Seguro $ 9.000",
+    "Paga $28000 seguro anual todo riesgo. $50000 patente anual",
+    "Seguro total BSE. $ 190.000 de entrega",
+    "Auto seguro y completo $ 180.000 + cuotas",
+    "el costo de patente y seguro contra todo riesgo es $ 20000",
     // Una plantilla que escribe la patente × 1,2.
     "Patente $: 16.617 Seguro $: 19.940 PRECIO CONTADO",
   ])("no toma un monto que es de otra cosa: %s", text => {
@@ -134,11 +163,13 @@ describe("insuranceBands", () => {
   it("una franja sin muestra se une a la siguiente y la última no deja hueco", () => {
     const result = insuranceBands([...many(3, 8_000, 28_000), ...many(20, 11_000, 34_000, 16_000), ...many(2, 50_000, 60_000)]);
     expect(result.insuranceTotal).toHaveLength(1);
-    expect(result.insuranceTotal[0]).toMatchObject({ maxUsd: null, adverts: 23 });
+    expect(result.insuranceTotal[0]).toMatchObject({ maxUsd: null, adverts: 25 });
     expect(result.insuranceTerceros).toMatchObject({ median: 16_000, adverts: 20 });
   });
   it("sin avisos no inventa un rango", () => {
-    expect(insuranceBands([])).toEqual({ insuranceTotal: [], insuranceTerceros: null, insuranceFuel: {}, insuranceAdverts: 0 });
+    expect(insuranceBands([])).toEqual({
+      insuranceTotal: [], insuranceTerceros: null, insuranceFuel: {}, insuranceFrom: null, insuranceAdverts: 0,
+    });
   });
   const group = (fuel: "hibrido" | "electrico", totals: number[], sellers = totals.length) => totals.map((total, index) => claim({
     key: `ml-${fuel}-${index}`, seller: `${fuel}-${index % sellers}`, year: 2010 + index, priceUsd: 11_000, fuel, patenteUyu: null, insurance: { terceros: null, total },
@@ -150,6 +181,33 @@ describe("insuranceBands", () => {
     expect(result.insuranceTotal[0]).toMatchObject({ adverts: 20, sellers: 20, median: 39_950 });
     expect(result.insuranceFuel?.electrico).toEqual({ factor: 0.8, adverts: 16, sellers: 16 });
     expect(result.insuranceFuel?.hibrido).toEqual({ factor: 1, adverts: 16, sellers: 16 });
+  });
+  it("una automotora con muchos avisos no fija ni la franja ni el factor", () => {
+    const base = many(20, 11_000, 39_000);
+    const template = Array.from({ length: 30 }, (_, index) => claim({
+      key: `ml-t-${index}`, seller: "plantilla", year: 1990 + index, priceUsd: 11_000, patenteUyu: null, insurance: { terceros: null, total: 60_000 },
+    }));
+    const [band] = insuranceBands([...base, ...template]).insuranceTotal;
+    expect(band).toMatchObject({ adverts: 50, sellers: 21, topSeller: 30 });
+    expect(band!.median).toBeLessThan(41_500);
+    const electric = [...group("electrico", Array.from({ length: 12 }, () => 33_000), 1), ...spread(36_000, 44_000, 9).map((total, index) => claim({
+      key: `ml-e-${index}`, seller: `e${index}`, year: 2000 + index, priceUsd: 11_000, fuel: "electrico", patenteUyu: null, insurance: { terceros: null, total },
+    }))];
+    expect(insuranceBands([...base, ...electric]).insuranceFuel?.electrico).toEqual({ factor: 1, adverts: 21, sellers: 10 });
+  });
+  it("un auto más caro nunca muestra un seguro más barato: las franjas que bajan se unen", () => {
+    const bands = insuranceBands([...many(20, 8_000, 28_000), ...many(20, 11_000, 36_000), ...many(20, 15_000, 32_000), ...many(20, 20_000, 40_000)]).insuranceTotal;
+    expect(bands.map(band => band.maxUsd)).toEqual([9_000, 18_000, null]);
+    for (const [index, band] of bands.entries()) if (index) expect(band.median).toBeGreaterThanOrEqual(bands[index - 1]!.median);
+  });
+  it("la copia de Facebook no es otro aviso ni otro vendedor; dos de Mercado Libre, sí", () => {
+    const car = { marketSlug: "byd-yuan-pro", year: 2025, priceUsd: 23_500, insurance: { terceros: null, total: 40_000 } };
+    expect(insuranceBands([claim({ ...car, key: "ml-1", seller: "a" }), claim({ ...car, key: "fb-9", seller: "b" })]).insuranceAdverts).toBe(1);
+    expect(insuranceBands([claim({ ...car, key: "ml-1", seller: "a" }), claim({ ...car, key: "ml-2", seller: "b" })]).insuranceAdverts).toBe(2);
+  });
+  it("dice desde qué año y precio hay avisos que lo declaran", () => {
+    const old = many(20, 11_000, 39_000).map((item, index) => ({ ...item, year: 1996 + index, priceUsd: 2_000 + index * 100 }));
+    expect(insuranceBands(old).insuranceFrom).toEqual({ year: 1998, priceUsd: 2_200 });
   });
   it("con pocos avisos o pocos vendedores no hay ajuste", () => {
     const base = many(20, 11_000, 39_000);
@@ -170,5 +228,8 @@ describe("costClaimOf", () => {
     expect(costClaimOf(listing, "Muy buen estado", "2026-12-01")).toBeNull();
     expect(costClaimOf(listing, null, "2026-12-01")).toBeNull();
     expect(costClaimOf(listing, "Seguro: 30.000", "2026-12-01")).toMatchObject({ seller: "ml-1", patenteUyu: null, insurance: { total: 30_000 } });
+  });
+  it("un combustible dudoso queda en null, no vuelve a la etiqueta del aviso", () => {
+    expect(costClaimOf({ ...listing, fuel: "electrico" }, "Seguro: 30.000", "2026-12-01", null)).toMatchObject({ electric: true, fuel: null });
   });
 });

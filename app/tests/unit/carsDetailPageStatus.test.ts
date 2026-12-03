@@ -14,6 +14,7 @@ import * as carConsumption from '../../utils/carConsumption'
 import * as carSize from '../../utils/carSize'
 import * as carsRisk from '../../utils/carsRisk'
 import * as carsSpecs from '../../utils/carsSpecs'
+import * as vehicleCosts from '../../utils/vehicleCosts'
 import type { PublicCarListing } from '../../utils/carsPublic'
 
 // La ficha de un aviso de auto, ejecutada tal cual está escrita, con un aviso que YA NO ESTÁ.
@@ -114,6 +115,7 @@ async function setupPage(scenario: Scenario) {
         '~/utils/carSize': carSize,
         '~/utils/carsRisk': carsRisk,
         '~/utils/carsSpecs': carsSpecs,
+        '~/utils/vehicleCosts': vehicleCosts,
       }
       if (name in modules) return modules[name]
       throw new Error(`Unexpected module ${name}`)
@@ -124,6 +126,7 @@ async function setupPage(scenario: Scenario) {
     useRoute: () => ({ params: { key: ADVERT }, path: event.path, query: {} }),
     useLocalePath: () => (path: string) => path,
     useCarEconomyUnit: () => ({ unit: vue.ref('distance'), set: () => {} }),
+    useCarCostPreference: () => vue.ref(null),
     $fetch: fetchAdvert,
     // Lo mismo que hace `useAsyncData` de Nuxt con un handler que tira: el error queda en
     // `error.value`, nunca sale de setup (nuxt/dist/app/composables/asyncData.js).

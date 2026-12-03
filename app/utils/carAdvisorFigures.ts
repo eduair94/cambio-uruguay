@@ -235,6 +235,10 @@ export const CAR_ADVISOR_FAQ: readonly FaqItem[] = Object.freeze([
     id: 'seguro',
     question: '¿El costo mensual incluye el seguro contra todo riesgo?',
     answer:
-      'No. Incluye el SOA, el seguro obligatorio, con la prima promedio que publica el BCU, que es un promedio de mercado y no una tarifa. Un seguro contra todo riesgo depende del auto, de tu edad, de dónde lo guardás y de la aseguradora, y ninguna publica un tarifario: hay que cotizarlo.',
+      'No. Incluye el SOA, el seguro obligatorio, con la prima promedio que publica el BCU, que es un promedio de mercado y no una tarifa. Un seguro contra todo riesgo depende del auto, de tu edad, de dónde lo guardás y de la aseguradora, y ninguna publica un tarifario: el precio final hay que cotizarlo. Un rango orientativo, según lo que declaran avisos uruguayos, está en el costo mensual de cada auto del directorio y en su ficha.',
   },
 ])
+
+/** Lo que el asesor y el comparador no pueden decir del seguro; detrás va el enlace al directorio. */
+export const CAR_INSURANCE_LIMIT =
+  'ni cuánto te va a salir a vos un seguro contra todo riesgo, porque ninguna aseguradora publica tarifas por modelo. El rango que declaran los avisos uruguayos está en el costo mensual de cada auto del'

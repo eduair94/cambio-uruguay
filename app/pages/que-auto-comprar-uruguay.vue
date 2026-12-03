@@ -470,8 +470,9 @@
       </ul>
       <p class="text-body-2 text-medium-emphasis">
         Lo que no podemos decirte: cuánto falla cada modelo (nadie lo publica en Uruguay), a qué
-        precio se cierra la venta (sólo vemos lo que se pide) ni cuánto sale un seguro contra todo
-        riesgo (se cotiza). Si dudás entre auto, moto u ómnibus, está el
+        precio se cierra la venta (sólo vemos lo que se pide) {{ CAR_INSURANCE_LIMIT }}
+        <NuxtLink :to="localePath(CARS_PATH)">directorio de autos usados</NuxtLink>. Si dudás entre
+        auto, moto u ómnibus, está el
         <NuxtLink :to="localePath('/conviene-auto-moto-o-omnibus-uruguay')">
           comparador de transporte</NuxtLink
         >.
@@ -507,6 +508,7 @@ import {
   CAR_ADVISOR_FAQ,
   CAR_ADVISOR_FIGURES,
   CAR_ADVISOR_PATH,
+  CAR_INSURANCE_LIMIT,
   CAR_PART_LABELS,
   PATENTE_2026,
   latinNcapLabel,

@@ -29,7 +29,8 @@
       label="Seguro por año, en pesos"
       inputmode="numeric"
       placeholder="Por ejemplo, 38.000"
-      hide-details
+      :error-messages="carOwnInsurance(own).error"
+      hide-details="auto"
       class="mt-2"
       data-testid="vehicle-cost-own"
     />
@@ -37,11 +38,12 @@
 </template>
 
 <script setup lang="ts">
+import { carOwnInsurance } from '~/utils/carOwnership'
 import type { VehicleCover, VehicleCoverOption } from '~/utils/vehicleCosts'
 
 const props = defineProps<{ options: readonly VehicleCoverOption[] }>()
 const cover = defineModel<VehicleCover>('cover', { required: true })
-/** Lo que escribe la persona, tal cual: el padre lo lleva a pesos. */
+/** Lo que escribe la persona, tal cual: el padre lo lleva a pesos con `carOwnInsurance`. */
 const own = defineModel<string>('own', { required: true })
 
 const labelId = useId()

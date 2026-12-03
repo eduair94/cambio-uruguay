@@ -109,11 +109,7 @@
       <NuxtLink :to="localePath(PATENTE_CALCULATOR_PATH)">Calculadora de patente</NuxtLink>.
     </p>
     <p class="text-caption text-medium-emphasis mt-3 mb-0">
-      {{
-        covers.length > 1
-          ? 'El seguro voluntario es un rango de lo que declaran los avisos, no una cotización. El estacionamiento no está incluido.'
-          : 'Sin seguro voluntario ni estacionamiento salvo que los escribas arriba: no hay una tarifa publicada y un porcentaje del valor sería un número inventado.'
-      }}
+      {{ vehicleInsuranceNote(covers, cover, ownInsuranceUyu) }}
       De dónde sale cada cifra, en
       <NuxtLink :to="localePath('/conviene-auto-moto-o-omnibus-uruguay')"
         >¿conviene auto, moto u ómnibus?</NuxtLink
@@ -124,7 +120,7 @@
 </template>
 
 <script setup lang="ts">
-import { CAR_COST_DEFAULT, type CarCostPreference } from '~/utils/carOwnership'
+import { CAR_COST_DEFAULT, carOwnInsurance, carParseUyu } from '~/utils/carOwnership'
 import { patenteAmounts, PATENTE_CALCULATOR_PATH } from '~/utils/patenteCalculator'
 import {
   VEHICLE_COST_PERIODS,
@@ -133,6 +129,8 @@ import {
   vehicleCostFormat,
   vehicleCostKm,
   vehicleCostSummary,
+  vehicleInsuranceNote,
+  type CarCostChoice,
   type VehicleCostItem,
   type VehicleCostOptions,
   type VehicleCostPeriod,
@@ -155,8 +153,8 @@ const props = defineProps<{
   heading?: string
   /** Los seguros que se pueden sumar (`carCoverOptions`); una moto no tiene ninguno medido. */
   covers?: readonly VehicleCoverOption[]
-  /** Con qué kilómetros y cobertura venía mirando la persona en el directorio. */
-  preference?: CarCostPreference
+  /** Con qué kilómetros y seguro venía mirando la persona en el directorio. */
+  preference?: CarCostChoice
 }>()
 const localePath = useLocalePath()
 
@@ -166,15 +164,24 @@ const cover = ref<VehicleCover>(
     ? props.preference.cover
     : CAR_COST_DEFAULT.cover
 )
-const kmMonthText = ref(String(Math.round((props.preference?.km ?? props.defaultKmYear) / 12)))
+const startKmYear = props.preference?.km ?? props.defaultKmYear
+const startKmMonth = String(Math.round(startKmYear / 12))
+const kmMonthText = ref(startKmMonth)
 const extraText = ref('')
-const ownText = ref('')
+const ownText = ref(
+  props.preference?.own?.annualUyu ? props.preference.own.annualUyu.toLocaleString('es-UY') : ''
+)
 const consumptionText = ref('')
 const period = ref<VehicleCostPeriod>('mes')
 
-const digits = (value: string): number => Number(String(value).replace(/\D/g, '')) || 0
-const kmYear = computed(() => vehicleCostKm(digits(kmMonthText.value) * 12, props.defaultKmYear))
-const extraMonthlyUyu = computed(() => Math.min(digits(extraText.value), 500_000))
+/** Sin tocar el campo manda el total del año: 8.000 km son 667 por mes, y 667 × 12 ya no da 8.000. */
+const kmYear = computed(() =>
+  kmMonthText.value === startKmMonth
+    ? startKmYear
+    : vehicleCostKm((carParseUyu(kmMonthText.value) ?? 0) * 12, props.defaultKmYear)
+)
+const extraMonthlyUyu = computed(() => Math.min(carParseUyu(extraText.value) ?? 0, 500_000))
+const ownInsuranceUyu = computed(() => carOwnInsurance(ownText.value).annualUyu)
 
 const summary = computed(() =>
   vehicleCostSummary(
@@ -183,7 +190,7 @@ const summary = computed(() =>
       extraMonthlyUyu: extraMonthlyUyu.value,
       consumption: vehicleCostConsumption(consumptionText.value),
       cover: cover.value,
-      ownInsuranceUyu: Math.min(digits(ownText.value), 500_000),
+      ownInsuranceUyu: ownInsuranceUyu.value,
     }),
     kmYear.value
   )
@@ -208,7 +215,7 @@ const uyu = (value: number): string => `$ ${Math.round(value).toLocaleString('es
 <style scoped>
 .vehicle-costs__controls {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
   gap: 12px;
 }
 .vehicle-costs__chip--on {

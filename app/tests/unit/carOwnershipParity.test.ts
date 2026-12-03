@@ -47,6 +47,7 @@ const costs = {
   insuranceTotal: [{ maxUsd: null, p25: 30_000, median: 35_000, p75: 40_000, adverts: 60 }],
   insuranceTerceros: { maxUsd: null, p25: 16_000, median: 17_000, p75: 18_000, adverts: 52 },
   insuranceFuel: { electrico: { factor: 0.89, adverts: 21, sellers: 9 } },
+  insuranceFrom: { year: 1999, priceUsd: 2_400 },
   insuranceAdverts: 100,
 }
 const listing = (over: Partial<CarListing>) =>
@@ -119,6 +120,8 @@ describe('el costo de tenerlo, backend y app', () => {
     ['sin combustible: el más común del modelo', { fuel: null }],
     ['modelo que el asesor no tiene', { marketSlug: 'otro-modelo' }],
     ['modelo viejo', { year: 1988, priceUsd: 2_500 }],
+    ['del año más viejo con todo riesgo', { year: 1999, priceUsd: 5_000 }],
+    ['más barato que cualquier seguro declarado', { year: 2012, priceUsd: 300 }],
   ] as Array<[string, Partial<CarListing>]>)('cada cifra mensual coincide: %s', (_name, over) => {
     const car = listing(over)
     const ownership = createOwnership({
@@ -159,9 +162,13 @@ describe('el costo de tenerlo, backend y app', () => {
         }
       )
       expect(ownership.monthly?.[`soa${km}`]).toBe(Math.round(result.monthlyCashUyu))
-      expect(ownership.monthly?.[`total${km}`]).toBe(
-        Math.round(result.monthlyCashUyu + carInsuranceBand(costs, car.priceUsd, fuel)!.median / 12)
-      )
+      for (const [cover, band] of [
+        ['total', carInsuranceBand(costs, car, fuel)],
+        ['terceros', costs.insuranceTerceros],
+      ] as const)
+        expect(ownership.monthly?.[`${cover}${km}`]).toBe(
+          band ? Math.round(result.monthlyCashUyu + band.median / 12) : undefined
+        )
     }
   })
 

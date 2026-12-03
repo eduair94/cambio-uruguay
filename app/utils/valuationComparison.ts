@@ -363,7 +363,7 @@ export const VALUATION_COST_LINES: readonly ValuationCostLine[] = Object.freeze(
     label: 'Seguro',
     referenceUyu: 2_100,
     oursUyu: 603,
-    note: 'Ellos estiman un todo riesgo (4 % del valor, mínimo $ 25.000 al año). Nosotros ponemos sólo el obligatorio (SOA): ninguna aseguradora publica tarifario y no estimamos lo que no tiene fuente.',
+    note: 'Ellos estiman un todo riesgo (4 % del valor, mínimo $ 25.000 al año). La cifra nuestra es la de arranque, con sólo el obligatorio (SOA); desde diciembre se puede sumar terceros o todo riesgo con lo que declaran avisos uruguayos.',
   },
   {
     label: 'Service y mantenimiento',
@@ -556,10 +556,10 @@ export const VALUATION_DIFFERENCES: readonly ValuationDifference[] = Object.free
   {
     id: 'seguro',
     topic: 'El seguro',
-    ours: 'Sólo el obligatorio (SOA), con la prima promedio que publica el Banco Central. El voluntario lo escribís vos.',
+    ours: 'Arranca con el obligatorio (SOA), con la prima promedio que publica el Banco Central. En un auto podés sumar terceros o triple, o todo riesgo, con la mediana y el rango que declaran avisos uruguayos, o escribir tu cotización. En una moto, el voluntario lo escribís vos.',
     reference: 'SOA, terceros o todo riesgo, estimados como un porcentaje del valor.',
     effect:
-      'Su total mensual incluye un seguro que el nuestro no: por eso da más. Si tenés la cotización real, en los dos se puede poner.',
+      'Su total mensual arranca con un seguro voluntario y el nuestro no: por eso da más. Para comparar, elegí la misma cobertura en los dos o poné tu cotización real.',
   },
 ])
 
@@ -568,7 +568,7 @@ export const VALUATION_DIFFERENCES: readonly ValuationDifference[] = Object.free
 export const VALUATION_REFERENCE_STRENGTHS: readonly string[] = Object.freeze([
   'Contestaba casi siempre cuando el nuestro no: su método, reimplementado sobre nuestros avisos, daba número para el 91 % de ellos, y nuestro tasador, hasta el 30 de noviembre, para el 67 %. Fue lo que nos hizo cambiarlo.',
   'Tiene una página fija por modelo y año, con el rango, la patente y el costo por mes ya calculados: se llega con un enlace, sin llenar nada.',
-  'Estima el seguro voluntario por cobertura. Es un porcentaje y no una cotización, y lo dice, pero da un orden de magnitud que nosotros no damos.',
+  'Estima el seguro voluntario por cobertura para cualquier auto, desde el arranque. Es un porcentaje y no una cotización, y lo dice. El nuestro hay que elegirlo, y sólo aparece si hay avisos suficientes que lo declaren.',
   'Compara cada usado con el 0 km del mismo modelo.',
   'Lee Mercado Libre en el momento de la consulta.',
 ])
@@ -628,7 +628,7 @@ export const VALUATION_IMPROVEMENTS: readonly ValuationImprovement[] = Object.fr
 /** Lo que queda por hacer del lado nuestro, dicho como pendiente y no como promesa con fecha. */
 export const VALUATION_PENDING: readonly string[] = Object.freeze([
   'La patente estimada queda corta: el aforo oficial se fija con una tabla de valores de hace más de un año y suele estar por encima de lo que se pide hoy. En los dos casos confirmados que tienen avisos comparables, entre 14 % y 17 % más. La calculadora ahora lo avisa; no lo corrige con un porcentaje porque dos casos no alcanzan para fijar uno.',
-  'No estimamos el seguro voluntario. Hace falta una fuente de tarifas que hoy no existe.',
+  'El seguro voluntario de un auto sale de lo que declaran los avisos, no de un tarifario: no distingue conductor, zona ni deducible. En motos todavía no lo estimamos.',
   'No tenemos una página por modelo y año: el tasador pide llenar el formulario.',
   'En motos, el margen sigue siendo de 12 % a 15 %: hay 1.200 avisos repartidos en cientos de modelos.',
 ])

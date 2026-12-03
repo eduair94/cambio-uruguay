@@ -83,21 +83,21 @@ import {
   type PublicCarService,
 } from '~/utils/carCare'
 import type { CarInsightCosts } from '~/utils/carInsight'
-import {
-  CAR_INSPECTION,
-  carInspectionDue,
-  formatCarUyu,
-  type CarCostPreference,
-} from '~/utils/carOwnership'
+import { CAR_INSPECTION, carInspectionDue, formatCarUyu } from '~/utils/carOwnership'
 import { formatCarDate, formatCarUsd } from '~/utils/cars'
 import type { PublicCarListing } from '~/utils/carsPublic'
 import { PATENTE_CALCULATOR_PATH, patenteAmounts } from '~/utils/patenteCalculator'
-import { carCostItems, carCoverOptions, type VehicleCostOptions } from '~/utils/vehicleCosts'
+import {
+  carCostItems,
+  carCoverOptions,
+  type CarCostChoice,
+  type VehicleCostOptions,
+} from '~/utils/vehicleCosts'
 
 const props = defineProps<{
   car: PublicCarListing
   costs: CarInsightCosts
-  preference?: CarCostPreference
+  preference?: CarCostChoice
   care?: PublicCarCare | null
 }>()
 

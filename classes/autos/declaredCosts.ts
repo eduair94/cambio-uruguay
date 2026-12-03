@@ -11,9 +11,9 @@
 //
 // SEGURO. Muy pocos avisos lo dicen y casi nunca con qué cobertura. Sirve para un rango por precio
 // del auto, nunca para una cifra por modelo (`insuranceBands`).
-import { quantile } from "./stats";
+import { quantile, weightedQuantile } from "./stats";
 import type { CarFuel } from "./types";
-import type { PublicCarCostBase, PublicCarInsuranceBand, PublicCarPatente, PublicCarPatenteYear } from "./publicTypes";
+import type { PublicCarCostBase, PublicCarInsuranceBand, PublicCarInsuranceFrom, PublicCarPatente, PublicCarPatenteYear } from "./publicTypes";
 
 /** Espejo de `PATENTE_2026` (app/utils/carAdvisorFigures.ts); lo vigila app/tests/unit/carOwnershipParity.test.ts. */
 export const PATENTE_RULES = {
@@ -75,7 +75,7 @@ export interface DeclaredInsurance {
  * Sube cuando cambia cómo se lee el seguro: una fila de `carcostclaims` leída con otra versión no entra en
  * los rangos, y la corrida vuelve a leer los avisos retirados (sync_autos.ts).
  */
-export const INSURANCE_READER_VERSION = 2;
+export const INSURANCE_READER_VERSION = 3;
 
 const insuranceAmount = (text: string): number | null => {
   const value = amountOf(text);
@@ -91,12 +91,43 @@ const INSURANCE_GAP_WORDS = new Set((
   "de del en con el la es su a e y un unos automotor auto seguro seguros tresxdos " +
   "bse banco estado sura porto mapfre sancor hdi sbi surco barbuss berkley san cristobal"
 ).split(" "));
+// Entre «seguro» y un monto que se descarta por mensual: el tramo se lee igual, para no releerlo (`readUntil`).
+const MONTHLY_WORDS = new Set(["mensual", "mensuales", "mes", "al"]);
 const INSURANCE_WORD = /\bseguro\b/gi;
 const INSURANCE_AFTER = new RegExp(`^([^$\\d]{0,75})(u\\$s ?|us\\$ ?|usd ?|\\$ ?)?${AMOUNT}([^$]{0,28})`, "i");
 const NOT_A_YEARLY_PRICE = /mensual|por mes|al mes|\/ ?mes|cuotas? de/i;
 const NOT_PESOS = /^\s*(?:km|kil|u\$s|usd|d[oó]lar|cc\b|hp\b)/i;
+const CLOSED_SENTENCE = /\w\s*\.\s*$/;
+// «$ 190.000 de entrega», «$ 180.000 + cuotas»: es la financiación. «contado» y «+ IVA» sí son de un seguro.
+const OF_THE_FINANCING = /^\s*(?:de entrega|(?:\+|y|m[aá]s) (?:\d+ )?cuotas|y saldo)\b/i;
+// «Seguro anual. $ 50.000 patente anual»: con la frase cerrada el monto ya es el de lo que sigue.
+const OF_WHAT_FOLLOWS = /^\s*(?:de (?:la )?|la )?(?:patente|entrega|saldo)\b/i;
+const PLUS_IVA = /^\s*(?:\+|m[aá]s)\s*iva\b/i;
+// «Patente y seguro $ 20.000» es una cifra por las dos cosas, salvo que diga «c/u».
+const EACH = /^\s*(?:c\/u|cada un)/i;
+const JOINT_WITH_PATENTE = /patente\s*(?:y|e|\+|\/)\s*(?:el |de )?$/i;
 const plainWords = (text: string): string[] =>
   text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().match(/[a-z]+/g) ?? [];
+
+const TOTAL_WORDS = new Set(["riesgo", "total", "global", "full", "premium"]);
+const THIRD_PARTY_WORDS = new Set(["terceros", "tercero", "triple", "rc", "civil", "basico", "basica"]);
+const DETAIL_WORDS = new Set(["hurto", "robo", "incendio"]);
+
+/** Decide la primera cobertura nombrada: «todo riesgo (hurto, responsabilidad civil)» es total; «triple (hurto total)», terceros. */
+function coverOf(words: readonly string[]): keyof DeclaredInsurance | null {
+  const named = words.find((word, index) =>
+    THIRD_PARTY_WORDS.has(word) || (TOTAL_WORDS.has(word) && !DETAIL_WORDS.has(words[index - 1] ?? "")));
+  if (named) return TOTAL_WORDS.has(named) ? "total" : "terceros";
+  return words.some(word => DETAIL_WORDS.has(word)) ? "terceros" : null;
+}
+
+/** «16.000 pesos, cobertura básica de terceros»: la cobertura después del monto, salvo que traiga el suyo. */
+function thirdPartyAfter(tail: string): boolean {
+  const end = /seguro|[/•$\d]|\.\s/i.exec(tail);
+  if (end && /[$\d]/.test(end[0])) return false;
+  const words = plainWords(end ? tail.slice(0, end.index) : tail);
+  return coverOf(words.filter(word => !DETAIL_WORDS.has(word))) === "terceros";
+}
 
 /** El BSE vende tres años al precio de dos: «3x2 $ 105.000» son $ 35.000 por año. */
 const THREE_FOR_TWO_MIN = 75_000;
@@ -109,23 +140,32 @@ const THREE_FOR_TWO_MIN = 75_000;
 function readSingleInsurance(flat: string): DeclaredInsurance | null {
   const found: DeclaredInsurance = { terceros: null, total: null };
   const text = flat.replace(/3 ?(?:x|\*|por) ?2/gi, "tresxdos");
+  let readUntil = 0;
   for (const word of text.matchAll(INSURANCE_WORD)) {
-    const match = INSURANCE_AFTER.exec(text.slice(word.index + word[0].length));
+    // «Seguro contra terceros Porto Seguro $ 17.000» es una sola cifra, no otra sin cobertura.
+    if (word.index < readUntil) continue;
+    const start = word.index + word[0].length;
+    const match = INSURANCE_AFTER.exec(text.slice(start));
     if (!match) continue;
     const [, gap, currency, amount, after] = match as unknown as [string, string, string | undefined, string, string];
-    if (currency?.toLowerCase().startsWith("u") || NOT_PESOS.test(after) || NOT_A_YEARLY_PRICE.test(`${gap} ${after}`)) continue;
     const words = plainWords(gap);
+    if (words.every(item => INSURANCE_GAP_WORDS.has(item) || MONTHLY_WORDS.has(item))) readUntil = start + gap.length;
     if (!words.every(item => INSURANCE_GAP_WORDS.has(item))) continue;
-    // Una frase cerrada y un número sin signo de pesos: «Seguro total. 120.000 km».
-    if (!currency && /\w\s*\.\s*$/.test(gap) && !/(?:aprox|anual)\s*\.\s*$/i.test(gap)) continue;
+    if (currency?.toLowerCase().startsWith("u") || NOT_PESOS.test(after) || NOT_A_YEARLY_PRICE.test(`${gap} ${after}`)) continue;
+    const joint = JOINT_WITH_PATENTE.test(text.slice(Math.max(0, word.index - 20), word.index)) && !EACH.test(after);
+    if (joint || OF_THE_FINANCING.test(after)) continue;
+    // Una frase cerrada y un número sin signo de pesos («Seguro total. 120.000 km») o que es de lo que sigue.
+    const closed = CLOSED_SENTENCE.test(gap) && !/(?:aprox|anual)\s*\.\s*$/i.test(gap);
+    if (closed && !currency) continue;
+    if (CLOSED_SENTENCE.test(gap) && OF_WHAT_FOLLOWS.test(after)) continue;
     const threeForTwo = /tresxdos/i.test(`${gap} ${after}`);
-    const declared = amountOf(amount);
+    const declared = amountOf(amount) * (PLUS_IVA.test(after) ? 1 + PATENTE_RULES.ivaRate : 1);
     if (threeForTwo && declared < THREE_FOR_TWO_MIN && !/anual|por a[nñ]o/i.test(`${gap} ${after}`)) continue;
-    const value = insuranceAmount(String(threeForTwo && declared >= THREE_FOR_TWO_MIN ? Math.round(declared / 3) : declared));
+    const value = insuranceAmount(String(Math.round(threeForTwo && declared >= THREE_FOR_TWO_MIN ? declared / 3 : declared)));
     if (value === null) continue;
-    const thirdParty = words.some(item => ["terceros", "tercero", "civil", "rc", "triple", "hurto", "robo", "incendio"].includes(item));
-    if (thirdParty) found.terceros ??= value;
-    else found.total ??= value;
+    const tailFrom = start + match[0].length - after.length;
+    const cover = coverOf(words) ?? (thirdPartyAfter(text.slice(tailFrom, tailFrom + 60)) ? "terceros" : "total");
+    found[cover] ??= value;
   }
   return found.terceros === null && found.total === null ? null : found;
 }
@@ -292,85 +332,119 @@ export function buildPatenteIndex(claims: readonly CarCostClaim[]): PatenteIndex
 
 /** Cortes de precio del auto en dólares. El seguro casi no crece con el valor, así que no es un porcentaje. */
 export const INSURANCE_BAND_EDGES = [9_000, 13_000, 18_000, 25_000, 35_000, null] as const;
-const MIN_BAND_ADVERTS = 15;
+/** Con menos vendedores distintos la mediana salta con cada aviso (la de US$ 25.000 a 35.000, con 9, de 42 a 49 mil). */
+const MIN_BAND = { adverts: 15, sellers: 10 } as const;
 /** Para comparar un combustible con los de nafta y diésel del mismo precio hacen falta avisos y vendedores distintos. */
 export const INSURANCE_FUEL_MIN = { adverts: 15, sellers: 5 } as const;
 
 type InsuranceClaim = CarCostClaim & { insurance: DeclaredInsurance };
 type TotalClaim = InsuranceClaim & { insurance: { total: number } };
 
-function bandOf(claims: readonly CarCostClaim[], values: readonly number[], maxUsd: number | null): PublicCarInsuranceBand {
+/** Cada vendedor pesa lo mismo: la plantilla de una automotora con 50 avisos no es la cifra del mercado. */
+function bandOf(claims: readonly InsuranceClaim[], cover: keyof DeclaredInsurance, maxUsd: number | null): PublicCarInsuranceBand {
+  const bySeller = new Map<string, number>();
+  for (const claim of claims) bySeller.set(claim.seller, (bySeller.get(claim.seller) ?? 0) + 1);
+  const values = claims.map(claim => claim.insurance[cover]!);
+  const weights = claims.map(claim => 1 / bySeller.get(claim.seller)!);
+  const at = (share: number): number => Math.round(weightedQuantile(values, weights, share));
   return {
-    maxUsd,
-    p25: Math.round(quantile(values, 0.25)),
-    median: Math.round(quantile(values, 0.5)),
-    p75: Math.round(quantile(values, 0.75)),
-    adverts: values.length,
-    sellers: sellersOf(claims),
+    maxUsd, p25: at(0.25), median: at(0.5), p75: at(0.75), adverts: claims.length, sellers: bySeller.size, topSeller: Math.max(...bySeller.values()),
   };
 }
 
 function totalBands(claims: readonly TotalClaim[]): PublicCarInsuranceBand[] {
-  const bands: PublicCarInsuranceBand[] = [];
+  const groups: Array<{ maxUsd: number | null; claims: TotalClaim[] }> = [];
   let floor = 0;
   for (const edge of INSURANCE_BAND_EDGES) {
     const group = claims.filter(claim => claim.priceUsd >= floor && (edge === null || claim.priceUsd < edge));
-    if (group.length < MIN_BAND_ADVERTS) {
-      // La última sin muestra extiende la anterior: mejor una franja ancha que un hueco.
-      const previous = bands[bands.length - 1];
-      if (edge === null && previous) previous.maxUsd = null;
+    if (group.length < MIN_BAND.adverts || sellersOf(group) < MIN_BAND.sellers) {
+      // La última sin muestra se une a la anterior: mejor una franja ancha que un hueco.
+      const previous = groups[groups.length - 1];
+      if (edge === null && previous) { previous.maxUsd = null; previous.claims.push(...group); }
       continue;
     }
-    bands.push(bandOf(group, group.map(claim => claim.insurance.total), edge));
+    groups.push({ maxUsd: edge, claims: group });
     floor = edge ?? floor;
+  }
+  // Un auto más caro no puede mostrar un seguro más barato que el vecino del otro lado del corte: dos franjas
+  // que bajan son una sola.
+  let bands = groups.map(group => bandOf(group.claims, "total", group.maxUsd));
+  for (let index = 1; index < bands.length;) {
+    if (bands[index]!.median >= bands[index - 1]!.median) { index += 1; continue; }
+    groups[index - 1] = { maxUsd: groups[index]!.maxUsd, claims: [...groups[index - 1]!.claims, ...groups[index]!.claims] };
+    groups.splice(index, 1);
+    bands = groups.map(group => bandOf(group.claims, "total", group.maxUsd));
+    index = Math.max(1, index - 1);
   }
   return bands;
 }
 
 /**
- * Cuánto declaran los híbridos y los eléctricos contra un auto a nafta o diésel del MISMO precio: la mediana
- * de cada aviso sobre la de su franja (1,05 = 5 % más). Es la respuesta uruguaya a «el híbrido paga más».
- * Con menos avisos que `INSURANCE_FUEL_MIN` no hay factor; y si el intervalo de la mediana (90 %) contiene al
- * 1, la diferencia no se distingue de cero y el factor es 1: «lo mismo que un naftero de ese precio».
+ * Cuánto declaran los híbridos y los eléctricos contra un auto a nafta o diésel del MISMO precio: cada aviso
+ * sobre la mediana de su franja (1,05 = 5 % más), una sola cifra por vendedor. Es la respuesta uruguaya a «el
+ * híbrido paga más». Con menos avisos que `INSURANCE_FUEL_MIN` no hay factor; y si el intervalo de la mediana
+ * (90 %) contiene al 1, la diferencia no se distingue de cero y el factor es 1.
  */
 function fuelFactors(claims: readonly TotalClaim[], bands: readonly PublicCarInsuranceBand[]): PublicCarCostBase["insuranceFuel"] {
   const factors: NonNullable<PublicCarCostBase["insuranceFuel"]> = {};
   for (const fuel of ["hibrido", "electrico"] as const) {
-    const group = claims.filter(claim => claim.fuel === fuel);
-    const ratios = group.flatMap(claim => {
-      const band = bands.find(item => item.maxUsd === null || claim.priceUsd < item.maxUsd);
-      return band ? [claim.insurance.total / band.median] : [];
-    });
-    const sellers = sellersOf(group);
-    if (ratios.length < INSURANCE_FUEL_MIN.adverts || sellers < INSURANCE_FUEL_MIN.sellers) continue;
-    const sorted = [...ratios].sort((a, b) => a - b);
-    const tail = Math.floor((sorted.length - 1.64 * Math.sqrt(sorted.length)) / 2);
-    const same = sorted[tail]! <= 1 && sorted[sorted.length - 1 - tail]! >= 1;
-    factors[fuel] = { factor: same ? 1 : Math.round(median(ratios) * 100) / 100, adverts: ratios.length, sellers };
+    const bySeller = new Map<string, number[]>();
+    let adverts = 0;
+    for (const claim of claims) {
+      const band = claim.fuel === fuel && bands.find(item => item.maxUsd === null || claim.priceUsd < item.maxUsd);
+      if (!band) continue;
+      adverts += 1;
+      push(bySeller, claim.seller, claim.insurance.total / band.median);
+    }
+    if (adverts < INSURANCE_FUEL_MIN.adverts || bySeller.size < INSURANCE_FUEL_MIN.sellers) continue;
+    const ratios = [...bySeller.values()].map(median).sort((x, y) => x - y);
+    const tail = Math.max(0, Math.floor((ratios.length - 1.64 * Math.sqrt(ratios.length)) / 2));
+    const same = ratios[tail]! <= 1 && ratios[ratios.length - 1 - tail]! >= 1;
+    factors[fuel] = { factor: same ? 1 : Math.round(median(ratios) * 100) / 100, adverts, sellers: bySeller.size };
   }
   return factors;
 }
 
+/** Cuántos avisos tienen que ser así de viejos o así de baratos para que el todo riesgo valga hasta ahí. */
+const MIN_AT_THE_EDGE = 3;
+
+/**
+ * Desde qué año y qué precio hay avisos que declaran un todo riesgo: a un Visa 1981 de US$ 238 nadie se lo
+ * declara. Terceros no lleva piso: cubre el daño a otros y casi no mira el auto propio.
+ */
+function coverageFrom(claims: readonly TotalClaim[]): PublicCarInsuranceFrom | null {
+  if (claims.length < MIN_BAND.adverts) return null;
+  const edge = (values: number[]): number => values.sort((x, y) => x - y)[MIN_AT_THE_EDGE - 1]!;
+  return { year: edge(claims.map(claim => claim.year)), priceUsd: edge(claims.map(claim => claim.priceUsd)) };
+}
+
+const isFacebook = (claim: CarCostClaim): boolean => claim.key.startsWith("fb-");
+
 /** Los rangos de seguro que declaran los avisos. Una franja con menos de 15 avisos se une a la siguiente. */
 export function insuranceBands(
   claims: readonly CarCostClaim[],
-): Pick<PublicCarCostBase, "insuranceTotal" | "insuranceTerceros" | "insuranceFuel" | "insuranceAdverts"> {
-  const figures = ({ seller, year, insurance }: InsuranceClaim): string => [seller, year, insurance.total, insurance.terceros].join("|");
+): Pick<PublicCarCostBase, "insuranceTotal" | "insuranceTerceros" | "insuranceFuel" | "insuranceFrom" | "insuranceAdverts"> {
+  const figures = ({ year, insurance }: InsuranceClaim): string => [year, insurance.total, insurance.terceros].join("|");
   const usable = claims.filter((claim): claim is InsuranceClaim =>
     !!claim.insurance && claim.reader === INSURANCE_READER_VERSION && claim.priceUsd >= 1_000);
-  // Un auto publicado dos veces no es otro dato, ni con el mismo modelo ni como «308» y «308 Hybrid».
-  const unique = dedupe(
-    dedupe(usable, claim => `${figures(claim)}|${claim.marketSlug}`),
-    claim => `${figures(claim)}|${claim.priceUsd}`,
+  // Un auto publicado dos veces no es otro dato, ni con el mismo modelo ni como «308» y «308 Hybrid»…
+  const once = dedupe(
+    dedupe(usable, claim => `${claim.seller}|${figures(claim)}|${claim.marketSlug}`),
+    claim => `${claim.seller}|${figures(claim)}|${claim.priceUsd}`,
   );
+  // … ni la copia de Facebook, que trae otro id de vendedor. Entre dos avisos de Mercado Libre no: son dos autos.
+  const sameCar = (claim: InsuranceClaim): string => [claim.marketSlug, claim.priceUsd, figures(claim)].join("|");
+  const elsewhere = new Set(once.filter(claim => !isFacebook(claim)).map(sameCar));
+  const unique = once.filter(claim => !isFacebook(claim) || !elsewhere.has(sameCar(claim)));
   const totals = unique.filter((claim): claim is TotalClaim => claim.insurance.total !== null);
   // La base es la de combustión: mezclados, los eléctricos bajarían la franja con que se los compara.
   const bands = totalBands(totals.filter(claim => claim.fuel !== "hibrido" && claim.fuel !== "electrico"));
   const terceros = unique.filter(claim => claim.insurance.terceros !== null);
   return {
     insuranceTotal: bands,
-    insuranceTerceros: terceros.length >= MIN_BAND_ADVERTS ? bandOf(terceros, terceros.map(claim => claim.insurance.terceros!), null) : null,
+    insuranceTerceros: terceros.length >= MIN_BAND.adverts ? bandOf(terceros, "terceros", null) : null,
     insuranceFuel: fuelFactors(totals, bands),
+    insuranceFrom: coverageFrom(totals),
     insuranceAdverts: unique.length,
   };
 }
