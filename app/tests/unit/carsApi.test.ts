@@ -38,7 +38,7 @@ vi.mock('../../server/models/CarCatalog', () => ({
     findOne: () => chain(findOneLean),
     find: () => chain(findLean),
     countDocuments: () => ({ maxTimeMS: countDocuments }),
-    aggregate: () => ({ option: aggregate }),
+    aggregate: (pipeline: unknown) => ({ option: () => aggregate(pipeline) }),
   },
 }))
 const { getRouterParam, getQuery } = installNitroGlobals()
@@ -264,6 +264,17 @@ describe('used-car APIs', () => {
     expect(page.items[0]).not.toHaveProperty('sellerId')
     expect(page.items[0]).not.toHaveProperty('description')
     expect(page.items[0]!.picture).toBeNull()
+  })
+  it('los autos sin el dato no ocupan un lugar del tope de una faceta', async () => {
+    aggregate.mockClear()
+    await listHandler({} as never)
+    for (const [pipeline] of aggregate.mock.calls) {
+      const stages = (pipeline as Array<Record<string, unknown>>).map(
+        stage => Object.keys(stage)[0]
+      )
+      expect(stages).toEqual(['$match', '$group', '$match', '$sort', '$limit'])
+      expect(pipeline[2]).toEqual({ $match: { _id: { $nin: [null, ''] } } })
+    }
   })
   it('answers 503 while the catalogue is being prepared', async () => {
     loadCarCatalogMeta.mockResolvedValue(null)

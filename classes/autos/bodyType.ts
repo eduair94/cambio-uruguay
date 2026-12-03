@@ -63,6 +63,13 @@ const FAMILIES: Record<string, CarBodyType> = {
   cabriolet: "cabriolet",
 };
 
+/**
+ * Modelos con una sola carrocería cuya ficha de Mercado Libre es la plantilla de otro auto. La de la
+ * Oroch es la de la Duster de la que sale: 75 de 231 decían SUV (medido el 2026-12-03; en las otras
+ * diez pick-ups más publicadas, 2 de 2.063).
+ */
+const KNOWN_BODIES: Readonly<Record<string, CarBodyType>> = { "renault-oroch": "pickup" };
+
 /** El valor crudo de la ficha (`"Sedán"`, `"Pick-Up"`) a la familia que ofrece el filtro. */
 export function carBodyFamily(raw: string | null | undefined): CarBodyType | null {
   const key = fold(String(raw ?? "")).replace(/\s+/g, " ").trim();
@@ -153,8 +160,10 @@ export function attachBodyType<T extends CarListing>(
     if (top && top[1] / total >= BODY_MIN_SHARE) dominant.set(slug, top[0]);
   }
   return listings.map(listing => {
-    const fromDetail = carBodyFamily(listing.detail?.bodyType);
-    const fromModel = fromDetail ? null : (dominant.get(listing.marketSlug) ?? null);
+    const known = KNOWN_BODIES[listing.marketSlug] ?? null;
+    const stated = carBodyFamily(listing.detail?.bodyType);
+    const fromDetail = known && stated !== known ? null : stated;
+    const fromModel = fromDetail ? null : (known ?? dominant.get(listing.marketSlug) ?? null);
     const fromText = fromDetail || fromModel ? null : statedBodyType(`${listing.title} ${listing.specText ?? ""}`);
     const type = fromDetail ?? fromModel ?? fromText;
     const doors = listing.detail?.doors;

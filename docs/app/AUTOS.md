@@ -1090,7 +1090,12 @@ prediciéndolo con los otros vendedores:
 
 Probado y descartado para las medidas: la ventana de ±4 años (91,7 %), todos los años (72,6 %) y juntar
 carrocerías (85,0 %). La distancia entre ejes de Mercado Libre es poco fiable (Celta 3,10 m) y no se usa
-para decidir nada.
+para decidir nada; fuera de 0,5–0,7 del largo no se publica (`classes/autos/specs.ts`).
+
+Mirado con el catálogo ya publicado (2026-12-03, 18.258 de 21.547 avisos con tamaño): de los 611 modelos
+sin referencia externa, revisados los de 25 avisos o más, el único con el largo de otro auto era la Oroch
+(la ficha es la de la Duster, 4,33 m; mide 4,70). Entró a `FILED_UNDER` y, como un tercio de sus fichas
+decía SUV, a `KNOWN_BODIES` (`classes/autos/bodyType.ts`).
 
 ## Campañas de retiro y service por modelo (2026-12-03)
 

@@ -150,6 +150,14 @@ const pick = <T>(table: ReadonlyArray<readonly [RegExp, T]>, text: string | unde
 };
 
 /**
+ * La distancia entre ejes de un auto es entre la mitad y siete décimos de su largo (Kombi 0,53, Smart
+ * 0,69). La plantilla de Mercado Libre trae la de otro auto en modelos enteros (Mobi: 2,87 m sobre
+ * 3,57 de largo; Ranger: 2,60 sobre 5,36): fuera de esa banda no se publica.
+ */
+const plausibleWheelbase = (wheelbaseMm: number | null, lengthMm: number | null): number | null =>
+  wheelbaseMm && lengthMm && (wheelbaseMm < lengthMm * 0.5 || wheelbaseMm > lengthMm * 0.7) ? null : wheelbaseMm;
+
+/**
  * La ficha técnica pública de un aviso, rearmada campo por campo desde la tabla privada. Null si el
  * aviso no tiene ficha leída o si la tabla no dice nada que se publique. Sólo Mercado Libre tiene
  * ficha propia leída, así que sólo sus avisos llevan esto.
@@ -159,6 +167,7 @@ export function carSpecsOf(detail: CarDetail | null | undefined): PublicCarSpecs
   if (!detail || !specs) return null;
   const power = /(\d{2,4})\s*(?:hp|cv)\b/i.exec(specs["Potencia"] ?? "")?.[1];
   const size = (specs["Largo x Altura x Ancho"] ?? "").split(/\s*x\s*/i);
+  const lengthMm = inRange(size.length === 3 ? millimetres(size[0]) : null, 2000, 7000);
   const equipment: PublicCarEquipment[] = [];
   const missing: PublicCarEquipment[] = [];
   for (const [label, key] of ML_EQUIPMENT) {
@@ -175,10 +184,10 @@ export function carSpecsOf(detail: CarDetail | null | undefined): PublicCarSpecs
     steering: pick(STEERINGS, specs["Dirección"]),
     fuelTankL: inRange(litres(specs["Capacidad del tanque"]), 10, 300),
     trunkL: inRange(litres(specs["Baúl"]), 50, 5000),
-    lengthMm: inRange(size.length === 3 ? millimetres(size[0]) : null, 2000, 7000),
+    lengthMm,
     heightMm: inRange(size.length === 3 ? millimetres(size[1]) : null, 1000, 2600),
     widthMm: inRange(size.length === 3 ? millimetres(size[2]) : null, 1000, 2600),
-    wheelbaseMm: inRange(millimetres(specs["Distancia entre ejes"]), 1500, 4500),
+    wheelbaseMm: plausibleWheelbase(inRange(millimetres(specs["Distancia entre ejes"]), 1500, 4500), lengthMm),
     seats: inRange(integer(specs["Capacidad de personas"]), 1, 15),
     equipment,
     missing,

@@ -52,6 +52,7 @@ const EXCLUDED = new Set([
 const FILED_UNDER: Record<string, { title: string; from: number }> = {
   "chevrolet-onix-plus": { title: "Chevrolet Onix", from: 2019 },
   "hyundai-hb20s": { title: "Hyundai HB20", from: 2012 },
+  "renault-oroch": { title: "Renault Duster Oroch", from: 2015 },
 };
 
 interface CatalogRow { marketSlug: string; brand: string; model: string; year: number; body: { type: CarBodyType } | null; dimensions: { lengthMm: number; basis: string } | null }

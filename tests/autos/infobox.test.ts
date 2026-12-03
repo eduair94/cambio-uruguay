@@ -88,6 +88,7 @@ describe("the published table", () => {
     expect(referenceDimensions("suzuki-celerio", 2016, "hatchback")?.lengthMm).toBe(3600);
     expect(referenceDimensions("chevrolet-onix-plus", 2022, "sedan")?.lengthMm).toBe(4474);
     expect(referenceDimensions("fiat-toro", 2020, "pickup")?.lengthMm).toBe(4915);
+    expect(referenceDimensions("renault-oroch", 2018, "pickup")?.lengthMm).toBe(4700);
     expect(referenceDimensions("no-existe", 2020, "suv")).toBeNull();
   });
 });
