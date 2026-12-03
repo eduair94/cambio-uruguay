@@ -37,7 +37,7 @@ import { INE_ALTERNATIVES, INE_ALTERNATIVE_TYPES, type IneAlternativeType } from
 const type = ref<IneAlternativeType | null>(null)
 
 const headers = [
-  { title: 'Proyecto', key: 'name', sortable: false },
+  { title: 'Proyecto', key: 'name', sortable: false, minWidth: 220 },
   { title: 'Qué cubre de Uruguay', key: 'covers', sortable: false },
   { title: 'Dónde es mejor', key: 'strength', sortable: false },
   { title: 'Qué le falta', key: 'limit', sortable: false },

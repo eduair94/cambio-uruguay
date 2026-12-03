@@ -55,6 +55,30 @@ test.describe('tabla de registros', () => {
     expect(new Set(facts.map(fact => fact.gap))).toEqual(new Set([4]))
   })
 
+  test('los datos de un mismo renglón arrancan juntos aunque un rótulo ocupe dos', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 360, height: 900 })
+    await page.goto('/clonacion-de-tarjetas-uruguay')
+    const record = page.locator('.cu-data-tools .cu-record').first()
+    await record.scrollIntoViewIfNeeded()
+    const pairs = await record.evaluate(row => {
+      const facts = Array.from(row.querySelectorAll('.cu-cell-fact')).map(cell => ({
+        top: Math.round(cell.getBoundingClientRect().top),
+        value: Math.round(
+          cell.querySelector('.v-data-table__td-value')!.getBoundingClientRect().top
+        ),
+      }))
+      return facts.map(fact =>
+        facts.filter(other => other.top === fact.top).map(other => other.value)
+      )
+    })
+    expect(pairs.length).toBeGreaterThan(3)
+    // Van de a dos (la última puede quedar sola) y cada par comparte el renglón del valor.
+    expect(pairs.slice(0, -1).every(values => values.length === 2)).toBe(true)
+    for (const values of pairs) expect(new Set(values).size).toBe(1)
+  })
+
   test('en escritorio, todas las filas de un renglón miden lo mismo', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 900 })
     await page.goto(PAGE)

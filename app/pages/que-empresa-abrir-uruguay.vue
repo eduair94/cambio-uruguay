@@ -2438,7 +2438,6 @@ useHead(() => ({
 .cell-out {
   opacity: 0.65;
 }
-.mini-table td,
 
 /* ── Hallazgos ── */
 .finding-card {

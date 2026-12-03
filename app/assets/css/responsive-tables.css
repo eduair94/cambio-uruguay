@@ -370,6 +370,24 @@
   margin-top: var(--cu-table-gap);
 }
 
+/* Label and value are two shared rows: when one label takes two lines, the values of that line of
+   facts still start together. */
+.v-data-table
+  .v-table__wrapper
+  > table
+  > tbody
+  > tr.v-data-table__tr--mobile.cu-record
+  > td.cu-cell-fact {
+  display: grid;
+  grid-row: span 2;
+  grid-template-rows: subgrid;
+  row-gap: 0;
+}
+
+.v-data-table__tr--mobile.cu-record > td.cu-cell-fact > .v-data-table__td-title {
+  align-self: end;
+}
+
 .v-data-table
   .v-table__wrapper
   > table
@@ -449,6 +467,15 @@
   > tr.v-data-table__tr--mobile.cu-record--half
   > td.cu-cell-lead {
   grid-column: 5 / span 4;
+}
+
+.v-data-table
+  .v-table__wrapper
+  > table
+  > tbody
+  > tr.v-data-table__tr--mobile.cu-record--lead:not(:has(> .cu-cell-sub))
+  > td.cu-cell-lead {
+  grid-row: 1;
 }
 
 .v-data-table__tr--mobile > td.cu-cell-sub > .v-data-table__td-value {
@@ -582,6 +609,7 @@
     border: 0;
   }
 
+  .cu-mobile-cards.cu-stack-md caption,
   .cu-mobile-cards.cu-stack-md table,
   .cu-mobile-cards.cu-stack-md tbody {
     display: block;
@@ -593,6 +621,15 @@
     flex-wrap: wrap;
     gap: var(--cu-table-gap);
     padding: var(--cu-table-gutter);
+  }
+
+  /* Side by side, a label that takes two lines must not push its value below the neighbour's. Facts
+     are one line there (a longer one takes its own), so they share the bottom edge, unless a caption
+     under the figure would break it. */
+  .cu-mobile-cards.cu-stack-md
+    tbody
+    tr:not(:has(.text-caption, .text-medium-emphasis, .cu-cell-note, small, .d-block)) {
+    align-items: flex-end;
   }
 
   .cu-mobile-cards.cu-stack-md tbody tr:not(:first-child) {
@@ -690,6 +727,7 @@
     border: 0;
   }
 
+  .cu-mobile-cards caption,
   .cu-mobile-cards table,
   .cu-mobile-cards tbody {
     display: block;
@@ -701,6 +739,15 @@
     flex-wrap: wrap;
     gap: var(--cu-table-gap);
     padding: var(--cu-table-gutter);
+  }
+
+  /* Side by side, a label that takes two lines must not push its value below the neighbour's. Facts
+     are one line there (a longer one takes its own), so they share the bottom edge, unless a caption
+     under the figure would break it. */
+  .cu-mobile-cards
+    tbody
+    tr:not(:has(.text-caption, .text-medium-emphasis, .cu-cell-note, small, .d-block)) {
+    align-items: flex-end;
   }
 
   .cu-mobile-cards tbody tr:not(:first-child) {

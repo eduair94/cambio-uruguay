@@ -830,7 +830,7 @@ const clearingCount = computed(
 // with real numbers. The visible text still comes from `teaLabel()` via the item slot.
 const clearingHeaders = [
   { title: 'Prestamista', key: 'name', sortable: true },
-  { title: 'Política', key: 'clearing', sortable: true, stack: 'prose' },
+  { title: 'Política', key: 'clearing', sortable: true, stack: 'prose', nowrap: true },
   { title: 'TEA publicada', key: 'teaSort', sortable: true },
   { title: 'Qué te van a pedir', key: 'clearingNote', sortable: false },
 ] as const
@@ -1726,8 +1726,6 @@ useHead(() => ({
   font-size: 0.8rem;
   font-weight: 800;
 }
-
-.cat-table :deep(td),
 
 /* FaqBlock ---------------------------------------------------------------
  * FaqBlock ships its own <VContainer><VRow><VCol cols="12" md="10" lg="8">, sized against the
