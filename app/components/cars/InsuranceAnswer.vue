@@ -128,6 +128,7 @@ import {
   CAR_INSURANCE_PAYMENT_LABELS,
   CAR_INSURANCE_PAYMENTS,
   CAR_INSURERS,
+  carInsuranceAnswerFieldErrors,
   carInsuranceAnswerMessage,
   carInsuranceAnswerOf,
   carInsuranceSummaryLine,
@@ -152,8 +153,8 @@ const route = useRoute()
 
 const open = ref(false)
 const state = ref<'idle' | 'sending' | 'sent'>('idle')
-/** El campo que no pasó la validación, con su mensaje al pie. */
-const invalid = ref<CarInsuranceAnswerError | null>(null)
+/** Se marcan los campos recién al enviar; después, cada uno deja de marcarse apenas se corrige. */
+const checked = ref(false)
 /** Lo que falló del lado del sitio (red, prueba contra bots, límite). */
 const failure = ref('')
 const draft = reactive({
@@ -186,8 +187,11 @@ const FIELD_ERRORS: readonly CarInsuranceAnswerError[] = [
   'payment',
   'amount',
 ]
+const fieldErrors = computed(() => carInsuranceAnswerFieldErrors(draft, CAR_DEPARTMENTS))
 const messageFor = (field: CarInsuranceAnswerError): string | undefined =>
-  invalid.value === field ? carInsuranceAnswerMessage(field, draft.payment) : undefined
+  checked.value && fieldErrors.value.includes(field)
+    ? carInsuranceAnswerMessage(field, draft.payment)
+    : undefined
 
 // Se pide desde el navegador: es un agregado chico que no tiene que frenar la ficha.
 const summary = ref<CarInsuranceSummary[]>([])
@@ -212,7 +216,6 @@ function prepare() {
 async function send() {
   if (state.value !== 'idle') return
   failure.value = ''
-  invalid.value = null
   const { website, ...fields } = draft
   const body = {
     ...fields,
@@ -223,7 +226,7 @@ async function send() {
   // La misma validación que el servidor: lo que pasa acá pasa allá.
   const answer = carInsuranceAnswerOf(body, CAR_DEPARTMENTS, new Date().getFullYear())
   if ('error' in answer) {
-    if (FIELD_ERRORS.includes(answer.error)) invalid.value = answer.error
+    if (FIELD_ERRORS.includes(answer.error)) checked.value = true
     else failure.value = carInsuranceAnswerMessage(answer.error, null)
     return
   }

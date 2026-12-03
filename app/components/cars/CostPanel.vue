@@ -205,6 +205,8 @@ const zone = computed<VehicleZone>({
   get: () => chosenZone.value ?? insurance.value?.zone ?? null,
   set: next => {
     chosenZone.value = next
+    // La zona es de la persona: el próximo panel y la ficha arrancan de acá, aunque no toque «Ver la ficha».
+    costPreference.value = { ...(costPreference.value ?? props.preference), zone: next }
   },
 })
 const ownUyu = computed(() => carOwnInsurance(ownText.value).annualUyu)

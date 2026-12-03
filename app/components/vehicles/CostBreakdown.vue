@@ -163,6 +163,14 @@ const localePath = useLocalePath()
 
 /** La de la persona si ya la dijo; si no, la del aviso. */
 const zone = ref<VehicleZone>(props.preference?.zone ?? props.insurance?.zone ?? null)
+const costPreference = useCarCostPreference()
+// Elegida acá, la zona sigue en la próxima ficha y en los paneles del directorio.
+watch(zone, next => {
+  costPreference.value = {
+    ...(costPreference.value ?? { km: CAR_COST_DEFAULT.km, cover: CAR_COST_DEFAULT.cover }),
+    zone: next,
+  }
+})
 const covers = computed(() => props.insurance?.covers(zone.value) ?? [])
 const cover = ref<VehicleCover>(
   props.preference && covers.value.some(item => item.value === props.preference?.cover)

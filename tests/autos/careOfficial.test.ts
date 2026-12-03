@@ -93,6 +93,8 @@ describe("lista oficial de service", () => {
     expect(result.get("peugeot-2008")!.electricSteps).toBeNull();
     expect(result.get("peugeot-partner")!.steps[0]).toEqual({ km: 10_000, minUsd: 246, maxUsd: 323, versions: 2 });
     expect(result.has("peugeot-expert")).toBe(false);
+    // La lista trae los SUV de 2017 en adelante, no los monovolúmenes de 2009 a 2016.
+    expect(result.get("peugeot-3008")!.fromYear).toBe(2017);
     const byd = officialByModel(BYD, parseOfficialVersions(BYD_HTML), MODELS, "2026-12-03T12:00:00Z");
     expect(byd.get("byd-yuan-pro")).toMatchObject({ url: "http://mantenimiento.byd.com.uy/", steps: [], electricSteps: [{ km: 20_000, minUsd: 150 }, { km: 40_000 }, { km: 60_000 }] });
     expect(byd.get("byd-song-plus")).toMatchObject({ steps: [{ km: 12_000, minUsd: 325 }, { km: 24_000, minUsd: 390 }], electricSteps: null });

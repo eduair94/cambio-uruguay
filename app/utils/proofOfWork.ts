@@ -70,9 +70,17 @@ export async function solveChallenge(
   return null
 }
 
-/** El servidor rechazó la prueba (vencida, ya usada, sin resolver): `statusMessage` empieza con «bot-check». */
-export const isBotCheckError = (error: unknown): boolean =>
-  String((error as { statusMessage?: string })?.statusMessage ?? '').startsWith('bot-check')
+/**
+ * El servidor rechazó la prueba (vencida, ya usada, sin resolver): el motivo empieza con «bot-check». ofetch
+ * pone en `statusMessage` el texto HTTP («Forbidden», o nada detrás de Cloudflare); el de Nitro viene en
+ * `data`. El error que arma el propio navegador («bot-check:unsolved») no trae `data`.
+ */
+export const isBotCheckError = (error: unknown): boolean => {
+  const failure = error as { data?: { statusMessage?: string }; statusMessage?: string } | null
+  return String(failure?.data?.statusMessage ?? failure?.statusMessage ?? '').startsWith(
+    'bot-check'
+  )
+}
 
 export interface PowSession {
   /** Pide y resuelve un desafío si todavía no hay uno: se llama cuando la persona entra al formulario. */

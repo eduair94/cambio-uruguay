@@ -174,13 +174,16 @@ describe('«¿Cuánto pagás de seguro?»', () => {
     route.hash = '#cuanto-pagas-de-seguro'
     const host = await mount(null)
     await submit(host)
+    // Todo lo que falta, de una vez.
     expect(received.Deducible!['error-messages']).toBe(
       'Elegí el deducible. Si no lo sabés, «No sé».'
     )
+    expect(received.Departamento!['error-messages']).toBe('Elegí el departamento.')
+    // Y cada campo deja de marcarse apenas se corrige, sin volver a enviar.
     await choose('Deducible', 'no-se')
+    expect(received.Deducible!['error-messages']).toBeUndefined()
     await choose('Compañía', 'BSE')
     await submit(host)
-    expect(received.Deducible!['error-messages']).toBeUndefined()
     expect(received.Departamento!['error-messages']).toBe('Elegí el departamento.')
     expect(posts()).toHaveLength(0)
   })

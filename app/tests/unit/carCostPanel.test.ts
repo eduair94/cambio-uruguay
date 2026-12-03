@@ -330,6 +330,8 @@ describe('dónde va a estar el auto', () => {
       item => item.id !== 'voluntario'
     )
     await send('VehiclesCoverPicker', 'onUpdate:zone', 'interior')
+    // Guardada al elegirla: el próximo panel la tiene aunque no se toque «Ver la ficha».
+    expect(preference.value?.zone).toBe('interior')
     expect(voluntary()?.annualUyu).toBe(33_200)
     expect(total(host)).not.toContain('99.999')
     expect(

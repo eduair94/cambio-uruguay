@@ -26,9 +26,12 @@ export const OFFICIAL_SOURCES: readonly OfficialSource[] = [
 
 /**
  * Modelos cuyo nombre en el directorio junta una generación vieja que la lista no tiene: la Expert de
- * la lista es la de 2016 (1.5 y 1.6 HDI) y el Corsa, el F (2019). Más viejo, la lista no es la de ese auto.
+ * la lista es la de 2016 (1.5 y 1.6 HDI), el Corsa, el F (2019), y la 3008 y la 5008, los SUV de 2017 (la
+ * lista no trae los monovolúmenes de 2009 a 2016). Más viejo, la lista no es la de ese auto.
  */
-export const OFFICIAL_FROM_YEAR: Readonly<Record<string, number>> = { "peugeot-expert": 2016, "opel-corsa": 2019 };
+export const OFFICIAL_FROM_YEAR: Readonly<Record<string, number>> = {
+  "peugeot-expert": 2016, "opel-corsa": 2019, "peugeot-3008": 2017, "peugeot-5008": 2017,
+};
 
 export interface OfficialVersion {
   /** El `value` de la opción: con él se pide la página del resultado. */

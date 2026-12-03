@@ -83,7 +83,12 @@ describe('prueba de trabajo', () => {
 // La sesión del navegador que comparten la alerta sin cuenta y «¿Cuánto pagás de seguro?».
 describe('sesión de prueba de trabajo del formulario', () => {
   const rejected = (reason: string) =>
-    Object.assign(new Error('x'), { statusCode: 403, statusMessage: `bot-check:${reason}` })
+    // Como lo arma ofetch: el texto HTTP en `statusMessage` y el motivo de Nitro en `data`.
+    Object.assign(new Error('x'), {
+      statusCode: 403,
+      statusMessage: 'Forbidden',
+      data: { statusMessage: `bot-check:${reason}` },
+    })
 
   it('espera la edad mínima, manda la prueba resuelta y, si el servidor la rechaza, pide otra una vez', async () => {
     const challenge = vi.fn(async () => createChallenge(key, Date.now(), 200))
@@ -128,5 +133,11 @@ describe('sesión de prueba de trabajo del formulario', () => {
     session.prepare()
     expect(challenge).toHaveBeenCalledTimes(3)
     expect(isBotCheckError({ statusMessage: 'Too many answers' })).toBe(false)
+    expect(
+      isBotCheckError({ statusMessage: '', data: { statusMessage: 'bot-check:reused' } })
+    ).toBe(true)
+    expect(
+      isBotCheckError({ statusMessage: 'Forbidden', data: { statusMessage: 'Too many answers' } })
+    ).toBe(false)
   })
 })

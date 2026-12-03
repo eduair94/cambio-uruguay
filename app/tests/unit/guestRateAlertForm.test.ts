@@ -161,7 +161,8 @@ describe('GuestRateAlert', () => {
         if (posts === 1)
           throw Object.assign(new Error('x'), {
             statusCode: 403,
-            statusMessage: 'bot-check:expired',
+            statusMessage: 'Forbidden',
+            data: { statusMessage: 'bot-check:expired' },
           })
         return { ok: true }
       }

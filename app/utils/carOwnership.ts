@@ -443,6 +443,27 @@ export function carInsuranceAnswerOf(
   return { marketSlug, year, cover, insurer, department, deductible, payment, annualUyu, clientId }
 }
 
+/** Los campos del formulario que no pasan, todos a la vez: la misma regla que `carInsuranceAnswerOf`. */
+export function carInsuranceAnswerFieldErrors(
+  input: Record<string, unknown>,
+  departments: readonly string[]
+): CarInsuranceAnswerError[] {
+  const annualUyu = carParseUyu(input.annualUyu)
+  const checks: Array<[CarInsuranceAnswerError, boolean]> = [
+    ['deductible', CAR_INSURANCE_DEDUCTIBLES.some(item => item === input.deductible)],
+    ['insurer', CAR_INSURERS.some(item => item === input.insurer)],
+    ['department', departments.some(item => item === input.department)],
+    ['payment', CAR_INSURANCE_PAYMENTS.some(item => item === input.payment)],
+    [
+      'amount',
+      annualUyu !== null &&
+        annualUyu >= CAR_INSURANCE_RANGE.min &&
+        annualUyu <= CAR_INSURANCE_RANGE.max,
+    ],
+  ]
+  return checks.filter(([, ok]) => !ok).map(([field]) => field)
+}
+
 /** Lo que le dice el formulario a la persona por cada campo que no pasa; los demás errores son del sitio. */
 export function carInsuranceAnswerMessage(
   error: CarInsuranceAnswerError,
