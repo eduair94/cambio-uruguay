@@ -147,7 +147,7 @@
           plazo. Una deuda prescrita puede seguir figurando, y una deuda que ya salió del registro
           puede seguir siendo reclamable.
         </p>
-        <div class="d-flex flex-wrap ga-2">
+        <div class="d-flex flex-wrap ga-2 cu-actions">
           <VBtn :to="localePath('/salir-del-clearing')" variant="tonal" size="small">
             Cuánto dura el registro del Clearing
           </VBtn>
@@ -184,20 +184,16 @@
     <!-- Related -->
     <section class="mb-12">
       <h2 class="text-h6 font-weight-bold mb-3">Seguir por acá</h2>
-      <div class="d-flex flex-wrap ga-2">
-        <VBtn :to="localePath('/saldar-deudas-uruguay')" variant="tonal" size="small">
-          Negociar y saldar deudas
-        </VBtn>
-        <VBtn :to="localePath('/ley-de-usura-uruguay')" variant="tonal" size="small">
+      <RowList>
+        <RowItem :to="localePath('/saldar-deudas-uruguay')"> Negociar y saldar deudas </RowItem>
+        <RowItem :to="localePath('/ley-de-usura-uruguay')">
           Ley de usura: el tope de intereses
-        </VBtn>
-        <VBtn :to="localePath('/embargo-de-sueldo-uruguay')" variant="tonal" size="small">
-          Embargo de sueldo
-        </VBtn>
-        <VBtn :to="localePath('/guias/estudio-de-cobranza-uruguay')" variant="tonal" size="small">
+        </RowItem>
+        <RowItem :to="localePath('/embargo-de-sueldo-uruguay')"> Embargo de sueldo </RowItem>
+        <RowItem :to="localePath('/guias/estudio-de-cobranza-uruguay')">
           Qué puede hacer un estudio de cobranza
-        </VBtn>
-      </div>
+        </RowItem>
+      </RowList>
     </section>
 
     <!-- Sources -->

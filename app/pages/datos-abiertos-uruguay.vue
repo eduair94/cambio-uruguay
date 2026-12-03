@@ -12,7 +12,7 @@
         <strong>servidor MCP</strong> para que un asistente de IA consulte todo eso solo. Sin
         registro, sin clave y con CORS abierto.
       </p>
-      <div class="d-flex flex-wrap ga-2">
+      <div class="d-flex flex-wrap ga-2 cu-actions">
         <VBtn
           color="white"
           variant="flat"
@@ -179,7 +179,7 @@
           </ul>
         </CollapsibleSection>
         <pre class="codeblock"><code>curl "{{ SITE }}{{ endpoint.ejemplo }}"</code></pre>
-        <div class="d-flex flex-wrap ga-2 mt-2">
+        <div class="d-flex flex-wrap ga-2 mt-2 cu-actions">
           <VBtn
             size="small"
             variant="tonal"
@@ -216,7 +216,7 @@
 {{ OPEN_DATA_MCP }}/autos      autos usados
 {{ OPEN_DATA_MCP }}/cambio     cotizaciones
 {{ OPEN_DATA_MCP }}/sitio      todo el sitio</code></pre>
-      <div class="d-flex flex-wrap ga-2">
+      <div class="d-flex flex-wrap ga-2 cu-actions">
         <VBtn
           :to="localePath('/buscar-con-ia')"
           color="deep-purple"

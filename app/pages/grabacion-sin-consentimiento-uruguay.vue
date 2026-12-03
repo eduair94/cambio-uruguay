@@ -17,7 +17,10 @@
               formulario que sí corresponde y qué plazos ya están corriendo. Incluye un texto de
               reclamo listo para completar y enviar.
             </p>
-            <nav :aria-label="t('navigation')" class="rec-navigation d-flex flex-wrap ga-2 mt-4">
+            <nav
+              :aria-label="t('navigation')"
+              class="rec-navigation d-flex flex-wrap ga-2 mt-4 cu-actions"
+            >
               <VBtn
                 href="#reclamo"
                 color="primary"

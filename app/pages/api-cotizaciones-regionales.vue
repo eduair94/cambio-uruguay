@@ -16,7 +16,7 @@
         <code>GET /regional/changes</code> devuelve <strong>cada movimiento de precio</strong>, por
         chico que sea.
       </p>
-      <div class="d-flex flex-wrap ga-2">
+      <div class="d-flex flex-wrap ga-2 cu-actions">
         <VBtn
           color="white"
           variant="flat"
@@ -301,7 +301,7 @@
         Esta página existe porque alguien preguntó. Si te falta una moneda, un país, un campo o un
         formato, escribinos: si es razonable y la fuente es pública, se hace.
       </p>
-      <div class="d-flex flex-wrap ga-2">
+      <div class="d-flex flex-wrap ga-2 cu-actions">
         <VBtn
           variant="flat"
           color="primary"

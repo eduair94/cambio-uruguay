@@ -114,7 +114,7 @@ de sugerencias que el sitio ya tiene.
             <p class="ah-card__note">Revisado el {{ usefulAppsLongDate(item.verifiedAt) }}.</p>
 
             <template #footer>
-              <div class="ah-card__actions">
+              <div class="ah-card__actions cu-actions">
                 <VBtn
                   :to="fichaPath(item)"
                   color="primary"

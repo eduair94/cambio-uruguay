@@ -18,7 +18,7 @@
         <p>{{ data.departments.join(' · ') }}</p>
       </header>
       <p class="agency-count">{{ data.listings.toLocaleString(locale) }} {{ t('listings') }}</p>
-      <div class="agency-links">
+      <div class="agency-links cu-actions">
         <VBtn
           v-if="data.rentals"
           :to="localePath(data.links.rentals)"

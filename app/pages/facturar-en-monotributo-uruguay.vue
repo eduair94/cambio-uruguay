@@ -604,38 +604,20 @@
     <!-- Related -->
     <section class="mb-12">
       <h2 class="text-h6 font-weight-bold mb-3">Seguir por acá</h2>
-      <div class="d-flex flex-wrap ga-2">
-        <VBtn :to="localePath('/que-empresa-abrir-uruguay')" variant="tonal" size="small">
-          Qué empresa abrir
-        </VBtn>
-        <VBtn :to="localePath('/contractor-en-uruguay')" variant="tonal" size="small">
-          Facturar al exterior
-        </VBtn>
-        <VBtn :to="localePath('/declaracion-de-irpf-uruguay')" variant="tonal" size="small">
-          Declaración de IRPF
-        </VBtn>
-        <VBtn
-          :to="localePath('/tarjetas-sin-recibo-de-sueldo-uruguay')"
-          variant="tonal"
-          size="small"
-        >
+      <RowList>
+        <RowItem :to="localePath('/que-empresa-abrir-uruguay')"> Qué empresa abrir </RowItem>
+        <RowItem :to="localePath('/contractor-en-uruguay')"> Facturar al exterior </RowItem>
+        <RowItem :to="localePath('/declaracion-de-irpf-uruguay')"> Declaración de IRPF </RowItem>
+        <RowItem :to="localePath('/tarjetas-sin-recibo-de-sueldo-uruguay')">
           Tarjeta sin recibo de sueldo
-        </VBtn>
-        <VBtn
-          :to="localePath('/prescripcion-de-deudas-con-el-estado-uruguay')"
-          variant="tonal"
-          size="small"
-        >
+        </RowItem>
+        <RowItem :to="localePath('/prescripcion-de-deudas-con-el-estado-uruguay')">
           ¿Prescriben las deudas con el Estado?
-        </VBtn>
-        <VBtn
-          :to="localePath('/temas/sueldo-trabajo-e-impuestos-uruguay')"
-          variant="tonal"
-          size="small"
-        >
+        </RowItem>
+        <RowItem :to="localePath('/temas/sueldo-trabajo-e-impuestos-uruguay')">
           Sueldo, trabajo e impuestos
-        </VBtn>
-      </div>
+        </RowItem>
+      </RowList>
     </section>
 
     <!-- Sources -->

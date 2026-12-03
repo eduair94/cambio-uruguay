@@ -86,7 +86,7 @@
               Compará la cotización del dólar en más de 40 casas de cambio o usá nuestras
               calculadoras.
             </p>
-            <div class="d-flex justify-center flex-wrap ga-2">
+            <div class="d-flex justify-center flex-wrap ga-2 cu-actions">
               <VBtn :to="localePath('/')" color="primary" variant="elevated">
                 <VIcon start>mdi-chart-line</VIcon>
                 Ver cotizaciones

@@ -232,18 +232,16 @@
     <!-- Related -->
     <section>
       <h2 class="text-h6 font-weight-bold mb-3">Para conseguir el mejor tipo de cambio</h2>
-      <div class="d-flex flex-wrap ga-2">
-        <VBtn :to="localePath('/')" variant="tonal" size="small">Comparador de cotizaciones</VBtn>
-        <VBtn :to="localePath('/mejor-casa-de-cambio')" variant="tonal" size="small">
-          Mejor casa de cambio
-        </VBtn>
-        <VBtn :to="localePath('/herramientas/calculadora-spread')" variant="tonal" size="small">
+      <RowList>
+        <RowItem :to="localePath('/')">Comparador de cotizaciones</RowItem>
+        <RowItem :to="localePath('/mejor-casa-de-cambio')"> Mejor casa de cambio </RowItem>
+        <RowItem :to="localePath('/herramientas/calculadora-spread')">
           Calculadora de spread
-        </VBtn>
-        <VBtn :to="localePath('/tarjetas-de-debito-uruguay')" variant="tonal" size="small">
+        </RowItem>
+        <RowItem :to="localePath('/tarjetas-de-debito-uruguay')">
           Tarjetas de débito y sus comisiones
-        </VBtn>
-      </div>
+        </RowItem>
+      </RowList>
     </section>
   </VContainer>
 </template>

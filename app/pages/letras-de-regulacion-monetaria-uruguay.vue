@@ -546,18 +546,9 @@
 
     <section>
       <h2 class="text-h5 font-weight-bold mb-3">Seguir leyendo</h2>
-      <div class="d-flex flex-wrap ga-2">
-        <VBtn
-          v-for="l in related"
-          :key="l.to"
-          :to="localePath(l.to)"
-          variant="tonal"
-          color="primary"
-          size="small"
-        >
-          {{ l.label }}
-        </VBtn>
-      </div>
+      <RowList>
+        <RowItem v-for="l in related" :key="l.to" :to="localePath(l.to)">{{ l.label }}</RowItem>
+      </RowList>
     </section>
   </VContainer>
 </template>

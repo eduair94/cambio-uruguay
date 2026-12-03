@@ -193,7 +193,7 @@
               El ranking mide lo que la tarjeta cuesta afuera; el mapa contesta lo que rinde acá.
               Entra con el débito de {{ page.discounts.bankName }} ya elegido.
             </p>
-            <div class="d-flex flex-wrap ga-2">
+            <div class="d-flex flex-wrap ga-2 cu-actions">
               <VBtn
                 :to="localePath(page.discounts.mapPath)"
                 color="primary"

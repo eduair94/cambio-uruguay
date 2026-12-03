@@ -1,53 +1,70 @@
+<!-- The daily newsletter as two rows of a `RowList`, one per channel. -->
 <template>
-  <VCard variant="outlined" class="pa-4 mb-4">
-    <div class="d-flex align-center ga-2 mb-2">
-      <VIcon color="teal">mdi-email-newsletter</VIcon>
-      <span class="text-subtitle-2 font-weight-bold">{{ $t('newsletterPanel.title') }}</span>
-    </div>
-    <VSwitch
-      v-model="email"
-      :label="$t('newsletterPanel.email')"
-      color="teal"
-      :hide-details="!unverified"
-      :messages="unverified ? $t('newsletterPanel.verifyEmail') : ''"
-      :loading="busy"
-      @update:model-value="save('email', $event)"
-    />
-    <div v-if="unverified" class="mb-2">
-      <VBtn
-        size="small"
-        variant="text"
-        color="link"
-        :loading="sending"
-        :disabled="sent"
-        @click="sendVerification"
-      >
-        {{ $t('newsletterPanel.sendVerification') }}
-      </VBtn>
-      <p v-if="sent" class="text-caption mb-0" role="status">
-        {{ $t('newsletterPanel.verificationSent') }}
-      </p>
-    </div>
-    <VSwitch
-      v-model="telegram"
-      :label="$t('newsletterPanel.telegram')"
-      color="info"
-      hide-details
-      :disabled="!telegramLinked"
-      :messages="telegramLinked ? '' : $t('newsletterPanel.telegramHint')"
-      :loading="busy"
-      @update:model-value="save('telegram', $event)"
-    />
-  </VCard>
+  <RowItem icon="mdi-email-outline">
+    {{ t('byEmail') }}
+    <template #subtitle>{{ unverified ? $t('newsletterPanel.verifyEmail') : t('what') }}</template>
+    <template #append>
+      <StateSwitch
+        :model-value="email"
+        :label="t('byEmail')"
+        :change="(v: boolean) => save('email', v)"
+      />
+    </template>
+  </RowItem>
+  <li v-if="unverified" class="cu-row newsletter-verify">
+    <VBtn
+      variant="tonal"
+      color="link"
+      :loading="sending"
+      :disabled="sent"
+      @click="sendVerification"
+    >
+      {{ $t('newsletterPanel.sendVerification') }}
+    </VBtn>
+    <p v-if="sent" role="status">{{ $t('newsletterPanel.verificationSent') }}</p>
+  </li>
+  <RowItem icon="mdi-send">
+    {{ t('byTelegram') }}
+    <template #subtitle>{{
+      telegramLinked ? t('what') : $t('newsletterPanel.telegramHint')
+    }}</template>
+    <template #append>
+      <StateSwitch
+        :model-value="telegram"
+        :label="t('byTelegram')"
+        :disabled="!telegramLinked"
+        :change="(v: boolean) => save('telegram', v)"
+      />
+    </template>
+  </RowItem>
 </template>
 
 <script setup lang="ts">
 const { authFetch } = useAuthFetch()
 const auth = useAuthStore()
+const { t } = useI18n({
+  useScope: 'local',
+  messages: {
+    es: {
+      byEmail: 'Newsletter por correo',
+      byTelegram: 'Newsletter por Telegram',
+      what: 'El resumen diario del mercado',
+    },
+    en: {
+      byEmail: 'Newsletter by email',
+      byTelegram: 'Newsletter on Telegram',
+      what: 'The daily market summary',
+    },
+    pt: {
+      byEmail: 'Newsletter por e-mail',
+      byTelegram: 'Newsletter no Telegram',
+      what: 'O resumo diário do mercado',
+    },
+  },
+})
 const email = ref(false)
 const telegram = ref(false)
 const telegramLinked = ref(false)
-const busy = ref(false)
 // The server subscribes an account's address only once Firebase has verified it (409).
 const unverified = ref(false)
 const sending = ref(false)
@@ -80,15 +97,14 @@ async function refresh() {
   apply(r)
 }
 
-async function save(field: 'email' | 'telegram', value: boolean | null) {
-  busy.value = true
+async function save(field: 'email' | 'telegram', value: boolean) {
   try {
     // A just-verified address only counts with a fresh ID token (the cached one is up to 1 h old).
     if (field === 'email' && value) await auth.refreshUser().catch(() => {})
     apply(
       await authFetch<Prefs>('/api/me/newsletter', {
         method: 'PUT',
-        body: { [field]: Boolean(value) },
+        body: { [field]: value },
       })
     )
     if (field === 'email') unverified.value = false
@@ -104,10 +120,23 @@ async function save(field: 'email' | 'telegram', value: boolean | null) {
       (failure.statusMessage || failure.data?.statusMessage) === 'email-not-verified'
     // Revert the optimistic toggle on error (e.g. 409 telegram-not-linked).
     await refresh()
-  } finally {
-    busy.value = false
   }
 }
 
 onMounted(refresh)
+/** Linking or unlinking Telegram changes what this panel can offer. */
+defineExpose({ refresh })
 </script>
+
+<style scoped>
+.cu-row.newsletter-verify {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 16px;
+}
+.newsletter-verify p {
+  margin: 0;
+  font-size: 0.875rem;
+}
+</style>

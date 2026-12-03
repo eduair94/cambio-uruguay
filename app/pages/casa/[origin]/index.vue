@@ -307,7 +307,7 @@
             <p class="text-body-2 text-grey-lighten-1 mb-4">
               {{ $t('casaPage.ctaText') }}
             </p>
-            <div class="d-flex justify-center flex-wrap ga-2">
+            <div class="d-flex justify-center flex-wrap ga-2 cu-actions">
               <v-btn :to="localePath('/comparar')" color="primary" variant="elevated">
                 <v-icon start>mdi-compare-horizontal</v-icon>
                 {{ $t('casaPage.ctaButton') }}

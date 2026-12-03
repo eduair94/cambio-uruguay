@@ -130,17 +130,11 @@
     <!-- Related -->
     <section class="mb-12">
       <h2 class="text-h6 font-weight-bold mb-3">Seguir por acá</h2>
-      <div class="d-flex flex-wrap ga-2">
-        <VBtn :to="localePath('/saldar-deudas-uruguay')" variant="tonal" size="small">
-          Negociar y saldar deudas
-        </VBtn>
-        <VBtn :to="localePath('/salir-del-clearing')" variant="tonal" size="small">
-          Salir del Clearing
-        </VBtn>
-        <VBtn :to="localePath('/declaracion-de-irpf-uruguay')" variant="tonal" size="small">
-          Declaración de IRPF
-        </VBtn>
-      </div>
+      <RowList>
+        <RowItem :to="localePath('/saldar-deudas-uruguay')"> Negociar y saldar deudas </RowItem>
+        <RowItem :to="localePath('/salir-del-clearing')"> Salir del Clearing </RowItem>
+        <RowItem :to="localePath('/declaracion-de-irpf-uruguay')"> Declaración de IRPF </RowItem>
+      </RowList>
     </section>
 
     <!-- Sources -->

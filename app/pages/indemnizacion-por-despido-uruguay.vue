@@ -277,34 +277,22 @@
     <!-- Related -->
     <section class="mb-12">
       <h2 class="text-h6 font-weight-bold mb-3">Seguir por acá</h2>
-      <div class="d-flex flex-wrap ga-2">
-        <VBtn :to="localePath('/seguro-de-paro-uruguay')" variant="tonal" size="small">
-          Seguro de paro
-        </VBtn>
-        <VBtn :to="localePath('/salario-vacacional-uruguay')" variant="tonal" size="small">
+      <RowList>
+        <RowItem :to="localePath('/seguro-de-paro-uruguay')"> Seguro de paro </RowItem>
+        <RowItem :to="localePath('/salario-vacacional-uruguay')">
           Salario vacacional y licencia
-        </VBtn>
-        <VBtn
-          :to="localePath('/cuando-se-cobra-el-aguinaldo-uruguay')"
-          variant="tonal"
-          size="small"
-        >
+        </RowItem>
+        <RowItem :to="localePath('/cuando-se-cobra-el-aguinaldo-uruguay')">
           Cuándo se cobra el aguinaldo
-        </VBtn>
-        <VBtn :to="localePath('/cuanto-me-tienen-que-pagar-uruguay')" variant="tonal" size="small">
+        </RowItem>
+        <RowItem :to="localePath('/cuanto-me-tienen-que-pagar-uruguay')">
           Cuánto me tienen que pagar
-        </VBtn>
-        <VBtn :to="localePath('/embargo-de-sueldo-uruguay')" variant="tonal" size="small">
-          Embargo de sueldo
-        </VBtn>
-        <VBtn
-          :to="localePath('/herramientas/calculadora-sueldo-liquido')"
-          variant="tonal"
-          size="small"
-        >
+        </RowItem>
+        <RowItem :to="localePath('/embargo-de-sueldo-uruguay')"> Embargo de sueldo </RowItem>
+        <RowItem :to="localePath('/herramientas/calculadora-sueldo-liquido')">
           Calculadora de sueldo líquido
-        </VBtn>
-      </div>
+        </RowItem>
+      </RowList>
     </section>
 
     <!-- Sources -->

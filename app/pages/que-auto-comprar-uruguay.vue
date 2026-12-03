@@ -318,7 +318,7 @@
               </section>
             </div>
 
-            <div class="advisor-card__actions mt-4">
+            <div class="advisor-card__actions mt-4 cu-actions">
               <VBtn
                 :to="localePath({ path: CARS_PATH, query: result.listingsQuery })"
                 color="primary"

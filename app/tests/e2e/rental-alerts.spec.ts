@@ -251,14 +251,17 @@ test('account resumes the draft and failed pause/delete preserve the server stat
   await expect(dialog).toContainText('Cordón · Pocitos')
   await dialog.getByRole('button', { name: 'Cerrar', exact: true }).click()
   state.failPatch = true
-  await page.getByRole('button', { name: 'Pausar', exact: true }).click()
+  const active = page.locator('#rental-alert-toggle-' + id)
+  await expect(active).toBeChecked()
+  await active.click()
   await expect(
     page.getByRole('alert').filter({ hasText: 'No pudimos guardar el cambio' })
   ).toBeVisible()
-  await expect(page.getByRole('button', { name: 'Pausar', exact: true })).toBeVisible()
+  await expect(active).toBeChecked()
   state.failPatch = false
-  await page.getByRole('button', { name: 'Pausar', exact: true }).click()
-  await expect(page.getByRole('button', { name: 'Reanudar', exact: true })).toBeVisible()
+  await active.click()
+  await expect(active).not.toBeChecked()
+  await expect(page.getByText('no te estamos avisando')).toBeVisible()
   await page.screenshot({
     path: test.info().outputPath('rental-alert-account.png'),
     fullPage: false,
@@ -267,14 +270,14 @@ test('account resumes the draft and failed pause/delete preserve the server stat
   state.failDelete = true
   await page.getByRole('button', { name: 'Eliminar alerta: Búsqueda de prueba' }).click()
   await page
-    .getByRole('dialog')
+    .getByRole('alertdialog')
     .getByRole('button', { name: 'Eliminar alerta', exact: true })
     .click()
   await expect(page.getByRole('heading', { name: 'Búsqueda de prueba', exact: true })).toBeVisible()
   state.failDelete = false
   await page.getByRole('button', { name: 'Eliminar alerta: Búsqueda de prueba' }).click()
   await page
-    .getByRole('dialog')
+    .getByRole('alertdialog')
     .getByRole('button', { name: 'Eliminar alerta', exact: true })
     .click()
   await expect(
@@ -289,7 +292,7 @@ test('re-enabling an email-unsubscribed alert requires choosing a channel', asyn
   })
   await signInFixture(page)
   await account(page)
-  await page.getByRole('button', { name: 'Reanudar', exact: true }).click()
+  await page.locator('#rental-alert-toggle-' + id).click()
   const dialog = page.getByRole('dialog', { name: ALERT_DIALOG })
   await expect(dialog.getByRole('button', { name: 'Activar alerta', exact: true })).toBeDisabled()
   expect(state.writes).toEqual([])

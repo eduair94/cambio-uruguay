@@ -70,7 +70,7 @@ después el desglose, la comparación y las parecidas).
           </div>
           <p v-if="ratioText" class="text-body-1 mb-3" data-testid="pc-ratio">{{ ratioText }}</p>
 
-          <div class="d-flex flex-wrap ga-2 mb-4">
+          <div class="d-flex flex-wrap ga-2 mb-4 cu-actions">
             <VBtn
               v-if="safePermalink"
               color="primary"

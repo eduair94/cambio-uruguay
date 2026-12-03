@@ -473,7 +473,7 @@ describe('the gone page order', () => {
     }
     const seen = at("t('goneLastSeen'")
     const copy = at('data-testid="rental-gone-copy"')
-    const links = at('class="rental-page__gone-links"')
+    const links = at('class="rental-page__gone-links cu-actions"')
     const similar = at("t('goneSimilarTitle')")
     expect(seen).toBeLessThan(copy)
     // On a phone the three buttons wrap onto two or three rows: after them, the copy fell below

@@ -153,20 +153,16 @@
     <!-- Related -->
     <section class="mb-12">
       <h2 class="text-h6 font-weight-bold mb-3">Si lo tuyo es alquilar o comprar</h2>
-      <div class="d-flex flex-wrap ga-2">
-        <VBtn :to="localePath('/alquilar-en-uruguay')" variant="tonal" size="small">
-          Guía para alquilar
-        </VBtn>
-        <VBtn :to="localePath('/alquilar-estando-en-clearing')" variant="tonal" size="small">
+      <RowList>
+        <RowItem :to="localePath('/alquilar-en-uruguay')"> Guía para alquilar </RowItem>
+        <RowItem :to="localePath('/alquilar-estando-en-clearing')">
           Alquilar estando en el Clearing
-        </VBtn>
-        <VBtn :to="localePath('/herramientas/costo-de-vida')" variant="tonal" size="small">
+        </RowItem>
+        <RowItem :to="localePath('/herramientas/costo-de-vida')">
           Calculadora de costo de vida
-        </VBtn>
-        <VBtn :to="localePath('/economia-uruguay')" variant="tonal" size="small">
-          Economía de Uruguay
-        </VBtn>
-      </div>
+        </RowItem>
+        <RowItem :to="localePath('/economia-uruguay')"> Economía de Uruguay </RowItem>
+      </RowList>
     </section>
 
     <!-- Sources -->

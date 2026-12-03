@@ -251,6 +251,11 @@ export default defineNuxtPlugin(nuxtApp => {
             // Link/anchor color: light blue reads on dark surfaces. Paired with
             // the light theme's darker `link` so anchors clear AA in both modes.
             link: '#64b5f6',
+            // Deleting and nothing else (DESIGN.md, «Deleting»): `danger` fills the button of a
+            // confirm popup, `danger-ink` is the word and the trash can everywhere else.
+            danger: colors.red.darken2,
+            'on-danger': '#ffffff',
+            'danger-ink': '#ef8a8a',
           },
         },
         light: {
@@ -271,6 +276,9 @@ export default defineNuxtPlugin(nuxtApp => {
             success: colors.green.darken3,
             // Darker blue so links clear AA (4.5:1) on white/light surfaces.
             link: '#1565c0',
+            danger: colors.red.darken2,
+            'on-danger': '#ffffff',
+            'danger-ink': colors.red.darken3,
           },
         },
       },

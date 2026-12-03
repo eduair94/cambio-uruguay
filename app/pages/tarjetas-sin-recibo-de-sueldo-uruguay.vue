@@ -24,7 +24,7 @@
           >Y el crédito tiene sustitutos del recibo: certificado de contador, tu RUT, una factura de
           UTE a tu nombre o un depósito en garantía.
         </p>
-        <div class="d-flex flex-wrap ga-2">
+        <div class="d-flex flex-wrap ga-2 cu-actions">
           <VBtn color="white" variant="flat" size="small" href="#perfil">
             <VIcon start size="small">mdi-account-search-outline</VIcon>Elegí tu caso
           </VBtn>

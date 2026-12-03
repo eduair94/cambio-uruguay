@@ -277,7 +277,7 @@
               </p>
             </section>
 
-            <div class="housing-card__actions mt-4">
+            <div class="housing-card__actions mt-4 cu-actions">
               <VBtn
                 v-if="result.rentalsQuery"
                 :to="localePath({ path: '/alquileres-uruguay', query: result.rentalsQuery })"
