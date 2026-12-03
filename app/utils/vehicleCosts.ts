@@ -122,6 +122,9 @@ const decimal = (value: number): string =>
   value.toLocaleString('es-UY', { maximumFractionDigits: 1 })
 const grouped = (value: number): string => Math.round(value).toLocaleString('es-UY')
 
+/** A centenas: un rango orientativo no tiene precisión de pesos. */
+const roughly = (value: number): string => grouped(Math.round(value / 100) * 100)
+
 const extraItem = (monthlyUyu: number): VehicleCostItem[] =>
   monthlyUyu > 0
     ? [
@@ -216,7 +219,7 @@ function voluntaryItem(
     {
       id: 'voluntario',
       label: cover === 'total' ? 'Seguro todo riesgo' : 'Seguro contra terceros o triple',
-      note: `Orientativo: entre $ ${grouped(band.p25)} y $ ${grouped(band.p75)} por año, según ${band.adverts} avisos uruguayos${cover === 'total' ? ' de autos de este precio' : ''}${band.sellers ? ` de ${band.sellers} vendedores` : ''}. Puede incluir el SOA`,
+      note: `Orientativo: entre $ ${roughly(band.p25)} y $ ${roughly(band.p75)} por año, según ${band.adverts} avisos uruguayos${cover === 'total' ? ' de autos de este precio' : ''}${band.sellers ? ` de ${band.sellers} vendedores` : ''}. Puede incluir el SOA`,
       annualUyu: band.median,
       cash: true,
     },

@@ -148,12 +148,13 @@ onMounted(async () => {
   loading.value = false
 })
 
+const ownUyu = computed(() => Math.min(carParseUyu(ownText.value) ?? 0, 500_000))
 const items = computed(() =>
   costs.value
     ? carCostItems(costs.value, {
         kmYear: km.value,
         cover: cover.value,
-        ownInsuranceUyu: Math.min(carParseUyu(ownText.value) ?? 0, 500_000),
+        ownInsuranceUyu: ownUyu.value,
       }).filter(item => item.cash)
     : []
 )
@@ -166,9 +167,10 @@ const monthly = computed(() => {
   if (listed !== null || !items.value.length) return listed
   return Math.round(vehicleCostSummary(items.value, km.value).cashAnnualUyu / 12)
 })
-const note = computed(() =>
-  cover.value === 'own' ? 'con el seguro que escribiste' : carCoverNote(cover.value)
-)
+const note = computed(() => {
+  if (cover.value !== 'own') return carCoverNote(cover.value)
+  return ownUyu.value ? 'con el seguro que escribiste' : carCoverNote('soa')
+})
 function use() {
   if (cover.value === 'own') return
   open.value = false
