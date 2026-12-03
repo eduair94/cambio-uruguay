@@ -234,7 +234,6 @@
                   :code="currencyName"
                   :rows="howItWorksRows"
                   :type="activeType || null"
-                  @update:type="pickedType = $event"
                   :fresh="quoteIsFromToday"
                   :as-of-label="asOfDate"
                   :website="evolutionData.localData.website"
@@ -242,6 +241,7 @@
                   :maps="evolutionData.localData.maps"
                   :show-branches="false"
                   history-anchor="historico"
+                  @update:type="pickedType = $event"
                 />
               </div>
             </VTabsWindowItem>
