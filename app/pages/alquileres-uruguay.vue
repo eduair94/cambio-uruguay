@@ -2073,6 +2073,7 @@ watch(
   .rentals-grid.rentals-grid--lista {
     grid-template-columns: minmax(0, 1fr);
     gap: 16px;
+    container: cu-listing-rail / inline-size;
   }
 }
 </style>

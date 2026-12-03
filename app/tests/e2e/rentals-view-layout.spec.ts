@@ -248,7 +248,7 @@ test('en la tarjeta compacta nada se pisa ni se sale del recorte', async ({ page
   await expect(original).toHaveAttribute('rel', 'noopener noreferrer nofollow')
   await expect(original).toHaveAttribute('target', '_blank')
   // Tocar la tarjeta fuera de los botones y de la foto abre la ficha.
-  await card.locator('.property-card__facts').click()
+  await card.click({ position: { x: edge.width - 24, y: 100 } })
   await expect(page).toHaveURL(/\/alquileres\//)
 })
 

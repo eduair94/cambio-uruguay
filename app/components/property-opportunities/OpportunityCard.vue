@@ -51,24 +51,21 @@
               sellers: number(analysis.sellersN),
             })
           }}
+          · {{ t('notAppraisal') }}
         </p>
-        <p>{{ t('notAppraisal') }}</p>
       </div>
     </template>
     <template #price>
       <p class="opportunity-card__asking">
         <strong class="property-card__price">{{ money(subject.comparisonPrice) }}</strong>
         <span class="property-card__soft">{{
-          t(subject.operation === 'rent' ? 'monthly' : 'asking')
+          subject.operation === 'rent' && subject.expenses
+            ? t('rentBreakdown', {
+                rent: originalMoney(subject.price),
+                expenses: originalMoney(subject.expenses),
+              })
+            : t(subject.operation === 'rent' ? 'monthly' : 'asking')
         }}</span>
-      </p>
-      <p v-if="subject.operation === 'rent' && subject.expenses" class="property-card__soft">
-        {{
-          t('rentBreakdown', {
-            rent: originalMoney(subject.price),
-            expenses: originalMoney(subject.expenses),
-          })
-        }}
       </p>
     </template>
     <template v-if="subject.operation === 'rent'" #notes>
@@ -334,7 +331,7 @@ function specs(listing: OpportunityPublicListing) {
 .opportunity-card__difference {
   display: block;
   margin-bottom: 2px;
-  font-size: 1.25rem;
+  font-size: 1.125rem;
   font-weight: 700;
   line-height: 1.3;
   font-variant-numeric: tabular-nums;
@@ -426,6 +423,14 @@ function specs(listing: OpportunityPublicListing) {
 .opportunity-card a:focus-visible {
   outline: 3px solid rgb(var(--v-theme-primary));
   outline-offset: 3px;
+}
+@media (min-width: 960px) {
+  .opportunity-card__details {
+    margin-bottom: 0;
+  }
+  .opportunity-card__difference {
+    font-size: 1.25rem;
+  }
 }
 @media (max-width: 700px) {
   .opportunity-card__comparables li {

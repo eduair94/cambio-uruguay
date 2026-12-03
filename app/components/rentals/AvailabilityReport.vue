@@ -21,7 +21,7 @@
           :aria-label="`${t('options')}: ${title || selected?.title || sourceLabel(selected)}`"
         />
       </template>
-      <VList>
+      <VList border>
         <VListItem
           prepend-icon="mdi-flag-outline"
           :title="t(shownSummary?.count ? 'review' : 'report')"

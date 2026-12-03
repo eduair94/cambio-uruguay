@@ -7,8 +7,8 @@
     `<a>` de verdad. La foto conserva lo suyo (el visor) y el pie, sus botones.
   - La flecha del pie abre el aviso original, con el `rel` y el `data-cta` de cada directorio.
   - Hasta 959 px es una FILA (foto a la izquierda) de ~250 px; desde 960, `layout` manda: `tile`
-    (foto arriba, para grillas), `row` (foto a la izquierda) o `rail` (`row` que desde 1280 px lleva
-    el pie en una tercera columna).
+    (foto arriba, para grillas), `row` (foto a la izquierda) o `rail` (`row` que lleva el pie en una
+    tercera columna cuando la lista mide 860 px o más).
   - Una sola raíz: la lista virtual (`useInfiniteFeed`) cuenta un elemento por aviso y mide su alto
     en el DOM, así que ningún alto está escrito en otro lado.
 
@@ -87,8 +87,8 @@
       <div class="property-card__foot">
         <div class="property-card__source">
           <p>
-            <span class="property-card__portal">{{ source }}</span>
-            <time v-if="seen" :datetime="seenAt" :title="seenNote">&nbsp;· {{ seen }}</time>
+            {{ source }}<template v-if="seen"> · </template
+            ><time v-if="seen" :datetime="seenAt" :title="seenNote">{{ seen }}</time>
           </p>
           <p v-if="seller" class="property-card__seller" :title="seller">{{ seller }}</p>
         </div>
@@ -210,7 +210,8 @@ const imageAttrs = computed(() => ({
   --property-card-line: rgba(var(--v-border-color), var(--v-border-opacity));
   position: relative;
   display: grid;
-  grid-template-columns: clamp(88px, 29vw, 112px) minmax(0, 1fr);
+  /* Del ancho de la tarjeta y no de la pantalla: en una tableta hay dos por fila. */
+  grid-template-columns: clamp(88px, 36%, 160px) minmax(0, 1fr);
   align-content: start;
   column-gap: 16px;
   min-width: 0;
@@ -441,30 +442,21 @@ const imageAttrs = computed(() => ({
   gap: 8px;
   min-height: 45px;
   margin-inline: -12px;
-  padding-inline: 12px 4px;
+  padding: 2px 4px 2px 12px;
   border-top: 1px solid var(--property-card-line);
 }
 .property-card__source {
   min-width: 0;
   line-height: 1.35;
 }
-.property-card__source p {
-  display: flex;
-  min-width: 0;
+.property-card__source time {
+  white-space: nowrap;
 }
-/* Un portal de nombre largo se corta antes que la fecha de lectura. */
-.property-card__portal,
 .property-card__source .property-card__seller {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-.property-card__source .property-card__seller {
-  display: block;
   font-size: 0.75rem;
-}
-.property-card__source time {
-  flex: none;
 }
 .property-card__actions {
   position: relative;
@@ -472,7 +464,9 @@ const imageAttrs = computed(() => ({
   display: flex;
   flex: none;
 }
+/* `flex`: critical.css pone en bloque los íconos de un enlace, y la flecha quedaba 3 px más abajo. */
 .property-card__actions .v-icon {
+  display: flex;
   font-size: 22px;
 }
 .property-card__after {
@@ -484,11 +478,6 @@ const imageAttrs = computed(() => ({
 @media (max-width: 959px) {
   .property-card__address {
     display: none;
-  }
-}
-@media (min-width: 600px) {
-  .property-card {
-    grid-template-columns: 160px minmax(0, 1fr);
   }
 }
 @media (min-width: 960px) {
@@ -537,6 +526,7 @@ const imageAttrs = computed(() => ({
   .property-card--tile .property-card__photo {
     aspect-ratio: 3 / 2;
     height: auto;
+    max-height: 240px;
     flex: none;
     border-radius: 11px 11px 0 0;
   }
@@ -549,11 +539,19 @@ const imageAttrs = computed(() => ({
   }
   .property-card--tile .property-card__rail {
     margin-top: auto;
-    padding: 12px 16px 0;
+    padding: 8px 16px 0;
   }
   .property-card--tile .property-card__foot {
+    flex-wrap: wrap;
     margin-inline: -16px;
-    padding-inline: 16px 8px;
+    padding: 6px 8px 2px 16px;
+  }
+  /* Con el riel de anuncios una tarjeta mide 222 px: los botones bajan antes de cortar el texto. */
+  .property-card--tile .property-card__source {
+    flex: 1 1 120px;
+  }
+  .property-card--tile .property-card__actions {
+    margin-inline-start: auto;
   }
   .property-card--tile .property-card__after {
     padding: 0 16px;
@@ -572,6 +570,10 @@ const imageAttrs = computed(() => ({
     grid-row: 2 / span 3;
     height: auto;
     min-height: 176px;
+  }
+  .property-card--row .property-card__after,
+  .property-card--rail .property-card__after {
+    margin-top: 16px;
   }
   .property-card--row .property-card__lead,
   .property-card--rail .property-card__lead {
@@ -600,7 +602,9 @@ const imageAttrs = computed(() => ({
     padding-inline: 0;
   }
 }
-@media (min-width: 1280px) {
+/* El ancho de la lista y no el de la pantalla: con el riel de anuncios, a 1280 px la lista mide 470 y
+   las tres zonas no entran. La lista que usa `rail` se declara contenedor (`cu-listing-rail`). */
+@container cu-listing-rail (min-width: 860px) {
   .property-card--rail {
     grid-template-columns: clamp(208px, 19%, 288px) minmax(0, 1fr) clamp(240px, 17%, 268px);
   }
