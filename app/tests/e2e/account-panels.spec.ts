@@ -164,6 +164,9 @@ async function open(page: Page, tab: string, theme = 'dark') {
 async function measure(page: Page) {
   return await page.evaluate(() => {
     const problems: string[] = []
+    const tabs = [...document.querySelectorAll('.cuenta-tabs .v-tab')]
+    if (tabs.length !== 4 || tabs.some(tab => tab.getBoundingClientRect().right > innerWidth))
+      problems.push('una pestaña fuera de pantalla')
     const size = (el: Element) => el.getBoundingClientRect()
     if (document.documentElement.scrollWidth > innerWidth) problems.push('la página desliza')
     for (const foot of document.querySelectorAll('.record-card__foot')) {
@@ -199,6 +202,12 @@ for (const tab of ['alerts', 'saved', 'favorites', 'api']) {
   })
 }
 
+test('los favoritos se ven con su nombre', async ({ page }) => {
+  await open(page, 'favorites')
+  await expect(page.getByText('Dólar', { exact: true })).toBeVisible()
+  await expect(page.getByText('Cambio 18', { exact: true })).toBeVisible()
+})
+
 test('en claro también', async ({ page }) => {
   test.skip(!SHOTS, 'sólo capturas')
   for (const tab of ['alerts', 'saved']) {
@@ -231,7 +240,11 @@ test('las alertas dicen qué siguen y en qué estado están', async ({ page }) =
     .click()
   const dialog = page.getByRole('alertdialog')
   await expect(dialog.getByRole('button', { name: 'Eliminar alerta' })).toBeVisible()
-  if (SHOTS) await page.screenshot({ path: 'test-results/account/confirm.png' })
+  if (SHOTS) {
+    await page.setViewportSize({ width: 390, height: 844 })
+    await page.waitForTimeout(500)
+    await page.screenshot({ path: 'test-results/account/confirm.png' })
+  }
   await dialog.getByRole('button', { name: 'Cancelar' }).click()
   await expect(cards).toHaveCount(3)
 })
@@ -244,7 +257,10 @@ test('un borrado se deshace sin tocar el servidor, y si el servidor falla vuelve
   const remove = page.getByRole('button', { name: 'Quitar: US$ 500 a pesos' })
   await remove.click()
   await expect(card).toHaveCount(0)
-  if (SHOTS) await page.screenshot({ path: 'test-results/account/undo.png' })
+  if (SHOTS) {
+    await page.waitForTimeout(500)
+    await page.screenshot({ path: 'test-results/account/undo.png' })
+  }
   await page.getByTestId('account-undo').click()
   await expect(card).toBeVisible()
   expect(state.deletes).toEqual([])

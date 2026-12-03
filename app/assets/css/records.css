@@ -11,7 +11,8 @@
   .record-card {
     --cu-record-line: rgba(var(--v-border-color), var(--v-border-opacity));
 
-    border-color: var(--cu-record-line);
+    border: 1px solid var(--cu-record-line);
+    border-radius: 12px;
     background: rgb(var(--v-theme-surface));
     overflow: clip;
   }
@@ -24,7 +25,6 @@
 
     display: flex;
     flex-wrap: wrap;
-    margin: 0;
     padding: 0;
     list-style: none;
   }
@@ -102,12 +102,7 @@
     }
   }
 
-  /* ── The trash can ── */
-  .cu-remove.v-btn.v-btn--icon {
-    flex: none;
-    width: 44px;
-    height: 44px;
-  }
+  /* ── The trash can (its 44px are below, outside the layer) ── */
   /* Its glyph, not its box, ends on the vertical of the row or of the card. */
   .cu-row__item .cu-remove,
   .record-card__control > .cu-remove {
@@ -177,15 +172,10 @@
     grid-auto-flow: column;
     border-top: 1px solid var(--cu-record-line);
   }
-  .record-card__foot > .v-btn.v-btn {
-    height: auto;
+  .record-card__foot > .v-btn {
     min-width: 0;
-    min-height: 48px;
     padding: 4px;
     border-radius: 0;
-    font-weight: 600;
-    letter-spacing: normal;
-    text-transform: none;
   }
   .record-card__foot > .v-btn + .v-btn {
     border-inline-start: 1px solid var(--cu-record-line);
@@ -210,8 +200,10 @@
     .record-card__foot {
       display: flex;
     }
-    .record-card__foot > .v-btn.v-btn {
+    .record-card__foot > .v-btn {
       padding-inline: 16px;
+    }
+    .record-card__foot > .v-btn + .v-btn {
       border: 0;
     }
     .record-card__foot > .v-btn:last-child:not(:first-child) {
@@ -219,10 +211,10 @@
     }
   }
 
-  /* Cards of the same kind, two per line when they fit. */
+  /* Cards of the same kind: one per line, two when they fit, never three. */
   .record-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, max(380px, calc(50% - 8px))), 1fr));
     gap: 12px;
   }
   @media (min-width: 960px) {
@@ -230,6 +222,21 @@
       gap: 16px;
     }
   }
+}
+
+/* Outside the layer on purpose: the site's height and uppercase of a VBtn (legacy-vuetify.css) are
+ * unlayered and beat any layered rule, so the foot came out 36px tall and in capitals. */
+.record-card__foot > .v-btn.v-btn {
+  min-height: 48px;
+  font-weight: 600;
+  letter-spacing: normal;
+  text-transform: none;
+}
+.cu-remove.v-btn.v-btn--icon {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
 }
 
 /* ── A few actions side by side ──

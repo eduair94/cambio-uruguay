@@ -48,15 +48,20 @@ for (const route of ROUTES) {
       return problems
     })
     if (SHOTS) {
+      // Las llegadas (`v-reveal`) dejan el bloque transparente hasta que entra en pantalla.
+      await page.emulateMedia({ reducedMotion: 'reduce' })
       const target = page.locator('.cu-rows, .cu-actions').last()
       const name = route.replace(/\W+/g, '_')
       for (const width of [390, 1280]) {
         await page.setViewportSize({ width, height: 844 })
-        if (await target.isVisible())
+        if (await target.isVisible()) {
+          await target.scrollIntoViewIfNeeded()
+          await page.waitForTimeout(700)
           await target.screenshot({
             path: `test-results/row-lists/${name}-${width}.png`,
             animations: 'disabled',
           })
+        }
       }
     }
     expect(bad).toEqual([])

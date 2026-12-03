@@ -10,9 +10,9 @@
     </RowList>
 -->
 <template>
-  <VCard tag="ul" variant="outlined" class="cu-rows" :class="{ 'cu-rows--stack': stack }">
+  <VSheet tag="ul" class="cu-rows" :class="{ 'cu-rows--stack': stack }">
     <slot />
-  </VCard>
+  </VSheet>
 </template>
 
 <script setup lang="ts">

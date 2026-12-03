@@ -38,14 +38,12 @@
         :aria-busy="busy === item.id"
       >
         <template v-if="!item.filtersOutdated" #control>
-          <VSwitch
+          <StateSwitch
             :id="`rental-alert-toggle-${item.id}`"
             :model-value="item.active"
-            :aria-label="t('switchLabel', { name: nameOf(item) })"
-            :loading="busy === item.id"
+            :label="t('switchLabel', { name: nameOf(item) })"
             :disabled="!!busy"
-            hide-details
-            @update:model-value="toggle(item)"
+            :change="() => toggle(item)"
           />
         </template>
         <template #status>
@@ -63,9 +61,13 @@
           >
         </template>
 
-        <VAlert v-if="item.filtersOutdated" type="warning" density="compact">{{
-          t('filtersOutdated')
-        }}</VAlert>
+        <VAlert
+          v-if="item.filtersOutdated"
+          type="warning"
+          density="compact"
+          class="rental-alert-panel__outdated"
+          >{{ t('filtersOutdated') }}</VAlert
+        >
         <RentalAlertSummary
           v-else
           :kind="item.kind"
@@ -270,6 +272,14 @@ watch(
 .rental-alert-panel__hint {
   max-width: 65ch;
   margin: 4px 0 0;
+}
+.rental-alert-panel__outdated {
+  font-size: 0.875rem;
+  line-height: 20px;
+}
+.rental-alert-panel__outdated :deep(.v-alert__prepend) {
+  margin-inline-end: 8px;
+  font-size: 20px;
 }
 .rental-alert-panel__last {
   margin: 0;

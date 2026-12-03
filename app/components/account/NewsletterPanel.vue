@@ -4,12 +4,10 @@
     {{ t('byEmail') }}
     <template #subtitle>{{ unverified ? $t('newsletterPanel.verifyEmail') : t('what') }}</template>
     <template #append>
-      <VSwitch
+      <StateSwitch
         :model-value="email"
-        :aria-label="t('byEmail')"
-        hide-details
-        :loading="busy"
-        @update:model-value="save('email', $event)"
+        :label="t('byEmail')"
+        :change="(v: boolean) => save('email', v)"
       />
     </template>
   </RowItem>
@@ -31,13 +29,11 @@
       telegramLinked ? t('what') : $t('newsletterPanel.telegramHint')
     }}</template>
     <template #append>
-      <VSwitch
+      <StateSwitch
         :model-value="telegram"
-        :aria-label="t('byTelegram')"
-        hide-details
+        :label="t('byTelegram')"
         :disabled="!telegramLinked"
-        :loading="busy"
-        @update:model-value="save('telegram', $event)"
+        :change="(v: boolean) => save('telegram', v)"
       />
     </template>
   </RowItem>
@@ -69,7 +65,6 @@ const { t } = useI18n({
 const email = ref(false)
 const telegram = ref(false)
 const telegramLinked = ref(false)
-const busy = ref(false)
 // The server subscribes an account's address only once Firebase has verified it (409).
 const unverified = ref(false)
 const sending = ref(false)
@@ -102,15 +97,14 @@ async function refresh() {
   apply(r)
 }
 
-async function save(field: 'email' | 'telegram', value: boolean | null) {
-  busy.value = true
+async function save(field: 'email' | 'telegram', value: boolean) {
   try {
     // A just-verified address only counts with a fresh ID token (the cached one is up to 1 h old).
     if (field === 'email' && value) await auth.refreshUser().catch(() => {})
     apply(
       await authFetch<Prefs>('/api/me/newsletter', {
         method: 'PUT',
-        body: { [field]: Boolean(value) },
+        body: { [field]: value },
       })
     )
     if (field === 'email') unverified.value = false
@@ -126,8 +120,6 @@ async function save(field: 'email' | 'telegram', value: boolean | null) {
       (failure.statusMessage || failure.data?.statusMessage) === 'email-not-verified'
     // Revert the optimistic toggle on error (e.g. 409 telegram-not-linked).
     await refresh()
-  } finally {
-    busy.value = false
   }
 }
 

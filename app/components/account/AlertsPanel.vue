@@ -29,12 +29,11 @@
             <template v-else>{{ a.active ? detail(a) : t('paused') }}</template>
           </template>
           <template #append>
-            <VSwitch
+            <StateSwitch
               :model-value="a.active"
+              :label="t('switchLabel', { name: sentence(a) })"
               :disabled="!hasChannel(a) && !a.active"
-              :aria-label="t('switchLabel', { name: sentence(a) })"
-              hide-details
-              @update:model-value="v => toggle(a, !!v)"
+              :change="(v: boolean) => toggle(a, v)"
             />
             <RemoveBtn :label="t('removeLabel', { name: sentence(a) })" @click="remove(a)" />
           </template>
@@ -106,13 +105,11 @@
           {{ t('device') }}
           <template #subtitle>{{ deviceStatus }}</template>
           <template #append>
-            <VSwitch
+            <StateSwitch
               :model-value="deviceLinked && !registrationFailed"
-              :aria-label="t('deviceSwitch')"
-              :loading="pushBusy"
+              :label="t('deviceSwitch')"
               :disabled="!deviceLinked && !deviceCanAsk"
-              hide-details
-              @update:model-value="v => (v ? enable() : disable())"
+              :change="(v: boolean) => (v ? enable() : disable())"
             />
           </template>
         </RowItem>

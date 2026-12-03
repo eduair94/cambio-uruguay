@@ -3,7 +3,7 @@
     <h1 class="text-h4 mb-6">{{ $t('account.title') }}</h1>
     <RentalAlertResume />
 
-    <VTabs v-model="tab" class="mb-4">
+    <VTabs v-model="tab" :grow="smAndDown" class="cuenta-tabs mb-6">
       <VTab value="saved">{{ $t('auth.saved') }}</VTab>
       <VTab value="favorites">{{ $t('auth.favorites') }}</VTab>
       <VTab value="alerts">{{ $t('alerts.tab') }}</VTab>
@@ -82,6 +82,7 @@
 import RentalAlertPanel from '~/components/rentals/RentalAlertPanel.vue'
 import RentalAlertResume from '~/components/rentals/RentalAlertResume.vue'
 import RentalAlertDialogHost from '~/components/rentals/RentalAlertDialogHost.vue'
+import { useDisplay } from 'vuetify'
 import { currencyDisplayName, type CurrencyCode, type CurrencyLang } from '~/utils/currencyPages'
 
 definePageMeta({ middleware: 'auth' })
@@ -93,6 +94,7 @@ const { authFetch } = useAuthFetch()
 const { driftForItem } = useSavedDrift()
 const favorites = useFavoritesState()
 const undo = useUndo()
+const { smAndDown } = useDisplay()
 const { t, locale } = useI18n({
   useScope: 'local',
   messages: {
@@ -149,7 +151,10 @@ const saved = ref<any[]>([])
 const favoriteIds = computed(() => Array.from(favorites))
 
 function formatDate(d: string) {
-  return new Date(d).toLocaleDateString(undefined, { timeZone: siteTimeZone(d) })
+  return new Intl.DateTimeFormat(dateLocale(locale.value), {
+    dateStyle: 'medium',
+    timeZone: siteTimeZone(d),
+  }).format(new Date(d))
 }
 
 const rate = (value: number) =>
@@ -173,6 +178,8 @@ function favoriteName(id: string): string {
 }
 
 async function load() {
+  // Already read by the session plugin most of the times, and then this does nothing.
+  void hydrateFavorites(authFetch)
   const [items, named] = await Promise.all([
     authFetch<any[]>('/api/me/saved').catch(() => []),
     authFetch<{ type: string; key: string; label?: string }[]>('/api/me/favorites').catch(() => []),
@@ -217,6 +224,13 @@ onMounted(load)
 </script>
 
 <style scoped>
+/* The four tabs fit in a phone: with the factory padding «API» stayed off screen. */
+@media (max-width: 599.98px) {
+  .cuenta-tabs :deep(.v-tab) {
+    min-width: 0;
+    padding-inline: 4px;
+  }
+}
 .cuenta-favorite :deep(.v-list-item__prepend > .v-icon) {
   color: rgb(var(--v-theme-secondary));
   opacity: 1;
