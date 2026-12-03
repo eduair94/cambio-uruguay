@@ -65,7 +65,7 @@ node scripts\agente-diario\runner.mjs --modo=mejora --dry-run                   
 node scripts\agente-diario\runner.mjs --solo-drenar                                   # sólo terminar lo abierto
 ```
 
-`agente.env`, legible sólo por su usuario:
+`agente.env`, legible sólo por su usuario. Los dos primeros se cargan con `scripts/agente-diario/credenciales.ps1`, que no los muestra y los prueba antes de guardar:
 
 | variable | qué es |
 |---|---|
