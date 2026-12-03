@@ -524,10 +524,38 @@ jobs:
       - name: Mark ready
         if: github.event.pull_request.draft
         run: gh pr ready "$PR" --repo "$GITHUB_REPOSITORY"
+      # El e2e (e2e.yml, job «Playwright») corre en todo PR que toca app/ y hasta el 2026-12-02 no
+      # frenaba nada: la suite vivía en rojo (17 fallas viejas) y una falla nueva no se distinguía.
+      # #568 mergeó con 20 pruebas nuevas en rojo en su primera vuelta. Con la suite en verde, se
+      # espera su resultado sobre ESTE commit y sólo se mergea si pasó. No frena el deploy de main
+      # ni la corrida nocturna (la suite usa la API pública en vivo; ver e2e.yml): frena el merge
+      # automático, que es donde una regresión todavía no llegó a producción. Cada prueba tiene un
+      # reintento en CI (playwright.config.ts), así que un corte de red ajeno no frena un PR.
+      - name: Wait for the e2e suite (Playwright)
+        if: needs.changes.outputs.app == 'true'
+        timeout-minutes: 80
+        run: |
+          set -euo pipefail
+          url="repos/$GITHUB_REPOSITORY/commits/$HEAD_SHA/check-runs?check_name=Playwright&per_page=20"
+          for _ in $(seq 1 160); do
+            run="$(gh api "$url" --jq '.check_runs | sort_by(.started_at) | last // empty')"
+            if [ -n "$run" ] && [ "$(jq -r .status <<<"$run")" = "completed" ]; then
+              conclusion="$(jq -r .conclusion <<<"$run")"
+              link="$(jq -r .html_url <<<"$run")"
+              # Cancelada no es un veredicto: «Mark ready» (arriba) dispara otra corrida que cancela la
+              # que estaba en curso (concurrencia por rama). Se espera a la siguiente.
+              if [ "$conclusion" = "cancelled" ]; then sleep 30; continue; fi
+              if [ "$conclusion" = "success" ]; then echo "Playwright en verde: $link"; exit 0; fi
+              echo "::error::Playwright terminó «$conclusion» sobre ${HEAD_SHA:0:8}: $link — no se mergea."
+              exit 1
+            fi
+            sleep 30
+          done
+          echo "::error::Playwright no terminó en 80 minutos sobre ${HEAD_SHA:0:8}."; exit 1
       - name: Approve
         run: |
           gh pr review "$PR" --repo "$GITHUB_REPOSITORY" --approve \
-            --body "Aprobado automáticamente: gitleaks y tests unitarios en verde sobre ${HEAD_SHA:0:8}."
+            --body "Aprobado automáticamente: gitleaks, tests unitarios y e2e en verde sobre ${HEAD_SHA:0:8}."
       # `--repo` explícito: sin él gh intenta borrar también la rama local y no hay checkout.
       # `--match-head-commit`: si alguien empujó mientras corrían los tests, no se mergea algo que
       # no se probó; el push nuevo dispara su propia corrida.

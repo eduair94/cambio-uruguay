@@ -7,14 +7,22 @@ name: E2E
 #
 # Deliberately NOT in the `deploy` job's `needs`: the suite drives a real app
 # server against the live public API, so a network hiccup upstream must not be
-# able to block a production deploy. It reports red and gets fixed; it does not
-# gate the release train. (It drives a production build since 2026-09-18.)
+# able to block a production deploy. (It drives a production build since 2026-09-18.)
+#
+# It DOES gate the automatic merge of a PR since 2026-12-02 (deploy.yml, job
+# `automerge`, step «Wait for the e2e suite»): the suite had lived red for weeks
+# (17 old failures), so a new failure looked like the others and #568 merged
+# with 20 of its own on its first round. Each test gets one retry in CI
+# (playwright.config.ts) so an upstream hiccup does not hold a PR. The paths
+# below must cover every PR the gate waits on: deploy.yml's `app` filter
+# includes deploy.yml itself.
 
 on:
   pull_request:
     paths:
       - 'app/**'
       - '.github/workflows/e2e.yml'
+      - '.github/workflows/deploy.yml'
   schedule:
     # 09:40 UTC — after the morning scrape cron has refreshed the rates.
     - cron: '40 9 * * *'
