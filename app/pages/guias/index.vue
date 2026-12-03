@@ -120,29 +120,12 @@
               {{ monthLabel(group.month) }}
               <span>{{ countText(group.rows.length) }}</span>
             </h3>
-            <ul class="gi-list">
-              <li v-for="row in group.rows" :key="row.slug">
-                <NuxtLink
-                  :to="localePath(`/guias/${row.slug}`)"
-                  :prefetch="false"
-                  class="gi-row"
-                  data-testid="guide-card"
-                >
-                  <span class="gi-row-main">
-                    <span class="gi-row-title">{{ row.title }}</span>
-                    <span class="gi-row-desc">{{ row.description }}</span>
-                  </span>
-                  <span class="gi-row-meta">
-                    <template v-if="!tema && row.themeLabel">
-                      <span class="gi-row-theme">{{ row.themeLabel }}</span>
-                      <span class="gi-row-sep" aria-hidden="true">·</span>
-                    </template>
-                    <span class="gi-row-date">{{ shortDate(row.updatedAt) }}</span>
-                  </span>
-                  <VIcon size="18" class="gi-row-arrow" aria-hidden="true">mdi-arrow-right</VIcon>
-                </NuxtLink>
-              </li>
-            </ul>
+            <GuideRowList
+              :rows="group.rows"
+              :show-theme="!tema"
+              show-date
+              row-testid="guide-card"
+            />
           </template>
         </template>
 
@@ -310,10 +293,6 @@ const formatDate = (value: string, options: Intl.DateTimeFormatOptions): string 
     timeZone: siteTimeZone(value),
     ...options,
   })
-const shortDate = (iso: string) =>
-  // The long month, not the short one: abbreviations differ between the server's ICU and each
-  // browser's ("dic" / "dic."), and the row would change under the reader on hydration.
-  formatDate(iso, { year: 'numeric', month: 'long', day: 'numeric' })
 const longDate = (iso: string) => formatDate(iso, { month: 'long', day: 'numeric' })
 const monthLabel = (month: string) => {
   const label = formatDate(`${month}-01`, { month: 'long', year: 'numeric' })
@@ -575,91 +554,6 @@ useHead({
   text-decoration: var(--cu-link-line);
 }
 
-/* The list. A row is one whole link: it tints and its arrow steps forward; no underline. */
-.gi-list {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  border-top: 1px solid var(--gi-line);
-}
-
-.gi-list > li {
-  border-bottom: 1px solid var(--gi-line);
-}
-
-.gi-row {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 176px 20px;
-  align-items: center;
-  column-gap: 24px;
-  margin-inline: -12px;
-  padding: 12px;
-  border-radius: 8px;
-  color: inherit;
-  text-decoration: none;
-  transition: background-color 0.15s ease-out;
-}
-
-.gi-row:hover {
-  background: var(--gi-tint);
-}
-
-.gi-row-main {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  min-width: 0;
-}
-
-.gi-row-title {
-  font-size: 1rem;
-  font-weight: 700;
-  line-height: 1.4;
-}
-
-.gi-row-desc {
-  overflow: hidden;
-  font-size: 0.875rem;
-  line-height: 1.5;
-  color: var(--gi-muted);
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-
-.gi-row-meta {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  min-width: 0;
-  font-size: 0.8rem;
-  line-height: 1.4;
-}
-
-.gi-row-theme {
-  font-weight: 600;
-}
-
-.gi-row-date {
-  color: var(--gi-muted);
-  font-variant-numeric: tabular-nums;
-}
-
-.gi-row-sep {
-  display: none;
-}
-
-.gi-row-arrow {
-  color: var(--gi-muted);
-  transition:
-    transform 0.15s ease-out,
-    color 0.15s ease-out;
-}
-
-.gi-row:hover .gi-row-arrow {
-  color: rgb(var(--v-theme-link));
-  transform: translateX(4px);
-}
-
 /* By date: one heading per month. */
 .gi-month {
   display: flex;
@@ -715,7 +609,7 @@ useHead({
   border: 1px solid rgba(33, 150, 243, 0.28);
 }
 
-/* Phone: one column, the date under the description, the newest as one bordered list. */
+/* Phone: the newest as one bordered list, the order on its own line. */
 @media (max-width: 599.98px) {
   .gi-head {
     padding-bottom: 16px;
@@ -767,40 +661,6 @@ useHead({
   .gi-sort {
     flex: 0 0 auto;
     --cu-btn-grid-min: 8rem;
-  }
-
-  .gi-row {
-    grid-template-columns: minmax(0, 1fr);
-    row-gap: 4px;
-    margin-inline: -8px;
-    padding: 12px 8px;
-  }
-
-  .gi-row-desc {
-    display: -webkit-box;
-    white-space: normal;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
-  }
-
-  .gi-row-meta {
-    flex-direction: row;
-    flex-wrap: wrap;
-    gap: 0 8px;
-  }
-
-  .gi-row-theme {
-    font-weight: 400;
-    color: var(--gi-muted);
-  }
-
-  .gi-row-sep {
-    display: inline;
-    color: var(--gi-muted);
-  }
-
-  .gi-row-arrow {
-    display: none;
   }
 }
 </style>
