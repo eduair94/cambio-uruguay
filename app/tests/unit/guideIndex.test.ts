@@ -5,8 +5,10 @@ import { describe, expect, it } from 'vitest'
 import en from '../../i18n/locales/json/en.json'
 import es from '../../i18n/locales/json/es.json'
 import pt from '../../i18n/locales/json/pt.json'
+import { LINK_AREAS } from '../../utils/engagementMeasurement'
 import { guideHubs } from '../../utils/guideHubs'
 import {
+  GUIDE_MOST_READ,
   GUIDE_ORDER_MAX_AGE_DAYS,
   GUIDE_SEARCH_MAX,
   NO_READ_ORDER,
@@ -16,12 +18,14 @@ import {
   guideIndexRows,
   guideReadOrder,
   guideThemes,
+  mostReadGuideRows,
   normalizeSearch,
   parseGuideIndexQuery,
   sortGuideRows,
   type GuideIndexRow,
 } from '../../utils/guideIndex'
 import { guides } from '../../utils/guides'
+import { RECOMMENDATION_AREAS } from '../../utils/recommendationExposure'
 
 const APP = join(dirname(fileURLToPath(import.meta.url)), '../..')
 const row = (
@@ -245,6 +249,41 @@ describe('el estado viaja en la URL', () => {
     const query = guideIndexQuery(state, true)
     expect(query).toEqual({ q: 'deuda', tema: 'deudas', orden: 'recientes' })
     expect(parseGuideIndexQuery(query, themes, true)).toEqual(state)
+  })
+})
+
+describe('las más leídas al pie de cada guía', () => {
+  const rows = ['a', 'b', 'c', 'd', 'e', 'f'].map(slug => row(slug, '2026-11-01'))
+  const order = ['c', 'no-es-una-guia', 'a', 'f', 'e', 'b', 'd']
+
+  it('toma las primeras del orden por visitas, sin la que se está leyendo', () => {
+    expect(mostReadGuideRows(rows, order, 'a', GUIDE_MOST_READ).map(r => r.slug)).toEqual([
+      'c',
+      'f',
+      'e',
+      'b',
+    ])
+    expect(mostReadGuideRows(rows, order, 'z', 2).map(r => r.slug)).toEqual(['c', 'a'])
+  })
+
+  it('sin orden por visitas no hay bloque: una lista por fecha bajo ese título mentiría', () => {
+    expect(mostReadGuideRows(rows, [], 'a', GUIDE_MOST_READ)).toEqual([])
+  })
+
+  it('la guía lo dibuja con su propia área de medición y enlaza al índice', () => {
+    const guide = readFileSync(join(APP, 'pages/guias/[slug].vue'), 'utf8')
+    expect(guide).toContain("'/api/guides-most-read'")
+    expect(guide).toContain('data-link-area="guide_most_read"')
+    expect(guide).toMatch(/guide-most-read[\s\S]*localePath\('\/guias'\)/)
+    expect(LINK_AREAS).toContain('guide_most_read')
+    expect(RECOMMENDATION_AREAS).toContain('guide_most_read')
+  })
+
+  it('el índice y la guía listan las guías con el mismo componente', () => {
+    const index = readFileSync(join(APP, 'pages/guias/index.vue'), 'utf8')
+    const guide = readFileSync(join(APP, 'pages/guias/[slug].vue'), 'utf8')
+    expect(index).toContain('<GuideRowList')
+    expect(guide).toContain('<GuideRowList')
   })
 })
 

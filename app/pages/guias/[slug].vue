@@ -237,6 +237,23 @@
               {{ readingT('guideReading.all') }}
             </NuxtLink>
           </nav>
+
+          <!-- The way out of the theme: what the site's readers open most, and the whole index.
+               Until 2026-12-03 a guide linked only inside its own theme. -->
+          <nav
+            v-if="mostRead.rows.length"
+            class="guide-next guide-most-read"
+            aria-labelledby="mas-leidas"
+            data-link-area="guide_most_read"
+          >
+            <h2 id="mas-leidas" class="text-h6 font-weight-bold">
+              {{ readingT('guideReading.mostRead') }}
+            </h2>
+            <GuideRowList :rows="mostRead.rows" show-theme />
+            <NuxtLink :to="localePath('/guias')" class="guide-topic-link">
+              {{ readingT('guideReading.allGuides', { n: mostRead.total }) }}
+            </NuxtLink>
+          </nav>
         </VCol>
       </VRow>
     </VContainer>
@@ -248,6 +265,7 @@ import { adDensityForPath } from '~/utils/ads'
 import { authorReference } from '~/utils/authorEntity'
 import { measurementContext, measurementPath } from '~/utils/engagementMeasurement'
 import { hubOfGuide } from '~/utils/guideHubs'
+import { NO_MOST_READ, type GuideMostRead } from '~/utils/guideIndex'
 import { getGuide, guideCanonicalPath, isGuideConsolidated } from '~/utils/guides'
 import { guideInlineNext, guideNextSteps, guideSectionIds } from '~/utils/guideReading'
 import { guideReadingMessages } from '~/utils/guideReadingMessages'
@@ -284,6 +302,11 @@ const nextSteps = computed(() =>
 const inlineNext = computed(() =>
   guide.value ? guideInlineNext(guide.value, nextSteps.value) : null
 )
+// The site's most-read guides, without this one. Empty without a read order: the block hides.
+const { data: mostRead } = await useFetch<GuideMostRead>('/api/guides-most-read', {
+  query: { exclude: slug },
+  default: () => NO_MOST_READ,
+})
 const contents = computed(() => {
   const current = guide.value
   if (!current) return []
@@ -561,6 +584,11 @@ useHead({
 .guide-next h2 {
   margin-top: 0;
   margin-bottom: 12px;
+}
+
+/* Right under the theme's own list: one rule between the two, not two. */
+.guide-most-read {
+  border-top: 0;
 }
 
 /* La versión de adentro del artículo: la misma lista, sin título de sección. */

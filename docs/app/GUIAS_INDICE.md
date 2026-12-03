@@ -55,5 +55,23 @@ fila no se tocaron.
 ## Qué mirar después
 
 - Vistas de `/guias` y de las guías en `/estadisticas-por-pagina`.
-- Segunda etapa pendiente: las más leídas al pie de cada guía, donde están los lectores. Va en un
-  cambio aparte para medirla sola.
+- Los clics y las exposiciones del bloque del pie de cada guía (abajo).
+
+## Las más leídas al pie de cada guía
+
+El índice tuvo 28 vistas en 28 días y las guías 2.277: la misma lista rinde donde están los
+lectores. Hasta el 3/12/2026 una guía enlazaba otras de su tema y la página del tema, y no tenía
+ninguna salida al resto ni al índice.
+
+- Bajo «Para seguir con este tema» va **«Las guías más leídas este mes»**: las cuatro primeras del
+  orden por visitas, sin la que se está leyendo, y «Ver las N guías» hacia `/guias`.
+- `GET /api/guides-most-read?exclude=<slug>` devuelve esas filas. **Sin orden por visitas la lista
+  vuelve vacía y el bloque no se dibuja**: una lista por fecha bajo ese título sería mentira.
+- La lista es el mismo componente del índice (`components/GuideRowList.vue`); lo que comparten las
+  dos rutas vive en `server/utils/guideIndexData.ts`.
+- **Cómo se mide**: área de enlaces propia, `guide_most_read`, en `LINK_AREAS` (clics,
+  `internal_navigation`) y en `RECOMMENDATION_AREAS` (exposiciones). Se compara con
+  `guide_next_steps`, la lista del tema que tiene justo arriba: el 16/11/2026 esa lista ganaba un
+  clic en el 17 % de sus exposiciones y la veía uno de cada cinco lectores, porque queda al final.
+- **Sin fila en el libro de cambios**: toca las 166 guías a la vez y varias tienen una ventana de
+  medición abierta, así que el libro no puede aislarla. La medida es la de las áreas.
