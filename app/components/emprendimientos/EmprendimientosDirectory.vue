@@ -49,7 +49,8 @@ URL y la página vuelve a pedir el listado.
     </DirectoryFilterPanel>
 
     <DirectoryToolbar
-      class="emp-dir__toolbar d-md-none"
+      class="emp-dir__toolbar"
+      phone-only
       :sort="state.orden"
       :items="ordenItems"
       :active-count="emprendimientosFilterCount(current)"
@@ -351,6 +352,10 @@ async function azar() {
     display: grid;
   }
 }
+/* Los tres campos en la primera fila y las dos casillas en la segunda. */
+.emp-dir__filters :deep(.v-checkbox) {
+  order: 1;
+}
 .emp-dir__title {
   font-size: clamp(1.35rem, 3vw, 1.75rem);
   font-weight: 700;
@@ -386,6 +391,11 @@ async function azar() {
 .emp-rubro[aria-current='page'] {
   color: rgb(var(--v-theme-on-surface));
   font-weight: 800;
+}
+.emp-dir > .emp-strip,
+.emp-dir__all,
+.emp-dir__rubros {
+  margin-top: 12px;
 }
 .emp-dir__all {
   display: grid;

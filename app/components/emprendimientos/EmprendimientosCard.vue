@@ -316,6 +316,8 @@ const followers = computed(() => (props.compact ? null : followersLabel(props.it
   place-items: center;
   width: 44px;
   height: 44px;
+  /* El ícono, no su zona de toque, termina en el borde del texto. */
+  margin-right: -12px;
   border-radius: 50%;
   color: rgb(var(--v-theme-link));
 }
