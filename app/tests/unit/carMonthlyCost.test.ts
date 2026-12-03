@@ -60,4 +60,10 @@ describe('el botón del costo mensual', () => {
     expect(button.getAttribute('aria-expanded')).toBe('true')
     app.unmount()
   })
+
+  it('sólo el botón va encima del enlace de la tarjeta: tocar la patente abre el aviso', () => {
+    const css = descriptor.styles[0]!.content
+    expect(css.match(/\.car-cost \{[^}]*\}/)?.[0]).not.toMatch(/position|z-index/)
+    expect(css.match(/\.car-cost__open \{[^}]*\}/)?.[0]).toContain('z-index: 1')
+  })
 })

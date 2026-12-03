@@ -9,8 +9,10 @@ import {
 import type { CarInsight } from './carInsight'
 import {
   CAR_COST_COVERS,
+  CAR_COST_DEFAULT,
   CAR_COST_DEFAULT_KM,
   CAR_COST_KM,
+  carCoverName,
   carMonthlyKey,
   formatCarUyu,
   type CarCostKm,
@@ -598,6 +600,22 @@ export const carsCostPreference = (
 export const carCostField = (query: Pick<CarsQuery, 'costKm' | 'cover'>): string =>
   `ownership.monthly.${carMonthlyKey(carsCostPreference(query))}`
 
+/** Si el seguro y los km elegidos deciden qué avisos hay o su orden, y no sólo la cifra de cada tarjeta. */
+export const carCostsShapeList = (query: Pick<CarsQuery, 'sort' | 'costMax'>): boolean =>
+  query.sort === 'cost_asc' || query.costMax !== null
+
+/** La búsqueda sin su página: dos consultas con la misma clave traen los mismos avisos en el mismo orden. */
+export const carsListKey = (query: CarsQuery): string =>
+  JSON.stringify(
+    carsQueryParams({
+      ...query,
+      ...(carCostsShapeList(query)
+        ? {}
+        : { cover: CAR_COST_DEFAULT.cover, costKm: CAR_COST_DEFAULT.km }),
+      page: 1,
+    })
+  )
+
 /**
  * Los órdenes por un dato que un aviso puede no tener: la API deja afuera los que no lo tienen, porque
  * en un orden ascendente un hueco iría primero.
@@ -892,8 +910,7 @@ export function carsFilterChips(
   if (query.costMax) add('costMax', `Hasta ${formatCarUyu(query.costMax)} por mes`, ['costMax'])
   if (query.patenteMax)
     add('patenteMax', `Patente hasta ${formatCarUyu(query.patenteMax)}`, ['patenteMax'])
-  if (query.cover !== 'soa')
-    add('cover', query.cover === 'total' ? 'Con todo riesgo' : 'Con seguro de terceros', ['cover'])
+  if (query.cover !== 'soa') add('cover', `Con ${carCoverName(query.cover)}`, ['cover'])
   if (query.costKm !== CAR_COST_DEFAULT_KM)
     add('costKm', `${query.costKm.toLocaleString('es-UY')} km por año`, ['costKm'])
   // Un chip por la elección entera: «Eléctrico o Híbrido» se saca de una vez.

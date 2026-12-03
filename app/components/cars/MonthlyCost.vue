@@ -97,14 +97,14 @@ async function toggle() {
 
 <style scoped>
 .car-cost {
-  /* Encima del enlace del título, que cubre la tarjeta entera. */
-  position: relative;
-  z-index: 1;
   display: grid;
   gap: 8px;
   font-variant-numeric: tabular-nums;
 }
 .car-cost__open {
+  /* Encima del enlace del título, que cubre la tarjeta entera; la patente queda debajo y lleva a la ficha. */
+  position: relative;
+  z-index: 1;
   min-height: 48px;
   padding: 8px 8px 8px 12px;
   border: 1px solid rgba(var(--v-theme-primary), 0.45);

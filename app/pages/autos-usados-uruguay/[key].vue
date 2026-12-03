@@ -261,6 +261,7 @@
         :car="car"
         :costs="data.insight.costs"
         :care="data.care"
+        :preference="carCostChoiceFor(costPreference, car.key)"
         class="mt-8"
       />
 
@@ -460,6 +461,7 @@ import {
   carHasSpecSheet,
   carSpecTables,
 } from '~/utils/carsSpecs'
+import { carCostChoiceFor } from '~/utils/vehicleCosts'
 
 // Una clave que no tiene forma de clave (`ml-MLU1; drop`) es un 404 ANTES de tocar la base y
 // antes de que nuxt-og-image vuelva a pedir la página para leer su payload: `validate` corre
@@ -473,6 +475,7 @@ definePageMeta({
 
 const route = useRoute()
 const localePath = useLocalePath()
+const costPreference = useCarCostPreference()
 const key = computed(() => String(route.params.key || ''))
 const { data, error } = await useAsyncData<CarDetailResponse>(
   () => `car-${key.value}`,

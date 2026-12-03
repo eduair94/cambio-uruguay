@@ -7,7 +7,7 @@
   <component
     :is="smAndDown ? VBottomSheet : VMenu"
     v-model="open"
-    v-bind="smAndDown ? { scrollable: true } : menu"
+    v-bind="overlay"
     :aria-labelledby="titleId"
   >
     <VCard class="cost-panel" data-testid="car-cost-panel">
@@ -16,7 +16,7 @@
         :title-id="titleId"
         close-label="Cerrar"
         class="cost-panel__header"
-        @close="open = false"
+        @close="close"
       />
       <VCardText class="cost-panel__body">
         <div aria-live="polite">
@@ -59,7 +59,13 @@
         </template>
       </VCardText>
       <div class="cost-panel__foot">
-        <VBtn :to="localePath(carPath(car.key))" variant="outlined" class="text-none">
+        <VBtn
+          :to="localePath(carPath(car.key))"
+          variant="outlined"
+          class="text-none"
+          data-testid="car-cost-detail"
+          @click="keepChoice"
+        >
           Ver la ficha
         </VBtn>
         <VBtn
@@ -86,7 +92,7 @@ import {
   CAR_COST_KM,
   carCoverNote,
   carMonthlyCost,
-  carParseUyu,
+  carOwnInsurance,
   formatCarUyu,
   type CarCostKm,
   type CarCostPreference,
@@ -104,7 +110,7 @@ const props = defineProps<{
   car: PublicCarListing
   preference: CarCostPreference
   adjustable: boolean
-  /** El botón que lo abre: en escritorio el menú sale de ahí. */
+  /** El botón que lo abre: en escritorio el menú sale de ahí, y ahí vuelve el foco al cerrar. */
   activator?: HTMLElement
 }>()
 const emit = defineEmits<{ use: [preference: CarCostPreference] }>()
@@ -113,32 +119,58 @@ const { smAndDown } = useDisplay()
 const localePath = useLocalePath()
 const titleId = useId()
 const kmId = useId()
-/** Lo abre y lo cierra el botón de la tarjeta, no el menú; tocar una opción no lo cierra. */
-const menu = computed(() => ({
+/**
+ * Lo abre y lo cierra el botón de la tarjeta, no Vuetify. En escritorio es un VMenu que se comporta como el
+ * diálogo que anuncia el botón: sin `retainFocus`, adentro de la vista rápida el Tab se iba del panel; sin
+ * `activatorProps`, VMenu reescribe el botón como «menú». Tocar una opción no lo cierra.
+ */
+const overlay = computed(() => ({
   activator: props.activator,
   openOnClick: false,
-  closeOnContentClick: false,
-  location: 'end center' as const,
-  offset: 8,
-  width: 420,
-  maxWidth: 420,
+  activatorProps: { 'aria-haspopup': 'dialog', 'aria-expanded': String(open.value) },
+  ...(smAndDown.value
+    ? { scrollable: true }
+    : {
+        role: 'dialog',
+        retainFocus: true,
+        openOnArrow: false,
+        closeOnContentClick: false,
+        location: 'end center' as const,
+        offset: 8,
+        width: 420,
+        maxWidth: 420,
+      }),
 }))
+/** Adentro de la vista rápida un VMenu no devuelve el foco al botón cuando lo cierra la cruz. */
+function close() {
+  open.value = false
+  props.activator?.focus({ preventScroll: true })
+}
 
 const cover = ref<VehicleCover>(props.preference.cover)
 const km = ref<CarCostKm>(props.preference.km)
 const ownText = ref('')
-// La lista puede haber cambiado de seguro con este panel ya montado.
+// La lista puede haber cambiado de seguro con este panel ya montado. Cada valor por su lado: `preference` es
+// otro objeto con cada filtro, y cambiar los km no puede borrar la cotización que la persona escribió.
 watch(
-  () => props.preference,
+  () => props.preference.cover,
   next => {
-    cover.value = next.cover
-    km.value = next.km
+    cover.value = next
+  }
+)
+watch(
+  () => props.preference.km,
+  next => {
+    km.value = next
   }
 )
 
 const costs = ref<CarInsightCosts | null>(null)
-const loading = ref(true)
-onMounted(async () => {
+const loading = ref(false)
+/** Se pide al abrir; si falló, la próxima vez que se abre se pide de nuevo. */
+async function load() {
+  if (costs.value || loading.value) return
+  loading.value = true
   costs.value = await $fetch<{ costs: CarInsightCosts | null }>(
     `/api/cars/costos/${encodeURIComponent(props.car.key)}`,
     { retry: 0 }
@@ -146,9 +178,16 @@ onMounted(async () => {
     .then(response => response.costs)
     .catch(() => null)
   loading.value = false
-})
+}
+watch(
+  open,
+  isOpen => {
+    if (isOpen) void load()
+  },
+  { immediate: true }
+)
 
-const ownUyu = computed(() => Math.min(carParseUyu(ownText.value) ?? 0, 500_000))
+const ownUyu = computed(() => carOwnInsurance(ownText.value).annualUyu)
 const items = computed(() =>
   costs.value
     ? carCostItems(costs.value, {
@@ -175,6 +214,15 @@ function use() {
   if (cover.value === 'own') return
   open.value = false
   emit('use', { km: km.value, cover: cover.value })
+}
+const costPreference = useCarCostPreference()
+/** La ficha abre con este seguro y estos kilómetros. */
+function keepChoice() {
+  costPreference.value = {
+    km: km.value,
+    cover: cover.value,
+    ...(cover.value === 'own' && { own: { carKey: props.car.key, annualUyu: ownUyu.value } }),
+  }
 }
 const perMonth = (annualUyu: number): string => formatCarUyu(annualUyu / 12)
 </script>
@@ -221,6 +269,9 @@ const perMonth = (annualUyu: number): string => formatCarUyu(annualUyu / 12)
   padding: 12px 20px max(12px, env(safe-area-inset-bottom));
   border-top: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
   background: rgb(var(--v-theme-surface));
+}
+.cost-panel__foot > .v-btn {
+  min-height: 44px;
 }
 .cost-panel__own {
   margin: 0;

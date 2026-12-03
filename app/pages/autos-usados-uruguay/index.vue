@@ -279,10 +279,12 @@ import {
 import { CAR_SELL_PATH, CAR_VALUATION_PATH } from '~/utils/carsValuation'
 import {
   CARS_PATH,
+  carCostsShapeList,
   carMarketPath,
   carsCostPreference,
   carsFiltered,
   carsFilterChips,
+  carsListKey,
   carsQueryParams,
   carsQueryWithout,
   formatCarDate,
@@ -322,6 +324,16 @@ const sortItems: Array<{ title: string; value: CarSort; short: string }> = [
 
 const query = computed(() => normalizeCarsQuery(route.query as Record<string, unknown>))
 const costs = computed(() => carsCostPreference(query.value))
+const costPreference = useCarCostPreference()
+onMounted(() => {
+  watch(
+    costs,
+    next => {
+      costPreference.value = next
+    },
+    { immediate: true }
+  )
+})
 // La invitación del final (experimento A/B `seguimiento`) ofrece la alerta de ESTA búsqueda.
 declareFollowUpAlert(() => ({
   kind: 'car-search',
@@ -386,7 +398,7 @@ const feed = useInfiniteFeed<PublicCarListing>({
   page: () => query.value.page,
   pageCount: () => pageCount.value,
   perPage: () => data.value?.perPage ?? 24,
-  resetKey: () => JSON.stringify(carsQueryParams({ ...query.value, page: 1 })),
+  resetKey: () => carsListKey(query.value),
   fetchPage: (page, signal) =>
     $fetch<CarsResponse>('/api/cars', {
       query: carsQueryParams({ ...query.value, page }),
@@ -470,7 +482,7 @@ function update(next: CarsQuery) {
   // Todo cambio de filtro pasa por acá: qué filtro, por nombre y sin valor
   // (utils/directoryFilterTracking.ts). La carga de la página no pasa, así que no cuenta.
   trackFilterChanges(track, 'autos', carsQueryParams(query.value), params)
-  router.replace({ query: params })
+  return router.replace({ query: params })
 }
 
 /** La respuesta sale de los avisos y se mueve con ellos; sin muestra no hay nada que decir. */
@@ -482,8 +494,13 @@ const hybridInsurance = computed(() => {
 })
 
 /** «Usar en la lista», del desglose de una tarjeta: toda la lista con ese seguro y esos kilómetros. */
-function applyCosts({ cover, km }: CarCostPreference) {
-  update({ ...query.value, cover, costKm: km, page: 1 })
+async function applyCosts({ cover, km }: CarCostPreference) {
+  const next = { ...query.value, cover, costKm: km }
+  // Los mismos avisos en el mismo orden, con otra cifra: la persona sigue donde estaba.
+  if (!carCostsShapeList(next)) return update(next)
+  await update({ ...next, page: 1 })
+  // Al cerrarse, la hoja del desglose y la vista rápida devuelven el scroll que tenían: el salto va después.
+  requestAnimationFrame(() => scrollToPageTop('cars-results'))
 }
 
 /** Un atajo del bloque de mercado reemplaza los filtros, conserva el orden y sube a la lista. */

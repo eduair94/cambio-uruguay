@@ -272,7 +272,8 @@
         </ul>
         <p class="compare-method__limits">
           Lo que no podemos decirte: cuánto falla cada modelo (nadie lo publica en Uruguay), a qué
-          precio se cierra la venta ni cuánto sale un seguro contra todo riesgo.
+          precio se cierra la venta {{ CAR_INSURANCE_LIMIT }}
+          <NuxtLink :to="localePath(CARS_PATH)">directorio de autos usados</NuxtLink>.
         </p>
       </section>
 
@@ -309,7 +310,7 @@
 <script setup lang="ts">
 import { VAutocomplete, VSlider } from 'vuetify/components'
 import { CAR_ADVISOR_DEFAULT_KM, CAR_ADVISOR_KM_STEPS } from '~/utils/carAdvisor'
-import { CAR_ADVISOR_PATH } from '~/utils/carAdvisorFigures'
+import { CAR_ADVISOR_PATH, CAR_INSURANCE_LIMIT } from '~/utils/carAdvisorFigures'
 import {
   CAR_COMPARE_FAQ,
   CAR_COMPARE_MAX,

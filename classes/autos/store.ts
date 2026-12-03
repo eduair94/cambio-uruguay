@@ -589,6 +589,18 @@ export async function saveCostClaims(claims: readonly CarCostClaim[]): Promise<v
   }
 }
 
+const COST_READER_KEY = "uy-cars-cost-claims";
+
+/** Con qué lector se terminó de releer a los avisos retirados. Una relectura cortada no lo escribe y se repite. */
+export async function loadCostReader(): Promise<number | null> {
+  const reader = (await loadHarvestMeta(COST_READER_KEY))?.insuranceReader;
+  return typeof reader === "number" ? reader : null;
+}
+
+export async function saveCostReader(insuranceReader: number, at: string): Promise<void> {
+  await CarHarvestMetaModel.updateOne({ key: COST_READER_KEY }, { $set: { updatedAt: at, data: { insuranceReader } } }, { upsert: true });
+}
+
 export async function loadCostClaims(now: Date): Promise<CarCostClaim[]> {
   await nativeReady();
   const cutoff = new Date(now.getTime() - COST_CLAIM_MAX_AGE_DAYS * 86_400_000).toISOString();
@@ -606,7 +618,7 @@ export async function loadPastCarsWithCosts(now: Date, days = 21): Promise<Store
   const rows = await listingsCollection()
     .find(
       { $or: [{ retiredAt: { $ne: null } }, { lastSeen: { $lt: cutoff } }], "detail.description": { $regex: "patente|seguro", $options: "i" } },
-      { projection: { _id: 0, key: 1, listing: 1, "detail.description": 1, "detail.readAt": 1 } },
+      { projection: { _id: 0, key: 1, listing: 1, firstSeen: 1, lastSeen: 1, priceHistory: 1, "detail.description": 1, "detail.readAt": 1 } },
     )
     .toArray();
   return rows as unknown as StoredCar[];
