@@ -79,6 +79,14 @@ describe('/casas-de-cambio', () => {
     expect(block).not.toContain('eager')
   })
 
+  it('«Ver las N casas» lleva el foco a la primera casa que aparece', () => {
+    expect(src).toContain('@click="showAllRows"')
+    const body = src.slice(src.indexOf('async function showAllRows'))
+    expect(body.slice(0, body.indexOf('\n}'))).toMatch(
+      /'\.casa-mcard'\)\s*\[PHONE_ROWS\][\s\S]*\.focus\(\)/
+    )
+  })
+
   it('los textos del cajón existen en los tres idiomas escritos a mano', () => {
     for (const locale of ['es', 'en', 'pt']) {
       const c = getCasasContent(locale)
@@ -96,6 +104,11 @@ describe('/armadores-de-muebles-montevideo', () => {
     expect(src).toContain(`v-show="tab === 'precios'"`)
     expect(src).not.toMatch(/v-if="[^"]*tab ===/)
     expect(src).not.toContain('<VTabsWindow')
+  })
+
+  it('el conteo de la pestaña Precios se anuncia', () => {
+    const goto = src.slice(src.indexOf('class="am-goto"'))
+    expect(goto.slice(0, goto.indexOf('</p>'))).toContain('aria-live="polite"')
   })
 
   it('el descargo sigue en la página', () => {

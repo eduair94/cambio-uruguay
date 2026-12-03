@@ -47,7 +47,8 @@ el teléfono.
       aria-labelledby="am-tab-precios"
     >
       <div class="am-goto">
-        <p class="am-count">
+        <!-- La región de la lista está oculta en esta pestaña: el conteo se anuncia acá. -->
+        <p class="am-count" aria-live="polite">
           <strong>{{ resultCount }}</strong> {{ resultsLabel }}
         </p>
         <VBtn color="primary" variant="tonal" append-icon="mdi-arrow-right" @click="showList">

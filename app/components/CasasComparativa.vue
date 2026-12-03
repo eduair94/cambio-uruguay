@@ -247,7 +247,7 @@
       </div>
 
       <!-- Mobile cards -->
-      <div v-if="visibleRows.length" class="d-md-none">
+      <div v-if="visibleRows.length" ref="phoneList" class="d-md-none">
         <!-- Tocar la tarjeta abre la casa: Clarity (24/11/2026) midió toques repetidos sobre la
              categoría, «requiere cuenta» y el nombre de la tarjeta que no hacían nada, hasta que la
              persona encontró «Más info» más abajo. El nombre sigue siendo el enlace (teclado y
@@ -354,7 +354,7 @@
           size="large"
           class="mt-3"
           data-testid="casas-show-all"
-          @click="listOpened = true"
+          @click="showAllRows"
         >
           {{ showResultsLabel }}
         </VBtn>
@@ -933,6 +933,17 @@ const visibleRows = computed<CasaRow[]>(() => {
 const PHONE_ROWS = 10
 const listOpened = ref(false)
 const foldList = computed(() => !listOpened.value && visibleRows.value.length > PHONE_ROWS + 2)
+// The button goes away when tapped: focus moves to the first house it revealed, so the keyboard
+// and the screen reader land on the new rows instead of on the top of the page.
+const phoneList = ref<HTMLElement | null>(null)
+async function showAllRows() {
+  listOpened.value = true
+  await nextTick()
+  phoneList.value
+    ?.querySelectorAll<HTMLElement>('.casa-mcard')
+    [PHONE_ROWS]?.querySelector('a')
+    ?.focus()
+}
 const showResultsLabel = computed(() =>
   visibleRows.value.length === 1
     ? c.value.showResultsOne
