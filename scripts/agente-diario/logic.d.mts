@@ -24,5 +24,6 @@ export function decide(pr: PullRequest, now?: number): Decision;
 export function protectedTouched(files: string[]): string[];
 export function parsePr(text: string): { title: string; body: string; routes: string[] };
 export function isTransientNetwork(text: string | null | undefined): boolean;
-export function isUsageLimit(text: string | null | undefined): boolean;
 export function branchFor(mode: string, day: string): string;
+export const MODES: string[];
+export function missingModes(history: string, day: string): string[];

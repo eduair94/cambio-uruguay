@@ -1,7 +1,7 @@
 import fs from "fs";
 import path from "path";
 import { describe, expect, it } from "vitest";
-import { BRANCH_PREFIX, branchFor, decide, isTransientNetwork, isUsageLimit, parsePr, protectedTouched, type PullRequest } from "../../scripts/agente-diario/logic.mjs";
+import { BRANCH_PREFIX, branchFor, decide, isTransientNetwork, missingModes, parsePr, protectedTouched, type PullRequest } from "../../scripts/agente-diario/logic.mjs";
 
 const NOW = Date.parse("2026-12-03T16:00:00Z");
 const pr = (over: Partial<PullRequest> = {}): PullRequest => ({
@@ -47,17 +47,23 @@ describe("lo que el agente entrega", () => {
     expect(() => parsePr(JSON.stringify({ title: "algo", body }))).toThrow();
     expect(() => parsePr(JSON.stringify({ title: "fix(seo): algo", body: "" }))).toThrow();
   });
-  it("distingue quedarse sin cupo de fallar", () => {
-    expect(isUsageLimit("You've hit your weekly limit · resets Nov 28, 12pm (UTC)")).toBe(true);
-    expect(isUsageLimit("You've hit your limit")).toBe(true);
-    expect(isUsageLimit("el test pasó el límite de 155")).toBe(false);
-  });
 });
 
 it("reintenta un corte de red y no una respuesta de GitHub", () => {
   expect(isTransientNetwork('Post "https://api.github.com/graphql": net/http: TLS handshake timeout')).toBe(true);
   expect(isTransientNetwork("HTTP 502: Bad Gateway")).toBe(true);
   expect(isTransientNetwork("HTTP 403: Resource not accessible by personal access token")).toBe(false);
+});
+
+it("vigilar nombra la corrida que hoy no terminó: un error o un PR viejo drenado no cuentan", () => {
+  const history = [
+    { day: "2026-12-02", mode: "pagina", result: "mergeado" },
+    { day: "2026-12-03", mode: "pagina", result: "mergeado", drained: true },
+    { day: "2026-12-03", mode: "pagina", result: "error" },
+    { day: "2026-12-03", mode: "mejora", result: "sin-cambios" },
+  ];
+  expect(missingModes(`${history.map((entry) => JSON.stringify(entry)).join("\n")}\n`, "2026-12-03")).toEqual(["pagina"]);
+  expect(missingModes("", "2026-12-03")).toEqual(["pagina", "mejora"]);
 });
 
 describe("la compuerta de CI", () => {

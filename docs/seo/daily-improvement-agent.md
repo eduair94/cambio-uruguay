@@ -28,68 +28,72 @@ Siete de los nueve se integraron juntos, sin lo que ya estaba repetido en `main`
 
 ## Cómo funciona
 
-`scripts/agente-diario/runner.mjs` es determinista; `claude -p` hace sólo la parte que necesita juicio.
+Dos **tareas programadas de Claude Desktop** en el mini PC, con la cuenta eduardo.airaudo. Usan el cupo
+del plan: no hay token ni API de por medio. Cada una abre una sesión que lee `prompt.md` y llama a
+`scripts/agente-diario/runner.mjs`, que hace todo lo determinista:
 
-1. **Termina lo anterior.** Todo PR abierto con rama `diaria/*` se lleva hasta un final antes de
-   empezar algo nuevo.
-2. Deja `main` limpio, instala dependencias si cambiaron y arma el contexto privado FUERA del repo:
-   el plan (`npm run agent_plan` en el VPS, por una clave SSH de comando forzado), la deuda libre, los
-   PRs abiertos y las corridas anteriores.
-3. El agente elige, edita, prueba (tests enteros y navegador propio) y commitea **en local**. Describe
-   el PR en `contexto/pr.json`. No recibe el token de GitHub en su entorno.
-4. El script revisa lo entregado (árbol limpio, ninguna ruta protegida), empuja y abre el PR, nunca en
-   borrador.
-5. Espera el merge automático. Un conflicto o un check en rojo vuelven al agente, hasta dos veces; si
-   GitHub nunca lanzó los checks, cierra y reabre el PR. Si no hay arreglo, lo **cierra con el motivo**
-   y sus rutas quedan libres.
-6. Espera el deploy, pide cada ruta declarada en producción y avisa por Telegram cómo terminó.
+| tarea | hora (Montevideo) | qué hace |
+|---|---|---|
+| `cambio-pagina` | 03:00 | una página nueva, si hay una consulta que la justifique; si no, una mejora |
+| `cambio-mejora` | 13:00 | una mejora sobre lo que existe |
+
+1. **`preparar`** termina primero lo abierto: todo PR de rama `diaria/*` se lleva hasta un final antes de
+   empezar algo nuevo. Después deja `main` limpio y arma el contexto privado FUERA del repo: el plan
+   (`npm run agent_plan` en el VPS, por una clave SSH de comando forzado), la deuda libre, los PRs
+   abiertos y las corridas anteriores.
+2. **El agente** elige, edita, prueba (tests enteros y navegador propio) y commitea en local. Describe el
+   PR en `contexto/pr.json`.
+3. **`entregar`** revisa lo entregado (árbol limpio, ninguna ruta protegida), empuja, abre el PR, nunca en
+   borrador, y lo sigue. Un conflicto o un check en rojo vuelven al agente, hasta dos veces; si GitHub
+   nunca lanzó los checks, cierra y reabre el PR. Lo que no tiene arreglo se **cierra con el motivo** y sus
+   rutas quedan libres. Después del merge espera el deploy, pide cada ruta declarada en producción y
+   avisa por Telegram.
+
+Cada llamada dura menos de diez minutos, que es lo que espera una herramienta de Claude, y termina con una
+línea `ESTADO: …` que dice cómo seguir. Lo que pasa entre llamadas vive en `estado.json`: si la sesión se
+corta, la corrida siguiente la retoma.
 
 La segunda red está en CI: el job `automerge` de `deploy.yml` marca listo y mergea un PR de rama
 `diaria/*` aunque llegue en borrador. Para frenar uno a propósito: etiqueta `no-automerge`.
-
-| tarea de Windows | hora (Montevideo) | qué hace |
-|---|---|---|
-| `Agente-Cambio-pagina` | 03:00 | una página nueva, si hay una consulta que la justifique; si no, una mejora |
-| `Agente-Cambio-mejora` | 13:00 | una mejora sobre lo que existe |
 
 No hace nada si no hay nada que valga la pena: un PR de relleno ensucia el libro de cambios.
 
 ## Instalación y operación
 
-Todo vive en `C:\Servidor\Agentes`: `cambio-uruguay\` (clon propio), `cli\` (Claude Code y el MCP del
-navegador), `contexto\`, `logs\` (uno por corrida), `corridas.jsonl` (el historial) y `agente.env`.
-
 ```powershell
-powershell -ExecutionPolicy Bypass -File scripts\agente-diario\install.ps1 -Activar   # instalar o actualizar
-node scripts\agente-diario\runner.mjs --modo=mejora --dry-run                         # sin Claude ni PR
-node scripts\agente-diario\runner.mjs --solo-drenar                                   # sólo terminar lo abierto
+powershell -ExecutionPolicy Bypass -File scripts\agente-diario\install.ps1       # instalar o actualizar
+powershell -ExecutionPolicy Bypass -File scripts\agente-diario\credenciales.ps1  # el token de GitHub
 ```
 
-`agente.env`, legible sólo por su usuario:
+Las dos tareas se crean una vez, a mano, en Claude Desktop (Code → Scheduled → New task → Only on this
+computer): carpeta `C:\Servidor\Agentes\cambio-uruguay`, modelo Opus, modo Accept edits, e instrucciones
+«Leé entero C:/Servidor/Agentes/bin/prompt.md y seguilo con modo=mejora» (o `modo=pagina`). Desde ahí se
+pausan, se corren a mano y se ve cada sesión.
+
+Todo vive en `C:\Servidor\Agentes`: `cambio-uruguay\` (clon propio), `bin\` (la copia del script que corre;
+`preparar` la renueva desde `main`, así que un cambio mergeado se aplica en la corrida siguiente), `cli\` (el
+MCP del navegador), `contexto\`, `logs\`, `estado.json`, `corridas.jsonl` y `agente.env`, legible sólo por
+su usuario:
 
 | variable | qué es |
 |---|---|
-| `CLAUDE_CODE_OAUTH_TOKEN` | `claude setup-token`; dura un año y usa el cupo del plan |
 | `GH_TOKEN` | token fino de GitHub, SÓLO este repo: Contents y Pull requests (escritura), Actions (lectura). Sin Workflows: no puede tocar `.github/` |
 | `PLAN_SSH_TARGET`, `PLAN_SSH_PORT` | el VPS, con la clave `plan_ed25519` |
-| `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` | opcionales: los avisos |
+| `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` | los avisos, por el bot de administración del sitio |
 
-En el VPS, la clave del plan va en `authorized_keys` con un comando forzado, así que no sirve para
-otra cosa:
+Dos tareas del Programador de Windows las acompañan: `Agente-AbrirClaude` reabre Claude Desktop si está
+cerrado (sus tareas sólo corren con la app abierta) y `Agente-Vigilar`, a las 20:00, avisa si hoy alguna no
+terminó: app cerrada, sesión vencida o plan sin cupo.
 
-```
-restrict,from="<rango de casa>",command="cd /root/cambio-uruguay && npm run -s agent_plan" ssh-ed25519 …
-```
-
-El script corre desde su propio clon y se pone en `main` al empezar: un cambio a `scripts/agente-diario/`
-se aplica en la corrida siguiente a su merge, sin reinstalar.
+En el VPS, la clave del plan va en `authorized_keys` con `restrict`, `from=` (las IP de casa) y
+`command="/usr/local/sbin/agent-plan"`, que sólo corre `npm run -s agent_plan`: no sirve para otra cosa.
 
 ## Límites
 
 - El informe del plan no imprime montos, y el prompt prohíbe copiar el contexto al repo, que es público.
 - El navegador es un Chrome sin cabeza y sin sesiones. No usa el Chrome del dueño, que tiene abiertas
   cuentas de pago.
-- Corre como el usuario del mini PC, sin permisos de administrador. No es un sandbox: un texto hostil
-  de la web que convenza al agente puede leer lo que ese usuario lee. Por eso las credenciales son
-  propias, mínimas y revocables una por una.
-- El cupo del plan de Claude es compartido. Sin cupo, la corrida avisa y la retoma el próximo horario.
+- `.claude/settings.local.json` del clon permite las herramientas sin preguntar y niega `git push`, `gh` y
+  leer las credenciales. Es una baranda y no un sandbox: un texto hostil de la web que convenza al agente
+  puede ejecutar comandos como ese usuario. Por eso las credenciales son propias, mínimas y revocables.
+- El cupo del plan es compartido con el uso interactivo de la cuenta.

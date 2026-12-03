@@ -639,6 +639,12 @@ export const CONTENIDO_PATHS = new Set([
   // la cola de trabajo la ordena ocho veces por debajo de sus vecinas del hub
   // `sueldo-trabajo-e-impuestos-uruguay`, al que entra en el mismo commit.
   "/trabajo-zafral-uruguay",
+  // 2026-11-30: /salario-real-uruguay nace en el commit que la publica, con la forma de las de
+  // cortes de luz y agua: UN dato vivo (la foto del INE) que llena dos tablas y un gráfico, y el
+  // resto del cuerpo es explicación —cómo se lee el índice, por qué baja entre ajustes, qué no
+  // dice de tu sueldo—. Su tema es `sueldo-trabajo-e-impuestos-uruguay`, cuyas vecinas de lectura
+  // (`/cuanto-me-tienen-que-pagar-uruguay`, `/salario-vacacional-uruguay`) ya están acá.
+  "/salario-real-uruguay",
 ]);
 
 export function tierOf(bucket: string): Tier {

@@ -70,11 +70,14 @@ ficha técnica, historia de precio, comparación, parecidas).
           <p v-if="sellerTitle" class="text-body-2 text-medium-emphasis mb-2">
             Título del aviso: «{{ sellerTitle }}»
           </p>
-          <MotosCompareLink :moto-key="moto.key" class="mb-3" />
-          <p class="text-h4 font-weight-bold mb-1">{{ motoMoney(moto.price, moto.currency) }}</p>
-          <p v-if="moto.priceConverted" class="text-body-2 text-medium-emphasis">
-            ≈ {{ motoUsd(moto.priceUsd) }} a la cotización del día
-          </p>
+          <MotosCompareLink :moto-key="moto.key" />
+          <!-- Mismo aire arriba y abajo del precio que la ficha de autos (2026-12-03). -->
+          <div class="d-flex flex-column ga-1 my-3" data-testid="moto-price-block">
+            <p class="text-h4 font-weight-bold ma-0">{{ motoMoney(moto.price, moto.currency) }}</p>
+            <p v-if="moto.priceConverted" class="text-body-2 text-medium-emphasis ma-0">
+              ≈ {{ motoUsd(moto.priceUsd) }} a la cotización del día
+            </p>
+          </div>
           <p v-if="moto.priceDrop" class="text-body-2 mb-2">
             Bajó de {{ motoMoney(moto.priceDrop.from, moto.priceDrop.currency) }} el
             {{ motoLongDate(moto.priceDrop.since) }}.
