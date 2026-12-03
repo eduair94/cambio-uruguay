@@ -162,12 +162,14 @@
       </VBtn>
     </div>
 
-    <VBottomSheet v-model="sheetOpen" scrollable>
+    <VBottomSheet v-model="sheetOpen" scrollable :aria-labelledby="sheetTitleId">
       <VCard class="cu-data-tools__sheet">
-        <div class="cu-data-tools__sheet-head">
-          <span>{{ sheet === 'filter' ? t('filters') : t('sort') }}</span>
-          <VBtn icon="mdi-close" variant="text" :aria-label="t('close')" @click="sheet = null" />
-        </div>
+        <DialogHeader
+          :title="sheet === 'filter' ? t('filters') : t('sort')"
+          :title-id="sheetTitleId"
+          :close-label="t('close')"
+          @close="sheet = null"
+        />
         <VCardText class="cu-data-tools__sheet-body">
           <template v-if="sheet === 'filter'">
             <section v-for="column in filterColumns" :key="column.index">
@@ -385,6 +387,7 @@ const PHONE_LIMIT = 12
 const expanded = ref(false)
 
 const sheet = ref<'filter' | 'sort' | null>(null)
+const sheetTitleId = useId()
 const sheetOpen = computed({
   get: () => sheet.value !== null,
   set: open => {
@@ -720,32 +723,30 @@ function rowProps(data: { item: T; index: number }): Record<string, unknown> {
   display: none;
 }
 
-.cu-data-tools__sheet-head,
+/* El margen de `DialogHeader`: título, casilleros y botones en la misma vertical. */
+.cu-data-tools__sheet {
+  --cu-dialog-gutter: 20px;
+}
+
 .cu-data-tools__sheet-foot {
   display: flex;
   align-items: center;
   gap: 8px;
 }
 
-.cu-data-tools__sheet-head {
-  justify-content: space-between;
-  padding: 8px 4px 0 16px;
-  font-weight: 700;
-}
-
 .cu-data-tools__sheet .cu-data-tools__sheet-body {
-  padding: 0 0 8px;
+  padding: 8px 0;
 }
 
 .cu-data-tools__sheet-title {
-  padding: 8px 16px 0;
+  padding: 8px var(--cu-dialog-gutter, 16px) 0;
   color: var(--cu-table-muted);
   font-size: 0.8rem;
   font-weight: 700;
 }
 
 .cu-data-tools__sorts {
-  padding-inline: 8px;
+  padding-inline: calc(var(--cu-dialog-gutter, 16px) - 8px);
 }
 
 .cu-data-tools__sorts :deep(.v-selection-control) {
@@ -753,7 +754,7 @@ function rowProps(data: { item: T; index: number }): Record<string, unknown> {
 }
 
 .cu-data-tools__sheet-foot {
-  padding: 12px 16px calc(12px + env(safe-area-inset-bottom, 0px));
+  padding: 12px var(--cu-dialog-gutter, 16px) calc(12px + env(safe-area-inset-bottom, 0px));
   border-top: var(--cu-table-rule);
 }
 

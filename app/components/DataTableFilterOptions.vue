@@ -32,7 +32,7 @@ const emit = defineEmits<{ 'update:selected': [value: string[]] }>()
 
 <style scoped>
 .cu-filter-options {
-  padding: 8px;
+  padding: 8px calc(var(--cu-dialog-gutter, 16px) - 8px);
   background: transparent;
 }
 
