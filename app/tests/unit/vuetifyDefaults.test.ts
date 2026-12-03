@@ -34,11 +34,7 @@ const LOOK_PROPS = new Set([
 
 // Un valor anidado es el de un componente que Vuetify dibuja DENTRO de otro: el «Ordenado por» de una
 // tabla apilada. Sus props siguen siendo sólo de aspecto.
-const NESTED = new Set([
-  'VDataTable.VSelect',
-  'VDataTableServer.VSelect',
-  'VDataTableVirtual.VSelect',
-])
+const NESTED = new Set(['VDataTableHeaders.VSelect'])
 
 function vueFiles(dir: string): string[] {
   return readdirSync(dir, { withFileTypes: true }).flatMap(entry => {
@@ -57,11 +53,7 @@ describe('valores por defecto de Vuetify', () => {
 
   it('son los del sitio', () => {
     const field = { variant: 'outlined', density: 'comfortable' }
-    const dataTable = {
-      density: 'comfortable',
-      mobileBreakpoint: 'md',
-      VSelect: { variant: 'outlined' },
-    }
+    const dataTable = { density: 'comfortable', mobileBreakpoint: 'md' }
     expect(VUETIFY_DEFAULTS).toEqual({
       VTextField: field,
       VSelect: field,
@@ -78,6 +70,7 @@ describe('valores por defecto de Vuetify', () => {
       VDataTable: dataTable,
       VDataTableServer: dataTable,
       VDataTableVirtual: dataTable,
+      VDataTableHeaders: { VSelect: { variant: 'outlined' } },
       VExpansionPanels: { variant: 'accordion', collapseIcon: '$expand', rounded: true },
     })
   })

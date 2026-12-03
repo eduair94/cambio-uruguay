@@ -67,6 +67,12 @@ test.describe('tabla de registros', () => {
       )
     expect(heights.length).toBeGreaterThan(5)
     expect(new Set(heights).size).toBe(1)
+    // Las reglas de la ficha del teléfono no alcanzan a la tabla ancha: una celda que deja de ser celda
+    // corta la línea entre filas en su columna.
+    const displays = await table
+      .locator('tbody td')
+      .evaluateAll(cells => [...new Set(cells.map(cell => getComputedStyle(cell).display))])
+    expect(displays).toEqual(['table-cell'])
   })
 
   test('filtrar, ordenar y ver todas en el teléfono', async ({ page }) => {

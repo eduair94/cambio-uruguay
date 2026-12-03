@@ -67,7 +67,7 @@ const search = ref<string | null>('')
 const theme = ref<IneTheme | null>(null)
 
 const headers = [
-  { title: 'Operación', key: 'name', sortable: true },
+  { title: 'Operación', key: 'name', sortable: true, cellProps: { class: 'cu-cell-title' } },
   { title: 'Tema', key: 'theme', sortable: true },
   { title: 'Período', key: 'toYear', sortable: true },
   { title: 'Tablas', key: 'tables', sortable: true, align: 'end' as const },

@@ -35,13 +35,7 @@ const FIELD = Object.freeze({ variant: 'outlined', density: 'comfortable' } as c
 /** Tablas de registros: se apilan en tarjetas por debajo de `md` (960 px), en el teléfono vertical
  *  y apaisado, sin que cada página tenga que pasar `:mobile`. En el servidor Vuetify no conoce el
  *  ancho y parte de 0, así que la primera pintura ya llega apilada. */
-const DATA_TABLE = Object.freeze({
-  density: 'comfortable',
-  mobileBreakpoint: 'md',
-  // «Ordenado por», el selector de la tabla apilada: Vuetify lo dibuja `underlined` si la tabla no
-  // dice otra cosa (no mira el valor por defecto general de VSelect).
-  VSelect: Object.freeze({ variant: 'outlined' } as const),
-} as const)
+const DATA_TABLE = Object.freeze({ density: 'comfortable', mobileBreakpoint: 'md' } as const)
 
 export const VUETIFY_DEFAULTS = Object.freeze({
   VTextField: FIELD,
@@ -62,6 +56,11 @@ export const VUETIFY_DEFAULTS = Object.freeze({
   VDataTable: DATA_TABLE,
   VDataTableServer: DATA_TABLE,
   VDataTableVirtual: DATA_TABLE,
+  // «Ordenado por», el selector de la tabla apilada: lo dibuja el encabezado de la tabla, `underlined`
+  // si nadie dice otra cosa (no mira el valor general de VSelect).
+  VDataTableHeaders: Object.freeze({
+    VSelect: Object.freeze({ variant: 'outlined' } as const),
+  } as const),
   // Un solo chevron que gira al abrir (la animación vive en `assets/css/collapsibles.css`,
   // «Collapsibles»): con el par de fábrica Vuetify cambia un ícono por otro y no hay giro.
   // `rounded: true`: la prop es Boolean y, sin escribirla, Vue la vuelve `false` y Vuetify le

@@ -871,13 +871,23 @@ const periodOptions = computed(() => [
 const headers = computed(() =>
   isBcu.value
     ? [
-        { title: t('fechaLabel'), key: 'date', sortable: true },
+        {
+          title: t('fechaLabel'),
+          key: 'date',
+          sortable: true,
+          cellProps: { class: 'cu-cell-title' },
+        },
         { title: bcuText.value.value, key: 'reference', sortable: false },
         { title: t('tipoLabel'), key: 'type', sortable: false },
         { title: t('nombre'), key: 'name', sortable: false },
       ]
     : [
-        { title: t('fechaLabel'), key: 'date', sortable: true },
+        {
+          title: t('fechaLabel'),
+          key: 'date',
+          sortable: true,
+          cellProps: { class: 'cu-cell-title' },
+        },
         { title: t('compra'), key: 'buy', sortable: true },
         { title: t('venta'), key: 'sell', sortable: true },
         { title: 'Spread', key: 'spread', sortable: true },

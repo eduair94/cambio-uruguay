@@ -212,6 +212,7 @@ const getHeaders = () => {
       sortable: false,
       width: 'auto',
       key: 'Nombre',
+      cellProps: { class: 'cu-cell-title' },
     },
     { title: t('departamento') as string, key: 'Departamento' },
     { title: t('localidad') as string, key: 'Localidad' },

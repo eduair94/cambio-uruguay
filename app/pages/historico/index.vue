@@ -428,6 +428,7 @@ const headers = computed(() => [
   {
     title: t('historical.exchangeHouse'),
     key: 'localData.name',
+    cellProps: { class: 'cu-cell-title' },
     sortable: true,
     width: '180px',
   },
