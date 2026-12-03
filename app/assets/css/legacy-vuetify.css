@@ -370,9 +370,11 @@
   white-space: normal;
 }
 
+/* The link blue alone reads at 3.5:1 on this fill in the light theme (measured in production with
+ * the active overlay on top); 30% of the ink takes it past 4.5:1 in both themes. */
 .cu-btn-grid > .v-btn--active {
   background: rgba(var(--v-theme-primary), 0.22);
-  color: rgb(var(--v-theme-link));
+  color: color-mix(in srgb, rgb(var(--v-theme-link)) 70%, rgb(var(--v-theme-on-surface)));
 }
 
 /* The frame clips what is outside a cell, so the focus ring goes inside. */

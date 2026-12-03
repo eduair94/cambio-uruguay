@@ -11,7 +11,13 @@
       <VRow class="mb-1">
         <VCol cols="12">
           <label class="cv-label">Convivencia</label>
-          <VBtnToggle v-model="situation" mandatory color="primary" class="cu-btn-grid mt-1">
+          <VBtnToggle
+            v-model="situation"
+            mandatory
+            color="primary"
+            class="cu-btn-grid mt-1"
+            style="--cu-btn-grid-max: none"
+          >
             <VBtn value="solo">Solo/a</VBtn>
             <VBtn value="compartido">Compartido</VBtn>
             <VBtn value="pareja">En pareja</VBtn>

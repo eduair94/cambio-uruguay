@@ -742,7 +742,7 @@ slot machine.
   Action Blue. One that is loading keeps its colour. Defined once in `legacy-vuetify.css`.
 - **Options (segmented control):** `<VBtnToggle color="primary" class="cu-btn-grid">`: one 1px frame at
   8px radius, equal cells divided by a hairline, 44px tall, sentence case, the chosen one filled
-  (22% Action Blue) with link ink. It takes as many rows as it needs. A compact strip in a toolbar stays
+  (22% Action Blue) with link ink darkened to 4.5:1. It takes as many rows as it needs. A compact strip in a toolbar stays
   a plain `VBtnToggle`, which wraps on its own; never add `flex-wrap` or a height to one by hand.
 
 ### Chips
