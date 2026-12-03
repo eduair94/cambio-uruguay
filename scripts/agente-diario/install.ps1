@@ -29,11 +29,20 @@ Copy-Item "$PSScriptRoot\*" "$Base\bin" -Force
 
 # Lo que la tarea puede hacer sin preguntar, sólo en esta carpeta (.claude está en .gitignore).
 # Publicar es cosa del script: `git push` y `gh` quedan negados para el agente.
+# Una sesión de Claude Desktop ve además los conectores de la cuenta y las herramientas que manejan el Chrome
+# y el escritorio del dueño: el ejecutor lee páginas ajenas, así que no tiene por qué alcanzarlos.
+$ajenos = @(
+    'mcp__f2ff80db-32ce-4248-b9bd-1b765ec9b839'   # Gmail
+    'mcp__35ce93b7-0b5c-4f90-9b6e-b3a1f883b7e6'   # Composio
+    'mcp__1a59c906-04da-521d-bda7-7f71b9f9e01c'   # Claude Docs
+    'mcp__claude_ai_Gmail', 'mcp__claude_ai_Composio', 'mcp__claude_ai_Claude_Docs'
+    'mcp__claude-in-chrome', 'mcp__chrome-servidor', 'mcp__computer-use', 'mcp__remote-devices', 'mcp__terminal', 'mcp__scheduled-tasks'
+)
 New-Item -ItemType Directory -Force "$Repo\.claude" | Out-Null
 $permisos = @{
     permissions = @{
         allow                 = @('Bash', 'Read', 'Edit', 'Write', 'Glob', 'Grep', 'WebSearch', 'WebFetch', 'mcp__navegador')
-        deny                  = @('Bash(git push:*)', 'Bash(gh:*)', 'Read(//c/Servidor/Agentes/agente.env)', 'Read(//c/Servidor/Agentes/plan_ed25519)')
+        deny                  = @('Bash(git push:*)', 'Bash(gh:*)', 'Read(//c/Servidor/Agentes/agente.env)', 'Read(//c/Servidor/Agentes/plan_ed25519)') + $ajenos
         additionalDirectories = @("$Base\contexto", "$Base\bin")
     }
 }

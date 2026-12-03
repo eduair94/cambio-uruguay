@@ -93,7 +93,7 @@ En el VPS, la clave del plan va en `authorized_keys` con `restrict`, `from=` (la
 - El informe del plan no imprime montos, y el prompt prohíbe copiar el contexto al repo, que es público.
 - El navegador es un Chrome sin cabeza y sin sesiones. No usa el Chrome del dueño, que tiene abiertas
   cuentas de pago.
-- `.claude/settings.local.json` del clon permite las herramientas sin preguntar y niega `git push`, `gh` y
-  leer las credenciales. Es una baranda y no un sandbox: un texto hostil de la web que convenza al agente
+- `.claude/settings.local.json` del clon permite las herramientas sin preguntar y niega `git push`, `gh`,
+  leer las credenciales, los conectores de la cuenta (Gmail, Composio) y el control del Chrome y del escritorio. Es una baranda y no un sandbox: un texto hostil de la web que convenza al agente
   puede ejecutar comandos como ese usuario. Por eso las credenciales son propias, mínimas y revocables.
 - El cupo del plan es compartido con el uso interactivo de la cuenta.
