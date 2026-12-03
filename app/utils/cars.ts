@@ -23,6 +23,7 @@ import type {
   PublicCarBody,
   PublicCarBodyType,
   PublicCarCatalogMeta,
+  PublicCarCostBase,
   PublicCarCover,
   PublicCarFlag,
   PublicCarFuel,
@@ -340,6 +341,8 @@ export interface CarsResponse {
     bodies: CarFacet[]
     sizes?: CarFacet[]
   }
+  /** El seguro de híbridos y eléctricos contra la nafta: sólo si se filtran los híbridos, que es donde se lee. */
+  insuranceFuel?: PublicCarCostBase['insuranceFuel']
   coverage: Pick<
     PublicCarCatalogMeta,
     | 'listings'

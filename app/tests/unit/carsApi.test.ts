@@ -276,6 +276,18 @@ describe('used-car APIs', () => {
       expect(pipeline[2]).toEqual({ $match: { _id: { $nin: [null, ''] } } })
     }
   })
+  it('con los híbridos filtrados cuenta qué declaran de seguro, y sin ese dato la lista sale igual', async () => {
+    const insuranceFuel = { hibrido: { factor: 1, adverts: 18, sellers: 8 } }
+    loadCarAdvisor.mockResolvedValueOnce({ data: { costs: { insuranceFuel } } })
+    getQuery.mockReturnValue({ fuel: 'hibrido' })
+    expect(await listHandler({} as never)).toMatchObject({ insuranceFuel })
+    loadCarAdvisor.mockRejectedValueOnce(new Error('db'))
+    expect(((await listHandler({} as never)) as { items: unknown[] }).items).toHaveLength(1)
+    loadCarAdvisor.mockClear()
+    getQuery.mockReturnValue({ fuel: 'nafta' })
+    await listHandler({} as never)
+    expect(loadCarAdvisor).not.toHaveBeenCalled()
+  })
   it('answers 503 while the catalogue is being prepared', async () => {
     loadCarCatalogMeta.mockResolvedValue(null)
     await expect(listHandler({} as never)).rejects.toMatchObject({ statusCode: 503 })

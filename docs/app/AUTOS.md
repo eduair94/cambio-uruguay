@@ -1023,8 +1023,9 @@ precio (`insuranceFuel`; hacen falta 15 avisos y 5 vendedores). Si el intervalo 
 factor es 1. Medido el 2026-12-03: híbridos 18 avisos de 8 vendedores, **lo mismo que uno a nafta**; eléctricos
 21 avisos de 9 vendedores, **11 % menos**, que calza con el 15 % que les descuenta el BSE. Un aviso cuenta como
 eléctrico sólo si lo dice su título o si el modelo se vende mayormente eléctrico (`insuranceFuelOf`): hay
-automotoras que marcan «eléctrico» en un Compass 2014. El aviso del directorio al filtrar híbridos escribe
-estas cifras a mano: actualizarlo si el factor cambia (lo imprime la corrida, «por combustible»).
+automotoras que marcan «eléctrico» en un Compass 2014. La primera corrida real dio 8 %
+(el precio de algunos avisos cambió de franja). El aviso del directorio al filtrar híbridos se arma con el dato
+vivo (`insuranceFuel` en `/api/cars`); la corrida lo imprime como «por combustible».
 
 **El costo mensual se precalcula** (`classes/autos/ownership.ts`): nueve cifras por aviso, tres kilometrajes
 (8.000, 12.000 y 20.000) por tres coberturas, en `carcatalog.ownership.monthly`. Es `carOwnershipCosts` del

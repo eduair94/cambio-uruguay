@@ -115,16 +115,9 @@
           segundo los autos (o el «No hay avisos») de la búsqueda de antes bajo los chips nuevos.
         -->
         <!-- Lo que se dice del seguro de los híbridos, medido (docs/app/AUTOS.md, «Costo de tenerlo»). -->
-        <VAlert
-          v-if="query.fuel.includes('hibrido')"
-          type="info"
-          class="mb-4"
-          data-testid="cars-hybrid-insurance"
-        >
-          <strong>¿El seguro de un híbrido es más caro?</strong> En los avisos uruguayos no se ve:
-          18 avisos de híbridos, de 8 vendedores, declaran por todo riesgo lo mismo que uno a nafta
-          de su precio. Los que pagan menos son los eléctricos, un 11&nbsp;% (21 avisos). Son pocos
-          casos, leídos en diciembre de 2026: cotizalo antes de señar.
+        <VAlert v-if="hybridInsurance" type="info" class="mb-4" data-testid="cars-hybrid-insurance">
+          <strong>¿El seguro de un híbrido es más caro?</strong> {{ hybridInsurance }} Son pocos
+          casos: cotizalo antes de señar.
         </VAlert>
         <VProgressLinear v-if="searching" indeterminate color="primary" class="mb-4" />
         <p v-else-if="data && !data.items.length" class="text-body-1">
@@ -298,7 +291,7 @@ import {
   type CarsQuery,
   type CarsResponse,
 } from '~/utils/cars'
-import type { CarCostPreference } from '~/utils/carOwnership'
+import { carInsuranceFuelClaim, type CarCostPreference } from '~/utils/carOwnership'
 import type { PublicCarListing } from '~/utils/carsPublic'
 import { trackFilterChanges } from '~/utils/directoryFilterTracking'
 
@@ -479,6 +472,14 @@ function update(next: CarsQuery) {
   trackFilterChanges(track, 'autos', carsQueryParams(query.value), params)
   router.replace({ query: params })
 }
+
+/** La respuesta sale de los avisos y se mueve con ellos; sin muestra no hay nada que decir. */
+const hybridInsurance = computed(() => {
+  const own = query.value.fuel.includes('hibrido') ? data.value?.insuranceFuel : undefined
+  if (!own?.hibrido) return ''
+  const electric = own.electrico ? ` ${carInsuranceFuelClaim(own.electrico, 'electrico')}.` : ''
+  return `${carInsuranceFuelClaim(own.hibrido, 'hibrido')} por todo riesgo que uno a nafta de su precio.${electric}`
+})
 
 /** «Usar en la lista», del desglose de una tarjeta: toda la lista con ese seguro y esos kilómetros. */
 function applyCosts({ cover, km }: CarCostPreference) {
