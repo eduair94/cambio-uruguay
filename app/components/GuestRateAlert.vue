@@ -78,7 +78,12 @@
 </template>
 
 <script setup lang="ts">
-import { createPowSession, isBotCheckError, type PowChallenge } from '~/utils/proofOfWork'
+import {
+  createProofSession,
+  isBotCheckError,
+  type PowChallenge,
+  type PowSolution,
+} from '~/utils/proofOfWork'
 
 // La alerta sin cuenta de la tarjeta del final de la página (ReaderFollowUp). Del lado del servidor:
 // server/api/alerts/subscribe.post.ts (guardas) y server/utils/guestAlerts.ts (la regla).
@@ -124,14 +129,14 @@ onMounted(async () => {
 
 const abort = new AbortController()
 onBeforeUnmount(() => abort.abort())
-const pow = createPowSession(() => $fetch<PowChallenge>('/api/pow/challenge'), abort.signal)
+const proof = createProofSession(() => $fetch<PowChallenge>('/api/pow/challenge'), abort.signal)
 
 function prepare() {
-  if (state.value === 'idle') pow.prepare()
+  if (state.value === 'idle') proof.prepare()
 }
 
-const post = (solution: unknown) =>
-  $fetch('/api/alerts/subscribe', {
+function post(pow: PowSolution) {
+  return $fetch('/api/alerts/subscribe', {
     method: 'POST',
     body: {
       email: email.value,
@@ -140,9 +145,10 @@ const post = (solution: unknown) =>
       target: Number(target.value),
       locale: locale.value,
       website: website.value,
-      pow: solution,
+      pow,
     },
   })
+}
 
 async function submit() {
   if (state.value !== 'idle') return
@@ -160,9 +166,9 @@ async function submit() {
   const analytics = { currency: currency.value, intent: intent.value, content_path: route.path }
   track('guest_alert_submit', analytics)
   try {
-    // `send` y no `prepare()`: ya no está en `idle`, y un envío sin foco previo (autocompletar +
-    // Enter) se quedaba sin prueba. Una prueba vencida o ya usada se pide de nuevo, una vez.
-    await pow.send(post)
+    // No `prepare()`: ya no está en `idle`, y un envío sin foco previo (autocompletar + Enter)
+    // se quedaba sin prueba. Una prueba vencida o ya usada se pide de nuevo, una vez (send).
+    await proof.send(post)
     state.value = 'sent'
     // Pedido aceptado, no alerta activa: se activa desde el correo.
     track('guest_alert_requested', analytics)
@@ -174,7 +180,7 @@ async function submit() {
         ? t('readerFollowUp.errorInvalid')
         : t('readerFollowUp.errorBusy')
     track('guest_alert_error', { ...analytics, status: status ?? 0 })
-    pow.reset()
+    proof.reset()
     state.value = 'idle'
   }
 }

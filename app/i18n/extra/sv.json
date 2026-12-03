@@ -1385,8 +1385,14 @@
     "resetSent": "Vi har skickat ett e-postmeddelande för återställning av lösenord.",
     "magicSent": "Vi skickade en inloggningslänk till dig. Kontrollera din e-post.",
     "verifySent": "Konto skapat. Verifiera din e-postadress för att slutföra registreringen.",
-    "tabPassword": "E-postadress och lösenord",
+    "tabPassword": "Lösenord",
     "tabMagic": "E-postlänk",
+    "googlePending": "Ansluter till Google…",
+    "googlePendingHint": "Slutför i Google-fönstret. När du kommer tillbaka är du redan inloggad.",
+    "showPassword": "Visa lösenord",
+    "hidePassword": "Dölj lösenord",
+    "popupBlocked": "Din webbläsare blockerade Google-fönstret. Tillåt popup-fönster för den här webbplatsen och tryck på «Fortsätt med Google» igen, eller logga in med din e-postadress.",
+    "storageBlocked": "Din webbläsare blockerar det som Google behöver för att logga in dig (Brave Shields eller privat läge gör detta). Stäng av skyddet för den här webbplatsen eller logga in med din e-postadress.",
     "error": "Kunde inte slutföra. Kontrollera dina uppgifter och försök igen."
   },
   "account": {

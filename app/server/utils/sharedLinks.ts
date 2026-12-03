@@ -1,5 +1,5 @@
 import { createHash, randomBytes } from 'node:crypto'
-import { getHeader, getRequestWebStream, type H3Event } from 'h3'
+import type { H3Event } from 'h3'
 import {
   isSharedLinkId,
   normalizeSharePath,
@@ -11,6 +11,7 @@ import {
 } from '../../utils/sharedLinks'
 import { publicShareSummary } from '../../utils/shareSummary'
 import { SharedLinkModel, type SharedLinkDoc } from '../models/SharedLink'
+import { readBoundedJsonBody } from './boundedJsonBody'
 import { connectDb } from './db'
 import { siteNavDocs } from './siteNavIndex'
 
@@ -44,72 +45,11 @@ export function createSharedLinkLimiter(now = Date.now) {
 export const takeSharedLinkQuota = createSharedLinkLimiter()
 
 /** Bound actual streamed bytes, including chunked requests with no Content-Length. */
-export async function readSharedLinkBody(event: H3Event): Promise<unknown> {
-  const maxBytes = 16 * 1024
-  if (!/^application\/json(?:\s*;|$)/i.test(getHeader(event, 'content-type') || ''))
-    throw new SharedLinkError(400)
-  const length = getHeader(event, 'content-length')
-  if (length && (!/^\d+$/.test(length) || Number(length) > maxBytes)) throw new SharedLinkError(413)
-  const chunks: Buffer[] = []
-  let bytes = 0
-  const add = (chunk: Buffer | Uint8Array | string) => {
-    const buffer = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk)
-    bytes += buffer.byteLength
-    if (bytes > maxBytes) throw new SharedLinkError(413)
-    chunks.push(buffer)
-  }
-  if (event.web?.request || '__unenv__' in event.node.req) {
-    const reader = getRequestWebStream(event)?.getReader()
-    if (!reader) throw new SharedLinkError(400)
-    let timeout: ReturnType<typeof setTimeout>
-    const deadline = new Promise<never>((_resolve, reject) => {
-      timeout = setTimeout(() => reject(new SharedLinkError(400)), 5000)
-    })
-    try {
-      await Promise.race([
-        (async () => {
-          while (true) {
-            const { done, value } = await reader.read()
-            if (done) break
-            add(value)
-          }
-        })(),
-        deadline,
-      ])
-    } finally {
-      clearTimeout(timeout!)
-      void reader.cancel().catch(() => undefined)
-      reader.releaseLock()
-    }
-  } else {
-    await new Promise<void>((resolve, reject) => {
-      const req = event.node.req
-      const finish = (error?: Error) => {
-        clearTimeout(timeout)
-        req.off('data', data).off('end', end).off('error', failure).off('aborted', failure)
-        if (error) {
-          req.resume()
-          reject(error)
-        } else resolve()
-      }
-      const data = (chunk: Buffer) => {
-        try {
-          add(chunk)
-        } catch (error) {
-          finish(error as Error)
-        }
-      }
-      const end = () => finish()
-      const failure = () => finish(new SharedLinkError(400))
-      const timeout = setTimeout(failure, 5000)
-      req.on('data', data).once('end', end).once('error', failure).once('aborted', failure)
-    })
-  }
-  try {
-    return JSON.parse(Buffer.concat(chunks).toString('utf8'))
-  } catch {
-    throw new SharedLinkError(400)
-  }
+export function readSharedLinkBody(event: H3Event): Promise<unknown> {
+  return readBoundedJsonBody(event, {
+    maxBytes: 16 * 1024,
+    fail: status => new SharedLinkError(status),
+  })
 }
 
 /**

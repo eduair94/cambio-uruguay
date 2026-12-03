@@ -1385,8 +1385,14 @@
     "resetSent": "Ți-am trimis un e-mail de resetare a parolei.",
     "magicSent": "Ți-am trimis un link de conectare. Verifică-ți e-mailul.",
     "verifySent": "Cont creat. Verifică-ți adresa de e-mail pentru a finaliza înregistrarea.",
-    "tabPassword": "E-mail și parolă",
+    "tabPassword": "Parolă",
     "tabMagic": "Legătură prin e-mail",
+    "googlePending": "Conectare la Google…",
+    "googlePendingHint": "Termină în fereastra Google. Când te întorci, vei fi deja conectat.",
+    "showPassword": "Afișează parola",
+    "hidePassword": "Ascunde parola",
+    "popupBlocked": "Browserul dvs. a blocat fereastra Google. Permiteți ferestrele pop-up pentru acest site și atingeți din nou „Continuați cu Google” sau conectați-vă cu adresa dvs. de e-mail.",
+    "storageBlocked": "Browserul tău blochează ceea ce Google are nevoie pentru a te conecta (Brave Shields sau modul privat fac acest lucru). Dezactivează protecția pentru acest site sau conectează-te cu adresa ta de e-mail.",
     "error": "Nu s-a putut finaliza. Verificați detaliile și încercați din nou."
   },
   "account": {

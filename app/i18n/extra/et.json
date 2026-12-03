@@ -1385,8 +1385,14 @@
     "resetSent": "Saatsime teile parooli lähtestamise e-kirja.",
     "magicSent": "Saatsime teile sisselogimislingi. Kontrollige oma e-posti.",
     "verifySent": "Konto loodud. Registreerimise lõpetamiseks kinnitage oma e-posti aadress.",
-    "tabPassword": "Meiliaadress ja parool",
+    "tabPassword": "Parool",
     "tabMagic": "E-posti link",
+    "googlePending": "Ühendamine Google'iga…",
+    "googlePendingHint": "Lõpeta Google'i aknas. Tagasi tulles oled juba sisse logitud.",
+    "showPassword": "Näita parooli",
+    "hidePassword": "Peida parool",
+    "popupBlocked": "Teie brauser blokeeris Google'i akna. Lubage sellel saidil hüpikaknad ja puudutage uuesti nuppu „Jätka Google'iga” või logige sisse oma e-posti aadressiga.",
+    "storageBlocked": "Sinu brauser blokeerib Google'i sisselogimiseks vajalikud toimingud (seda teevad Brave Shields või privaatrežiim). Lülita selle saidi kaitse välja või logi sisse oma e-posti aadressiga.",
     "error": "Ei õnnestunud lõpule viia. Kontrollige oma andmeid ja proovige uuesti."
   },
   "account": {

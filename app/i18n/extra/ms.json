@@ -1385,8 +1385,14 @@
     "resetSent": "Kami telah menghantar e-mel penetapan semula kata laluan kepada anda.",
     "magicSent": "Kami telah menghantar pautan log masuk kepada anda. Semak e-mel anda.",
     "verifySent": "Akaun telah dibuat. Sahkan e-mel anda untuk menyelesaikan pendaftaran.",
-    "tabPassword": "E-mel & kata laluan",
+    "tabPassword": "Kata Laluan",
     "tabMagic": "Pautan e-mel",
+    "googlePending": "Menyambung ke Google…",
+    "googlePendingHint": "Selesaikan dalam tetingkap Google. Apabila anda kembali, anda sudah pun log masuk.",
+    "showPassword": "Tunjukkan kata laluan",
+    "hidePassword": "Sembunyikan kata laluan",
+    "popupBlocked": "Pelayar anda menyekat tetingkap Google. Benarkan tetingkap timbul untuk tapak ini dan ketik «Teruskan dengan Google» sekali lagi atau log masuk dengan e-mel anda.",
+    "storageBlocked": "Pelayar anda menyekat apa yang Google perlukan untuk melog masuk anda (Brave Shields atau mod peribadi boleh melakukannya). Matikan perlindungan untuk tapak ini atau log masuk dengan e-mel anda.",
     "error": "Tidak dapat diselesaikan. Semak butiran anda dan cuba lagi."
   },
   "account": {

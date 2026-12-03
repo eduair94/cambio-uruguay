@@ -71,51 +71,60 @@ export async function solveChallenge(
 }
 
 /**
- * El servidor rechazó la prueba (vencida, ya usada, sin resolver): el motivo empieza con «bot-check». ofetch
- * pone en `statusMessage` el texto HTTP («Forbidden», o nada detrás de Cloudflare); el de Nitro viene en
- * `data`. El error que arma el propio navegador («bot-check:unsolved») no trae `data`.
+ * The reason a failed `$fetch` carries: the status text, and the JSON body's `statusMessage` that
+ * h3 also sends — over HTTP/2 there is no status text, so the body is the one that survives.
  */
-export const isBotCheckError = (error: unknown): boolean => {
-  const failure = error as { data?: { statusMessage?: string }; statusMessage?: string } | null
-  return String(failure?.data?.statusMessage ?? failure?.statusMessage ?? '').startsWith(
-    'bot-check'
-  )
+export function requestErrorReasons(error: unknown): string[] {
+  const e = error as {
+    statusMessage?: unknown
+    data?: { statusMessage?: unknown; message?: unknown }
+  } | null
+  return [e?.data?.statusMessage, e?.data?.message, e?.statusMessage]
+    .map(value => (typeof value === 'string' ? value : ''))
+    .filter(Boolean)
 }
 
-export interface PowSession {
-  /** Pide y resuelve un desafío si todavía no hay uno: se llama cuando la persona entra al formulario. */
+/** Whether a failed request was refused by the bot check (`403 bot-check:<motivo>`). */
+export const isBotCheckError = (error: unknown): boolean =>
+  requestErrorReasons(error).some(reason => reason.startsWith('bot-check'))
+
+export interface ProofSession {
+  /** Starts solving a challenge now (on the first focus in the form), if none is in flight. */
   prepare(): void
   /**
-   * Manda con la prueba (la espera si no terminó, y respeta la edad mínima). Si el servidor la rechaza
-   * (la página quedó abierta y venció, o ya se usó) pide otra y reintenta una sola vez.
+   * Sends with a solved proof, waiting out POW_MIN_AGE_MS if the form was quick. A proof the
+   * server refuses (expired or already used: the page stayed open) is replaced once and the
+   * request sent again.
    */
   send<T>(post: (pow: PowSolution) => Promise<T>): Promise<T>
-  /** Descarta la prueba actual: después de un error, la próxima vez se pide otra. */
+  /** Forgets the current proof: the next send asks for a new one. */
   reset(): void
 }
 
 /**
- * La prueba de trabajo de un formulario público, del lado del navegador: la comparten la alerta sin
- * cuenta (components/GuestRateAlert.vue) y «¿Cuánto pagás de seguro?» (components/cars/InsuranceAnswer.vue).
- * `fetchChallenge` es quien pide `/api/pow/challenge`, para que este archivo siga sin depender de Nuxt.
+ * The client side of a form guarded by the proof of work, shared by every public form that uses it
+ * (the guest rate alert, the detailed site review). `fetchChallenge` is the page's own `$fetch` of
+ * /api/pow/challenge, so this file stays free of Nuxt.
  */
-export function createPowSession(
+export function createProofSession(
   fetchChallenge: () => Promise<PowChallenge>,
   signal?: AbortSignal
-): PowSession {
-  type Proof = { solution: Promise<PowSolution | null>; fetchedAt: number }
-  let proof: Proof | null = null
-  const fresh = (): Proof => {
+): ProofSession {
+  let proof: { solution: Promise<PowSolution | null>; fetchedAt: number } | null = null
+  const fresh = () => {
     const fetchedAt = Date.now()
     const solution = fetchChallenge()
       .then(challenge => solveChallenge(challenge, signal))
       .catch(() => null)
     return { solution, fetchedAt }
   }
-  async function attempt<T>(current: Proof, post: (pow: PowSolution) => Promise<T>): Promise<T> {
+  const attempt = async <T>(
+    current: NonNullable<typeof proof>,
+    post: (pow: PowSolution) => Promise<T>
+  ) => {
     const pow = await current.solution
     if (!pow) throw Object.assign(new Error('no proof'), { statusMessage: 'bot-check:unsolved' })
-    // El servidor rechaza una prueba más nueva que POW_MIN_AGE_MS: con margen por el reloj.
+    // The server refuses a proof younger than POW_MIN_AGE_MS: with a margin for the clock.
     const wait = current.fetchedAt + POW_MIN_AGE_MS + 300 - Date.now()
     if (wait > 0) await new Promise(resolve => setTimeout(resolve, wait))
     return post(pow)

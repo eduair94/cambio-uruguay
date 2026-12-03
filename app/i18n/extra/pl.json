@@ -1385,8 +1385,14 @@
     "resetSent": "Wysłaliśmy Ci wiadomość e-mail umożliwiającą zresetowanie hasła.",
     "magicSent": "Wysłaliśmy Ci link do logowania. Sprawdź swoją skrzynkę e-mail.",
     "verifySent": "Konto utworzone. Zweryfikuj swój adres e-mail, aby dokończyć rejestrację.",
-    "tabPassword": "Adres e-mail i hasło",
+    "tabPassword": "Hasło",
     "tabMagic": "Link e-mail",
+    "googlePending": "Łączenie z Google…",
+    "googlePendingHint": "Zakończ w oknie Google. Kiedy wrócisz, będziesz już zalogowany.",
+    "showPassword": "Pokaż hasło",
+    "hidePassword": "Ukryj hasło",
+    "popupBlocked": "Twoja przeglądarka zablokowała okno Google. Zezwól na wyskakujące okienka dla tej witryny i ponownie kliknij „Kontynuuj z Google” lub zaloguj się za pomocą swojego adresu e-mail.",
+    "storageBlocked": "Twoja przeglądarka blokuje dane potrzebne Google do zalogowania (robią to Brave Shields lub tryb prywatny). Wyłącz ochronę dla tej witryny lub zaloguj się za pomocą swojego adresu e-mail.",
     "error": "Nie udało się ukończyć. Sprawdź swoje dane i spróbuj ponownie."
   },
   "account": {

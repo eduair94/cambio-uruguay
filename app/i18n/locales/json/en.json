@@ -1374,8 +1374,14 @@
     "resetSent": "We sent you a password reset email.",
     "magicSent": "We sent you a sign-in link. Check your email.",
     "verifySent": "Account created. Verify your email to finish signing up.",
-    "tabPassword": "Email & password",
+    "tabPassword": "Password",
     "tabMagic": "Email link",
+    "googlePending": "Connecting to Google…",
+    "googlePendingHint": "Finish in the Google window. When you come back, you will already be signed in.",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
+    "popupBlocked": "Your browser blocked the Google window. Allow pop-ups for this site and tap «Continue with Google» again, or sign in with your email.",
+    "storageBlocked": "Your browser blocks what Google needs to sign you in (Brave Shields or private mode do this). Turn the protection off for this site or sign in with your email.",
     "error": "Could not complete. Check your details and try again."
   },
   "account": {

@@ -8,13 +8,21 @@
  * within FEEDBACK_FOLLOW_UP_MINUTES, with what fell short and a comment — so a `micro` row with
  * no reasons is an ordinary one-tap answer, not a broken one.
  *
- * Spanish only, like the survey page: the audience searches in Uruguay.
+ * Spanish only, like the survey page: the audience searches in Uruguay. The question types and the
+ * answer checks are the site's generic ones (utils/surveyAnswers.ts), shared with /opinion-detallada.
  */
+import {
+  oneLine,
+  oneOf,
+  sanitizeSurveyAnswers,
+  someOf,
+  surveyOptionLabel,
+  type SurveyOption,
+  type SurveyQuestion,
+} from './surveyAnswers'
 
-export interface FeedbackOption {
-  value: string
-  label: string
-}
+export type { SurveyQuestion } from './surveyAnswers'
+export type FeedbackOption = SurveyOption
 
 /** Where an answer was given. */
 export const FEEDBACK_KINDS = ['micro', 'box', 'survey'] as const
@@ -67,27 +75,6 @@ export const GOALS: FeedbackOption[] = [
   { value: 'publicar', label: 'Publicar o tasar mi propiedad' },
   { value: 'otro', label: 'Otra cosa' },
 ]
-
-export type SurveyQuestion =
-  | { id: string; kind: 'single'; title: string; hint?: string; options: FeedbackOption[] }
-  | {
-      id: string
-      kind: 'multi'
-      title: string
-      hint?: string
-      options: FeedbackOption[]
-      max?: number
-    }
-  | {
-      id: string
-      kind: 'scale'
-      title: string
-      hint?: string
-      min: number
-      max: number
-      minLabel: string
-      maxLabel: string
-    }
 
 /** Bumped when a question changes, so answers to different wordings are never pooled. */
 export const SURVEY_VERSION = '2026-10'
@@ -157,6 +144,11 @@ export const SURVEY_QUESTIONS: SurveyQuestion[] = [
       { value: 'alertas', label: 'Las alertas (cuándo y cuántas llegan)' },
       { value: 'precios', label: 'Que el precio total sea más claro' },
       { value: 'velocidad', label: 'Que cargue más rápido' },
+      // Added after a tester said the page shows too many options at once and that Google
+      // sign-in failed: the survey had nowhere to record either. Additive, so SURVEY_VERSION (the
+      // key an alert's answer is upserted on) stays.
+      { value: 'simple', label: 'Que sea más simple (menos opciones a la vista)' },
+      { value: 'cuenta', label: 'Iniciar sesión y la cuenta' },
       { value: 'otro', label: 'Otra cosa' },
     ],
   },
@@ -200,30 +192,7 @@ export interface RentalFeedbackRecord {
   clientId: string | null
 }
 
-const text = (value: unknown, max: number): string =>
-  typeof value === 'string' ? value.replace(/\s+/g, ' ').trim().slice(0, max) : ''
-
-const oneOf = (
-  value: unknown,
-  options: readonly FeedbackOption[] | readonly string[]
-): string | null => {
-  const values = options.map(option => (typeof option === 'string' ? option : option.value))
-  return typeof value === 'string' && values.includes(value) ? value : null
-}
-
-const someOf = (
-  value: unknown,
-  options: readonly FeedbackOption[],
-  max = options.length
-): string[] => {
-  if (!Array.isArray(value)) return []
-  const allowed = new Set(options.map(option => option.value))
-  return [
-    ...new Set(
-      value.filter((item): item is string => typeof item === 'string' && allowed.has(item))
-    ),
-  ].slice(0, max)
-}
+const text = oneLine
 
 /** The active filters, as the page's chips label them: what was being looked for, never who looked. */
 export function feedbackFilters(value: unknown): string[] {
@@ -262,32 +231,8 @@ export function sanitizeRentalFeedback(
       ? input.clientId
       : null
 
-  const answers: Record<string, string | string[] | number> = {}
-  if (
-    kind === 'survey' &&
-    input.answers &&
-    typeof input.answers === 'object' &&
-    !Array.isArray(input.answers)
-  ) {
-    const raw = input.answers as Record<string, unknown>
-    for (const question of SURVEY_QUESTIONS) {
-      const value = raw[question.id]
-      if (question.kind === 'single') {
-        const picked = oneOf(value, question.options)
-        if (picked) answers[question.id] = picked
-      } else if (question.kind === 'multi') {
-        const picked = someOf(value, question.options, question.max)
-        if (picked.length) answers[question.id] = picked
-      } else if (
-        typeof value === 'number' &&
-        Number.isInteger(value) &&
-        value >= question.min &&
-        value <= question.max
-      ) {
-        answers[question.id] = value
-      }
-    }
-  }
+  const answers: Record<string, string | string[] | number> =
+    kind === 'survey' ? sanitizeSurveyAnswers(SURVEY_QUESTIONS, input.answers) : {}
 
   const saysSomething =
     !!found || reasons.length > 0 || !!goal || Object.keys(answers).length > 0 || comment.length > 0
@@ -377,5 +322,4 @@ export function rentalSurveyUrl(
   return `${origin.replace(/\/+$/, '')}/opinion-alquileres?${params}`
 }
 
-export const optionLabel = (options: readonly FeedbackOption[], value: string): string =>
-  options.find(option => option.value === value)?.label ?? value
+export const optionLabel = surveyOptionLabel

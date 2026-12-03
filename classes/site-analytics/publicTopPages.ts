@@ -54,6 +54,7 @@ export const PUBLIC_EXCLUDED_PATHS: readonly string[] = Object.freeze([
   "/descuentos-con-tarjeta-uruguay/cerca-de-mi",
   "/ranking-usuarios-charruadevs",
   "/opinion-alquileres",
+  "/opinion-detallada",
   "/opiniones-alquileres",
   "/oportunidades-reddit",
   "/monopatines-electricos-uruguay/comparar",

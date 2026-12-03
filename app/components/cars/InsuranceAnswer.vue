@@ -141,7 +141,7 @@ import {
 import { CAR_DEPARTMENTS } from '~/utils/cars'
 import type { PublicCarListing } from '~/utils/carsPublic'
 import {
-  createPowSession,
+  createProofSession,
   isBotCheckError,
   type PowChallenge,
   type PowSolution,
@@ -208,7 +208,7 @@ onMounted(async () => {
 
 const abort = new AbortController()
 onBeforeUnmount(() => abort.abort())
-const pow = createPowSession(() => $fetch<PowChallenge>('/api/pow/challenge'), abort.signal)
+const pow = createProofSession(() => $fetch<PowChallenge>('/api/pow/challenge'), abort.signal)
 function prepare() {
   if (state.value === 'idle') pow.prepare()
 }

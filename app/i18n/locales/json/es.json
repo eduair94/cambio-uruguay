@@ -1385,8 +1385,14 @@
     "resetSent": "Te enviamos un correo para restablecer la contraseña.",
     "magicSent": "Te enviamos un enlace de acceso. Revisá tu correo.",
     "verifySent": "Cuenta creada. Verificá tu correo para completar el registro.",
-    "tabPassword": "Correo y contraseña",
+    "tabPassword": "Contraseña",
     "tabMagic": "Enlace por correo",
+    "googlePending": "Conectando con Google…",
+    "googlePendingHint": "Terminá en la ventana de Google. Cuando vuelvas, la sesión queda iniciada sola.",
+    "showPassword": "Mostrar contraseña",
+    "hidePassword": "Ocultar contraseña",
+    "popupBlocked": "El navegador bloqueó la ventana de Google. Permití las ventanas emergentes de este sitio y volvé a tocar «Continuar con Google», o entrá con tu correo.",
+    "storageBlocked": "El navegador bloquea lo que Google necesita para iniciar sesión (pasa con Brave Shields o en modo privado). Desactivá la protección para este sitio o entrá con tu correo.",
     "error": "No se pudo completar. Verificá los datos e intentá de nuevo."
   },
   "account": {

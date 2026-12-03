@@ -281,6 +281,8 @@ const NOINDEXED = [
   'offline.vue',
   // La encuesta de alquileres (se llega desde los correos) y su panel privado de respuestas.
   'opinion-alquileres.vue',
+  // La opinión detallada del sitio: se llega por un enlace compartido, noindex.
+  'opinion-detallada.vue',
   'opiniones-alquileres.vue',
   // Index the used-car opportunity list itself; filter combinations opt out.
   'oportunidades-autos-usados-uruguay.vue',

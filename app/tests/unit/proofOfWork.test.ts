@@ -7,7 +7,7 @@ import {
   verifySolution,
 } from '../../server/utils/proofOfWork'
 import {
-  createPowSession,
+  createProofSession,
   isBotCheckError,
   POW_MIN_AGE_MS,
   POW_TTL_MS,
@@ -92,7 +92,7 @@ describe('sesión de prueba de trabajo del formulario', () => {
 
   it('espera la edad mínima, manda la prueba resuelta y, si el servidor la rechaza, pide otra una vez', async () => {
     const challenge = vi.fn(async () => createChallenge(key, Date.now(), 200))
-    const session = createPowSession(challenge)
+    const session = createProofSession(challenge)
     session.prepare()
     session.prepare()
     expect(challenge).toHaveBeenCalledTimes(1)
@@ -114,7 +114,9 @@ describe('sesión de prueba de trabajo del formulario', () => {
     const post = vi.fn(async () => {
       throw Object.assign(new Error('x'), { statusCode: 500 })
     })
-    await expect(createPowSession(challenge).send(post)).rejects.toMatchObject({ statusCode: 500 })
+    await expect(createProofSession(challenge).send(post)).rejects.toMatchObject({
+      statusCode: 500,
+    })
     expect(post).toHaveBeenCalledTimes(1)
     expect(challenge).toHaveBeenCalledTimes(1)
   }, 10_000)
@@ -123,7 +125,7 @@ describe('sesión de prueba de trabajo del formulario', () => {
     const challenge = vi.fn(async () => {
       throw new Error('sin red')
     })
-    const session = createPowSession(challenge)
+    const session = createProofSession(challenge)
     const post = vi.fn()
     const error = await session.send(post).catch(e => e)
     expect(isBotCheckError(error)).toBe(true)
