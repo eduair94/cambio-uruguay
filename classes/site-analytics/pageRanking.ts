@@ -36,6 +36,8 @@ import type { AnalyticsWindows } from "./refresh";
 
 /** Filas que guarda el snapshot, por base. Las que están en el foco entran aunque queden afuera. */
 export const MAX_PAGES = 600;
+/** Tope de `guideOrder`: muy por encima del catálogo de guías, y acota el documento si GA4 trae basura. */
+export const MAX_GUIDE_ORDER = 500;
 /** Familias que guarda el snapshot. La cola larga de `bucketOf` son cientos de rutas sueltas. */
 export const MAX_FAMILIES = 120;
 /** Ítems por grupo de "dónde enfocarse". Más que eso no se lee. */
@@ -454,6 +456,13 @@ export interface PageRankingSnapshot {
   pages: PageRankRow[];
   families: FamilyRankRow[];
   focus: FocusItem[];
+  /**
+   * Slugs de `/guias/<slug>` con vistas uruguayas en la ventana, de la más vista a la menos. Sale
+   * de TODAS las páginas, antes del recorte a `MAX_PAGES`: la cola de guías no entra entre las 600
+   * (medido el 2026-12-02: 55 de 136). Es el orden «más leídas» de /guias, y sólo el orden.
+   * Opcional porque los documentos guardados antes del 2026-12-03 no lo traen.
+   */
+  guideOrder?: string[];
 }
 
 /** Las cuatro semanas de la ventana, la más vieja primero. La última termina donde termina la ventana. */
@@ -668,6 +677,23 @@ function familiesOf(rows: PageRankRow[]): FamilyRankRow[] {
     .slice(0, MAX_FAMILIES);
 }
 
+const GUIDE_PATH = /^\/guias\/([a-z0-9]+(?:-[a-z0-9]+)*)$/;
+
+/**
+ * El orden «más leídas» de las guías: por vistas de los 28 días (lo que el lector entiende por
+ * "la más leída del mes"), después por base semanal y por slug. Sólo `/guias/<slug>` en español:
+ * un espejo `/en/guias/…` es otra ruta. No valida contra el catálogo (vive en el app): una URL
+ * rota con visitas entra, y el app la ignora porque no es una guía.
+ */
+export function guideOrderOf(rows: readonly Pick<PageRankRow, "path" | "views" | "base">[]): string[] {
+  return rows
+    .map((r) => ({ slug: GUIDE_PATH.exec(r.path)?.[1], views: r.views, base: r.base }))
+    .filter((r): r is { slug: string; views: number; base: number } => !!r.slug && r.views > 0)
+    .sort((a, b) => b.views - a.views || b.base - a.base || a.slug.localeCompare(b.slug))
+    .slice(0, MAX_GUIDE_ORDER)
+    .map((r) => r.slug);
+}
+
 export interface BuildPageRankingContext {
   asOf: string;
   timezone: string;
@@ -829,6 +855,7 @@ export function buildPageRanking(
     pages: all.filter((r, i) => i < MAX_PAGES || inFocus.has(r.path)),
     families: familiesOf(all),
     focus,
+    guideOrder: guideOrderOf(all),
   };
 }
 

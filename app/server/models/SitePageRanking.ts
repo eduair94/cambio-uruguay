@@ -19,6 +19,7 @@ const SitePageRankingSchema = new Schema(
     pages: { type: [Schema.Types.Mixed], default: [] },
     families: { type: [Schema.Types.Mixed], default: [] },
     focus: { type: [Schema.Types.Mixed], default: [] },
+    guideOrder: { type: [String], default: [] },
   },
   { timestamps: true }
 )

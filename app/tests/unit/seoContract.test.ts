@@ -260,6 +260,7 @@ const NOINDEXED = [
   // estructurados desde el campo y no a mano lo mide `guideConsolidation.test.ts`, que es lo que
   // cubre el hueco de sacarla de `OWES_OWN_SEO`.
   'guias/[slug].vue',
+  'guias/index.vue',
   // Agency pages exclude empty/error states, thin profiles and filtered directory copies.
   'inmobiliarias-uruguay/[key].vue',
   'inmobiliarias-uruguay/index.vue',
