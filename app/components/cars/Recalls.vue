@@ -20,7 +20,6 @@
       v-for="recall in shown"
       :key="recall.url"
       type="warning"
-      variant="outlined"
       density="comfortable"
       class="mb-2"
     >

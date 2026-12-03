@@ -120,7 +120,6 @@
         <VAlert
           v-if="query.fuel.includes('hibrido')"
           type="info"
-          variant="outlined"
           class="mb-4"
           data-testid="cars-hybrid-insurance"
         >
