@@ -54,6 +54,11 @@ describe('encabezado de los popups', () => {
     expect(Object.keys(KEEP).filter(name => !names.has(name))).toEqual([])
   })
 
+  it('el título no dibuja un recuadro de foco: la regla va fuera de la capa, como la que tapa', () => {
+    const css = readFileSync(join(APP, 'assets/css/dialogs.css'), 'utf8')
+    expect(css.slice(0, css.indexOf('@layer'))).toContain('.cu-dialog-header h2:focus-visible {')
+  })
+
   it('el tono existe en los dos temas y sale del azul de acción', () => {
     const css = readFileSync(join(APP, 'assets/css/dialogs.css'), 'utf8')
     for (const theme of ['light', 'dark'])

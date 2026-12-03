@@ -31,6 +31,8 @@ export interface CompareRow {
   best: number[]
   /** Cómo se llama ser el mejor en esta fila («Menor precio»); sin esto, «Mejor». */
   bestLabel?: string
+  /** Lo que vale para todas las columnas de la fila: se dice una vez, debajo del rótulo. */
+  note?: string
   /** El título del grupo al que pertenece; las filas de un grupo van seguidas. */
   group?: string
 }

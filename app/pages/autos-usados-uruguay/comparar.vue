@@ -411,7 +411,8 @@ const columns = computed(() =>
   entries.value.map(({ car, stale }) => ({
     key: car.key,
     name: car.title,
-    detail: `${car.year} · ${formatCarPrice(car)}${stale ? ` · ${t('stale')}` : ''}`,
+    // «US$» y su número no se separan al cortar el renglón.
+    detail: `${car.year} · ${formatCarPrice(car).replaceAll(' ', '\u00A0')}${stale ? ` · ${t('stale')}` : ''}`,
     image: car.picture,
     to: localePath(carPath(car.key)),
   }))
