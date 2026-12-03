@@ -76,6 +76,26 @@
         <span class="car-card__kml-value">{{ fuelEconomy }}</span>
         <span v-if="car.fuelEconomy?.basis !== 'advert'" class="car-card__kml-note">estimado</span>
       </p>
+      <!-- Latin NCAP, sólo con un único ensayo que aplica; con versiones el detalle queda en la vista rápida. -->
+      <p v-if="safetyLine" class="car-card__safety" data-testid="car-safety-line">
+        <span class="car-card__kml-label">{{ safetyCardLabel(safetyLine) }}</span>
+        <span class="car-card__safety-row" aria-hidden="true">
+          <VIcon size="16">mdi-shield-check-outline</VIcon>
+          <template v-if="safetyLine.kind === 'single'">
+            <CarsStars decorative :value="safetyLine.stars" :size="13" />
+            <b>{{ safetyLine.stars }}/5</b>
+            <span class="car-card__safety-source">Latin NCAP {{ safetyLine.year }}</span>
+          </template>
+          <span v-else class="car-card__safety-source">Latin NCAP {{ safetyLine.year }}</span>
+        </span>
+        <!-- Protocolos 2010 y 2016: adulto y niño, una estrella por nota para que entre en un renglón. -->
+        <span v-if="safetyLine.kind === 'split'" class="car-card__safety-row" aria-hidden="true">
+          adulto <b>{{ safetyLine.adult }}</b>
+          <VIcon size="13" class="car-card__safety-star">mdi-star</VIcon>
+          · niño <b>{{ safetyLine.child }}</b>
+          <VIcon size="13" class="car-card__safety-star">mdi-star</VIcon>
+        </span>
+      </p>
       <p v-if="place" class="car-card__place">{{ place }}</p>
       <p class="car-card__source">
         {{ car.sourceName }}<template v-if="car.hasContact"> · con teléfono</template>
@@ -109,6 +129,7 @@ import {
 } from '~/utils/cars'
 import { CAR_COST_DEFAULT, type CarCostPreference } from '~/utils/carOwnership'
 import type { PublicCarListing } from '~/utils/carsPublic'
+import { safetyCardLabel, safetyCardLine } from '~/utils/carSafety'
 
 const props = withDefaults(
   defineProps<{
@@ -132,6 +153,7 @@ function onPhotoClick(event: MouseEvent, href: string) {
   else void router.push(href)
 }
 const listedNote = computed(() => carListedPriceNote(props.car))
+const safetyLine = computed(() => safetyCardLine(props.car.safety))
 // km/L o L/100 km, lo que la persona eligió en la vista rápida o en la ficha.
 const { unit: economyUnit } = useCarEconomyUnit()
 const fuelEconomy = computed(() => formatCarFuelEconomy(props.car.fuelEconomy, economyUnit.value))
@@ -348,6 +370,27 @@ const place = computed(() =>
   font-weight: 400;
   opacity: 0.8;
   flex: 0 0 auto;
+}
+/* La línea de Latin NCAP: como la de consumo; con el protocolo viejo, un segundo renglón. */
+.car-card__safety {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
+}
+.car-card__safety-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+.car-card__safety-source {
+  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
+}
+/* El ámbar de las estrellas (components/cars/Stars.vue), hacia la tinta de la superficie. */
+.car-card__safety-star {
+  color: color-mix(in srgb, #ff8f00 75%, rgb(var(--v-theme-on-surface)));
 }
 .car-card__listed {
   margin: 0;

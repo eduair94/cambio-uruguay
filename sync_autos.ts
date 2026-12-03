@@ -8,6 +8,7 @@ import { guideKey, type CarGuideEntry } from "./classes/autos/catalog/guide";
 import { attachReferences, dedupeAcrossSources, referenceMedians, sourceCoverage } from "./classes/autos/dedupe";
 import { attachBodyType } from "./classes/autos/bodyType";
 import { attachDimensions } from "./classes/autos/dimensions";
+import { attachSafety } from "./classes/autos/ncap";
 import { attachModelFuel } from "./classes/autos/modelFuel";
 import { dropImpossibleYears } from "./classes/autos/modelYears";
 import { dropImplausiblePrices, priceDropSummary } from "./classes/autos/priceSanity";
@@ -33,7 +34,7 @@ import { harvestWebSource, sourceEnabled, WEB_SOURCES } from "./classes/autos/so
 import type { WebCarContext } from "./classes/autos/sources/common";
 import { harvestMercadoLibreCars } from "./classes/autos/sources/mercadolibre";
 import {
-  collapseRefusal, loadCatalogMeta, loadContactOptOuts, loadCostClaims, loadDealerContacts, loadGuideEntries, loadHarvestMeta, loadOpportunityStats, loadPastCarsWithCosts,
+  collapseRefusal, loadCatalogMeta, loadContactOptOuts, loadCostClaims, loadDealerContacts, loadGuideEntries, loadHarvestMeta, loadNcapSnapshot, loadOpportunityStats, loadPastCarsWithCosts,
   loadRetiredCarSpans, loadSourceMetas, loadStoredCars,
   loadVocabularies, mergeVocabularies, publishCarCatalog, publishCarContacts, publishCarMarkets, saveCarDetails, saveCarHarvest,
   loadCarPartsRecords, saveCarAdvisorSnapshot, saveCarOpportunitySnapshot, saveCarReportSnapshot, saveCarRiskSnapshot, saveCostClaims, saveDealerContacts, saveFbWanted, saveHarvestMeta, saveRefusal,
@@ -178,6 +179,8 @@ async function main(): Promise<void> {
   };
   const dictionary = buildCarDictionary(stored.map(doc => doc.listing), vocabularies, mlVocabularies);
   const guide: Map<string, CarGuideEntry> = dryRun ? new Map() : await loadGuideEntries();
+  // Las estrellas de Latin NCAP: el listado lo lee una vez por semana sync_autos_ncap.ts.
+  const ncap = dryRun ? null : await loadNcapSnapshot().catch(() => null);
   const sourceResults: CarSourceResult[] = [];
   let dealerRecords: DealerContactRecord[] = [];
   if (!analyzeOnly && !fast) {
@@ -251,7 +254,7 @@ async function main(): Promise<void> {
     if (years.dropped.length)
       console.log(`[autos] años imposibles para el modelo: ${years.dropped.length} retirados (${years.dropped.slice(0, 10).map(c => `${c.key} ${c.year}`).join(" | ")})`);
     // The model's fuel goes first: it can put an electric car in its EV cohort (./classes/autos/modelFuel.ts).
-    const enriched = attachDimensions(attachBodyType(attachFuelEconomy(attachReferences(attachModelFuel(years.kept), guide))));
+    const enriched = attachSafety(attachDimensions(attachBodyType(attachFuelEconomy(attachReferences(attachModelFuel(years.kept), guide)))), ncap);
     // Un repuesto publicado en la categoría de autos tiene precio de repuesto, así que ninguna banda
     // de precios lo va a agarrar: se va por lo que dice ser (classes/autos/sources/common.ts).
     const parts = enriched.filter(listing => IS_A_PART.test(fold(listing.title).trim()));

@@ -135,6 +135,7 @@ export function carAppraisalSubject(
     doors: null,
     color: null,
     dimensions: null,
+    safety: null,
     engine: version?.engine ?? null,
     trim: version?.trim ?? null,
     department: null,

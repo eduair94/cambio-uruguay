@@ -574,6 +574,17 @@ module.exports = {
       log_date_format: "YYYY-MM-DD HH:mm Z",
     },
     {
+      // Latin NCAP's public results list (one page, ~200 crash tests), read weekly: sync_autos.ts
+      // matches it to each advert and publishes only stars, test year and the link. Monday 05:23,
+      // well before the daily currency-autos run (07:43) that publishes it.
+      name: "currency-autos-ncap",
+      autorestart: false,
+      exec_mode: "fork",
+      script: "dist/sync_autos_ncap.js",
+      cron_restart: "23 5 * * 1",
+      log_date_format: "YYYY-MM-DD HH:mm Z",
+    },
+    {
       // The model explained on every advert page: its Wikipedia summary and up to four YouTube
       // reviews verified through YouTube's own oEmbed (classes/autos/modelInfo/). 40 models a run,
       // refreshed monthly; one or two grounded Gemini calls per model (up to 80 a run), far from the
