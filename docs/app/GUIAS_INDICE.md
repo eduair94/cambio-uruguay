@@ -40,6 +40,9 @@ Medido el 2/12/2026 sobre la página publicada y 28 días de visitas uruguayas:
 - **URL**: `?tema=`, `?q=` y `?orden=recientes` reproducen el estado. Toda URL con filtro va
   `noindex, follow` y la canónica es `/guias`. Las 166 guías siguen enlazadas en el HTML del
   servidor del índice sin filtros, y el JSON-LD `ItemList` sigue ese mismo orden.
+- **Caché de borde**: el índice se guarda una hora (`s-maxage=3600` en `nuxt.config.ts`), no las
+  24 h de las guías: su orden cambia una vez por día y la copia que el borde guardó justo después
+  de un deploy, antes de que existiera el orden, se quedó mostrando la lista por fecha.
 - **Lógica pura** en `app/utils/guideIndex.ts` (filtrar, ordenar, agrupar por mes, leer y escribir
   la query, validar el orden).
 
