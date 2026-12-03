@@ -46,7 +46,8 @@ export function parsePr(text) {
   if (typeof pr.title !== "string" || !/^(feat|fix|perf|refactor|docs)(\([^)]+\))?: \S/.test(pr.title)) throw new Error("pr.json: `title` no sigue `tipo(área): texto`");
   if (typeof pr.body !== "string" || pr.body.trim().length < 80) throw new Error("pr.json: `body` vacío o demasiado corto");
   const routes = Array.isArray(pr.routes) ? pr.routes.filter((r) => typeof r === "string" && /^\/\S*$/.test(r)) : [];
-  return { title: pr.title.slice(0, 200), body: pr.body, routes };
+  const replaces = Array.isArray(pr.replaces) ? pr.replaces.filter((n) => Number.isInteger(n) && n > 0) : [];
+  return { title: pr.title.slice(0, 200), body: pr.body, routes, replaces };
 }
 
 /** Cortes que se reintentan; un 4xx de GitHub es una respuesta y no entra. */
@@ -68,3 +69,10 @@ export function missingModes(history, day) {
     .map((entry) => entry.mode);
   return MODES.filter((mode) => !done.includes(mode));
 }
+
+/** El encargo vencido más viejo de `puntuales/` (`2026-12-10-tributos.md`), o nada. */
+export const dueErrand = (files, day) =>
+  files
+    .filter((file) => /^\d{4}-\d{2}-\d{2}-[\w-]+\.md$/.test(file) && file.slice(0, 10) <= day)
+    .sort()
+    .at(0);

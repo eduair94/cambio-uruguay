@@ -1,7 +1,7 @@
 import fs from "fs";
 import path from "path";
 import { describe, expect, it } from "vitest";
-import { BRANCH_PREFIX, branchFor, decide, isTransientNetwork, missingModes, parsePr, protectedTouched, type PullRequest } from "../../scripts/agente-diario/logic.mjs";
+import { BRANCH_PREFIX, branchFor, decide, dueErrand, isTransientNetwork, missingModes, parsePr, protectedTouched, type PullRequest } from "../../scripts/agente-diario/logic.mjs";
 
 const NOW = Date.parse("2026-12-03T16:00:00Z");
 const pr = (over: Partial<PullRequest> = {}): PullRequest => ({
@@ -64,6 +64,12 @@ it("vigilar nombra la corrida que hoy no terminó: un error o un PR viejo drenad
   ];
   expect(missingModes(`${history.map((entry) => JSON.stringify(entry)).join("\n")}\n`, "2026-12-03")).toEqual(["pagina"]);
   expect(missingModes("", "2026-12-03")).toEqual(["pagina", "mejora"]);
+});
+
+it("toma el encargo vencido más viejo y deja quietos los que no llegaron", () => {
+  const files = ["hechos", "2026-12-20-autos.md", "2026-12-03-portada.md", "2026-12-10-tributos.md", "notas.md"];
+  expect(dueErrand(files, "2026-12-12")).toBe("2026-12-03-portada.md");
+  expect(dueErrand(files, "2026-12-02")).toBeUndefined();
 });
 
 describe("la compuerta de CI", () => {

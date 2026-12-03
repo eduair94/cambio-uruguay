@@ -16,7 +16,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { promisify } from "node:util";
-import { BRANCH_PREFIX, branchFor, decide, failingChecks, isTransientNetwork, missingModes, parsePr, protectedTouched } from "./logic.mjs";
+import { BRANCH_PREFIX, branchFor, decide, dueErrand, failingChecks, isTransientNetwork, missingModes, parsePr, protectedTouched } from "./logic.mjs";
 
 const run = promisify(execFile);
 const HOME = process.env.AGENTE_HOME || "C:/Servidor/Agentes";
@@ -24,6 +24,8 @@ const REPO_DIR = path.join(HOME, "cambio-uruguay");
 const CONTEXT = path.join(HOME, "contexto");
 const LOGS = path.join(HOME, "logs");
 const STATE = path.join(HOME, "estado.json");
+/** Encargos con fecha (`2026-12-10-tributos.md`): la corrida `mejora` toma el vencido en vez de elegir. */
+const ERRANDS = path.join(HOME, "puntuales");
 const HISTORY = path.join(HOME, "corridas.jsonl");
 const REPO = "eduair94/cambio-uruguay";
 const SITE = "https://cambio-uruguay.com";
@@ -210,7 +212,11 @@ async function giveUp(state, pr, why) {
 
 /** Final de un PR: queda en el historial, se avisa y el agente sabe si le queda trabajo. */
 async function finish(state, entry, message) {
-  record({ mode: state.mode, ...(state.drained && { drained: true }), ...entry });
+  record({ mode: state.mode, ...(state.drained && { drained: true }), ...(state.errand && { errand: state.errand }), ...entry });
+  if (state.errand) {
+    fs.mkdirSync(path.join(ERRANDS, "hechos"), { recursive: true });
+    fs.renameSync(path.join(ERRANDS, state.errand), path.join(ERRANDS, "hechos", state.errand));
+  }
   clearState();
   await notify(message);
   if (state.drained) return answer("SEGUIR", `el PR anterior terminó; llamá otra vez a preparar --modo=${state.mode}`);
@@ -246,6 +252,7 @@ async function follow(initial) {
     if (action === "merged") {
       const problems = await productionProblems(state, pr);
       if (problems) {
+        for (const old of state.replaces ?? []) await gh("pr", "close", String(old), "--repo", REPO, "--comment", `Reemplazado por #${pr.number}, que ya está en main.`);
         const entry = { pr: pr.number, title: pr.title, routes: state.routes, result: problems.length ? "mergeado-con-problemas" : "mergeado", problems };
         return finish(state, entry, problems.length ? `#${pr.number} mergeado, pero: ${problems.join("; ")}` : `#${pr.number} en producción: ${pr.title}`);
       }
@@ -298,8 +305,10 @@ async function prepare() {
   await checkoutClean(branch, "origin/main");
   if (!(await requireInstalled())) return undefined;
   await buildContext();
-  saveState({ mode: MODE, branch, routes: [], fixes: 0, since: Date.now() });
-  return answer("TRABAJAR", `rama ${branch}, contexto en ${CONTEXT}. Seguí prompt.md`);
+  const errand = MODE === "mejora" && fs.existsSync(ERRANDS) ? dueErrand(fs.readdirSync(ERRANDS), DAY) : undefined;
+  if (errand) fs.copyFileSync(path.join(ERRANDS, errand), path.join(CONTEXT, "encargo.md"));
+  saveState({ mode: MODE, branch, routes: [], fixes: 0, since: Date.now(), errand });
+  return answer("TRABAJAR", `rama ${branch}, contexto en ${CONTEXT}. ${errand ? "Hoy hay un ENCARGO: encargo.md" : "Seguí prompt.md"}`);
 }
 
 /** Lo que el agente dejó, o por qué no se puede publicar. */
@@ -322,7 +331,7 @@ async function openPr(state) {
   });
   const [{ number }] = await ghJson("pr", "list", "--repo", REPO, "--head", state.branch, "--state", "open", "--json", "number");
   log(`abierto #${number}`);
-  const opened = { ...state, pr: number, routes: pr.routes, since: Date.now() };
+  const opened = { ...state, pr: number, routes: pr.routes, replaces: pr.replaces, since: Date.now() };
   saveState(opened);
   return follow(opened);
 }
