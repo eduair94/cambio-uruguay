@@ -11,6 +11,7 @@ import {
   PUBLIC_GUIDES,
   PUBLIC_PAGES,
   PUBLIC_RISING,
+  publicGuideOrder,
   publicTopPagesIsThin,
 } from "../../classes/site-analytics/publicTopPages";
 
@@ -296,5 +297,27 @@ describe("buildPublicTopPages", () => {
     const empty = ranking(many(12));
     empty.totals.viewsUy = 0;
     expect(publicTopPagesIsThin(buildPublicTopPages(empty))).toBe(true);
+  });
+});
+
+describe("guideOrder: el orden «más leídas» de /guias", () => {
+  it("publica sólo slugs, sin repetir y en el orden recibido", () => {
+    expect(publicGuideOrder(["b-guia", "a-guia", "b-guia", "/guias/x", 3, "Con Mayúscula", "", null])).toEqual([
+      "b-guia",
+      "a-guia",
+    ]);
+    expect(publicGuideOrder(undefined)).toEqual([]);
+    expect(publicGuideOrder("a-guia")).toEqual([]);
+  });
+
+  it("el documento lleva el orden y ninguna cifra por guía", () => {
+    const base = ranking([row("/", [382, 415, 247, 232]), row("/guias/a-guia", [1, 2, 3, 4])]);
+    const doc = buildPublicTopPages({ ...base, guideOrder: ["b-guia", "a-guia"] });
+    expect(doc.guideOrder).toEqual(["b-guia", "a-guia"]);
+    expect(doc.guideOrder.every((slug) => typeof slug === "string")).toBe(true);
+  });
+
+  it("un ranking guardado antes del campo publica la lista vacía", () => {
+    expect(buildPublicTopPages(ranking([row("/", [382, 415, 247, 232])])).guideOrder).toEqual([]);
   });
 });

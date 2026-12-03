@@ -64,6 +64,8 @@ export interface TopPagesSnapshot {
   topics: TopTopicRow[]
   /** Las páginas de contenido más visitadas (desde 2026-09-30; ausente en documentos viejos). */
   guides?: TopPageRow[]
+  /** Slugs de las guías, de la más leída a la menos (desde 2026-12-03). Sólo el orden. */
+  guideOrder?: string[]
 }
 
 export interface Topic {
