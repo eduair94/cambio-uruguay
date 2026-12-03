@@ -1057,3 +1057,5 @@ público sin captcha (`classes/autos/care/electric.ts`), 530 versiones eléctric
 eléctrico muestra el rango de las versiones de su modelo, rotulado como homologación del 0 km. No se usa
 para la cuenta mensual: el rendimiento viene redondeado a un entero. Los autos a combustión del registro
 tampoco: son 0 km en ciclo de homologación, y el consumo que declaran los vendedores es más real.
+«E-tron» e «Ioniq» no publican autonomía: Mercado Libre junta ahí autos distintos y el rango entre ellos no es
+el de ninguno (`ELECTRIC_UMBRELLA_MODELS`).

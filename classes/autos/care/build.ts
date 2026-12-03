@@ -1,7 +1,7 @@
 // Lo que hay que saber de cada modelo antes de comprarlo: campañas de retiro, service y correa. Un
 // documento por modelo en `carcares` (pública), que la ficha y la página del modelo leen tal cual.
 import { RECALLS_BASE, isCarRecall, recallModels, type CareModel, type RecallNotice } from "./recalls";
-import type { CareElectric } from "./electric";
+import { ELECTRIC_UMBRELLA_MODELS, type CareElectric } from "./electric";
 import type { CareService } from "./services";
 
 export interface CarRecall {
@@ -59,7 +59,8 @@ export function buildCareRecords(
       updatedAt,
       service: sources.pack.get(model.marketSlug) ?? null,
       belt: sources.belt.get(model.marketSlug) ?? null,
-      electric: sources.electric.get(model.marketSlug) ?? null,
+      // Acá y no al leer: URSEA se relee los domingos y los demás días viene lo guardado.
+      electric: ELECTRIC_UMBRELLA_MODELS.has(model.marketSlug) ? null : sources.electric.get(model.marketSlug) ?? null,
       recalls: (recalls.get(model.marketSlug) ?? [])
         .sort((a, b) => String(b.publishedAt).localeCompare(String(a.publishedAt)))
         .map(publicRecall),

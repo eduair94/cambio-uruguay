@@ -26,9 +26,11 @@
       <p class="font-weight-bold mb-1">
         {{ recall.failure ? capitalized(recall.failure) : recall.title }}
       </p>
-      <p v-if="recall.defect" class="text-body-2 mb-1">{{ recall.defect }}</p>
+      <p v-if="recall.defect" class="text-body-2 mb-1">{{ capitalized(recall.defect) }}</p>
       <p class="text-body-2 mb-0">
-        <template v-if="carRecallScope(recall)">{{ carRecallScope(recall) }}. </template>
+        <template v-if="carRecallScope(recall)"
+          >{{ capitalized(carRecallScope(recall)) }}.
+        </template>
         <a :href="recall.url" v-bind="NEW_TAB">{{ source(recall) }}</a>
       </p>
     </VAlert>
