@@ -1266,6 +1266,7 @@ function clearNeighborhoods() {
   grid-column: 1 / -1;
 }
 .rental-search .rental-search__primary {
+  margin-top: 0;
   border-top: 0;
 }
 .rental-search__groups {
@@ -1378,11 +1379,14 @@ function clearNeighborhoods() {
   align-items: center;
   gap: 4px 24px;
 }
+/* Más aire arriba del título de cada grupo (32) que abajo (20): estaba al revés (20 y 32) y el
+   título parecía cerrar el grupo anterior en vez de abrir el suyo. Abajo suma el margen de 12 del
+   legend y el relleno de 8. */
 fieldset {
   border: 0;
   border-top: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
-  padding: 20px 0 8px;
-  margin: 12px 0 0;
+  padding: 8px 0;
+  margin: 24px 0 0;
   min-width: 0;
 }
 legend {
@@ -1401,11 +1405,12 @@ legend {
   border-radius: 0;
 }
 .rental-search--dialog .rental-search__scroll {
-  padding: 14px 16px 16px;
+  padding: 16px;
 }
+/* El mismo orden en el cajón, más apretado: 24 arriba del título, 16 abajo. */
 .rental-search--dialog fieldset {
-  padding-top: 14px;
-  margin-top: 8px;
+  padding-top: 4px;
+  margin-top: 16px;
 }
 .rental-search--dialog .rental-search__footer {
   padding-top: 8px;
@@ -1455,6 +1460,14 @@ legend {
 .rental-search :deep(.v-selection-control) {
   min-height: 44px;
 }
+/* El cuadrado del ícono arranca 5 px adentro de su caja: -4 lo alinea con el borde de los campos. */
+.rental-search :deep(.v-checkbox) {
+  margin-inline-start: -4px;
+}
+/* El cuadrado queda a 16 del campo de arriba, como un campo del otro. */
+.rental-search__fields + .v-checkbox {
+  margin-top: 4px;
+}
 .rental-search :deep(.v-autocomplete .v-field input) {
   /* Keep the search row stable when a tap moves focus to the next filter. */
   min-width: 64px;
@@ -1493,7 +1506,13 @@ legend {
   min-height: 48px;
 }
 .rental-search--sidebar .rental-search__footer {
-  padding: 12px;
+  /* 16 a los costados, como los campos: con 12 el botón se pasaba 4 px del borde de la columna. */
+  padding: 12px 16px;
+}
+/* Con 16 a los costados «Buscar alquileres» necesita 174 px y en la columna de 304 le quedan 173:
+   partía en dos renglones por menos de un píxel. 12 de relleno propio le deja 8 de margen. */
+.rental-search--sidebar .rental-search__footer > .v-btn:last-child {
+  padding-inline: 12px;
 }
 .rental-search__error {
   grid-column: 1 / -1;
