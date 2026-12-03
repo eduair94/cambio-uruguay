@@ -105,12 +105,12 @@ describe("buildCareRecords", () => {
   it("un nombre que junta varios autos no publica autonomía", () => {
     const electric = { minKwh: 80, maxKwh: 106, minKm: 580, maxKm: 835, versions: 28, readAt: "2026-12-03" };
     const both = new Map([["audi-e-tron", electric], ["tesla-model-3", electric]]);
-    const records = buildCareRecords([model("audi-e-tron", "Audi", "E-tron"), model("tesla-model-3", "Tesla", "Model 3")], [], { pack: new Map(), belt: new Map(), electric: both }, "2026-12-03");
+    const records = buildCareRecords([model("audi-e-tron", "Audi", "E-tron"), model("tesla-model-3", "Tesla", "Model 3")], [], { pack: new Map(), belt: new Map(), electric: both, official: new Map() }, "2026-12-03");
     expect(records.map(record => record.marketSlug)).toEqual(["tesla-model-3"]);
   });
   it("un documento por modelo que tenga algo que decir, con la campaña más nueva primero", () => {
     const notice = parseRecallNotice(KICKS, { path: "/a", title: "Alerta/Recall Automóvil Nissan modelo Kicks" }, NOW)!;
-    const records = buildCareRecords(MODELS, [notice, { ...notice, path: "/b", publishedAt: "2024-01-01" }], { pack: new Map(), belt: new Map(), electric: new Map() }, "2026-12-03");
+    const records = buildCareRecords(MODELS, [notice, { ...notice, path: "/b", publishedAt: "2024-01-01" }], { pack: new Map(), belt: new Map(), electric: new Map(), official: new Map() }, "2026-12-03");
     expect(records.map(record => record.marketSlug).sort()).toEqual(["nissan-kicks", "nissan-versa"]);
     expect(records.find(record => record.marketSlug === "nissan-kicks")!.recalls.map(recall => recall.url)).toEqual(["https://www.gub.uy/b", "https://www.gub.uy/a"]);
   });

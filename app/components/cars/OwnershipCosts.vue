@@ -11,7 +11,7 @@
     price-label="el precio del aviso"
     :price-text="formatCarUsd(car.priceUsd)"
     :energy-unit="costs.fuel === 'electrico' ? 'kWh' : 'L'"
-    :covers="covers"
+    :insurance="insurance"
     :preference="preference"
     class="car-costs"
     data-testid="car-ownership-costs"
@@ -32,6 +32,30 @@
           }}</a
           >, taller independiente, leído el {{ formatCarDate(care.service.readAt) }}; cada
           {{ km(CAR_SERVICE_EVERY_KM) }} km.
+        </span>
+      </li>
+      <li v-if="care?.official && official && officialPrice" data-testid="car-next-official">
+        <VIcon icon="mdi-shield-check-outline" size="20" aria-hidden="true" />
+        <span class="car-next__what">Service oficial de los {{ km(official.atKm) }} km</span>
+        <strong class="car-next__official">
+          {{ officialPrice.usd }}
+          <span v-if="officialPrice.uyu" class="car-next__uyu">({{ officialPrice.uyu }})</span>
+        </strong>
+        <span class="car-next__why">
+          <template v-if="official.atKm !== nextService?.atKm || !care.service"
+            >Le faltan {{ km(official.inKm) }} km. </template
+          >Lista de
+          <a :href="care.official.url" target="_blank" rel="noopener nofollow">{{
+            care.official.brand
+          }}</a>
+          en dólares con IVA, leída el {{ formatCarDate(care.official.readAt)
+          }}<template v-if="(car.km ?? 0) >= official.cycleKm"
+            >; la lista llega a los {{ km(official.cycleKm) }} km y vuelve a empezar</template
+          >. Precio sugerido en la red oficial, sin piezas de desgaste<template
+            v-if="care.official.brand !== 'BYD'"
+          >
+            ni aceite de caja automática</template
+          >.
         </span>
       </li>
       <li v-if="care?.belt" data-testid="car-next-belt">
@@ -79,6 +103,8 @@
 import {
   CAR_SERVICE_EVERY_KM,
   carNextService,
+  carOfficialNext,
+  carOfficialPrice,
   type PublicCarCare,
   type PublicCarService,
 } from '~/utils/carCare'
@@ -89,7 +115,7 @@ import type { PublicCarListing } from '~/utils/carsPublic'
 import { PATENTE_CALCULATOR_PATH, patenteAmounts } from '~/utils/patenteCalculator'
 import {
   carCostItems,
-  carCoverOptions,
+  carInsuranceChoices,
   type CarCostChoice,
   type VehicleCostOptions,
 } from '~/utils/vehicleCosts'
@@ -103,9 +129,20 @@ const props = defineProps<{
 
 const localePath = useLocalePath()
 const build = (options: VehicleCostOptions) => carCostItems(props.costs, options)
-const covers = computed(() => carCoverOptions(props.costs))
+const insurance = computed(() => carInsuranceChoices(props.costs))
 const patente = computed(() => patenteAmounts(props.costs.patenteUyu))
 const nextService = computed(() => carNextService(props.car.km))
+/** El próximo de la lista del representante: eléctricas y de combustión, cada una con la suya. */
+const official = computed(() =>
+  carOfficialNext(props.care?.official, {
+    km: props.car.km,
+    year: props.car.year,
+    electric: props.costs.fuel === 'electrico',
+  })
+)
+const officialPrice = computed(() =>
+  official.value ? carOfficialPrice(official.value.step, props.costs.usdUyu) : null
+)
 const km = (value: number): string => value.toLocaleString('es-UY')
 /** Con varias motorizaciones del modelo, el rango entre ellas. */
 const range = (service: PublicCarService): string =>
@@ -142,6 +179,15 @@ const inspection = computed(() => carInspectionDue(props.car.year, new Date().ge
 }
 .car-next strong {
   font-variant-numeric: tabular-nums;
+}
+/* Dólares y pesos en un renglón cada uno: juntos le comen el ancho al rótulo en el celular. */
+.car-next__official {
+  text-align: end;
+}
+.car-next__uyu {
+  display: block;
+  font-weight: 400;
+  font-size: 0.8rem;
 }
 .car-next__why {
   grid-column: 2 / -1;

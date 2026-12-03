@@ -39,7 +39,9 @@
           <VehiclesCoverPicker
             v-model:cover="cover"
             v-model:own="ownText"
-            :options="carCoverOptions(costs)"
+            v-model:zone="zone"
+            :options="insurance?.covers(zone) ?? []"
+            :zones="insurance?.zones"
           />
           <div>
             <p :id="kmId" class="text-body-2 font-weight-bold mb-2">Kilómetros por año</p>
@@ -56,6 +58,12 @@
             </VBtnToggle>
           </div>
           <VehiclesCostTable :items="items" :format="perMonth" />
+          <!-- Discreto a propósito: el formulario vive en la ficha, que lo abre al llegar por el ancla. -->
+          <p class="cost-panel__answer">
+            <NuxtLink :to="answerPath" data-testid="car-cost-insurance-answer">
+              ¿Ya lo aseguraste? Contá cuánto pagás
+            </NuxtLink>
+          </p>
         </template>
       </VCardText>
       <div class="cost-panel__foot">
@@ -90,6 +98,7 @@ import { useDisplay } from 'vuetify'
 import type { CarInsightCosts } from '~/utils/carInsight'
 import {
   CAR_COST_KM,
+  CAR_INSURANCE_ANSWER_ANCHOR,
   carCoverNote,
   carMonthlyCost,
   carOwnInsurance,
@@ -101,9 +110,10 @@ import { carPath } from '~/utils/cars'
 import type { PublicCarListing } from '~/utils/carsPublic'
 import {
   carCostItems,
-  carCoverOptions,
+  carInsuranceChoices,
   vehicleCostSummary,
   type VehicleCover,
+  type VehicleZone,
 } from '~/utils/vehicleCosts'
 
 const props = defineProps<{
@@ -187,6 +197,18 @@ watch(
   { immediate: true }
 )
 
+const costPreference = useCarCostPreference()
+const insurance = computed(() => (costs.value ? carInsuranceChoices(costs.value) : null))
+/** Dónde dijo la persona que va a tener el auto; sin decirlo, la zona del aviso. */
+const chosenZone = ref<VehicleZone>(costPreference.value?.zone ?? null)
+const zone = computed<VehicleZone>({
+  get: () => chosenZone.value ?? insurance.value?.zone ?? null,
+  set: next => {
+    chosenZone.value = next
+    // La zona es de la persona: el próximo panel y la ficha arrancan de acá, aunque no toque «Ver la ficha».
+    costPreference.value = { ...(costPreference.value ?? props.preference), zone: next }
+  },
+})
 const ownUyu = computed(() => carOwnInsurance(ownText.value).annualUyu)
 const items = computed(() =>
   costs.value
@@ -194,13 +216,22 @@ const items = computed(() =>
         kmYear: km.value,
         cover: cover.value,
         ownInsuranceUyu: ownUyu.value,
+        zone: zone.value,
       }).filter(item => item.cash)
     : []
+)
+/** La cifra de la lista es la de la zona del aviso: con otra zona, el todo riesgo se suma acá. */
+const otherZone = computed(
+  () =>
+    cover.value === 'total' &&
+    chosenZone.value !== null &&
+    !!costs.value &&
+    chosenZone.value !== (costs.value.insurance?.zone ?? null)
 )
 /** La cifra de la tarjeta manda cuando es la misma cuenta: evita un peso de diferencia por redondeo. */
 const monthly = computed(() => {
   const listed =
-    cover.value === 'own'
+    cover.value === 'own' || otherZone.value
       ? null
       : carMonthlyCost(props.car.ownership, { km: km.value, cover: cover.value })
   if (listed !== null || !items.value.length) return listed
@@ -215,16 +246,20 @@ function use() {
   open.value = false
   emit('use', { km: km.value, cover: cover.value })
 }
-const costPreference = useCarCostPreference()
-/** La ficha abre con este seguro y estos kilómetros. */
+/** La ficha abre con este seguro, estos kilómetros y la zona que eligió la persona. */
 function keepChoice() {
   costPreference.value = {
     km: km.value,
     cover: cover.value,
     ...(cover.value === 'own' && { own: { carKey: props.car.key, annualUyu: ownUyu.value } }),
+    ...(chosenZone.value && { zone: chosenZone.value }),
   }
 }
 const perMonth = (annualUyu: number): string => formatCarUyu(annualUyu / 12)
+/** «¿Cuánto pagás de seguro?» de la ficha (components/cars/InsuranceAnswer.vue), ya abierto. */
+const answerPath = computed(
+  () => `${localePath(carPath(props.car.key))}#${CAR_INSURANCE_ANSWER_ANCHOR}`
+)
 </script>
 
 <style scoped>
@@ -272,6 +307,10 @@ const perMonth = (annualUyu: number): string => formatCarUyu(annualUyu / 12)
 }
 .cost-panel__foot > .v-btn {
   min-height: 44px;
+}
+.cost-panel__answer {
+  margin: 0;
+  font-size: 0.8rem;
 }
 .cost-panel__own {
   margin: 0;
