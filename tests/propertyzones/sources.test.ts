@@ -1,10 +1,10 @@
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { aggregateCrimeCsv, crimeCsvRows, crimeReportingPeriod } from '../../classes/propertyzones/sources/crime';
 import { loadOfficialPropertyZoneGeometry, officialCrimeNeighborhoodCodes } from '../../classes/propertyzones/sources/geometry';
-import { CRIME_CSV_URL, CRIME_METADATA_URL, CRIME_RESOURCE_ID, CRIME_RESOURCE_NAME, findCrimeResource, loadPropertyZoneSources } from '../../classes/propertyzones/sources';
+import { CRIME_CSV_URL, CRIME_METADATA_URL, CRIME_RESOURCE_ID, CRIME_RESOURCE_NAME, CrimeDownloadError, findCrimeResource, loadPropertyZoneSources } from '../../classes/propertyzones/sources';
 
 // Keep fixtures compatible with the backend's TypeScript 4.9 DOM declarations.
 const jsonResponse = (value: unknown) => new Response(JSON.stringify(value), { headers: { 'content-type': 'application/json' } });
@@ -244,5 +244,64 @@ describe('offline metadata-versioned source loader', () => {
     const fetcher = vi.fn(async (url: string | URL | Request) => url === CRIME_METADATA_URL
       ? jsonResponse(metadata(Buffer.byteLength(input) + 100)) : new Response(input));
     await expect(loadPropertyZoneSources({ now: NOW, fetchImpl: fetcher as typeof fetch })).rejects.toThrow(/metadata size/);
+  });
+  it('never fetches the CSV again while the published version is the same, on any later day', async () => {
+    // Sentry CAMBIO-URUGUAY-BACKEND-1R: the catalog drops the VPS after ~225 s, so a daily run must
+    // not depend on the download unless the Ministry published a new file.
+    for (const coverage of ['2013-01 – 2026-06', '2013-01 – 2026-07']) { // declared window, then the one-month fallback
+      const first = await loadPropertyZoneSources({ now: NOW, fetchImpl: fixtureFetcher(csv(1200), { temporal_coverage: coverage }) as typeof fetch });
+      for (const now of [new Date('2026-10-01T00:00:00Z'), new Date('2026-12-03T05:00:00Z')]) {
+        const fetcher = fixtureFetcher(csv(1200), { temporal_coverage: coverage });
+        const again = await loadPropertyZoneSources({ now, fetchImpl: fetcher as typeof fetch, previous: first });
+        expect(fetcher.mock.calls.map(call => call[0])).toEqual([CRIME_METADATA_URL]);
+        expect({ ...again.crime, source: { ...again.crime.source, fetchedAt: '' } }).toEqual({ ...first.crime, source: { ...first.crime.source, fetchedAt: '' } });
+      }
+    }
+  });
+});
+
+describe('a failed CSV transfer is told apart from an invalid CSV', () => {
+  const input = csv(1200);
+  const size = Buffer.byteLength(input);
+  // Script the CSV response; the metadata always declares the whole file.
+  const load = (csvResponse: () => Response | Promise<Response>, declared = size) => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const fetcher = vi.fn(async (url: string | URL | Request) => url === CRIME_METADATA_URL ? jsonResponse(metadata(declared)) : csvResponse());
+    return loadPropertyZoneSources({ now: NOW, fetchImpl: fetcher as typeof fetch }).then(() => null, (error: unknown) => error);
+  };
+  const stream = (parts: string[], error?: Error) => new ReadableStream<Uint8Array>({
+    start(controller) {
+      for (const part of parts) controller.enqueue(Buffer.from(part));
+      if (error) controller.error(error); else controller.close();
+    },
+  });
+  afterEach(() => { vi.restoreAllMocks(); });
+
+  it.each([
+    ['an HTTP error', () => new Response('', { status: 503 })],
+    ['a network error', () => Promise.reject(new TypeError('fetch failed'))],
+    ['a connection reset mid-file', () => new Response(stream([input.slice(0, 5000)], new Error('ECONNRESET')))],
+    ['a body that ends before the catalog size', () => new Response(stream([input.slice(0, 5000)]))],
+    ['a body shorter than its content-length', () => new Response(stream([input.slice(0, 5000)]), { headers: { 'content-length': String(size) } })],
+  ])('%s is a CrimeDownloadError', async (_, response) => {
+    expect(await load(response)).toBeInstanceOf(CrimeDownloadError);
+  });
+  it('a whole file with invalid content is a plain error, even when it is rejected before the last byte', async () => {
+    const bad = `ID_EVENTO;DELITO\n${'1;1\n'.repeat(5000)}`;
+    const error = await load(() => new Response(stream([bad.slice(0, 100), bad.slice(100)])), Buffer.byteLength(bad));
+    expect(error).toBeInstanceOf(Error);
+    expect(error).not.toBeInstanceOf(CrimeDownloadError);
+    expect((error as Error).message).toMatch(/header/);
+    // Twelve months that do not all arrive in the file are content too, not a transfer failure.
+    const short = csv(11);
+    const incomplete = await load(() => new Response(short), Buffer.byteLength(short));
+    expect(incomplete).not.toBeInstanceOf(CrimeDownloadError);
+    expect((incomplete as Error).message).toMatch(/Incomplete crime aggregation/);
+  });
+  it('a metadata failure is never a CrimeDownloadError', async () => {
+    const fetcher = vi.fn(async () => new Response('', { status: 503 }));
+    const error = await loadPropertyZoneSources({ now: NOW, fetchImpl: fetcher as typeof fetch }).then(() => null, (e: unknown) => e);
+    expect(error).toBeInstanceOf(Error);
+    expect(error).not.toBeInstanceOf(CrimeDownloadError);
   });
 });
