@@ -69,3 +69,65 @@ export async function solveChallenge(
   }
   return null
 }
+
+/** El servidor rechazó la prueba (vencida, ya usada, sin resolver): `statusMessage` empieza con «bot-check». */
+export const isBotCheckError = (error: unknown): boolean =>
+  String((error as { statusMessage?: string })?.statusMessage ?? '').startsWith('bot-check')
+
+export interface PowSession {
+  /** Pide y resuelve un desafío si todavía no hay uno: se llama cuando la persona entra al formulario. */
+  prepare(): void
+  /**
+   * Manda con la prueba (la espera si no terminó, y respeta la edad mínima). Si el servidor la rechaza
+   * (la página quedó abierta y venció, o ya se usó) pide otra y reintenta una sola vez.
+   */
+  send<T>(post: (pow: PowSolution) => Promise<T>): Promise<T>
+  /** Descarta la prueba actual: después de un error, la próxima vez se pide otra. */
+  reset(): void
+}
+
+/**
+ * La prueba de trabajo de un formulario público, del lado del navegador: la comparten la alerta sin
+ * cuenta (components/GuestRateAlert.vue) y «¿Cuánto pagás de seguro?» (components/cars/InsuranceAnswer.vue).
+ * `fetchChallenge` es quien pide `/api/pow/challenge`, para que este archivo siga sin depender de Nuxt.
+ */
+export function createPowSession(
+  fetchChallenge: () => Promise<PowChallenge>,
+  signal?: AbortSignal
+): PowSession {
+  type Proof = { solution: Promise<PowSolution | null>; fetchedAt: number }
+  let proof: Proof | null = null
+  const fresh = (): Proof => {
+    const fetchedAt = Date.now()
+    const solution = fetchChallenge()
+      .then(challenge => solveChallenge(challenge, signal))
+      .catch(() => null)
+    return { solution, fetchedAt }
+  }
+  async function attempt<T>(current: Proof, post: (pow: PowSolution) => Promise<T>): Promise<T> {
+    const pow = await current.solution
+    if (!pow) throw Object.assign(new Error('no proof'), { statusMessage: 'bot-check:unsolved' })
+    // El servidor rechaza una prueba más nueva que POW_MIN_AGE_MS: con margen por el reloj.
+    const wait = current.fetchedAt + POW_MIN_AGE_MS + 300 - Date.now()
+    if (wait > 0) await new Promise(resolve => setTimeout(resolve, wait))
+    return post(pow)
+  }
+  return {
+    prepare() {
+      proof ??= fresh()
+    },
+    async send(post) {
+      proof ??= fresh()
+      try {
+        return await attempt(proof, post)
+      } catch (error) {
+        if (!isBotCheckError(error)) throw error
+        proof = fresh()
+        return await attempt(proof, post)
+      }
+    },
+    reset() {
+      proof = null
+    },
+  }
+}

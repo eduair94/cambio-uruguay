@@ -6,7 +6,10 @@ import { connectDb } from '../../utils/db'
 /** Una respuesta deja de contar al año: el seguro se renueva una vez por año. */
 const MAX_AGE_DAYS = 365
 
-/** El rango que pagan los dueños de un modelo, por cobertura: sólo agregados, y sólo con cinco o más. */
+/**
+ * El rango que pagan los dueños de un modelo, por cobertura: sólo agregados (cuántos, en cuántos
+ * departamentos y los cuartiles), y sólo con cinco o más. Nunca sale una respuesta suelta.
+ */
 export default defineEventHandler(async (event): Promise<{ items: CarInsuranceSummary[] }> => {
   const slug = String(getQuery(event).modelo || '')
   if (!carMarketSlugValid(slug))
@@ -17,7 +20,7 @@ export default defineEventHandler(async (event): Promise<{ items: CarInsuranceSu
       marketSlug: slug,
       updatedAt: { $gte: new Date(Date.now() - MAX_AGE_DAYS * 86_400_000) },
     })
-      .select({ _id: 0, cover: 1, annualUyu: 1 })
+      .select({ _id: 0, cover: 1, annualUyu: 1, department: 1 })
       .limit(1_000)
       .maxTimeMS(3_000)
       .lean()

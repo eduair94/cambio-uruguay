@@ -1009,6 +1009,19 @@ de menos de US$ 9.000 y uno de más de 25.000): por eso no es un porcentaje. Arr
 que es orientativo. `¿Cuánto pagás de seguro?` (`POST /api/cars/seguro`, `carinsuranceanswers`) junta
 respuestas anónimas y muestra el rango de un modelo con cinco o más.
 
+**El formulario de los lectores pide lo de la solicitud del BSE (formulario 1549) que mueve la prima, y nada de
+la persona.** Cobertura, deducible (sin deducible, medio, 1, 2, 3 o «no sé»), compañía, departamento y cómo lo
+paga; en cuotas pide igual el total del año, nunca una cuota. Cédula, nacimiento, nombre, correo y teléfono no se
+piden, y `carInsuranceAnswerOf` arma la respuesta campo por campo, así que tampoco se guardan si alguien los manda.
+El departamento es obligatorio y arranca con el del aviso (el 95 % de `carcatalog` lo trae: 20.649 de 21.776 el
+2026-12-03; el resto lo elige). Contra bots usa la prueba de trabajo de la alerta sin cuenta: `createPowSession`
+(`app/utils/proofOfWork.ts`) en el navegador y `requireProofOfWork` (`app/server/utils/botCheck.ts`) en el
+servidor, los dos compartidos con `GuestRateAlert` y `/api/alerts/subscribe`. Las respuestas de antes no tienen
+deducible ni forma de pago y siguen contando. `GET /api/cars/seguro` devuelve por cobertura, con cinco o más, el
+rango y en cuántos departamentos están las respuestas; nunca una respuesta. El panel del costo de la tarjeta
+(`<CarsCostPanel>`) lleva un enlace chico, «¿Ya lo aseguraste? Contá cuánto pagás», a la ficha con el ancla
+`#cuanto-pagas-de-seguro`, que abre el formulario. El 2026-12-03 había cero respuestas guardadas.
+
 **Cómo se arma la franja (`insuranceBands`).** Cada VENDEDOR pesa lo mismo: 51 de los 68 avisos de terceros y 21
 de los 75 de todo riesgo hasta US$ 9.000 son la plantilla de una automotora. Dejando afuera a un vendedor por vez y
 prediciendo lo que declara, pesar por vendedor da un error medio de 30 % contra 35 % por aviso (120 vendedores). Una

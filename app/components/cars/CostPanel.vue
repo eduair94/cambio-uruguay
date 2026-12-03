@@ -56,6 +56,12 @@
             </VBtnToggle>
           </div>
           <VehiclesCostTable :items="items" :format="perMonth" />
+          <!-- Discreto a propósito: el formulario vive en la ficha, que lo abre al llegar por el ancla. -->
+          <p class="cost-panel__answer">
+            <NuxtLink :to="answerPath" data-testid="car-cost-insurance-answer">
+              ¿Ya lo aseguraste? Contá cuánto pagás
+            </NuxtLink>
+          </p>
         </template>
       </VCardText>
       <div class="cost-panel__foot">
@@ -90,6 +96,7 @@ import { useDisplay } from 'vuetify'
 import type { CarInsightCosts } from '~/utils/carInsight'
 import {
   CAR_COST_KM,
+  CAR_INSURANCE_ANSWER_ANCHOR,
   carCoverNote,
   carMonthlyCost,
   carOwnInsurance,
@@ -225,6 +232,10 @@ function keepChoice() {
   }
 }
 const perMonth = (annualUyu: number): string => formatCarUyu(annualUyu / 12)
+/** «¿Cuánto pagás de seguro?» de la ficha (components/cars/InsuranceAnswer.vue), ya abierto. */
+const answerPath = computed(
+  () => `${localePath(carPath(props.car.key))}#${CAR_INSURANCE_ANSWER_ANCHOR}`
+)
 </script>
 
 <style scoped>
@@ -272,6 +283,10 @@ const perMonth = (annualUyu: number): string => formatCarUyu(annualUyu / 12)
 }
 .cost-panel__foot > .v-btn {
   min-height: 44px;
+}
+.cost-panel__answer {
+  margin: 0;
+  font-size: 0.8rem;
 }
 .cost-panel__own {
   margin: 0;

@@ -1,11 +1,12 @@
 import mongoose, { Schema } from 'mongoose'
-import type { CarInsuranceAnswer } from '../../utils/carOwnership'
+import type { CarInsuranceStoredAnswer } from '../../utils/carOwnership'
 
 /**
  * Lo que un lector dice que paga de seguro por su auto (utils/carOwnership.ts). Sin IP ni datos
- * personales: `clientId` es un id al azar por navegador, para que una persona cuente una vez.
+ * personales: `clientId` es un id al azar por navegador, para que una persona cuente una vez. Las
+ * respuestas de antes del 2026-12-03 no tienen `deductible` ni `payment` y pueden no tener departamento.
  */
-export interface CarInsuranceAnswerDoc extends CarInsuranceAnswer {
+export type CarInsuranceAnswerDoc = CarInsuranceStoredAnswer & {
   createdAt: Date
   updatedAt: Date
 }
@@ -17,6 +18,8 @@ const schema = new Schema<CarInsuranceAnswerDoc>(
     cover: { type: String, required: true },
     insurer: { type: String, required: true },
     department: { type: String, default: null },
+    deductible: { type: String, default: null },
+    payment: { type: String, default: null },
     annualUyu: { type: Number, required: true },
     clientId: { type: String, required: true },
   },

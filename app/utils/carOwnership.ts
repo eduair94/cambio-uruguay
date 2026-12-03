@@ -244,23 +244,78 @@ export const CAR_INSURANCE_COVER_LABELS: Record<CarInsuranceCover, string> = {
   'terceros-completo': 'Terceros, hurto e incendio',
   total: 'Todo riesgo',
 }
+/**
+ * El deducible, con las opciones de la solicitud de seguro de auto del BSE (formulario 1549). Cambia mucho
+ * la prima: sin él, dos respuestas de todo riesgo no se pueden comparar.
+ */
+export const CAR_INSURANCE_DEDUCTIBLES = ['sin', 'medio', '1', '2', '3', 'no-se'] as const
+export type CarInsuranceDeductible = (typeof CAR_INSURANCE_DEDUCTIBLES)[number]
+export const CAR_INSURANCE_DEDUCTIBLE_LABELS: Record<CarInsuranceDeductible, string> = {
+  sin: 'Sin deducible',
+  medio: 'Medio',
+  '1': '1',
+  '2': '2',
+  '3': '3',
+  'no-se': 'No sé',
+}
+/** Cómo se paga. En cuotas se pide igual el total del año: nunca una cuota, que no dice cuántas son. */
+export const CAR_INSURANCE_PAYMENTS = ['contado', 'cuotas'] as const
+export type CarInsurancePayment = (typeof CAR_INSURANCE_PAYMENTS)[number]
+export const CAR_INSURANCE_PAYMENT_LABELS: Record<CarInsurancePayment, string> = {
+  contado: 'Contado, una vez por año',
+  cuotas: 'En cuotas',
+}
 export const CAR_INSURANCE_RANGE = Object.freeze({ min: 3_000, max: 500_000 })
 /** Respuestas que necesita un modelo y cobertura para mostrar su rango. */
 export const CAR_INSURANCE_MIN_ANSWERS = 5
+/** El ancla del formulario en la ficha: el panel del costo de la tarjeta lleva ahí. */
+export const CAR_INSURANCE_ANSWER_ANCHOR = 'cuanto-pagas-de-seguro'
 
+/**
+ * Una respuesta nueva. Nunca lleva datos de la persona (cédula, nacimiento, nombre, correo, teléfono):
+ * `carInsuranceAnswerOf` arma el objeto campo por campo y lo demás del pedido no pasa.
+ */
 export interface CarInsuranceAnswer {
   marketSlug: string
   year: number
   cover: CarInsuranceCover
   insurer: (typeof CAR_INSURERS)[number]
-  department: string | null
+  department: string
+  deductible: CarInsuranceDeductible
+  payment: CarInsurancePayment
   annualUyu: number
   clientId: string
 }
 
+/**
+ * Lo guardado: las respuestas de antes del 2026-12-03 no tienen deducible ni forma de pago, y el
+ * departamento era opcional.
+ */
+export type CarInsuranceStoredAnswer = Omit<
+  CarInsuranceAnswer,
+  'department' | 'deductible' | 'payment'
+> & {
+  department: string | null
+  deductible?: CarInsuranceDeductible | null
+  payment?: CarInsurancePayment | null
+}
+
+export type CarInsuranceAnswerError =
+  | 'model'
+  | 'year'
+  | 'cover'
+  | 'insurer'
+  | 'department'
+  | 'deductible'
+  | 'payment'
+  | 'amount'
+  | 'client'
+
 export interface CarInsuranceSummary {
   cover: CarInsuranceCover
   n: number
+  /** En cuántos departamentos están esas respuestas (las viejas sin departamento no cuentan). */
+  departments: number
   p25: number
   median: number
   p75: number
@@ -289,7 +344,7 @@ export function carInsuranceAnswerOf(
   input: Record<string, unknown>,
   departments: readonly string[],
   currentYear: number
-): CarInsuranceAnswer | { error: string } {
+): CarInsuranceAnswer | { error: CarInsuranceAnswerError } {
   const marketSlug = typeof input.marketSlug === 'string' ? input.marketSlug : ''
   if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(marketSlug) || marketSlug.length > 80)
     return { error: 'model' }
@@ -297,8 +352,14 @@ export function carInsuranceAnswerOf(
   if (!Number.isInteger(year) || year < 1950 || year > currentYear + 1) return { error: 'year' }
   const cover = CAR_INSURANCE_COVERS.find(item => item === input.cover)
   if (!cover) return { error: 'cover' }
+  const deductible = CAR_INSURANCE_DEDUCTIBLES.find(item => item === input.deductible)
+  if (!deductible) return { error: 'deductible' }
   const insurer = CAR_INSURERS.find(item => item === input.insurer)
   if (!insurer) return { error: 'insurer' }
+  const department = departments.find(item => item === input.department)
+  if (!department) return { error: 'department' }
+  const payment = CAR_INSURANCE_PAYMENTS.find(item => item === input.payment)
+  if (!payment) return { error: 'payment' }
   const annualUyu = carParseUyu(input.annualUyu)
   if (
     annualUyu === null ||
@@ -308,26 +369,51 @@ export function carInsuranceAnswerOf(
     return { error: 'amount' }
   const clientId = typeof input.clientId === 'string' ? input.clientId : ''
   if (!/^[\w-]{8,64}$/.test(clientId)) return { error: 'client' }
-  return {
-    marketSlug,
-    year,
-    cover,
-    insurer,
-    department: departments.find(item => item === input.department) ?? null,
-    annualUyu,
-    clientId,
+  return { marketSlug, year, cover, insurer, department, deductible, payment, annualUyu, clientId }
+}
+
+/** Lo que le dice el formulario a la persona por cada campo que no pasa; los demás errores son del sitio. */
+export function carInsuranceAnswerMessage(
+  error: CarInsuranceAnswerError,
+  payment: CarInsurancePayment | null
+): string {
+  const range = `entre ${formatCarUyu(CAR_INSURANCE_RANGE.min)} y ${formatCarUyu(CAR_INSURANCE_RANGE.max)}`
+  switch (error) {
+    case 'deductible':
+      return 'Elegí el deducible. Si no lo sabés, «No sé».'
+    case 'insurer':
+      return 'Elegí la compañía.'
+    case 'department':
+      return 'Elegí el departamento.'
+    case 'payment':
+      return 'Elegí cómo lo pagás.'
+    case 'amount':
+      return payment === 'cuotas'
+        ? `Escribí lo que suman las cuotas del año, ${range}.`
+        : `Escribí el total del año, ${range}.`
+    default:
+      return 'No se pudo enviar. Probá de nuevo en un rato.'
   }
+}
+
+/** El renglón de una cobertura: sólo agregados (cuántos, en cuántos departamentos, entre qué cifras). */
+export function carInsuranceSummaryLine(item: CarInsuranceSummary): string {
+  const where =
+    item.departments === 0
+      ? ''
+      : item.departments === 1
+        ? ', de un departamento,'
+        : `, de ${item.departments} departamentos,`
+  return `${CAR_INSURANCE_COVER_LABELS[item.cover]}: la mitad de ${item.n} dueños${where} paga entre ${formatCarUyu(item.p25)} y ${formatCarUyu(item.p75)} por año.`
 }
 
 /** El rango de cada cobertura con cinco respuestas o más; con menos no hay nada que mostrar. */
 export function carInsuranceSummary(
-  answers: ReadonlyArray<{ cover: string; annualUyu: number }>
+  answers: ReadonlyArray<{ cover: string; annualUyu: number; department?: string | null }>
 ): CarInsuranceSummary[] {
   return CAR_INSURANCE_COVERS.flatMap(cover => {
-    const values = answers
-      .filter(answer => answer.cover === cover)
-      .map(answer => answer.annualUyu)
-      .sort((a, b) => a - b)
+    const mine = answers.filter(answer => answer.cover === cover)
+    const values = mine.map(answer => answer.annualUyu).sort((a, b) => a - b)
     if (values.length < CAR_INSURANCE_MIN_ANSWERS) return []
     const at = (share: number): number => {
       const position = (values.length - 1) * share
@@ -335,6 +421,7 @@ export function carInsuranceSummary(
       const high = Math.ceil(position)
       return Math.round(values[low]! + (values[high]! - values[low]!) * (position - low))
     }
-    return [{ cover, n: values.length, p25: at(0.25), median: at(0.5), p75: at(0.75) }]
+    const departments = new Set(mine.map(answer => answer.department).filter(Boolean)).size
+    return [{ cover, n: values.length, departments, p25: at(0.25), median: at(0.5), p75: at(0.75) }]
   })
 }
