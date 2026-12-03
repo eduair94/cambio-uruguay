@@ -78,6 +78,13 @@ export function originReachLabel(option: OriginOption): string {
   return km < 1 ? `a ${Math.round(km * 1000)} m` : `a ${km.toFixed(km < 10 ? 1 : 0)} km`
 }
 
+/** El título de la lista plegada de casas: en singular con una, y sin hablar de una zona que no hay. */
+export function originListTitle(count: number, hasZone: boolean): string {
+  if (hasZone)
+    return count === 1 ? 'La casa que llega a tu zona' : `Las ${count} casas que llegan a tu zona`
+  return count === 1 ? 'La casa con cotización hoy' : `Las ${count} casas con cotización hoy`
+}
+
 /**
  * Las opciones del buscador: las casas que llegan a la zona y, al final, las que la persona ya tenía
  * guardadas y hoy no llegan. Sin éstas el campo mostraba su id crudo, y no se podían quitar sabiendo

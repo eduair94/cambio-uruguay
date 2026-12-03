@@ -136,7 +136,7 @@
           />
           <CollapsibleSection
             v-if="originOptions.length"
-            :title="`Las ${originOptions.length} casas que llegan a tu zona`"
+            :title="originListTitle(originOptions.length, !!store.list.zone)"
             class="mt-4"
           >
             <ul class="wl-origins" data-clarity-mask="true">
@@ -253,6 +253,7 @@ import { dedupeDepartmentNames } from '~/utils/departments'
 import {
   localitiesForDepartment,
   localityCenter,
+  originListTitle,
   originPickerItems,
   originReachLabel,
   type OriginOption,

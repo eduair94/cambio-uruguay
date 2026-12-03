@@ -4,6 +4,7 @@ import {
   buildWatchlistBoard,
   localitiesForDepartment,
   localityCenter,
+  originListTitle,
   originPickerItems,
   rankCardCosts,
   sanitizeStoredSnapshot,
@@ -301,6 +302,18 @@ describe('buildWatchlistBoard selection', () => {
     })
     expect(rows[0]!.operation).toBe('transfer')
     expect(rows[0]!.requiresAccount).toBe(true)
+  })
+})
+
+describe('originListTitle', () => {
+  it('counts in singular and plural', () => {
+    expect(originListTitle(1, true)).toBe('La casa que llega a tu zona')
+    expect(originListTitle(42, true)).toBe('Las 42 casas que llegan a tu zona')
+  })
+
+  it('does not mention a zone nobody chose', () => {
+    expect(originListTitle(1, false)).toBe('La casa con cotización hoy')
+    expect(originListTitle(42, false)).toBe('Las 42 casas con cotización hoy')
   })
 })
 
