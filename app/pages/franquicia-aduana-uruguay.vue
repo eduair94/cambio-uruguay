@@ -56,20 +56,12 @@
         <VRow>
           <VCol cols="12" sm="6">
             <div class="text-overline text-medium-emphasis mb-2">¿Dónde compraste?</div>
-            <VBtnToggle
-              v-model="origin"
-              density="default"
-              color="primary"
-              mandatory
-              divided
-              variant="outlined"
-              class="w-100 mb-4"
-            >
-              <VBtn value="usa" class="flex-grow-1">
+            <VBtnToggle v-model="origin" color="primary" mandatory class="cu-btn-grid mb-4">
+              <VBtn value="usa">
                 <VIcon start>mdi-flag-variant</VIcon>
                 EE.UU.
               </VBtn>
-              <VBtn value="other" class="flex-grow-1">
+              <VBtn value="other">
                 <VIcon start>mdi-earth</VIcon>
                 Otro país
               </VBtn>
@@ -80,22 +72,19 @@
             <div class="text-overline text-medium-emphasis mb-2">¿Cómo llega el paquete?</div>
             <VBtnToggle
               v-model="channel"
-              density="default"
               color="primary"
               mandatory
-              divided
-              variant="outlined"
-              class="w-100 mb-1 channel-toggle"
+              class="cu-btn-grid mb-1 channel-toggle"
             >
-              <VBtn value="courier" class="flex-grow-1">
+              <VBtn value="courier">
                 <VIcon start>mdi-truck-fast-outline</VIcon>
                 Courier privado
               </VBtn>
-              <VBtn value="postal-ems" class="flex-grow-1">
+              <VBtn value="postal-ems">
                 <VIcon start>mdi-email-fast-outline</VIcon>
                 Correo EMS <span class="d-none d-sm-inline">&nbsp;(exprés)</span>
               </VBtn>
-              <VBtn value="postal-simple" class="flex-grow-1">
+              <VBtn value="postal-simple">
                 <VIcon start>mdi-mailbox-outline</VIcon>
                 Correo no exprés
               </VBtn>
@@ -1189,8 +1178,8 @@ useHead(() => ({
   font-size: 0.88rem;
   line-height: 1.6;
 }
-.channel-toggle .v-btn {
-  font-size: 0.78rem;
+.channel-toggle {
+  --cu-btn-grid-min: 12rem;
 }
 .channel-table th,
 .channel-table td {

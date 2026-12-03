@@ -119,16 +119,14 @@
               <span class="cv-label">¿Cómo querés declarar el trayecto?</span>
               <VBtnToggle
                 v-model="trayecto"
-                variant="elevated"
                 mandatory
-                density="comfortable"
                 color="primary"
-                class="seg-toggle"
+                class="cu-btn-grid"
                 data-testid="modo-trayecto"
               >
-                <VBtn value="barrio" class="seg-btn">Elegir barrios</VBtn>
-                <VBtn value="km" class="seg-btn">Escribir los km</VBtn>
-                <VBtn value="direccion" class="seg-btn">Direcciones exactas</VBtn>
+                <VBtn value="barrio">Elegir barrios</VBtn>
+                <VBtn value="km">Escribir los km</VBtn>
+                <VBtn value="direccion">Direcciones exactas</VBtn>
               </VBtnToggle>
             </div>
 
@@ -261,14 +259,12 @@
               <span class="cv-label">Viajes por día</span>
               <VBtnToggle
                 v-model="scenario.tripsPerDay"
-                variant="elevated"
                 mandatory
-                density="comfortable"
                 color="primary"
-                class="seg-toggle"
+                class="cu-btn-grid"
               >
-                <VBtn :value="2" class="seg-btn">Ida y vuelta</VBtn>
-                <VBtn :value="4" class="seg-btn">Vuelvo a almorzar</VBtn>
+                <VBtn :value="2">Ida y vuelta</VBtn>
+                <VBtn :value="4">Vuelvo a almorzar</VBtn>
               </VBtnToggle>
             </div>
 
@@ -294,14 +290,12 @@
               <span class="cv-label">¿Cómo lo pagarías?</span>
               <VBtnToggle
                 v-model="scenario.financing"
-                variant="elevated"
                 mandatory
-                density="comfortable"
                 color="primary"
-                class="seg-toggle"
+                class="cu-btn-grid"
               >
-                <VBtn value="contado" class="seg-btn">Contado</VBtn>
-                <VBtn value="cuotas" class="seg-btn">En cuotas</VBtn>
+                <VBtn value="contado">Contado</VBtn>
+                <VBtn value="cuotas">En cuotas</VBtn>
               </VBtnToggle>
               <VTextField
                 v-if="scenario.financing === 'cuotas'"
@@ -1638,15 +1632,6 @@ useHead(() => ({
 
 .field-note.is-warning {
   font-weight: 600;
-}
-
-.seg-toggle {
-  flex-wrap: wrap;
-  height: auto;
-}
-
-.seg-btn {
-  height: 40px;
 }
 
 .switch-grid {

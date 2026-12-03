@@ -27,19 +27,11 @@
 
       <VCard variant="flat" class="calc pa-4 pa-sm-6">
         <div class="text-overline text-medium-emphasis mb-2">Propulsión</div>
-        <VBtnToggle
-          v-model="propulsionChoice"
-          density="default"
-          color="primary"
-          mandatory
-          divided
-          variant="outlined"
-          class="w-100 mb-5 toggle-wrap"
-        >
-          <VBtn value="electric" class="flex-grow-1">Eléctrico puro</VBtn>
-          <VBtn value="hybrid-a" class="flex-grow-1">Híbrido enchufable</VBtn>
-          <VBtn value="hybrid-b" class="flex-grow-1">Híbrido sin enchufe</VBtn>
-          <VBtn value="hybrid-c" class="flex-grow-1">Mild hybrid</VBtn>
+        <VBtnToggle v-model="propulsionChoice" color="primary" mandatory class="cu-btn-grid mb-5">
+          <VBtn value="electric">Eléctrico puro</VBtn>
+          <VBtn value="hybrid-a">Híbrido enchufable</VBtn>
+          <VBtn value="hybrid-b">Híbrido sin enchufe</VBtn>
+          <VBtn value="hybrid-c">Mild hybrid</VBtn>
         </VBtnToggle>
 
         <VRow>
@@ -675,10 +667,6 @@ useHead(() => ({
 .def-card {
   border: 1px solid rgba(var(--v-border-color), 0.14);
   border-radius: 12px;
-}
-.toggle-wrap {
-  flex-wrap: wrap;
-  height: auto;
 }
 .practica-list {
   margin: 0;

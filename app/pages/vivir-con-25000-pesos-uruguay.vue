@@ -92,16 +92,9 @@
             />
           </VCol>
           <VCol cols="12" md="6">
-            <VBtnToggle
-              v-model="rama"
-              variant="elevated"
-              mandatory
-              divided
-              density="comfortable"
-              class="rama-toggle w-100"
-            >
-              <VBtn value="comercio" class="flex-grow-1">Comercio y servicios</VBtn>
-              <VBtn value="industria" class="flex-grow-1">Industria</VBtn>
+            <VBtnToggle v-model="rama" mandatory color="primary" class="cu-btn-grid">
+              <VBtn value="comercio">Comercio y servicios</VBtn>
+              <VBtn value="industria">Industria</VBtn>
             </VBtnToggle>
           </VCol>
         </VRow>
@@ -1558,10 +1551,6 @@ useHead(() => ({
 }
 .finding-card {
   border-color: rgba(var(--v-theme-primary), 0.45);
-}
-
-.rama-toggle {
-  height: 48px;
 }
 
 .metric-label {
