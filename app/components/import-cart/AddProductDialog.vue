@@ -13,11 +13,12 @@
     </template>
 
     <VCard variant="elevated">
-      <VCardTitle class="d-flex align-center">
-        <VIcon start>mdi-cart-plus</VIcon>
-        {{ t('importCart.add.title') }}
-      </VCardTitle>
-      <VDivider />
+      <DialogHeader
+        :title="t('importCart.add.title')"
+        icon="mdi-cart-plus"
+        :close-label="t('cerrar')"
+        @close="open = false"
+      />
       <VCardText>
         <!-- URL paste + best-effort fetch -->
         <label class="text-caption text-medium-emphasis d-block mb-1" for="add-url">

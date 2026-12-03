@@ -7,6 +7,7 @@ import * as vue from 'vue'
 import { afterEach, describe, expect, it } from 'vitest'
 import * as carsUtils from '../../utils/cars'
 import * as carOwnershipUtils from '../../utils/carOwnership'
+import * as carSafety from '../../utils/carSafety'
 import type { PublicCarListing } from '../../utils/carsPublic'
 
 // La foto de la tarjeta de autos abre la vista rápida (comp aprobado el 2026-12-02) y el título
@@ -40,6 +41,7 @@ function loadCard(): vue.Component {
       if (name === 'vue') return vue
       if (name === '~/utils/cars') return carsUtils
       if (name === '~/utils/carOwnership') return carOwnershipUtils
+      if (name === '~/utils/carSafety') return carSafety
       throw new Error(`Unexpected module ${name}`)
     },
     vue.ref,
@@ -106,6 +108,7 @@ function mountCard(quickView: boolean) {
   app.component('NuxtLink', nuxtLink)
   app.component('VIcon', stub)
   app.component('CarsCompareLink', stub)
+  app.component('CarsStars', stub)
   app.config.warnHandler = () => {}
   const root = document.createElement('div')
   document.body.appendChild(root)

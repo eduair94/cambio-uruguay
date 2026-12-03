@@ -1,0 +1,70 @@
+/* assets/css/dialogs.css
+ *
+ * The header of every dialog, drawer and sheet (components/DialogHeader.vue).
+ *
+ * Owner's rule, 2026-12-03: a popup's header never shares the body's background. Until then 20 of
+ * the 23 files that open a dialog painted both with the surface colour, so the title read as one more
+ * line of text. The tone is the surface mixed with Action Blue, one mix per theme, so it stays quieter
+ * than the primary button of the same dialog. Contrast of the theme's ink on it: above 7:1 in both.
+ *
+ * `.cu-dialog-tone` alone is for the panels that lay out their own header (the filter drawers, the
+ * quick view): it only paints. Regression check: tests/unit/dialogHeader.test.ts.
+ */
+.v-theme--light {
+  --cu-dialog-tone: color-mix(
+    in srgb,
+    rgb(var(--v-theme-surface)) 88%,
+    rgb(var(--v-theme-primary))
+  );
+}
+.v-theme--dark {
+  --cu-dialog-tone: color-mix(
+    in srgb,
+    rgb(var(--v-theme-surface)) 78%,
+    rgb(var(--v-theme-primary))
+  );
+}
+
+@layer vuetify-overrides.cu-dialogs {
+  .cu-dialog-tone {
+    background: var(--cu-dialog-tone);
+    color: rgb(var(--v-theme-on-surface));
+  }
+
+  .cu-dialog-header {
+    --cu-dialog-gutter: 20px;
+
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 8px;
+    min-height: 64px;
+    /* The cross is a 48px button around a 24px glyph: 8 + 12 puts the glyph on the gutter. */
+    padding: max(8px, env(safe-area-inset-top)) 8px 8px var(--cu-dialog-gutter);
+  }
+  .cu-dialog-header--back {
+    padding-inline-start: 8px;
+  }
+  .cu-dialog-header h2 {
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+    font-size: 1.25rem;
+    font-weight: 700;
+    line-height: 1.4;
+    letter-spacing: normal;
+    overflow-wrap: anywhere;
+  }
+  /* The dialog moves the focus to its title for screen readers; it is not a control. */
+  .cu-dialog-header h2:focus {
+    outline: none;
+  }
+
+  /* The body and the actions start on the header's vertical. */
+  .v-dialog .v-card:has(> .cu-dialog-header) > .v-card-text {
+    padding: 20px;
+  }
+  .v-dialog .v-card:has(> .cu-dialog-header) > .v-card-actions {
+    padding: 12px 20px;
+  }
+}

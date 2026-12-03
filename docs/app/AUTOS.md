@@ -293,6 +293,43 @@ la entrega sin decir el contado).
 
 Los casos reales están en `tests/autos/cashPrice.test.ts`.
 
+## Seguridad (Latin NCAP) (2026-12-03)
+
+El bloque «Seguridad» de la vista rápida y la ficha, y la línea de la tarjeta, muestran las estrellas
+del ensayo de Latin NCAP que le aplica al auto (comp v2 aprobado el 3/12/2026).
+
+- **Fuente**: `https://www.latinncap.com/es/resultados`, una sola página con todas las tarjetas
+  (199 el 3/12/2026). robots.txt no restringe las páginas de resultados; para algunos bots excluye
+  las fotos, que no se usan. La lee `currency-autos-ncap` los lunes a las 05:23 y la guarda en
+  `carharvestmetas{key:"uy-cars-ncap"}`; `sync_autos.ts` la cruza en cada corrida.
+- **Términos**: reservan los resultados para usos no comerciales sin autorización. El dueño decidió
+  publicar sólo lo mínimo: estrellas, año del ensayo, título del ensayo y el enlace a su ficha.
+  Nunca porcentajes, textos de los comentarios ni fotos.
+- **Dos formatos de nota**: desde el protocolo 2020 hay una nota única (`stars`). Los protocolos
+  2010 y 2016 calificaban por separado al ocupante adulto y al niño (`adult` / `child`). Mostrar sólo
+  la de adulto como «la nota» era falso: el Onix 2017 es 0★ adulto y 3★ niño.
+- **Estrellas de años distintos no se comparan**: cada protocolo fue más exigente (el Fiat Fastback
+  2026 sacó 0). El bloque lo dice siempre y muestra el año del ensayo.
+- **Cruce** (`classes/autos/ncap.ts`, precisión sobre recall):
+  - marca + modelo reducidos a la misma clave de los dos lados: fuera la carrocería de la misma línea
+    (Hatchback, Sedán), la sigla de versión al final (XEI, LT, ELX), la cilindrada, los airbags y
+    el «Nuevo/New» (que marca generación). «Argo / Cronos» vale para los dos; un Yaris Cross o un
+    Onix Plus son otro auto;
+  - el año del auto tiene que caer en la generación ensayada: desde un año antes del primer ensayo
+    hasta el ensayo de la generación siguiente (como máximo cinco años después del último). Una
+    generación no abarca ensayos a más de 4 años de su primero, aunque el título no diga «Nuevo»
+    (el Polo de 2012 y el de 2017). El año en que se ensayó una generación nueva no lleva estrellas:
+    se vendían las dos;
+  - dos ensayos del mismo año (versiones por fecha o airbags) se muestran los dos; el ensayo
+    anterior de la misma generación va debajo con su año; la tarjeta sólo muestra estrellas con un
+    único ensayo que aplica.
+  - Con los datos del 3/12/2026 se cruzan 173 de los 199 ensayos con modelos del directorio.
+- **Trampa**: la página declara `<meta charset="utf-8">` pero sirve latin-1; `decodeNcapPage` prueba
+  utf-8 estricto y cae a windows-1252.
+- **Guarda**: un listado con menos de 150 tarjetas, o 10 % menos que el último bueno, no se guarda
+  y el job sale con 1 (Sentry abre el issue). La ausencia de estrellas en un aviso nunca dice «sin
+  ensayo»: se leería como una mala nota.
+
 ## Consumo en L/100 km (2026-09-19)
 
 Ningún portal da el consumo como campo: la tabla "Rendimiento y dimensiones" de Mercado Libre trae
@@ -1020,3 +1057,5 @@ público sin captcha (`classes/autos/care/electric.ts`), 530 versiones eléctric
 eléctrico muestra el rango de las versiones de su modelo, rotulado como homologación del 0 km. No se usa
 para la cuenta mensual: el rendimiento viene redondeado a un entero. Los autos a combustión del registro
 tampoco: son 0 km en ciclo de homologación, y el consumo que declaran los vendedores es más real.
+«E-tron» e «Ioniq» no publican autonomía: Mercado Libre junta ahí autos distintos y el rango entre ellos no es
+el de ninguno (`ELECTRIC_UMBRELLA_MODELS`).

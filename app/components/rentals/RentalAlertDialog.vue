@@ -8,28 +8,27 @@
     @after-leave="restoreFocus"
   >
     <VCard variant="elevated" class="rental-alert-dialog">
-      <header class="rental-alert-dialog__header">
-        <h2 :id="headingId" ref="heading" tabindex="-1">
-          {{ t(RENTAL_ALERT_KIND_TITLE[draft?.kind ?? 'rental-search']) }}
-        </h2>
-        <VBtn
-          icon="mdi-close"
-          variant="text"
-          :aria-label="t('close')"
-          :disabled="saving"
-          @click="isOpen = false"
-        />
-      </header>
+      <DialogHeader
+        ref="heading"
+        :title="t(draft?.editingId ? 'editAlert' : 'newAlert')"
+        :title-id="headingId"
+        :close-label="t('close')"
+        :disabled="saving"
+        @close="isOpen = false"
+      />
       <div v-if="success" class="rental-alert-dialog__body">
-        <VAlert type="success" variant="tonal" role="status">{{ t(success) }}</VAlert>
-        <PwaInstallAction class="mt-3" />
-        <VBtn
-          :to="localePath('/cuenta?tab=alerts')"
-          variant="text"
-          class="mt-4"
-          @click="isOpen = false"
-          >{{ t('manage') }}</VBtn
-        >
+        <VAlert type="success" role="status">{{ t(success) }}</VAlert>
+        <PwaInstallAction />
+        <div>
+          <VBtn
+            :to="localePath('/cuenta?tab=alerts')"
+            variant="text"
+            color="link"
+            class="cu-btn-flush"
+            @click="isOpen = false"
+            >{{ t('manage') }}</VBtn
+          >
+        </div>
       </div>
       <form
         v-else-if="draft"
@@ -37,164 +36,149 @@
         class="rental-alert-dialog__body"
         @submit.prevent="submit"
       >
-        <VAlert
-          v-if="!auth.user || (capabilities && !capabilities.accountEligible)"
-          type="info"
-          variant="tonal"
-          class="mb-5"
-        >
-          <p class="rental-alert-dialog__notice-title">
-            {{ t(!auth.user ? 'loginTitle' : 'accountRequired') }}
-          </p>
-          <p>{{ t('loginHint') }}</p>
-          <VBtn color="primary" class="mt-3" :data-cta="loginCta" @click="alerts.signIn()">{{
-            t('login')
-          }}</VBtn>
-        </VAlert>
-        <section class="rental-alert-dialog__section">
-          <h3>{{ t('summary') }}</h3>
+        <section>
+          <h3>{{ t(RENTAL_ALERT_KIND_FOLLOW[draft.kind]) }}</h3>
           <RentalAlertSummary :kind="draft.kind" :filters="draft.filters" />
-          <p class="rental-alert-dialog__hint">{{ t('matchHint') }}</p>
           <p v-if="draft.kind === 'rental-opportunity'" class="rental-alert-dialog__hint">
             {{ t('opportunitiesHint') }}
           </p>
         </section>
-        <LoadingState v-if="alerts.pending.value" :label="t('loading')" />
-        <VAlert v-if="alerts.loadError.value" type="warning" variant="tonal" class="mt-4">
+        <VAlert v-if="!auth.user || (capabilities && !capabilities.accountEligible)" type="info">
+          <p class="rental-alert-dialog__notice-title">
+            {{ t(!auth.user ? 'loginTitle' : 'accountRequired') }}
+          </p>
+          <p class="ma-0">{{ t('loginHint') }}</p>
+        </VAlert>
+        <LoadingState v-if="alerts.pending.value && !capabilities" :label="t('loading')" />
+        <VAlert v-if="alerts.loadError.value" type="warning">
           {{ t('loadError') }}<VBtn variant="text" @click="check()">{{ t('checkAgain') }}</VBtn>
         </VAlert>
         <template v-if="auth.user && capabilities?.accountEligible">
-          <fieldset class="rental-alert-dialog__channels">
-            <legend>{{ t('channels') }}</legend>
-            <p class="rental-alert-dialog__hint">{{ t('independentChannels') }}</p>
-            <div class="rental-alert-dialog__channel">
-              <VCheckbox
-                v-model="draft.channels.email"
-                :label="t('email')"
-                :disabled="(!emailAllowed && !draft.channels.email) || saving"
-                hide-details
-                color="primary"
-              />
-              <p v-if="capabilities.email" class="rental-alert-dialog__hint">
-                {{ capabilities.email }}
-              </p>
-              <p v-if="!capabilities.emailVerified" class="rental-alert-dialog__hint">
-                {{ t('emailUnverified') }}
-              </p>
-              <p v-else-if="!capabilities.emailAvailable" class="rental-alert-dialog__hint">
-                {{ t('emailUnavailable') }}
-              </p>
-              <div
-                v-if="capabilities.email && !capabilities.emailVerified"
-                class="rental-alert-dialog__actions"
-              >
-                <VBtn variant="outlined" :loading="verifying" @click="verifyEmail">{{
-                  t('verifyEmail')
-                }}</VBtn>
-                <VBtn variant="text" :loading="checking" @click="check(true)">{{
-                  t('checkAgain')
-                }}</VBtn>
-              </div>
-            </div>
-            <div class="rental-alert-dialog__channel">
-              <VCheckbox
-                v-model="draft.channels.push"
-                :label="t('push')"
-                :disabled="(!pushAllowed && !draft.channels.push) || saving"
-                hide-details
-                color="primary"
-              />
-              <p v-if="deviceEnabled" class="rental-alert-dialog__hint" role="status">
-                {{ t('pushReady') }}
-              </p>
-              <p v-else-if="!capabilities.pushAvailable" class="rental-alert-dialog__hint">
-                {{ t('pushUnavailable') }}
-              </p>
-              <template v-else>
-                <p v-if="support?.permission === 'denied'" class="rental-alert-dialog__hint">
-                  {{ t('pushDenied') }}
-                </p>
-                <p v-else-if="support && !support.supported" class="rental-alert-dialog__hint">
-                  {{ t(needsInstall ? 'pushInstall' : 'pushUnsupported') }}
-                </p>
-                <div class="rental-alert-dialog__actions">
-                  <VBtn
-                    v-if="support?.supported && support.permission !== 'denied'"
-                    variant="outlined"
-                    :loading="enabling"
-                    @click="enableDevice"
-                    >{{ t('pushEnable') }}</VBtn
-                  >
-                  <VBtn variant="text" :loading="checking" @click="check()">{{
-                    t('checkAgain')
+          <section>
+            <h3 :id="`${headingId}-where`">{{ t('where') }}</h3>
+            <ul class="rental-alert-dialog__rows" :aria-labelledby="`${headingId}-where`">
+              <li>
+                <VIcon icon="mdi-email-outline" aria-hidden="true" />
+                <div>
+                  <span class="rental-alert-dialog__name">{{ t('email') }}</span>
+                  <span class="rental-alert-dialog__hint">{{ emailStatus }}</span>
+                </div>
+                <VSwitch
+                  v-model="draft.channels.email"
+                  :aria-label="t('email')"
+                  :disabled="(!emailAllowed && !draft.channels.email) || saving"
+                  hide-details
+                  color="primary"
+                />
+                <div
+                  v-if="capabilities.email && !capabilities.emailVerified"
+                  class="rental-alert-dialog__actions"
+                >
+                  <VBtn variant="outlined" :loading="verifying" @click="verifyEmail">{{
+                    t('verifyEmail')
+                  }}</VBtn>
+                  <VBtn variant="text" :loading="checking" @click="check(true)">{{
+                    t('emailChecked')
                   }}</VBtn>
                 </div>
-              </template>
-            </div>
-          </fieldset>
-          <VSelect
-            v-model="draft.frequency"
-            :items="frequencies"
-            :label="t('frequency')"
-            variant="outlined"
-            density="comfortable"
-            hide-details
-            class="mt-5"
-          />
-          <p class="rental-alert-dialog__hint">{{ t('frequencyHint') }}</p>
-          <template v-if="kindSupportsPriceDrops(draft.kind)">
-            <VCheckbox
-              v-model="draft.priceDrops"
-              :label="t('priceDrops')"
-              :disabled="saving"
-              hide-details
+              </li>
+              <li>
+                <VIcon icon="mdi-cellphone" aria-hidden="true" />
+                <div>
+                  <span class="rental-alert-dialog__name">{{ t('thisDevice') }}</span>
+                  <span class="rental-alert-dialog__hint" role="status">{{ pushStatus }}</span>
+                </div>
+                <VSwitch
+                  :model-value="draft.channels.push"
+                  :aria-label="t('thisDevice')"
+                  :disabled="(!pushOffered && !draft.channels.push) || saving"
+                  :loading="enabling ? 'primary' : false"
+                  hide-details
+                  color="primary"
+                  @update:model-value="togglePush"
+                />
+                <div v-if="pushBlocked" class="rental-alert-dialog__actions">
+                  <VBtn variant="outlined" :loading="checking" @click="check()">{{
+                    t('deviceUnblocked')
+                  }}</VBtn>
+                </div>
+              </li>
+            </ul>
+          </section>
+          <section>
+            <h3 :id="`${headingId}-often`">{{ t('howOften') }}</h3>
+            <VBtnToggle
+              v-model="draft.frequency"
+              mandatory
+              divided
               color="primary"
-              class="mt-3"
-              data-testid="rental-alert-price-drops"
-            />
-            <p class="rental-alert-dialog__hint">{{ t('priceDropsHint') }}</p>
-          </template>
+              class="rental-alert-dialog__often"
+              :aria-labelledby="`${headingId}-often`"
+            >
+              <VBtn value="hourly">{{ t('everyHour') }}</VBtn>
+              <VBtn value="daily">{{ t('everyDay') }}</VBtn>
+            </VBtnToggle>
+          </section>
+          <ul v-if="kindSupportsPriceDrops(draft.kind)" class="rental-alert-dialog__rows">
+            <li>
+              <VIcon icon="mdi-trending-down" aria-hidden="true" />
+              <div>
+                <span class="rental-alert-dialog__name">{{ t('alsoDrops') }}</span>
+                <span class="rental-alert-dialog__hint">{{ t('alsoDropsHint') }}</span>
+              </div>
+              <VSwitch
+                v-model="draft.priceDrops"
+                :aria-label="t('alsoDrops')"
+                :disabled="saving"
+                hide-details
+                color="primary"
+                data-testid="rental-alert-price-drops"
+              />
+            </li>
+          </ul>
           <VTextField
+            v-if="draft.editingId"
             v-model="draft.name"
             :label="t('name')"
             maxlength="80"
             variant="outlined"
             density="comfortable"
             hide-details
-            class="mt-5"
           />
-          <p v-if="!draft.editingId" class="rental-alert-dialog__hint">{{ t('newOnly') }}</p>
         </template>
-        <VAlert v-if="notice" type="info" variant="tonal" class="mt-4" role="status">{{
-          t(notice)
-        }}</VAlert>
-        <VAlert v-if="error" type="error" variant="tonal" class="mt-4" role="alert">{{
-          t(error)
-        }}</VAlert>
+        <VAlert v-if="notice" type="info" role="status">{{ t(notice) }}</VAlert>
+        <VAlert v-if="error" type="error" role="alert">{{ t(error) }}</VAlert>
         <p v-if="alerts.storageFailed.value" class="rental-alert-dialog__hint" role="status">
           {{ t('draftStorageError') }}
         </p>
       </form>
       <footer class="rental-alert-dialog__footer">
-        <VBtn variant="text" :disabled="saving" @click="isOpen = false">{{
-          t(success ? 'close' : 'cancel')
-        }}</VBtn>
+        <VBtn v-if="success" variant="text" @click="isOpen = false">{{ t('close') }}</VBtn>
         <VBtn
-          v-if="!success && capabilities?.accountEligible && auth.user"
-          type="submit"
-          form="rental-alert-form"
+          v-else-if="!auth.user || (capabilities && !capabilities.accountEligible)"
           color="primary"
-          :loading="saving"
-          :disabled="!canSave || checking || enabling"
-          >{{ t(draft?.editingId && !draft.activateOnSave ? 'saveChannels' : 'activate') }}</VBtn
+          :data-cta="loginCta"
+          @click="alerts.signIn()"
+          >{{ t('login') }}</VBtn
         >
+        <template v-else-if="capabilities?.accountEligible">
+          <VBtn
+            type="submit"
+            form="rental-alert-form"
+            color="primary"
+            :loading="saving"
+            :disabled="!canSave || checking || enabling"
+            >{{ t(draft?.editingId && !draft.activateOnSave ? 'saveChannels' : 'activate') }}</VBtn
+          >
+          <p class="rental-alert-dialog__hint">{{ t(canSave ? 'onlyNews' : 'selectChannel') }}</p>
+        </template>
       </footer>
     </VCard>
   </VDialog>
 </template>
 
 <script setup lang="ts">
-import { RENTAL_ALERT_KIND_TITLE, rentalAlertMessages } from '~/utils/rentalAlertMessages'
+import { RENTAL_ALERT_KIND_FOLLOW, rentalAlertMessages } from '~/utils/rentalAlertMessages'
 import { kindSupportsPriceDrops } from '~/utils/listingAlerts'
 import RentalAlertSummary from './RentalAlertSummary.vue'
 import { rentalAlertErrorCode } from '~/composables/useRentalAlerts'
@@ -204,7 +188,7 @@ const { enablePush, getPushSupport } = usePushNotifications()
 const { t } = useI18n({ useScope: 'local', messages: rentalAlertMessages })
 const localePath = useLocalePath()
 const headingId = useId()
-const heading = ref<HTMLElement | null>(null)
+const heading = ref<{ focus: (options?: FocusOptions) => void } | null>(null)
 const isOpen = alerts.open
 const draft = alerts.draft
 // GA4 `cta_click` and Clarity: rental-alert-login, car-alert-login… (the button, the same way).
@@ -250,10 +234,46 @@ const canSave = computed(() =>
     (!draft.value.channels.push || pushAllowed.value)
   )
 )
-const frequencies = computed(() => [
-  { title: t('hourly'), value: 'hourly' },
-  { title: t('daily'), value: 'daily' },
-])
+/** Se puede pedir el permiso acá mismo: el servicio anda y el navegador no lo bloqueó. */
+const pushBlocked = computed(() => support.value?.permission === 'denied')
+const pushOffered = computed(
+  () =>
+    pushAllowed.value ||
+    Boolean(capabilities.value?.pushAvailable && support.value?.supported && !pushBlocked.value)
+)
+const emailStatus = computed(() => {
+  const account = capabilities.value
+  if (!account) return ''
+  if (!account.emailVerified) return t('emailUnverified')
+  return account.emailAvailable ? (account.email ?? '') : t('emailUnavailable')
+})
+const pushStatus = computed(() => {
+  if (deviceEnabled.value) return t('pushReady')
+  if (!capabilities.value?.pushAvailable) return t('pushUnavailable')
+  if (pushBlocked.value) return t('deviceBlocked')
+  if (support.value && !support.value.supported)
+    return t(needsInstall.value ? 'pushInstall' : 'pushUnsupported')
+  return pushReady.value ? '' : t('deviceAsk')
+})
+/**
+ * Una alerta NUEVA arranca con el correo verificado encendido; nada se guarda ni se envía hasta
+ * «Activar alerta». Nunca al editar ni al reanudar: quien se dio de baja del correo lo vuelve a elegir.
+ */
+let emailOffered = false
+function offerEmail() {
+  if (emailOffered || !draft.value || draft.value.editingId || !emailReady.value) return
+  emailOffered = true
+  if (!draft.value.channels.push) draft.value.channels.email = true
+}
+/** Encender «Este dispositivo» es pedir el permiso; sin permiso, el interruptor vuelve a apagarse. */
+async function togglePush(value: unknown) {
+  if (!draft.value) return
+  if (!value) draft.value.channels.push = false
+  else {
+    if (!pushReady.value || !deviceEnabled.value) await enableDevice()
+    draft.value.channels.push = deviceEnabled.value || pushReady.value
+  }
+}
 const errorMessage: Record<string, string> = {
   auth_required: 'loginTitle',
   account_required: 'accountRequired',
@@ -279,6 +299,7 @@ async function check(refreshUser = false) {
     const [, currentSupport] = await Promise.all([alerts.refresh(), getPushSupport()])
     support.value = currentSupport
     if (refreshUser && capabilities.value?.emailVerified) notice.value = ''
+    offerEmail()
   } catch {
     error.value = 'loadError'
   } finally {
@@ -350,6 +371,7 @@ watch(isOpen, value => {
     error.value = ''
     notice.value = ''
     deviceEnabled.value = false
+    emailOffered = false
     void check()
   } else alerts.persist()
 })
@@ -379,97 +401,95 @@ onMounted(() => {
   display: flex;
   flex-direction: column;
   max-height: calc(100dvh - 24px);
-  border-radius: 12px;
-}
-.rental-alert-dialog__header,
-.rental-alert-dialog__footer {
-  flex: 0 0 auto;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 14px 20px;
-}
-.rental-alert-dialog__header {
-  justify-content: space-between;
-}
-.rental-alert-dialog__header h2 {
-  margin: 0;
-  font-size: 1.2rem;
-  line-height: 1.4;
-  overflow-wrap: anywhere;
 }
 .rental-alert-dialog__body {
+  display: grid;
+  gap: 24px;
+  align-content: start;
   min-height: 0;
+  padding: 20px;
   overflow-y: auto;
   overscroll-behavior: contain;
-  padding: 4px 20px 20px;
 }
-.rental-alert-dialog__section h3 {
+.rental-alert-dialog__body h3 {
+  margin: 0 0 8px;
   font-size: 1rem;
-  margin: 0 0 16px;
+  font-weight: 700;
+  line-height: 1.5;
 }
 .rental-alert-dialog__hint {
-  margin: 10px 0 0;
-  font-size: 0.85rem;
-  line-height: 1.6;
+  display: block;
+  margin: 0;
+  font-size: 0.875rem;
+  line-height: 1.5;
   color: rgba(var(--v-theme-on-surface), 0.78);
   overflow-wrap: anywhere;
+}
+.rental-alert-dialog__body > section > .rental-alert-dialog__hint {
+  margin-top: 12px;
 }
 .rental-alert-dialog__notice-title {
   margin: 0;
   font-weight: 700;
 }
-.rental-alert-dialog__channels {
-  margin: 24px 0 0;
+.rental-alert-dialog__rows {
+  margin: 0;
   padding: 0;
-  border: 0;
-  min-width: 0;
+  list-style: none;
+  border-bottom: thin solid rgba(var(--v-border-color), var(--v-border-opacity));
 }
-.rental-alert-dialog__channels legend {
-  font-weight: 700;
-  margin-bottom: 8px;
+.rental-alert-dialog__rows > li {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr) auto;
+  column-gap: 16px;
+  align-items: center;
+  min-height: 64px;
+  padding: 8px 0;
+  border-top: thin solid rgba(var(--v-border-color), var(--v-border-opacity));
 }
-.rental-alert-dialog__channel {
-  padding: 10px 0;
+.rental-alert-dialog__rows .v-icon {
+  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
 }
-.rental-alert-dialog__channel + .rental-alert-dialog__channel {
-  border-top: 1px solid rgba(var(--v-theme-on-surface), 0.16);
-  margin-top: 10px;
+.rental-alert-dialog__name {
+  display: block;
+  font-weight: 600;
+  line-height: 1.5;
+}
+/* El riel del interruptor termina en el borde del contenido, como los campos y el botón de abajo. */
+.rental-alert-dialog__rows :deep(.v-switch .v-selection-control) {
+  min-height: 44px;
 }
 .rental-alert-dialog__actions {
+  grid-column: 2 / -1;
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  margin-top: 12px;
+  margin-top: 8px;
+}
+.rental-alert-dialog__often {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  width: 100%;
+  height: 48px;
 }
 .rental-alert-dialog__footer {
-  justify-content: flex-end;
-  flex-wrap: wrap;
-  border-top: 1px solid rgba(var(--v-theme-on-surface), 0.16);
+  flex: none;
+  display: grid;
+  gap: 8px;
+  padding: 12px 20px 16px;
+  border-top: thin solid rgba(var(--v-border-color), var(--v-border-opacity));
+  text-align: center;
 }
-.rental-alert-dialog :deep(.v-btn) {
+.rental-alert-dialog__footer .v-btn {
+  min-height: 48px;
+}
+.rental-alert-dialog__actions .v-btn {
   min-height: 44px;
-  white-space: normal;
 }
 .rental-alert-dialog :deep(.v-btn__content) {
   white-space: normal;
-  text-align: center;
 }
 .rental-alert-dialog :deep(input) {
   font-size: 16px;
-}
-.rental-alert-dialog :deep(a:focus-visible),
-.rental-alert-dialog h2:focus-visible {
-  outline: 2px solid rgb(var(--v-theme-primary));
-  outline-offset: 3px;
-}
-@media (max-width: 359px) {
-  .rental-alert-dialog__header,
-  .rental-alert-dialog__footer {
-    padding-inline: 14px;
-  }
-  .rental-alert-dialog__body {
-    padding-inline: 14px;
-  }
 }
 </style>

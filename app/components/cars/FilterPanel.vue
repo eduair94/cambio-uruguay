@@ -11,7 +11,7 @@
       aria-label="Filtros"
       @submit.prevent="emit('apply')"
     >
-      <header v-if="mobile" class="car-panel__header">
+      <header v-if="mobile" class="car-panel__header cu-dialog-tone">
         <h2 id="car-filters-title" ref="heading" tabindex="-1">Filtros</h2>
         <VBtn
           icon="mdi-close"

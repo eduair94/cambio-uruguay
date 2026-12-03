@@ -130,6 +130,7 @@ export const rentalMessages = {
     applyFilters: 'Aplicar filtros',
     clearDraft: 'Limpiar',
     searchResults: 'Resultados de alquileres',
+    searchSaved: 'Búsqueda guardada. Está en Mis guardados.',
     searchLimit: 'Podés guardar hasta 12 búsquedas. Quitá una de Mis guardados para agregar otra.',
     favoriteLimit:
       'Podés guardar hasta 60 propiedades. Quitá una de Mis guardados para agregar otra.',
@@ -502,6 +503,7 @@ export const rentalMessages = {
     applyFilters: 'Apply filters',
     clearDraft: 'Clear',
     searchResults: 'Rental search results',
+    searchSaved: 'Search saved. Find it under Saved.',
     searchLimit: 'You can save up to 12 searches. Remove one from My saved items to add another.',
     favoriteLimit:
       'You can save up to 60 properties. Remove one from My saved items to add another.',
@@ -871,6 +873,7 @@ export const rentalMessages = {
     applyFilters: 'Aplicar filtros',
     clearDraft: 'Limpar',
     searchResults: 'Resultados de aluguéis',
+    searchSaved: 'Busca salva. Está em Salvos.',
     searchLimit: 'Você pode salvar até 12 buscas. Remova uma de Meus salvos para adicionar outra.',
     favoriteLimit:
       'Você pode salvar até 60 imóveis. Remova um de Meus salvos para adicionar outro.',

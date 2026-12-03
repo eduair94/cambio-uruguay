@@ -851,6 +851,21 @@ animated again.
   ships in the server render. Accepted cost against `<details>`: no opening before hydration, and
   the browser's find-in-page does not expand a closed panel.
 
+### Dialogs
+
+- **The header is its own surface:** a popup's header never shares the body's background (owner,
+  2026-12-03). Every dialog, drawer and sheet opens with `<DialogHeader>`
+  (`app/components/DialogHeader.vue`: `title`, `title-id`, `icon`, `close-label`, `back-label`); a
+  panel that lays out its own header takes `.cu-dialog-tone`. The tone is the surface mixed with
+  Action Blue, 22% in dark and 12% in light (`app/assets/css/dialogs.css`), quieter than the primary
+  button of the same dialog. `app/tests/unit/dialogHeader.test.ts` lists the few without one.
+- **One vertical:** title, text, rows and fields start at the same 20px on both sides; a trailing
+  switch, cross or chevron ends on it. 24px between sections, 8px from a heading to its content.
+- **One control per decision:** a channel is a row with its switch, not a checkbox plus a button; a
+  state that needs an action (blocked permission, unverified e-mail) shows it inside that row only.
+- **One job per view:** a panel that lists, picks and compares does it in steps (`Guardados`): the
+  checkboxes appear after «Comparar», and the comparison is its own step with a way back.
+
 ### Step lists
 
 - **Always Vuetify:** a sequence the reader follows (how to apply, how to claim, what happens

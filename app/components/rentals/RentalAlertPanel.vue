@@ -127,13 +127,15 @@
         }
       "
     >
-      <VCard variant="elevated" class="pa-5">
-        <h2 :id="`${headingId}-delete`" class="text-h6">{{ t('removeQuestion') }}</h2>
-        <p class="mt-3">{{ t('removeHint') }}</p>
-        <div class="rental-alert-panel__actions">
-          <VBtn variant="text" :disabled="!!busy" @click="removing = null">{{ t('cancel') }}</VBtn
-          ><VBtn color="error" :loading="!!busy" @click="remove">{{ t('removeAlert') }}</VBtn>
-        </div>
+      <VCard variant="elevated">
+        <DialogHeader :title="t('removeQuestion')" :title-id="`${headingId}-delete`" />
+        <VCardText>
+          <p class="ma-0">{{ t('removeHint') }}</p>
+          <div class="rental-alert-panel__actions">
+            <VBtn variant="text" :disabled="!!busy" @click="removing = null">{{ t('cancel') }}</VBtn
+            ><VBtn color="error" :loading="!!busy" @click="remove">{{ t('removeAlert') }}</VBtn>
+          </div>
+        </VCardText>
       </VCard>
     </VDialog>
   </section>

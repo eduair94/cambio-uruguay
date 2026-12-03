@@ -974,7 +974,7 @@ test.describe('rental directory', () => {
       .toBe(2)
     await applyBudget(page, '25000')
     await page.getByRole('button', { name: 'Guardar búsqueda', exact: true }).click()
-    await expect(page.locator('#rental-saved')).toBeVisible()
+    await expect(page.getByText('Búsqueda guardada. Está en Mis guardados.')).toBeVisible()
     await expect
       .poll(() =>
         page.evaluate(
@@ -1010,14 +1010,24 @@ test.describe('rental directory', () => {
     await expect(page.getByRole('button', { name: 'Mis guardados (3)', exact: true })).toBeVisible({
       timeout: 90_000,
     })
+    const saved = page.getByRole('dialog', { name: /^(Guardados|Comparar)$/ })
     await expect(async () => {
-      if (!(await page.locator('#rental-saved').isVisible()))
+      if (!(await saved.isVisible()))
         await page.getByRole('button', { name: 'Mis guardados (3)', exact: true }).click()
-      await expect(page.locator('.saved-compare-table')).toBeVisible()
+      await expect(saved).toBeVisible({ timeout: 2000 })
     }).toPass({ timeout: 60_000 })
+    await expect(saved.getByRole('tab', { name: 'Propiedades (2)' })).toBeVisible()
     const changes = page.getByTestId('rental-saved-change')
     await expect(changes.filter({ hasText: 'Bajó $ 1.000 desde que la guardaste' })).toHaveCount(1)
     await expect(changes.filter({ hasText: 'Ya no la encontramos publicada' })).toHaveCount(1)
+    // Las casillas aparecen recién al tocar «Comparar», y con una sola no se compara.
+    await expect(saved.getByRole('checkbox')).toHaveCount(0)
+    await page.screenshot({ path: test.info().outputPath('guardados-desktop.png') })
+    await saved.getByRole('button', { name: 'Comparar', exact: true }).click()
+    await saved.getByRole('checkbox').first().check()
+    await expect(saved.getByRole('button', { name: 'Elegí dos o más' })).toBeDisabled()
+    await saved.getByRole('checkbox').nth(1).check()
+    await saved.getByRole('button', { name: 'Comparar 2 propiedades' }).click()
     const totalRow = page
       .locator('.saved-compare-table')
       .getByRole('row')
@@ -1039,18 +1049,32 @@ test.describe('rental directory', () => {
       'href',
       /^https:\/\/example\.com\/rental-test\//
     )
-    await page.locator('.saved-compare-table').scrollIntoViewIfNeeded()
     await page.screenshot({ path: resolve('..', 'rentals-e2e-desktop-compare.png') })
+    await page.screenshot({ path: test.info().outputPath('comparar-desktop.png') })
+    await saved.getByRole('button', { name: 'Volver a guardados' }).click()
+    // Quitar se puede deshacer.
+    await saved.getByRole('button', { name: 'Cancelar', exact: true }).click()
+    await saved
+      .getByRole('button', { name: /^Quitar de guardados:/ })
+      .first()
+      .click()
+    await expect(page.locator('.saved-favorite')).toHaveCount(1)
+    await page.getByTestId('rental-saved-undo').click()
+    await expect(page.locator('.saved-favorite')).toHaveCount(2)
+    await saved.getByRole('button', { name: 'Cerrar', exact: true }).click()
+    await expect(saved).toBeHidden()
 
     await page
       .locator('.rentals-chips')
       .getByRole('button', { name: 'Limpiar filtros', exact: true })
       .click()
     await expect(page).toHaveURL(/\/alquileres-uruguay$/)
+    await page.getByRole('button', { name: 'Mis guardados (3)', exact: true }).click()
+    await saved.getByRole('tab', { name: 'Búsquedas (1)' }).click()
     await page.getByRole('button', { name: /^Abrir búsqueda:/ }).click()
+    await expect(saved).toBeHidden()
     await expect(page).toHaveURL(/monthlyMax=25000/)
     await expect(page.locator('.rental-card')).toHaveCount(2)
-    await expect(page.locator('.saved-favorite')).toHaveCount(2)
 
     expect(mapRequests.get(page)).toHaveLength(0)
     await page.getByRole('button', { name: 'Mapa', exact: true }).click()
@@ -1482,25 +1506,23 @@ test.describe('rental directory', () => {
     }
     await page.getByRole('button', { name: 'Guardar o compartir búsqueda', exact: true }).click()
     await page.getByText('Mis guardados (3)', { exact: true }).click()
-    // En el teléfono la comparación es una tarjeta por propiedad. La tabla pone cada vivienda en
-    // una columna de 190 px y había que deslizarla de costado; en el teléfono ninguna tabla se
-    // desliza (app/AGENTS.md), así que acá la tabla no se ve y nada se desplaza.
-    const cards = page.locator('.saved-compare-card')
-    await expect(cards).toHaveCount(3)
-    await expect(cards.first()).toBeVisible()
-    await expect(page.locator('.saved-table-scroll')).toBeHidden()
-    await expect(cards.first()).toContainText('Alquiler + gastos comunes')
-    await expect
-      .poll(() =>
-        page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)
-      )
-      .toBe(true)
-    expect(
-      await page
-        .locator('.saved-compare-cards')
-        .evaluate(element => element.scrollWidth <= element.clientWidth + 1)
-    ).toBe(true)
+    // En el teléfono las propiedades van lado a lado, con el rótulo arriba: ninguna tabla se desliza
+    // de costado (app/AGENTS.md).
+    const saved = page.getByRole('dialog', { name: /^(Guardados|Comparar)$/ })
+    await expect(page.locator('.saved-favorite')).toHaveCount(3)
+    await page.screenshot({ path: test.info().outputPath('guardados-390.png') })
+    await saved.getByRole('button', { name: 'Comparar', exact: true }).click()
+    for (const box of await saved.getByRole('checkbox').all()) await box.check()
+    await saved.getByRole('button', { name: 'Comparar 3 propiedades' }).click()
+    const table = page.locator('.saved-compare-table')
+    await expect(table).toContainText('Alquiler + gastos comunes')
+    await page.waitForTimeout(400)
+    for (const locator of [table, page.locator('.saved-body'), page.locator('html')])
+      expect(
+        await locator.evaluate(element => element.scrollWidth <= element.clientWidth + 1)
+      ).toBe(true)
     await page.screenshot({ path: resolve('..', 'rentals-e2e-mobile-compare.png') })
+    await page.screenshot({ path: test.info().outputPath('comparar-390.png') })
     await page.setViewportSize({ width: 320, height: 740 })
     await expect
       .poll(() =>

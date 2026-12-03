@@ -20,6 +20,7 @@ import { slugify } from "./normalize";
 import { COST_CLAIM_MAX_AGE_DAYS, type CarCostClaim } from "./declaredCosts";
 import type { DetailFetchResult } from "./detail";
 import type { CarPartsRecord } from "./repuestos";
+import type { NcapTest } from "./ncap";
 import type {
   PublicCarAdvisorSnapshot, PublicCarCatalogMeta, PublicCarListing, PublicCarMarketSnapshot, PublicCarOpportunitySnapshot, PublicCarReportSnapshot, PublicCarRiskSnapshot,
 } from "./publicTypes";
@@ -377,6 +378,19 @@ export async function loadVocabularies(): Promise<CarModelVocabulary[]> {
 
 export async function saveVocabularies(vocabularies: readonly CarModelVocabulary[], updatedAt: string): Promise<void> {
   await CarHarvestMetaModel.updateOne({ key: VOCABULARY_KEY }, { $set: { updatedAt, data: { vocabularies } } }, { upsert: true });
+}
+
+const NCAP_KEY = "uy-cars-ncap";
+
+/** El último listado bueno de Latin NCAP (sync_autos_ncap.ts), o null si nunca se leyó. */
+export async function loadNcapSnapshot(): Promise<{ tests: NcapTest[]; readAt: string } | null> {
+  const data = await loadHarvestMeta(NCAP_KEY);
+  if (!Array.isArray(data?.tests) || typeof data?.readAt !== "string") return null;
+  return { tests: data.tests as NcapTest[], readAt: data.readAt };
+}
+
+export async function saveNcapSnapshot(tests: readonly NcapTest[], readAt: string): Promise<void> {
+  await CarHarvestMetaModel.updateOne({ key: NCAP_KEY }, { $set: { updatedAt: readAt, data: { tests, readAt } } }, { upsert: true });
 }
 
 export async function saveHarvestMeta(harvest: CarHarvestResult): Promise<HarvestMetaRecord> {

@@ -7,15 +7,11 @@
     @update:model-value="$emit('update:open', $event)"
   >
     <section class="sale-comparison">
-      <header>
-        <h2>{{ t('comparison') }}</h2>
-        <VBtn
-          icon="mdi-close"
-          variant="text"
-          :aria-label="t('close')"
-          @click="$emit('update:open', false)"
-        />
-      </header>
+      <DialogHeader
+        :title="t('comparison')"
+        :close-label="t('close')"
+        @close="$emit('update:open', false)"
+      />
       <p>{{ t('compareHint') }}</p>
       <div class="sale-comparison__scroll">
         <VTable>
@@ -105,20 +101,9 @@ const rows = computed(() => [
   flex-direction: column;
   overflow: hidden;
 }
-.sale-comparison header {
-  padding: 16px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-.sale-comparison h2 {
-  font-size: 1.2rem;
-  margin: 0;
-}
 .sale-comparison > p {
   margin: 0;
-  padding: 0 16px 16px;
+  padding: 16px 20px;
   font-size: 0.85rem;
 }
 .sale-comparison__scroll {

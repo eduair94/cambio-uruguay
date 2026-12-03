@@ -316,14 +316,11 @@ STORY: Set a budget and a type, watch the count fall, open the chair that fits.
     <!-- Phones get the same facets as a full-screen sheet, the pattern every catalogue app uses. -->
     <VDialog v-model="filtersOpen" fullscreen transition="dialog-bottom-transition">
       <VCard variant="elevated">
-        <VToolbar density="comfortable" color="surface">
-          <VToolbarTitle>{{ t('chairMarket.filtersTitle') }}</VToolbarTitle>
-          <VBtn
-            icon="mdi-close"
-            :aria-label="t('chairMarket.closeFilters')"
-            @click="filtersOpen = false"
-          />
-        </VToolbar>
+        <DialogHeader
+          :title="t('chairMarket.filtersTitle')"
+          :close-label="t('chairMarket.closeFilters')"
+          @close="filtersOpen = false"
+        />
         <VCardText>
           <ChairsChairFilterPanel
             :filters="filters"

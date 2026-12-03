@@ -5,12 +5,11 @@
   <p v-else-if="listing" class="rental-alert-summary__all">
     {{ t(ALL_LABEL[kind as keyof typeof ALL_LABEL]) }}
   </p>
-  <dl v-else-if="rows.length" class="rental-alert-summary">
-    <div v-for="row in rows" :key="`${row.label}:${row.value}`">
-      <dt>{{ row.label }}</dt>
-      <dd>{{ row.value }}</dd>
-    </div>
-  </dl>
+  <ul v-else-if="rows.length" class="rental-alert-summary__chips">
+    <li v-for="row in rows" :key="`${row.label}:${row.value}`">
+      {{ row.alone ? row.value : `${row.label}: ${row.value}` }}
+    </li>
+  </ul>
   <p v-else class="rental-alert-summary__all">
     {{ t(kind === 'rental-search' ? 'allFilters' : 'allOpportunities') }}
   </p>
@@ -35,8 +34,17 @@ const chips = computed(() =>
 )
 const number = (n: number) =>
   new Intl.NumberFormat(locale.value, { maximumFractionDigits: 2 }).format(n)
+/** Filtros cuyo valor ya dice qué es: «Montevideo», «Apartamento», «Con garaje». */
+const SPEAKS_ALONE = new Set([
+  'department',
+  'neighborhood',
+  'anyNeighborhood',
+  'type',
+  'features',
+  'sharedLiving',
+])
 const rows = computed(() => {
-  const result: { label: string; value: string }[] = []
+  const result: { label: string; value: string; alone?: boolean }[] = []
   if (isListingAlertKind(props.kind)) return result
   const availability = rentalAvailabilityCopy(locale.value)
   const addAvailability = (value: 'all' | 'hide_multiple' | 'hide_any') => {
@@ -44,7 +52,7 @@ const rows = computed(() => {
   }
   const add = (label: string, value: unknown) => {
     if (value !== '' && value !== null && value !== undefined && value !== false)
-      result.push({ label: t(label), value: String(value) })
+      result.push({ label: t(label), value: String(value), alone: SPEAKS_ALONE.has(label) })
   }
   const typeLabels: Record<string, string> = {
     vivienda: 'homes',
@@ -128,24 +136,6 @@ const rows = computed(() => {
 </script>
 
 <style scoped>
-.rental-alert-summary {
-  margin: 0;
-  display: grid;
-  gap: 12px;
-}
-.rental-alert-summary > div {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
-  gap: 12px;
-}
-.rental-alert-summary dt {
-  color: rgba(var(--v-theme-on-surface), 0.76);
-}
-.rental-alert-summary dd {
-  margin: 0;
-  font-weight: 600;
-  overflow-wrap: anywhere;
-}
 .rental-alert-summary__chips {
   margin: 0;
   padding: 0;
@@ -156,19 +146,14 @@ const rows = computed(() => {
 }
 .rental-alert-summary__chips li {
   padding: 4px 12px;
+  border: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
   border-radius: 16px;
-  background: rgba(var(--v-theme-primary), 0.1);
-  font-weight: 600;
+  font-size: 0.875rem;
+  line-height: 1.5;
   overflow-wrap: anywhere;
 }
 .rental-alert-summary__all {
   margin: 0;
   font-weight: 600;
-}
-@media (max-width: 359px) {
-  .rental-alert-summary > div {
-    grid-template-columns: 1fr;
-    gap: 2px;
-  }
 }
 </style>
