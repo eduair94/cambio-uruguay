@@ -1385,8 +1385,14 @@
     "resetSent": "Vi har sendt dig en e-mail til nulstilling af adgangskode.",
     "magicSent": "Vi har sendt dig et loginlink. Tjek din e-mail.",
     "verifySent": "Konto oprettet. Bekræft din e-mail for at afslutte tilmeldingen.",
-    "tabPassword": "E-mail og adgangskode",
+    "tabPassword": "Adgangskode",
     "tabMagic": "E-mail-link",
+    "googlePending": "Forbinder til Google…",
+    "googlePendingHint": "Afslut i Google-vinduet. Når du kommer tilbage, vil du allerede være logget ind.",
+    "showPassword": "Vis adgangskode",
+    "hidePassword": "Skjul adgangskode",
+    "popupBlocked": "Din browser blokerede Google-vinduet. Tillad pop op-vinduer for dette websted, og tryk på «Fortsæt med Google» igen, eller log ind med din e-mail.",
+    "storageBlocked": "Din browser blokerer det, Google skal bruge for at logge dig ind (Brave Shields eller privat tilstand gør dette). Slå beskyttelsen fra for dette websted, eller log ind med din e-mail.",
     "error": "Kunne ikke fuldføre. Tjek dine oplysninger, og prøv igen."
   },
   "account": {

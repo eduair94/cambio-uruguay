@@ -1385,8 +1385,14 @@
     "resetSent": "Size şifre sıfırlama e-postası gönderdik.",
     "magicSent": "Size bir giriş bağlantısı gönderdik. E-postanızı kontrol edin.",
     "verifySent": "Hesap oluşturuldu. Kayıt işlemini tamamlamak için e-postanızı doğrulayın.",
-    "tabPassword": "E-posta ve şifre",
+    "tabPassword": "Şifre",
     "tabMagic": "E-posta bağlantısı",
+    "googlePending": "Google'a bağlanılıyor…",
+    "googlePendingHint": "Google penceresinde işlemi tamamlayın. Geri döndüğünüzde zaten oturum açmış olacaksınız.",
+    "showPassword": "Şifreyi göster",
+    "hidePassword": "Şifreyi gizle",
+    "popupBlocked": "Tarayıcınız Google penceresini engelledi. Bu site için açılır pencerelere izin verin ve tekrar «Google ile Devam Et» seçeneğine dokunun veya e-posta adresinizle giriş yapın.",
+    "storageBlocked": "Tarayıcınız, Google'ın oturum açmanız için ihtiyaç duyduğu şeyleri engelliyor (Brave Shield veya gizli mod bunu yapıyor). Bu site için korumayı kapatın veya e-posta adresinizle oturum açın.",
     "error": "İşlem tamamlanamadı. Bilgilerinizi kontrol edin ve tekrar deneyin."
   },
   "account": {

@@ -1385,8 +1385,14 @@
     "resetSent": "비밀번호 재설정 이메일을 보내드렸습니다.",
     "magicSent": "로그인 링크를 보내드렸습니다. 이메일을 확인하세요.",
     "verifySent": "계정이 생성되었습니다. 가입을 완료하려면 이메일을 인증하세요.",
-    "tabPassword": "이메일 및 비밀번호",
+    "tabPassword": "비밀번호",
     "tabMagic": "이메일 링크",
+    "googlePending": "구글에 연결 중…",
+    "googlePendingHint": "Google 창에서 완료하세요. 돌아오시면 이미 로그인되어 있을 것입니다.",
+    "showPassword": "비밀번호 표시",
+    "hidePassword": "비밀번호 숨기기",
+    "popupBlocked": "브라우저에서 Google 창을 차단했습니다. 이 사이트에 대한 팝업을 허용한 다음 \"Google로 계속\"을 다시 탭하거나 이메일로 로그인하세요.",
+    "storageBlocked": "브라우저에서 Google 로그인에 필요한 정보를 차단하고 있습니다(Brave Shields 또는 시크릿 모드가 이 역할을 합니다). 해당 사이트에 대한 보호 기능을 끄거나 이메일로 로그인하세요.",
     "error": "완료할 수 없습니다. 세부 정보를 확인하고 다시 시도하십시오."
   },
   "account": {

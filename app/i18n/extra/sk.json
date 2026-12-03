@@ -1385,8 +1385,14 @@
     "resetSent": "Poslali sme vám e-mail na obnovenie hesla.",
     "magicSent": "Poslali sme vám prihlasovací odkaz. Skontrolujte si e-mail.",
     "verifySent": "Účet bol vytvorený. Overte si svoj e-mail a dokončite registráciu.",
-    "tabPassword": "E-mail a heslo",
+    "tabPassword": "Heslo",
     "tabMagic": "Odkaz na e-mail",
+    "googlePending": "Pripájanie ku Googlu…",
+    "googlePendingHint": "Dokončite v okne Google. Keď sa vrátite, budete už prihlásení.",
+    "showPassword": "Zobraziť heslo",
+    "hidePassword": "Skryť heslo",
+    "popupBlocked": "Váš prehliadač zablokoval okno Google. Povoľte kontextové okná pre túto stránku a znova klepnite na „Pokračovať s Google“ alebo sa prihláste pomocou svojho e-mailu.",
+    "storageBlocked": "Váš prehliadač blokuje prihlásenie od Googlu (toto robí Brave Shields alebo súkromný režim). Vypnite ochranu pre túto stránku alebo sa prihláste pomocou svojho e-mailu.",
     "error": "Nepodarilo sa dokončiť. Skontrolujte si údaje a skúste to znova."
   },
   "account": {

@@ -1385,8 +1385,14 @@
     "resetSent": "我们已向您发送密码重置邮件。",
     "magicSent": "我们已向您发送登录链接，请查收您的电子邮件。",
     "verifySent": "账户已创建。请验证您的邮箱以完成注册。",
-    "tabPassword": "电子邮件和密码",
+    "tabPassword": "密码",
     "tabMagic": "电子邮件链接",
+    "googlePending": "正在连接 Google…",
+    "googlePendingHint": "请在谷歌窗口中完成操作。返回时，您将自动登录。",
+    "showPassword": "显示密码",
+    "hidePassword": "隐藏密码",
+    "popupBlocked": "您的浏览器阻止了 Google 窗口。请允许此网站弹出窗口，然后再次点击“使用 Google 继续”，或使用您的电子邮件登录。",
+    "storageBlocked": "您的浏览器阻止了 Google 请求登录所需的信息（Brave Shield 或隐私模式会这样做）。请关闭此网站的保护功能，或使用您的电子邮件登录。",
     "error": "交易失败。请检查您的信息并重试。"
   },
   "account": {

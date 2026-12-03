@@ -99,6 +99,10 @@ const KEEP: Readonly<Record<Kind, Readonly<Record<string, readonly [number, stri
       1,
       'Campo trampa para bots (name="website", oculto, tabindex="-1").',
     ],
+    'pages/opinion-detallada.vue': [
+      1,
+      'Campo trampa para bots (name="website", oculto, tabindex="-1").',
+    ],
   },
   button: {
     'components/rentals/ReferenceAddress.vue': [

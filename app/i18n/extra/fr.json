@@ -1385,8 +1385,14 @@
     "resetSent": "Nous vous avons envoyé un e-mail de réinitialisation de mot de passe.",
     "magicSent": "Nous vous avons envoyé un lien de connexion. Veuillez consulter votre boîte mail.",
     "verifySent": "Compte créé. Veuillez vérifier votre adresse e-mail pour finaliser votre inscription.",
-    "tabPassword": "Adresse e-mail et mot de passe",
+    "tabPassword": "Mot de passe",
     "tabMagic": "Lien de messagerie",
+    "googlePending": "Connexion à Google…",
+    "googlePendingHint": "Terminez dans la fenêtre Google. À votre retour, vous serez déjà connecté.",
+    "showPassword": "Afficher le mot de passe",
+    "hidePassword": "Masquer le mot de passe",
+    "popupBlocked": "Votre navigateur a bloqué la fenêtre Google. Autorisez les fenêtres contextuelles pour ce site et appuyez de nouveau sur « Continuer avec Google », ou connectez-vous avec votre adresse e-mail.",
+    "storageBlocked": "Votre navigateur bloque les informations nécessaires à Google pour vous connecter (Brave Shield ou le mode de navigation privée en sont la cause). Désactivez la protection pour ce site ou connectez-vous avec votre adresse e-mail.",
     "error": "Impossible de finaliser l'opération. Veuillez vérifier vos informations et réessayer."
   },
   "account": {

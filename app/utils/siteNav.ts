@@ -5596,6 +5596,9 @@ export const EXCLUDED_ROUTES: readonly string[] = Object.freeze([
   // final de los resultados, no es contenido para buscadores. Y su panel privado de lectura.
   '/opinion-alquileres',
   '/opiniones-alquileres',
+  // La opinión detallada del sitio (con capturas): se llega por un enlace que se comparte con
+  // quien dejó un comentario, noindex; no es contenido.
+  '/opinion-detallada',
   // Los hilos de Reddit para contestar: pública y para compartir por enlace, pero `noindex`. Es
   // casi entera texto de Reddit citado, y eso no tiene lugar en el menú ni en el sitemap.
   '/oportunidades-reddit',

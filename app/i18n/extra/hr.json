@@ -1385,8 +1385,14 @@
     "resetSent": "Poslali smo vam e-poruku za resetiranje lozinke.",
     "magicSent": "Poslali smo vam link za prijavu. Provjerite svoju e-poštu.",
     "verifySent": "Račun je kreiran. Potvrdite svoju e-poštu kako biste dovršili registraciju.",
-    "tabPassword": "E-pošta i lozinka",
+    "tabPassword": "Lozinka",
     "tabMagic": "Veza e-pošte",
+    "googlePending": "Povezivanje s Googleom…",
+    "googlePendingHint": "Završite u Google prozoru. Kada se vratite, već ćete biti prijavljeni.",
+    "showPassword": "Prikaži lozinku",
+    "hidePassword": "Sakrij lozinku",
+    "popupBlocked": "Vaš je preglednik blokirao Googleov prozor. Dopustite skočne prozore za ovu stranicu i ponovno dodirnite «Nastavi s Googleom» ili se prijavite sa svojom e-poštom.",
+    "storageBlocked": "Vaš preglednik blokira ono što Google treba za vašu prijavu (Brave Shields ili privatni način rada to rade). Isključite zaštitu za ovu stranicu ili se prijavite sa svojom e-poštom.",
     "error": "Nije moguće dovršiti. Provjerite svoje podatke i pokušajte ponovno."
   },
   "account": {
