@@ -94,7 +94,7 @@
     padding-inline: 12px;
   }
 
-  .v-table:has(> .v-table__wrapper > table > thead > tr > th:nth-child(8))
+  .v-table:has(> .v-table__wrapper > table > thead > tr > th:nth-child(7))
     > .v-table__wrapper
     > table
     > *
@@ -119,6 +119,15 @@
     > tr
     > :is(td, th):last-child {
     padding-inline-end: 16px;
+  }
+
+  .v-table:has(> .v-table__wrapper > table > thead > tr > th:nth-child(10))
+    > .v-table__wrapper
+    > table
+    > tbody
+    > tr
+    > td {
+    font-size: 0.8rem;
   }
 
   /* A column that can be sorted says so before the pointer is over it. */
@@ -284,6 +293,7 @@
   flex: 0 1 auto;
   /* Half the record. A cell whose text is wider starts its own line, by the flex line break. */
   min-width: calc(50% - var(--cu-table-gap) / 2);
+  position: relative;
   max-width: 100%;
   height: auto;
   min-height: 0;
@@ -326,6 +336,8 @@
 .v-data-table__tr--mobile > td.cu-cell-sub > .v-data-table__td-title {
   position: absolute;
   width: 1px;
+  /* Over the `min-width: 100%` of a visible label: out of the flow that would be the page's width. */
+  min-width: 0;
   height: 1px;
   overflow: hidden;
   clip: rect(0, 0, 0, 0);

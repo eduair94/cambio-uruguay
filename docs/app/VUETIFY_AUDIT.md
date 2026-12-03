@@ -309,7 +309,7 @@ encabezado: 261 px por registro.
 **Qué quedó.**
 
 - `components/DataTableTools.vue` trae marco, barra, ficha apilada, hojas de filtros y de orden, y pie.
-  Lo usan las 25 tablas que ya lo tenían y 23 `VDataTable` más (`:tools="false"` en las cortas).
+  Lo usan las 25 tablas que ya lo tenían y 25 `VDataTable` más (`:tools="false"` en las cortas).
 - `assets/css/responsive-tables.css` es una piel y una geometría para todas: `VTable`, `VDataTable` y
   el componente. Cada distancia es un token `--cu-table-*`.
 - 14 `VDataTable` siguen sueltos porque traen paginación, buscador o estado propios (histórico,

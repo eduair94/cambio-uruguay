@@ -368,6 +368,8 @@ const { t } = useI18n({
   },
 })
 
+const slots = useSlots()
+
 interface SortItem {
   key: string
   order?: boolean | 'asc' | 'desc'
@@ -458,6 +460,10 @@ const OURS = new Set(['text', 'sortValue', 'filterable', 'stack'])
 const tableHeaders = computed(() =>
   props.headers.map((header, index) => ({
     ...Object.fromEntries(Object.entries(header).filter(([name]) => !OURS.has(name))),
+    // Sin slot propio, la celda muestra el `text` de la columna, que es lo que se busca y se ordena.
+    ...(header.text && !slots[`item.${header.key}`]
+      ? { value: (item: T) => header.text!(item) }
+      : {}),
     align: header.align ?? (isFigureColumn(index) ? 'end' : 'start'),
     sortable: sortColumns.value.some(column => column.index === index),
     cellProps: (data: { item: T }) => {
@@ -572,7 +578,6 @@ function clearFilters() {
 }
 
 // Todo slot que la página escriba va a la tabla tal cual (`item.<key>`, `body.append`, `tfoot`…).
-const slots = useSlots()
 const tableSlots = computed(() => Object.keys(slots).filter(name => name !== 'no-data'))
 
 // `class` y `style` van a la raíz, que es el elemento que lleva el atributo de estilo con alcance
