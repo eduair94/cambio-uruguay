@@ -6,6 +6,7 @@ import ts from 'typescript'
 import * as vue from 'vue'
 import { afterEach, describe, expect, it } from 'vitest'
 import * as carsUtils from '../../utils/cars'
+import * as carOwnershipUtils from '../../utils/carOwnership'
 import type { PublicCarListing } from '../../utils/carsPublic'
 
 // La foto de la tarjeta de autos abre la vista rápida (comp aprobado el 2026-12-02) y el título
@@ -29,6 +30,7 @@ function loadCard(): vue.Component {
     (name: string) => {
       if (name === 'vue') return vue
       if (name === '~/utils/cars') return carsUtils
+      if (name === '~/utils/carOwnership') return carOwnershipUtils
       throw new Error(`Unexpected module ${name}`)
     },
     vue.ref,

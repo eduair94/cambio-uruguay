@@ -6,6 +6,7 @@ import ts from 'typescript'
 import * as vue from 'vue'
 import { afterEach, describe, expect, it } from 'vitest'
 import * as autoTranslateUtils from '../../utils/autoTranslate'
+import * as carOwnershipUtils from '../../utils/carOwnership'
 import * as carsUtils from '../../utils/cars'
 import { CAR_COLORS, CAR_FUELS, normalizeCarsQuery, type CarsQuery } from '../../utils/cars'
 
@@ -42,6 +43,7 @@ function loadFilters(translation: TranslationState): vue.Component {
     vue,
     '~/utils/cars': carsUtils,
     '~/utils/autoTranslate': autoTranslateUtils,
+    '~/utils/carOwnership': carOwnershipUtils,
   }
   const exports = {} as { default: vue.Component }
   // Las auto-importaciones de Nuxt que usa el componente.
@@ -153,7 +155,7 @@ function mountFilters(initial: CarsQuery, translation: TranslationState = null) 
   document.body.appendChild(root)
   app.mount(root)
   mounted = { app, root }
-  const group = () => root.querySelector('section.car-filters__group') as HTMLElement
+  const group = () => root.querySelector('section.car-filters__more') as HTMLElement
   const isOpen = () => group().dataset.open === 'true'
   return {
     root,
@@ -176,7 +178,11 @@ function mountFilters(initial: CarsQuery, translation: TranslationState = null) 
 describe('«Más filtros» del directorio de autos', () => {
   it('el panel sólo es eager con el cuerpo traducido', () => {
     const all = elements(descriptor.template!.ast)
-    const group = all.find(node => node.tag === 'CollapsibleSection')
+    const group = all.find(
+      node =>
+        node.tag === 'CollapsibleSection' &&
+        node.props.some((prop: any) => prop.value?.content?.includes('car-filters__more'))
+    )
     expect(group, '<CollapsibleSection>').toBeTruthy()
     const eager = group.props.find(
       (prop: any) => prop.type === 7 && prop.name === 'bind' && prop.arg?.content === 'eager'

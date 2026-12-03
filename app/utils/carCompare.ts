@@ -664,6 +664,7 @@ function pointOf(
       priceUsd: row.median,
       year: row.year,
       kmYear,
+      patenteUyu: row.patenteUyu ?? null,
     },
     {
       usdUyu: input.usdUyu,

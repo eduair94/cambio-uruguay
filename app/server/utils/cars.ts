@@ -31,6 +31,7 @@ import type {
   PublicCarSpecs,
 } from '../../utils/carsPublic'
 import { validCarAdvisorSnapshot } from '../../utils/carAdvisor'
+import { carOwnershipRow } from '../../utils/carOwnership'
 import { validCarModelInfo, type PublicCarModelInfo } from '../../utils/carModelInfo'
 import { connectDb } from './db'
 
@@ -55,6 +56,7 @@ const CAR_FIELDS = [
   'transmission',
   'fuel',
   'fuelEconomy',
+  'ownership',
   'body',
   'doors',
   'color',
@@ -238,6 +240,7 @@ export function publicCarRow(row: Record<string, any>): PublicCarListing {
     transmission: row.transmission ?? null,
     fuel: row.fuel ?? null,
     fuelEconomy: fuelEconomyOf(row.fuelEconomy),
+    ownership: carOwnershipRow(row.ownership),
     body: bodyOf(row.body),
     doors:
       Number.isInteger(row.doors) && Number(row.doors) > 0 && Number(row.doors) < 10
@@ -393,6 +396,7 @@ export async function loadCarMarket(slug: string): Promise<PublicCarMarketSnapsh
         guideUpdatedAt: raw.guideUpdatedAt ?? null,
         // Los años flacos existen desde el 2026-11-30: un snapshot anterior no los trae.
         thinYears: Array.isArray(raw.thinYears) ? raw.thinYears : [],
+        patentes: Array.isArray(raw.patentes) ? raw.patentes : [],
       }
     : null
   if (marketCache.size > 500) marketCache.clear()

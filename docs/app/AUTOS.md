@@ -940,3 +940,57 @@ primera (Onix, Gol y 208 el 29/10) y lo dice.
 Enlaces entrantes: los resultados del asesor ("comparar las tres primeras", con su versión y el
 mismo presupuesto) y la página de precios de cada modelo con 30+ avisos (la de precios existe para
 424 modelos y el comparador tiene 242: a uno chico lo mandaría a un "no encontramos").
+
+## Costo de tenerlo: patente, seguro y filtros (2026-12-03)
+
+Pedido del dueño: tener presentes la patente, el seguro y los demás costos por modelo y año, y poder
+filtrar por ellos. Diseño: `docs/superpowers/specs/2026-12-02-autos-costo-de-tenerlo-design.md`.
+
+**La patente sale de los avisos, no de la fórmula.** `classes/autos/declaredCosts.ts` lee la
+descripción y acepta una patente sólo si el aviso da el contado Y la cuota y las dos cierran
+(contado ÷ 0,8 = cuota × 6 ÷ 0,9, a ±3 %). Una cifra sola no se usa: no dice si ya trae el descuento. La
+fila queda en `carcostclaims` (APP DB, privada, una por aviso, vale 400 días) y sobrevive al aviso. La
+primera corrida, con la colección vacía, la llena también con los retirados.
+
+| Escalón (`basis`) | Qué es | Error mediano | Avisos del catálogo |
+|---|---|---|---|
+| `advert` | Lo declara ese aviso | — | 6 % |
+| `model_year` | Mediana de 2+ avisos del modelo y año | 4,6 % | 42 % |
+| `model` | Fórmula corregida con 3+ avisos del modelo, a ±3 años | 8,2 % | 24 % |
+| `price` | Fórmula con la corrección general (1,146) | 13,5 % | 27 % |
+| `band` | Monto fijo de los modelos 1991 o anteriores | — | 0,5 % |
+
+Medido el 2026-12-02 con el código real: 2.507 avisos únicos de 178 vendedores, dejando uno afuera. La
+fórmula sola (4,5 % × precio pedido) queda 14 % corta en la mediana. Un eléctrico nunca se mezcla con los de
+combustión del mismo modelo: paga la mitad.
+
+**El seguro voluntario es un rango por precio del auto, nunca por modelo.** Ninguna compañía publica una
+tarifa por modelo que se pueda leer con permiso: el BSE pide captcha y su `robots.txt` excluye todo; V6
+prohíbe bots; las demás piden datos personales. Hay 293 avisos que lo declaran, 204 de ellos de cuatro
+automotoras, y unos 35 casos de r/uruguay que coinciden en el orden de magnitud. La prima casi no crece
+con el valor (todo riesgo, $ 29.000 a $ 55.000 de mediana entre un auto de US$ 8.000 y uno de 40.000): por
+eso no es un porcentaje. Arranca **apagado** y el texto dice que es orientativo. `¿Cuánto pagás de
+seguro?` (`POST /api/cars/seguro`, `carinsuranceanswers`) junta respuestas anónimas y muestra el rango de
+un modelo con cinco o más.
+
+**¿El híbrido paga más seguro?** No se puede afirmar. En autos de US$ 25.000 a 40.000, 6 avisos de híbridos
+declaran $ 45.000 de mediana y 14 de nafta, $ 55.000; en contra, un Ioniq híbrido paga unos $ 63.000. El
+directorio lo dice al filtrar híbridos, con fecha. Revisar esa frase cuando haya más casos.
+
+**El costo mensual se precalcula** (`classes/autos/ownership.ts`): nueve cifras por aviso, tres kilometrajes
+(8.000, 12.000 y 20.000) por tres coberturas, en `carcatalog.ownership.monthly`. Es `carOwnershipCosts` del
+app corrida en el backend; `app/tests/unit/carOwnershipParity.test.ts` corre las dos sobre los mismos autos.
+Por eso el catálogo se arma DESPUÉS del asesor, de donde salen el consumo y los repuestos del modelo. Sin
+precios de ANCAP, `monthly` es null y el aviso sale igual.
+
+**Dónde se ve:** filtros `costMax`, `patenteMax`, `costKm` y `cover`, órdenes `cost_asc` y `patente_asc`, dos
+renglones en cada tarjeta, dos datos en la vista rápida, el bloque «Cuánto cuesta tener este…» debajo del
+precio en la ficha (`<CarsOwnershipCosts>`, sobre el `<VehiclesCostBreakdown>` del tasador), la tabla de
+patente por año en la página del modelo y la calculadora de patente cuando estima por modelo.
+
+**La inspección técnica** es la de Montevideo (Digesto, art. R.424.156.5) con el precio de Aut/ok de abril
+de 2026 (`CAR_INSPECTION`): se revisa a mano una vez por año y no se afirma para otros departamentos.
+
+**De paso:** el precio imposible tiene techo (`PRICE_ABSOLUTE_CEILING_USD`, y ocho veces la mediana del modelo
+y año): había diez avisos con un teléfono o pesos en el campo del precio. Y quitar un chip del directorio
+ya no borra los filtros numéricos (`text()` de `app/utils/cars.ts` descartaba los números).

@@ -90,6 +90,58 @@ export interface PublicCarReference {
   updatedAt: string;
 }
 
+/**
+ * La patente anual de un auto, ANTES de bonificaciones. `basis`: "advert" = la declara este aviso (con
+ * el contado y la cuota, y las dos cifras cierran); "model_year" = mediana de lo que declaran otros
+ * avisos del mismo modelo y año; "model" = la fórmula del SUCIVE sobre el precio pedido, corregida por
+ * lo que declaran avisos del mismo modelo a tres años; "price" = la misma fórmula con la corrección
+ * general; "band" = los montos fijos de los modelos 1991 o anteriores.
+ */
+export type PublicCarPatenteBasis = "advert" | "model_year" | "model" | "price" | "band";
+export interface PublicCarPatente {
+  annualUyu: number;
+  basis: PublicCarPatenteBasis;
+  adverts: number | null;
+  sellers: number | null;
+}
+/** La cobertura sumada al costo: "soa" es sólo el seguro obligatorio. */
+export type PublicCarCover = "soa" | "terceros" | "total";
+/** Costo de bolsillo por mes con 8.000, 12.000 y 20.000 km por año, según la cobertura. */
+export type PublicCarMonthlyKey = `${PublicCarCover}${8 | 12 | 20}`;
+export interface PublicCarOwnership {
+  patente: PublicCarPatente;
+  /** null cuando la corrida no tuvo precios de combustible; una cobertura sin rango medido no está. */
+  monthly: Partial<Record<PublicCarMonthlyKey, number>> | null;
+}
+/** Lo que declaran los avisos de un modelo y año sobre su patente. */
+export interface PublicCarPatenteYear {
+  year: number;
+  electric: boolean;
+  medianUyu: number;
+  minUyu: number;
+  maxUyu: number;
+  adverts: number;
+  sellers: number;
+}
+/** Lo que los avisos declaran de seguro voluntario, por año, para autos de hasta `maxUsd`. */
+export interface PublicCarInsuranceBand {
+  maxUsd: number | null;
+  p25: number;
+  median: number;
+  p75: number;
+  adverts: number;
+}
+/** La base de los costos que no son de un auto en particular. */
+export interface PublicCarCostBase {
+  /** Cuánto más declaran los avisos que la fórmula aplicada al precio pedido (1,14 = 14 % más). */
+  patenteFactor: number;
+  patenteAdverts: number;
+  patenteSellers: number;
+  insuranceTotal: PublicCarInsuranceBand[];
+  insuranceTerceros: PublicCarInsuranceBand | null;
+  insuranceAdverts: number;
+}
+
 export interface PublicCarListing {
   key: string;
   source: PublicCarSource;
@@ -115,6 +167,8 @@ export interface PublicCarListing {
   transmission: PublicCarTransmission | null;
   fuel: PublicCarFuel | null;
   fuelEconomy: PublicCarFuelEconomy | null;
+  /** Lo que cuesta tenerlo, precalculado por la corrida; ausente en filas anteriores al 2026-12-03. */
+  ownership?: PublicCarOwnership | null;
   body: PublicCarBody | null;
   /** Puertas y color: sólo si los declara la ficha propia del aviso. */
   doors: number | null;
@@ -240,6 +294,8 @@ export interface PublicCarMarketSnapshot {
    * modelo que tiene avisos pero repartidos. Ausente en los snapshots anteriores al 2026-11-30.
    */
   thinYears?: PublicCarMarketRow[];
+  /** Años cuya patente declaran dos avisos o más; ausente en los snapshots anteriores al 2026-12-03. */
+  patentes?: PublicCarPatenteYear[];
   rows: PublicCarMarketRow[];
   guide: PublicCarGuideYear[];
   guideUpdatedAt: string | null;
@@ -537,6 +593,8 @@ export interface PublicCarAdvisorYear {
   median: number;
   p75: number;
   kmMedian: number | null;
+  /** Patente anual de ese año y combustible, con la misma escalera que los avisos. */
+  patenteUyu?: number;
 }
 
 /** Combustible × caja: un Corolla híbrido automático y uno a nafta manual no cuestan ni consumen lo mismo. */
@@ -590,6 +648,8 @@ export interface PublicCarAdvisorSnapshotData {
   /** Mediana de cada pieza entre todos los modelos medidos: la base del índice de repuestos. */
   partsBaseline: PublicCarPartPrice[];
   models: PublicCarAdvisorModel[];
+  /** Ausente en los snapshots anteriores al 2026-12-03. */
+  costs?: PublicCarCostBase | null;
 }
 
 export interface PublicCarAdvisorSnapshot {

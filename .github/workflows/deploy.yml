@@ -343,6 +343,10 @@ jobs:
               # otro autor. Mismo motivo que las dos líneas de `app/tests/unit/` en
               # `backendContracts`, al revés.
               - 'classes/revenueplan/value.ts'
+              # carOwnershipParity.test.ts corre el costo de tenerlo del backend y el del app sobre los
+              # mismos autos: la tarjeta (precalculada) y la ficha no pueden decir dos números.
+              - 'classes/autos/declaredCosts.ts'
+              - 'classes/autos/ownership.ts'
             backendContracts:
               - 'app/utils/**'
               # La copia del MCP de la regla de "fuera de mercado": tests/market_outlier_parity.test.ts

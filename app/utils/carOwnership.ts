@@ -1,0 +1,279 @@
+// Cuánto cuesta TENER cada auto, como lo muestran y filtran el directorio, la ficha, la vista rápida y
+// la página de cada modelo. Las cifras de un aviso (`PublicCarListing.ownership`) las precalcula la
+// corrida de autos (classes/autos/ownership.ts) con la misma cuenta que `carOwnershipCosts`.
+//
+// El seguro voluntario arranca apagado: ninguna compañía publica una tarifa por modelo y lo que hay es
+// un rango por precio del auto, leído de los avisos que lo declaran. Cada persona lo suma si quiere.
+import type {
+  PublicCarCostBase,
+  PublicCarCover,
+  PublicCarInsuranceBand,
+  PublicCarMarketSnapshot,
+  PublicCarMonthlyKey,
+  PublicCarOwnership,
+  PublicCarPatente,
+  PublicCarPatenteBasis,
+} from './carsPublic'
+
+export const CAR_COST_KM = [8_000, 12_000, 20_000] as const
+export type CarCostKm = (typeof CAR_COST_KM)[number]
+export const CAR_COST_DEFAULT_KM: CarCostKm = 12_000
+export const CAR_COST_COVERS: readonly PublicCarCover[] = ['soa', 'terceros', 'total']
+export const CAR_COST_COVER_LABELS: Record<PublicCarCover, string> = {
+  soa: 'Sólo el SOA',
+  terceros: 'Terceros',
+  total: 'Todo riesgo',
+}
+/** Los escalones de «Costo por mes» y «Patente por año», en pesos. */
+export const CAR_COST_MONTH_STEPS = [10_000, 12_000, 14_000, 16_000, 20_000, 25_000] as const
+export const CAR_PATENTE_STEPS = [15_000, 22_000, 30_000, 45_000, 70_000] as const
+
+/** Con qué kilómetros y qué cobertura mira los costos una persona. */
+export interface CarCostPreference {
+  km: CarCostKm
+  cover: PublicCarCover
+}
+export const CAR_COST_DEFAULT: CarCostPreference = Object.freeze({
+  km: CAR_COST_DEFAULT_KM,
+  cover: 'soa',
+})
+
+export const carMonthlyKey = (preference: CarCostPreference): PublicCarMonthlyKey =>
+  `${preference.cover}${(preference.km / 1_000) as 8 | 12 | 20}`
+
+export const carMonthlyCost = (
+  ownership: PublicCarOwnership | null | undefined,
+  preference: CarCostPreference = CAR_COST_DEFAULT
+): number | null => ownership?.monthly?.[carMonthlyKey(preference)] ?? null
+
+const grouped = (value: number): string =>
+  Math.round(value)
+    .toString()
+    .replace(/\B(?=(\d{3})+(?!\d))/g, '.')
+export const formatCarUyu = (value: number): string => `$ ${grouped(value)}`
+
+/** «≈» en todo lo que no declaran los avisos de ese modelo y año: el signo del consumo estimado. */
+export const formatCarPatente = (patente: PublicCarPatente): string =>
+  `${patente.basis === 'model' || patente.basis === 'price' ? '≈ ' : ''}${formatCarUyu(patente.annualUyu)}`
+
+/** De dónde sale la patente, en pocas palabras, para la tarjeta. */
+export function carPatenteShortSource(patente: PublicCarPatente): string {
+  if (patente.basis === 'advert') return 'según el aviso'
+  if (patente.basis === 'model_year') return `${patente.adverts} avisos del modelo y año`
+  if (patente.basis === 'model') return 'estimada por el modelo'
+  if (patente.basis === 'band') return 'monto fijo por año'
+  return 'estimada por su precio'
+}
+
+/** Lo mismo, entero, para la ficha. */
+export function carPatenteSource(patente: PublicCarPatente): string {
+  if (patente.basis === 'advert') return 'La declara este aviso, antes de bonificaciones'
+  if (patente.basis === 'model_year')
+    return `Mediana de lo que declaran ${patente.adverts} avisos del mismo modelo y año, de ${patente.sellers} ${patente.sellers === 1 ? 'vendedor' : 'vendedores'}; antes de bonificaciones`
+  if (patente.basis === 'model')
+    return `Estimada: la fórmula del SUCIVE sobre el precio pedido, corregida con ${patente.adverts} avisos del modelo de años cercanos`
+  if (patente.basis === 'band')
+    return 'Monto fijo del SUCIVE 2026 para los modelos 1991 o anteriores'
+  return 'Estimada: la fórmula del SUCIVE sobre el precio pedido, corregida con lo que declaran los avisos'
+}
+
+/** El texto que acompaña al costo mensual: qué incluye de seguro. */
+export const carCoverNote = (cover: PublicCarCover): string =>
+  cover === 'soa'
+    ? 'con el SOA, sin seguro voluntario'
+    : `con ${cover === 'total' ? 'todo riesgo' : 'seguro de terceros'} (orientativo)`
+
+/** Cuánto más declaran los avisos que la fórmula sobre el precio, si el snapshot no lo trae. */
+export const CAR_PATENTE_DEFAULT_FACTOR = 1.14
+
+/**
+ * La patente de un auto que no tiene fila en el catálogo (el tasador): lo que declaran los avisos de ese
+ * modelo y año si los hay; si no, null y la cuenta usa la fórmula corregida.
+ */
+export function carPatenteFromMarket(
+  market: Pick<PublicCarMarketSnapshot, 'patentes'> | null,
+  year: number,
+  electric: boolean
+): PublicCarPatente | null {
+  const row = market?.patentes?.find(item => item.year === year && item.electric === electric)
+  return row
+    ? {
+        annualUyu: row.medianUyu,
+        basis: 'model_year',
+        adverts: row.adverts,
+        sellers: row.sellers,
+      }
+    : null
+}
+
+export function carInsuranceBand(
+  costs: PublicCarCostBase | null | undefined,
+  priceUsd: number
+): PublicCarInsuranceBand | null {
+  return costs?.insuranceTotal.find(band => band.maxUsd === null || priceUsd < band.maxUsd) ?? null
+}
+
+const BASES: readonly PublicCarPatenteBasis[] = ['advert', 'model_year', 'model', 'price', 'band']
+const amount = (value: unknown): number | null =>
+  typeof value === 'number' && Number.isFinite(value) && value >= 0 ? value : null
+
+/** La fila de la base, rearmada campo por campo: lo que no se reconoce no cruza. */
+export function carOwnershipRow(value: unknown): PublicCarOwnership | null {
+  const row = value as { patente?: Record<string, unknown>; monthly?: Record<string, unknown> }
+  const annualUyu = amount(row?.patente?.annualUyu)
+  const basis = BASES.find(item => item === row?.patente?.basis)
+  if (annualUyu === null || !basis) return null
+  let monthly: PublicCarOwnership['monthly'] = null
+  for (const cover of CAR_COST_COVERS)
+    for (const km of CAR_COST_KM) {
+      const key = carMonthlyKey({ cover, km })
+      const figure = amount(row.monthly?.[key])
+      if (figure !== null) monthly = { ...monthly, [key]: figure }
+    }
+  return {
+    patente: {
+      annualUyu,
+      basis,
+      adverts: amount(row.patente?.adverts),
+      sellers: amount(row.patente?.sellers),
+    },
+    monthly,
+  }
+}
+
+// ---------------------------------------------------------------------------------------------
+// Inspección técnica de Montevideo
+// ---------------------------------------------------------------------------------------------
+
+/**
+ * Frecuencia: Digesto Departamental, art. R.424.156.5, autos particulares. Precio: Aut/ok, abril de
+ * 2026, IVA incluido. Sólo Montevideo: no se encontró una obligación equivalente publicada por otras
+ * intendencias, y la página lo dice.
+ */
+export const CAR_INSPECTION = Object.freeze({
+  priceUyu: 3_350,
+  asOf: '2026-04-01',
+  firstAge: 5,
+  sourceUrl: 'https://normativa.montevideo.gub.uy/articulos/65183',
+  priceUrl: 'https://autok.com.uy',
+})
+
+/** Los años en que le toca entre los 5 y los 15 de antigüedad; después depende de la fecha exacta. */
+export function carInspectionDue(
+  modelYear: number,
+  currentYear: number
+): { year: number | null; every: string } {
+  const age = currentYear - modelYear
+  if (age > 25) return { year: null, every: 'todos los años' }
+  if (age > 14) return { year: null, every: 'cada 2 años' }
+  const ages = [5, 8, 11, 14]
+  const next = ages.find(item => item >= age)
+  return { year: next === undefined ? null : modelYear + next, every: 'cada 3 años' }
+}
+
+// ---------------------------------------------------------------------------------------------
+// «¿Cuánto pagás de seguro?»
+// ---------------------------------------------------------------------------------------------
+
+export const CAR_INSURERS = [
+  'BSE',
+  'Porto Seguro',
+  'MAPFRE',
+  'SURA',
+  'Sancor',
+  'HDI',
+  'San Cristóbal',
+  'SBI',
+  'Surco',
+  'Berkley',
+  'Barbuss',
+  'Otra',
+] as const
+export const CAR_INSURANCE_COVERS = ['terceros', 'terceros-completo', 'total'] as const
+export type CarInsuranceCover = (typeof CAR_INSURANCE_COVERS)[number]
+export const CAR_INSURANCE_COVER_LABELS: Record<CarInsuranceCover, string> = {
+  terceros: 'Terceros',
+  'terceros-completo': 'Terceros, hurto e incendio',
+  total: 'Todo riesgo',
+}
+export const CAR_INSURANCE_RANGE = Object.freeze({ min: 3_000, max: 500_000 })
+/** Respuestas que necesita un modelo y cobertura para mostrar su rango. */
+export const CAR_INSURANCE_MIN_ANSWERS = 5
+
+export interface CarInsuranceAnswer {
+  marketSlug: string
+  year: number
+  cover: CarInsuranceCover
+  insurer: (typeof CAR_INSURERS)[number]
+  department: string | null
+  annualUyu: number
+  clientId: string
+}
+
+export interface CarInsuranceSummary {
+  cover: CarInsuranceCover
+  n: number
+  p25: number
+  median: number
+  p75: number
+}
+
+/** Los pesos como los escribe la gente: «35.000», «$ 35000». */
+export function carParseUyu(value: unknown): number | null {
+  const digits = String(value ?? '').replace(/[^\d]/g, '')
+  return digits ? Number(digits) : null
+}
+
+export function carInsuranceAnswerOf(
+  input: Record<string, unknown>,
+  departments: readonly string[],
+  currentYear: number
+): CarInsuranceAnswer | { error: string } {
+  const marketSlug = typeof input.marketSlug === 'string' ? input.marketSlug : ''
+  if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(marketSlug) || marketSlug.length > 80)
+    return { error: 'model' }
+  const year = Number(input.year)
+  if (!Number.isInteger(year) || year < 1950 || year > currentYear + 1) return { error: 'year' }
+  const cover = CAR_INSURANCE_COVERS.find(item => item === input.cover)
+  if (!cover) return { error: 'cover' }
+  const insurer = CAR_INSURERS.find(item => item === input.insurer)
+  if (!insurer) return { error: 'insurer' }
+  const annualUyu = carParseUyu(input.annualUyu)
+  if (
+    annualUyu === null ||
+    annualUyu < CAR_INSURANCE_RANGE.min ||
+    annualUyu > CAR_INSURANCE_RANGE.max
+  )
+    return { error: 'amount' }
+  const clientId = typeof input.clientId === 'string' ? input.clientId : ''
+  if (!/^[\w-]{8,64}$/.test(clientId)) return { error: 'client' }
+  return {
+    marketSlug,
+    year,
+    cover,
+    insurer,
+    department: departments.find(item => item === input.department) ?? null,
+    annualUyu,
+    clientId,
+  }
+}
+
+/** El rango de cada cobertura con cinco respuestas o más; con menos no hay nada que mostrar. */
+export function carInsuranceSummary(
+  answers: ReadonlyArray<{ cover: string; annualUyu: number }>
+): CarInsuranceSummary[] {
+  return CAR_INSURANCE_COVERS.flatMap(cover => {
+    const values = answers
+      .filter(answer => answer.cover === cover)
+      .map(answer => answer.annualUyu)
+      .sort((a, b) => a - b)
+    if (values.length < CAR_INSURANCE_MIN_ANSWERS) return []
+    const at = (share: number): number => {
+      const position = (values.length - 1) * share
+      const low = Math.floor(position)
+      const high = Math.ceil(position)
+      return Math.round(values[low]! + (values[high]! - values[low]!) * (position - low))
+    }
+    return [{ cover, n: values.length, p25: at(0.25), median: at(0.5), p75: at(0.75) }]
+  })
+}

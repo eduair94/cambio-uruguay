@@ -64,6 +64,10 @@ describe('normalizeCarsQuery', () => {
       sinceDays: null,
       sort: 'price_asc',
       page: 2,
+      costKm: 12000,
+      cover: 'soa',
+      costMax: null,
+      patenteMax: null,
     })
     expect(carsFiltered(query)).toBe(true)
     expect(carsFiltered(normalizeCarsQuery({}))).toBe(false)
@@ -125,8 +129,8 @@ describe('carsMatch / carsSort', () => {
     expect((match.title as { $regex: string }).$regex).toBe('[aáàä]\\.\\*\\(')
   })
   it('sorts deterministically', () => {
-    expect(carsSort('price_asc')).toEqual({ priceUsd: 1, key: 1 })
-    expect(carsSort('recent')).toEqual({ firstSeen: -1, key: 1 })
+    expect(carsSort(normalizeCarsQuery({ sort: 'price_asc' }))).toEqual({ priceUsd: 1, key: 1 })
+    expect(carsSort(normalizeCarsQuery({}))).toEqual({ firstSeen: -1, key: 1 })
   })
 })
 
@@ -231,7 +235,7 @@ describe('fuel economy', () => {
   it('filters and sorts the directory by litres per 100 km', () => {
     const query = normalizeCarsQuery({ l100Max: '7', sort: 'consumption_asc' })
     expect(carsMatch(query, NOW, 3)['fuelEconomy.litersPer100Km']).toEqual({ $lte: 7 })
-    expect(carsSort('consumption_asc')).toEqual({
+    expect(carsSort(query)).toEqual({
       'fuelEconomy.litersPer100Km': 1,
       priceUsd: 1,
       key: 1,
@@ -375,5 +379,8 @@ describe('combustible múltiple', () => {
     const chip = carsFilterChips(query).find(item => item.key === 'fuel')!
     expect(chip.label).toBe('Eléctrico o Híbrido')
     expect(carsQueryWithout(query, chip.keys).fuel).toEqual([])
+    // Quitar un chip no toca los demás filtros, tampoco los que son números.
+    const budget = normalizeCarsQuery({ priceMax: '15000', yearMin: '2018', fuel: 'nafta' })
+    expect(carsQueryWithout(budget, ['fuel'])).toMatchObject({ priceMax: 15000, yearMin: 2018 })
   })
 })

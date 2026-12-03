@@ -86,6 +86,62 @@
       variant="outlined"
       hide-details
     />
+    <!-- El costo de tenerlo: con qué kilómetros y seguro se mira, y los dos topes. Abierto en la
+         columna de escritorio; en el cajón de mobile, cerrado salvo que ya haya uno puesto. -->
+    <CollapsibleSection
+      v-model:open="costOpen"
+      class="car-filters__group"
+      :eager="translatedBody || !mobile"
+    >
+      <template #title>
+        <span data-testid="car-filters-cost">
+          Costo de tenerlo
+          <span v-if="costCount" class="car-filters__count">({{ costCount }})</span>
+        </span>
+      </template>
+      <div class="car-filters__group-fields">
+        <VSelect
+          v-model="draft.costMax"
+          :items="costMonthItems"
+          label="Costo por mes, hasta"
+          density="comfortable"
+          variant="outlined"
+          hide-details
+          data-testid="car-filter-cost"
+        />
+        <VSelect
+          v-model="draft.patenteMax"
+          :items="patenteItems"
+          label="Patente por año, hasta"
+          density="comfortable"
+          variant="outlined"
+          hide-details
+          data-testid="car-filter-patente"
+        />
+        <VSelect
+          v-model="draft.costKm"
+          :items="costKmItems"
+          label="Kilómetros que hacés por año"
+          density="comfortable"
+          variant="outlined"
+          hide-details
+        />
+        <VSelect
+          v-model="draft.cover"
+          :items="coverItems"
+          label="Sumar seguro"
+          hint="Rango de lo que declaran los avisos según el precio del auto, no una cotización"
+          persistent-hint
+          density="comfortable"
+          variant="outlined"
+          data-testid="car-filter-cover"
+        />
+        <p class="text-caption text-medium-emphasis mb-0">
+          Incluye combustible, patente, SOA y mantenimiento. La patente sale de lo que declaran los
+          avisos del mismo modelo y año; con «≈», es una estimación.
+        </p>
+      </div>
+    </CollapsibleSection>
     <!--
       Marca, carrocería, año, precio y kilómetros son con los que se empieza. El resto vive acá
       adentro para que el cajón de mobile se pueda recorrer de una: son doce campos más y
@@ -100,7 +156,11 @@
       o lo que trae la URL se sigue aplicando con el grupo cerrado. En una página con el cuerpo
       traducido por máquina se monta siempre (ver `translatedBody`).
     -->
-    <CollapsibleSection v-model:open="moreOpen" class="car-filters__group" :eager="translatedBody">
+    <CollapsibleSection
+      v-model:open="moreOpen"
+      class="car-filters__group car-filters__more"
+      :eager="translatedBody"
+    >
       <template #title>
         <span data-testid="car-filters-more">
           Más filtros
@@ -239,6 +299,15 @@ import {
   type CarsQuery,
 } from '~/utils/cars'
 import { isAutoTranslateLocale } from '~/utils/autoTranslate'
+import {
+  CAR_COST_COVERS,
+  CAR_COST_COVER_LABELS,
+  CAR_COST_DEFAULT,
+  CAR_COST_KM,
+  CAR_COST_MONTH_STEPS,
+  CAR_PATENTE_STEPS,
+  formatCarUyu,
+} from '~/utils/carOwnership'
 
 const props = withDefaults(
   defineProps<{
@@ -281,6 +350,10 @@ const toDraft = (query: CarsQuery) => ({
   opportunity: query.opportunity,
   noRisk: query.noRisk,
   sinceDays: query.sinceDays?.toString() ?? '',
+  costKm: String(query.costKm),
+  cover: query.cover as string,
+  costMax: query.costMax?.toString() ?? '',
+  patenteMax: query.patenteMax?.toString() ?? '',
 })
 const draft = reactive(toDraft(props.query))
 watch(
@@ -305,6 +378,16 @@ const moreCount = computed(
     [draft.priceDrop, draft.opportunity, draft.noRisk].filter(Boolean).length
 )
 const moreOpen = ref(moreCount.value > 0)
+const costCount = computed(
+  () =>
+    [
+      draft.costMax,
+      draft.patenteMax,
+      draft.cover !== CAR_COST_DEFAULT.cover,
+      draft.costKm !== String(CAR_COST_DEFAULT.km),
+    ].filter(Boolean).length
+)
+const costOpen = ref(!props.mobile || costCount.value > 0)
 watch(moreCount, count => {
   if (count > 0) moreOpen.value = true
 })
@@ -357,6 +440,20 @@ const consumptionItems = [
     value: String(value),
   })),
 ]
+/** Los escalones, más el valor de la URL si alguien lo escribió a mano: un filtro vigente se ve. */
+const steps = (values: readonly number[], current: string, label: (value: number) => string) => [
+  { title: 'Sin tope', value: '' },
+  ...[...new Set([...values, ...(current ? [Number(current)] : [])])]
+    .sort((a, b) => a - b)
+    .map(value => ({ title: label(value), value: String(value) })),
+]
+const costMonthItems = computed(() => steps(CAR_COST_MONTH_STEPS, draft.costMax, formatCarUyu))
+const patenteItems = computed(() => steps(CAR_PATENTE_STEPS, draft.patenteMax, formatCarUyu))
+const costKmItems = CAR_COST_KM.map(value => ({
+  title: `${value.toLocaleString('es-UY')} km`,
+  value: String(value),
+}))
+const coverItems = CAR_COST_COVERS.map(value => ({ title: CAR_COST_COVER_LABELS[value], value }))
 const transmissionItems = [
   { title: 'Cualquier caja', value: '' },
   ...CAR_TRANSMISSIONS.map(value => ({ title: CAR_TRANSMISSION_LABELS[value], value })),
