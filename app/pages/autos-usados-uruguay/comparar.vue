@@ -65,7 +65,7 @@ FORM: A focused extension of the used-car directory, with a responsive compariso
           t('removeMissing')
         }}</VBtn>
       </VAlert>
-      <div class="comparison-selection">
+      <div v-if="entries.length === 1" class="comparison-selection">
         <article v-for="entry in entries" :key="entry.car.key" class="comparison-selected">
           <img
             v-if="entry.car.picture"
@@ -95,47 +95,43 @@ FORM: A focused extension of the used-car directory, with a responsive compariso
       </div>
       <p v-if="keys.length === 1" class="text-body-1 mt-4 mb-0">{{ t('oneMore') }}</p>
 
-      <VTable v-if="entries.length >= 2" class="comparison-table cu-mobile-cards cu-roomy mt-5">
-        <caption class="text-h6 text-left mb-3">
-          {{
-            t('table')
-          }}
-        </caption>
-        <thead>
-          <tr>
-            <th scope="col">{{ t('attribute') }}</th>
-            <th v-for="entry in entries" :key="entry.car.key" scope="col">
-              {{ entry.car.title }}
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr v-for="row in rows" :key="row.id">
-            <th scope="row">{{ t(row.id) }}</th>
-            <td
-              v-for="(cell, index) in row.cells"
-              :key="entries[index]!.car.key"
-              :data-label="entries[index]!.car.title"
-              :class="{ 'cu-cell-prose': row.id === 'warnings' }"
-            >
-              <span :class="{ 'font-weight-bold': row.id === 'price' }">{{ cell.value }}</span>
-              <small v-if="cell.note" class="comparison-note cu-cell-note">{{ cell.note }}</small>
-            </td>
-          </tr>
-          <tr>
-            <th scope="row">{{ t('source') }}</th>
-            <td v-for="entry in entries" :key="entry.car.key" :data-label="entry.car.title">
-              <a
-                v-if="entry.car.permalink"
-                :href="entry.car.permalink"
-                target="_blank"
-                rel="noopener noreferrer"
-                >{{ t('original', { source: entry.car.sourceName }) }}</a
-              ><span v-else>{{ entry.car.sourceName }}</span>
-            </td>
-          </tr>
-        </tbody>
-      </VTable>
+      <template v-if="entries.length >= 2">
+        <div class="comparison-tools">
+          <VSwitch
+            v-model="onlyDifferences"
+            :label="t('onlyDifferences')"
+            color="primary"
+            density="compact"
+            hide-details
+            data-testid="comparison-differences"
+          />
+          <VSelect
+            v-model="sort"
+            :items="sortItems"
+            :label="t('sort')"
+            variant="outlined"
+            density="comfortable"
+            hide-details
+            class="comparison-tools__sort"
+          />
+        </div>
+        <CompareTable
+          class="comparison-table"
+          photos
+          :label="t('table')"
+          :corner-label="t('attribute')"
+          :columns="columns"
+          :rows="shownRows"
+          :unknown="t('unknown')"
+          :remove-text="t('removeShort')"
+          :remove-label="name => t('remove', { name })"
+          @remove="key => setKeys(keys.filter(value => value !== key))"
+        />
+        <p v-if="!shownRows.length" class="text-body-2 mt-3 mb-0">{{ t('noDifferences') }}</p>
+        <p v-if="silent.length" class="text-body-2 text-medium-emphasis mt-3 mb-0">
+          {{ t('nobodySays', { list: silent.join(', ') }) }}
+        </p>
+      </template>
       <section v-if="entries.length >= 2" class="comparison-share mt-5">
         <div>
           <h3 class="text-h6 mb-2">{{ t('shareTitle') }}</h3>
@@ -173,6 +169,52 @@ FORM: A focused extension of the used-car directory, with a responsive compariso
           >{{ t('search') }}</VBtn
         >
       </form>
+      <div class="comparison-search__tools">
+        <VBtn
+          variant="tonal"
+          color="primary"
+          prepend-icon="mdi-tune-variant"
+          aria-haspopup="dialog"
+          :aria-expanded="filtersOpen"
+          data-testid="comparison-filters"
+          @click="filtersOpen = true"
+          >{{ t('filters')
+          }}<template v-if="searchChips.length"> ({{ searchChips.length }})</template></VBtn
+        >
+        <VBtn
+          v-for="entry in entries"
+          :key="entry.car.key"
+          variant="outlined"
+          prepend-icon="mdi-car-search-outline"
+          class="text-none"
+          @click="searchWith(normalizeCarsQuery(similarCarFilters(entry.car)))"
+          >{{ t('similar', { name: `${entry.car.brand} ${entry.car.model}` }) }}</VBtn
+        >
+        <VSelect
+          :model-value="searchQuery.sort"
+          :items="searchSortItems"
+          :label="t('searchSort')"
+          variant="outlined"
+          density="comfortable"
+          hide-details
+          class="comparison-tools__sort"
+          @update:model-value="value => searchWith({ ...searchQuery, sort: value })"
+        />
+      </div>
+      <CarsFilters
+        v-model:open="filtersOpen"
+        :query="searchQuery"
+        :facets="searchData?.facets ?? emptyFacets"
+        mobile
+        :total="searchData?.total ?? null"
+        @apply="searchWith"
+      />
+      <CarsActiveFilters
+        :chips="searchChips"
+        class="mt-4"
+        @remove="chipKeys => searchWith(carsQueryWithout(searchQuery, chipKeys))"
+        @clear="searchWith(normalizeCarsQuery({ sort: searchQuery.sort }))"
+      />
       <VAlert v-if="searchError" type="warning" variant="outlined" class="mt-4">
         {{ t('unavailable') }}
         <VBtn variant="text" @click="refreshSearch()">{{ t('retry') }}</VBtn>
@@ -181,8 +223,11 @@ FORM: A focused extension of the used-car directory, with a responsive compariso
         {{ t('noResults') }}
       </p>
       <template v-else-if="searchData?.items.length">
-        <h3 class="text-subtitle-1 font-weight-bold mt-5 mb-2">
-          {{ searchQuery ? t('results', { query: searchQuery }) : t('recent') }}
+        <h3
+          v-if="searchQuery.q || !searchChips.length"
+          class="text-subtitle-1 font-weight-bold mt-5 mb-2"
+        >
+          {{ searchQuery.q ? t('results', { query: searchQuery.q }) : t('recent') }}
         </h3>
         <ul class="comparison-results">
           <li v-for="car in searchData.items" :key="car.key">
@@ -240,23 +285,32 @@ FORM: A focused extension of the used-car directory, with a responsive compariso
 import {
   CARS_PATH,
   carPath,
-  formatCarDate,
+  carsFilterChips,
+  carsQueryParams,
+  carsQueryWithout,
   formatCarKm,
   formatCarPrice,
-  formatCarUsd,
+  normalizeCarsQuery,
+  type CarSort,
+  type CarsQuery,
   type CarsResponse,
 } from '~/utils/cars'
 import {
   CAR_COMPARISON_LIMIT,
   CAR_COMPARISON_PATH,
-  carComparisonEquipment,
   carComparisonKeys,
   carComparisonLocation,
-  carComparisonWarningItems,
   type CarComparisonResponse,
 } from '~/utils/carComparison'
 import { CAR_COMPARISON_MESSAGES } from '~/utils/carComparisonMessages'
-import type { PublicCarEquipment, PublicCarListing } from '~/utils/carsPublic'
+import {
+  CAR_COMPARISON_SORTS,
+  carComparisonRows,
+  similarCarFilters,
+  sortCarComparison,
+  type CarComparisonSort,
+} from '~/utils/carComparisonRows'
+import { isEmptyCompareRow, isSameCompareRow } from '~/utils/compareTable'
 
 const route = useRoute()
 const router = useRouter()
@@ -277,8 +331,16 @@ const {
         })
       : Promise.resolve({ items: [], missing: [] })
 )
+/** El orden es de esta vista: el enlace que se comparte lleva los autos como se ven. */
+const sort = ref<CarComparisonSort>('added')
+const sortItems = computed(() =>
+  CAR_COMPARISON_SORTS.map(value => ({ title: t(`sortLabels.${value}`), value }))
+)
 const entries = computed(() =>
-  (comparison.value?.items ?? []).filter(entry => keys.value.includes(entry.car.key))
+  sortCarComparison(
+    (comparison.value?.items ?? []).filter(entry => keys.value.includes(entry.car.key)),
+    sort.value
+  )
 )
 const missing = computed(() =>
   (comparison.value?.missing ?? []).filter(key => keys.value.includes(key))
@@ -291,111 +353,64 @@ async function setKeys(value: string[]) {
 }
 
 const searchDraft = ref('')
-const searchQuery = ref('')
+const searchQuery = ref<CarsQuery>(normalizeCarsQuery({}))
+const filtersOpen = ref(false)
+const emptyFacets = { brands: [], models: [], departments: [], sources: [], bodies: [] }
 const canSearch = computed(() => keys.value.length < CAR_COMPARISON_LIMIT)
 const {
   data: searchData,
   error: searchError,
   status: searchStatus,
   refresh: refreshSearch,
-} = await useAsyncData<Pick<CarsResponse, 'items'>>(
+} = await useAsyncData<CarsResponse | null>(
   'car-comparison-search',
   () =>
     canSearch.value
-      ? $fetch<CarsResponse>('/api/cars', { query: { q: searchQuery.value } })
-      : Promise.resolve({ items: [] }),
+      ? $fetch<CarsResponse>('/api/cars', { query: carsQueryParams(searchQuery.value) })
+      : Promise.resolve(null),
   { watch: [searchQuery, canSearch] }
 )
+const searchChips = computed(() => carsFilterChips(searchQuery.value, searchData.value?.facets))
+const searchSortItems = computed<Array<{ title: string; value: CarSort }>>(() => [
+  { title: t('recent'), value: 'recent' },
+  { title: t('sortLabels.price'), value: 'price_asc' },
+  { title: t('sortLabels.year'), value: 'year_desc' },
+  { title: t('sortLabels.km'), value: 'km_asc' },
+  { title: t('sortLabels.monthly'), value: 'cost_asc' },
+])
+/** Toda búsqueda pasa por acá: el texto del campo y el de los filtros son el mismo. */
+function searchWith(next: CarsQuery) {
+  filtersOpen.value = false
+  searchDraft.value = next.q
+  searchQuery.value = { ...next, page: 1 }
+}
 function submitSearch() {
-  const next = (searchDraft.value || '').trim()
-  if (next === searchQuery.value) void refreshSearch()
-  else searchQuery.value = next
+  const q = (searchDraft.value || '').trim()
+  if (q === searchQuery.value.q) void refreshSearch()
+  else searchWith(normalizeCarsQuery({ ...carsQueryParams(searchQuery.value), q }))
 }
 
-type Cell = { value: string; note?: string }
-const known = (value: string | number | null | undefined) =>
-  value === null || value === undefined || value === '' ? t('unknown') : String(value)
-const equipment = (car: PublicCarListing, key: PublicCarEquipment): Cell => {
-  const value = carComparisonEquipment(car, key)
-  return { value: value === null ? t('unknown') : t(value ? 'yes' : 'no') }
-}
-const rows = computed(() => {
-  const definitions: Array<{ id: string; cell: (car: PublicCarListing) => Cell }> = [
-    {
-      id: 'price',
-      cell: car => ({
-        value: formatCarPrice(car),
-        note: [
-          car.currencyInferred ? t('inferred') : '',
-          car.listedPrice !== null
-            ? t('cash', {
-                price: formatCarPrice({ price: car.listedPrice, currency: car.currency }),
-              })
-            : '',
-        ]
-          .filter(Boolean)
-          .join(' · '),
-      }),
-    },
-    {
-      id: 'dollars',
-      cell: car => ({
-        value: `${car.priceConverted ? '≈ ' : ''}${formatCarUsd(car.priceUsd)}`,
-        note: car.priceConverted ? t('converted') : undefined,
-      }),
-    },
-    { id: 'year', cell: car => ({ value: known(car.year) }) },
-    { id: 'km', cell: car => ({ value: car.km === null ? t('unknown') : formatCarKm(car.km) }) },
-    {
-      id: 'version',
-      cell: car => ({ value: known([car.trim, car.engine].filter(Boolean).join(' · ')) }),
-    },
-    { id: 'fuel', cell: car => ({ value: car.fuel ? t(`fuelLabels.${car.fuel}`) : t('unknown') }) },
-    {
-      id: 'transmission',
-      cell: car => ({
-        value: car.transmission ? t(`transmissionLabels.${car.transmission}`) : t('unknown'),
-      }),
-    },
-    {
-      id: 'consumption',
-      cell: car => ({
-        value: car.fuelEconomy ? `${car.fuelEconomy.litersPer100Km} L/100 km` : t('unknown'),
-        note: car.fuelEconomy
-          ? t(car.fuelEconomy.basis === 'advert' ? 'consumptionAdvert' : 'consumptionEstimate')
-          : undefined,
-      }),
-    },
-    { id: 'abs', cell: car => equipment(car, 'abs') },
-    { id: 'stability', cell: car => equipment(car, 'control_estabilidad') },
-    { id: 'isofix', cell: car => equipment(car, 'isofix') },
-    {
-      id: 'place',
-      cell: car => ({
-        value: known([car.neighborhood, car.department].filter(Boolean).join(', ')),
-      }),
-    },
-    { id: 'lastSeen', cell: car => ({ value: known(formatCarDate(car.lastSeen)) }) },
-    {
-      id: 'warnings',
-      cell: car => {
-        const warnings = carComparisonWarningItems(car)
-        return {
-          value: warnings.length
-            ? warnings
-                .map(
-                  warning => `${t(warning.labelKey)}${warning.quote ? `: «${warning.quote}»` : ''}`
-                )
-                .join(' · ')
-            : t('noWarnings'),
-        }
-      },
-    },
-  ]
-  return definitions
-    .filter(row => row.id !== 'dollars' || entries.value.some(entry => entry.car.priceConverted))
-    .map(row => ({ id: row.id, cells: entries.value.map(entry => row.cell(entry.car)) }))
-})
+const { unit } = useCarEconomyUnit()
+const onlyDifferences = ref(false)
+const rows = computed(() => carComparisonRows(entries.value, t, unit.value))
+const shownRows = computed(() =>
+  rows.value.filter(
+    row => !isEmptyCompareRow(row) && !(onlyDifferences.value && isSameCompareRow(row))
+  )
+)
+/** Lo que ningún aviso informa se nombra una vez, en lugar de ocupar una fila de «Sin dato». */
+const silent = computed(() =>
+  rows.value.filter(isEmptyCompareRow).map(row => row.label.toLowerCase())
+)
+const columns = computed(() =>
+  entries.value.map(({ car, stale }) => ({
+    key: car.key,
+    name: car.title,
+    detail: `${car.year} · ${formatCarPrice(car)}${stale ? ` · ${t('stale')}` : ''}`,
+    image: car.picture,
+    to: localePath(carPath(car.key)),
+  }))
+)
 const related = [
   { path: '/que-auto-comprar-uruguay', label: 'advisor' },
   { path: '/mercado-de-autos-usados-uruguay', label: 'market' },
@@ -419,9 +434,13 @@ const shareDescription = computed(() => {
   return `${t('shareSnapshot')} ${summaries.join(' · ')}`
 })
 const canonical = computed(() => `https://cambio-uruguay.com${localePath(CAR_COMPARISON_PATH)}`)
+const sharedKeys = computed(() => [
+  ...entries.value.map(entry => entry.car.key),
+  ...keys.value.filter(key => !entries.value.some(entry => entry.car.key === key)),
+])
 const shareUrl = computed(
   () =>
-    `https://cambio-uruguay.com${router.resolve(localePath(carComparisonLocation(keys.value))).href}`
+    `https://cambio-uruguay.com${router.resolve(localePath(carComparisonLocation(sharedKeys.value))).href}`
 )
 useSeoMeta({
   title: () => `${shareTitle.value} | Cambio Uruguay`,
@@ -476,25 +495,24 @@ defineOgImageComponent('Cambio', {
 .comparison-selected__body p {
   margin-top: 0;
 }
-.comparison-table :deep(table) {
-  table-layout: fixed;
+.comparison-tools,
+.comparison-search__tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 16px;
+  margin-top: 16px;
 }
-.comparison-table th,
-.comparison-table td {
-  vertical-align: top;
-  overflow-wrap: anywhere;
+.comparison-tools {
+  justify-content: space-between;
 }
-.comparison-table tbody th {
-  background: rgba(var(--v-theme-on-surface), 0.04);
+.comparison-tools__sort {
+  flex: 0 1 260px;
+  min-width: 200px;
 }
-.comparison-table thead th:first-child {
-  width: 20%;
-}
-.comparison-note {
-  display: block;
-  margin-top: 4px;
-  font-size: 0.8rem;
-  line-height: 1.5;
+.comparison-table {
+  margin-top: 16px;
+  background: rgb(var(--v-theme-surface));
 }
 .comparison-share {
   display: flex;
@@ -559,17 +577,12 @@ defineOgImageComponent('Cambio', {
     flex-direction: column;
     align-items: stretch;
   }
-  .comparison-table th,
-  .comparison-table td {
-    padding: 10px;
-  }
-  .comparison-table tbody th {
-    display: block;
-  }
-  .comparison-table td::before {
+  .comparison-tools__sort {
     flex: 1 1 100%;
-    min-width: 0;
-    overflow-wrap: anywhere;
+  }
+  .comparison-search__tools > .v-btn {
+    max-width: 100%;
+    min-height: 44px;
   }
   .comparison-results img {
     width: 60px;
