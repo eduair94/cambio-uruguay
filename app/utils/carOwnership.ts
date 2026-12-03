@@ -7,7 +7,9 @@
 import type {
   PublicCarCostBase,
   PublicCarCover,
+  PublicCarFuel,
   PublicCarInsuranceBand,
+  PublicCarInsuranceFuel,
   PublicCarMarketSnapshot,
   PublicCarMonthlyKey,
   PublicCarOwnership,
@@ -21,8 +23,14 @@ export const CAR_COST_DEFAULT_KM: CarCostKm = 12_000
 export const CAR_COST_COVERS: readonly PublicCarCover[] = ['soa', 'terceros', 'total']
 export const CAR_COST_COVER_LABELS: Record<PublicCarCover, string> = {
   soa: 'Sólo el SOA',
-  terceros: 'Terceros',
+  terceros: 'Terceros o triple',
   total: 'Todo riesgo',
+}
+/** Qué cubre cada una, en una línea. */
+export const CAR_COST_COVER_HINTS: Record<PublicCarCover, string> = {
+  soa: 'Cubre lesiones a personas. No cubre los autos ni el robo.',
+  terceros: 'Daños que le hagas a otros. El triple suma hurto e incendio del tuyo.',
+  total: 'También los daños de tu auto, con deducible. Entre compañías varía hasta el doble.',
 }
 /** Los escalones de «Costo por mes» y «Patente por año», en pesos. */
 export const CAR_COST_MONTH_STEPS = [10_000, 12_000, 14_000, 16_000, 20_000, 25_000] as const
@@ -77,11 +85,13 @@ export function carPatenteSource(patente: PublicCarPatente): string {
   return 'Estimada: la fórmula del SUCIVE sobre el precio pedido, corregida con lo que declaran los avisos'
 }
 
+/** El nombre de una cobertura voluntaria en medio de una frase: «con terceros o triple». */
+export const carCoverName = (cover: Exclude<PublicCarCover, 'soa'>): string =>
+  CAR_COST_COVER_LABELS[cover].toLowerCase()
+
 /** El texto que acompaña al costo mensual: qué incluye de seguro. */
 export const carCoverNote = (cover: PublicCarCover): string =>
-  cover === 'soa'
-    ? 'sin seguro voluntario'
-    : `con ${cover === 'total' ? 'todo riesgo' : 'terceros'}, orientativo`
+  cover === 'soa' ? 'sin seguro voluntario' : `con ${carCoverName(cover)}, orientativo`
 
 /** Cuánto más declaran los avisos que la fórmula sobre el precio, si el snapshot no lo trae. */
 export const CAR_PATENTE_DEFAULT_FACTOR = 1.14
@@ -106,11 +116,49 @@ export function carPatenteFromMarket(
     : null
 }
 
+type InsuredCar = { priceUsd: number; year: number }
+
+/** La franja de todo riesgo de un auto, ajustada a su combustible si hay muestra (espejo de `insuranceBandFor`). */
 export function carInsuranceBand(
   costs: PublicCarCostBase | null | undefined,
-  priceUsd: number
+  car: InsuredCar,
+  fuel: PublicCarFuel | null = null
 ): PublicCarInsuranceBand | null {
-  return costs?.insuranceTotal.find(band => band.maxUsd === null || priceUsd < band.maxUsd) ?? null
+  const from = costs?.insuranceFrom
+  if (!costs || (from && (car.year < from.year || car.priceUsd < from.priceUsd))) return null
+  const band = costs.insuranceTotal.find(item => item.maxUsd === null || car.priceUsd < item.maxUsd)
+  if (!band) return null
+  const own = fuel === 'hibrido' || fuel === 'electrico' ? costs.insuranceFuel?.[fuel] : undefined
+  if (!own) return band
+  const scaled = (value: number): number => Math.round((value * own.factor) / 100) * 100
+  return {
+    ...band,
+    p25: scaled(band.p25),
+    median: scaled(band.median),
+    p75: scaled(band.p75),
+    fuel: own,
+  }
+}
+
+/** «18 avisos uruguayos de híbridos, de 8 vendedores, declaran más o menos lo mismo». */
+export function carInsuranceFuelClaim(
+  own: PublicCarInsuranceFuel,
+  fuel: 'hibrido' | 'electrico'
+): string {
+  const gap = Math.round(Math.abs(own.factor - 1) * 100)
+  return `${own.adverts} avisos uruguayos de ${fuel === 'electrico' ? 'eléctricos' : 'híbridos'}, de ${own.sellers} vendedores, declaran ${
+    gap ? `${gap} % ${own.factor > 1 ? 'más' : 'menos'}` : 'más o menos lo mismo'
+  }`
+}
+
+/** Lo mismo como frase suelta, para un auto; null si su combustible no tiene muestra. */
+export function carInsuranceFuelNote(
+  band: PublicCarInsuranceBand | null | undefined,
+  fuel: PublicCarFuel
+): string | null {
+  return band?.fuel && (fuel === 'hibrido' || fuel === 'electrico')
+    ? `${carInsuranceFuelClaim(band.fuel, fuel)} que uno a nafta de este precio.`
+    : null
 }
 
 const BASES: readonly PublicCarPatenteBasis[] = ['advert', 'model_year', 'model', 'price', 'band']
@@ -218,10 +266,23 @@ export interface CarInsuranceSummary {
   p75: number
 }
 
-/** Los pesos como los escribe la gente: «35.000», «$ 35000». */
+/** Los pesos como los escribe la gente: «35.000», «$ 35000», «38.450,00» (sin los centavos). */
 export function carParseUyu(value: unknown): number | null {
-  const digits = String(value ?? '').replace(/\D/g, '')
+  const digits = String(value ?? '')
+    .replace(/[.,]\d{1,2}\D*$/, '')
+    .replace(/\D/g, '')
   return digits ? Number(digits) : null
+}
+
+/** La cotización que escribe la persona. Por encima del tope no se suma: se avisa en el campo. */
+export function carOwnInsurance(text: unknown): { annualUyu: number; error: string } {
+  const annualUyu = carParseUyu(text) ?? 0
+  return annualUyu > CAR_INSURANCE_RANGE.max
+    ? {
+        annualUyu: 0,
+        error: `Revisá el monto: no sumamos más de ${formatCarUyu(CAR_INSURANCE_RANGE.max)} por año.`,
+      }
+    : { annualUyu, error: '' }
 }
 
 export function carInsuranceAnswerOf(

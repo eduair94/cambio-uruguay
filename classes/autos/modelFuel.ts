@@ -20,6 +20,34 @@ export const FUEL_MIN_SHARE = 0.95;
  */
 export const ELECTRIC_LABEL_TRUSTED_FROM = 2018;
 
+/**
+ * The fuel used to compare insurance. "Electric" counts when the title says so, when the model is sold
+ * mostly electric, or when it is Mercado Libre's own label of a car from `ELECTRIC_LABEL_TRUSTED_FROM` on
+ * (a Smart 3, an E-Mokka whose adverts are all retired). Elsewhere some dealers tick "eléctrico" on
+ * everything: a Jeep Compass 2014, a Kia Rio 2018, a Fiat Argo 2024 on Facebook.
+ */
+export function insuranceFuelOf(
+  listing: Pick<CarListing, "marketSlug" | "fuel" | "title" | "year" | "source">,
+  electricModels: ReadonlySet<string>,
+): CarFuel | null {
+  const said = fuelFromText(listing.title);
+  if (said === "electrico" || said === "hibrido") return said;
+  if (listing.fuel !== "electrico" || electricModels.has(listing.marketSlug)) return listing.fuel;
+  return listing.source === "mercadolibre" && listing.year >= ELECTRIC_LABEL_TRUSTED_FROM ? "electrico" : null;
+}
+
+/** Models with at least half of their adverts electric. */
+export function mostlyElectricModels(listings: ReadonlyArray<{ marketSlug: string; fuel: CarFuel | null }>): Set<string> {
+  const counts = new Map<string, { electric: number; total: number }>();
+  for (const { marketSlug, fuel } of listings) {
+    const count = counts.get(marketSlug) ?? { electric: 0, total: 0 };
+    count.total += 1;
+    if (fuel === "electrico") count.electric += 1;
+    counts.set(marketSlug, count);
+  }
+  return new Set([...counts].filter(([, { electric, total }]) => electric / total >= 0.5).map(([slug]) => slug));
+}
+
 export function attachModelFuel<T extends CarListing>(listings: readonly T[]): T[] {
   const votes = new Map<string, Map<CarFuel, number>>();
   for (const listing of listings) {

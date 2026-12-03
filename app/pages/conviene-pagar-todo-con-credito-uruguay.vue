@@ -389,27 +389,29 @@
     <FaqSection :items="faqs" class="mb-5" />
 
     <!-- Related -->
-    <VCard variant="flat" class="pa-4 pa-sm-5 mb-5">
+    <section class="mb-8">
       <h2 class="text-subtitle-1 font-weight-bold mb-3">Seguí por acá</h2>
-      <div class="d-flex flex-wrap ga-2">
-        <VBtn :to="localePath('/cuenta-remunerada-uruguay')" variant="tonal" size="small">
-          <VIcon start size="small">mdi-chart-line</VIcon>Qué rinde tu saldo
-        </VBtn>
-        <VBtn :to="localePath('/conviene-comprar-en-cuotas')" variant="tonal" size="small">
-          <VIcon start size="small">mdi-numeric-3-box-multiple-outline</VIcon>Cuotas contra contado
-        </VBtn>
-        <VBtn
-          :to="localePath('/descuento-de-iva-con-tarjeta-uruguay')"
-          variant="tonal"
-          size="small"
+      <RowList>
+        <RowItem :to="localePath('/cuenta-remunerada-uruguay')" icon="mdi-chart-line">
+          Qué rinde tu saldo
+        </RowItem>
+        <RowItem
+          :to="localePath('/conviene-comprar-en-cuotas')"
+          icon="mdi-numeric-3-box-multiple-outline"
         >
-          <VIcon start size="small">mdi-percent-outline</VIcon>El descuento de IVA
-        </VBtn>
-        <VBtn :to="localePath('/comisiones-de-transferencia-uruguay')" variant="tonal" size="small">
-          <VIcon start size="small">mdi-bank-transfer</VIcon>Comisiones de transferencia
-        </VBtn>
-      </div>
-    </VCard>
+          Cuotas contra contado
+        </RowItem>
+        <RowItem
+          :to="localePath('/descuento-de-iva-con-tarjeta-uruguay')"
+          icon="mdi-percent-outline"
+        >
+          El descuento de IVA
+        </RowItem>
+        <RowItem :to="localePath('/comisiones-de-transferencia-uruguay')" icon="mdi-bank-transfer">
+          Comisiones de transferencia
+        </RowItem>
+      </RowList>
+    </section>
 
     <!-- Sources -->
     <VCard variant="flat" class="pa-4 pa-sm-5">

@@ -49,7 +49,7 @@ FIRST VIEWPORT: migas, foto, H1, "nueva desde" con vendedores, la franja de fich
           categoria="bicicleta-electrica"
           class="modelo-hero__strip"
         />
-        <div class="modelo-hero__actions">
+        <div class="modelo-hero__actions cu-actions">
           <VBtn color="primary" variant="flat" href="#ofertas">
             Ver {{ model.sellers === 1 ? 'la oferta' : `los ${model.sellers} vendedores` }}
           </VBtn>

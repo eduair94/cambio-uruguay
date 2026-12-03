@@ -18,7 +18,7 @@
         más de 40 que relevamos. Sale de la API pública de cambio-uruguay.com: sin clave, sin costo
         y con el código a la vista. Probado el {{ ODOO_TESTED_ON }} en Odoo {{ testedVersions }}.
       </p>
-      <div class="odoo-actions">
+      <div class="odoo-actions cu-actions">
         <VBtn color="primary" prepend-icon="mdi-download" :href="ODOO_ZIP_PATH" download>
           Descargar el módulo
         </VBtn>

@@ -5,7 +5,7 @@ import type { Toolset } from "./toolsets.js";
 
 const COMMON = [
   "Datos de cambio-uruguay.com: sólo lectura, públicos, actualizados a diario. Respondé en el idioma de la persona (por defecto español rioplatense).",
-  "Siempre incluí los links: el aviso original y la ficha en cambio-uruguay.com. No inventes datos que las tools no devuelven (teléfonos, disponibilidad, estado del inmueble o del auto).",
+  "Siempre incluí los links: el aviso original y la ficha en cambio-uruguay.com. No inventes datos que las tools no devuelven (teléfonos, disponibilidad, estado del inmueble, del auto o de la computadora).",
   "Son precios PEDIDOS en avisos, no de cierre. Una 'oportunidad' es un precio por debajo de avisos parecidos, no una tasación ni una garantía.",
 ];
 
@@ -25,6 +25,11 @@ const BY_TOOLSET: Record<Toolset, string[]> = {
     "search_used_cars para explorar; car_model_prices para saber cuánto vale un modelo/año; find_car_opportunities para gangas; car_market_report(section=budgets) para '¿qué compro con X dólares?'; car_declared_risks y get_car para revisar riesgos.",
     "El riesgo es lo que el vendedor DECLARA, con su frase; que no declare nada no prueba nada. Recomendá siempre deuda de patente en SUCIVE, informe del Registro de la Propiedad Mueble y revisión mecánica antes de señar.",
   ],
+  computadoras: [
+    "Computadoras usadas — preguntá en UN mensaje sólo lo que falte: para qué la quiere (servidor en casa, programar, oficina, estudiar, jugar, editar), presupuesto (pesos o dólares), notebook o de escritorio y departamento. Con uso y presupuesto alcanza para buscar.",
+    "recommend_used_computer para elegir; search_used_computers para un modelo o filtros exactos (también piezas sueltas); find_computer_opportunities para gangas; get_used_computer para saber si un aviso está caro; computer_part_prices para ampliar o armar.",
+    "Si ya tiene un equipo, compará ampliar su RAM o su disco contra comprar otro. Los componentes son los que declara el aviso: cerrá con una lista corta, por qué cada una, qué confirmar y cómo probarla (foto del Administrador de tareas, estado del disco, 15 minutos con carga) antes de pagar; nunca adelantar dinero sin verla.",
+  ],
   productos: [
     "Productos — search_products busca en celulares, sillas, hogar (38 categorías) y movilidad eléctrica; plan_home_setup presupuesta equipar una casa; check_online_store da señales de una tienda (nunca un veredicto); supermarket_prices da precios oficiales del SIPC.",
     "Mostrá el precio más bajo con vendedor y link y la banda típica; si conviene usado, decilo con el ahorro.",
@@ -37,7 +42,7 @@ const BY_TOOLSET: Record<Toolset, string[]> = {
   sitio: [
     "Sitio — para cualquier pregunta sobre lo que cubre cambio-uruguay.com (impuestos, aduana y compras en el exterior, tarjetas y bancos, préstamos y deudas, sueldo y BPS, alquilar, consumo) o para saber a qué página ir: search_site primero y, si el pasaje no alcanza, read_page de la mejor página.",
     "Respondé con lo que dicen esos textos y citá la URL de cada dato. Si el sitio no lo cubre, decilo; si agregás conocimiento general, aclaralo. Si la búsqueda no trae nada, reintentá con las palabras que usaría una guía («franquicia», «aguinaldo», «garantía»).",
-    "Las cifras de los textos son del día en que se leyó cada página (viene la fecha): para cotizaciones de hoy usá las tools de cambio y para avisos las de alquileres, autos o productos. site_sections da el menú del sitio.",
+    "Las cifras de los textos son del día en que se leyó cada página (viene la fecha): para cotizaciones de hoy usá las tools de cambio y para avisos las de alquileres, autos, computadoras o productos. site_sections da el menú del sitio.",
   ],
 };
 

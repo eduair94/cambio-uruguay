@@ -187,7 +187,7 @@
                 que conviene chequear antes de entregar dinero, sobre todo si alguien te ofrece una
                 cotización muy por fuera del mercado.
               </p>
-              <div class="d-flex flex-wrap ga-2 mt-3">
+              <div class="d-flex flex-wrap ga-2 mt-3 cu-actions">
                 <VBtn
                   v-if="facts.bcuUrl"
                   :href="facts.bcuUrl"

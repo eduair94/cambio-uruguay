@@ -745,6 +745,35 @@ slot machine.
   (22% Action Blue) with link ink darkened to 4.5:1. It takes as many rows as it needs. A compact strip in a toolbar stays
   a plain `VBtnToggle`, which wraps on its own; never add `flex-wrap` or a height to one by hand.
 
+- **A few actions together** (`cu-actions`, `assets/css/records.css`): on a phone every line of buttons
+  fills the width, so two stacked actions are the same size; wider, a plain wrapping row.
+
+### Deleting
+
+Red means losing something and nothing else: delete, revoke, unlink, empty. Closing a popup and
+taking off a filter stay neutral, so the red still warns. Owner's approval of the comp: 2026-12-03.
+
+- **The pair:** `danger` (`#d32f2f`, white text 4.98:1) fills; `danger-ink` (`#c62828` light, `#ef8a8a`
+  dark) is the word and the trash can. The orange `error` is for errors, never for a delete button.
+- **In a card:** the last cell of the foot, icon and word, `color="danger-ink"` (`RecordCard`).
+- **In a row or a card's corner:** `<RemoveBtn :label>`, the 44px trash can alone.
+- **What can come back is not asked about:** `useUndo()` + `<UndoSnackbar>`: it leaves the screen at
+  once, «Deshacer» for six seconds, and the server deletes when the notice closes. If it fails, the
+  item returns and says so.
+- **What cannot come back is:** `<ConfirmRemoveDialog>`, the only solid red. Never `window.confirm`.
+- `app/tests/unit/rowLists.test.ts` holds all of it.
+
+### Rows and record cards
+
+- **Three or more links in a row are a `<RowList>` of `<RowItem>`**, not stacked buttons of different
+  widths: one 1px frame at 12px, 48px rows, semibold ink and a chevron; in columns on a wide screen
+  with the last line always full (four go two and two). Never inside a card: two frames. Categories
+  and filters stay buttons: they are chosen, not read.
+- **Rows with their own controls** (a switch, a trash can) take `stack`: one per line at any width.
+- **`<RecordCard>`** is one record the reader owns: icon, name, status line, a switch at the end, the
+  facts, and a foot of equal 48px cells. Pausing is the switch, never a button. Two per line when they
+  fit (`record-grid`).
+
 ### Chips
 
 - **Style:** Pill-shaped, concise, and semantic; filled for selected states, quiet tonal treatments

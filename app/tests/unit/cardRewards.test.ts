@@ -39,6 +39,7 @@ const full = (n: number): Record<RubricId, number> => ({
 const stub = (id: string, scores: Record<RubricId, number>): CardProgram => ({
   id,
   name: id,
+  shortName: id,
   issuer: 'x',
   issuerType: 'banco',
   networks: ['visa'],
@@ -52,6 +53,35 @@ const stub = (id: string, scores: Record<RubricId, number>): CardProgram => ({
   bestFor: 'n',
   scores,
   verified: true,
+})
+
+// El tier list muestra `shortName`. Con el nombre completo, 17 de 23 salían cortados y el corte caía
+// justo en la palabra que distingue a una tarjeta de otra (LATAM Pass Platinum / Internacional).
+describe('short names of the tier list', () => {
+  const normalize = (name: string) =>
+    name
+      .normalize('NFD')
+      .replace(/[^a-z0-9+]/gi, '')
+      .toLowerCase()
+
+  it('are unique', () => {
+    const names = CARD_PROGRAMS.map(p => normalize(p.shortName))
+    expect(names.filter((name, i) => !name || names.indexOf(name) !== i)).toEqual([])
+  })
+
+  it('fit in two lines of a 360px phone', () => {
+    // ~22 caracteres por renglón a 12,5 px en negrita, con la palabra que no entra bajando entera.
+    const tooLong = CARD_PROGRAMS.filter(p => p.shortName.length > 36).map(p => p.shortName)
+    expect(tooLong).toEqual([])
+    expect(CARD_PROGRAMS.filter(p => p.shortName.includes('…'))).toEqual([])
+  })
+
+  it('keep the word that tells the LATAM Pass and Volar cards apart', () => {
+    expect(getCardProgram('itau-latam-pass-platinum')?.shortName).toBe('Itaú LATAM Pass Platinum')
+    expect(getCardProgram('itau-latam-pass-internacional')?.shortName).toBe(
+      'Itaú LATAM Pass Internacional'
+    )
+  })
 })
 
 describe('reward rubric', () => {

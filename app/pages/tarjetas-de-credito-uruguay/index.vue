@@ -550,7 +550,7 @@ const rubric = REWARD_RUBRIC
 const ranked = rankedPrograms()
 const tierItems = ranked.map(program => ({
   id: program.id,
-  name: program.name,
+  name: program.shortName,
   score: program.overall,
   href: `#programa-${program.id}`,
   brandId: PROGRAM_REDDIT_ENTITY[program.id],

@@ -43,7 +43,7 @@
         </VCol>
       </VRow>
 
-      <div class="d-flex justify-center flex-wrap ga-3 mt-6">
+      <div class="d-flex justify-center flex-wrap ga-3 mt-6 cu-actions">
         <VBtn
           :href="TRUSTPILOT_REVIEW_URL"
           target="_blank"

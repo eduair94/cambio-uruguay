@@ -135,7 +135,7 @@
               El mapa entra con las tarjetas de crédito de {{ page.discounts.bankName }} ya elegidas
               y muestra qué comercios tienen descuento hoy.
             </p>
-            <div class="d-flex flex-wrap ga-2">
+            <div class="d-flex flex-wrap ga-2 cu-actions">
               <VBtn
                 :to="localePath(page.discounts.mapPath)"
                 color="primary"

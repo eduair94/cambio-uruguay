@@ -141,7 +141,13 @@
       />
       <div v-if="store.configured" class="mt-6 d-flex ga-2 flex-wrap">
         <VBtn color="primary" variant="flat" @click="editing = false">Ver mi tablero</VBtn>
-        <VBtn variant="text" color="error" @click="resetAll">Borrar mi lista</VBtn>
+        <VBtn
+          variant="text"
+          color="danger-ink"
+          prepend-icon="mdi-trash-can-outline"
+          @click="resetAll"
+          >Borrar mi lista</VBtn
+        >
       </div>
     </section>
 
@@ -177,6 +183,7 @@
     </VDialog>
 
     <VSnackbar v-model="snackOpen" :timeout="4000">{{ snackText }}</VSnackbar>
+    <UndoSnackbar :undo="undo" />
   </VContainer>
 </template>
 
@@ -360,7 +367,10 @@ function acceptShared() {
   editing.value = false
 }
 
+const undo = useUndo()
 function resetAll() {
+  const before = { ...store.list }
+  undo.offer({ text: 'Lista borrada', undo: () => store.replace(before) })
   store.reset()
   editing.value = false
 }

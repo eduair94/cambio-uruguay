@@ -82,7 +82,7 @@
         </li>
       </ul>
 
-      <div class="creator-mention__actions d-flex justify-center flex-wrap ga-3 mt-6">
+      <div class="creator-mention__actions d-flex justify-center flex-wrap ga-3 mt-6 cu-actions">
         <VBtn
           :href="subscribeUrl(creator)"
           target="_blank"

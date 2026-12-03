@@ -8,7 +8,7 @@
         vivienda y firmar sin sorpresas. Con rutas concretas, fuentes oficiales y una respuesta útil
         para quien llega diciendo: <strong>“necesito un techo urgente”</strong>.
       </p>
-      <div class="d-flex flex-wrap ga-2">
+      <div class="d-flex flex-wrap ga-2 cu-actions">
         <VBtn color="error" href="#techo-hoy" prepend-icon="mdi-weather-night">
           Necesito techo hoy
         </VBtn>
@@ -429,7 +429,7 @@
         de firmar.
       </VAlert>
 
-      <div class="d-flex flex-wrap ga-2">
+      <div class="d-flex flex-wrap ga-2 cu-actions">
         <VBtn
           :to="localePath('/herramientas/costo-de-vida')"
           class="mt-4"

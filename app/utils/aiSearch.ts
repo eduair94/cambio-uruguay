@@ -8,7 +8,7 @@ export const SKILL_SOURCE_URL =
   'https://github.com/eduair94/cambio-uruguay/tree/main/mcp/skills/buscador-uruguay'
 
 export interface AiToolset {
-  id: 'alquileres' | 'autos' | 'productos' | 'sitio' | 'cambio' | 'ine'
+  id: 'alquileres' | 'autos' | 'computadoras' | 'productos' | 'sitio' | 'cambio' | 'ine'
   title: string
   icon: string
   url: string
@@ -67,6 +67,30 @@ export const AI_TOOLSETS: readonly AiToolset[] = Object.freeze([
         name: 'car_market_report',
         what: 'qué se compra con cada presupuesto y cuánto se deprecia',
       },
+    ],
+  },
+  {
+    id: 'computadoras',
+    title: 'Computadoras usadas',
+    icon: 'mdi-laptop',
+    url: `${MCP_ENDPOINT}/computadoras`,
+    summary:
+      'Unas 4.400 computadoras y piezas usadas de Facebook Marketplace y Mercado Libre, ordenadas según para qué la querés y comparadas contra sus piezas y máquinas iguales.',
+    tools: [
+      {
+        name: 'recommend_used_computer',
+        what: 'cuál comprar según el uso (servidor, programar, estudiar, jugar…) y el presupuesto',
+      },
+      {
+        name: 'search_used_computers',
+        what: 'procesador, RAM, disco, placa de video, precio, departamento…',
+      },
+      {
+        name: 'find_computer_opportunities',
+        what: 'las que piden bastante menos que su referencia',
+      },
+      { name: 'get_used_computer', what: '¿está cara? pieza por pieza y contra iguales' },
+      { name: 'computer_part_prices', what: 'cuánto sale cada componente, nuevo y usado' },
     ],
   },
   {
@@ -136,6 +160,9 @@ export const AI_TOOLSETS: readonly AiToolset[] = Object.freeze([
     ],
   },
 ])
+
+/** How many tools the endpoint with everything serves. */
+export const AI_TOOL_COUNT = AI_TOOLSETS.reduce((sum, set) => sum + set.tools.length, 0)
 
 export interface AiConnector {
   id: string
@@ -234,7 +261,7 @@ export const AI_CONNECTORS: readonly AiConnector[] = Object.freeze([
 ])
 
 export interface AiPromptExample {
-  vertical: 'alquileres' | 'autos' | 'productos' | 'sitio' | 'ine'
+  vertical: 'alquileres' | 'autos' | 'computadoras' | 'productos' | 'sitio' | 'ine'
   text: string
 }
 
@@ -278,6 +305,14 @@ export const AI_PROMPT_EXAMPLES: readonly AiPromptExample[] = Object.freeze([
   {
     vertical: 'productos',
     text: 'Busco una bicicleta eléctrica usada. Mostrame los precios relevados y los enlaces a los avisos; si no hay opciones, decímelo.',
+  },
+  {
+    vertical: 'computadoras',
+    text: 'Quiero una compu usada para dejar prendida en casa como servidor, hasta US$ 400, con 16 GB de RAM o más. ¿Cuál me conviene y qué reviso antes de pagar?',
+  },
+  {
+    vertical: 'computadoras',
+    text: 'Tengo una notebook con 8 GB de RAM que anda lenta. ¿Me conviene ampliarla o comprar una usada por $15.000?',
   },
   {
     vertical: 'sitio',

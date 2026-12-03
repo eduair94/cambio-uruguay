@@ -18,7 +18,7 @@
         riesgos. Una respuesta al debate sobre el "bimonetarismo" uruguayo, con datos y sin asumir
         que el Banco Central tiene razón por definición.
       </p>
-      <div class="d-flex flex-wrap ga-3 mb-4">
+      <div class="d-flex flex-wrap ga-3 mb-4 cu-actions">
         <VBtn href="#respuesta" color="primary" rounded="pill">
           Ir a la respuesta
           <VIcon end icon="mdi-arrow-down" />

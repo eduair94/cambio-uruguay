@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { attachModelFuel } from "../../classes/autos/modelFuel";
+import { attachModelFuel, insuranceFuelOf, mostlyElectricModels } from "../../classes/autos/modelFuel";
 import { dropImpossibleYears } from "../../classes/autos/modelYears";
 import type { CarListing } from "../../classes/autos/types";
 
@@ -60,6 +60,27 @@ describe("attachModelFuel", () => {
   });
   it("keeps the fuel an advert states", () => {
     expect(attachModelFuel([...ml(8), facebook({ fuel: "nafta" })]).at(-1)!.fuel).toBe("nafta");
+  });
+});
+
+describe("insuranceFuelOf", () => {
+  const compass = { marketSlug: "jeep-compass", title: "Jeep Compass 2014", fuel: "electrico" as const };
+  const electricModels = mostlyElectricModels([
+    ...ml(30, { marketSlug: "jeep-compass", fuel: "nafta" }), ...ml(2, { marketSlug: "jeep-compass", fuel: "electrico" }),
+    ...ml(2, { marketSlug: "byd-yuan-pro", fuel: "electrico" }), ...ml(2, { marketSlug: "byd-yuan-pro", fuel: null }),
+  ]);
+  const of = (over: Partial<CarListing>) => insuranceFuelOf(car({ ...compass, source: "facebook", year: 2014, ...over }), electricModels);
+  it("una etiqueta «eléctrico» en un modelo a nafta no cuenta, salvo la de Mercado Libre desde 2018", () => {
+    expect(of({})).toBeNull();
+    expect(of({ year: 2024 })).toBeNull();
+    expect(of({ source: "mercadolibre" })).toBeNull();
+    expect(of({ source: "mercadolibre", year: 2026, title: "Smart 3 0.0 Pro Rwd", marketSlug: "smart-3" })).toBe("electrico");
+  });
+  it("manda lo que dice el título, y un modelo mayormente eléctrico lo confirma", () => {
+    expect(of({ title: "Jeep Compass Hybrid 2022", fuel: "nafta" })).toBe("hibrido");
+    expect(of({ title: "Jeep Compass 100% eléctrico", year: 2022 })).toBe("electrico");
+    expect(of({ marketSlug: "byd-yuan-pro", title: "BYD Yuan Pro", year: 2025 })).toBe("electrico");
+    expect(of({ fuel: "nafta" })).toBe("nafta");
   });
 });
 

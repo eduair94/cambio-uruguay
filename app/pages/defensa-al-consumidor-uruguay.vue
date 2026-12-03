@@ -232,23 +232,15 @@
     <!-- Related -->
     <section class="mb-12">
       <h2 class="text-h6 font-weight-bold mb-3">Seguir por acá</h2>
-      <div class="d-flex flex-wrap ga-2">
-        <VBtn :to="localePath('/derechos-consumidor-compras-online')" variant="tonal" size="small">
+      <RowList>
+        <RowItem :to="localePath('/derechos-consumidor-compras-online')">
           Comprar online: tus derechos
-        </VBtn>
-        <VBtn :to="localePath('/reclamar-sin-abogado-uruguay')" variant="tonal" size="small">
-          Reclamar sin abogado
-        </VBtn>
-        <VBtn :to="localePath('/a-quien-le-reclamo-uruguay')" variant="tonal" size="small">
-          A quién le reclamo
-        </VBtn>
-        <VBtn :to="localePath('/estafas-uruguay')" variant="tonal" size="small">
-          Me estafaron
-        </VBtn>
-        <VBtn :to="localePath('/saldar-deudas-uruguay')" variant="tonal" size="small">
-          Saldar deudas
-        </VBtn>
-      </div>
+        </RowItem>
+        <RowItem :to="localePath('/reclamar-sin-abogado-uruguay')"> Reclamar sin abogado </RowItem>
+        <RowItem :to="localePath('/a-quien-le-reclamo-uruguay')"> A quién le reclamo </RowItem>
+        <RowItem :to="localePath('/estafas-uruguay')"> Me estafaron </RowItem>
+        <RowItem :to="localePath('/saldar-deudas-uruguay')"> Saldar deudas </RowItem>
+      </RowList>
     </section>
 
     <!-- Sources -->

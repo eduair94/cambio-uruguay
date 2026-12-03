@@ -39,7 +39,7 @@ FAMILY: Sólo español, como autos y motos: el canonical es literal, sin prefijo
     <!-- Las dos páginas que salen de este catálogo, a la vista: la barra de la familia también las
          nombra, pero en el celular es un desplegable cerrado y estas son las dos preguntas que más
          trae la gente («¿hay alguna barata?», «¿cuánto sale una notebook?»). -->
-    <div class="d-flex flex-wrap ga-2 mb-6" data-testid="pc-ctas">
+    <div class="d-flex flex-wrap ga-2 mb-6 cu-actions" data-testid="pc-ctas">
       <VBtn
         color="primary"
         variant="flat"
@@ -67,6 +67,8 @@ FAMILY: Sólo español, como autos y motos: el canonical es literal, sin prefijo
         Ver piezas sueltas usadas
       </VBtn>
     </div>
+
+    <AssistantCta topic="computadoras" :filters="chips.map(chip => chip.label)" class="mb-6" />
 
     <!-- El relevamiento arranca: la página existe antes que el primer dato y lo dice, en vez de
          parecer un mercado vacío. -->

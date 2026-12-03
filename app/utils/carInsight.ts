@@ -461,6 +461,75 @@ function depreciationOf(
 const enoughShare = (share: PublicCarAdvisorShare | null): PublicCarAdvisorShare | null =>
   share && share.n >= SHARE_MIN_SHEETS ? share : null
 
+export interface CarCostsInput {
+  car: PublicCarListing
+  market: PublicCarMarketSnapshot | null
+  advisor: PublicCarAdvisorSnapshot | null
+  usdUyu: number | null
+  fuel: CarInsightInput['fuel']
+  /** La caída propia del modelo; null usa la típica del mercado. */
+  annualDrop: number | null
+}
+
+/** Cuánto cuesta tener el auto: la cuenta de la ficha, del tasador y del desglose de la tarjeta. */
+export function buildCarCosts(input: CarCostsInput): CarInsightCosts | null {
+  const { car, market, advisor, usdUyu, fuel } = input
+  if (!fuel || !usdUyu) return null
+  const model = advisor?.data.models.find(item => item.marketSlug === car.marketSlug) ?? null
+  const commonFuel =
+    model?.variants.reduce<(typeof model.variants)[number] | null>(
+      (best, variant) => (!best || variant.adverts > best.adverts ? variant : best),
+      null
+    )?.fuel ?? null
+  const carFuel: PublicCarFuel = car.fuel ?? commonFuel ?? 'nafta'
+  const variantConsumption =
+    model?.variants.find(variant => variant.fuel === carFuel && variant.litersPer100Km !== null)
+      ?.litersPer100Km ?? null
+  const prices = { super95: fuel.super95, gasoil50s: fuel.gasoil50s }
+  const patente =
+    car.ownership?.patente ??
+    carPatenteFromMarket(market, car.year, carFuel === 'electrico') ??
+    null
+  const result = carOwnershipCosts(
+    {
+      fuel: carFuel,
+      litersPer100Km: car.fuelEconomy?.litersPer100Km ?? variantConsumption,
+      partsIndex: model?.parts?.index ?? null,
+      annualDrop: input.annualDrop,
+      priceUsd: car.priceUsd,
+      year: car.year,
+      kmYear: CAR_ADVISOR_DEFAULT_KM,
+      patenteUyu: patente?.annualUyu ?? null,
+    },
+    {
+      patenteFactor: advisor?.data.costs?.patenteFactor,
+      usdUyu,
+      typicalDrop: advisor?.data.typicalDrop ?? null,
+      prices,
+      fuelFallback: advisor ? carAdvisorFuelFallback(advisor) : new Map(),
+    }
+  )
+  return {
+    ...result,
+    fuelUyu: Math.round(result.fuelUyu),
+    patenteUyu: Math.round(result.patenteUyu),
+    maintenanceUyu: Math.round(result.maintenanceUyu),
+    depreciationUyu: Math.round(result.depreciationUyu),
+    annualUyu: Math.round(result.annualUyu),
+    monthlyCashUyu: Math.round(result.monthlyCashUyu),
+    kmYear: CAR_ADVISOR_DEFAULT_KM,
+    fuel: carFuel,
+    fuelAssumed: car.fuel === null,
+    usdUyu,
+    fuelPrices: { ...prices, asOf: fuel.asOf },
+    patente,
+    insurance: {
+      terceros: advisor?.data.costs?.insuranceTerceros ?? null,
+      total: carInsuranceBand(advisor?.data.costs, car, carFuel),
+    },
+  }
+}
+
 export function buildCarInsight(input: CarInsightInput): CarInsight {
   const { car, market, report, advisor, fuel } = input
   const nowYear = (input.now ?? new Date()).getUTCFullYear()
@@ -540,62 +609,14 @@ export function buildCarInsight(input: CarInsightInput): CarInsight {
   const typicalDrop = advisor?.data.typicalDrop ?? null
   const depreciation = depreciationOf(car, market, report, model, typicalDrop)
 
-  let costs: CarInsightCosts | null = null
-  const usdUyu = advisor?.usdUyu ?? report?.usdUyu ?? null
-  if (fuel && usdUyu) {
-    const commonFuel =
-      model?.variants.reduce<(typeof model.variants)[number] | null>(
-        (best, variant) => (!best || variant.adverts > best.adverts ? variant : best),
-        null
-      )?.fuel ?? null
-    const carFuel: PublicCarFuel = car.fuel ?? commonFuel ?? 'nafta'
-    const variantConsumption =
-      model?.variants.find(variant => variant.fuel === carFuel && variant.litersPer100Km !== null)
-        ?.litersPer100Km ?? null
-    const prices = { super95: fuel.super95, gasoil50s: fuel.gasoil50s }
-    const patente =
-      car.ownership?.patente ??
-      carPatenteFromMarket(market, car.year, carFuel === 'electrico') ??
-      null
-    const result = carOwnershipCosts(
-      {
-        fuel: carFuel,
-        litersPer100Km: car.fuelEconomy?.litersPer100Km ?? variantConsumption,
-        partsIndex: model?.parts?.index ?? null,
-        annualDrop: depreciation && !depreciation.fromMarket ? depreciation.annualDrop : null,
-        priceUsd: car.priceUsd,
-        year: car.year,
-        kmYear: CAR_ADVISOR_DEFAULT_KM,
-        patenteUyu: patente?.annualUyu ?? null,
-      },
-      {
-        patenteFactor: advisor?.data.costs?.patenteFactor,
-        usdUyu,
-        typicalDrop,
-        prices,
-        fuelFallback: advisor ? carAdvisorFuelFallback(advisor) : new Map(),
-      }
-    )
-    costs = {
-      ...result,
-      fuelUyu: Math.round(result.fuelUyu),
-      patenteUyu: Math.round(result.patenteUyu),
-      maintenanceUyu: Math.round(result.maintenanceUyu),
-      depreciationUyu: Math.round(result.depreciationUyu),
-      annualUyu: Math.round(result.annualUyu),
-      monthlyCashUyu: Math.round(result.monthlyCashUyu),
-      kmYear: CAR_ADVISOR_DEFAULT_KM,
-      fuel: carFuel,
-      fuelAssumed: car.fuel === null,
-      usdUyu,
-      fuelPrices: { ...prices, asOf: fuel.asOf },
-      patente,
-      insurance: {
-        terceros: advisor?.data.costs?.insuranceTerceros ?? null,
-        total: carInsuranceBand(advisor?.data.costs, car.priceUsd),
-      },
-    }
-  }
+  const costs = buildCarCosts({
+    car,
+    market,
+    advisor,
+    usdUyu: advisor?.usdUyu ?? report?.usdUyu ?? null,
+    fuel,
+    annualDrop: depreciation && !depreciation.fromMarket ? depreciation.annualDrop : null,
+  })
 
   const parts =
     model?.parts && model.parts.parts.length >= PARTS_MIN_MEASURED

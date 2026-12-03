@@ -57,7 +57,7 @@
         <p class="text-body-2 text-grey-lighten-1 mb-4">
           Accedé al listado completo de guías o compará las cotizaciones del dólar en el comparador.
         </p>
-        <div class="d-flex justify-center flex-wrap ga-3">
+        <div class="d-flex justify-center flex-wrap ga-3 cu-actions">
           <VBtn :to="localePath('/guias')" color="primary" variant="elevated">
             <VIcon start>mdi-book-open-variant</VIcon>
             Todas las guías

@@ -124,6 +124,41 @@ describe('alquileres', () => {
     expect(block!.moreUrl).toBe(`${SITE}/alquileres-uruguay?dormitorios=2`)
   })
 
+  it('una computadora recomendada trae sus componentes y su foto', () => {
+    const [block] = cardsOf([
+      {
+        name: 'recommend_used_computer',
+        data: {
+          total: 144,
+          siteUrl: `${SITE}/computadoras-usadas-uruguay?ramMin=16`,
+          items: [
+            {
+              key: 'fb-1466363722377076',
+              title: 'VENDO PC',
+              image: 'https://scontent.xx.fbcdn.net/a.jpg',
+              priceUsd: 380,
+              listedAs: '$ 16.000',
+              cpu: 'AMD Ryzen 5 5600G',
+              ramGb: 32,
+              storage: 'HDD 1 TB',
+              place: 'Empalme Olmos, Canelones',
+              opportunity: { savingsPct: 18 },
+              siteUrl: `${SITE}/computadoras-usadas-uruguay/aviso/fb-1466363722377076`,
+            },
+          ],
+        },
+      },
+    ])
+    expect(block).toMatchObject({ vertical: 'computadora', title: 'Computadoras', total: 144 })
+    expect(block!.cards[0]).toMatchObject({
+      price: 'US$ 380',
+      priceCaption: 'Publicada en $ 16.000',
+      facts: ['AMD Ryzen 5 5600G', '32 GB de RAM', 'HDD 1 TB'],
+      badges: [{ label: '18 % bajo su referencia', tone: 'good' }],
+      image: 'https://scontent.xx.fbcdn.net/a.jpg',
+    })
+  })
+
   it('un carrusel tiene un tope', () => {
     const many = Array.from({ length: 30 }, (_, i) => rental(`k-${i}`))
     expect(cardsOf([rentals(many)])[0]!.cards).toHaveLength(MAX_CARDS)
@@ -439,6 +474,7 @@ describe('utilidades', () => {
     expect(toolFamily('search_rentals')).toBe('alquileres')
     expect(toolFamily('compare_neighborhoods')).toBe('alquileres')
     expect(toolFamily('get_car')).toBe('autos')
+    expect(toolFamily('recommend_used_computer')).toBe('computadoras')
     expect(toolFamily('supermarket_prices')).toBe('productos')
     expect(toolFamily('search_site')).toBe('sitio')
     expect(toolFamily('get_rates')).toBe('cambio')

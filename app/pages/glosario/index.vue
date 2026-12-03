@@ -44,7 +44,7 @@
         <p class="text-body-2 text-grey-lighten-1 mb-4">
           Compará la cotización del dólar o usá nuestras calculadoras financieras.
         </p>
-        <div class="d-flex justify-center flex-wrap ga-2">
+        <div class="d-flex justify-center flex-wrap ga-2 cu-actions">
           <VBtn :to="localePath('/')" color="primary" variant="elevated">
             <VIcon start>mdi-chart-line</VIcon>
             Ver cotizaciones

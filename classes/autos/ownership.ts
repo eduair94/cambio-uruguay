@@ -46,8 +46,18 @@ export async function fetchCarFuelPrices(): Promise<CarFuelPrices | null> {
   }
 }
 
-export function insuranceBandFor(bands: readonly PublicCarInsuranceBand[], priceUsd: number): PublicCarInsuranceBand | null {
-  return bands.find(band => band.maxUsd === null || priceUsd < band.maxUsd) ?? null;
+type InsuredCar = Pick<CarListing, "priceUsd" | "year">;
+
+/** La franja de todo riesgo de un auto, ajustada a su combustible si hay muestra. Espejo de `carInsuranceBand` (app). */
+export function insuranceBandFor(costs: PublicCarCostBase, car: InsuredCar, fuel: PublicCarFuel | null): PublicCarInsuranceBand | null {
+  const from = costs.insuranceFrom;
+  if (from && (car.year < from.year || car.priceUsd < from.priceUsd)) return null;
+  const band = costs.insuranceTotal.find(item => item.maxUsd === null || car.priceUsd < item.maxUsd);
+  if (!band) return null;
+  const own = fuel === "hibrido" || fuel === "electrico" ? costs.insuranceFuel?.[fuel] : undefined;
+  if (!own) return band;
+  const scaled = (value: number): number => Math.round((value * own.factor) / 100) * 100;
+  return { ...band, p25: scaled(band.p25), median: scaled(band.median), p75: scaled(band.p75), fuel: own };
 }
 
 const median = (values: number[]): number | null => {
@@ -100,7 +110,7 @@ export function createOwnership(context: OwnershipContext): (listing: CarListing
     const covers = {
       soa: 0,
       terceros: context.costs.insuranceTerceros?.median ?? null,
-      total: insuranceBandFor(context.costs.insuranceTotal, listing.priceUsd)?.median ?? null,
+      total: insuranceBandFor(context.costs, listing, fuel)?.median ?? null,
     };
     const monthly: Partial<Record<PublicCarMonthlyKey, number>> = {};
     for (const cover of ["soa", "terceros", "total"] as const) {

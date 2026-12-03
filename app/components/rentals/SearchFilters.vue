@@ -198,8 +198,15 @@
         </fieldset>
         <!-- Los seis grupos plegables: un VExpansionPanels `multiple` (cada uno se abre aparte) y
              `eager` (los campos están en el DOM aunque el grupo esté cerrado: la validación nativa
-             y `revealInvalidField` los encuentran). -->
-        <VExpansionPanels v-model="openGroups" multiple eager class="rental-search__groups">
+             y `revealInvalidField` los encuentran). En el cajón del celular `eager` se prende
+             recién después de pintarlo (`groupsEager`): construir los seis grupos cerrados dentro
+             del toque costaba ~1,4 s antes del primer cuadro en un teléfono medio. -->
+        <VExpansionPanels
+          v-model="openGroups"
+          multiple
+          :eager="groupsEager"
+          class="rental-search__groups"
+        >
           <VExpansionPanel value="costs" data-filter-group="costs">
             <VExpansionPanelTitle data-testid="rental-costs-toggle">
               <span class="rental-search__title">
@@ -832,6 +839,11 @@ const dialogProps = computed(() =>
   props.mobile
     ? {
         modelValue: props.open,
+        // Vuetify's default 'block' writes scroll variables on <html>, which every element
+        // inherits: two to three full-page style recalculations, ~0.6 s per open on a phone.
+        // The background is locked with `overflow: hidden` on <body> instead (lockPageScroll),
+        // which nothing inherits; the drawer's own list already contains its overscroll.
+        scrollStrategy: 'none' as const,
         transition: 'rental-drawer-transition',
         class: 'rental-filters-drawer',
         id: 'rental-mobile-filters-dialog',
@@ -853,6 +865,31 @@ const dialogProps = computed(() =>
       }
     : {}
 )
+// Mobile drawer: the closed groups are built after the drawer has painted, then stay built.
+// The sidebar shows them at once, so there they are always eager (Vuetify renders the server
+// pass at the narrowest width, so `mobile` can turn false only after mounting).
+const groupsEager = ref(!props.mobile)
+watch(
+  () => props.mobile,
+  mobile => {
+    if (!mobile) groupsEager.value = true
+  }
+)
+function buildGroupsAfterPaint() {
+  if (groupsEager.value) return
+  requestAnimationFrame(() => setTimeout(() => (groupsEager.value = true)))
+}
+let lockedOverflow: string | null = null
+function lockPageScroll(lock: boolean) {
+  const body = document.body
+  if (lock && lockedOverflow === null) {
+    lockedOverflow = body.style.overflow
+    body.style.overflow = 'hidden'
+  } else if (!lock && lockedOverflow !== null) {
+    body.style.overflow = lockedOverflow
+    lockedOverflow = null
+  }
+}
 function syncViewport() {
   viewportHeight.value = window.visualViewport?.height ?? window.innerHeight
   viewportTop.value = window.visualViewport?.offsetTop ?? 0
@@ -939,7 +976,9 @@ watch(
   open => {
     if (!import.meta.client) return
     stopViewport()
+    lockPageScroll(open && props.mobile)
     if (!open) return
+    if (props.mobile) buildGroupsAfterPaint()
     draft.value = copy(props.query)
     // Keep the user's open/closed groups. Active criteria remain visible in each group's title.
     institution.value =
@@ -951,7 +990,9 @@ watch(
   }
 )
 onBeforeUnmount(() => {
-  if (import.meta.client) stopViewport()
+  if (!import.meta.client) return
+  stopViewport()
+  lockPageScroll(false)
 })
 watch(
   () => props.query,

@@ -16,7 +16,7 @@
         Lo que no vas a encontrar es <strong>quién</strong> lo pidió. Un nombre o una casilla son
         datos personales y nadie los entrega esperando figurar en una página web.
       </p>
-      <div class="d-flex flex-wrap ga-2">
+      <div class="d-flex flex-wrap ga-2 cu-actions">
         <VBtn
           color="white"
           variant="flat"
@@ -118,20 +118,19 @@
           <p class="text-body-2 mb-0">{{ feature.insight }}</p>
         </VAlert>
 
-        <div class="d-flex flex-wrap ga-2 mt-4">
+        <div class="cu-actions mt-4">
           <VBtn
+            variant="outlined"
+            size="small"
+            :append-icon="link.href ? 'mdi-open-in-new' : 'mdi-arrow-right'"
             v-for="link in feature.links"
             :key="link.label"
-            size="small"
-            variant="outlined"
             :to="link.to ? localePath(link.to) : undefined"
             :href="link.href"
             :target="link.href ? '_blank' : undefined"
             :rel="link.href ? 'noopener noreferrer' : undefined"
-            :append-icon="link.href ? 'mdi-open-in-new' : 'mdi-arrow-right'"
+            >{{ link.label }}</VBtn
           >
-            {{ link.label }}
-          </VBtn>
         </div>
       </VCard>
     </section>
@@ -212,7 +211,7 @@
         Si te falta un dato, una moneda, un país, un campo en la API o una página que conteste algo
         que nadie contesta, escribí. La mitad de esta lista empezó exactamente así.
       </p>
-      <div class="d-flex flex-wrap ga-2">
+      <div class="d-flex flex-wrap ga-2 cu-actions">
         <VBtn
           variant="flat"
           color="primary"

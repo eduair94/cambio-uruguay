@@ -3,6 +3,7 @@ import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { describe, expect, it } from "vitest";
 import type { CambioApi } from "../src/api";
 import { CAR_TOOLS } from "../src/register/cars";
+import { COMPUTER_TOOLS } from "../src/register/computers";
 import { EXCHANGE_TOOLS } from "../src/register/exchange";
 import { INE_TOOLS } from "../src/register/ine";
 import { PRODUCT_TOOLS } from "../src/register/products";
@@ -35,13 +36,13 @@ async function connect(toolsets?: Toolset[], routes: Record<string, unknown> = {
 const names = async (client: Client) => (await client.listTools()).tools.map((t) => t.name).sort();
 
 describe("buildServer", () => {
-  it("exposes every toolset by default (34 tools)", async () => {
+  it("exposes every toolset by default (39 tools)", async () => {
     const client = await connect();
-    const all = [...EXCHANGE_TOOLS, ...RENTAL_TOOLS, ...CAR_TOOLS, ...PRODUCT_TOOLS, ...SITE_TOOLS, ...INE_TOOLS].sort();
+    const all = [...EXCHANGE_TOOLS, ...RENTAL_TOOLS, ...CAR_TOOLS, ...COMPUTER_TOOLS, ...PRODUCT_TOOLS, ...SITE_TOOLS, ...INE_TOOLS].sort();
     expect(await names(client)).toEqual(all);
-    expect(all).toHaveLength(34);
+    expect(all).toHaveLength(39);
     const prompts = (await client.listPrompts()).prompts.map((p) => p.name).sort();
-    expect(prompts).toEqual(["analizar-dolar-hoy", "buscar-alquiler", "buscar-auto-usado", "comparar-barrios", "equipar-casa", "evaluar-auto", "evaluar-aviso-alquiler"]);
+    expect(prompts).toEqual(["analizar-dolar-hoy", "buscar-alquiler", "buscar-auto-usado", "buscar-computadora", "comparar-barrios", "equipar-casa", "evaluar-auto", "evaluar-aviso-alquiler"]);
     expect(client.getInstructions()).toContain("rank_rentals_for_household");
   });
 
@@ -50,6 +51,9 @@ describe("buildServer", () => {
     expect(await names(rentals)).toEqual([...RENTAL_TOOLS].sort());
     expect(rentals.getInstructions()).not.toContain("search_used_cars");
     expect(await names(await connect(["autos"]))).toEqual([...CAR_TOOLS].sort());
+    const computers = await connect(["computadoras"]);
+    expect(await names(computers)).toEqual([...COMPUTER_TOOLS].sort());
+    expect(computers.getInstructions()).toContain("recommend_used_computer");
     expect(await names(await connect(["productos"]))).toEqual([...PRODUCT_TOOLS].sort());
     expect(await names(await connect(["cambio"]))).toEqual([...EXCHANGE_TOOLS].sort());
     const sitio = await connect(["sitio"]);

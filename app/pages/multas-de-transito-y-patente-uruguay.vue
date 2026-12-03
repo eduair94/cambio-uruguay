@@ -13,7 +13,10 @@
         empadronás no se elige.
       </p>
 
-      <nav :aria-label="t('navigation')" class="fines-navigation d-flex flex-wrap ga-2 mb-6">
+      <nav
+        :aria-label="t('navigation')"
+        class="fines-navigation d-flex flex-wrap ga-2 mb-6 cu-actions"
+      >
         <VBtn
           href="#circular-con-deuda"
           color="primary"
@@ -197,7 +200,7 @@
           >: el importe del año, cada cuota y cuánto se ahorra pagando contado, con el valor de tu
           vehículo o estimándolo con el mercado.
         </p>
-        <div class="d-flex flex-wrap ga-2">
+        <div class="d-flex flex-wrap ga-2 cu-actions">
           <VBtn
             :href="PATENTE_CONSULTA_URL"
             target="_blank"
@@ -334,7 +337,7 @@
         >
           {{ drivingFine.norm }}
         </a>
-        <div class="fines-navigation d-flex flex-wrap ga-2 mt-4">
+        <div class="fines-navigation d-flex flex-wrap ga-2 mt-4 cu-actions">
           <VBtn
             :href="PATENTE_DEUDA_URL"
             target="_blank"
@@ -479,24 +482,18 @@
     <section class="mb-12">
       <h2 class="text-h6 font-weight-bold mb-3">{{ t('relatedHeading') }}</h2>
       <p class="text-body-2 text-medium-emphasis mb-4">{{ t('relatedIntro') }}</p>
-      <div class="d-flex flex-wrap ga-2">
-        <VBtn
-          :to="localePath('/prescripcion-de-deudas-con-el-estado-uruguay')"
-          variant="tonal"
-          size="small"
-        >
-          {{ t('debtPrescription') }}
-        </VBtn>
-        <VBtn :to="localePath('/guias/costos-de-tener-auto-uruguay')" variant="tonal" size="small">
-          {{ t('carCosts') }}
-        </VBtn>
-        <VBtn :to="localePath('/guias/transferir-un-auto-uruguay')" variant="tonal" size="small">
-          {{ t('transferCar') }}
-        </VBtn>
-        <VBtn :to="localePath('/a-quien-le-reclamo-uruguay')" variant="tonal" size="small">
-          {{ t('findAuthority') }}
-        </VBtn>
-      </div>
+      <RowList>
+        <RowItem :to="localePath('/prescripcion-de-deudas-con-el-estado-uruguay')">{{
+          t('debtPrescription')
+        }}</RowItem>
+        <RowItem :to="localePath('/guias/costos-de-tener-auto-uruguay')">{{
+          t('carCosts')
+        }}</RowItem>
+        <RowItem :to="localePath('/guias/transferir-un-auto-uruguay')">{{
+          t('transferCar')
+        }}</RowItem>
+        <RowItem :to="localePath('/a-quien-le-reclamo-uruguay')">{{ t('findAuthority') }}</RowItem>
+      </RowList>
     </section>
 
     <!-- Sources -->

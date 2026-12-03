@@ -456,6 +456,7 @@ interface ChatMessage {
 const FAMILY_LABEL: Record<ToolFamily, string> = {
   alquileres: 'alquileres',
   autos: 'autos',
+  computadoras: 'computadoras',
   productos: 'productos',
   cambio: 'cotizaciones',
   sitio: 'guías del sitio',
@@ -522,6 +523,7 @@ const KICKER: Record<AiPromptExample['vertical'], { kicker: string; icon: string
   sitio: { kicker: 'Guías', icon: FAMILY_ICON.sitio },
   alquileres: { kicker: 'Alquileres', icon: FAMILY_ICON.alquileres },
   autos: { kicker: 'Autos', icon: FAMILY_ICON.autos },
+  computadoras: { kicker: 'Computadoras', icon: FAMILY_ICON.computadoras },
   productos: { kicker: 'Productos', icon: FAMILY_ICON.productos },
 }
 const baseSuggestions = [

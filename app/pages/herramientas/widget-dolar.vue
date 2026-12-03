@@ -122,7 +122,7 @@
         class="embed-code mb-3"
         @focus="selectAll"
       />
-      <div class="d-flex flex-wrap ga-3">
+      <div class="d-flex flex-wrap ga-3 cu-actions">
         <VBtn
           color="primary"
           variant="flat"

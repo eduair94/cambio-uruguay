@@ -216,27 +216,19 @@
     <!-- Related -->
     <section class="mb-12">
       <h2 class="text-h6 font-weight-bold mb-3">Seguir por acá</h2>
-      <div class="d-flex flex-wrap ga-2">
-        <VBtn
-          :to="localePath('/licencia-por-maternidad-y-paternidad-uruguay')"
-          variant="tonal"
-          size="small"
-        >
+      <RowList>
+        <RowItem :to="localePath('/licencia-por-maternidad-y-paternidad-uruguay')">
           Licencia por maternidad y paternidad
-        </VBtn>
-        <VBtn :to="localePath('/salario-vacacional-uruguay')" variant="tonal" size="small">
+        </RowItem>
+        <RowItem :to="localePath('/salario-vacacional-uruguay')">
           Salario vacacional y licencia
-        </VBtn>
-        <VBtn :to="localePath('/embargo-de-sueldo-uruguay')" variant="tonal" size="small">
-          Embargo de sueldo
-        </VBtn>
-        <VBtn :to="localePath('/denunciar-trabajo-en-negro-uruguay')" variant="tonal" size="small">
+        </RowItem>
+        <RowItem :to="localePath('/embargo-de-sueldo-uruguay')"> Embargo de sueldo </RowItem>
+        <RowItem :to="localePath('/denunciar-trabajo-en-negro-uruguay')">
           Denunciar trabajo en negro
-        </VBtn>
-        <VBtn :to="localePath('/indicadores')" variant="tonal" size="small">
-          Valor de la BPC y la UI
-        </VBtn>
-      </div>
+        </RowItem>
+        <RowItem :to="localePath('/indicadores')"> Valor de la BPC y la UI </RowItem>
+      </RowList>
     </section>
 
     <!-- Sources -->

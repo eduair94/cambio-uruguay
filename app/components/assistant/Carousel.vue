@@ -61,6 +61,7 @@ const ICONS: Record<CardsBlock['vertical'], string> = {
   alquiler: 'mdi-home-city-outline',
   oportunidad: 'mdi-tag-outline',
   auto: 'mdi-car-outline',
+  computadora: 'mdi-laptop',
   producto: 'mdi-shopping-outline',
 }
 const icon = computed(() => ICONS[props.block.vertical])

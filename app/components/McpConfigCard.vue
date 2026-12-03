@@ -5,7 +5,7 @@
       <span class="text-h6 font-weight-bold">{{ t('acerca.mcpTitle') }}</span>
     </div>
     <p class="text-body-2 mb-3">{{ t('acerca.mcpText') }}</p>
-    <div class="d-flex flex-wrap ga-2 mb-3">
+    <div class="d-flex flex-wrap ga-2 mb-3 cu-actions">
       <VBtn
         href="https://www.npmjs.com/package/cambio-uruguay-mcp"
         target="_blank"
