@@ -586,6 +586,17 @@ module.exports = {
       log_date_format: "YYYY-MM-DD HH:mm Z",
     },
     {
+      // Recall campaigns (Ministry of Economy) and service prices per model for the advert page and
+      // /autos-usados-uruguay/precios/<modelo>. A handful of requests a day, one per second; Sundays
+      // walk the whole recall list (~35 pages).
+      name: "currency-autos-care",
+      autorestart: false,
+      exec_mode: "fork",
+      script: "dist/sync_autos_care.js",
+      cron_restart: "17 5 * * *",
+      log_date_format: "YYYY-MM-DD HH:mm Z",
+    },
+    {
       // Spare-parts prices per model (six parts, one Mercado Libre category each) for the buying
       // advisor /que-auto-comprar-uruguay. :11 sits between movilidad-hourly (:07, short) and
       // chairs-hourly (:23), the widest gap the :9656 bridge has; a 10-minute wall clock checked on
