@@ -156,7 +156,7 @@ export const CAR_INSURANCE_ZONE_LABELS: Record<PublicCarInsuranceZone, string> =
 const fold = (text: string): string =>
   text
     .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[\u0300-\u036F]/g, '')
     .toLowerCase()
 
 /**
