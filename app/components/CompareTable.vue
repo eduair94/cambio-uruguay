@@ -14,7 +14,13 @@
   Con `photos`, las fotos van grandes y NO quedan fijas: fijo queda sólo el nombre y el precio.
 -->
 <template>
-  <div class="cmp" :style="{ '--cmp-cols': String(columns.length) }">
+  <div
+    class="cmp"
+    :style="{
+      '--cmp-cols': String(columns.length),
+      '--cmp-phone-cols': String(columns.length > 3 ? 2 : columns.length),
+    }"
+  >
     <div v-if="photos && columns.some(column => column.image)" class="cmp-photos">
       <img
         v-for="column in columns"
@@ -269,12 +275,17 @@ a.cmp-value {
   }
   .cmp-table tr {
     display: grid;
-    grid-template-columns: repeat(var(--cmp-cols, 2), minmax(0, 1fr));
+    /* Cuatro en 350 px son columnas de 78: van de a dos, en el mismo orden que el encabezado. */
+    grid-template-columns: repeat(var(--cmp-phone-cols, 2), minmax(0, 1fr));
   }
   .cmp-table th,
   .cmp-table td {
     padding: 8px 10px;
     border-bottom: 0;
+  }
+  /* «Monoambiente» no entra en un tercio de 350 px: se parte con guion, no en cualquier letra. */
+  .cmp-value {
+    hyphens: auto;
   }
   .cmp-corner {
     display: none;
@@ -324,6 +335,7 @@ a.cmp-value {
     white-space: nowrap;
   }
   .cmp-photos {
+    grid-template-columns: repeat(var(--cmp-phone-cols, 2), minmax(0, 1fr));
     gap: 12px;
     margin-inline-start: 0;
     padding: 12px 12px 0;

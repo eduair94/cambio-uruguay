@@ -1,18 +1,12 @@
 <template>
   <VDialog v-model="open" max-width="440" scrollable :aria-labelledby="titleId">
     <VCard variant="elevated">
-      <VCardTitle class="d-flex align-center justify-space-between">
-        <span :id="titleId">{{ $t('auth.login') }}</span>
-        <VBtn
-          icon
-          variant="text"
-          size="small"
-          :aria-label="$t('cerrar')"
-          @click="store.closeDialog()"
-        >
-          <VIcon>mdi-close</VIcon>
-        </VBtn>
-      </VCardTitle>
+      <DialogHeader
+        :title="$t('auth.login')"
+        :title-id="titleId"
+        :close-label="$t('cerrar')"
+        @close="store.closeDialog()"
+      />
 
       <VCardText>
         <!-- Why we ask, when the reader came for something specific: «Quitar anuncios» needs an

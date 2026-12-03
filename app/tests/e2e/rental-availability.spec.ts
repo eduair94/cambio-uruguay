@@ -512,7 +512,7 @@ test('320px: availability filter remains draft until applied and appears in aler
     .toBe('hide_multiple')
   await expect(page.locator('.rental-card')).toHaveCount(1)
   await page.getByTestId('rental-alert-trigger').first().click()
-  const alert = page.getByRole('dialog', { name: 'Nuevos alquileres', exact: true })
+  const alert = page.getByRole('dialog', { name: 'Nueva alerta', exact: true })
   await expect(alert).toContainText('Ocultar anuncios con reportes de 2 o más usuarios')
   expect(state.writes).toHaveLength(0)
 })

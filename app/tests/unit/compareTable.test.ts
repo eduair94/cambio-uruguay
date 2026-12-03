@@ -16,10 +16,12 @@ describe('CompareTable', () => {
 
   it('en el teléfono el rótulo va arriba a todo el ancho y los valores en columnas iguales', () => {
     const phone = css.slice(css.indexOf('@media (max-width: 599.98px)'))
-    expect(phone).toContain('grid-template-columns: repeat(var(--cmp-cols, 2), minmax(0, 1fr))')
+    expect(phone).toContain(
+      'grid-template-columns: repeat(var(--cmp-phone-cols, 2), minmax(0, 1fr))'
+    )
     expect(phone).toMatch(/\.cmp-label \{[^}]*grid-column: 1 \/ -1/)
     expect(phone).toMatch(/\.cmp-head \{[^}]*position: sticky/)
-    expect(table).toContain(':style="{ \'--cmp-cols\': String(columns.length) }"')
+    expect(table).toContain("'--cmp-phone-cols': String(columns.length > 3 ? 2 : columns.length)")
   })
 
   it('conserva la semántica de tabla aunque cambie el display', () => {

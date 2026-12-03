@@ -24,16 +24,14 @@
       :content-props="{ 'data-clarity-mask': 'true' }"
     >
       <VCard variant="elevated" rounded="lg">
-        <VCardTitle id="send-msg-title" class="d-flex align-center pe-2">
-          <VIcon start color="primary">mdi-send-outline</VIcon>
-          <span class="text-subtitle-1 font-weight-bold">{{ dialogTitle }}</span>
-          <VSpacer />
-          <VBtn icon variant="text" size="small" aria-label="Cerrar" @click="open = false">
-            <VIcon>mdi-close</VIcon>
-          </VBtn>
-        </VCardTitle>
-
-        <VCardText class="pt-0">
+        <DialogHeader
+          :title="dialogTitle"
+          title-id="send-msg-title"
+          icon="mdi-send-outline"
+          close-label="Cerrar"
+          @close="open = false"
+        />
+        <VCardText>
           <p v-if="intro" class="text-body-2 text-medium-emphasis mb-3">{{ intro }}</p>
 
           <VBtn

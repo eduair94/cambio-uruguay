@@ -25,7 +25,7 @@
       @keydown.left="onArrow($event, 'prev')"
       @keydown.right="onArrow($event, 'next')"
     >
-      <header class="quick-view__bar">
+      <header class="quick-view__bar cu-dialog-tone">
         <VBtn
           v-if="compact"
           icon="mdi-close"

@@ -511,7 +511,7 @@
             <!-- Reading-friendly detail dialog -->
             <VDialog v-model="newsDialog" max-width="580" scrollable>
               <VCard v-if="activeNews" variant="elevated" class="news-dialog">
-                <div class="news-dialog-head pa-4 pa-sm-5">
+                <div class="cu-dialog-tone pa-4 pa-sm-5">
                   <div class="d-flex align-center ga-3">
                     <span class="ficha-mono" :style="monoStyle(activeNews.id)">
                       {{ monogram(activeNews.name) }}
@@ -1646,9 +1646,6 @@ useHead(() => ({
 /* News detail dialog */
 .news-dialog {
   border-radius: 16px;
-}
-.news-dialog-head {
-  background: rgba(var(--v-theme-primary), 0.06);
 }
 .news-dialog-body {
   max-height: 60vh;

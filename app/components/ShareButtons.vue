@@ -25,17 +25,12 @@
       @after-leave="focusTrigger"
     >
       <VCard variant="elevated" rounded="lg">
-        <VCardTitle class="d-flex align-center pe-2">
-          <span class="text-subtitle-1 font-weight-bold">{{ t('share.cta') }}</span>
-          <VSpacer />
-          <VBtn
-            icon="mdi-close"
-            variant="text"
-            :aria-label="t('panel.close')"
-            @click="open = false"
-          />
-        </VCardTitle>
-        <VCardText class="pt-0 share-panel">
+        <DialogHeader
+          :title="t('share.cta')"
+          :close-label="t('panel.close')"
+          @close="open = false"
+        />
+        <VCardText class="share-panel">
           <p class="share-panel__intro">{{ t('panel.invite') }}</p>
           <LoadingState v-if="preparing" variant="block" :label="t('panel.preparing')" />
           <template v-else>

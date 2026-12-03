@@ -4,6 +4,25 @@ import { rentalAlertButtonMessages } from './rentalAlertButtonMessages'
 
 const es = {
   ...rentalAlertButtonMessages.es,
+  newAlert: 'Nueva alerta',
+  editAlert: 'Editar alerta',
+  followRental: 'Te avisamos de alquileres con',
+  followOpportunity: 'Te avisamos de oportunidades de alquiler con',
+  followCar: 'Te avisamos de autos con',
+  followMoto: 'Te avisamos de motos con',
+  followSale: 'Te avisamos de viviendas en venta con',
+  where: 'Dónde',
+  thisDevice: 'Este dispositivo',
+  deviceAsk: 'El navegador te va a pedir permiso.',
+  deviceBlocked: 'Las notificaciones están bloqueadas en el navegador.',
+  deviceUnblocked: 'Ya las habilité',
+  emailChecked: 'Ya lo verifiqué',
+  howOften: 'Cada cuánto, como máximo',
+  everyHour: 'Por hora',
+  everyDay: 'Por día',
+  alsoDrops: 'Bajas de precio',
+  alsoDropsHint: 'También cuando un aviso que cumple la búsqueda baja 1 % o más.',
+  onlyNews: 'Sólo escribimos cuando hay avisos nuevos.',
   searchAlert: 'Nuevos alquileres',
   opportunityAlert: 'Nuevas oportunidades de alquiler',
   alertTitle: 'Alertas de búsquedas',
@@ -109,6 +128,25 @@ const es = {
 
 const en: Record<keyof typeof es, string> = {
   ...rentalAlertButtonMessages.en,
+  newAlert: 'New alert',
+  editAlert: 'Edit alert',
+  followRental: 'We will tell you about rentals with',
+  followOpportunity: 'We will tell you about rental opportunities with',
+  followCar: 'We will tell you about cars with',
+  followMoto: 'We will tell you about motorcycles with',
+  followSale: 'We will tell you about homes for sale with',
+  where: 'Where',
+  thisDevice: 'This device',
+  deviceAsk: 'Your browser will ask for permission.',
+  deviceBlocked: 'Notifications are blocked in your browser.',
+  deviceUnblocked: 'I have allowed them',
+  emailChecked: 'I have verified it',
+  howOften: 'How often, at most',
+  everyHour: 'Hourly',
+  everyDay: 'Daily',
+  alsoDrops: 'Price drops',
+  alsoDropsHint: 'Also when a matching listing drops by 1% or more.',
+  onlyNews: 'We only write when there are new listings.',
   searchAlert: 'New rentals',
   opportunityAlert: 'New rental opportunities',
   alertTitle: 'Search alerts',
@@ -210,6 +248,25 @@ const en: Record<keyof typeof es, string> = {
 
 const pt: Record<keyof typeof es, string> = {
   ...rentalAlertButtonMessages.pt,
+  newAlert: 'Novo alerta',
+  editAlert: 'Editar alerta',
+  followRental: 'Avisamos você de aluguéis com',
+  followOpportunity: 'Avisamos você de oportunidades de aluguel com',
+  followCar: 'Avisamos você de carros com',
+  followMoto: 'Avisamos você de motos com',
+  followSale: 'Avisamos você de imóveis à venda com',
+  where: 'Onde',
+  thisDevice: 'Este dispositivo',
+  deviceAsk: 'O navegador vai pedir permissão.',
+  deviceBlocked: 'As notificações estão bloqueadas no navegador.',
+  deviceUnblocked: 'Já habilitei',
+  emailChecked: 'Já verifiquei',
+  howOften: 'Com que frequência, no máximo',
+  everyHour: 'Por hora',
+  everyDay: 'Por dia',
+  alsoDrops: 'Quedas de preço',
+  alsoDropsHint: 'Também quando um anúncio que atende à busca cai 1% ou mais.',
+  onlyNews: 'Só escrevemos quando há anúncios novos.',
   searchAlert: 'Novos aluguéis',
   opportunityAlert: 'Novas oportunidades de aluguel',
   alertTitle: 'Alertas de buscas',
@@ -319,6 +376,15 @@ export const rentalAlertMessages = {
   en: { ...rentalMessages.en, ...propertyOpportunityMessages.en, ...en },
   pt: { ...rentalMessages.pt, ...propertyOpportunityMessages.pt, ...pt },
 }
+
+/** What a new alert follows, said above its filters. */
+export const RENTAL_ALERT_KIND_FOLLOW = {
+  'rental-search': 'followRental',
+  'rental-opportunity': 'followOpportunity',
+  'car-search': 'followCar',
+  'moto-search': 'followMoto',
+  'sale-search': 'followSale',
+} as const
 
 /** The title of each saved-search kind, as a key of `rentalAlertMessages`. */
 export const RENTAL_ALERT_KIND_TITLE = {

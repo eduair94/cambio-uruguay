@@ -367,11 +367,12 @@ test('390px: zone picker pins its tab bar flush under the header and opens the p
     scroller.scrollTop = scroller.scrollHeight
     const list = element.querySelector('.zone-list')!
     return {
-      travelled: resting - element.querySelector('.picker-header')!.getBoundingClientRect().bottom,
+      travelled:
+        resting - element.querySelector('.cu-dialog-header')!.getBoundingClientRect().bottom,
       scrolled: scroller.scrollTop,
       gap:
         bar.getBoundingClientRect().top -
-        element.querySelector('.picker-header')!.getBoundingClientRect().bottom,
+        element.querySelector('.cu-dialog-header')!.getBoundingClientRect().bottom,
       barWidth: bar.getBoundingClientRect().width,
       cardWidth: element.querySelector('.picker-card')!.getBoundingClientRect().width,
       nestedScroll: list.scrollHeight > list.clientHeight + 1,

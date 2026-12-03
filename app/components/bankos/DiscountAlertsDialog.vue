@@ -38,20 +38,13 @@
       @after-leave="restoreFocus"
     >
       <VCard>
-        <VCardItem>
-          <VCardTitle
-            :id="headingId"
-            ref="headingRef"
-            tag="h2"
-            tabindex="-1"
-            class="discount-alerts__heading text-h6 text-wrap"
-          >
-            Avisos de descuentos nuevos
-          </VCardTitle>
-          <template #append>
-            <VBtn icon="mdi-close" variant="text" aria-label="Cerrar" @click="open = false" />
-          </template>
-        </VCardItem>
+        <DialogHeader
+          ref="heading"
+          title="Avisos de descuentos nuevos"
+          :title-id="headingId"
+          close-label="Cerrar"
+          @close="open = false"
+        />
         <VCardText>
           <p class="mb-4">
             Una vez por día revisamos el catálogo. Si aparece un comercio nuevo con descuento para
@@ -190,8 +183,7 @@ const { enablePush, getPushSupport } = usePushNotifications()
 const headingId = useId()
 // Focus lands on the title when the dialog opens (as in RentalAlertDialog): left on the overlay it
 // drew a focus ring around the whole card.
-const headingRef = ref<{ $el?: HTMLElement } | null>(null)
-const heading = computed(() => headingRef.value?.$el ?? null)
+const heading = ref<{ focus: (options?: FocusOptions) => void } | null>(null)
 const triggerId = useId()
 const open = ref(false)
 const prefs = ref<Prefs | null>(null)
@@ -395,9 +387,6 @@ onMounted(() => {
 </script>
 
 <style scoped>
-.discount-alerts__heading:focus {
-  outline: none;
-}
 .discount-alerts__status {
   min-height: 1.5em;
   margin: 8px 0 0;

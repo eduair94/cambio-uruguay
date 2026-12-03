@@ -12,7 +12,7 @@
         :class="{ 'budget-filters--drawer': smAndDown }"
         @submit.prevent="apply"
       >
-        <header>
+        <header :class="{ 'cu-dialog-tone': smAndDown }">
           <h2 id="budget-filter-heading" ref="heading" tabindex="-1">{{ t('filters') }}</h2>
           <VBtn
             v-if="smAndDown"
