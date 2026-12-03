@@ -142,9 +142,9 @@
               <tr v-if="car.fuelEconomy" data-testid="car-fuel-economy">
                 <th scope="row">Consumo</th>
                 <td>
-                  <strong>{{ formatCarFuelEconomy(car.fuelEconomy) }}</strong>
+                  <strong>{{ formatCarFuelEconomy(car.fuelEconomy, economyUnit) }}</strong>
                   <span class="d-block text-body-2 text-medium-emphasis">
-                    {{ carFuelEconomySource(car.fuelEconomy) }}
+                    {{ carFuelEconomySource(car.fuelEconomy, economyUnit) }}
                   </span>
                 </td>
               </tr>
@@ -236,6 +236,23 @@
            son dos, el tope de maxAdSlots. Ver docs/seo/adsense-growth-loop.md, decimotercera
            iteración. -->
       <AdSlot placement="in-article" />
+
+      <!-- Los mismos dos bloques que la vista rápida del directorio (components/cars/). -->
+      <section v-if="hasConsumption || car.dimensions" class="mt-8" data-testid="car-figures">
+        <h2 class="text-h6 mb-3">Consumo y medidas</h2>
+        <VRow>
+          <VCol v-if="hasConsumption" cols="12" :md="car.dimensions ? 5 : 12">
+            <CarsConsumption
+              :fuel="car.fuel"
+              :economy="car.fuelEconomy"
+              :costs="data.insight?.costs"
+            />
+          </VCol>
+          <VCol v-if="car.dimensions" cols="12" :md="hasConsumption ? 7 : 12">
+            <CarsDimensions :dimensions="car.dimensions" :body="car.body?.type" />
+          </VCol>
+        </VRow>
+      </section>
 
       <section v-if="car.specs && hasSpecSheet" class="mt-8" data-testid="car-specs">
         <h2 class="text-h6 mb-1">Ficha técnica</h2>
@@ -367,6 +384,7 @@
 
 <script setup lang="ts">
 import { CAR_RISKS_PATH, CAR_RISK_GUIDE } from '~/utils/carsRisk'
+import { carConsumptionFigure } from '~/utils/carConsumption'
 import {
   CAR_BODY_LABELS,
   CAR_COLOR_LABELS,
@@ -429,6 +447,18 @@ if (import.meta.server && (error.value || !data.value)) {
 // endpoint /__og-image__ que vuelve a pedir la página. Todo lo que cuelga de `car` tiene que
 // seguir vivo con `car.value === null`; `tests/unit/carsDetailPageStatus.test.ts` lo vigila.
 const car = computed(() => data.value?.car ?? null)
+const { unit: economyUnit } = useCarEconomyUnit()
+/** El bloque de consumo tiene algo que decir (la unidad no cambia eso). */
+const hasConsumption = computed(
+  () =>
+    !!car.value &&
+    !!carConsumptionFigure({
+      fuel: car.value.fuel,
+      economy: car.value.fuelEconomy,
+      costs: data.value?.insight?.costs,
+      unit: 'distance',
+    })
+)
 // The advert's own gallery when its page was read; the search-card cover otherwise.
 const gallery = computed(() =>
   car.value?.pictures?.length ? car.value.pictures : car.value?.picture ? [car.value.picture] : []

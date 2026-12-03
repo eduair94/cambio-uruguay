@@ -32,6 +32,16 @@ export interface PublicCarBody {
   basis: "advert" | "model";
 }
 
+/** Medidas exteriores en milímetros (classes/autos/dimensions.ts). */
+export interface PublicCarDimensions {
+  lengthMm: number;
+  widthMm: number | null;
+  heightMm: number;
+  wheelbaseMm: number | null;
+  basis: "advert" | "model_year" | "model";
+  sellers: number | null;
+}
+
 /** Lo que Mercado Libre archiva bajo "Control de tracción": la tracción del auto. */
 export type PublicCarDrivetrain = "delantera" | "trasera" | "4x4" | "4x2" | "integral";
 export type PublicCarSteering = "hidraulica" | "electrica" | "asistida" | "mecanica";
@@ -119,6 +129,8 @@ export interface PublicCarListing {
   /** Puertas y color: sólo si los declara la ficha propia del aviso. */
   doors: number | null;
   color: string | null;
+  /** Medidas exteriores: de la ficha del aviso, o "≈" del consenso de su modelo (classes/autos/dimensions.ts). */
+  dimensions: PublicCarDimensions | null;
   engine: string | null;
   trim: string | null;
   department: string | null;

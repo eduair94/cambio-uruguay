@@ -83,8 +83,14 @@ import {
 
 const props = defineProps<{ item: PublicCarRiskItem }>()
 const localePath = useLocalePath()
-const fuelEconomy = computed(() => formatCarFuelEconomy(props.item.subject.fuelEconomy))
-const fuelEconomySource = computed(() => carFuelEconomySource(props.item.subject.fuelEconomy))
+// km/L o L/100 km, lo que la persona eligió en la vista rápida o en la ficha.
+const { unit: economyUnit } = useCarEconomyUnit()
+const fuelEconomy = computed(() =>
+  formatCarFuelEconomy(props.item.subject.fuelEconomy, economyUnit.value)
+)
+const fuelEconomySource = computed(() =>
+  carFuelEconomySource(props.item.subject.fuelEconomy, economyUnit.value)
+)
 
 const facts = computed(() => {
   const subject = props.item.subject

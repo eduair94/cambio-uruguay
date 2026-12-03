@@ -36,7 +36,6 @@
         />
         <span class="quick-view__position" aria-live="polite">
           {{ positionLabel }}
-          <template v-if="!compact"> <kbd>←</kbd> <kbd>→</kbd> </template>
         </span>
         <VBtn
           icon="mdi-chevron-left"
@@ -84,6 +83,7 @@
                   class="quick-view__photo"
                   referrerpolicy="no-referrer"
                   :loading="index === 0 ? 'eager' : 'lazy'"
+                  @click="viewerOpen = true"
                   @error="markFailed(url)"
                 />
                 <span v-else class="quick-view__nophoto">
@@ -94,6 +94,25 @@
             <span v-else class="quick-view__nophoto">
               <VIcon icon="mdi-car-outline" size="56" />
             </span>
+            <div v-if="pictures.length" class="quick-view__tools">
+              <VBtn
+                icon="mdi-download"
+                size="small"
+                variant="flat"
+                :loading="saving"
+                :aria-label="t('download')"
+                data-testid="quick-view-download"
+                @click="download"
+              />
+              <VBtn
+                icon="mdi-fullscreen"
+                size="small"
+                variant="flat"
+                :aria-label="t('fullscreen')"
+                data-testid="quick-view-fullscreen"
+                @click="viewerOpen = true"
+              />
+            </div>
             <span v-if="pictures.length > 1" class="quick-view__counter">
               {{ photo + 1 }} / {{ pictures.length }}
             </span>
@@ -175,12 +194,20 @@
         </VBtn>
       </footer>
     </div>
+    <DirectoryPhotoViewer
+      v-model:open="viewerOpen"
+      v-model:index="photo"
+      :pictures="pictures"
+      :title="title"
+      :download-name="downloadName || slugifyText(title)"
+    />
   </VDialog>
 </template>
 
 <script setup lang="ts">
 import { useDisplay } from 'vuetify'
 import type { QuickViewFact, QuickViewNotice } from '~/utils/directoryQuickView'
+import { slugifyText } from '~/utils/longform'
 
 const props = withDefaults(
   defineProps<{
@@ -203,6 +230,8 @@ const props = withDefaults(
     hasNext: boolean
     /** La ficha (galería completa) todavía no llegó; lo de la lista ya está a la vista. */
     loading?: boolean
+    /** El nombre de las fotos descargadas, sin número ni extensión; por defecto, el título. */
+    downloadName?: string
   }>(),
   {
     priceNote: null,
@@ -211,6 +240,7 @@ const props = withDefaults(
     externalHref: null,
     externalLabel: '',
     loading: false,
+    downloadName: '',
   }
 )
 const emit = defineEmits<{ 'update:open': [value: boolean]; prev: []; next: [] }>()
@@ -237,6 +267,21 @@ watch(
 function markFailed(url: string) {
   failed.value = new Set(failed.value).add(url)
 }
+const viewerOpen = ref(false)
+// Cerrar la vista rápida cierra también la pantalla completa.
+watch(
+  () => props.open,
+  open => {
+    if (!open) viewerOpen.value = false
+  }
+)
+const { saving, download: downloadPhoto } = usePhotoDownload()
+const download = () =>
+  downloadPhoto(
+    props.pictures[photo.value],
+    props.downloadName || slugifyText(props.title),
+    photo.value + 1
+  )
 
 const { t, locale } = useI18n({
   useScope: 'local',
@@ -254,6 +299,8 @@ const { t, locale } = useI18n({
       detail: 'Ver ficha completa',
       detailShort: 'Ver ficha',
       original: 'Aviso original',
+      download: 'Descargar la foto',
+      fullscreen: 'Ver las fotos a pantalla completa',
     },
     en: {
       close: 'Close',
@@ -268,6 +315,8 @@ const { t, locale } = useI18n({
       detail: 'See full listing',
       detailShort: 'Full listing',
       original: 'Original listing',
+      download: 'Download the photo',
+      fullscreen: 'See the photos full screen',
     },
     pt: {
       close: 'Fechar',
@@ -282,6 +331,8 @@ const { t, locale } = useI18n({
       detail: 'Ver anúncio completo',
       detailShort: 'Ver anúncio',
       original: 'Anúncio original',
+      download: 'Baixar a foto',
+      fullscreen: 'Ver as fotos em tela cheia',
     },
   },
 })
@@ -341,13 +392,6 @@ function onArrow(event: KeyboardEvent, direction: 'prev' | 'next') {
   color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
   font-variant-numeric: tabular-nums;
 }
-.quick-view__position kbd {
-  font: inherit;
-  font-size: 0.75rem;
-  border: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
-  border-radius: 4px;
-  padding: 0 4px;
-}
 .quick-view__media {
   grid-area: media;
   position: relative;
@@ -372,6 +416,20 @@ function onArrow(event: KeyboardEvent, direction: 'prev' | 'next') {
   height: 100%;
   object-fit: contain;
   display: block;
+  cursor: zoom-in;
+}
+/* Descargar y pantalla completa, sobre la foto: botones redondos claros sobre el fondo oscuro. */
+.quick-view__tools {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  display: flex;
+  gap: 8px;
+  z-index: 1;
+}
+.quick-view__tools .v-btn {
+  background: rgba(255, 255, 255, 0.92);
+  color: #141a2b;
 }
 .quick-view__nophoto {
   display: grid;
@@ -496,6 +554,11 @@ function onArrow(event: KeyboardEvent, direction: 'prev' | 'next') {
 .quick-view__fact:nth-last-child(1),
 .quick-view__fact:nth-last-child(2):nth-child(odd) {
   border-bottom: 0;
+}
+/* Con un número impar de datos el último ocupa el renglón entero: sin celda vacía al lado. */
+.quick-view__fact:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+  border-right: 0;
 }
 .quick-view__fact dt {
   font-size: 0.75rem;

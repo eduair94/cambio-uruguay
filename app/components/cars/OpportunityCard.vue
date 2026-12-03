@@ -124,8 +124,14 @@ const localePath = useLocalePath()
 // El precio de la oportunidad es el de contado que dice el aviso; si el portal muestra otro número
 // (casi siempre la entrega), se dice cuál, para que nadie llegue al aviso esperando ese precio.
 const listedNote = computed(() => carListedPriceNote(props.item.subject))
-const fuelEconomy = computed(() => formatCarFuelEconomy(props.item.subject.fuelEconomy))
-const fuelEconomySource = computed(() => carFuelEconomySource(props.item.subject.fuelEconomy))
+// km/L o L/100 km, lo que la persona eligió en la vista rápida o en la ficha.
+const { unit: economyUnit } = useCarEconomyUnit()
+const fuelEconomy = computed(() =>
+  formatCarFuelEconomy(props.item.subject.fuelEconomy, economyUnit.value)
+)
+const fuelEconomySource = computed(() =>
+  carFuelEconomySource(props.item.subject.fuelEconomy, economyUnit.value)
+)
 /**
  * Las dos señales que ya teníamos guardadas y no mostrábamos, y que son justo las que usa quien va a
  * negociar: que el precio YA bajó —lo vimos nosotros, no lo dice el aviso— y cuánto lleva publicado.

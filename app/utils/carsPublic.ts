@@ -39,6 +39,20 @@ export interface PublicCarBody {
   basis: 'advert' | 'model'
 }
 
+/**
+ * Medidas exteriores en milímetros: las de la ficha del aviso, o la mediana de las fichas de otros
+ * vendedores del mismo modelo, del mismo año ("model_year") o de los años vecinos ("model")
+ * (classes/autos/dimensions.ts). Sólo la sirve la ficha.
+ */
+export interface PublicCarDimensions {
+  lengthMm: number
+  widthMm: number | null
+  heightMm: number
+  wheelbaseMm: number | null
+  basis: 'advert' | 'model_year' | 'model'
+  sellers: number | null
+}
+
 /** Lo que Mercado Libre archiva bajo "Control de tracción": la tracción del auto. */
 export type PublicCarDrivetrain = 'delantera' | 'trasera' | '4x4' | '4x2' | 'integral'
 export type PublicCarSteering = 'hidraulica' | 'electrica' | 'asistida' | 'mecanica'
@@ -190,6 +204,8 @@ export interface PublicCarListing {
   reference: PublicCarReference | null
   /** La ficha técnica del aviso (sólo Mercado Libre); sólo la sirve la ficha, las listas no. */
   specs: PublicCarSpecs | null
+  /** Medidas exteriores; sólo la sirve la ficha (`/api/cars/ficha/<key>`), las listas no. */
+  dimensions?: PublicCarDimensions | null
   /** Hay un teléfono publicable para este aviso; se pide aparte, a /api/cars/contact/<key>. */
   hasContact?: boolean
 }
