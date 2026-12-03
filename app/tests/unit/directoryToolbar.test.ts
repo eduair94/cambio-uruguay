@@ -37,7 +37,7 @@ describe('barra de filtros compartida', () => {
   it('se esconde en el escritorio con phone-only, nunca con una utilidad d-* de afuera', () => {
     const bad = ['components', 'pages']
       .flatMap(vueFiles)
-      .filter(file => /<DirectoryToolbar\b[^>]*\bclass="[^"]*d-/.test(read(file)))
+      .filter(file => /<DirectoryToolbar\s[^>]*class="[^"]*d-/.test(read(file)))
     expect(bad).toEqual([])
   })
 
