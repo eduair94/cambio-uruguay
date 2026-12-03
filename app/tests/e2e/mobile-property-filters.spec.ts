@@ -1,5 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test'
-import { usePublicCatalogue } from './support/publicCatalogue'
+import { expectCatalogueResults, usePublicCatalogue } from './support/publicCatalogue'
 
 test.use({ extraHTTPHeaders: { 'Accept-Language': 'es-UY,es;q=0.9' } })
 
@@ -146,7 +146,7 @@ for (const width of [320, 390]) {
         .locator('.v-field__input')
         .click()
       await page.getByRole('option', { name: directory.cheapest, exact: true }).click()
-      await expect(page.locator(directory.card).first()).toBeVisible()
+      await expectCatalogueResults(page, directory.card)
       const trigger = page.getByTestId(directory.trigger)
       const dialog = page.getByRole('dialog', { name: 'Filtros', exact: true })
       await expect(dialog).toBeHidden()

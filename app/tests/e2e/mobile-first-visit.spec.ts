@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { usePublicCatalogue } from './support/publicCatalogue'
+import { expectCatalogueResults, usePublicCatalogue } from './support/publicCatalogue'
 
 test.use({
   extraHTTPHeaders: { 'Accept-Language': 'es-UY,es;q=0.9' },
@@ -36,7 +36,7 @@ for (const width of [320, 390]) {
       .locator('.v-field__input')
       .click()
     await page.getByRole('option', { name: 'Menor alquiler', exact: true }).click()
-    await expect(page.locator('.rental-card').first()).toBeVisible()
+    await expectCatalogueResults(page, '.rental-card')
 
     await page.clock.install()
     const captured = await page.evaluate(() => {

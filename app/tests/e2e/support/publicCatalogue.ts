@@ -1,4 +1,4 @@
-import type { Page } from '@playwright/test'
+import { expect, type Page } from '@playwright/test'
 
 /**
  * The property directories read their catalogue from the app's own `/api` routes, which are backed
@@ -43,4 +43,27 @@ export async function usePublicCatalogue(page: Page) {
       }
     }
   )
+}
+
+/**
+ * The first result card of a directory read through `usePublicCatalogue`, clicking the page's own
+ * retry button while the read keeps failing.
+ *
+ * The catalogue is production, and production has bad minutes: on 2026-12-03 the site's own
+ * nginx log shows reads from 10:02 to 10:08 UTC left unanswered (499) or refused (503) — rentals,
+ * cars, consent-region, not only this suite — and the same around 10:02 on 30/11 and 01/12. That is
+ * when the 09:40 UTC nightly reaches these specs. The page waited its
+ * 15 s, showed "No pudimos cargar…" with its retry button, and the specs failed on both attempts
+ * while every PR run of the same day passed. A visitor in that state presses the button; so does
+ * this, for up to two minutes. A catalogue that stays down longer still fails the spec, and a page
+ * that never renders the error state never gets a click.
+ */
+export async function expectCatalogueResults(page: Page, cardSelector: string) {
+  const card = page.locator(cardSelector).first()
+  const retry = page.getByRole('button', { name: /^(?:Volver a intentar|Reintentar)$/ })
+  await expect(async () => {
+    if (!(await card.isVisible()) && (await retry.count()))
+      await retry.first().click({ timeout: 2_000 })
+    await expect(card).toBeVisible({ timeout: 20_000 })
+  }).toPass({ timeout: 120_000 })
 }
