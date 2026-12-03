@@ -78,3 +78,42 @@ ninguna salida al resto ni al índice.
   clic en el 17 % de sus exposiciones y la veía uno de cada cinco lectores, porque queda al final.
 - **Sin fila en el libro de cambios**: toca las 166 guías a la vez y varias tienen una ventana de
   medición abierta, así que el libro no puede aislarla. La medida es la de las áreas.
+
+## Carga (3/12/2026)
+
+El dueño avisó el mismo día de la publicación que la página demoraba en cargar. Medido en la página
+publicada con el Chrome de la OMEN 15 (carga en frío, anuncios y analítica bloqueados; "teléfono" =
+390 px con la CPU frenada 4x):
+
+- **No era el servidor ni el borde**: HTML en 0,2 s con copia en el borde y 0,7–0,9 s sin ella
+  (igual que el resto del sitio), 48 KB comprimido.
+- **El catálogo entero seguía viajando**: 1,47 MB de JS (~450 KB comprimidos) en dos archivos,
+  precargados por el propio HTML. Ningún archivo del índice lo importa; lo agregaba el auto-import
+  de Nuxt, que vio un PARÁMETRO llamado `guides` en `guideIndex.ts` (el nombre de un export de
+  `utils/guides.ts`) y le escribió el import. El uso se descarta en el bundle; la carga del
+  módulo, no. El test de entonces leía el fuente y pasaba.
+- **Tres componentes por fila**: NuxtLink, RouterLink y un VIcon por cada una de las 166 filas,
+  ~500 instancias que la página hidrata antes de responder a un toque. Sólo arrancar los VIcon
+  costaba ~0,4 s en el teléfono simulado, para una flecha que en teléfono está oculta.
+- **Un `Intl.DateTimeFormat` nuevo por fila**: ~0,2 s más por las 166 fechas.
+
+Antes del arreglo, en el teléfono simulado: una tarea de 3,1–3,5 s durante la hidratación (contra
+1,5–2,7 s de una guía o de `/paginas-mas-visitadas`), 1.030–1.100 KB de JS por la red (contra ~650).
+
+Qué cambió:
+
+- El parámetro se llama `catalogue`. `tests/unit/guideIndexBrowser.test.ts` corre el mismo
+  `unimport` que usa Nuxt sobre cada módulo que el índice ejecuta en el navegador, ya compilado, y
+  falla si le agrega algo de `utils/guides.ts` o `utils/guideHubs.ts`.
+- `GuideRowList` es marcado plano: `<a href>` con UN manejador de clic delegado
+  (`utils/spaLinks.ts`, el mismo patrón del pie y del menú del teléfono) y la flecha con la clase
+  de la fuente de íconos. Comparada contra el VIcon publicado: cero píxeles de diferencia.
+- Un formateador de fechas por lista.
+
+Lo que sigue igual y es de todo el sitio: `/api/*` no se guarda en el borde (la regla de Cloudflare
+cubre sólo páginas), así que entrar al índice DESDE otra página espera ~0,4–0,5 s la respuesta de
+`/api/guides-index` del origen; el navegador sí la guarda 30 minutos. La regla que lo resolvería es
+la misma que está pendiente para `/api/datos/*` (`docs/app/SEO_README.md`).
+
+Para volver a medir: perfil de CPU y tareas largas por CDP sobre la URL publicada, comparando contra
+otra página del sitio en la misma corrida (el número absoluto depende de la máquina).

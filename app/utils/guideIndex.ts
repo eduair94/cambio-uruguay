@@ -136,14 +136,22 @@ export function guideThemes(hubs: readonly GuideHub[]): GuideTheme[] {
     .sort((a, b) => b.count - a.count || a.label.localeCompare(b.label, 'es'))
 }
 
-/** One row per guide, with its theme resolved. Catalogue order is kept (it is the tie-breaker). */
+/**
+ * One row per guide, with its theme resolved. Catalogue order is kept (it is the tie-breaker).
+ *
+ * The parameter is `catalogue`, NOT `guides`, and that is load-bearing. Nuxt's auto-import does
+ * not tell a parameter from a use: it saw the name of an export of `utils/guides.ts` in this
+ * file and added `import { guides } from '~/utils/guides'` to it. Nothing used the import, but it
+ * shipped the whole catalogue (1.47 MB of JS) with the index, the one page built not to load it
+ * (measured on the published page, 2026-12-03; `tests/unit/guideIndexBrowser.test.ts` guards it).
+ */
 export function guideIndexRows(
-  guides: readonly Guide[],
+  catalogue: readonly Guide[],
   hubs: readonly GuideHub[]
 ): GuideIndexRow[] {
   const hubOf = new Map<string, GuideHub>()
   for (const hub of hubs) for (const slug of hub.guideSlugs) hubOf.set(slug, hub)
-  return guides.map(guide => {
+  return catalogue.map(guide => {
     const hub = hubOf.get(guide.slug)
     return {
       slug: guide.slug,
