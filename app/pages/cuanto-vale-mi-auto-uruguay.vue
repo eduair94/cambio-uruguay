@@ -371,7 +371,6 @@ import {
   formatCarUsd,
 } from '~/utils/cars'
 import { carReportPercent, type CarReportResponse } from '~/utils/carsReport'
-import { CAR_COST_COVERS } from '~/utils/carOwnership'
 import {
   CAR_SELL_PATH,
   CAR_VALUATION_MEASURED_ERROR,
@@ -390,6 +389,7 @@ import { PATENTE_CALCULATOR_PATH } from '~/utils/patenteCalculator'
 import { VALUATION_COMPARISON_PATH } from '~/utils/valuationComparison'
 import {
   carCostItems,
+  carCoverOptions,
   VEHICLE_COST_DEFAULT_KM,
   type VehicleCostOptions,
 } from '~/utils/vehicleCosts'
@@ -560,9 +560,7 @@ const automaticNote = computed(() => {
 const buildCosts = (options: VehicleCostOptions) =>
   appraisal.value?.insight?.costs ? carCostItems(appraisal.value.insight.costs, options) : []
 const costCovers = computed(() =>
-  CAR_COST_COVERS.filter(
-    cover => cover === 'soa' || !!appraisal.value?.insight?.costs?.insurance?.[cover]
-  )
+  appraisal.value?.insight?.costs ? carCoverOptions(appraisal.value.insight.costs) : []
 )
 const costKey = computed(() =>
   appraisal.value

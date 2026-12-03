@@ -43,7 +43,7 @@ FIRST VIEWPORT: migas, foto, H1, "nuevo desde" con vendedores, la franja de fich
           Precios vistos el {{ updated }}.
         </p>
         <MovilidadSpecStrip v-if="specsPublic" :specs="specsPublic" class="modelo-hero__strip" />
-        <div class="modelo-hero__actions">
+        <div class="modelo-hero__actions cu-actions">
           <VBtn color="primary" variant="flat" href="#ofertas">
             Ver {{ model.sellers === 1 ? 'la oferta' : `los ${model.sellers} vendedores` }}
           </VBtn>

@@ -253,45 +253,29 @@
     <!-- Related -->
     <section class="mb-12">
       <h2 class="text-h6 font-weight-bold mb-3">Seguir por acá</h2>
-      <div class="d-flex flex-wrap ga-2">
-        <VBtn :to="localePath('/salir-del-clearing')" variant="tonal" size="small">
-          Salir del Clearing
-        </VBtn>
-        <VBtn :to="localePath('/saldar-deudas-uruguay')" variant="tonal" size="small">
-          Saldar deudas
-        </VBtn>
-        <VBtn
-          :to="localePath('/prescripcion-de-deudas-con-el-estado-uruguay')"
-          variant="tonal"
-          size="small"
-        >
+      <RowList>
+        <RowItem :to="localePath('/salir-del-clearing')"> Salir del Clearing </RowItem>
+        <RowItem :to="localePath('/saldar-deudas-uruguay')"> Saldar deudas </RowItem>
+        <RowItem :to="localePath('/prescripcion-de-deudas-con-el-estado-uruguay')">
           Prescripción de deudas con el Estado
-        </VBtn>
-        <VBtn
-          :to="localePath('/adelanto-de-efectivo-tarjeta-de-credito')"
-          variant="tonal"
-          size="small"
-        >
+        </RowItem>
+        <RowItem :to="localePath('/adelanto-de-efectivo-tarjeta-de-credito')">
           Los topes de tasa del BCU
-        </VBtn>
-        <VBtn
-          :to="localePath('/herramientas/calculadora-sueldo-liquido')"
-          variant="tonal"
-          size="small"
-        >
+        </RowItem>
+        <RowItem :to="localePath('/herramientas/calculadora-sueldo-liquido')">
           Calculadora de sueldo líquido
-        </VBtn>
-        <VBtn :to="localePath('/pension-alimenticia-uruguay')" variant="tonal" size="small">
+        </RowItem>
+        <RowItem :to="localePath('/pension-alimenticia-uruguay')">
           Cuánto es la pensión alimenticia
-        </VBtn>
+        </RowItem>
         <!-- La mitad de esta página habla de pasividades —el piso de la Ley 17.829 y el orden de
              prelación, con el Crédito Social del BROU en el literal C—, y el jubilado que llega
              acá suele tener el descuento de un préstamo del BPS o del BROU en el recibo. Lo que
              cuesta cada uno, y cuánto le prestan, está en la página de préstamos para jubilados. -->
-        <VBtn :to="localePath('/prestamos-para-jubilados-uruguay')" variant="tonal" size="small">
+        <RowItem :to="localePath('/prestamos-para-jubilados-uruguay')">
           Préstamos para jubilados
-        </VBtn>
-      </div>
+        </RowItem>
+      </RowList>
     </section>
 
     <!-- Sources -->

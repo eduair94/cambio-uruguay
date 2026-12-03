@@ -83,7 +83,7 @@
           importe que esta página pueda publicar: las calculadoras del sitio lo resuelven con los
           datos de tu recibo.
         </p>
-        <div class="d-flex flex-wrap ga-2 mt-4">
+        <div class="d-flex flex-wrap ga-2 mt-4 cu-actions">
           <VBtn
             :to="localePath('/herramientas/calculadora-aguinaldo')"
             variant="tonal"
@@ -120,24 +120,18 @@
     <!-- Seguir por acá -->
     <section class="mb-12">
       <h2 class="text-h6 font-weight-bold mb-3">Seguir por acá</h2>
-      <div class="d-flex flex-wrap ga-2">
-        <VBtn :to="localePath('/cuanto-me-tienen-que-pagar-uruguay')" variant="tonal" size="small">
+      <RowList>
+        <RowItem :to="localePath('/cuanto-me-tienen-que-pagar-uruguay')">
           Cuánto me tienen que pagar
-        </VBtn>
-        <VBtn :to="localePath('/denunciar-trabajo-en-negro-uruguay')" variant="tonal" size="small">
+        </RowItem>
+        <RowItem :to="localePath('/denunciar-trabajo-en-negro-uruguay')">
           Si no te declaran
-        </VBtn>
-        <VBtn :to="localePath('/a-quien-le-reclamo-uruguay')" variant="tonal" size="small">
-          A quién le reclamo
-        </VBtn>
-        <VBtn
-          :to="localePath('/temas/sueldo-trabajo-e-impuestos-uruguay')"
-          variant="tonal"
-          size="small"
-        >
+        </RowItem>
+        <RowItem :to="localePath('/a-quien-le-reclamo-uruguay')"> A quién le reclamo </RowItem>
+        <RowItem :to="localePath('/temas/sueldo-trabajo-e-impuestos-uruguay')">
           Sueldo, trabajo e impuestos
-        </VBtn>
-      </div>
+        </RowItem>
+      </RowList>
     </section>
 
     <!-- Fuentes -->

@@ -113,7 +113,7 @@
               Mirá la cotización por casa de cambio o convertí cualquier monto con el conversor en
               vivo.
             </p>
-            <div class="d-flex justify-center flex-wrap ga-2">
+            <div class="d-flex justify-center flex-wrap ga-2 cu-actions">
               <VBtn :to="localePath('/cotizacion/dolar')" color="primary" variant="elevated">
                 <VIcon start>mdi-chart-line</VIcon>
                 Cotización del dólar

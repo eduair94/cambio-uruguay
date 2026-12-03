@@ -300,7 +300,7 @@
         <section class="about-cta">
           <h2>{{ t('acerca.ctaTitle') }}</h2>
           <p>{{ t('acerca.ctaText') }}</p>
-          <div class="about-actions">
+          <div class="about-actions cu-actions">
             <VBtn :to="localePath('/')" color="primary" variant="elevated">
               <VIcon start>mdi-chart-line</VIcon>
               {{ t('acerca.ctaButton') }}

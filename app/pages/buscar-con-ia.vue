@@ -34,7 +34,7 @@
         Abrir el asistente
       </VBtn>
     </VAlert>
-    <div class="d-flex flex-wrap ga-2 mb-8">
+    <div class="d-flex flex-wrap ga-2 mb-8 cu-actions">
       <VBtn color="primary" prepend-icon="mdi-connection" href="#conectar">Conectar mi IA</VBtn>
       <VBtn variant="tonal" prepend-icon="mdi-download" :href="SKILL_ZIP_PATH" download>
         Descargar la skill para Claude
@@ -152,7 +152,7 @@
       </StepListItem>
       <StepListItem :n="3">Pedí lo que buscás; Claude la usa sola cuando corresponde.</StepListItem>
     </StepList>
-    <div class="d-flex flex-wrap ga-2 mb-8">
+    <div class="d-flex flex-wrap ga-2 mb-8 cu-actions">
       <VBtn
         color="primary"
         variant="tonal"

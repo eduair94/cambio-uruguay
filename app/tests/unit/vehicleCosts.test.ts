@@ -5,7 +5,9 @@ import type { CarInsightCosts } from '../../utils/carInsight'
 import type { PublicCarFuel } from '../../utils/carsPublic'
 import { TRANSPORT_MODE_ASSUMPTIONS } from '../../utils/transportAssumptions'
 import {
+  carCostChoiceFor,
   carCostItems,
+  carCoverOptions,
   MOTO_COST_KWH_PER_100_KM,
   motoAnnualDrop,
   motoCostItems,
@@ -14,6 +16,7 @@ import {
   vehicleCostFormat,
   vehicleCostKm,
   vehicleCostSummary,
+  vehicleInsuranceNote,
   type MotoCostInput,
   type VehicleCostItem,
 } from '../../utils/vehicleCosts'
@@ -81,12 +84,103 @@ describe('los costos de un auto con los kilómetros de la persona', () => {
     expect(items[0]!.note).toMatch(/13 L cada 100 km \(el que escribiste\)/)
   })
 
-  it('suma lo que la persona paga de seguro voluntario o cochera, y sólo si lo escribió', () => {
+  it('ofrece sólo los seguros con rango medido y siempre la cotización propia', () => {
+    const band = { maxUsd: null, p25: 34_000, median: 42_000, p75: 60_000, adverts: 15, sellers: 9 }
+    const costs = { ...insightCosts(12_000), insurance: { terceros: null, total: band } }
+    expect(carCoverOptions(costs).map(option => [option.value, option.price])).toEqual([
+      ['soa', 'obligatorio'],
+      ['total', '+ $ 3.500 por mes'],
+      ['own', 'lo que te cotizaron'],
+    ])
+    const total = carCostItems(costs, { kmYear: 12_000, cover: 'total' })
+    expect(total[0]).toMatchObject({ id: 'voluntario', annualUyu: 42_000 })
+    expect(total[0]!.note).toContain('15 avisos uruguayos de autos de este precio de 9 vendedores')
+    const own = carCostItems(costs, { kmYear: 12_000, cover: 'own', ownInsuranceUyu: 38_000 })
+    expect(own[0]).toMatchObject({ id: 'voluntario', label: 'Tu seguro', annualUyu: 38_000 })
+    expect(amount(carCostItems(costs, { kmYear: 12_000, cover: 'own' }), 'voluntario')).toBeNull()
+  })
+
+  it('un rango ajustado al combustible dice de qué avisos sale y con cuáles se ajustó', () => {
+    const own = { factor: 0.89, adverts: 21, sellers: 9 }
+    const band = {
+      maxUsd: null,
+      p25: 31_234,
+      median: 38_300,
+      p75: 53_390,
+      adverts: 15,
+      sellers: 9,
+      fuel: own,
+    }
+    const noteOf = (factor: number): string =>
+      carCostItems(
+        {
+          ...insightCosts(12_000, { fuel: 'electrico' }),
+          insurance: { terceros: null, total: { ...band, fuel: { ...own, factor } } },
+        },
+        { kmYear: 12_000, cover: 'total' }
+      )[0]!.note
+    expect(noteOf(0.89)).toBe(
+      'Orientativo: entre $\u00A031.200 y $\u00A053.400 por año, según 15 avisos uruguayos de autos de este precio que no son híbridos ni eléctricos, de 9 vendedores, ajustado con lo que declaran 21 avisos uruguayos de eléctricos. Puede incluir el SOA'
+    )
+    expect(noteOf(1)).not.toContain('ajustado')
+  })
+
+  it('terceros avisa cuando más de la mitad de los avisos es de una misma automotora', () => {
+    const noteOf = (topSeller?: number): string => {
+      const band = { maxUsd: null, p25: 16_000, median: 17_000, p75: 18_000, adverts: 66 }
+      return carCostItems(
+        {
+          ...insightCosts(12_000),
+          insurance: { terceros: { ...band, sellers: 16, topSeller }, total: null },
+        },
+        { kmYear: 12_000, cover: 'terceros' }
+      )[0]!.note
+    }
+    expect(noteOf(34)).toContain(
+      '66 avisos uruguayos de 16 vendedores, 34 de ellos de una misma automotora; en autos de más valor suele ser más. Puede'
+    )
+    for (const topSeller of [33, undefined])
+      expect(noteOf(topSeller)).toContain('66 avisos uruguayos de 16 vendedores. Puede')
+  })
+
+  it('suma la cochera de la persona, sólo si la escribió, y sin nombrar el seguro', () => {
     const costs = insightCosts(12_000)
     expect(carCostItems(costs, { kmYear: 12_000 }).some(item => item.id === 'extra')).toBe(false)
-    expect(amount(carCostItems(costs, { kmYear: 12_000, extraMonthlyUyu: 2_500 }), 'extra')).toBe(
-      30_000
-    )
+    expect(
+      carCostItems(costs, { kmYear: 12_000, extraMonthlyUyu: 2_500 }).find(
+        item => item.id === 'extra'
+      )
+    ).toMatchObject({ label: 'Cochera y otros', annualUyu: 30_000 })
+  })
+
+  it('el pie dice de dónde sale el seguro sumado, o por qué no hay ninguno', () => {
+    const band = { maxUsd: null, p25: 34_000, median: 42_000, p75: 60_000, adverts: 15, sellers: 9 }
+    const coversOf = (total: typeof band | null) =>
+      carCoverOptions({ ...insightCosts(12_000), insurance: { terceros: null, total } })
+    const measured = coversOf(band)
+    const bare = coversOf(null)
+    expect(bare.map(option => option.value)).toEqual(['soa', 'own'])
+    expect(vehicleInsuranceNote(measured, 'soa', 0)).toContain('rango de lo que declaran')
+    expect(vehicleInsuranceNote(measured, 'own', 38_000)).toContain('el que escribiste vos')
+    for (const note of [
+      vehicleInsuranceNote(measured, 'own', 0),
+      vehicleInsuranceNote(bare, 'soa', 0),
+      vehicleInsuranceNote([], 'soa', 0),
+    ])
+      expect(note).toContain('Sin seguro voluntario')
+  })
+
+  it('la ficha sigue con lo elegido, pero una cotización vale sólo para su auto', () => {
+    const own = {
+      km: 8_000 as const,
+      cover: 'own' as const,
+      own: { carKey: 'ml-a', annualUyu: 38_000 },
+    }
+    expect(carCostChoiceFor(null, 'ml-a')).toBeUndefined()
+    expect(carCostChoiceFor(own, 'ml-a')).toEqual(own)
+    expect(carCostChoiceFor(own, 'ml-b')).toEqual({ km: 8_000, cover: 'soa' })
+    const total = { km: 20_000 as const, cover: 'total' as const }
+    expect(carCostChoiceFor(total, 'ml-b')).toEqual(total)
   })
 
   it('sin curva de depreciación no muestra una pérdida de valor de cero', () => {
@@ -124,6 +218,14 @@ describe('los costos de una moto', () => {
     expect(amount(items, 'mantenimiento')).toBe(
       moto.fixedMaintenanceUyu.value + moto.maintenancePerKmUyu.value * 10_000
     )
+  })
+
+  it('lo que la persona agrega incluye su seguro voluntario', () => {
+    const items = motoCostItems(input(), { kmYear: 10_000, extraMonthlyUyu: 500 })
+    expect(items.find(item => item.id === 'extra')).toMatchObject({
+      label: 'Seguro voluntario, cochera y otros',
+      annualUyu: 6_000,
+    })
   })
 
   it('la patente de una moto chica no vale cero: falta, y el total lo dice', () => {

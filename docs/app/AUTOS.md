@@ -1003,16 +1003,41 @@ combustión del mismo modelo: paga la mitad.
 
 **El seguro voluntario es un rango por precio del auto, nunca por modelo.** Ninguna compañía publica una
 tarifa por modelo que se pueda leer con permiso: el BSE pide captcha y su `robots.txt` excluye todo; V6
-prohíbe bots; las demás piden datos personales. Hay 293 avisos que lo declaran, 204 de ellos de cuatro
-automotoras, y unos 35 casos de r/uruguay que coinciden en el orden de magnitud. La prima casi no crece
-con el valor (todo riesgo, $ 29.000 a $ 55.000 de mediana entre un auto de US$ 8.000 y uno de 40.000): por
-eso no es un porcentaje. Arranca **apagado** y el texto dice que es orientativo. `¿Cuánto pagás de
-seguro?` (`POST /api/cars/seguro`, `carinsuranceanswers`) junta respuestas anónimas y muestra el rango de
-un modelo con cinco o más.
+prohíbe bots; las demás piden datos personales. Sale de 354 avisos uruguayos únicos que lo declaran (lector 3,
+2026-12-03). La prima crece mucho menos que el valor (todo riesgo, $ 24.000 a $ 53.000 de mediana entre un auto
+de menos de US$ 9.000 y uno de más de 25.000): por eso no es un porcentaje. Arranca **apagado** y el texto dice
+que es orientativo. `¿Cuánto pagás de seguro?` (`POST /api/cars/seguro`, `carinsuranceanswers`) junta
+respuestas anónimas y muestra el rango de un modelo con cinco o más.
 
-**¿El híbrido paga más seguro?** No se puede afirmar. En autos de US$ 25.000 a 40.000, 6 avisos de híbridos
-declaran $ 45.000 de mediana y 14 de nafta, $ 55.000; en contra, un Ioniq híbrido paga unos $ 63.000. El
-directorio lo dice al filtrar híbridos, con fecha. Revisar esa frase cuando haya más casos.
+**Cómo se arma la franja (`insuranceBands`).** Cada VENDEDOR pesa lo mismo: 51 de los 68 avisos de terceros y 21
+de los 75 de todo riesgo hasta US$ 9.000 son la plantilla de una automotora. Dejando afuera a un vendedor por vez y
+prediciendo lo que declara, pesar por vendedor da un error medio de 30 % contra 35 % por aviso (120 vendedores). Una
+franja pide 15 avisos y 10 vendedores; si no, se une a la siguiente, y dos franjas que bajan con el precio se unen
+(hasta ese día un auto de US$ 13.000 mostraba un seguro más barato que uno de 12.990). La copia de Facebook de un
+aviso no cuenta. Más viejo o más barato que los avisos que declaran todo riesgo (`insuranceFrom`: 1998 y US$ 3.500)
+no se ofrece; terceros no lleva piso.
+
+**El lector (`readDeclaredInsurance`, versión 3).** Entre «seguro» y el monto sólo puede haber palabras de una
+lista (cobertura, compañía, plazo, «aproximado»). Manda la primera cobertura nombrada, antes del monto o pegada
+después; «básico» es terceros. El «3x2» del BSE son tres años al precio de dos: se divide entre tres; «+ IVA» se
+suma. El «triple» (terceros, hurto e incendio) va con terceros: los avisos declaran lo mismo por los dos. Quedan
+afuera «patente y seguro $ X» (una cifra por las dos cosas, salvo «c/u»), el monto que es de la patente o de la
+entrega que sigue, y la plantilla «Seguro $: X» de una automotora, que escribe ahí su patente × 1,2.
+`INSURANCE_READER_VERSION` sube cuando cambia el lector: las filas viejas de `carcostclaims` dejan de contar y la
+corrida relee los avisos retirados; la marca de terminado (`uy-cars-cost-claims` en las metas) se escribe recién al
+guardarlos, así que una relectura cortada se repite.
+
+**¿El híbrido paga más seguro? La cifra es de acá** (pedido del dueño, 2026-12-03: nada de España ni EE. UU.).
+Cada híbrido o eléctrico se divide por la mediana de todo riesgo de los de combustión de su mismo precio, con una
+sola cifra por vendedor (`insuranceFuel`; 15 avisos y 5 vendedores). Si el intervalo de la mediana contiene al 1, el
+factor es 1 y el texto dice «más o menos lo mismo». Medido el 2026-12-03: híbridos 17 avisos de 7 vendedores y
+eléctricos 24 avisos de 9 vendedores, los dos **sin una diferencia que se distinga de cero**. El «8 % menos» de los
+eléctricos que se publicó unas horas ese día salía de una sola automotora (12 de 21 avisos); al predecir a un vendedor
+con los demás, ni un factor ni un rango propio le ganan a la franja general en ninguno de los dos. El BSE les
+descuenta 15 % a los eléctricos según el MIEM, pero los avisos no alcanzan a mostrarlo. Un aviso cuenta como eléctrico
+si lo dice su título, si el modelo se vende mayormente eléctrico o si es la etiqueta de Mercado Libre desde 2018
+(`insuranceFuelOf`): en Facebook hay automotoras que marcan «eléctrico» en un Compass 2014. El aviso del directorio al
+filtrar híbridos se arma con el dato vivo (`insuranceFuel` en `/api/cars`); la corrida lo imprime como «por combustible».
 
 **El costo mensual se precalcula** (`classes/autos/ownership.ts`): nueve cifras por aviso, tres kilometrajes
 (8.000, 12.000 y 20.000) por tres coberturas, en `carcatalog.ownership.monthly`. Es `carOwnershipCosts` del
@@ -1020,8 +1045,9 @@ app corrida en el backend; `app/tests/unit/carOwnershipParity.test.ts` corre las
 Por eso el catálogo se arma DESPUÉS del asesor, de donde salen el consumo y los repuestos del modelo. Sin
 precios de ANCAP, `monthly` es null y el aviso sale igual.
 
-**Dónde se ve:** filtros `costMax`, `patenteMax`, `costKm` y `cover`, órdenes `cost_asc` y `patente_asc`, dos
-renglones en cada tarjeta, dos datos en la vista rápida, el bloque «Cuánto cuesta tener este…» debajo del
+**Dónde se ve:** filtros `costMax`, `patenteMax`, `costKm` y `cover`, órdenes `cost_asc` y `patente_asc`, el
+botón del costo mensual de cada tarjeta y de la vista rápida (`<CarsMonthlyCost>` abre `<CarsCostPanel>`, que pide
+`/api/cars/costos/<aviso>` —los `costs` de la ficha, sin sus pares— y usa sus mismos renglones; «Usar en la lista» pasa ese seguro y esos km a los filtros), el bloque «Cuánto cuesta tener este…» debajo del
 precio en la ficha (`<CarsOwnershipCosts>`, sobre el `<VehiclesCostBreakdown>` del tasador), la tabla de
 patente por año en la página del modelo y la calculadora de patente cuando estima por modelo.
 

@@ -25,10 +25,7 @@
         <div class="deal-details">
           <CarsOpportunityWhy :item="item" />
           <p v-if="specs" class="text-body-2 mb-0">{{ specs }}</p>
-          <p v-if="fuelEconomy" class="text-body-2 mb-0">
-            Consumo <strong>{{ fuelEconomy }}</strong> · {{ fuelEconomySource }}
-          </p>
-          <div class="d-flex flex-wrap ga-2">
+          <div class="d-flex flex-wrap ga-2 cu-actions">
             <VBtn
               color="primary"
               :href="item.subject.permalink"
@@ -50,21 +47,13 @@
 </template>
 
 <script setup lang="ts">
-import { carFuelEconomySource, carPercent, formatCarFuelEconomy, formatCarUsd } from '~/utils/cars'
+import { carPercent, formatCarUsd } from '~/utils/cars'
 import type { PublicCarOpportunityItem } from '~/utils/carsPublic'
 
 const props = defineProps<{ item: PublicCarOpportunityItem; hideSubjectLink?: boolean }>()
 const localePath = useLocalePath()
 /** Corto, para que entre en un renglón del teléfono: el nivel de la comparación ya está arriba. */
 const detailsTitle = computed(() => `${props.item.comparables.length} avisos comparables`)
-// km/L o L/100 km, lo que la persona eligió en la vista rápida o en la ficha.
-const { unit: economyUnit } = useCarEconomyUnit()
-const fuelEconomy = computed(() =>
-  formatCarFuelEconomy(props.item.subject.fuelEconomy, economyUnit.value)
-)
-const fuelEconomySource = computed(() =>
-  carFuelEconomySource(props.item.subject.fuelEconomy, economyUnit.value)
-)
 /** Versión y motor: la tarjeta no los dice y son dos de las cosas que se igualaron. */
 const specs = computed(() => {
   const { trim, engine } = props.item.subject

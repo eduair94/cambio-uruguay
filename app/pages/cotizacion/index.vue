@@ -78,7 +78,7 @@
           Usá el comparador para ver, en vivo, la casa de cambio con el mejor precio en todo el
           país.
         </p>
-        <div class="d-flex justify-center flex-wrap ga-2">
+        <div class="d-flex justify-center flex-wrap ga-2 cu-actions">
           <VBtn :to="localePath('/')" color="primary" variant="elevated">
             <VIcon start>mdi-chart-line</VIcon>
             Ir al comparador

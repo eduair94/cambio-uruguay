@@ -65,7 +65,7 @@
             </VRow>
             <BranchDataSources :sources="branch.fieldSources" />
 
-            <div class="d-flex flex-wrap ga-2 mt-4">
+            <div class="d-flex flex-wrap ga-2 mt-4 cu-actions">
               <VBtn
                 v-if="mapsHref"
                 :href="mapsHref"

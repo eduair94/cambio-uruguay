@@ -1,10 +1,10 @@
 <template>
   <section class="rental-alert-panel" :aria-labelledby="headingId">
-    <header>
+    <header class="rental-alert-panel__head">
       <h2 :id="headingId">{{ t('alertTitle') }}</h2>
-      <span v-if="!alerts.pending.value && !alerts.loadError.value && auth.user"
-        >{{ alerts.items.value.length }} / {{ alerts.limit.value }}</span
-      >
+      <span v-if="listed">{{
+        t('countOf', { n: alerts.items.value.length, total: alerts.limit.value })
+      }}</span>
     </header>
     <p class="rental-alert-panel__hint">{{ t('frequencyHint') }}</p>
     <VProgressLinear
@@ -14,137 +14,151 @@
       :aria-label="t('loading')"
       class="my-4"
     />
+    <VAlert v-if="error" type="error" role="alert" class="mt-4">{{ t(error) }}</VAlert>
     <VAlert
       v-if="!auth.user || alerts.capabilities.value?.accountEligible === false"
-      variant="tonal"
       type="info"
       class="mt-4"
     >
       {{ t(auth.user ? 'accountRequired' : 'loginTitle')
       }}<VBtn variant="text" @click="auth.openDialog()">{{ t('login') }}</VBtn>
     </VAlert>
-    <template v-else-if="alerts.loadError.value">
-      <VAlert type="warning" variant="tonal" class="mt-4">
-        <p>{{ t('loadError') }}</p>
-        <VBtn variant="text" @click="alerts.refresh()">{{ t('retry') }}</VBtn>
-      </VAlert>
-    </template>
-    <p v-else-if="!alerts.pending.value && !alerts.items.value.length" class="mt-4">
-      {{ t('empty') }}
-    </p>
-    <div v-if="!alerts.loadError.value" class="rental-alert-panel__list">
-      <article
+    <VAlert v-else-if="alerts.loadError.value" type="warning" class="mt-4">
+      <p>{{ t('loadError') }}</p>
+      <VBtn variant="text" @click="alerts.refresh()">{{ t('retry') }}</VBtn>
+    </VAlert>
+    <p v-else-if="listed && !alerts.items.value.length" class="mt-4 mb-0">{{ t('empty') }}</p>
+
+    <div v-if="!alerts.loadError.value && alerts.items.value.length" class="record-grid mt-4">
+      <RecordCard
         v-for="item in alerts.items.value"
         :key="item.id"
-        class="rental-alert-panel__item"
+        :icon="KIND_ICON[item.kind]"
+        :title="nameOf(item)"
         :aria-busy="busy === item.id"
       >
-        <div class="rental-alert-panel__item-heading">
-          <h3>
-            {{ item.name || t(RENTAL_ALERT_KIND_TITLE[item.kind]) }}
-          </h3>
-          <span :class="{ 'rental-alert-panel__active': item.active }">{{
-            t(item.active ? 'active' : 'paused')
-          }}</span>
-        </div>
-        <p>
-          {{
-            [
-              item.channels.push ? t('push') : '',
-              item.channels.email ? t('email') : '',
-              t(item.frequency),
-              item.priceDrops ? t('priceDropsOn') : '',
-            ]
-              .filter(Boolean)
-              .join(' · ')
-          }}
-        </p>
-        <VAlert v-if="item.filtersOutdated" type="warning" variant="tonal" density="compact">{{
-          t('filtersOutdated')
-        }}</VAlert>
-        <CollapsibleSection v-else class="rental-alert-panel__summary" :title="t('summary')">
-          <RentalAlertSummary :kind="item.kind" :filters="item.filters" />
-        </CollapsibleSection>
-        <p class="rental-alert-panel__hint">
+        <template v-if="!item.filtersOutdated" #control>
+          <StateSwitch
+            :id="`rental-alert-toggle-${item.id}`"
+            :model-value="item.active"
+            :label="t('switchLabel', { name: nameOf(item) })"
+            :disabled="!!busy"
+            :change="() => toggle(item)"
+          />
+        </template>
+        <template #status>
+          <template v-if="item.filtersOutdated"
+            ><strong>{{ t('outdated') }}</strong
+            >: {{ t('notNotifying') }}</template
+          >
+          <template v-else-if="item.active"
+            ><strong>{{ t('active') }}</strong
+            >, {{ howOf(item) }}</template
+          >
+          <template v-else
+            ><strong>{{ t('paused') }}</strong
+            >: {{ t('notNotifying') }}</template
+          >
+        </template>
+
+        <VAlert
+          v-if="item.filtersOutdated"
+          type="warning"
+          density="compact"
+          class="rental-alert-panel__outdated"
+          >{{ t('filtersOutdated') }}</VAlert
+        >
+        <RentalAlertSummary
+          v-else
+          :kind="item.kind"
+          :filters="item.filters"
+          :extra="item.priceDrops ? t('priceDropsOn') : ''"
+          :limit="3"
+        />
+        <p class="rental-alert-panel__last">
           {{
             item.lastNotifiedAt
               ? t('lastNotified', { date: date(item.lastNotifiedAt) })
               : t('notNotified')
           }}
         </p>
-        <div class="rental-alert-panel__actions">
-          <VBtn :to="item.searchUrl" variant="text" prepend-icon="mdi-magnify">{{
+
+        <template #foot>
+          <VBtn :to="item.searchUrl" variant="text" color="link" prepend-icon="mdi-magnify">{{
             t('openSearch')
           }}</VBtn>
           <VBtn
             v-if="!item.filtersOutdated"
             :id="`rental-alert-edit-${item.id}`"
             variant="text"
+            color="link"
             prepend-icon="mdi-pencil-outline"
             @click="alerts.edit(item)"
             >{{ t('edit') }}</VBtn
           >
           <VBtn
-            :id="`rental-alert-toggle-${item.id}`"
-            variant="outlined"
-            :prepend-icon="item.active ? 'mdi-pause' : 'mdi-play'"
-            :loading="busy === item.id"
-            :disabled="!!busy"
-            @click="toggle(item)"
-            >{{ t(item.active ? 'pause' : 'resume') }}</VBtn
-          >
-          <VBtn
             variant="text"
-            icon="mdi-delete-outline"
-            :aria-label="`${t('removeAlert')}: ${item.name || t(RENTAL_ALERT_KIND_TITLE[item.kind])}`"
+            color="danger-ink"
+            prepend-icon="mdi-trash-can-outline"
+            :aria-label="`${t('removeAlert')}: ${nameOf(item)}`"
             :disabled="!!busy"
-            @click="removing = item"
-          />
-        </div>
-      </article>
+            @click="askRemove(item)"
+            >{{ t('removeShort') }}</VBtn
+          >
+        </template>
+      </RecordCard>
     </div>
-    <VAlert v-if="error" type="error" variant="tonal" role="alert" class="mt-4">{{
-      t(error)
-    }}</VAlert>
-    <nav class="rental-alert-panel__actions">
-      <VBtn :to="localePath('/alquileres-uruguay')" variant="tonal">{{ t('findRentals') }}</VBtn
-      ><VBtn :to="localePath('/autos-usados-uruguay')" variant="text">{{ t('findCars') }}</VBtn
-      ><VBtn :to="localePath('/venta-viviendas-uruguay')" variant="text">{{ t('findSales') }}</VBtn
-      ><VBtn :to="localePath('/motos-usadas-uruguay')" variant="text">{{ t('findMotos') }}</VBtn
-      ><VBtn
-        :to="localePath('/oportunidades-inmobiliarias-uruguay?operation=rent')"
-        variant="text"
-        >{{ t('findOpportunities') }}</VBtn
+
+    <h3 class="rental-alert-panel__create">
+      {{ t(alerts.items.value.length ? 'createAnother' : 'createFirst') }}
+    </h3>
+    <p class="rental-alert-panel__hint">{{ t('createHint') }}</p>
+    <RowList class="mt-4">
+      <RowItem
+        v-for="directory in DIRECTORIES"
+        :key="directory.label"
+        :to="localePath(directory.to)"
+        :icon="directory.icon"
+        >{{ t(directory.label) }}</RowItem
       >
-    </nav>
-    <VDialog
-      :model-value="!!removing"
-      max-width="440"
-      :aria-labelledby="`${headingId}-delete`"
-      @update:model-value="
-        value => {
-          if (!value && !busy) removing = null
-        }
-      "
-    >
-      <VCard variant="elevated">
-        <DialogHeader :title="t('removeQuestion')" :title-id="`${headingId}-delete`" />
-        <VCardText>
-          <p class="ma-0">{{ t('removeHint') }}</p>
-          <div class="rental-alert-panel__actions">
-            <VBtn variant="text" :disabled="!!busy" @click="removing = null">{{ t('cancel') }}</VBtn
-            ><VBtn color="error" :loading="!!busy" @click="remove">{{ t('removeAlert') }}</VBtn>
-          </div>
-        </VCardText>
-      </VCard>
-    </VDialog>
+    </RowList>
+
+    <ConfirmRemoveDialog
+      v-model="confirming"
+      :title="t('removeQuestion')"
+      :text="removing ? `«${nameOf(removing)}». ${t('removeHint')}` : t('removeHint')"
+      :action="t('removeAlert')"
+      :loading="!!busy"
+      @confirm="remove"
+    />
   </section>
 </template>
 <script setup lang="ts">
 import { RENTAL_ALERT_KIND_TITLE, rentalAlertMessages } from '~/utils/rentalAlertMessages'
 import RentalAlertSummary from './RentalAlertSummary.vue'
 import { rentalAlertErrorCode } from '~/composables/useRentalAlerts'
-import type { RentalAlertSubscription } from '~/utils/rentalAlerts'
+import type { RentalAlertKind, RentalAlertSubscription } from '~/utils/rentalAlerts'
+
+const KIND_ICON: Record<RentalAlertKind, string> = {
+  'rental-search': 'mdi-home-outline',
+  'rental-opportunity': 'mdi-tag-outline',
+  'car-search': 'mdi-car',
+  'moto-search': 'mdi-motorbike',
+  'sale-search': 'mdi-home-city-outline',
+}
+/** Where each kind of alert is created. */
+const DIRECTORIES = [
+  { label: 'findRentals', to: '/alquileres-uruguay', icon: KIND_ICON['rental-search'] },
+  { label: 'findCars', to: '/autos-usados-uruguay', icon: KIND_ICON['car-search'] },
+  { label: 'findSales', to: '/venta-viviendas-uruguay', icon: KIND_ICON['sale-search'] },
+  { label: 'findMotos', to: '/motos-usadas-uruguay', icon: KIND_ICON['moto-search'] },
+  {
+    label: 'findOpportunities',
+    to: '/oportunidades-inmobiliarias-uruguay?operation=rent',
+    icon: KIND_ICON['rental-opportunity'],
+  },
+]
+
 const alerts = useRentalAlerts()
 const auth = useAuthStore()
 const { t, locale } = useI18n({ useScope: 'local', messages: rentalAlertMessages })
@@ -152,7 +166,21 @@ const localePath = useLocalePath()
 const headingId = useId()
 const busy = ref('')
 const error = ref('')
+const confirming = ref(false)
 const removing = ref<RentalAlertSubscription | null>(null)
+
+const listed = computed(
+  () => !alerts.pending.value && !alerts.loadError.value && Boolean(auth.user)
+)
+const nameOf = (item: RentalAlertSubscription) => item.name || t(RENTAL_ALERT_KIND_TITLE[item.kind])
+/** «por correo y notificación, hasta una vez por hora». */
+const howOf = (item: RentalAlertSubscription) =>
+  t('activeBy', {
+    channels: [item.channels.email ? t('byEmail') : '', item.channels.push ? t('byPush') : '']
+      .filter(Boolean)
+      .join(t('joiner')),
+    period: t(item.frequency === 'daily' ? 'day' : 'hour'),
+  })
 const date = (value: string) =>
   new Intl.DateTimeFormat(dateLocale(locale.value), {
     hourCycle: 'h23',
@@ -186,17 +214,20 @@ async function toggle(item: RentalAlertSubscription) {
     busy.value = ''
   }
 }
+function askRemove(item: RentalAlertSubscription) {
+  removing.value = item
+  confirming.value = true
+}
 async function remove() {
   if (!removing.value || busy.value) return
   busy.value = removing.value.id
   error.value = ''
   try {
     await alerts.remove(removing.value)
-    removing.value = null
   } catch (cause) {
     showError(cause)
-    removing.value = null
   } finally {
+    confirming.value = false
     busy.value = ''
   }
 }
@@ -211,69 +242,47 @@ watch(
 )
 </script>
 <style scoped>
-.rental-alert-panel {
-  margin-bottom: 36px;
-  padding-bottom: 28px;
-  border-bottom: 1px solid rgba(var(--v-theme-on-surface), 0.18);
-}
-.rental-alert-panel header,
-.rental-alert-panel__item-heading {
+.rental-alert-panel__head {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  flex-wrap: wrap;
   gap: 12px;
 }
-.rental-alert-panel h2 {
-  font-size: 1.2rem;
+.rental-alert-panel__head h2,
+.rental-alert-panel__create {
   margin: 0;
+  font-size: 1.125rem;
+  font-weight: 700;
+  line-height: 1.4;
 }
-.rental-alert-panel h3 {
-  font-size: 1rem;
-  margin: 0;
-  overflow-wrap: anywhere;
+.rental-alert-panel__create {
+  margin-top: 32px;
+}
+.rental-alert-panel__head span,
+.rental-alert-panel__hint,
+.rental-alert-panel__last {
+  font-size: 0.875rem;
+  line-height: 20px;
+  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
+}
+.rental-alert-panel__head span {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
 }
 .rental-alert-panel__hint {
-  font-size: 0.85rem;
-  line-height: 1.6;
-  color: rgba(var(--v-theme-on-surface), 0.78);
-  margin: 10px 0 0;
+  max-width: 65ch;
+  margin: 4px 0 0;
 }
-.rental-alert-panel__list {
-  display: grid;
-  gap: 16px;
-  margin-top: 20px;
+.rental-alert-panel__outdated {
+  font-size: 0.875rem;
+  line-height: 20px;
 }
-.rental-alert-panel__item {
-  padding: 20px;
-  border: 1px solid rgba(var(--v-theme-on-surface), 0.18);
-  border-radius: 12px;
-  min-width: 0;
+.rental-alert-panel__outdated :deep(.v-alert__prepend) {
+  margin-inline-end: 8px;
+  font-size: 20px;
 }
-.rental-alert-panel__item > p {
-  margin: 12px 0 0;
-  overflow-wrap: anywhere;
-}
-.rental-alert-panel__active {
-  color: var(--cu-primary-ink);
-  font-weight: 700;
-}
-.rental-alert-panel__summary {
-  margin-top: 16px;
-}
-.rental-alert-panel__actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-  margin-top: 16px;
-}
-.rental-alert-panel :deep(.v-btn) {
-  min-height: 44px;
-  max-width: 100%;
-}
-.rental-alert-panel :deep(.v-btn__content) {
-  white-space: normal;
-  text-align: center;
+.rental-alert-panel__last {
+  margin: 0;
+  font-size: 0.8125rem;
 }
 </style>

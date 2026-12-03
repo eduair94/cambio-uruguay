@@ -78,7 +78,7 @@
           <h2 class="text-h6 font-weight-bold mb-0">{{ $t('mediumPosts.title') }}</h2>
         </div>
         <p class="text-body-2 text-medium-emphasis mb-4">{{ $t('mediumPosts.subtitle') }}</p>
-        <div class="d-flex flex-wrap ga-2">
+        <div class="d-flex flex-wrap ga-2 cu-actions">
           <VBtn
             v-if="mediumPost"
             :href="mediumPost.url"
@@ -102,7 +102,7 @@
         <p class="text-body-2 text-medium-emphasis mb-4">
           Compará el dólar en más de 40 casas de cambio o leé las noticias del día.
         </p>
-        <div class="d-flex justify-center flex-wrap ga-2">
+        <div class="d-flex justify-center flex-wrap ga-2 cu-actions">
           <VBtn :to="localePath('/')" color="primary" variant="elevated">
             <VIcon start>mdi-chart-line</VIcon>
             Ver cotizaciones

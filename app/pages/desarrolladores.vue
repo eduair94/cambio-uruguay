@@ -19,7 +19,7 @@
               <span class="text-subtitle-1 font-weight-bold">{{ t('dev.openSource') }}</span>
             </div>
             <p class="text-body-2 mb-4 flex-grow-1">{{ t('dev.openSourceText') }}</p>
-            <div class="d-flex flex-wrap ga-2">
+            <div class="d-flex flex-wrap ga-2 cu-actions">
               <VBtn
                 :href="REPO_URL"
                 target="_blank"
@@ -63,7 +63,7 @@
               append-inner-icon="mdi-content-copy"
               @click:append-inner="copy(API_BASE)"
             />
-            <div class="d-flex flex-wrap ga-2">
+            <div class="d-flex flex-wrap ga-2 cu-actions">
               <VBtn
                 :href="SPEC_URL"
                 target="_blank"
@@ -182,7 +182,7 @@ npm run dev</code></pre>
           class="dev-codeblock mb-3"
         ><code>/plugin marketplace add eduair94/cambio-uruguay   # Claude Code
 npx skills add eduair94/cambio-uruguay           # Codex, Gemini CLI, Cursor…</code></pre>
-        <div class="d-flex flex-wrap ga-2">
+        <div class="d-flex flex-wrap ga-2 cu-actions">
           <VBtn :href="SKILL_ZIP_URL" color="teal" variant="flat" prepend-icon="mdi-download">
             Descargar el .zip
           </VBtn>
@@ -283,7 +283,7 @@ npx skills add eduair94/cambio-uruguay           # Codex, Gemini CLI, Cursor…<
             </div>
             <code class="preferential-endpoint">{{ PREFERENTIAL_URL }}</code>
           </div>
-          <div class="d-flex flex-wrap ga-2">
+          <div class="d-flex flex-wrap ga-2 cu-actions">
             <VBtn
               :href="PREFERENTIAL_URL"
               target="_blank"

@@ -188,6 +188,23 @@ export interface PublicCarInsuranceBand {
   median: number;
   p75: number;
   adverts: number;
+  /** De cuántos vendedores distintos. */
+  sellers?: number;
+  /** Cuántos avisos son del vendedor que más declara. */
+  topSeller?: number;
+  /** Con cuántos avisos del mismo combustible (híbrido o eléctrico) se ajustó la franja general. */
+  fuel?: PublicCarInsuranceFuel;
+}
+/** Cuánto declaran los avisos de un combustible contra uno a nafta o diésel del mismo precio (1,05 = 5 % más). */
+export interface PublicCarInsuranceFuel {
+  factor: number;
+  adverts: number;
+  sellers: number;
+}
+/** Desde qué año y qué precio hay avisos que declaran un todo riesgo. */
+export interface PublicCarInsuranceFrom {
+  year: number;
+  priceUsd: number;
 }
 /** La base de los costos que no son de un auto en particular. */
 export interface PublicCarCostBase {
@@ -197,6 +214,10 @@ export interface PublicCarCostBase {
   patenteSellers: number;
   insuranceTotal: PublicCarInsuranceBand[];
   insuranceTerceros: PublicCarInsuranceBand | null;
+  /** Sólo los combustibles con muestra; sin la clave, vale la franja general. */
+  insuranceFuel?: Partial<Record<"hibrido" | "electrico", PublicCarInsuranceFuel>>;
+  /** Más viejo o más barato que esto nadie declara un todo riesgo: no se ofrece. */
+  insuranceFrom?: PublicCarInsuranceFrom | null;
   insuranceAdverts: number;
 }
 

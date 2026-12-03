@@ -46,9 +46,6 @@
               <span>{{ part.name }}</span> ({{ part.count }}){{ part.trail }}
             </template>
           </template>
-          Cálculo del
-          <time :datetime="generatedAt">{{ formatCarDate(generatedAt) }}</time
-          >.
         </p>
         <p class="text-body-1 mb-3">
           Autos que piden bastante menos que otros avisos del
@@ -61,15 +58,10 @@
           Un precio bajo puede tener una explicación que el aviso no dice: pedí el Certificado
           SUCIVE, revisá el título y hacé revisar el auto antes de señar.
         </p>
-        <p class="text-body-1 mb-3">
+        <p class="text-body-1 mb-0">
           Los avisos que sí dicen por qué están baratos —deuda, choque, recupero, papeles— están en
           <NuxtLink :to="localePath(CAR_RISKS_PATH)">autos con deuda o chocados</NuxtLink>, con la
           frase del vendedor y cuánto descuenta el mercado por cada motivo.
-        </p>
-        <p v-if="data" class="text-body-2 text-medium-emphasis mb-0">
-          Cálculo del {{ formatCarDate(data.generatedAt) }} sobre
-          {{ data.stats.input.toLocaleString('es-UY') }} avisos, de los cuales
-          {{ data.stats.analyzed.toLocaleString('es-UY') }} tenían suficientes comparables.
         </p>
       </CollapsibleSection>
     </header>
@@ -173,7 +165,10 @@
             />
           </div>
           <p class="text-body-2 text-medium-emphasis mb-4">
-            Cálculo del {{ formatCarDate(data.generatedAt) }}.
+            Cálculo del
+            <time :datetime="data.generatedAt">{{ formatCarDate(data.generatedAt) }}</time> sobre
+            {{ data.stats.input.toLocaleString('es-UY') }} avisos, de los cuales
+            {{ data.stats.analyzed.toLocaleString('es-UY') }} tenían suficientes comparables.
           </p>
           <!-- Un div y no un párrafo: VChip dibuja un div adentro (noChipInsideParagraph.test.ts). -->
           <div

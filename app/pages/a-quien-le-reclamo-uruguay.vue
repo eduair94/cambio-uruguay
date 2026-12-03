@@ -146,27 +146,19 @@
     <!-- Related -->
     <section class="mb-12">
       <h2 class="text-h6 font-weight-bold mb-3">El detalle de cada caso</h2>
-      <div class="d-flex flex-wrap ga-2">
-        <VBtn :to="localePath('/derechos-consumidor-compras-online')" variant="tonal" size="small">
+      <RowList>
+        <RowItem :to="localePath('/derechos-consumidor-compras-online')">
           Tus derechos al comprar online
-        </VBtn>
-        <VBtn :to="localePath('/estafas-uruguay')" variant="tonal" size="small">
-          Si te estafaron
-        </VBtn>
-        <VBtn :to="localePath('/factura-de-ute-uruguay')" variant="tonal" size="small">
-          Factura de UTE
-        </VBtn>
-        <VBtn
-          :to="localePath('/compensacion-por-corte-de-luz-uruguay')"
-          variant="tonal"
-          size="small"
-        >
+        </RowItem>
+        <RowItem :to="localePath('/estafas-uruguay')"> Si te estafaron </RowItem>
+        <RowItem :to="localePath('/factura-de-ute-uruguay')"> Factura de UTE </RowItem>
+        <RowItem :to="localePath('/compensacion-por-corte-de-luz-uruguay')">
           Compensación por corte de luz
-        </VBtn>
-        <VBtn :to="localePath('/cuanto-me-tienen-que-pagar-uruguay')" variant="tonal" size="small">
+        </RowItem>
+        <RowItem :to="localePath('/cuanto-me-tienen-que-pagar-uruguay')">
           Si te pagan menos del laudo
-        </VBtn>
-      </div>
+        </RowItem>
+      </RowList>
     </section>
 
     <!-- Sources -->

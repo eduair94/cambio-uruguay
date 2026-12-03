@@ -109,7 +109,7 @@ function formatDate(iso: string): string {
         {{ m.ourTake }}
       </p>
 
-      <div class="d-flex flex-wrap ga-2 mention-actions">
+      <div class="d-flex flex-wrap ga-2 mention-actions cu-actions">
         <VBtn
           :href="m.url"
           target="_blank"

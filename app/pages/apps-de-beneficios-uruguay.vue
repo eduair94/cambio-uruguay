@@ -12,7 +12,7 @@
       contesta: <strong>cuánto te devuelven de verdad</strong>.
     </p>
 
-    <div class="d-flex flex-wrap ga-2 mb-6">
+    <div class="d-flex flex-wrap ga-2 mb-6 cu-actions">
       <VBtn color="primary" variant="flat" href="#retorno">
         <VIcon start>mdi-percent-outline</VIcon>Cuánto devuelve cada uno
       </VBtn>
@@ -195,7 +195,7 @@
                 </li>
               </ul>
 
-              <div class="mt-auto d-flex flex-wrap ga-2 pt-1">
+              <div class="mt-auto d-flex flex-wrap ga-2 pt-1 cu-actions">
                 <VBtn
                   :href="program.siteUrl"
                   target="_blank"

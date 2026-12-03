@@ -3,16 +3,26 @@ import {
   carInspectionDue,
   carInsuranceAnswerOf,
   carInsuranceBand,
+  carInsuranceFuelNote,
   carInsuranceSummary,
   carMonthlyCost,
   carOwnershipRow,
+  carOwnInsurance,
+  carParseUyu,
   carPatenteFromMarket,
   carPatenteShortSource,
+  CAR_COST_COVER_LABELS,
+  CAR_COST_COVERS,
+  CAR_COST_KM,
+  carCoverNote,
   formatCarPatente,
 } from '../../utils/carOwnership'
 import {
   carCostField,
+  carCostsShapeList,
+  CAR_SORTS,
   carsFilterChips,
+  carsListKey,
   carsMatch,
   carsQueryParams,
   carsQueryWithout,
@@ -63,6 +73,35 @@ describe('filtros y orden por costo de tenerlo', () => {
       '20.000 km por año',
     ])
     expect(carsQueryWithout(query, ['cover'])).toMatchObject({ cover: 'soa', costMax: 14_000 })
+  })
+
+  it('el seguro y los km sólo cambian la lista con el orden o el filtro por costo', () => {
+    const now = new Date('2026-12-02T00:00:00Z')
+    const listOf = (query: ReturnType<typeof normalizeCarsQuery>): string =>
+      JSON.stringify([carsMatch(query, now, 4), carsSort(query), carsSortField(query)])
+    for (const sort of CAR_SORTS)
+      for (const costMax of [null, 14_000]) {
+        const base = normalizeCarsQuery({ sort, costMax: costMax ?? undefined, page: '3' })
+        const variants = CAR_COST_COVERS.flatMap(cover =>
+          CAR_COST_KM.map(costKm => ({ ...base, cover, costKm }))
+        )
+        const shapes = carCostsShapeList(base)
+        expect(shapes, `${sort} ${costMax}`).toBe(new Set(variants.map(listOf)).size > 1)
+        expect(new Set(variants.map(carsListKey)).size).toBe(shapes ? variants.length : 1)
+        expect(carsListKey(base)).toBe(carsListKey({ ...base, page: 1 }))
+        expect(carsListKey(base)).not.toBe(carsListKey({ ...base, brand: 'fiat' }))
+      }
+  })
+
+  it('una cobertura se llama igual al elegirla, en el chip y en la tarjeta', () => {
+    for (const cover of ['terceros', 'total'] as const) {
+      const name = CAR_COST_COVER_LABELS[cover].toLowerCase()
+      expect(carsFilterChips(normalizeCarsQuery({ cover })).map(chip => chip.label)).toEqual([
+        `Con ${name}`,
+      ])
+      expect(carCoverNote(cover)).toBe(`con ${name}, orientativo`)
+    }
+    expect(carCoverNote('soa')).toBe('sin seguro voluntario')
   })
 
   it('un valor que no es de la lista vuelve al de fábrica', () => {
@@ -129,9 +168,69 @@ describe('tasador y seguro', () => {
       insuranceTerceros: null,
       insuranceAdverts: 0,
     }
-    expect(carInsuranceBand(costs, 8_999)?.median).toBe(2)
-    expect(carInsuranceBand(costs, 9_000)?.median).toBe(9)
-    expect(carInsuranceBand(null, 9_000)).toBeNull()
+    expect(carInsuranceBand(costs, { priceUsd: 8_999, year: 2020 })?.median).toBe(2)
+    expect(carInsuranceBand(costs, { priceUsd: 9_000, year: 2020 })?.median).toBe(9)
+    expect(carInsuranceBand(null, { priceUsd: 9_000, year: 2020 })).toBeNull()
+  })
+
+  it('ajusta la franja al combustible sólo si hay muestra de ese combustible', () => {
+    const own = { factor: 0.89, adverts: 21, sellers: 9 }
+    const costs = {
+      patenteFactor: 1.14,
+      patenteAdverts: 0,
+      patenteSellers: 0,
+      insuranceTotal: [{ maxUsd: null, p25: 35_000, median: 43_050, p75: 60_000, adverts: 15 }],
+      insuranceTerceros: null,
+      insuranceFuel: { electrico: own, hibrido: { factor: 1, adverts: 18, sellers: 8 } },
+      insuranceAdverts: 0,
+    }
+    expect(carInsuranceBand(costs, { priceUsd: 28_900, year: 2020 }, 'nafta')).toEqual(
+      costs.insuranceTotal[0]
+    )
+    const electric = carInsuranceBand(costs, { priceUsd: 28_900, year: 2020 }, 'electrico')
+    expect(electric).toMatchObject({ p25: 31_200, median: 38_300, p75: 53_400, fuel: own })
+    expect(carInsuranceFuelNote(electric, 'electrico')).toBe(
+      '21 avisos uruguayos de eléctricos, de 9 vendedores, declaran 11 % menos que uno a nafta de este precio.'
+    )
+    const hybrid = carInsuranceBand(costs, { priceUsd: 28_900, year: 2020 }, 'hibrido')
+    expect(hybrid?.median).toBe(43_100)
+    // Más viejo o más barato que los avisos que lo declaran: sin rango, no hay todo riesgo que ofrecer.
+    const from = {
+      ...costs,
+      insuranceFrom: { year: 1999, priceUsd: 2_400 },
+    }
+    expect(carInsuranceBand(from, { priceUsd: 9_000, year: 1998 })).toBeNull()
+    expect(carInsuranceBand(from, { priceUsd: 238, year: 2010 })).toBeNull()
+    expect(carInsuranceBand(from, { priceUsd: 2_400, year: 1999 })).not.toBeNull()
+    expect(carInsuranceFuelNote(hybrid, 'hibrido')).toContain(
+      'declaran más o menos lo mismo que uno a nafta'
+    )
+    expect(carInsuranceFuelNote(costs.insuranceTotal[0], 'nafta')).toBeNull()
+  })
+
+  it.each([
+    ['38.450', 38_450],
+    ['38000', 38_000],
+    ['$ 35000', 35_000],
+    ['38.450,00', 38_450],
+    ['38450,5', 38_450],
+    ['38,450.00', 38_450],
+    ['3.500,00', 3_500],
+    ['1.038.450', 1_038_450],
+    [' 38.450,00 pesos ', 38_450],
+    ['', null],
+    ['nada', null],
+  ])('lee «%s» como %s pesos', (text, expected) => {
+    expect(carParseUyu(text)).toBe(expected)
+  })
+
+  it('una cotización por encima del tope no se suma y lo dice', () => {
+    expect(carOwnInsurance('38.450,00')).toEqual({ annualUyu: 38_450, error: '' })
+    expect(carOwnInsurance('500.000')).toEqual({ annualUyu: 500_000, error: '' })
+    expect(carOwnInsurance('')).toEqual({ annualUyu: 0, error: '' })
+    const over = carOwnInsurance('500.001')
+    expect(over.annualUyu).toBe(0)
+    expect(over.error).toContain('500.000 por año')
   })
 
   it('la respuesta de un lector se valida entera', () => {

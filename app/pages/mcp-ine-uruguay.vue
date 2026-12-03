@@ -19,7 +19,7 @@
           población y más, con la planilla oficial de cada dato. Está calcado del que publicó el INE
           de España el 26 de noviembre de 2026.
         </p>
-        <div class="ine-hero__actions">
+        <div class="ine-hero__actions cu-actions">
           <VBtn
             color="primary"
             prepend-icon="mdi-github"

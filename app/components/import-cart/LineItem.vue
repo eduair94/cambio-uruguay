@@ -25,11 +25,9 @@
           >
             {{ line.item.name }}
           </component>
-          <VBtn
-            icon="mdi-close"
-            size="x-small"
-            variant="text"
-            :aria-label="t('importCart.line.remove')"
+          <RemoveBtn
+            class="line-remove"
+            :label="t('importCart.line.remove')"
             @click="emit('remove', line.item.id)"
           />
         </div>

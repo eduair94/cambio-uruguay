@@ -13,7 +13,7 @@
         la <strong>apertura</strong>, el <strong>último valor</strong>, el <strong>máximo</strong>,
         el <strong>mínimo</strong> y la lista completa de cambios reales de cada casa de cambio.
       </p>
-      <div class="d-flex flex-wrap ga-2">
+      <div class="d-flex flex-wrap ga-2 cu-actions">
         <VBtn
           color="white"
           variant="flat"
@@ -138,7 +138,7 @@
           <strong>Unidad Reguladora y de Control de Datos Personales</strong>, creada por el
           artículo 31 como órgano desconcentrado de AGESIC.
         </p>
-        <div class="d-flex flex-wrap ga-2">
+        <div class="d-flex flex-wrap ga-2 cu-actions">
           <VBtn
             size="small"
             variant="flat"

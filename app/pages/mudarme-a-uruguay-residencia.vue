@@ -160,20 +160,16 @@
       <p class="text-medium-emphasis mb-3" style="max-width: 72ch">
         La otra mitad de la pregunta, con números en vez de impresiones.
       </p>
-      <div class="d-flex flex-wrap ga-2">
-        <VBtn :to="localePath('/herramientas/costo-de-vida')" variant="tonal" size="small">
+      <RowList>
+        <RowItem :to="localePath('/herramientas/costo-de-vida')">
           Calculadora de costo de vida
-        </VBtn>
-        <VBtn :to="localePath('/alquilar-en-uruguay')" variant="tonal" size="small">
-          Cómo alquilar
-        </VBtn>
-        <VBtn :to="localePath('/mejores-bancos-uruguay')" variant="tonal" size="small">
-          Abrir cuenta: qué banco
-        </VBtn>
-        <VBtn :to="localePath('/cambiar-de-mutualista-uruguay')" variant="tonal" size="small">
+        </RowItem>
+        <RowItem :to="localePath('/alquilar-en-uruguay')"> Cómo alquilar </RowItem>
+        <RowItem :to="localePath('/mejores-bancos-uruguay')"> Abrir cuenta: qué banco </RowItem>
+        <RowItem :to="localePath('/cambiar-de-mutualista-uruguay')">
           Salud: mutualista y FONASA
-        </VBtn>
-      </div>
+        </RowItem>
+      </RowList>
     </section>
 
     <!-- Sources -->

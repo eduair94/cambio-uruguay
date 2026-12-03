@@ -153,7 +153,7 @@
               <p class="text-body-2 mb-2">
                 Vinculá tu Telegram para recibir los avisos al momento:
               </p>
-              <AccountTelegramLink />
+              <RowList stack><AccountTelegramLink /></RowList>
             </div>
 
             <VAlert v-if="saveError" type="error" variant="tonal" density="compact" class="mt-4">{{
