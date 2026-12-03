@@ -266,18 +266,29 @@
            iteración. -->
       <AdSlot placement="in-article" />
 
-      <!-- Los mismos dos bloques que la vista rápida del directorio (components/cars/). -->
-      <section v-if="hasConsumption || car.dimensions" class="mt-8" data-testid="car-figures">
-        <h2 class="text-h6 mb-3">Consumo y medidas</h2>
+      <!-- Los mismos bloques que la vista rápida del directorio (components/cars/). -->
+      <section
+        v-if="car.safety || hasConsumption || car.dimensions"
+        class="mt-8"
+        data-testid="car-figures"
+      >
+        <h2 class="text-h6 mb-3">{{ figuresTitle }}</h2>
         <VRow>
-          <VCol v-if="hasConsumption" cols="12" :md="car.dimensions ? 5 : 12">
+          <VCol
+            v-if="car.safety || hasConsumption"
+            cols="12"
+            :md="car.dimensions ? 5 : 12"
+            class="car-figures__stack"
+          >
+            <CarsSafety :safety="car.safety" />
             <CarsConsumption
+              v-if="hasConsumption"
               :fuel="car.fuel"
               :economy="car.fuelEconomy"
               :costs="data.insight?.costs"
             />
           </VCol>
-          <VCol v-if="car.dimensions" cols="12" :md="hasConsumption ? 7 : 12">
+          <VCol v-if="car.dimensions" cols="12" :md="car.safety || hasConsumption ? 7 : 12">
             <CarsDimensions :dimensions="car.dimensions" :body="car.body?.type" />
           </VCol>
         </VRow>
@@ -489,6 +500,17 @@ const hasConsumption = computed(
       unit: 'distance',
     })
 )
+/** «Seguridad, consumo y medidas», nombrando sólo los bloques que hay. */
+const figuresTitle = computed(() => {
+  const parts = [
+    car.value?.safety ? 'seguridad' : null,
+    hasConsumption.value ? 'consumo' : null,
+    car.value?.dimensions ? 'medidas' : null,
+  ].filter((part): part is string => !!part)
+  const text =
+    parts.length > 1 ? `${parts.slice(0, -1).join(', ')} y ${parts.at(-1)}` : (parts[0] ?? '')
+  return text.charAt(0).toUpperCase() + text.slice(1)
+})
 // The advert's own gallery when its page was read; the search-card cover otherwise.
 const gallery = computed(() =>
   car.value?.pictures?.length ? car.value.pictures : car.value?.picture ? [car.value.picture] : []
@@ -623,6 +645,12 @@ useHead(() => ({
 </script>
 
 <style scoped>
+/* Seguridad y consumo apilados en la columna angosta, con el mismo aire que la grilla. */
+.car-figures__stack {
+  display: grid;
+  gap: 16px;
+  align-content: start;
+}
 .car-declared__quote {
   display: flex;
   flex-direction: column;

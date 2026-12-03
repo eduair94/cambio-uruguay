@@ -53,6 +53,27 @@ export interface PublicCarDimensions {
   sellers: number | null
 }
 
+/**
+ * Un ensayo de Latin NCAP (classes/autos/ncap.ts): `stars` es la nota única de los protocolos 2020+;
+ * los de 2010 y 2016 calificaban por separado al ocupante adulto y al niño (`adult` / `child`).
+ */
+export interface PublicCarSafetyTest {
+  stars: number | null
+  adult: number | null
+  child: number | null
+  year: number
+  protocol: number | null
+  title: string
+  url: string
+  note: string | null
+}
+
+export interface PublicCarSafety {
+  current: PublicCarSafetyTest[]
+  older: PublicCarSafetyTest[]
+  readAt: string
+}
+
 /** Lo que Mercado Libre archiva bajo "Control de tracción": la tracción del auto. */
 export type PublicCarDrivetrain = 'delantera' | 'trasera' | '4x4' | '4x2' | 'integral'
 export type PublicCarSteering = 'hidraulica' | 'electrica' | 'asistida' | 'mecanica'
@@ -239,6 +260,8 @@ export interface PublicCarListing {
   color: string | null
   /** Medidas exteriores: de la ficha del aviso, o "≈" del consenso de su modelo (classes/autos/dimensions.ts). */
   dimensions: PublicCarDimensions | null
+  /** Las estrellas de Latin NCAP que le aplican al auto, o null si ningún ensayo le aplica sin dudas. */
+  safety: PublicCarSafety | null
   engine: string | null
   trim: string | null
   department: string | null
