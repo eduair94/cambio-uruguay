@@ -23,8 +23,10 @@
 #   7. start any OTHER root-scoped pm2 app declared in ecosystem.config.js that
 #      isn't registered yet (currency-aduana is brand new and has never been
 #      started on the server) — apps already running are left exactly as they
-#      are; the mcp/ and bots/ apps (own cwd, own build) are out of scope,
-#   8. `pm2 save` so the process list survives a reboot.
+#      are; the bots/ apps (own cwd, own build) are out of scope,
+#   8. `pm2 save` so the process list survives a reboot,
+#   9. hand over to scripts/deploy-mcp.sh, which builds and reloads the MCP (mcp/) only when its
+#      own fingerprint changed (since 2026-12-03; before, the MCP deployed by hand).
 #
 # IMPORTANT — the build happens HERE, on the server, not in CI. `npm run build`
 # (tsc -p tsconfig.production.json) needs sheet_key.json — gitignored Google
@@ -436,5 +438,15 @@ pm2 save
 
 log "Cleaning previous build…"
 rm -rf "$PREV"
+
+# 9. El MCP (mcp/, pm2 currency-mcp) tiene su build y su huella en su propio script. Va al final a
+# propósito: una falla del MCP deja el job en rojo pero nunca frena la API ni los jobs. Se llama con
+# bash y no con source para que corra la copia que el pull acaba de escribir, no la de este inodo.
+if [ "$FORCE_BUILD" = "1" ]; then
+  bash "$REPO_DIR/scripts/deploy-mcp.sh" --force
+else
+  bash "$REPO_DIR/scripts/deploy-mcp.sh"
+fi
+pm2 save >/dev/null
 
 log "Deploy complete: $(git -C "$REPO_DIR" rev-parse --short HEAD)"
