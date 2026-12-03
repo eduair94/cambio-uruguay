@@ -102,43 +102,51 @@
         <div class="wl-step-titles">
           <h2 class="wl-step-title">Las casas que usás</h2>
           <p class="wl-step-help">
-            Marcá las que realmente pisarías o tenés cuenta. Si no marcás ninguna, te mostramos
-            todas las que llegan a tu zona.
+            Buscá y elegí las que realmente pisarías o donde tenés cuenta. Si no elegís ninguna, te
+            mostramos todas las que llegan a tu zona.
           </p>
         </div>
       </div>
 
       <div class="wl-step-body">
-        <div v-if="!originOptions.length" class="wl-note">
+        <div v-if="!originOptions.length" class="wl-note mb-4">
           Todavía no hay cotizaciones para mostrar acá. Probá con un radio más grande o con todo el
           departamento.
         </div>
-        <ul v-else class="wl-origins" data-clarity-mask="true">
-          <li v-for="o in originOptions" :key="o.origin" class="wl-origin">
-            <VCheckbox
-              :model-value="store.list.origins.includes(o.origin)"
-              :label="o.name"
-              density="compact"
-              hide-details
-              color="primary"
-              data-testid="wl-origin-check"
-              @update:model-value="v => setOriginFollowed(o.origin, v === true)"
-            />
-            <span class="wl-origin-meta">
-              <VChip v-if="o.national" size="x-small" variant="tonal" color="info" label>
-                <VIcon start size="12">mdi-cellphone</VIcon>Nacional
-              </VChip>
-              <span v-else-if="o.distanceKm != null" class="wl-dist">
-                a {{ formatKm(o.distanceKm) }}
-              </span>
-            </span>
-          </li>
-        </ul>
-        <div v-if="store.list.origins.length" class="mt-2">
-          <VBtn size="small" variant="text" @click="store.setOrigins([])">
-            Ver todas otra vez
-          </VBtn>
-        </div>
+        <!-- Con casas guardadas el campo está aunque hoy ninguna llegue a la zona: es donde se quitan. -->
+        <template v-if="originItems.length">
+          <!-- Enmascarado como la lista de abajo: las casas con su distancia ubican a la persona.
+               El menú se dibuja fuera de acá, por eso cada opción lleva su propia marca. -->
+          <VAutocomplete
+            :model-value="store.list.origins"
+            :items="originItems"
+            :item-props="originItemProps"
+            label="Buscá una casa de cambio"
+            multiple
+            chips
+            closable-chips
+            clearable
+            clear-on-select
+            hide-details
+            no-data-text="Ninguna casa con ese nombre llega a tu zona"
+            class="wl-origin-picker"
+            data-clarity-mask="true"
+            data-testid="wl-origin-picker"
+            @update:model-value="pickOrigins"
+          />
+          <CollapsibleSection
+            v-if="originOptions.length"
+            :title="`Las ${originOptions.length} casas que llegan a tu zona`"
+            class="mt-4"
+          >
+            <ul class="wl-origins" data-clarity-mask="true">
+              <li v-for="o in originOptions" :key="o.origin" class="wl-origin">
+                <span>{{ o.name }}</span>
+                <span class="wl-origin-meta">{{ originReachLabel(o) }}</span>
+              </li>
+            </ul>
+          </CollapsibleSection>
+        </template>
       </div>
     </section>
 
@@ -239,12 +247,16 @@
 </template>
 
 <script setup lang="ts">
+import { VAutocomplete } from 'vuetify/components'
 import { DEBIT_CARDS, KIND_LABELS, type CardKind } from '~/utils/debitCards'
 import { dedupeDepartmentNames } from '~/utils/departments'
 import {
   localitiesForDepartment,
   localityCenter,
+  originPickerItems,
+  originReachLabel,
   type OriginOption,
+  type OriginPickerItem,
   type WatchBranch,
 } from '~/utils/watchlistBoard'
 import { useWatchlistStore } from '~/stores/watchlist'
@@ -252,8 +264,13 @@ import { useWatchlistStore } from '~/stores/watchlist'
 const props = defineProps<{
   branches: WatchBranch[]
   originOptions: OriginOption[]
+  /** Nombre de cada casa, también de las guardadas que hoy no llegan a la zona. */
+  originNames: Record<string, string>
   availableCurrencies: string[]
 }>()
+
+/** Se eligieron casas: la página sigue en la edición, para sumar otra o pasar a las tarjetas. */
+const emit = defineEmits<{ 'pick-origins': [] }>()
 
 const store = useWatchlistStore()
 
@@ -314,15 +331,20 @@ watch(dept, () => {
   locality.value = null
 })
 
-/**
- * Follow or unfollow one house. Driven by the checkbox's own next value rather
- * than by "something changed": a control that re-emits on mount would otherwise
- * silently flip the selection.
- */
-function setOriginFollowed(origin: string, followed: boolean) {
-  const isFollowed = store.list.origins.includes(origin)
-  if (followed !== isFollowed) store.toggleOrigin(origin)
+const originItems = computed(() =>
+  originPickerItems(props.originOptions, store.list.origins, props.originNames)
+)
+
+function pickOrigins(origins: string[]) {
+  emit('pick-origins')
+  store.setOrigins(origins)
 }
+
+const originItemProps = (item: OriginPickerItem) => ({
+  subtitle: item.reach,
+  'data-clarity-mask': 'true',
+  'data-testid': 'wl-origin-check',
+})
 
 /** The ids of one card group that are currently followed. */
 function selectionFor(kind: CardKind): string[] {
@@ -338,10 +360,6 @@ function applyGroupSelection(kind: CardKind, selected: string[]) {
   const ids = new Set(DEBIT_CARDS.filter(c => c.kind === kind).map(c => c.id))
   const others = store.list.cards.filter(id => !ids.has(id))
   store.setCards([...others, ...selected])
-}
-
-function formatKm(km: number): string {
-  return km < 1 ? `${Math.round(km * 1000)} m` : `${km.toFixed(km < 10 ? 1 : 0)} km`
 }
 
 function setRadius(value: number) {
@@ -522,17 +540,28 @@ function applyAdminZone() {
 
 .wl-origin {
   display: flex;
-  align-items: center;
+  align-items: baseline;
   justify-content: space-between;
   gap: 8px;
   min-width: 0;
+  padding-block: 4px;
+}
+
+/* La cruz de cada casa elegida se toca con el dedo: 44 px de alto sin agrandar la ficha. */
+.wl-origin-picker :deep(.v-chip__close) {
+  position: relative;
+}
+.wl-origin-picker :deep(.v-chip__close)::after {
+  content: '';
+  position: absolute;
+  inset: -13px;
+}
+.wl-origin-picker :deep(.v-chip) {
+  overflow: visible;
 }
 
 .wl-origin-meta {
   flex: 0 0 auto;
-}
-
-.wl-dist {
   font-size: 0.8rem;
   color: rgba(var(--v-theme-on-surface), 0.72);
   font-variant-numeric: tabular-nums;

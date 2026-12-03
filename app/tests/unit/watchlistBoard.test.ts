@@ -4,6 +4,7 @@ import {
   buildWatchlistBoard,
   localitiesForDepartment,
   localityCenter,
+  originPickerItems,
   rankCardCosts,
   sanitizeStoredSnapshot,
   shouldRefreshSnapshot,
@@ -300,6 +301,32 @@ describe('buildWatchlistBoard selection', () => {
     })
     expect(rows[0]!.operation).toBe('transfer')
     expect(rows[0]!.requiresAccount).toBe(true)
+  })
+})
+
+describe('originPickerItems', () => {
+  const options = [
+    { origin: 'brou', name: 'BROU', national: true, distanceKm: null },
+    { origin: 'gales', name: 'Cambio Gales', national: false, distanceKm: 0.9 },
+    { origin: 'matriz', name: 'Cambio Matriz', national: false, distanceKm: 12.4 },
+    { origin: 'aeromar', name: 'Aeromar', national: false, distanceKm: null },
+  ]
+
+  it('names every reachable house and how it is reached', () => {
+    expect(originPickerItems(options, ['gales'], {})).toEqual([
+      { value: 'brou', title: 'BROU', reach: 'Nacional, por app o transferencia' },
+      { value: 'gales', title: 'Cambio Gales', reach: 'a 900 m' },
+      { value: 'matriz', title: 'Cambio Matriz', reach: 'a 12 km' },
+      { value: 'aeromar', title: 'Aeromar', reach: '' },
+    ])
+  })
+
+  it('keeps a saved house that no longer reaches the zone, with its name', () => {
+    const items = originPickerItems(options, ['nelson', 'vieja'], { nelson: 'Cambio Nelson' })
+    expect(items.slice(-2)).toEqual([
+      { value: 'nelson', title: 'Cambio Nelson', reach: 'Hoy no llega a tu zona' },
+      { value: 'vieja', title: 'vieja', reach: 'Hoy no llega a tu zona' },
+    ])
   })
 })
 

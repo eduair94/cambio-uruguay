@@ -62,6 +62,45 @@ export interface OriginOption {
   distanceKm: number | null
 }
 
+/** Una fila del buscador de casas de `/mi-lista`. */
+export interface OriginPickerItem {
+  value: string
+  title: string
+  /** «a 900 m», «Nacional, por app o transferencia»… */
+  reach: string
+}
+
+/** Cómo se llega a una casa desde la zona elegida; vacío cuando no hay distancia que decir. */
+export function originReachLabel(option: OriginOption): string {
+  if (option.national) return 'Nacional, por app o transferencia'
+  const km = option.distanceKm
+  if (km == null) return ''
+  return km < 1 ? `a ${Math.round(km * 1000)} m` : `a ${km.toFixed(km < 10 ? 1 : 0)} km`
+}
+
+/**
+ * Las opciones del buscador: las casas que llegan a la zona y, al final, las que la persona ya tenía
+ * guardadas y hoy no llegan. Sin éstas el campo mostraba su id crudo, y no se podían quitar sabiendo
+ * cuáles eran.
+ */
+export function originPickerItems(
+  options: readonly OriginOption[],
+  saved: readonly string[],
+  names: Readonly<Record<string, string>>
+): OriginPickerItem[] {
+  const reachable = new Set(options.map(o => o.origin))
+  return [
+    ...options.map(o => ({ value: o.origin, title: o.name, reach: originReachLabel(o) })),
+    ...saved
+      .filter(origin => !reachable.has(origin))
+      .map(origin => ({
+        value: origin,
+        title: names[origin] || origin,
+        reach: 'Hoy no llega a tu zona',
+      })),
+  ]
+}
+
 /** One quote on the user's board. */
 export interface BoardRow {
   /** Stable identity of the quote: origin + type + currency. */
