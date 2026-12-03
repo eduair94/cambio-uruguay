@@ -53,7 +53,7 @@
             v-bind="
               selectable ? { type: 'button', 'aria-pressed': quote.access === active?.access } : {}
             "
-            @click="selectable && (picked = quote.access)"
+            @click="selectable && pick(quote)"
           >
             <span class="chw__channel">{{ t(`channel.${quote.access}`) }}</span>
             <span class="chw__price">
@@ -307,6 +307,7 @@ import {
   quotesFor,
   type AccessJourney,
   type AmountUnit,
+  type CasaQuote,
   type HowItWorksRow,
   type QuoteAccess,
 } from '~/utils/casaHowItWorks'
@@ -402,6 +403,20 @@ const primary = computed(() => {
   return (wanted && quotes.value.find(quote => quote.type === wanted)) || quotes.value[0] || null
 })
 const picked = ref<QuoteAccess | null>(null)
+/** Una página que también elige el precio (la de una moneda, arriba) escucha `update:type` y
+ *  devuelve el elegido por `type`: así los dos controles muestran siempre lo mismo. */
+const emit = defineEmits<{ 'update:type': [type: string] }>()
+const pick = (quote: CasaQuote) => {
+  picked.value = quote.access
+  emit('update:type', quote.type)
+}
+// Si el precio cambia desde afuera, manda ése.
+watch(
+  () => props.type,
+  () => {
+    picked.value = null
+  }
+)
 const active = computed(
   () => quotes.value.find(quote => quote.access === picked.value) ?? primary.value
 )

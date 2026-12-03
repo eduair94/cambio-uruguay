@@ -135,6 +135,14 @@ describe('historico detail: phone layout', () => {
     expect(order.indexOf('Line')).toBeLessThan(order.indexOf('VAlert'))
   })
 
+  it('the branches tab has its own h2, like «Cómo cambiar»', () => {
+    const panel = all.find(el => attr(el, 'id') === 'sucursales')
+    expect(panel).toBeDefined()
+    const heading = inside(panel!).find(el => el.tag === 'h2')
+    expect(heading).toBeDefined()
+    expect(attr(panel!, 'aria-labelledby')).toBe(attr(heading!, 'id'))
+  })
+
   it('every tab panel ships in the server HTML and can be reached by an anchor', () => {
     const items = all.filter(el => isTag(el, 'vtabswindowitem'))
     expect(items.map(el => attr(el, 'value'))).toEqual(['historico', 'como', 'sucursales'])

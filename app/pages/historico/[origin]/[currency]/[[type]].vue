@@ -234,6 +234,7 @@
                   :code="currencyName"
                   :rows="howItWorksRows"
                   :type="activeType || null"
+                  @update:type="pickedType = $event"
                   :fresh="quoteIsFromToday"
                   :as-of-label="asOfDate"
                   :website="evolutionData.localData.website"
@@ -256,8 +257,11 @@
                 id="sucursales"
                 class="cu-hist__panel"
                 data-history-tab="sucursales"
-                :aria-label="tx('tabs.sucursales')"
+                aria-labelledby="sucursales-titulo"
               >
+                <h2 id="sucursales-titulo" class="cu-hist__h2">
+                  {{ tx('branchesTitle', { casa: exchangeHouseName }) }}
+                </h2>
                 <CasaBranches
                   v-if="casaProfile?.branches.shown.length"
                   :origin="String(route.params.origin)"
@@ -1129,34 +1133,36 @@ interface RecentRateChange {
 }
 /** Cuántos cambios se listan de cada precio. */
 const CHANGES_SHOWN = 8
-const recentChangesType = String(route.params.type ?? '')
-  .trim()
-  .toUpperCase()
-const { data: recentChangesData } = await useFetch<{
-  asOf: string
-  changes: RecentRateChange[]
-}>('/api/rate-changes-recent', {
-  query: {
-    origin: String(route.params.origin),
-    code: String(route.params.currency ?? '').toUpperCase(),
-    type: recentChangesType || undefined,
-    // Ocho por precio: con dos series intercaladas, ocho en total dejaban cuatro de cada una.
-    limit: CHANGES_SHOWN * Math.min(2, Math.max(1, series.value.length)),
+/** Un pedido por precio, cada uno con su tipo: los más nuevos de todos juntos podían ser todos del
+ *  otro precio y dejar a la serie que se mira sin cambios. Vacío es la pizarra; sin tipo, todos. */
+const recentChangesTypes = computed(() =>
+  series.value.length ? series.value : [String(route.params.type ?? '').toUpperCase() || undefined]
+)
+const { data: recentChangesData } = await useAsyncData(
+  `historico-changes-${route.params.origin}-${route.params.currency}-${route.params.type || ''}`,
+  async () => {
+    if (isBcu.value) return [] as RecentRateChange[]
+    const answers = await Promise.all(
+      recentChangesTypes.value.map(type =>
+        $fetch<{ asOf: string; changes: RecentRateChange[] }>('/api/rate-changes-recent', {
+          query: {
+            origin: String(route.params.origin),
+            code: String(route.params.currency ?? '').toUpperCase(),
+            type,
+            limit: CHANGES_SHOWN,
+          },
+        }).catch(() => null)
+      )
+    )
+    return answers
+      .flatMap(answer => answer?.changes ?? [])
+      .sort((a, b) => Date.parse(b.observedAt) - Date.parse(a.observedAt))
   },
-  immediate: !isBcu.value,
-  default: () => ({ asOf: '', changes: [] as RecentRateChange[] }),
-})
+  { default: () => [] as RecentRateChange[] }
+)
 const recentChangeRows = computed(() => {
   if (isBcu.value) return []
-  const all = recentChangesData.value?.changes ?? []
-  const rows =
-    series.value.length > 1
-      ? all.filter(
-          (row, index) =>
-            all.slice(0, index).filter(other => other.type === row.type).length < CHANGES_SHOWN
-        )
-      : all.slice(0, CHANGES_SHOWN)
-  return rows.map(row => ({
+  return (recentChangesData.value ?? []).map(row => ({
     id: `${row.type}-${row.observedAt}`,
     observedAt: row.observedAt,
     day: formatDay(row.observedAt),

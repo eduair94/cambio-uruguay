@@ -37,6 +37,7 @@ const es = {
   stale: 'Último precio publicado: {date}. Desde entonces no hay otro.',
   chartType: 'Tipo de gráfico',
   departments: 'Departamentos',
+  branchesTitle: 'Sucursales de {casa}',
   answer1:
     'Hoy {date}, el {currency} en {origin} cotiza a ${sell} venta y ${buy} compra. En el último mes varió {change} %; máximo del período ${max}, mínimo ${min}.',
   answerStale1:
@@ -71,6 +72,7 @@ const en: typeof es = {
   stale: 'Last published price: {date}. Nothing newer since then.',
   chartType: 'Chart type',
   departments: 'Departments',
+  branchesTitle: '{casa} branches',
   answer1:
     'On {date}, the {currency} at {origin} trades at ${sell} sell and ${buy} buy. Over the last month it moved {change} %; period high ${max}, low ${min}.',
   answerStale1:
@@ -105,6 +107,7 @@ const pt: typeof es = {
   stale: 'Último preço publicado: {date}. Desde então não há outro.',
   chartType: 'Tipo de gráfico',
   departments: 'Departamentos',
+  branchesTitle: 'Agências do {casa}',
   answer1:
     'Hoje {date}, o {currency} no {origin} está a ${sell} venda e ${buy} compra. No último mês variou {change} %; máximo do período ${max}, mínimo ${min}.',
   answerStale1:

@@ -648,6 +648,11 @@ describe('dónde va el bloque', () => {
     expect(src).toContain('history-anchor="historico"')
     // Las sucursales tienen su pestaña: el bloque no las repite.
     expect(src).toContain(':show-branches="false"')
+    // Un solo precio elegido: el de «Cómo cambiar» y el del encabezado son el mismo.
+    expect(src).toContain('@update:type="pickedType = $event"')
+    const component = read('components/casa/HowItWorks.vue')
+    expect(component).toMatch(/emit\('update:type', quote\.type\)/)
+    expect(component).toMatch(/watch\(\s*\(\) => props\.type,\s*\(\) => \{\s*picked\.value = null/)
   })
 
   it('/historico/<casa>: el bloque va entre el encabezado y la tabla de monedas', () => {
