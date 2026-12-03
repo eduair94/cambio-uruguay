@@ -736,6 +736,14 @@ textarea {
 .v-theme--light .v-chip--variant-tonal.text-primary {
   color: color-mix(in srgb, rgb(var(--v-theme-primary)) 76%, rgb(var(--v-theme-on-surface)));
 }
+/* A link inside a tonal alert. The link token is tuned for the page canvas; on a tinted fill it
+   lost contrast: 4.47:1 on the light success alert (measured in production, 2026-12-03), under
+   the 4.5 that body text needs. Same treatment as the text above: the hue mixed toward the
+   surface's own ink, which deepens it on light and lifts it on dark (5.94:1 and 8.14:1 on that
+   same alert). A page that styles its own links inside an alert keeps its rule. */
+.v-alert--variant-tonal a:not(.v-btn) {
+  color: color-mix(in srgb, rgb(var(--v-theme-link)) 82%, rgb(var(--v-theme-on-surface)));
+}
 
 /* ------------------------------------------------------------------ */
 /* Semantic ink on the canvas: the same lift, outside tonal panels     */
