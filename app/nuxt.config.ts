@@ -570,21 +570,24 @@ export default defineNuxtConfig({
     // 301 de `lowercase-routes.ts` (grafía de /historico y /sucursales) hereda el
     // `s-maxage` de su familia: queda fijado en el borde 10 min / 1 h, y es permanente por
     // diseño, así que no importa.
-    // guias: s-maxage=86400
+    // guias: s-maxage=86400 las guías, 3600 el índice. El índice (/guias) se ordena por las
+    // visitas que el job de analítica publica una vez por día: con 24 h, la copia que el borde
+    // guardó justo después de un deploy —antes de que existiera el orden— se quedó un día entero
+    // mostrando la lista por fecha (medido el 2026-12-03, el día en que salió).
     '/guias': {
-      headers: { 'cache-control': 'public, max-age=0, must-revalidate, s-maxage=86400' },
+      headers: { 'cache-control': 'public, max-age=0, must-revalidate, s-maxage=3600' },
     },
     '/guias/**': {
       headers: { 'cache-control': 'public, max-age=0, must-revalidate, s-maxage=86400' },
     },
     '/en/guias': {
-      headers: { 'cache-control': 'public, max-age=0, must-revalidate, s-maxage=86400' },
+      headers: { 'cache-control': 'public, max-age=0, must-revalidate, s-maxage=3600' },
     },
     '/en/guias/**': {
       headers: { 'cache-control': 'public, max-age=0, must-revalidate, s-maxage=86400' },
     },
     '/pt/guias': {
-      headers: { 'cache-control': 'public, max-age=0, must-revalidate, s-maxage=86400' },
+      headers: { 'cache-control': 'public, max-age=0, must-revalidate, s-maxage=3600' },
     },
     '/pt/guias/**': {
       headers: { 'cache-control': 'public, max-age=0, must-revalidate, s-maxage=86400' },

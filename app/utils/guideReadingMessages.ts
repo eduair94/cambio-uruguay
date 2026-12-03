@@ -9,6 +9,8 @@ export const guideReadingMessages = {
       inlineNext: 'Seguí con',
       topic: 'Ver todas las guías de {topic}',
       all: 'Explorar otras guías',
+      mostRead: 'Las guías más leídas este mes',
+      allGuides: 'Ver las {n} guías',
     },
   },
   en: {
@@ -21,6 +23,8 @@ export const guideReadingMessages = {
       inlineNext: 'Read next',
       topic: 'See all guides about {topic}',
       all: 'Explore more guides',
+      mostRead: 'The most-read guides this month',
+      allGuides: 'See all {n} guides',
     },
   },
   pt: {
@@ -33,6 +37,8 @@ export const guideReadingMessages = {
       inlineNext: 'Continue com',
       topic: 'Ver todos os guias sobre {topic}',
       all: 'Explorar outros guias',
+      mostRead: 'Os guias mais lidos do mês',
+      allGuides: 'Ver os {n} guias',
     },
   },
 }
