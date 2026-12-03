@@ -65,19 +65,28 @@
         <VCol cols="12" md="6">
           <h1 class="text-h5 font-weight-bold mb-2">{{ car.title }}</h1>
           <CarsCompareLink :car-key="car.key" />
-          <p class="text-h4 font-weight-bold mb-1">{{ formatCarPrice(car) }}</p>
-          <p v-if="carListedPriceNote(car)" class="text-body-2 mb-2" data-testid="car-listed-price">
-            {{ carListedPriceNote(car) }}
-          </p>
-          <p v-if="car.priceConverted" class="text-body-2 text-medium-emphasis">
-            ≈ {{ formatCarUsd(car.priceUsd) }} a la cotización del día
-          </p>
+          <!-- El precio es un grupo (cifra + sus notas) con el MISMO aire arriba y abajo: el
+               margen propio del <p class="text-h4"> (1rem) contra su mb-1 dejaba el triple de
+               hueco bajo «Comparar este auto» que sobre el aviso de moneda (owner, 2026-12-03). -->
+          <div class="d-flex flex-column ga-1 my-3" data-testid="car-price-block">
+            <p class="text-h4 font-weight-bold ma-0">{{ formatCarPrice(car) }}</p>
+            <p
+              v-if="carListedPriceNote(car)"
+              class="text-body-2 ma-0"
+              data-testid="car-listed-price"
+            >
+              {{ carListedPriceNote(car) }}
+            </p>
+            <p v-if="car.priceConverted" class="text-body-2 text-medium-emphasis ma-0">
+              ≈ {{ formatCarUsd(car.priceUsd) }} a la cotización del día
+            </p>
+          </div>
           <VAlert
             v-if="car.currencyInferred"
             type="info"
             variant="outlined"
             density="compact"
-            class="mb-2"
+            class="mb-3"
           >
             El aviso no dice la moneda: la dedujimos comparando con autos iguales.
           </VAlert>
