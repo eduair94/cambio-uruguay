@@ -55,6 +55,7 @@ const metres = (mm: number): string => (mm / 1000).toFixed(2).replace('.', ',')
 interface RowDefinition {
   id: string
   cell: (car: PublicCarListing) => CompareCell
+  note?: string
   /** Sin `best` la fila no tiene un mejor: una caja automática no es mejor que una manual. */
   best?: { prefer: 'min' | 'max'; value: (car: PublicCarListing) => number | null; label: string }
 }
@@ -116,10 +117,9 @@ export function carComparisonRows(
           id: 'monthly',
           cell: car => {
             const monthly = carMonthlyCost(car.ownership)
-            return monthly === null
-              ? null
-              : { value: `≈ ${formatCarUyu(monthly)}`, note: t('monthlyNote') }
+            return monthly === null ? null : `≈ ${formatCarUyu(monthly)}`
           },
+          note: t('monthlyNote'),
           best: { prefer: 'min', value: car => carMonthlyCost(car.ownership), label: t('bestLow') },
         },
         {
@@ -241,6 +241,7 @@ export function carComparisonRows(
       cells: cars.map(row.cell),
       best: row.best ? bestCompareIndexes(cars.map(row.best.value), row.best.prefer) : [],
       bestLabel: row.best?.label,
+      note: row.note,
     }))
   )
 }

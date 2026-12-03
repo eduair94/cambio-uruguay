@@ -25,6 +25,13 @@
   );
 }
 
+/* The dialog moves the focus to its title for screen readers; it is not a control, so it takes no ring.
+ * Outside the layer on purpose: the site's `[tabindex]:focus-visible` (critical.css) is unlayered and
+ * beat the layered rule, so every dialog opened from the keyboard drew a box around its title. */
+.cu-dialog-header h2:focus-visible {
+  outline: none;
+}
+
 @layer vuetify-overrides.cu-dialogs {
   .cu-dialog-tone {
     background: var(--cu-dialog-tone);
@@ -54,10 +61,6 @@
     line-height: 1.4;
     letter-spacing: normal;
     overflow-wrap: anywhere;
-  }
-  /* The dialog moves the focus to its title for screen readers; it is not a control. */
-  .cu-dialog-header h2:focus {
-    outline: none;
   }
 
   /* The body and the actions start on the header's vertical. */

@@ -588,7 +588,7 @@ const columns = computed(() =>
   overflow-wrap: anywhere;
 }
 /* La barra del sitio no está acá: el encabezado se pega al borde del panel. */
-.saved-compare-table {
+.saved-body > .saved-compare-table {
   --cmp-top: 0px;
 
   margin-top: 0;

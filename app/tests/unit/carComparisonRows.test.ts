@@ -93,6 +93,16 @@ describe('comparación de avisos de autos', () => {
     expect(row(rows, 'km').best).toEqual([0])
   })
 
+  it('la aclaración del costo por mes va una vez, en el rótulo', () => {
+    const ownership = { monthly: { soa12: 11_484 }, patente: { annualUyu: 1 } } as never
+    const monthly = row(
+      carComparisonRows(entries(car({ ownership }), car({ ownership })), t, 'distance'),
+      'monthly'
+    )
+    expect(monthly.note).toBe('monthlyNote')
+    expect(monthly.cells).toEqual(['≈ $ 11.484', '≈ $ 11.484'])
+  })
+
   it('no premia un precio con la moneda estimada ni una entrega', () => {
     for (const doubtful of [{ currencyInferred: true }, { flags: ['financing' as const] }])
       expect(

@@ -76,7 +76,10 @@
           </th>
         </tr>
         <tr v-for="row in group.rows" :key="row.key" class="cmp-row" role="row">
-          <th scope="row" class="cmp-label" role="rowheader">{{ row.label }}</th>
+          <th scope="row" class="cmp-label" role="rowheader">
+            {{ row.label }}
+            <small v-if="row.note" class="cmp-note">{{ row.note }}</small>
+          </th>
           <td
             v-for="(cell, index) in row.cells"
             :key="`${row.key}:${index}`"
