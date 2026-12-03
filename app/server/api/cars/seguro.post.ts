@@ -1,11 +1,13 @@
 // «¿Cuánto pagás de seguro?» (components/cars/InsuranceAnswer.vue). Anónimo como el buzón del sitio:
-// trampa para bots, límite por IP en memoria (no se guarda ninguna) y listas cerradas en cada campo.
-// Repetir la respuesta desde el mismo navegador la corrige, no suma otra.
+// trampa para bots, límite por IP en memoria (no se guarda ninguna), listas cerradas en cada campo y,
+// al final, la prueba de trabajo de la alerta sin cuenta (server/utils/botCheck.ts), que es la guarda
+// cara: una por envío. Repetir la respuesta desde el mismo navegador la corrige, no suma otra. Nunca se
+// guarda nada de la persona: `carInsuranceAnswerOf` arma la respuesta campo por campo.
 import { carInsuranceAnswerOf } from '../../../utils/carOwnership'
 import { CAR_DEPARTMENTS } from '../../../utils/cars'
 import { CarInsuranceAnswerModel } from '../../models/CarInsuranceAnswer'
 import { carContactRateOk } from '../../utils/carContacts'
-import { connectDb } from '../../utils/db'
+import { requireProofOfWork } from '../../utils/botCheck'
 
 const perMinute = new Map<string, { count: number; resetAt: number }>()
 const perDay = new Map<string, { count: number; resetAt: number }>()
@@ -23,7 +25,8 @@ export default defineEventHandler(async event => {
   if ('error' in answer)
     throw createError({ statusCode: 400, statusMessage: `Invalid answer: ${answer.error}` })
 
-  await connectDb()
+  // 403 `bot-check:<motivo>`: el formulario pide otra prueba y reintenta una vez. Deja la base conectada.
+  await requireProofOfWork(body.pow)
   await CarInsuranceAnswerModel.updateOne(
     { clientId: answer.clientId, marketSlug: answer.marketSlug, cover: answer.cover },
     { $set: answer },

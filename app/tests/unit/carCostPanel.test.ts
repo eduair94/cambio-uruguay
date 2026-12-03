@@ -281,6 +281,16 @@ describe('el desglose que abre el costo de una tarjeta', () => {
       own: { carKey: 'ml-a', annualUyu: 38_450 },
     })
   })
+
+  it('ofrece contar el seguro propio con un enlace al formulario de la ficha, sin cambiar la elección', async () => {
+    const host = await panel()
+    expect(received.NuxtLink).toMatchObject({
+      to: `${carsUtils.carPath('ml-a')}#${carOwnershipUtils.CAR_INSURANCE_ANSWER_ANCHOR}`,
+      'data-testid': 'car-cost-insurance-answer',
+    })
+    expect(host.textContent).toContain('¿Ya lo aseguraste? Contá cuánto pagás')
+    expect(preference.value).toBeNull()
+  })
 })
 
 describe('dónde va a estar el auto', () => {

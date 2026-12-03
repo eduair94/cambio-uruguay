@@ -11,12 +11,10 @@
 // Contesta { ok: true } a todo pedido válido, haya o no mandado el correo: no dice si una
 // dirección ya tenía alertas.
 import { randomBytes } from 'node:crypto'
-import { connectDb } from '../../utils/db'
 import { AlertModel } from '../../models/Alert'
-import { spendPow } from '../../models/PowSpend'
 import { isMailerConfigured, sendMail } from '../../utils/mailer'
 import { isValidEmail, normalizeEmail } from '../../utils/newsletter'
-import { powKey, powSecretFrom, verifySolution } from '../../utils/proofOfWork'
+import { requireProofOfWork } from '../../utils/botCheck'
 import {
   GUEST_ALERT_LIMITS,
   buildGuestAlertConfirmEmail,
@@ -58,18 +56,9 @@ export default defineEventHandler(async event => {
   const ip = getRequestIP(event, { xForwardedFor: true }) || 'unknown'
   if (!rateOk(ip, now)) throw createError({ statusCode: 429, statusMessage: 'Too many requests' })
 
-  const config = useRuntimeConfig()
-  const key = powKey(powSecretFrom(config))
-  if (!key) throw createError({ statusCode: 503, statusMessage: 'Bot check unavailable' })
-  const pow = body?.pow as { signature?: string } | undefined
-  const verdict = verifySolution(key, pow, now)
   // 403 con el motivo: el formulario pide un desafío nuevo y reintenta una vez.
-  if (verdict !== 'ok')
-    throw createError({ statusCode: 403, statusMessage: `bot-check:${verdict}` })
-
-  await connectDb()
-  if (!(await spendPow(String(pow?.signature))))
-    throw createError({ statusCode: 403, statusMessage: 'bot-check:reused' })
+  await requireProofOfWork(body?.pow, now)
+  const config = useRuntimeConfig()
 
   const lang = normalizeGuestLang(body?.locale)
   const uid = guestUid(email)

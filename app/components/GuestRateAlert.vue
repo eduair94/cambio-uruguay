@@ -78,12 +78,7 @@
 </template>
 
 <script setup lang="ts">
-import {
-  solveChallenge,
-  POW_MIN_AGE_MS,
-  type PowChallenge,
-  type PowSolution,
-} from '~/utils/proofOfWork'
+import { createPowSession, isBotCheckError, type PowChallenge } from '~/utils/proofOfWork'
 
 // La alerta sin cuenta de la tarjeta del final de la página (ReaderFollowUp). Del lado del servidor:
 // server/api/alerts/subscribe.post.ts (guardas) y server/utils/guestAlerts.ts (la regla).
@@ -127,35 +122,16 @@ onMounted(async () => {
   )
 })
 
-interface Proof {
-  solution: Promise<PowSolution | null>
-  fetchedAt: number
-}
-let proof: Proof | null = null
 const abort = new AbortController()
 onBeforeUnmount(() => abort.abort())
-
-function newProof(): Proof {
-  const fetchedAt = Date.now()
-  const solution = $fetch<PowChallenge>('/api/pow/challenge')
-    .then(challenge => solveChallenge(challenge, abort.signal))
-    .catch(() => null)
-  return { solution, fetchedAt }
-}
+const pow = createPowSession(() => $fetch<PowChallenge>('/api/pow/challenge'), abort.signal)
 
 function prepare() {
-  if (!proof && state.value === 'idle') proof = newProof()
+  if (state.value === 'idle') pow.prepare()
 }
 
-const sleep = (ms: number) => new Promise(resolve => setTimeout(resolve, ms))
-
-async function post(current: Proof) {
-  const pow = await current.solution
-  if (!pow) throw Object.assign(new Error('no proof'), { statusMessage: 'bot-check:unsolved' })
-  // El servidor rechaza una prueba más nueva que POW_MIN_AGE_MS: con margen por el reloj.
-  const wait = current.fetchedAt + POW_MIN_AGE_MS + 300 - Date.now()
-  if (wait > 0) await sleep(wait)
-  return $fetch('/api/alerts/subscribe', {
+const post = (solution: unknown) =>
+  $fetch('/api/alerts/subscribe', {
     method: 'POST',
     body: {
       email: email.value,
@@ -164,13 +140,9 @@ async function post(current: Proof) {
       target: Number(target.value),
       locale: locale.value,
       website: website.value,
-      pow,
+      pow: solution,
     },
   })
-}
-
-const isBotCheck = (error: unknown) =>
-  String((error as { statusMessage?: string })?.statusMessage ?? '').startsWith('bot-check')
 
 async function submit() {
   if (state.value !== 'idle') return
@@ -188,29 +160,21 @@ async function submit() {
   const analytics = { currency: currency.value, intent: intent.value, content_path: route.path }
   track('guest_alert_submit', analytics)
   try {
-    // No `prepare()`: ya no está en `idle`, y un envío sin foco previo (autocompletar + Enter)
-    // se quedaba sin prueba.
-    proof ??= newProof()
-    try {
-      await post(proof)
-    } catch (error) {
-      // Una prueba vencida o ya usada (la página quedó abierta) se pide de nuevo, una vez.
-      if (!isBotCheck(error)) throw error
-      proof = newProof()
-      await post(proof)
-    }
+    // `send` y no `prepare()`: ya no está en `idle`, y un envío sin foco previo (autocompletar +
+    // Enter) se quedaba sin prueba. Una prueba vencida o ya usada se pide de nuevo, una vez.
+    await pow.send(post)
     state.value = 'sent'
     // Pedido aceptado, no alerta activa: se activa desde el correo.
     track('guest_alert_requested', analytics)
   } catch (error) {
     const status = (error as { statusCode?: number })?.statusCode
-    errorText.value = isBotCheck(error)
+    errorText.value = isBotCheckError(error)
       ? t('readerFollowUp.errorCheck')
       : status === 400
         ? t('readerFollowUp.errorInvalid')
         : t('readerFollowUp.errorBusy')
     track('guest_alert_error', { ...analytics, status: status ?? 0 })
-    proof = null
+    pow.reset()
     state.value = 'idle'
   }
 }
