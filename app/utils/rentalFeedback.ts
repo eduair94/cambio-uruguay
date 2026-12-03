@@ -157,6 +157,11 @@ export const SURVEY_QUESTIONS: SurveyQuestion[] = [
       { value: 'alertas', label: 'Las alertas (cuándo y cuántas llegan)' },
       { value: 'precios', label: 'Que el precio total sea más claro' },
       { value: 'velocidad', label: 'Que cargue más rápido' },
+      // Added after a tester said the page shows too many options at once and that Google
+      // sign-in failed: the survey had nowhere to record either. Additive, so SURVEY_VERSION (the
+      // key an alert's answer is upserted on) stays.
+      { value: 'simple', label: 'Que sea más simple (menos opciones a la vista)' },
+      { value: 'cuenta', label: 'Iniciar sesión y la cuenta' },
       { value: 'otro', label: 'Otra cosa' },
     ],
   },
