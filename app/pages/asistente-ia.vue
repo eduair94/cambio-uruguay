@@ -42,9 +42,7 @@
     <ClientOnly>
       <AssistantChat class="mb-8" :initial-prompt="initialPrompt" :source-topic="sourceTopic" />
       <template #fallback>
-        <VCard variant="flat" class="pa-6 mb-8 text-center text-medium-emphasis">
-          Cargando el asistente…
-        </VCard>
+        <LoadingState variant="block" class="mb-8" label="Cargando el asistente…" />
       </template>
     </ClientOnly>
 

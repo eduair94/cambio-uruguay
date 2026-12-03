@@ -130,10 +130,12 @@
 
       <ClientOnly>
         <template #default>
-          <VCard v-if="radarPending" variant="flat" class="ladder pa-6 d-flex align-center">
-            <VProgressCircular indeterminate size="22" width="2" color="primary" class="mr-3" />
-            <span class="text-body-2 text-medium-emphasis">Leyendo los reportes…</span>
-          </VCard>
+          <LoadingState
+            v-if="radarPending"
+            variant="skeleton"
+            type="article@3"
+            label="Leyendo los reportes…"
+          />
 
           <template v-else-if="radar.length">
             <div class="radar">
@@ -205,9 +207,7 @@
           </template>
         </template>
         <template #fallback>
-          <VCard variant="flat" class="ladder pa-6">
-            <span class="text-body-2 text-medium-emphasis">Cargando los reportes…</span>
-          </VCard>
+          <LoadingState variant="skeleton" type="article@3" label="Cargando los reportes…" />
         </template>
       </ClientOnly>
     </section>

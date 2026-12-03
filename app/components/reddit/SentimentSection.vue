@@ -14,10 +14,7 @@
 
     <ClientOnly>
       <template #default>
-        <VCard v-if="pending" variant="flat" class="reddit-placeholder pa-6 d-flex align-center">
-          <VProgressCircular indeterminate size="22" width="2" color="primary" class="mr-3" />
-          <span class="text-body-2 text-medium-emphasis">Leyendo Reddit…</span>
-        </VCard>
+        <LoadingState v-if="pending" variant="skeleton" type="article@2" label="Leyendo Reddit…" />
 
         <template v-else-if="judgedEntities.length">
           <div class="reddit-grid">
@@ -112,9 +109,7 @@
         </VCard>
       </template>
       <template #fallback>
-        <VCard variant="flat" class="reddit-placeholder pa-6">
-          <span class="text-body-2 text-medium-emphasis">Cargando opiniones…</span>
-        </VCard>
+        <LoadingState variant="skeleton" type="article@2" label="Cargando opiniones…" />
       </template>
     </ClientOnly>
   </section>

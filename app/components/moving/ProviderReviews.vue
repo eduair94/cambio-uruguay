@@ -14,7 +14,7 @@
         <span lang="es">{{ reference.label }}</span>
       </p>
       <template v-if="reference.live">
-        <p v-if="loading[reference.key]" role="status" class="review-note">{{ c.loading }}</p>
+        <LoadingState v-if="loading[reference.key]" :label="c.loading" />
         <template v-else-if="results[reference.key]?.status === 'ok'">
           <p class="review-score">
             <strong>{{ number(results[reference.key]!.rating!, 1) }} / 5</strong>

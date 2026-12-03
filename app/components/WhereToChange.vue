@@ -70,10 +70,7 @@
             </VRow>
 
             <!-- Loading the live rates -->
-            <div v-if="loadingRates" class="text-center py-8">
-              <VProgressCircular indeterminate color="primary" size="48" class="mb-4" />
-              <p class="text-body-2 text-grey-lighten-1">{{ t('loading') }}...</p>
-            </div>
+            <LoadingState v-if="loadingRates" variant="block" :label="`${t('loading')}…`" />
 
             <!-- No data for this currency -->
             <VAlert
@@ -146,16 +143,7 @@
               <!-- AI prose recommendation (client-only, never blocks SSR) -->
               <ClientOnly>
                 <VDivider class="my-4" />
-                <div v-if="aiPending" class="d-flex align-center text-grey-lighten-1">
-                  <VProgressCircular
-                    indeterminate
-                    color="primary"
-                    size="20"
-                    width="2"
-                    class="mr-2"
-                  />
-                  <span class="text-body-2">{{ t('whereToChange.aiLoading') }}</span>
-                </div>
+                <LoadingState v-if="aiPending" :label="t('whereToChange.aiLoading')" />
                 <div v-else-if="renderedRecommendation" class="wtc-ai" data-testid="wtc-ai">
                   <div class="d-flex align-center mb-2">
                     <VIcon size="small" color="primary" class="mr-1">mdi-creation</VIcon>

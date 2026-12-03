@@ -9,9 +9,7 @@
         {{ t('historical.prediction.disclaimer') }}
       </v-alert>
 
-      <div v-if="pending" class="text-center py-6">
-        <v-progress-circular indeterminate color="primary" size="40" />
-      </div>
+      <LoadingState v-if="pending" variant="block" :label="`${t('cargando')}…`" />
 
       <template v-else>
         <div v-if="!error && data?.ai" class="mb-4">

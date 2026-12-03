@@ -88,7 +88,7 @@
       <p v-if="allocation > 0 && allocation <= 100" class="rental-comparison__meta">
         {{ t('incomeNote', { extra: money(extraCosts) }) }}
       </p>
-      <p v-if="contextLoading" role="status">{{ t('loading') }}</p>
+      <LoadingState v-if="contextLoading" :label="t('loading')" />
       <div v-else-if="contextError" class="rental-comparison__notice">
         <p>{{ t('failed') }}</p>
         <VBtn variant="text" color="primary" @click="refreshContext()">

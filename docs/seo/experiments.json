@@ -4676,6 +4676,22 @@
         "los sueldos le ganan a la inflacion"
       ],
       "hypothesis": "Pagina nueva. La pregunta <<los sueldos le ganan a la inflacion?>> no tenia pagina en el sitio: la encontro la tarea de respuestas en X, que descarto una nota de El Pais sobre la caida del poder de compra porque no habia a donde mandar al lector. Responde con el Indice de Salario Real del INE (general, privado y publico, base julio 2008 = 100) y el nominal, leidos de sus planillas todos los dias por el job currency-salario-real: la variacion de doce meses con la inflacion implicita de los mismos meses, de modo que las tres cifras cierran entre si; el maximo desde 1996, el promedio contra 2019 y la tabla anio por anio. El titulo y la descripcion llevan la cifra viva. La apuesta es que el INE publica el indice como planilla y los medios lo citan un dia al mes: nadie mantiene la serie legible con privado y publico al lado. Se mide en clics a la ruta por las consultas declaradas; el enlace entrante nace en /cuanto-me-tienen-que-pagar-uruguay (boton de seguir leyendo), que no se declara porque no se toco su titulo, descripcion ni cuerpo."
+    },
+    {
+      "id": "descuentos-ficha-de-marca-y-pagina-por-local",
+      "shippedOn": "2026-12-03",
+      "routes": [
+        "/descuentos-con-tarjeta-uruguay/marca/",
+        "/descuentos-con-tarjeta-uruguay/local/"
+      ],
+      "queries": [
+        "descuentos farmashop tarjeta",
+        "descuento itau farmacia",
+        "que tarjeta tiene descuento en",
+        "descuentos con tarjeta cerca de mi",
+        "beneficios brou restaurantes"
+      ],
+      "hypothesis": "La ficha de marca cambia de contenido y de titulo, y nace una pagina por local. Antes la ficha decia que bancos descuentan pero no que es el comercio: el dueño lo planteo como la pregunta que traba la decision (si no conozco el local, como se si me conviene el descuento). Ahora cada ficha dice que es el comercio (job currency-bankos-brands: Gemini con busqueda de Google, publicado solo si las fuentes nombran a la marca), con fotos de su propio sitio y atribucion, la tabla de tarjetas con el texto exacto de cada emisor, los locales en el mapa y comercios parecidos; el titulo pasa a llevar el beneficio textual mas corto que entra (Farmashop: 20% de descuento con Itau) y el JSON-LD el tipo de negocio de schema.org segun el rubro, sin aggregateRating porque Bankos no da cantidad de reseñas. La pagina por local se indexa solo cuando su marca tiene resumen aceptado y hay direccion; la misma funcion decide robots y sitemap. El hub y las paginas de banco y rubro no se declaran: el hub tiene ventana abierta (fila del 20/11) y en banco y rubro el cambio es de interfaz (tabla con filtros), no de lo que el buscador lee arriba. En los locales el antes es cero; en las fichas se mide la porcion de clics a 28 dias."
     }
   ]
 }

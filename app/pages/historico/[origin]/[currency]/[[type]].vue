@@ -323,12 +323,12 @@
     </v-row>
 
     <!-- Loading State -->
-    <v-row v-if="loading">
-      <v-col cols="12" class="text-center">
-        <v-progress-circular indeterminate color="primary" size="64" />
-        <p class="mt-4 text-h6">{{ $t('cargandoDatosHistoricos') }}</p>
-      </v-col>
-    </v-row>
+    <LoadingState
+      v-if="loading"
+      variant="block"
+      min-height="240px"
+      :label="$t('cargandoDatosHistoricos')"
+    />
 
     <!-- Error State -->
     <v-row v-else-if="error">

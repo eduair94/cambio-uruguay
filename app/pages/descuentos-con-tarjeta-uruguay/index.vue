@@ -76,42 +76,55 @@
              inválido — un lector lo ignora y axe lo marca. Verificado en el HTML servido antes de
              agregarlo. Y con el rol viene el teclado: Enter y Espacio tienen que alternar, porque
              un <span> no lo hace solo. -->
-        <div
-          v-for="(bank, i) in banks"
-          :key="bank.id"
-          class="mb-2"
-          :data-tour="i === 0 ? 'cards' : undefined"
+        <!-- In full screen this block moves into the «Tarjetas» sheet over the map (the same
+             elements, so state and focus survive) and comes back when the sheet closes. `to`
+             changes together with `disabled` on purpose: Vue resolves a Teleport target once, at
+             mount, and the sheet's mount point does not exist yet then; a new `to` makes Vue
+             look it up again. -->
+        <Teleport
+          defer
+          :to="fsSheet === 'cards' ? '#fs-sheet-cards' : 'body'"
+          :disabled="fsSheet !== 'cards'"
         >
-          <!-- Two columns: the issuer, and its cards wrapping inside their own column. At 320 px
+          <div class="card-picker">
+            <div
+              v-for="(bank, i) in banks"
+              :key="bank.id"
+              class="mb-2"
+              :data-tour="i === 0 ? 'cards' : undefined"
+            >
+              <!-- Two columns: the issuer, and its cards wrapping inside their own column. At 320 px
                a second card used to drop under the bank's name. -->
-          <div class="bank-row" role="group" :aria-label="`Tarjetas de ${bank.name}`">
-            <span class="bank-row__name text-caption font-weight-medium">
-              <span class="bank-dot" :style="{ background: bank.color }" aria-hidden="true" />
-              {{ bank.name }}
-            </span>
-            <span class="bank-row__cards">
-              <v-chip
-                v-for="card in cardsByBank[bank.id]"
-                :key="card.id"
-                size="small"
-                class="card-chip"
-                :variant="selected.has(card.id) ? 'flat' : 'outlined'"
-                :color="selected.has(card.id) ? 'primary' : undefined"
-                role="button"
-                :aria-pressed="selected.has(card.id)"
-                :aria-label="`${bank.name} ${cardKindLabel(bank, card)}`"
-                @click="toggleCard(card.id)"
-                @keydown.enter.prevent="toggleCard(card.id)"
-                @keydown.space.prevent="toggleCard(card.id)"
-              >
-                <v-icon start size="x-small" aria-hidden="true">{{
-                  card.type === 'credit' ? 'mdi-credit-card' : 'mdi-card-bulleted-outline'
-                }}</v-icon>
-                {{ cardKindLabel(bank, card) }}
-              </v-chip>
-            </span>
+              <div class="bank-row" role="group" :aria-label="`Tarjetas de ${bank.name}`">
+                <span class="bank-row__name text-caption font-weight-medium">
+                  <span class="bank-dot" :style="{ background: bank.color }" aria-hidden="true" />
+                  {{ bank.name }}
+                </span>
+                <span class="bank-row__cards">
+                  <v-chip
+                    v-for="card in cardsByBank[bank.id]"
+                    :key="card.id"
+                    size="small"
+                    class="card-chip"
+                    :variant="selected.has(card.id) ? 'flat' : 'outlined'"
+                    :color="selected.has(card.id) ? 'primary' : undefined"
+                    role="button"
+                    :aria-pressed="selected.has(card.id)"
+                    :aria-label="`${bank.name} ${cardKindLabel(bank, card)}`"
+                    @click="toggleCard(card.id)"
+                    @keydown.enter.prevent="toggleCard(card.id)"
+                    @keydown.space.prevent="toggleCard(card.id)"
+                  >
+                    <v-icon start size="x-small" aria-hidden="true">{{
+                      card.type === 'credit' ? 'mdi-credit-card' : 'mdi-card-bulleted-outline'
+                    }}</v-icon>
+                    {{ cardKindLabel(bank, card) }}
+                  </v-chip>
+                </span>
+              </div>
+            </div>
           </div>
-        </div>
+        </Teleport>
         <!-- Las acciones del selector, apiladas a ancho completo con el mismo aire entre sí.
              La primera dice qué cambió al tocar una tarjeta: el mapa y la lista quedan debajo de
              diez filas de bancos, y en Clarity (noviembre 2026) hubo quien tocó «Crédito» tres
@@ -173,120 +186,162 @@
 
     <template v-if="selectedBankIds.length">
       <!-- Controls. The anchor of «Ver en el mapa» in the card selector. -->
-      <v-row id="resultados-descuentos" dense class="mb-2 results-anchor" tabindex="-1">
-        <v-col cols="12" sm="6" md="4">
-          <v-text-field
-            v-model="search"
-            label="Buscar comercio"
-            density="compact"
-            variant="outlined"
-            hide-details
-            clearable
-            prepend-inner-icon="mdi-magnify"
-          />
-        </v-col>
-        <v-col cols="12" sm="6" md="3">
-          <v-select
-            v-model="category"
-            :items="categoryItems"
-            label="Categoría"
-            density="compact"
-            variant="outlined"
-            hide-details
-          />
-        </v-col>
-        <v-col cols="6" sm="6" md="2">
-          <v-select
-            v-model="sortBy"
-            :items="sortItems"
-            label="Ordenar"
-            density="compact"
-            variant="outlined"
-            hide-details
-          />
-        </v-col>
-        <v-col cols="6" sm="6" md="3" class="d-flex align-center">
-          <v-btn color="primary" :loading="locating" block @click="locate">
-            <v-icon start>mdi-crosshairs-gps</v-icon>Cerca mío
-          </v-btn>
-        </v-col>
-      </v-row>
-
-      <!-- Quick filters: what applies TODAY, and your own shortlist -->
-      <v-row dense class="mb-1" data-tour="filters">
-        <v-col cols="12" class="d-flex flex-wrap align-center ga-2">
-          <v-chip
-            size="small"
-            :variant="onlyToday ? 'flat' : 'outlined'"
-            :color="onlyToday ? 'primary' : undefined"
-            prepend-icon="mdi-calendar-today"
-            @click="onlyToday = !onlyToday"
-          >
-            Hoy ({{ todayLabel }})
-          </v-chip>
-          <v-chip
-            size="small"
-            :variant="onlyFavorites ? 'flat' : 'outlined'"
-            :color="onlyFavorites ? 'amber-darken-2' : undefined"
-            prepend-icon="mdi-star"
-            @click="onlyFavorites = !onlyFavorites"
-          >
-            Mis favoritos ({{ favoritesStore.favorites.length }})
-          </v-chip>
-          <v-chip
-            size="small"
-            :variant="onlyTopRated ? 'flat' : 'outlined'"
-            :color="onlyTopRated ? 'primary' : undefined"
-            prepend-icon="mdi-thumb-up-outline"
-            @click="onlyTopRated = !onlyTopRated"
-          >
-            Mejor puntuados
-          </v-chip>
-          <span class="text-caption text-medium-emphasis">
-            {{ todayCount }} descuentos aplican hoy
-          </span>
-        </v-col>
-      </v-row>
-
-      <v-row v-if="userLocation" dense class="mb-1">
-        <v-col cols="12" md="6" class="d-flex align-center">
-          <span class="text-caption mr-2">Radio: {{ radiusKm }} km</span>
-          <VSlider
-            v-model="radiusKm"
-            :min="1"
-            :max="30"
-            :step="1"
-            hide-details
-            density="compact"
-            aria-label="Radio en km"
-          />
-        </v-col>
-      </v-row>
-
-      <v-alert
-        v-if="geoError"
-        variant="flat"
-        type="warning"
-        density="compact"
-        class="mb-2"
-        closable
-        @click:close="geoError = ''"
+      <div id="resultados-descuentos" class="results-anchor" tabindex="-1" />
+      <Teleport
+        defer
+        :to="fsSheet === 'filters' ? '#fs-sheet-filters' : 'body'"
+        :disabled="fsSheet !== 'filters'"
       >
-        {{ geoError }}
-      </v-alert>
+        <div class="filters-block">
+          <v-row dense class="mb-2">
+            <v-col cols="12" md="6">
+              <!-- One box for every way people look: a name, a rubro, or what they want to buy
+               ("hamburguesa", "lentes"). Accents never matter. -->
+              <v-text-field
+                v-model="search"
+                label="Buscar comercio, rubro o producto"
+                density="compact"
+                variant="outlined"
+                hide-details
+                clearable
+                prepend-inner-icon="mdi-magnify"
+              />
+            </v-col>
+            <v-col cols="6" md="3">
+              <v-select
+                v-model="sortBy"
+                :items="sortItems"
+                label="Ordenar"
+                density="compact"
+                variant="outlined"
+                hide-details
+              />
+            </v-col>
+            <v-col cols="6" md="3" class="d-flex align-center">
+              <v-btn
+                color="primary"
+                :loading="locating"
+                block
+                class="text-none"
+                prepend-icon="mdi-crosshairs-gps"
+                @click="locate"
+              >
+                Cerca mío
+              </v-btn>
+            </v-col>
+          </v-row>
+
+          <!-- Rubros as chips with their count: a select hid 17 options behind a tap, and the count
+           tells at a glance where the cards are worth something. The 7 biggest show first. -->
+          <div class="rubro-chips mb-2" role="group" aria-label="Rubro">
+            <v-chip
+              v-for="c in visibleCategoryChips"
+              :key="c.value"
+              size="small"
+              :variant="category === c.value ? 'flat' : 'outlined'"
+              :color="category === c.value ? 'primary' : undefined"
+              :prepend-icon="c.icon"
+              role="button"
+              :aria-pressed="category === c.value"
+              @click="category = category === c.value ? '__all__' : c.value"
+              @keydown.enter.prevent="category = category === c.value ? '__all__' : c.value"
+              @keydown.space.prevent="category = category === c.value ? '__all__' : c.value"
+            >
+              {{ c.title }}<span class="rubro-chips__count">{{ fmt(c.count) }}</span>
+            </v-chip>
+            <v-chip
+              v-if="categoryChips.length > CATEGORY_CHIPS_FIRST"
+              size="small"
+              variant="text"
+              class="text-none"
+              :append-icon="showAllCategories ? 'mdi-chevron-up' : 'mdi-chevron-down'"
+              @click="showAllCategories = !showAllCategories"
+            >
+              {{
+                showAllCategories
+                  ? 'Menos rubros'
+                  : `Más rubros (${categoryChips.length - CATEGORY_CHIPS_FIRST})`
+              }}
+            </v-chip>
+          </div>
+
+          <!-- Quick filters: what applies TODAY, and your own shortlist -->
+          <v-row dense class="mb-1" data-tour="filters">
+            <v-col cols="12" class="d-flex flex-wrap align-center ga-2">
+              <v-chip
+                size="small"
+                :variant="onlyToday ? 'flat' : 'outlined'"
+                :color="onlyToday ? 'primary' : undefined"
+                prepend-icon="mdi-calendar-today"
+                @click="onlyToday = !onlyToday"
+              >
+                Hoy ({{ todayLabel }})
+              </v-chip>
+              <v-chip
+                size="small"
+                :variant="onlyFavorites ? 'flat' : 'outlined'"
+                :color="onlyFavorites ? 'amber-darken-2' : undefined"
+                prepend-icon="mdi-star"
+                @click="onlyFavorites = !onlyFavorites"
+              >
+                Mis favoritos ({{ favoritesStore.favorites.length }})
+              </v-chip>
+              <v-chip
+                size="small"
+                :variant="onlyTopRated ? 'flat' : 'outlined'"
+                :color="onlyTopRated ? 'primary' : undefined"
+                prepend-icon="mdi-thumb-up-outline"
+                @click="onlyTopRated = !onlyTopRated"
+              >
+                Mejor puntuados
+              </v-chip>
+            </v-col>
+          </v-row>
+
+          <v-row v-if="userLocation" dense class="mb-1">
+            <v-col cols="12" md="6" class="d-flex align-center">
+              <span class="text-caption mr-2">Radio: {{ radiusKm }} km</span>
+              <VSlider
+                v-model="radiusKm"
+                :min="1"
+                :max="30"
+                :step="1"
+                hide-details
+                density="compact"
+                aria-label="Radio en km"
+              />
+            </v-col>
+          </v-row>
+
+          <v-alert
+            v-if="geoError"
+            variant="flat"
+            type="warning"
+            density="compact"
+            class="mb-2"
+            closable
+            @click:close="geoError = ''"
+          >
+            {{ geoError }}
+          </v-alert>
+        </div>
+      </Teleport>
 
       <!-- Source / counts -->
-      <div class="d-flex flex-wrap align-center ga-2 mb-2 text-caption text-medium-emphasis">
-        <v-chip size="x-small" :color="sourceColor" variant="tonal">
-          <v-icon start size="x-small">{{ sourceIcon }}</v-icon
-          >{{ sourceLabel }}
-        </v-chip>
-        <span v-if="pending">Cargando descuentos…</span>
-        <span v-else
-          >{{ filtered.length }} de {{ items.length }} comercios · {{ brandsCount }} marcas</span
-        >
-        <span v-if="generatedAt">· actualizado {{ formatDate(generatedAt) }}</span>
-      </div>
+      <LoadingState v-if="pending" label="Cargando descuentos" class="mb-2" />
+      <p v-else class="results-status text-caption text-medium-emphasis mb-3">
+        <span class="results-status__line">
+          <span class="results-status__dot" :class="`text-${sourceColor}`" aria-hidden="true" />{{
+            sourceLabel
+          }}<template v-if="generatedAt"
+            >&nbsp;· actualizado {{ formatDate(generatedAt) }}</template
+          >
+        </span>
+        <span class="results-status__line">
+          {{ fmt(filtered.length) }} de {{ fmt(items.length) }} comercios&nbsp;·
+          {{ fmt(brandsCount) }} marcas&nbsp;· {{ fmt(todayCount) }} aplican hoy
+        </span>
+      </p>
 
       <!-- En el celular, mapa O lista (la lista con scroll propio dentro de la página era otra
            trampa de scroll, debajo del mapa de 70vh). Desde md, los dos lado a lado. Se oculta
@@ -323,111 +378,232 @@
             fit-to-markers
             :height="mapHeight"
             @marker-click="onMarkerClick"
-          />
+            @fullscreen-change="onFullscreenChange"
+          >
+            <template #fullscreen>
+              <v-card class="fs-bar" elevation="8" rounded="lg">
+                <v-btn
+                  stacked
+                  size="small"
+                  variant="text"
+                  class="text-none"
+                  prepend-icon="mdi-credit-card-multiple-outline"
+                  :aria-pressed="fsSheet === 'cards'"
+                  @click="fsSheet = 'cards'"
+                >
+                  Tarjetas ({{ selectedCards.length }})
+                </v-btn>
+                <v-btn
+                  stacked
+                  size="small"
+                  variant="text"
+                  class="text-none"
+                  :aria-pressed="fsSheet === 'filters'"
+                  @click="fsSheet = 'filters'"
+                >
+                  <template #prepend>
+                    <v-badge
+                      :model-value="activeFilterCount > 0"
+                      :content="activeFilterCount"
+                      color="primary"
+                    >
+                      <v-icon>mdi-magnify</v-icon>
+                    </v-badge>
+                  </template>
+                  Buscar
+                </v-btn>
+                <v-btn
+                  stacked
+                  size="small"
+                  class="text-none"
+                  color="primary"
+                  variant="flat"
+                  prepend-icon="mdi-format-list-bulleted"
+                  :aria-pressed="fsSheet === 'list'"
+                  @click="fsSheet = 'list'"
+                >
+                  Lista ({{ fmt(filtered.length) }})
+                </v-btn>
+              </v-card>
+            </template>
+          </LocationsMap>
+          <!-- The sheets render eagerly so their mount points exist before a block moves in. -->
+          <v-bottom-sheet
+            :model-value="fsSheet !== null"
+            eager
+            inset
+            scrollable
+            max-height="85svh"
+            @update:model-value="v => !v && (fsSheet = null)"
+          >
+            <v-card class="fs-sheet">
+              <v-card-item>
+                <v-card-title class="text-subtitle-1 font-weight-medium">
+                  {{ fsSheetTitle }}
+                </v-card-title>
+                <template #append>
+                  <v-btn
+                    icon="mdi-close"
+                    variant="text"
+                    aria-label="Volver al mapa"
+                    @click="fsSheet = null"
+                  />
+                </template>
+              </v-card-item>
+              <v-card-text class="fs-sheet__body">
+                <div v-show="fsSheet === 'cards'" id="fs-sheet-cards" />
+                <div v-show="fsSheet === 'filters'" id="fs-sheet-filters" />
+                <div v-show="fsSheet === 'list'" id="fs-sheet-list" />
+              </v-card-text>
+              <v-card-actions v-if="fsSheet !== 'list'">
+                <v-btn
+                  block
+                  color="primary"
+                  variant="flat"
+                  class="text-none"
+                  @click="fsSheet = null"
+                >
+                  Ver {{ fmt(filtered.length) }} en el mapa
+                </v-btn>
+              </v-card-actions>
+            </v-card>
+          </v-bottom-sheet>
         </v-col>
         <v-col cols="12" md="4" :class="mobileView === 'list' ? undefined : 'd-none d-md-block'">
-          <v-card variant="outlined" class="ranked-panel">
-            <v-card-title class="text-subtitle-1">
-              {{ userLocation ? 'Más cercanos' : 'Comercios con descuento' }}
-            </v-card-title>
-            <v-card-text v-if="pending" class="text-center py-8">
-              <v-progress-circular indeterminate color="primary" />
-            </v-card-text>
-            <v-card-text v-else-if="!filtered.length">
-              Ningún comercio coincide con el filtro.
-            </v-card-text>
-            <!-- With the visitor's position the list is "Más cercanos", in distance order: masked
+          <Teleport
+            defer
+            :to="fsSheet === 'list' ? '#fs-sheet-list' : 'body'"
+            :disabled="fsSheet !== 'list'"
+          >
+            <v-card
+              variant="outlined"
+              class="ranked-panel"
+              :class="{ 'ranked-panel--sheet': fsSheet === 'list' }"
+            >
+              <v-card-title class="text-subtitle-1">
+                {{ userLocation ? 'Más cercanos' : 'Comercios con descuento' }}
+              </v-card-title>
+              <v-card-text v-if="pending">
+                <LoadingState
+                  variant="skeleton"
+                  type="list-item-three-line@4"
+                  label="Cargando comercios"
+                />
+              </v-card-text>
+              <v-card-text v-else-if="!filtered.length">
+                Ningún comercio coincide con el filtro.
+              </v-card-text>
+              <!-- With the visitor's position the list is "Más cercanos", in distance order: masked
                  for Microsoft Clarity. Clarity reads the mask once, when it first sees an element,
                  so the key gives the masked list an element of its own. -->
-            <v-card-text
-              v-else
-              :key="userLocation ? 'cercanos' : 'todos'"
-              class="pa-0 comercios-lista"
-              :data-clarity-mask="userLocation ? 'true' : undefined"
-            >
-              <v-list density="compact" lines="two">
-                <v-list-item
-                  v-for="item in visibleList"
-                  :key="item.locationId"
-                  :active="item.locationId === highlightId"
-                  @click="focus(item.locationId)"
-                >
-                  <template #append>
-                    <v-btn
-                      :icon="favoritesStore.has(item.locationId) ? 'mdi-star' : 'mdi-star-outline'"
-                      :color="favoritesStore.has(item.locationId) ? 'amber-darken-2' : undefined"
-                      variant="text"
-                      size="small"
-                      :aria-label="
-                        favoritesStore.has(item.locationId)
-                          ? `Quitar ${item.brandName} de favoritos`
-                          : `Guardar ${item.brandName} en favoritos`
-                      "
-                      @click.stop="favoritesStore.toggle(item.locationId)"
-                    />
-                  </template>
-                  <!-- Name, rating and issuers on one line that wraps: the issuer chip used to sit
-                       alone on a second line with the whole row's width free beside the name. -->
-                  <v-list-item-title class="comercio-title d-flex align-center flex-wrap ga-1">
-                    <span class="comercio-name">{{ item.brandName }}</span>
-                    <span
-                      v-if="item.rating >= 4.5"
-                      class="text-amber"
-                      role="img"
-                      aria-label="Mejor puntuado"
-                      >★</span
-                    >
-                    <v-chip
-                      v-for="b in item.banks"
-                      :key="b.bankId"
-                      size="x-small"
-                      label
-                      :style="{ background: b.color, color: readableText(b.color) }"
-                      >{{ b.bankName }}</v-chip
-                    >
-                    <span
-                      v-if="item.distanceKm != null"
-                      class="text-caption text-medium-emphasis cu-trail"
-                    >
-                      {{ item.distanceKm.toFixed(1) }} km
-                    </span>
-                  </v-list-item-title>
-                  <div class="text-caption text-medium-emphasis mt-1">{{ bestDiscount(item) }}</div>
-                  <div v-if="dayNote(item)" class="text-caption mt-1">
-                    <v-icon size="x-small" class="mr-1">mdi-calendar-clock</v-icon
-                    >{{ dayNote(item) }}
-                  </div>
-                  <div v-if="mpCapNote(item)" class="text-caption mt-1 mp-cap">
-                    <v-icon size="x-small" class="mr-1">mdi-gauge</v-icon>{{ mpCapNote(item) }}
-                  </div>
-                  <div v-if="mpWarnNote(item)" class="text-caption mt-1 mp-warn">
-                    <v-icon size="x-small" class="mr-1">mdi-alert-outline</v-icon
-                    >{{ mpWarnNote(item) }}
-                  </div>
-                  <div
-                    v-if="item.otherBanks?.length"
-                    class="text-caption mt-1 d-flex flex-wrap align-center ga-1"
+              <v-card-text
+                v-else
+                :key="userLocation ? 'cercanos' : 'todos'"
+                class="pa-0 comercios-lista"
+                :data-clarity-mask="userLocation ? 'true' : undefined"
+              >
+                <v-list density="compact" lines="two">
+                  <v-list-item
+                    v-for="item in visibleList"
+                    :key="item.locationId"
+                    :active="item.locationId === highlightId"
+                    @click="focus(item.locationId)"
                   >
-                    <span class="text-medium-emphasis">También con:</span>
-                    <v-chip
-                      v-for="ob in item.otherBanks.slice(0, 3)"
-                      :key="ob.bankId"
-                      size="x-small"
-                      variant="outlined"
-                      @click.stop="selectBank(ob.bankId)"
+                    <template #append>
+                      <v-btn
+                        :icon="
+                          favoritesStore.has(item.locationId) ? 'mdi-star' : 'mdi-star-outline'
+                        "
+                        :color="favoritesStore.has(item.locationId) ? 'amber-darken-2' : undefined"
+                        variant="text"
+                        size="small"
+                        :aria-label="
+                          favoritesStore.has(item.locationId)
+                            ? `Quitar ${item.brandName} de favoritos`
+                            : `Guardar ${item.brandName} en favoritos`
+                        "
+                        @click.stop="favoritesStore.toggle(item.locationId)"
+                      />
+                    </template>
+                    <!-- Name, rating and issuers on one line that wraps: the issuer chip used to sit
+                       alone on a second line with the whole row's width free beside the name. -->
+                    <v-list-item-title class="comercio-title d-flex align-center flex-wrap ga-1">
+                      <span class="comercio-name">{{ item.brandName }}</span>
+                      <span
+                        v-if="item.rating >= 4.5"
+                        class="text-amber"
+                        role="img"
+                        aria-label="Mejor puntuado"
+                        >★</span
+                      >
+                      <v-chip
+                        v-for="b in item.banks"
+                        :key="b.bankId"
+                        size="x-small"
+                        label
+                        :style="{ background: b.color, color: readableText(b.color) }"
+                        >{{ b.bankName }}</v-chip
+                      >
+                      <span
+                        v-if="item.distanceKm != null"
+                        class="text-caption text-medium-emphasis cu-trail"
+                      >
+                        {{ item.distanceKm.toFixed(1) }} km
+                      </span>
+                    </v-list-item-title>
+                    <div v-if="brandSummary(item)" class="comercio-summary text-caption mt-1">
+                      {{ brandSummary(item) }}
+                    </div>
+                    <div class="text-caption text-medium-emphasis mt-1">
+                      {{ bestDiscount(item) }}
+                    </div>
+                    <NuxtLink
+                      class="comercio-link text-caption"
+                      :to="
+                        localePath(
+                          `/descuentos-con-tarjeta-uruguay/local/${encodeURIComponent(item.locationId)}`
+                        )
+                      "
+                      @click.stop
                     >
-                      + {{ ob.bankName }}
-                    </v-chip>
-                  </div>
-                </v-list-item>
-              </v-list>
-              <div v-if="filtered.length > visibleList.length" class="text-center pa-2">
-                <v-btn size="small" variant="text" @click="listLimit += 200">
-                  Ver más ({{ filtered.length - visibleList.length }})
-                </v-btn>
-              </div>
-            </v-card-text>
-          </v-card>
+                      Qué es, fotos y todas las tarjetas →
+                    </NuxtLink>
+                    <div v-if="dayNote(item)" class="text-caption mt-1">
+                      <v-icon size="x-small" class="mr-1">mdi-calendar-clock</v-icon
+                      >{{ dayNote(item) }}
+                    </div>
+                    <div v-if="mpCapNote(item)" class="text-caption mt-1 mp-cap">
+                      <v-icon size="x-small" class="mr-1">mdi-gauge</v-icon>{{ mpCapNote(item) }}
+                    </div>
+                    <div v-if="mpWarnNote(item)" class="text-caption mt-1 mp-warn">
+                      <v-icon size="x-small" class="mr-1">mdi-alert-outline</v-icon
+                      >{{ mpWarnNote(item) }}
+                    </div>
+                    <div
+                      v-if="item.otherBanks?.length"
+                      class="text-caption mt-1 d-flex flex-wrap align-center ga-1"
+                    >
+                      <span class="text-medium-emphasis">También con:</span>
+                      <v-chip
+                        v-for="ob in item.otherBanks.slice(0, 3)"
+                        :key="ob.bankId"
+                        size="x-small"
+                        variant="outlined"
+                        @click.stop="selectBank(ob.bankId)"
+                      >
+                        + {{ ob.bankName }}
+                      </v-chip>
+                    </div>
+                  </v-list-item>
+                </v-list>
+                <div v-if="filtered.length > visibleList.length" class="text-center pa-2">
+                  <v-btn size="small" variant="text" @click="listLimit += 200">
+                    Ver más ({{ filtered.length - visibleList.length }})
+                  </v-btn>
+                </div>
+              </v-card-text>
+            </v-card>
+          </Teleport>
         </v-col>
       </v-row>
     </template>
@@ -1139,9 +1315,6 @@ const sourceLabel = computed(() =>
   source.value === 'snapshot' ? 'Datos de respaldo' : 'Datos en vivo'
 )
 const sourceColor = computed(() => (source.value === 'snapshot' ? 'warning' : 'success'))
-const sourceIcon = computed(() =>
-  source.value === 'snapshot' ? 'mdi-database-clock-outline' : 'mdi-access-point'
-)
 
 // --- Filters ---
 const favoritesStore = useBankosFavoritesStore()
@@ -1226,6 +1399,49 @@ const sortItems = [
   { title: 'Cercanía', value: 'distance' },
   { title: 'Nombre', value: 'name' },
 ]
+/** Rubro chips with their count in the current card selection, biggest first. */
+const CATEGORY_CHIPS_FIRST = 7
+const CATEGORY_ICONS: Record<string, string> = {
+  Moda: 'mdi-hanger',
+  Restaurantes: 'mdi-silverware-fork-knife',
+  Mercados: 'mdi-cart-outline',
+  Farmacias: 'mdi-pill',
+  Hogar: 'mdi-sofa-outline',
+  Vehículos: 'mdi-car-outline',
+  Ópticas: 'mdi-glasses',
+  Cafeterías: 'mdi-coffee-outline',
+  Heladerías: 'mdi-ice-cream',
+  Deporte: 'mdi-basketball',
+  'Librerías y Papelerías': 'mdi-book-open-variant',
+  Tecnología: 'mdi-laptop',
+  Mascotas: 'mdi-paw',
+  Jugueterías: 'mdi-teddy-bear',
+  Viajes: 'mdi-airplane',
+  Cines: 'mdi-movie-open-outline',
+  Otros: 'mdi-shape-outline',
+}
+const showAllCategories = ref(false)
+const categoryChips = computed(() => {
+  const counts = new Map<string, number>()
+  for (const it of items.value)
+    for (const c of it.categories) counts.set(c, (counts.get(c) ?? 0) + 1)
+  return [...counts]
+    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+    .map(([title, count]) => ({
+      title,
+      value: title,
+      count,
+      icon: CATEGORY_ICONS[title] ?? 'mdi-tag-outline',
+    }))
+})
+const visibleCategoryChips = computed(() => {
+  const all = categoryChips.value
+  if (showAllCategories.value || all.length <= CATEGORY_CHIPS_FIRST + 1) return all
+  const first = all.slice(0, CATEGORY_CHIPS_FIRST)
+  // A chosen rubro further down the list stays visible even with the list collapsed.
+  const chosen = all.find(c => c.value === category.value)
+  return chosen && !first.includes(chosen) ? [...first, chosen] : first
+})
 const categoryItems = computed(() => {
   const set = new Set<string>()
   for (const it of items.value) for (const c of it.categories) set.add(c)
@@ -1274,8 +1490,33 @@ function haversineKm(a: { lat: number; lng: number }, b: { lat: number; lng: num
 
 type EnrichedItem = BankosItem & { distanceKm: number | null }
 
+// What each business IS, researched by currency-bankos-brands (one line per brand). Asked from the
+// browser after the page renders: the map of every brand is too big for the server HTML, and the
+// list works without it (rubro + keywords) until it arrives.
+const { data: brandInfo } = useLazyFetch<
+  Record<string, { summary: string | null; tags: string[] }>
+>('/api/bankos/brand-info', { server: false, default: () => ({}) })
+/** The researched summary, else the source's keywords next to the rubro. */
+function brandSummary(item: BankosItem): string {
+  const info = brandInfo.value?.[item.brandId]
+  if (info?.summary) return info.summary
+  const keywords = (item.keywords ?? []).filter(k => k.toLowerCase() !== 'bankos').slice(0, 4)
+  return keywords.length
+    ? `${item.categories[0] ?? ''} · ${keywords.join(', ')}`.replace(/^ · /, '')
+    : ''
+}
+
+/** Lower case without accents: "cafeteria" finds "Cafeterías", "optica" finds "Ópticas". */
+function fold(text: string): string {
+  return text
+    .normalize('NFD')
+    .replace(/\p{Diacritic}/gu, '')
+    .toLowerCase()
+    .trim()
+}
+
 const filtered = computed<EnrichedItem[]>(() => {
-  const q = search.value.trim().toLowerCase()
+  const q = fold(search.value ?? '')
   const cat = category.value
   const here = userLocation.value
   let list: EnrichedItem[] = items.value.map(it => ({
@@ -1287,9 +1528,11 @@ const filtered = computed<EnrichedItem[]>(() => {
   if (q)
     list = list.filter(
       it =>
-        it.brandName.toLowerCase().includes(q) ||
-        it.categories.some(c => c.toLowerCase().includes(q)) ||
-        (it.keywords ?? []).some(k => k.toLowerCase().includes(q))
+        fold(it.brandName).includes(q) ||
+        it.categories.some(c => fold(c).includes(q)) ||
+        (it.keywords ?? []).some(k => fold(k).includes(q)) ||
+        fold(brandInfo.value?.[it.brandId]?.summary ?? '').includes(q) ||
+        (brandInfo.value?.[it.brandId]?.tags ?? []).some(t => fold(t).includes(q))
     )
   if (cat !== '__all__') list = list.filter(it => it.categories.includes(cat))
   if (onlyToday.value) list = list.filter(appliesToday)
@@ -1347,6 +1590,31 @@ const mapBranches = computed(() =>
   }))
 )
 
+// --- Full screen: the map's own bar opens these sheets over it ---
+const fsActive = ref(false)
+const fsSheet = ref<null | 'cards' | 'filters' | 'list'>(null)
+const fsSheetTitle = computed(() =>
+  fsSheet.value === 'cards'
+    ? 'Tus tarjetas'
+    : fsSheet.value === 'filters'
+      ? 'Buscar y filtrar'
+      : `${fmt(filtered.value.length)} comercios`
+)
+function onFullscreenChange(value: boolean) {
+  fsActive.value = value
+  if (!value) fsSheet.value = null
+}
+/** Filters that narrow the list, shown as a badge on «Buscar» in full screen. */
+const activeFilterCount = computed(
+  () =>
+    Number(Boolean(search.value?.trim())) +
+    Number(category.value !== '__all__') +
+    Number(onlyToday.value) +
+    Number(onlyFavorites.value) +
+    Number(onlyTopRated.value) +
+    Number(Boolean(userLocation.value))
+)
+
 const highlightId = ref<string | null>(null)
 const mapRef = ref<any>(null)
 function onMarkerClick(b: any) {
@@ -1354,6 +1622,8 @@ function onMarkerClick(b: any) {
 }
 async function focus(id: string) {
   highlightId.value = id
+  // In full screen the list is a sheet over the map: close it so the store shows.
+  if (fsSheet.value === 'list') fsSheet.value = null
   // On a phone the list and the map take turns: tapping a store shows it on the map.
   if (!display.mdAndUp.value && mobileView.value !== 'map') {
     mobileView.value = 'map'
@@ -1419,7 +1689,8 @@ function popupFor(b: any): string {
     cats +
     lines +
     others +
-    `<div style="margin-top:6px"><a href="${directions}" target="_blank" rel="noopener">Cómo llegar →</a>` +
+    `<div style="margin-top:6px"><a href="${esc(localePath(`/descuentos-con-tarjeta-uruguay/local/${encodeURIComponent(it.locationId)}`))}"><strong>Ver el local</strong></a>` +
+    ` &nbsp;·&nbsp; <a href="${directions}" target="_blank" rel="noopener">Cómo llegar →</a>` +
     ` &nbsp;·&nbsp; <a href="${dir}" target="_blank" rel="noopener">Googlear</a></div>`
   )
 }
@@ -1614,6 +1885,53 @@ useHead(() => ({
 }
 
 /* «Ver en el mapa» lands on the controls, clear of the sticky app bar. */
+.results-status {
+  display: grid;
+  gap: 2px;
+}
+.results-status__line {
+  display: block;
+}
+.results-status__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+  margin-inline-end: 6px;
+}
+.rubro-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.rubro-chips__count {
+  margin-inline-start: 6px;
+  opacity: 0.7;
+  font-variant-numeric: tabular-nums;
+}
+.fs-bar {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+  padding: 4px;
+  max-width: 480px;
+  margin-inline: auto;
+}
+.fs-bar :deep(.v-btn) {
+  min-width: 0;
+  height: 56px;
+}
+.fs-sheet__body {
+  padding-top: 0;
+}
+.ranked-panel--sheet {
+  max-height: none;
+  border: 0;
+}
+/* The sheet already says how many: the panel's own title would repeat it. */
+.ranked-panel--sheet > :deep(.v-card-title) {
+  display: none;
+}
 .results-anchor {
   scroll-margin-top: 80px;
 }
@@ -1625,6 +1943,18 @@ useHead(() => ({
 .comercio-title {
   white-space: normal;
   line-height: 1.35;
+}
+.comercio-link {
+  display: inline-block;
+  margin-top: 4px;
+  padding-block: 4px;
+}
+.comercio-summary {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 .comercio-name {
   overflow-wrap: anywhere;

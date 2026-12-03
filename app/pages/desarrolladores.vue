@@ -333,17 +333,11 @@ npx skills add eduair94/cambio-uruguay           # Codex, Gemini CLI, Cursor…<
         <Suspense>
           <LazyScalarApiReference :configuration="scalarConfig" />
           <template #fallback>
-            <div class="py-12 text-center">
-              <VProgressCircular indeterminate color="indigo" />
-              <p class="text-body-2 text-medium-emphasis mt-3">{{ t('cargando') }}…</p>
-            </div>
+            <LoadingState variant="block" min-height="240px" :label="`${t('cargando')}…`" />
           </template>
         </Suspense>
         <template #fallback>
-          <div class="py-12 text-center">
-            <VProgressCircular indeterminate color="indigo" />
-            <p class="text-body-2 text-medium-emphasis mt-3">{{ t('cargando') }}…</p>
-          </div>
+          <LoadingState variant="block" min-height="240px" :label="`${t('cargando')}…`" />
         </template>
       </ClientOnly>
     </div>

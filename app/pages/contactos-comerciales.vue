@@ -14,7 +14,12 @@ FORM: Extension of the existing agency directory; no new visual identity or deco
     </header>
 
     <section aria-live="polite" :aria-busy="pending">
-      <p v-if="pending">{{ t('loading') }}</p>
+      <LoadingState
+        v-if="pending"
+        variant="skeleton"
+        type="list-item-two-line@4"
+        :label="t('loading')"
+      />
       <VAlert v-else-if="access === 'login'" type="info" variant="tonal">
         <p>{{ t('login') }}</p>
         <VBtn color="primary" @click="auth.openDialog()">{{ t('signIn') }}</VBtn>

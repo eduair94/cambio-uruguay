@@ -15,9 +15,7 @@
           <VCard variant="elevated" class="overflow-hidden mb-5" elevation="8">
             <div class="bg-gradient-convert pa-6 on-dark">
               <h1 class="text-h5 text-md-h4 font-weight-bold text-white mb-2">{{ title }}</h1>
-              <p v-if="pending" class="text-body-1 text-grey-lighten-2 mb-0">
-                Cargando cotización en vivo…
-              </p>
+              <LoadingState v-if="pending" on-dark label="Cargando cotización en vivo…" />
               <template v-else>
                 <div class="text-h3 font-weight-bold text-white">
                   {{ headlineFormatted }}

@@ -14,10 +14,12 @@
       No pudimos leer los descuentos en este momento. Probá de nuevo en unos minutos.
     </v-alert>
 
-    <div v-if="pending" class="text-center py-10">
-      <v-progress-circular indeterminate color="primary" />
-      <p class="text-caption mt-2">Analizando los descuentos vigentes…</p>
-    </div>
+    <LoadingState
+      v-if="pending"
+      variant="block"
+      min-height="200px"
+      label="Analizando los descuentos vigentes…"
+    />
 
     <template v-else-if="analysis">
       <!-- Headline numbers -->

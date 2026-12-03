@@ -20,11 +20,19 @@
 
     <ClientOnly>
       <template #fallback>
-        <p class="text-body-2 text-medium-emphasis">Cargando tu lista…</p>
+        <LoadingState
+          variant="skeleton"
+          type="list-item-avatar-two-line@4"
+          label="Cargando tu lista…"
+        />
       </template>
 
-      <section v-if="!lista.ready.value" aria-live="polite">
-        <p class="text-body-2 text-medium-emphasis">Cargando tu lista…</p>
+      <section v-if="!lista.ready.value">
+        <LoadingState
+          variant="skeleton"
+          type="list-item-avatar-two-line@4"
+          label="Cargando tu lista…"
+        />
       </section>
 
       <section v-else-if="!ordered.length" class="eq-lista__empty" aria-labelledby="vacia-title">

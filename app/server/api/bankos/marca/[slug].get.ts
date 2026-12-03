@@ -12,6 +12,9 @@
 // Las coordenadas viajan sólo para esta marca — Farmashop son 96 puntos, no los 4.304 del mapa
 // general — así que el payload alcanza para dibujar su mapa sin traer el catálogo entero.
 import { getRawCatalog } from '../../../utils/bankos'
+import { bankosCatalogIndex } from '../../../utils/bankosCatalogIndex'
+import { cachedBankosAddresses, fillBankosAddresses } from '../../../utils/bankosLocationAddress'
+import { similarBrands, type SimilarBrand } from '../../../../utils/bankosBrandDetail'
 import { BANKOS_BANK_BY_ID } from '../../../../utils/bankos'
 import { reduceBrands, type BrandsRawData } from '../../../../utils/bankosBrands'
 import {
@@ -20,6 +23,8 @@ import {
   brandPageRationale,
   type BrandPageEntry,
 } from '../../../../utils/bankosBrandPage'
+import { getBrandInfoPublic, getBrandSummaryMap } from '../../../utils/bankosBrandInfo'
+import type { BrandInfoPublic } from '../../../../utils/bankosBrandSummary'
 
 export interface BrandOfferDetail {
   bankId: string
@@ -37,6 +42,8 @@ export interface BrandLocation {
   lat: number
   lng: number
   rating: number | null
+  /** Dirección aproximada ya guardada (la calcula la página de cada local); null si todavía no. */
+  address: string | null
 }
 
 export interface BrandSibling {
@@ -44,6 +51,8 @@ export interface BrandSibling {
   name: string
   locations: number
   issuers: number
+  /** Qué es el comercio, en una línea (job currency-bankos-brands); null si todavía no se sabe. */
+  summary: string | null
 }
 
 export interface BankosBrandDetail {
@@ -52,11 +61,20 @@ export interface BankosBrandDetail {
   name: string
   categories: string[]
   locations: number
+  /** Calificación promedio de la marca según el catálogo; null si no trae. */
+  avgRating: number | null
   rationale: string
+  /** Qué es el comercio, en una línea; null si todavía no se sabe o no se encontró. */
+  summary: string | null
+  tags: string[]
+  /** La ficha completa (descripción, sitio, Instagram, fotos con atribución, dirección), o null. */
+  info: BrandInfoPublic | null
   offers: BrandOfferDetail[]
   points: BrandLocation[]
   /** Otras marcas con página del mismo rubro, para que la página no sea un callejón sin salida. */
   siblings: BrandSibling[]
+  /** Hasta 6 marcas con página del mismo rubro, primero las de los mismos emisores. */
+  similar: SimilarBrand[]
   source: 'live' | 'snapshot' | 'cache'
   generatedAt: string | null
 }
@@ -116,16 +134,57 @@ export default defineEventHandler(async (event): Promise<BankosBrandDetail> => {
       lat: Number(lat),
       lng: Number(lng),
       rating: Number.isFinite(point?.rating) && point.rating > 0 ? Number(point.rating) : null,
+      address: null,
     })
   }
 
+  // Las direcciones que ya calculó la página de cada local. Las que faltan se completan de a unas
+  // pocas DESPUÉS de contestar, así la lista gana direcciones visita a visita sin hacer esperar.
+  const known = await cachedBankosAddresses(points)
+  for (const p of points) {
+    const hit = known.get(p.locationId)
+    if (hit?.status === 'ok') p.address = hit.address
+  }
+  if (known.size < points.length) {
+    // Sin await a propósito: corre en el proceso (servidor Node) después de la respuesta.
+    void fillBankosAddresses(points, known).catch(() => undefined)
+  }
+
+  const catalogIndex = bankosCatalogIndex(catalog.data)
+  const similar = similarBrands(
+    {
+      brandId: entry.brandId,
+      categories: entry.categories,
+      bankIds: row.offers.map(o => o.bankId),
+    },
+    catalogIndex.pageIndex.map(e => ({
+      brandId: e.brandId,
+      slug: e.slug,
+      name: e.name,
+      categories: e.categories,
+      locations: e.locations,
+      rating: catalogIndex.ratingByBrand.get(e.brandId) ?? null,
+      bankIds: (catalogIndex.rowByBrand.get(e.brandId)?.offers ?? []).map(o => o.bankId),
+    }))
+  )
+
   const category = entry.categories[0] || null
-  const siblings: BrandSibling[] = category
+  const siblings: Omit<BrandSibling, 'summary'>[] = category
     ? index
         .filter(e => e.slug !== entry.slug && e.categories.includes(category))
         .slice(0, MAX_SIBLINGS)
         .map(e => ({ slug: e.slug, name: e.name, locations: e.locations, issuers: e.issuers }))
     : []
+
+  // Qué es el comercio. Una base caída no tumba la página: sin ficha, la página sale como antes.
+  const [summaries, info] = await Promise.all([
+    getBrandSummaryMap(),
+    getBrandInfoPublic(entry.brandId).catch(() => null),
+  ])
+  const siblingsWithSummary = siblings.map(s => {
+    const sib = index.find(e => e.slug === s.slug)
+    return { ...s, summary: (sib && summaries.get(sib.brandId)?.summary) ?? null }
+  })
 
   setResponseHeader(event, 'Cache-Control', 'public, max-age=600, s-maxage=3600')
 
@@ -135,10 +194,15 @@ export default defineEventHandler(async (event): Promise<BankosBrandDetail> => {
     name: entry.name,
     categories: entry.categories,
     locations: entry.locations,
+    avgRating: catalogIndex.ratingByBrand.get(entry.brandId) ?? null,
     rationale: brandPageRationale(entry as BrandPageEntry),
+    summary: info?.summary ?? summaries.get(entry.brandId)?.summary ?? null,
+    tags: info?.tags ?? summaries.get(entry.brandId)?.tags ?? [],
+    info,
     offers,
     points,
-    siblings,
+    siblings: siblingsWithSummary,
+    similar,
     source,
     generatedAt: catalog.generatedAt,
   }

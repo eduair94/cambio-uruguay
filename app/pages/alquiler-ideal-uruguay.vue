@@ -316,7 +316,7 @@ The user delegated design choices. The composition study informs hierarchy, neve
           <VAlert v-if="error" type="error" variant="tonal" role="alert" class="fit-error">{{
             t(error)
           }}</VAlert>
-          <p v-if="pending" role="status" class="section-hint">{{ t('loading') }}</p>
+          <LoadingState v-if="pending" :label="t('loading')" />
           <div class="step-actions">
             <VBtn v-if="step > 0" variant="text" @click="goStep(step - 1)">{{ t('back') }}</VBtn
             ><VBtn
