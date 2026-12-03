@@ -18,7 +18,7 @@ import path from "path";
 import { exactDimension, reportRows, runReports, type Ga4Row } from "../../classes/site-analytics/ga4";
 
 interface AbTest {
-  id: "jubilaciones" | "seguimiento" | "alquiler-tarjeta";
+  id: "jubilaciones" | "seguimiento";
   param: string;
   startsOn: string;
   endsOn: string;
@@ -63,18 +63,6 @@ const SCOPES: Record<AbTest["id"], Scope> = {
       "cta_click",
     ],
     note: "todas las sesiones (la invitación del final vive en el layout); cta_click incluye *-alert-open",
-  },
-  "alquiler-tarjeta": {
-    filter: {
-      andGroup: {
-        expressions: [
-          exactDimension("landingPage", "/alquileres-uruguay"),
-          exactDimension("deviceCategory", "mobile"),
-        ],
-      },
-    },
-    events: ["internal_navigation", "cta_click", "directory_filter"],
-    note: "sesiones de celular que entraron por /alquileres-uruguay",
   },
 };
 

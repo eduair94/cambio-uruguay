@@ -12,6 +12,7 @@ import { LINK_AREAS, measurementLinkArea } from '../../utils/engagementMeasureme
 const read = (file: string) => readFileSync(resolve(__dirname, '../..', file), 'utf8')
 const ficha = read('pages/alquileres/[key].vue')
 const directory = read('pages/alquileres-uruguay.vue')
+const card = read('components/rentals/ListingCard.vue')
 const planner = read('components/rentals/BudgetPlanner.vue')
 const plugin = read('plugins/track-clicks.client.ts')
 
@@ -51,8 +52,18 @@ describe('rental click measurement', () => {
   })
 
   it('names the directory’s offer, save and share buttons the same way', () => {
-    const values = new Set(staticValues(directory, 'data-cta'))
-    for (const value of ['rental-card-offer', 'rental-save-search', 'rental-share-search'])
+    // La flecha de la tarjeta (property/Card.vue) recibe su nombre por prop.
+    const values = new Set([
+      ...staticValues(directory, 'data-cta'),
+      ...staticValues(card, 'original-cta'),
+      ...staticValues(card, 'cta'),
+    ])
+    for (const value of [
+      'rental-card-offer',
+      'rental-photo-open',
+      'rental-save-search',
+      'rental-share-search',
+    ])
       expect(values.has(value), value).toBe(true)
     for (const value of values) expect(value).toMatch(/^[\w-]{1,80}$/)
     // El único valor armado es el atajo de filtros: su clave es el nombre del filtro, no un aviso.

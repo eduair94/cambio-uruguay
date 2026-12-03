@@ -18,7 +18,7 @@ describe('gastos comunes read from the advert text', () => {
   })
 
   it('is labelled next to the amount on the ficha and on the directory card', () => {
-    for (const file of ['pages/alquileres/[key].vue', 'pages/alquileres-uruguay.vue']) {
+    for (const file of ['pages/alquileres/[key].vue', 'components/rentals/ListingCard.vue']) {
       const source = read(file)
       expect(source, file).toContain("commonExpensesSource === 'description'")
       expect(source, file).toContain("t('expensesFromDescription')")

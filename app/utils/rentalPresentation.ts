@@ -8,6 +8,7 @@ import {
   type RentalOffer,
   type RentalPublicProperty,
 } from './rentals'
+import { dateLocale } from './format'
 import { rentalSavedSafeUrl } from './rentalSaved'
 import { photoUrlExpired } from './photoSizes'
 import type { PropertyPhotoRef } from './photoViewer'
@@ -22,12 +23,18 @@ export function rentalNumberLocale(locale: string): string {
   return locale.startsWith('en') ? 'en-US' : locale.startsWith('pt') ? 'pt-BR' : 'es-UY'
 }
 
+export function rentalNumber(value: number, locale = 'es'): string {
+  return new Intl.NumberFormat(rentalNumberLocale(locale), { maximumFractionDigits: 0 }).format(
+    value
+  )
+}
+
 export function rentalMoney(
   value: number,
   currency: RentalCurrency = 'UYU',
   locale = 'es'
 ): string {
-  return `${currency === 'USD' ? 'U$S' : '$'} ${new Intl.NumberFormat(rentalNumberLocale(locale), { maximumFractionDigits: 0 }).format(value)}`
+  return `${currency === 'USD' ? 'U$S' : '$'} ${rentalNumber(value, locale)}`
 }
 
 export function rentalDate(value: string | null | undefined, locale = 'es'): string | null {
@@ -40,6 +47,36 @@ export function rentalDate(value: string | null | undefined, locale = 'es'): str
     year: 'numeric',
     timeZone: /^\d{4}-\d{2}-\d{2}$/.test(value) ? 'UTC' : 'America/Montevideo',
   }).format(date)
+}
+
+/** Day, month and, unless the source only gives a day, the time: the directory's reading dates. */
+export function rentalReadingDate(value: string, locale = 'es'): string | null {
+  const date = new Date(value)
+  if (!Number.isFinite(date.getTime())) return null
+  const dateOnly = /^\d{4}-\d{2}-\d{2}$/.test(value)
+  return date.toLocaleString(dateLocale(locale), {
+    hourCycle: 'h23',
+    day: '2-digit',
+    month: '2-digit',
+    ...(dateOnly ? {} : { hour: '2-digit' as const, minute: '2-digit' as const }),
+    timeZone: dateOnly ? 'UTC' : 'America/Montevideo',
+  })
+}
+
+const TYPE_MESSAGES: Readonly<Record<string, string>> = {
+  vivienda: 'homes',
+  garaje: 'garage',
+  apartamento: 'apartment',
+  casa: 'house',
+  habitacion: 'room',
+  local: 'commercial',
+  oficina: 'office',
+  terreno: 'land',
+}
+
+/** The key of utils/rentalMessages.ts that names a property type of the directory. */
+export function rentalTypeMessage(type: string): string {
+  return TYPE_MESSAGES[type] || 'other'
 }
 
 /** Some feeds put the advert headline into the address field. Never repeat that as a street. */

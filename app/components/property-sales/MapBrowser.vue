@@ -59,7 +59,12 @@
             <VBtn variant="text" @click="selectPoint(selected)">{{ t('retry') }}</VBtn>
           </VAlert>
           <template v-else-if="detail">
-            <PropertySalesListingCard :property="detail.property" :area-basis="query.areaBasis" />
+            <!-- Abajo de 1200 px el panel va a todo el ancho bajo el mapa: ahí la tarjeta es una fila. -->
+            <PropertySalesListingCard
+              :property="detail.property"
+              :area-basis="query.areaBasis"
+              :layout="width < 1200 ? 'row' : 'tile'"
+            />
             <p class="sale-map__precision">
               {{ t(detail.property.geo?.precision === 'approximate' ? 'approximate' : 'exact') }}
             </p>
@@ -100,6 +105,7 @@
   </section>
 </template>
 <script setup lang="ts">
+import { useDisplay } from 'vuetify'
 import {
   propertySalesQueryToParams,
   propertySaleMoney,
@@ -111,6 +117,7 @@ import { propertySalesMessages } from '~/utils/propertySalesMessages'
 const props = defineProps<{ query: PropertySalesQuery }>()
 const emit = defineEmits<{ list: []; zone: [zone: { department: string; neighborhood: string }] }>()
 const { t, locale } = useI18n({ useScope: 'local', messages: propertySalesMessages })
+const { width } = useDisplay()
 const LocationsMap = defineAsyncComponent(() => import('~/components/map/LocationsMap.vue'))
 const params = computed(() => propertySalesQueryToParams(props.query))
 const { data, pending, error, refresh } = await useAsyncData(
@@ -286,18 +293,8 @@ onBeforeUnmount(() => controller?.abort())
     max-height: none;
     border-top: 1px solid rgba(var(--v-theme-on-surface), 0.15);
   }
-  .sale-map__panel :deep(.sale-card) {
-    display: grid;
-    grid-template-columns: minmax(180px, 0.8fr) 1fr;
-  }
-  .sale-map__panel :deep(.sale-card__photo) {
-    height: 100%;
-  }
 }
 @media (max-width: 599px) {
-  .sale-map__panel :deep(.sale-card) {
-    display: block;
-  }
   .sale-map__panel {
     padding: 10px;
   }

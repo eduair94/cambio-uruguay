@@ -1,4 +1,4 @@
-import { expect, test, type Locator, type Page, type Request } from '@playwright/test'
+import { expect, test, type Locator, type Page } from '@playwright/test'
 import { usePublicCatalogue } from './support/publicCatalogue'
 
 test.use({ extraHTTPHeaders: { 'Accept-Language': 'es-UY,es;q=0.9' } })
@@ -18,7 +18,6 @@ const directories = [
     hasMap: true,
     cheapest: 'Menor alquiler',
     card: '.rental-card',
-    zoneBars: true,
   },
   {
     name: 'sales',
@@ -33,7 +32,6 @@ const directories = [
     hasMap: true,
     cheapest: 'Menor precio',
     card: '.sale-card',
-    zoneBars: false,
   },
   {
     name: 'opportunities',
@@ -48,30 +46,8 @@ const directories = [
     hasMap: false,
     cheapest: 'Menor precio',
     card: '.opportunity-card',
-    zoneBars: true,
   },
 ]
-
-/**
- * Follows the browser's reads of one API path: `idle()` is true once at least one was made and
- * none is still in flight.
- */
-function trackRequests(page: Page, path: string) {
-  let seen = 0
-  let pending = 0
-  const matches = (request: Request) => new URL(request.url()).pathname === path
-  page.on('request', request => {
-    if (!matches(request)) return
-    seen++
-    pending++
-  })
-  const done = (request: Request) => {
-    if (matches(request)) pending--
-  }
-  page.on('requestfinished', done)
-  page.on('requestfailed', done)
-  return { idle: () => seen > 0 && pending === 0 }
-}
 
 async function clearConsentByChoice(page: Page) {
   const consent = page.getByTestId('cookie-consent-inline')
@@ -160,7 +136,6 @@ for (const width of [320, 390]) {
       const errors: string[] = []
       page.on('pageerror', error => errors.push(error.message))
       await usePublicCatalogue(page)
-      const zoneScores = directory.zoneBars ? trackRequests(page, '/api/rentals/zone-scores') : null
       await page.goto(directory.path, { waitUntil: 'domcontentloaded' })
       await clearConsentByChoice(page)
       // Real client navigation also supports review previews whose SSR database
@@ -172,17 +147,6 @@ for (const width of [320, 390]) {
         .click()
       await page.getByRole('option', { name: directory.cheapest, exact: true }).click()
       await expect(page.locator(directory.card).first()).toBeVisible()
-      // The neighbourhood bars (components/rentals/ZoneBars.vue) arrive with their own late read and
-      // add a row to every card: 99 px at 320, 82 at 390. Landing while the page sits at 1200 px,
-      // the browser's scroll anchoring moved scrollY by exactly that row between `origin` and the
-      // tap, and the test blamed the dialog for a jump no visitor sees (the page restores the
-      // position it saved). Measure once that read is over and the rows are laid out.
-      if (zoneScores) {
-        await expect.poll(() => zoneScores.idle(), { timeout: 30_000 }).toBe(true)
-        await page.evaluate(
-          () => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))
-        )
-      }
       const trigger = page.getByTestId(directory.trigger)
       const dialog = page.getByRole('dialog', { name: 'Filtros', exact: true })
       await expect(dialog).toBeHidden()

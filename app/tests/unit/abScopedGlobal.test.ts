@@ -24,17 +24,16 @@ describe('las variantes A/B no van en CSS con scope', () => {
     expect(offenders).toEqual([])
   }, 60_000)
 
-  it('las reglas del brazo b de alquiler-tarjeta nunca ocultan <html> ni la tarjeta entera', () => {
-    const css = readFileSync(join(APP, 'assets', 'css', 'critical.css'), 'utf8')
-    const rules = [...css.matchAll(/([^{}]*data-ab-alquiler-tarjeta[^{}]*)\{([^}]*)\}/g)]
+  it('ninguna regla de un brazo oculta <html> ni <body>', () => {
+    const css = readFileSync(join(APP, 'assets', 'css', 'critical.css'), 'utf8').replace(
+      /\/\*[\s\S]*?\*\//g,
+      ''
+    )
+    const rules = [...css.matchAll(/([^{}]*data-ab-[^{}]*)\{([^}]*)\}/g)]
     expect(rules.length).toBeGreaterThan(0)
     for (const [, selector, body] of rules) {
-      for (const part of selector!.split(',')) {
-        const sel = part.trim()
-        if (/display:\s*none/.test(body!)) {
-          expect(sel).toMatch(/\]\s+\.rental-card(__footnote|\s+\.zone-bars)$/)
-        }
-      }
+      if (!/display:\s*none/.test(body!)) continue
+      for (const part of selector!.split(',')) expect(part.trim()).toMatch(/\]\s+\.[\w-]+$/)
     }
   })
 })

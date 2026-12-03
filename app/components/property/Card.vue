@@ -1,0 +1,632 @@
+<!--
+  La tarjeta de un inmueble en una lista: la base de alquileres (`rentals/ListingCard.vue`), ventas
+  (`property-sales/ListingCard.vue`) y oportunidades (`property-opportunities/OpportunityCard.vue`).
+  Diseño aprobado por el dueño el 2026-12-03 sobre una propuesta dibujada.
+
+  - El enlace del título cubre la tarjeta: tocarla abre la ficha, y en el HTML del servidor es un
+    `<a>` de verdad. La foto conserva lo suyo (el visor) y el pie, sus botones.
+  - La flecha del pie abre el aviso original, con el `rel` y el `data-cta` de cada directorio.
+  - Hasta 959 px es una FILA (foto a la izquierda) de ~250 px; desde 960, `layout` manda: `tile`
+    (foto arriba, para grillas), `row` (foto a la izquierda) o `rail` (`row` que lleva el pie en una
+    tercera columna cuando la lista mide 860 px o más).
+  - Una sola raíz: la lista virtual (`useInfiniteFeed`) cuenta un elemento por aviso y mide su alto
+    en el DOM, así que ningún alto está escrito en otro lado.
+
+  El CSS no es `scoped` para que el contenido de los slots use las mismas clases `property-card__*`.
+-->
+<template>
+  <article class="property-card" :class="`property-card--${layout}`">
+    <div v-if="$slots.lead" class="property-card__lead"><slot name="lead" /></div>
+    <div class="property-card__photo" :class="{ 'is-viewer': opensViewer }">
+      <slot name="photo">
+        <button
+          v-if="image && !failed && viewer"
+          type="button"
+          class="property-card__open"
+          :aria-label="`${viewerLabel}: ${title}`"
+          @click="$emit('photo')"
+        >
+          <img v-bind="imageAttrs" @error="failed = true" />
+        </button>
+        <img v-else-if="image && !failed" v-bind="imageAttrs" @error="failed = true" />
+        <span v-else class="property-card__nophoto">
+          <VIcon icon="mdi-home-outline" size="32" aria-hidden="true" />
+          {{ noPhotoLabel }}
+        </span>
+      </slot>
+      <!-- La foto hace algo distinto que el resto de la tarjeta: sin cartel, el visor sorprende. -->
+      <span v-if="opensViewer" class="property-card__zoom" aria-hidden="true">
+        <VIcon icon="mdi-image-multiple-outline" size="16" />
+        <span class="property-card__zoom-label">{{ viewerLabel }}</span>
+      </span>
+      <span v-if="photoCredit && image && !failed" class="property-card__credit">{{
+        photoCredit
+      }}</span>
+    </div>
+    <div class="property-card__main">
+      <p class="property-card__place">{{ place }}</p>
+      <slot name="price" />
+      <h3 :id="headingId" class="property-card__title">
+        <NuxtLink v-if="to" :to="to" @pointerdown="$emit('open')" @click="$emit('open')">{{
+          title
+        }}</NuxtLink>
+        <a v-else :href="original" target="_blank" :rel="originalRel">{{ title }}</a>
+      </h3>
+      <p class="property-card__facts">{{ facts }}</p>
+      <p v-if="address" class="property-card__soft property-card__address">{{ address }}</p>
+    </div>
+    <div class="property-card__notes">
+      <ul v-if="marks.length" class="property-card__marks" :aria-label="marksLabel || undefined">
+        <li
+          v-for="mark in marks"
+          :key="mark.id"
+          class="property-card__mark"
+          :class="mark.tone && `is-${mark.tone}`"
+          :title="mark.note"
+          :data-testid="mark.testid"
+        >
+          <VIcon v-if="mark.icon" :icon="mark.icon" size="14" aria-hidden="true" />{{ mark.text }}
+        </li>
+      </ul>
+      <p v-if="features" class="property-card__soft">{{ features }}</p>
+      <slot name="notes" />
+    </div>
+    <div class="property-card__rail">
+      <NuxtLink
+        v-if="to && detailLabel"
+        :to="to"
+        class="property-card__detail"
+        :data-testid="detailTestid"
+        :aria-label="`${detailLabel}: ${title}`"
+        @pointerdown="$emit('open')"
+        @click="$emit('open')"
+      >
+        {{ detailLabel }}
+        <VIcon icon="mdi-arrow-right" size="20" aria-hidden="true" />
+      </NuxtLink>
+      <div class="property-card__foot">
+        <div class="property-card__source">
+          <p>
+            {{ source }}<template v-if="seen"> · </template
+            ><time v-if="seen" :datetime="seenAt" :title="seenNote">{{ seen }}</time>
+          </p>
+          <p v-if="seller" class="property-card__seller" :title="seller">{{ seller }}</p>
+        </div>
+        <div class="property-card__actions">
+          <slot name="actions" />
+          <VBtn
+            :href="original"
+            target="_blank"
+            :rel="originalRel"
+            icon="mdi-open-in-new"
+            size="44"
+            variant="text"
+            color="link"
+            :aria-label="`${originalLabel}: ${title}`"
+            :title="originalLabel"
+            :data-cta="originalCta"
+          />
+          <slot name="menu" />
+        </div>
+      </div>
+    </div>
+    <div v-if="$slots.default" class="property-card__after"><slot /></div>
+  </article>
+</template>
+
+<script setup lang="ts">
+import type { PropertyCardMark } from '~/utils/propertyCard'
+
+const props = withDefaults(
+  defineProps<{
+    title: string
+    /** La ficha. Sin ficha propia, el título lleva al aviso original. */
+    to?: string | null
+    layout?: 'tile' | 'row' | 'rail'
+    place: string
+    facts: string
+    /** Sólo desde 960 px: en el teléfono está en la ficha. */
+    address?: string
+    /** Datos sueltos en un renglón: «Admite mascotas · Garaje · ANDA». */
+    features?: string
+    marks?: PropertyCardMark[]
+    marksLabel?: string
+    source: string
+    seller?: string
+    /** «visto 3/12», su fecha completa y el texto largo. */
+    seen?: string
+    seenAt?: string
+    seenNote?: string
+    original: string
+    originalLabel: string
+    originalRel?: string
+    originalCta?: string
+    /** Desde 960 px, un renglón que nombra la ficha. */
+    detailLabel?: string
+    detailTestid?: string
+    headingId?: string
+    image?: string | null
+    /** La foto abre el visor (`photo`) en vez de la ficha. */
+    viewer?: boolean
+    viewerLabel?: string
+    noPhotoLabel?: string
+    photoCredit?: string
+  }>(),
+  {
+    to: null,
+    layout: 'tile',
+    address: '',
+    features: '',
+    marks: () => [],
+    marksLabel: '',
+    seller: '',
+    seen: '',
+    seenAt: undefined,
+    seenNote: undefined,
+    originalRel: 'noopener noreferrer',
+    originalCta: undefined,
+    detailLabel: '',
+    detailTestid: undefined,
+    headingId: undefined,
+    image: null,
+    viewer: false,
+    viewerLabel: '',
+    noPhotoLabel: '',
+    photoCredit: '',
+  }
+)
+defineEmits<{ open: []; photo: [] }>()
+const slots = useSlots()
+const failed = ref(false)
+watch(
+  () => props.image,
+  () => {
+    failed.value = false
+  }
+)
+const opensViewer = computed(
+  () => props.viewer && Boolean(slots.photo || (props.image && !failed.value))
+)
+const imageAttrs = computed(() => ({
+  src: props.image || undefined,
+  alt: props.title,
+  loading: 'lazy' as const,
+  decoding: 'async' as const,
+  width: 480,
+  height: 320,
+  referrerpolicy: 'no-referrer' as const,
+}))
+</script>
+
+<style>
+@layer vuetify-overrides.cu-reset {
+  :where(.property-card) :where(p, h3, ul) {
+    margin: 0;
+    padding: 0;
+  }
+}
+.property-card {
+  --property-card-soft: rgba(var(--v-theme-on-surface), 0.76);
+  --property-card-line: rgba(var(--v-border-color), var(--v-border-opacity));
+  position: relative;
+  display: grid;
+  /* Del ancho de la tarjeta y no de la pantalla: en una tableta hay dos por fila. */
+  grid-template-columns: clamp(88px, 36%, 160px) minmax(0, 1fr);
+  align-content: start;
+  column-gap: 16px;
+  min-width: 0;
+  padding: 12px 12px 0;
+  border: 1px solid var(--property-card-line);
+  border-radius: 12px;
+  background: rgb(var(--v-theme-surface));
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  /* Declarado y no heredado: los anuncios automáticos envuelven la lista en un `text-align: center`. */
+  text-align: start;
+}
+.property-card__lead {
+  grid-column: 1 / -1;
+  margin-bottom: 12px;
+}
+.property-card__photo {
+  position: relative;
+  height: 152px;
+  overflow: hidden;
+  border-radius: 8px;
+  background: rgba(var(--v-theme-on-surface), 0.06);
+}
+/* Absoluta para que una foto vertical no estire la celda. Gana al `relative` propio del carrusel. */
+.property-card
+  .property-card__photo
+  > :is(.property-card__open, img, .photo-carousel, .property-card__nophoto) {
+  position: absolute;
+  inset: 0;
+}
+/* Encima del enlace que cubre la tarjeta. Sin visor queda debajo, y tocarla abre la ficha. */
+.property-card__photo.is-viewer {
+  z-index: 1;
+}
+.property-card__open {
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: zoom-in;
+}
+.property-card__open:focus-visible {
+  outline: 2px solid rgb(var(--v-theme-primary));
+  outline-offset: -4px;
+}
+.property-card__photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.property-card__nophoto {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 8px;
+  height: 100%;
+  padding: 8px;
+  color: var(--property-card-soft);
+  font-size: 0.75rem;
+  text-align: center;
+}
+.property-card__zoom {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px;
+  border-radius: 8px;
+  background: rgb(var(--v-theme-surface));
+  color: rgb(var(--v-theme-on-surface));
+  font-size: 0.75rem;
+  font-weight: 700;
+  opacity: 0;
+  transition: opacity 160ms ease;
+  /* El toque tiene que llegar a la foto que está debajo. */
+  pointer-events: none;
+}
+.property-card__photo:hover .property-card__zoom,
+.property-card__photo:focus-within .property-card__zoom {
+  opacity: 1;
+}
+@media (hover: none) {
+  .property-card__zoom {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .property-card__zoom {
+    transition: none;
+  }
+}
+/* Sobre la miniatura entra el ícono solo. */
+.property-card__zoom-label {
+  display: none;
+}
+.property-card__credit {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  padding: 4px 6px;
+  background: #121a2e;
+  color: #fff;
+  font-size: 0.75rem;
+  line-height: 1.3;
+  pointer-events: none;
+}
+.property-card__main {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  min-width: 0;
+}
+.property-card__place,
+.property-card__facts,
+.property-card__soft,
+.property-card__source {
+  color: var(--property-card-soft);
+}
+.property-card__place,
+.property-card__facts {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.property-card__price {
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.3;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.property-card__title {
+  max-width: 100%;
+  margin-top: 4px;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+/* El recorte va en el enlace: en el h3 se comería el anillo de foco. */
+.property-card__title a {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow-wrap: anywhere;
+  color: inherit;
+  text-decoration: none;
+}
+.property-card__title a:hover {
+  text-decoration: var(--cu-link-hover, underline);
+}
+.property-card__title a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+.property-card__notes {
+  grid-column: 1 / -1;
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+  min-width: 0;
+  margin-top: 12px;
+}
+/* Sin marcas ni avisos no deja ni el margen (los `v-if` apagados son comentarios). */
+.property-card__notes:empty {
+  display: none;
+}
+.property-card__marks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  max-width: 100%;
+  list-style: none;
+}
+/* Radio fijo y no píldora: una marca larga ocupa dos o tres renglones (ver cars/ListingCard.vue). */
+.property-card__mark {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 100%;
+  padding: 2px 8px;
+  border: 1px solid currentColor;
+  border-radius: 8px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.property-card__mark .v-icon {
+  flex: none;
+}
+.property-card__mark.is-good {
+  color: rgb(var(--v-theme-success));
+}
+.property-card__mark.is-warn {
+  color: rgb(var(--v-theme-warning));
+}
+/* El ámbar del tema claro no llega a 4,5:1 a 12 px; el mismo tono que la tarjeta de autos. */
+.v-theme--light .property-card__mark.is-warn {
+  color: #9a5800;
+}
+/* Con mouse, la aclaración al pasar por encima vale más que sumar ese renglón al enlace. */
+@media (hover: hover) {
+  .property-card__mark[title],
+  .property-card__source [title] {
+    position: relative;
+    z-index: 1;
+  }
+}
+.property-card__rail {
+  grid-column: 1 / -1;
+  min-width: 0;
+  margin-top: 12px;
+}
+.property-card__detail {
+  display: none;
+}
+.property-card__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 45px;
+  margin-inline: -12px;
+  padding: 2px 4px 2px 12px;
+  border-top: 1px solid var(--property-card-line);
+}
+.property-card__source {
+  min-width: 0;
+  line-height: 1.35;
+}
+.property-card__source time {
+  white-space: nowrap;
+}
+.property-card__source .property-card__seller {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.75rem;
+}
+.property-card__actions {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex: none;
+}
+/* `flex`: critical.css pone en bloque los íconos de un enlace, y la flecha quedaba 3 px más abajo. */
+.property-card__actions .v-icon {
+  display: flex;
+  font-size: 22px;
+}
+.property-card__after {
+  position: relative;
+  z-index: 1;
+  grid-column: 1 / -1;
+  min-width: 0;
+}
+@media (max-width: 959px) {
+  .property-card__address {
+    display: none;
+  }
+}
+@media (min-width: 960px) {
+  .property-card {
+    transition: border-color 150ms ease-out;
+  }
+  .property-card:hover {
+    border-color: rgba(var(--v-theme-primary), 0.45);
+  }
+  .property-card__zoom {
+    top: 10px;
+    left: 10px;
+    padding: 5px 10px;
+  }
+  .property-card__zoom-label {
+    display: inline;
+  }
+  .property-card__price {
+    font-size: 1.5rem;
+  }
+  .property-card__main {
+    gap: 4px;
+  }
+  .property-card__title {
+    font-size: 1rem;
+  }
+  .property-card__detail {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 44px;
+    color: rgb(var(--v-theme-link));
+    font-size: 0.875rem;
+    font-weight: 700;
+    text-decoration: none;
+  }
+  /* Foto arriba. El pie baja al fondo: en una fila de tarjetas de distinto alto queda parejo. */
+  .property-card--tile {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    padding: 0;
+  }
+  .property-card--tile .property-card__photo {
+    aspect-ratio: 3 / 2;
+    height: auto;
+    max-height: 240px;
+    flex: none;
+    border-radius: 0;
+  }
+  .property-card--tile .property-card__main,
+  .property-card--tile .property-card__notes {
+    padding-inline: 16px;
+  }
+  .property-card--tile .property-card__main {
+    margin-top: 16px;
+  }
+  .property-card--tile .property-card__rail {
+    margin-top: auto;
+    padding: 8px 16px 0;
+  }
+  .property-card--tile .property-card__foot {
+    flex-wrap: wrap;
+    margin-inline: -16px;
+    padding: 6px 8px 2px 16px;
+  }
+  /* Con el riel de anuncios una tarjeta mide 222 px: los botones bajan antes de cortar el texto. */
+  .property-card--tile .property-card__source {
+    flex: 1 1 120px;
+  }
+  .property-card--tile .property-card__actions {
+    margin-inline-start: auto;
+  }
+  .property-card--tile .property-card__after {
+    padding: 0 16px;
+  }
+  .property-card--row,
+  .property-card--rail {
+    grid-template-columns: clamp(160px, 26%, 280px) minmax(0, 1fr);
+    grid-template-rows: auto auto auto 1fr;
+    column-gap: 20px;
+    padding: 16px;
+  }
+  /* La foto llena su columna en lugar de fijar el alto de la fila. */
+  .property-card--row .property-card__photo,
+  .property-card--rail .property-card__photo {
+    grid-column: 1;
+    grid-row: 2 / span 3;
+    height: auto;
+    min-height: 176px;
+  }
+  .property-card--row .property-card__after,
+  .property-card--rail .property-card__after {
+    margin-top: 16px;
+  }
+  .property-card--row .property-card__lead,
+  .property-card--rail .property-card__lead {
+    grid-row: 1;
+    margin-bottom: 16px;
+  }
+  .property-card--row .property-card__main,
+  .property-card--rail .property-card__main {
+    grid-column: 2;
+    grid-row: 2;
+  }
+  .property-card--row .property-card__notes,
+  .property-card--rail .property-card__notes {
+    grid-column: 2;
+    grid-row: 3;
+  }
+  .property-card--row .property-card__rail,
+  .property-card--rail .property-card__rail {
+    grid-column: 2;
+    grid-row: 4;
+    align-self: end;
+  }
+  .property-card--row .property-card__foot,
+  .property-card--rail .property-card__foot {
+    margin-inline: 0;
+    padding-inline: 0;
+  }
+}
+/* El ancho de la lista y no el de la pantalla: con el riel de anuncios, a 1280 px la lista mide 470 y
+   las tres zonas no entran. La lista que usa `rail` se declara contenedor (`cu-listing-rail`). */
+@container cu-listing-rail (min-width: 860px) {
+  .property-card--rail {
+    grid-template-columns: clamp(208px, 19%, 288px) minmax(0, 1fr) clamp(240px, 17%, 268px);
+  }
+  .property-card--rail .property-card__rail {
+    grid-column: 3;
+    grid-row: 2 / span 3;
+    align-self: stretch;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    margin-top: 0;
+    padding-inline-start: 20px;
+    border-inline-start: 1px solid var(--property-card-line);
+  }
+  .property-card--rail .property-card__foot {
+    flex-wrap: wrap;
+    padding-top: 12px;
+  }
+  /* El primer ícono arranca donde arranca el texto. */
+  .property-card--rail .property-card__actions {
+    margin-inline-start: -11px;
+  }
+}
+</style>

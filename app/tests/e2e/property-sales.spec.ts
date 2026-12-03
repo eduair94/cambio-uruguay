@@ -298,6 +298,36 @@ for (const width of [320, 390])
     ).toBeTruthy()
     await page.screenshot({ path: `../.sdd-property-sales-mobile-${width}.png`, fullPage: false })
   })
+// The map panel takes the shared property card (components/property/Card.vue): a row with the photo
+// on the left both on the phone and, below 1200 px, under the map. Until 2026-12-03 the panel kept
+// its own `.sale-card` grid rules, which beat the card's layout.
+for (const width of [390, 1100])
+  test(`map panel card at ${width}px is a row, photo beside the facts`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 })
+    await setup(page, width < 960 ? 'dark' : 'light')
+    if (width < 960) await page.getByTestId('sale-view-trigger').click()
+    else await page.getByRole('button', { name: 'Mapa', exact: true }).click()
+    await page.locator('.casa-pin, .marker-cluster').first().waitFor({ state: 'visible' })
+    if (await page.locator('.marker-cluster').count())
+      await page.locator('.marker-cluster').first().click()
+    await page
+      .getByRole('button', {
+        name: 'U$S 150.000 · Apartamento de prueba 1 con terraza en Cordón',
+        exact: true,
+      })
+      .click()
+    const card = page.locator('.sale-map__panel .sale-card')
+    await expect(card).toBeVisible()
+    await card.scrollIntoViewIfNeeded()
+    const photo = (await card.locator('.property-card__photo').boundingBox())!
+    const main = (await card.locator('.property-card__main').boundingBox())!
+    expect(photo.x + photo.width).toBeLessThanOrEqual(main.x)
+    expect(Math.abs(photo.y - main.y)).toBeLessThan(24)
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)
+    ).toBeTruthy()
+    await page.screenshot({ path: test.info().outputPath(`sale-map-card-${width}.png`) })
+  })
 test('desktop saved comparison, source costs, map point and zone navigation', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1000 })
   await setup(page, 'light')
@@ -312,12 +342,13 @@ test('desktop saved comparison, source costs, map point and zone navigation', as
     .nth(1)
     .getByRole('button', { name: 'Guardar aviso' })
     .click()
-  const visual = page.locator('[data-sale-key]').first().locator('.sale-card__visual')
-  const photo = visual.locator('.sale-card__photo')
+  const card = page.locator('[data-sale-key]').first()
+  const visual = card.locator('.property-card__photo')
+  const photo = visual.locator('.property-card__open')
   expect(
     Math.abs((await photo.boundingBox())!.width - (await visual.boundingBox())!.width)
   ).toBeLessThan(1)
-  const contrast = await visual.locator('.sale-card__save').evaluate(button => {
+  const contrast = await card.locator('.sale-card__save').evaluate(button => {
     const channels = (color: string) =>
       color
         .match(/[\d.]+/g)!
@@ -331,7 +362,8 @@ test('desktop saved comparison, source costs, map point and zone navigation', as
         })
         .reduce((sum, value, index) => sum + value * [0.2126, 0.7152, 0.0722][index]!, 0)
     const foreground = luminance(getComputedStyle(button.querySelector('.v-icon')!).color)
-    const background = luminance(getComputedStyle(button).backgroundColor)
+    // The button is transparent: what is behind it is the card.
+    const background = luminance(getComputedStyle(button.closest('.sale-card')!).backgroundColor)
     return (Math.max(foreground, background) + 0.05) / (Math.min(foreground, background) + 0.05)
   })
   expect(contrast).toBeGreaterThanOrEqual(3)
@@ -377,11 +409,7 @@ test('individual page keeps own photos, costs and canonical; no catalogue mounte
 }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await setup(page)
-  await page
-    .locator('[data-sale-key]')
-    .first()
-    .getByRole('link', { name: 'Ver ficha', exact: true })
-    .click()
+  await page.locator('[data-sale-key]').first().locator('h3 a').click()
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(properties[0]!.title)
   await expect(page.locator('.sales-directory')).toHaveCount(0)
   await expect(page.locator('.sale-detail__facts')).toContainText('U$S 150.000')
