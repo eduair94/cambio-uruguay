@@ -18,6 +18,7 @@ import {
 } from './carOwnership'
 import type { PublicCarCare } from './carCare'
 import type { PublicCarModelInfo } from './carModelInfo'
+import { CAR_SIZES, CAR_SIZE_LABELS } from './carSize'
 import type {
   PublicCarBody,
   PublicCarBodyType,
@@ -32,6 +33,7 @@ import type {
   PublicCarOpportunityItem,
   PublicCarOpportunitySnapshot,
   PublicCarSeller,
+  PublicCarSizeType,
   PublicCarSource,
   PublicCarTransmission,
 } from './carsPublic'
@@ -291,6 +293,8 @@ export interface CarsQuery {
   transmission: PublicCarTransmission | ''
   /** Carrocería: sedán, SUV, pick-up… Ver CAR_BODY_TYPES. */
   body: PublicCarBodyType | ''
+  /** Uno o varios tamaños («chico o mediano»), separados por coma en la URL. Ver utils/carSize.ts. */
+  size: PublicCarSizeType[]
   /** Puertas y color, que sólo conocemos de la ficha propia del aviso. */
   doors: number | null
   color: string
@@ -334,6 +338,7 @@ export interface CarsResponse {
     departments: CarFacet[]
     sources: CarFacet[]
     bodies: CarFacet[]
+    sizes?: CarFacet[]
   }
   coverage: Pick<
     PublicCarCatalogMeta,
@@ -483,6 +488,7 @@ export function normalizeCarsQuery(input: Record<string, unknown>): CarsQuery {
     fuel: listOf(input.fuel, CAR_FUELS),
     transmission: oneOf(input.transmission, CAR_TRANSMISSIONS),
     body: oneOf(input.body, CAR_BODY_TYPES),
+    size: listOf(input.size, CAR_SIZES),
     doors: integer(input.doors, 1, 9),
     color: oneOf(input.color, CAR_COLORS),
     department: oneOf(input.department, CAR_DEPARTMENTS),
@@ -561,6 +567,8 @@ export function carsMatch(query: CarsQuery, now: Date, freshDays: number): Recor
   if (query.fuel.length) match.fuel = query.fuel.length === 1 ? query.fuel[0] : { $in: query.fuel }
   if (query.transmission) match.transmission = query.transmission
   if (query.body) match['body.type'] = query.body
+  // Un aviso sin medidas no tiene tamaño, así que nunca cumple el filtro.
+  if (query.size.length) match['size.type'] = { $in: query.size }
   if (query.doors !== null) match.doors = query.doors
   if (query.color) match.color = query.color
   if (query.department) match.department = query.department
@@ -858,6 +866,12 @@ export function carsFilterChips(
   if (query.brand) add('brand', named(facets?.brands, query.brand), ['brand', 'model'])
   if (query.model) add('model', named(facets?.models, query.model), ['model'])
   if (query.body) add('body', CAR_BODY_LABELS[query.body], ['body'])
+  if (query.size.length)
+    add(
+      'size',
+      `Tamaño ${query.size.map(size => CAR_SIZE_LABELS[size].toLowerCase()).join(' o ')}`,
+      ['size']
+    )
 
   if (query.yearMin && query.yearMax)
     add('year', `${query.yearMin}–${query.yearMax}`, ['yearMin', 'yearMax'])

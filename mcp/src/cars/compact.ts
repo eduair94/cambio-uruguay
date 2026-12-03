@@ -21,6 +21,7 @@ export interface RawCar {
   fuel?: string | null;
   fuelEconomy?: { litersPer100Km?: number | null } | null;
   body?: { type?: string } | null;
+  size?: { type?: string } | null;
   doors?: number | null;
   color?: string | null;
   engine?: string | null;
@@ -74,6 +75,7 @@ export function compactCar(c: RawCar) {
     fuel: c.fuel ?? undefined,
     transmission: c.transmission ?? undefined,
     body: c.body?.type,
+    size: c.size?.type,
     doors: c.doors ?? undefined,
     color: c.color ?? undefined,
     litersPer100Km: c.fuelEconomy?.litersPer100Km ?? undefined,

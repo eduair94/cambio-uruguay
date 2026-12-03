@@ -27,8 +27,8 @@ describe("publicCarListing", () => {
     expect(Object.keys(row).sort()).toEqual([
       "body", "brand", "brandSlug", "color", "currency", "currencyInferred", "dealerName", "department", "dimensions", "doors", "engine", "firstSeen",
       "flags", "fuel", "fuelEconomy", "hasContact",
-      "key", "km", "lastSeen", "listedPrice", "marketSlug", "model", "modelSlug", "neighborhood", "opportunity", "ownership", "permalink", "picture",
-      "pictureCount", "pictures", "price", "priceConverted", "priceDrop", "priceUsd", "reference", "risks", "safety", "sellerType", "source",
+      "key", "km", "lastSeen", "listedPrice", "marketSlug", "model", "modelFacts", "modelSlug", "neighborhood", "opportunity", "ownership", "permalink", "picture",
+      "pictureCount", "pictures", "price", "priceConverted", "priceDrop", "priceUsd", "reference", "risks", "safety", "sellerType", "size", "source",
       "sourceName", "specs",
       "title", "transmission", "trim", "year",
     ]);

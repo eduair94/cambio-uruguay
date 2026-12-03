@@ -42,6 +42,19 @@
       density="comfortable"
       variant="outlined"
     />
+    <VSelect
+      v-model="draft.size"
+      :items="sizeItems"
+      label="Tamaño"
+      placeholder="Cualquier tamaño"
+      hint="Por el largo, entre los de su tipo. Sin medidas, el aviso no aparece"
+      persistent-hint
+      multiple
+      clearable
+      density="comfortable"
+      variant="outlined"
+      data-testid="car-filter-size"
+    />
     <div class="car-filters__pair">
       <VTextField
         v-model="draft.yearMin"
@@ -280,6 +293,7 @@
 </template>
 
 <script setup lang="ts">
+import { CAR_SIZES, CAR_SIZE_LABELS } from '~/utils/carSize'
 import {
   CAR_BODY_LABELS,
   CAR_COLORS,
@@ -318,6 +332,7 @@ const props = withDefaults(
       departments: CarFacet[]
       sources: CarFacet[]
       bodies: CarFacet[]
+      sizes?: CarFacet[]
     }
     /** En mobile los filtros son un cajón a pantalla completa; en desktop, la columna de siempre. */
     mobile?: boolean
@@ -341,6 +356,7 @@ const toDraft = (query: CarsQuery) => ({
   fuel: [...query.fuel] as string[],
   transmission: query.transmission as string,
   body: query.body as string,
+  size: [...query.size] as string[],
   doors: query.doors?.toString() ?? '',
   color: query.color,
   department: query.department,
@@ -432,6 +448,11 @@ const bodyItems = computed(() => [
     ? facet(props.facets.bodies)
     : Object.entries(CAR_BODY_LABELS).map(([value, title]) => ({ title, value }))),
 ])
+const sizeItems = computed(() =>
+  props.facets.sizes?.length
+    ? facet(props.facets.sizes)
+    : CAR_SIZES.map(value => ({ title: CAR_SIZE_LABELS[value], value }))
+)
 const fuelItems = CAR_FUELS.map(value => ({ title: CAR_FUEL_LABELS[value], value }))
 const consumptionItems = [
   { title: 'Cualquier consumo', value: '' },
@@ -497,6 +518,7 @@ function apply() {
       q: draft.q ?? '',
       // `clearable` deja null en una lista.
       fuel: draft.fuel ?? [],
+      size: draft.size ?? [],
       priceDrop: draft.priceDrop ? '1' : '',
       opportunity: draft.opportunity ? '1' : '',
       noRisk: draft.noRisk ? '1' : '',

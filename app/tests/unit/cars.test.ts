@@ -53,6 +53,7 @@ describe('normalizeCarsQuery', () => {
       fuel: ['nafta'],
       transmission: '',
       body: '',
+      size: [],
       doors: null,
       color: '',
       department: 'Montevideo',

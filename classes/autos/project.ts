@@ -64,6 +64,8 @@ export function publicCarListing(
     doors: listing.doors ?? null,
     color: listing.color ?? null,
     dimensions: listing.dimensions ? { ...listing.dimensions } : null,
+    size: listing.size ? { ...listing.size } : null,
+    modelFacts: listing.modelFacts ? structuredClone(listing.modelFacts) : null,
     safety: listing.safety
       ? {
         current: listing.safety.current.map(test => ({ ...test })),
