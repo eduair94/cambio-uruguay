@@ -203,7 +203,9 @@
                   />
                   <p v-if="hasConversionRate" class="desk-note">
                     1 <span data-testid="from-currency">{{ selectedCurrency }}</span> =
-                    {{ formatAmount(effectiveRate, effectiveRate < 1 ? 4 : 2) }}
+                    {{
+                      effectiveRate < 1 ? formatAmount(effectiveRate, 4) : fmtRate(effectiveRate)
+                    }}
                     <span data-testid="to-currency">{{ selectedTargetCurrency }}</span>
                     · {{ t('converterLive.hint') }}
                   </p>
@@ -2359,31 +2361,33 @@ useSeoMeta({
 }
 
 /* La Rambla, engraved. The file is ink-only alpha (navy lines, transparent paper), used as a MASK
-   over the theme's link ink, so one asset serves both themes. It opens the band under the ranking,
-   across the whole hero; from 600 px a second, linear mask keeps it to the right, where the Palacio
-   Salvo stands, clear of the copy. Every coordinate is px from the band's top. */
+   over the theme's link ink, so one asset serves both themes. On a phone it is a strip of its own
+   that opens the band under the ranking (`.hero-more` pads for it); from 600 px it stands at the
+   right, below the trust line, behind solid cards, and a second, linear mask fades it out toward
+   the left. Never behind a line of text. Every coordinate is px from the band's top. */
 .hero-engraving {
   position: absolute;
   z-index: -1;
   left: calc(50% - 50vw);
   right: calc(50% - 50vw);
   top: 0px;
-  height: 220px;
+  height: 96px;
   pointer-events: none;
   background-color: var(--engraving-ink);
-  opacity: 0.14;
+  opacity: 0.24;
   -webkit-mask-image: url('/img/grabados/rambla-800.webp');
   mask-image: url('/img/grabados/rambla-800.webp');
   -webkit-mask-size: auto 100%;
   mask-size: auto 100%;
-  -webkit-mask-position: calc(50% + 40px) bottom;
-  mask-position: calc(50% + 40px) bottom;
+  -webkit-mask-position: center bottom;
+  mask-position: center bottom;
   -webkit-mask-repeat: no-repeat;
   mask-repeat: no-repeat;
 }
 
 @media (min-width: 600px) {
   .hero-engraving {
+    top: 112px;
     height: 320px;
     opacity: 0.2;
     -webkit-mask-image:
@@ -2492,7 +2496,8 @@ useSeoMeta({
   line-height: 1.6;
   font-weight: 400;
   color: var(--ink-soft);
-  max-width: 60ch;
+  max-width: 72ch;
+  text-wrap: pretty;
   margin: 0 0 24px;
 }
 
@@ -2508,7 +2513,21 @@ useSeoMeta({
   isolation: isolate;
   display: grid;
   gap: 24px;
-  margin-top: 40px;
+  margin-top: 24px;
+  padding-top: 112px;
+}
+
+@media (min-width: 600px) {
+  .hero-more {
+    margin-top: 40px;
+    padding-top: 0;
+  }
+}
+
+@media (min-width: 960px) {
+  .hero-engraving {
+    top: 68px;
+  }
 }
 
 .hero-more__pair {
@@ -2614,6 +2633,8 @@ useSeoMeta({
 
 /* The glyph ends on the field's own 12 px, as the select's arrow does. */
 .amount-input__swap {
+  /* The site caps a button at 100% of its box, and the field's slot is narrower than a finger. */
+  min-width: 44px;
   margin-inline-end: -12px;
 }
 
@@ -2692,6 +2713,8 @@ useSeoMeta({
   align-self: start;
   z-index: 1;
   min-height: 44px;
+  /* Its column is 16 px narrower than the button because of the margin below. */
+  max-width: none;
   margin-inline-end: -16px;
   font-weight: 600;
   letter-spacing: normal;
@@ -3094,7 +3117,6 @@ useSeoMeta({
 }
 
 /* ---- Accessibility ---- */
-.exchange-card:focus-within,
 .house-card:focus-within {
   outline: 2px solid #42a5f5;
   outline-offset: 2px;
@@ -3186,7 +3208,7 @@ useSeoMeta({
 
 /* Light ground: the engravings print in navy directly. */
 .v-theme--light .home-container .hero-engraving {
-  opacity: 0.12;
+  opacity: 0.24;
 }
 
 @media (min-width: 600px) {

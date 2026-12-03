@@ -156,17 +156,20 @@ const money = (value: number, decimals = Number.isInteger(value) ? 0 : 2) =>
 }
 
 .best-rates-title {
-  align-self: center;
+  display: flex;
+  align-items: center;
+  /* As tall as the button beside it. */
+  min-height: 44px;
   margin: 0;
   font-size: 1.125rem;
   font-weight: 700;
   line-height: 1.3;
-  color: rgb(var(--v-theme-on-surface));
+  color: var(--ink, rgb(var(--v-theme-on-surface)));
 }
 
 .rate-ranking__list {
   grid-column: 1 / -1;
-  margin: 8px 0 0;
+  margin: 4px 0 0;
   padding: 0;
   list-style: none;
 }
@@ -182,7 +185,7 @@ const money = (value: number, decimals = Number.isInteger(value) ? 0 : 2) =>
   align-items: center;
   min-height: 64px;
   padding-block: 8px;
-  color: rgb(var(--v-theme-on-surface));
+  color: var(--ink, rgb(var(--v-theme-on-surface)));
   text-decoration: none;
 }
 
