@@ -87,10 +87,12 @@
     <section aria-label="Advertencias publicadas por el BCU">
       <ClientOnly>
         <template #default>
-          <VCard v-if="pending" variant="flat" class="pa-6 d-flex align-center placeholder">
-            <VProgressCircular indeterminate size="22" width="2" color="primary" class="mr-3" />
-            <span class="text-body-2 text-medium-emphasis">Cargando las advertencias…</span>
-          </VCard>
+          <LoadingState
+            v-if="pending"
+            variant="skeleton"
+            type="list-item-three-line@4"
+            label="Cargando las advertencias…"
+          />
 
           <VCard v-else-if="!warnings.length" variant="flat" class="pa-6 placeholder">
             <p class="text-body-2 text-medium-emphasis mb-0">
@@ -145,9 +147,11 @@
           </template>
         </template>
         <template #fallback>
-          <VCard variant="flat" class="pa-6 placeholder">
-            <span class="text-body-2 text-medium-emphasis">Cargando las advertencias…</span>
-          </VCard>
+          <LoadingState
+            variant="skeleton"
+            type="list-item-three-line@4"
+            label="Cargando las advertencias…"
+          />
         </template>
       </ClientOnly>
     </section>

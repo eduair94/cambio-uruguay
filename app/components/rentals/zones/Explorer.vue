@@ -137,9 +137,12 @@
           })
         }}
       </p>
-      <p v-if="status === 'pending' || status === 'idle'" class="notice" role="status">
-        {{ t('loading') }}
-      </p>
+      <LoadingState
+        v-if="status === 'pending' || status === 'idle'"
+        variant="block"
+        min-height="320px"
+        :label="t('loading')"
+      />
       <div v-else-if="error || !data || data.status === 'unavailable'" class="notice" role="status">
         <p>{{ t('unavailable') }}</p>
         <VBtn variant="text" @click="refresh()">{{ t('retry') }}</VBtn>
@@ -150,7 +153,12 @@
           <div class="zone-browser">
             <template v-if="view === 'map'">
               <p class="map-caption">{{ t('mapShort') }}</p>
-              <p v-if="boundaryPending" role="status">{{ t('loading') }}</p>
+              <LoadingState
+                v-if="boundaryPending"
+                variant="block"
+                min-height="min(56vh, 520px)"
+                :label="t('loading')"
+              />
               <p v-else-if="boundaryError || !boundaries" role="status">
                 {{ t('mapUnavailable') }}
               </p>

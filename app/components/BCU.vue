@@ -51,7 +51,7 @@
           <a class="white--text" :href="'mailto:' + d.email">{{ d.email }}</a>
         </v-list-item>
       </v-list>
-      <div v-if="!loaded" class="px-4 pt-3 text-h5">{{ $t('cargando') }}...</div>
+      <LoadingState v-if="!loaded" variant="block" class="px-4" :label="`${$t('cargando')}…`" />
       <div v-else-if="!d" class="px-4 pt-3 text-h5">
         {{ $t('noData') }}
       </div>

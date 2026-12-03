@@ -45,10 +45,7 @@
             >
               {{ $t('tg.open') }}
             </VBtn>
-            <div class="text-caption text-grey mt-2 d-flex align-center">
-              <VProgressCircular indeterminate size="14" width="2" class="me-2" />
-              {{ $t('tg.waiting') }}
-            </div>
+            <LoadingState class="mt-2" :label="$t('tg.waiting')" />
           </div>
         </div>
       </div>

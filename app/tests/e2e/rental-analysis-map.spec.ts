@@ -178,7 +178,7 @@ async function prepare(
     undefined,
     { timeout: 90_000 }
   )
-  await expect(page.locator('.rental-analysis__state [role="status"]')).toHaveCount(0)
+  await expect(page.locator('.rental-analysis__results > .loading-state')).toHaveCount(0)
   return requests
 }
 

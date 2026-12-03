@@ -131,7 +131,7 @@
 
     <div class="status" aria-live="polite">
       <template v-if="error">El buscador no respondió. Probá de nuevo en un rato.</template>
-      <template v-else-if="!data">Buscando…</template>
+      <LoadingState v-else-if="!data" label="Buscando…" />
       <template v-else>
         <strong>{{ fmtInt(data.total) }}</strong> {{ data.total === 1 ? 'texto' : 'textos'
         }}{{ query.q ? ` con «${query.q}»` : '' }}

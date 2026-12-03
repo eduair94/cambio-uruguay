@@ -123,46 +123,27 @@
         </VAlert>
       </section>
 
-      <!-- 2. Las marcas, agrupadas por rubro: un <h3> por rubro es la estructura que la página
-           necesita y el enlace interno hacia la página del rubro. -->
+      <!-- 2. Las marcas, en una tabla con buscador y filtros. Hasta el 2026-12-01 era una lista
+           por rubro de cientos de renglones (223 en Itaú) donde no se podía buscar un comercio:
+           el dueño, en el teléfono, la llamó «horrible». Los enlaces a cada rubro quedan debajo
+           de la tabla (components/bankos/BrandDiscountTable.vue). -->
       <section id="marcas-por-rubro" class="mb-8 scroll-anchor">
         <h2 class="text-h6 font-weight-bold mb-1">
           Dónde tenés descuento con {{ bank?.name }}, por rubro
         </h2>
         <p class="text-body-2 text-medium-emphasis mb-4 lead">
-          Cada marca con la cantidad de locales que tiene en el mapa. Los rubros van de mayor a
-          menor cobertura, y cada uno enlaza a la comparativa de ese rubro entre todos los emisores.
+          Buscá un comercio por nombre o por lo que vende, o quedate con un rubro. Cada fila dice
+          qué es el local, el descuento tal como lo publica {{ bank?.name }} y en cuántos locales
+          del mapa aplica.
         </p>
-
-        <section v-for="group in brandsByCategory" :key="group.category" class="rubro mb-5">
-          <h3 class="text-subtitle-1 font-weight-bold mb-1">
-            <NuxtLink v-if="group.to" :to="group.to">{{ group.label }}</NuxtLink>
-            <span v-else>{{ group.label }}</span>
-            <span class="text-caption text-medium-emphasis font-weight-regular ml-2">
-              {{ fmt(group.brands.length) }} marca{{ group.brands.length === 1 ? '' : 's' }}
-            </span>
-          </h3>
-          <ul class="brand-list">
-            <li v-for="brand in group.brands" :key="brand.brandId">
-              <NuxtLink
-                v-if="brand.pageSlug"
-                :to="localePath(`/descuentos-con-tarjeta-uruguay/marca/${brand.pageSlug}`)"
-                class="brand-name brand-link"
-              >
-                {{ brand.name }}
-              </NuxtLink>
-              <span v-else class="brand-name">{{ brand.name }}</span>
-              <span class="brand-meta">
-                {{ brand.locations }} local{{ brand.locations === 1 ? '' : 'es' }}
-                <template v-if="brandDayNote(brand)"> · {{ brandDayNote(brand) }}</template>
-                <template v-if="brandHasDebit(brand)"> · también con débito</template>
-                <template v-if="brandCapNote(brand)">
-                  · <span class="brand-cap">{{ brandCapNote(brand) }}</span>
-                </template>
-              </span>
-            </li>
-          </ul>
-        </section>
+        <BrandDiscountTable
+          mode="bank"
+          :rows="data.brands"
+          :tiers="data.tiers"
+          :bank-id="bankId"
+          :note="brandCapNote"
+          :aria-label="`Comercios con descuento de ${bank?.name ?? ''}`"
+        />
       </section>
 
       <!-- 2b. Sólo Mercado Pago: los topes que publica en sus propios términos y que el mapa no
@@ -323,8 +304,11 @@
 
 <script setup lang="ts">
 import { computed } from 'vue'
-import { BANKOS_BANK_BY_ID, BANKOS_CARD_PAGE_ANCHORS, dayRestrictionLabel } from '~/utils/bankos'
+import BrandDiscountTable from '~/components/bankos/BrandDiscountTable.vue'
+import { bankosBrandUrl } from '~/utils/bankosSeo'
+import { BANKOS_BANK_BY_ID, BANKOS_CARD_PAGE_ANCHORS } from '~/utils/bankos'
 import type { BrandRow, OfferTier } from '~/utils/bankosBrands'
+import type { BrandTableRow } from '~/utils/bankosBrandTable'
 import type { BankosAnalysis } from '~/utils/bankosAnalysis'
 import { formatUYU } from '~/utils/format'
 import { pickTitle } from '~/utils/liveRateSeo'
@@ -338,12 +322,7 @@ import {
   mercadoPagoStatus,
   type MercadoPagoPromo,
 } from '~/utils/mercadoPagoPromos'
-import {
-  BANKOS_BANK_PAGES,
-  BANKOS_SHARED_FAQ,
-  categoryPageForCategory,
-  getBankPage,
-} from '~/utils/bankosPages'
+import { BANKOS_BANK_PAGES, BANKOS_SHARED_FAQ, getBankPage } from '~/utils/bankosPages'
 import type { FaqItem } from '~/utils/faqAnswers'
 
 // Un slug fuera del catálogo es 404 de verdad. OJO: `validate` se extrae en build, así que tocar
@@ -371,7 +350,7 @@ const bank = computed(() => BANKOS_BANK_BY_ID[bankId])
 
 interface BrandsResponse {
   /** Cada marca con el slug de su página, o null si no tiene (el 85 % del catálogo). */
-  brands: Array<BrandRow & { pageSlug: string | null }>
+  brands: BrandTableRow[]
   categories: { category: string; brands: number; locations: number }[]
   tiers: OfferTier[]
   banks: {
@@ -438,15 +417,6 @@ function tierBrands(entry: TierEntry): BrandRow[] {
     .slice(0, TIER_BRAND_PREVIEW)
 }
 
-function brandHasDebit(brand: BrandRow): boolean {
-  return brand.offers.some(offer => offer.debit >= 0)
-}
-
-function brandDayNote(brand: BrandRow): string {
-  const days = brand.offers.find(offer => offer.days?.length)?.days
-  return dayRestrictionLabel(days ?? null)
-}
-
 // ─── Mercado Pago: el tope, que el mapa no trae ───────────────────────────────
 //
 // Bankos publica el porcentaje y, en tres marcas, los días. Nunca el techo, y el techo es lo que
@@ -461,7 +431,7 @@ const mpPromos = computed(() =>
 
 const nowDate = new Date()
 
-/** Tope resumido para la línea de una marca del listado por rubro. */
+/** Tope resumido para la fila de una marca en la tabla. */
 function brandCapNote(brand: BrandRow): string {
   if (bankId !== 'mercadopago') return ''
   const promo = mercadoPagoPromoFor(brand.brandId)
@@ -507,33 +477,6 @@ const dateText = (iso: string): string => {
         year: 'numeric',
       })
 }
-
-/**
- * Marcas agrupadas por rubro.
- *
- * Se usa la PRIMERA categoría del catálogo, no todas: una marca en dos rubros aparecería dos
- * veces y la página diría más marcas de las que hay. El rubro completo, con todos los emisores,
- * está en su propia página — que es a donde enlaza el encabezado.
- */
-const brandsByCategory = computed(() => {
-  const groups = new Map<string, BrandRow[]>()
-  for (const brand of data.value?.brands ?? []) {
-    const category = brand.categories[0] ?? 'Otros'
-    if (!groups.has(category)) groups.set(category, [])
-    groups.get(category)!.push(brand)
-  }
-  return [...groups.entries()]
-    .map(([category, brands]) => {
-      const catPage = categoryPageForCategory(category)
-      return {
-        category,
-        label: catPage?.label ?? category,
-        to: catPage ? localePath(`/descuentos-con-tarjeta-uruguay/rubro/${catPage.slug}`) : '',
-        brands,
-      }
-    })
-    .sort((a, b) => b.brands.length - a.brands.length || a.label.localeCompare(b.label, 'es'))
-})
 
 const comparison = computed(() => {
   const rows = analysis.value?.banks ?? []
@@ -662,10 +605,12 @@ useHead(() => ({
             '@type': 'ItemList',
             name: page.value?.h1 ?? '',
             numberOfItems: data.value?.totals.brands ?? 0,
+            // Con `url` cuando la marca tiene página propia: el mismo enlace que la tabla.
             itemListElement: (data.value?.brands ?? []).slice(0, 25).map((brand, i) => ({
               '@type': 'ListItem',
               position: i + 1,
               name: brand.name,
+              ...(brand.pageSlug ? { url: bankosBrandUrl(brand.pageSlug) } : {}),
             })),
           },
         ],
@@ -715,48 +660,9 @@ useHead(() => ({
   font-size: 0.95rem;
   line-height: 1.5;
 }
-.brand-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  columns: 2;
-  column-gap: 24px;
-}
-@media (max-width: 599.98px) {
-  .brand-list {
-    columns: 1;
-  }
-}
-.brand-list li {
-  break-inside: avoid;
-  padding: 3px 0;
-  font-size: 0.875rem;
-  line-height: 1.4;
-}
-.brand-name {
-  font-weight: 600;
-}
-.brand-meta {
-  display: block;
-  font-size: 0.75rem;
-  color: rgba(var(--v-theme-on-surface), 0.65);
-}
-/* El tope se apoya en el lienzo de la página, no en un panel tintado, así que el matiz va mezclado
-   hacia `on-surface` para llegar a 4,5:1 en los dos temas. */
-.brand-cap {
-  color: color-mix(in srgb, rgb(var(--v-theme-info)) 62%, rgb(var(--v-theme-on-surface)));
-}
 .mp-caveats {
   padding-left: 1.1rem;
   color: rgba(var(--v-theme-on-surface), 0.8);
-}
-.rubro h3 a {
-  color: rgb(var(--v-theme-link));
-  text-decoration: none;
-}
-.rubro h3 a:hover,
-.rubro h3 a:focus-visible {
-  text-decoration: var(--cu-link-hover, underline);
 }
 .cmp .num {
   text-align: right;
@@ -781,15 +687,5 @@ useHead(() => ({
 .related li {
   margin-bottom: 6px;
   font-size: 0.9rem;
-}
-
-/* La marca es un enlace sólo cuando tiene página propia; el resto queda como texto. Token de
-   link y no primary: en tema oscuro primary da 4,01:1 sobre la tarjeta y no llega a AA. */
-.brand-link {
-  color: rgb(var(--v-theme-link));
-  text-decoration: none;
-}
-.brand-link:hover {
-  text-decoration: var(--cu-link-hover, underline);
 }
 </style>

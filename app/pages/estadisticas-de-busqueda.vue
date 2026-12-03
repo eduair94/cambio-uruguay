@@ -26,7 +26,12 @@
       más que las cuentas de <code>NUXT_ADMIN_EMAILS</code>.
     </p>
 
-    <VAlert v-if="pending" type="info" variant="tonal" class="mb-4">Cargando…</VAlert>
+    <LoadingState
+      v-if="pending"
+      variant="block"
+      class="mb-4"
+      label="Cargando el tablero de búsqueda…"
+    />
 
     <VAlert v-else-if="forbidden" type="error" variant="tonal" class="mb-4">
       Esta cuenta no está en la lista de administradores.

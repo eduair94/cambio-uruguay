@@ -549,6 +549,39 @@ button:focus-visible,
   }
 }
 
+/* The site's card is 12px (DESIGN.md, «Shapes»), and Vuetify's is 4px with no 12px step on its
+   scale. Until 2026-12-03 every page wrote the radius itself, and a card on a page that forgot
+   kept the factory 4px: measured on 93 published pages, 536 of 2,184 cards, with both radii side
+   by side on 47 of them. The owner chose to move the radius here (radius only: a border stays a
+   per-surface decision). In the overrides layer: it beats Vuetify's component CSS and loses to a
+   page's own rule and to the `rounded-*` utilities, so the 916 cards that already declare a
+   radius render exactly as before.
+
+   Vuetify gives a card a different shape in four contexts, and a bare `.v-card` rule in a later
+   layer would flatten all of them. They are restated here, in its own order: a dialog's card is
+   a feature surface (16px); a fullscreen dialog and a bottom sheet touch the screen edges (0); a
+   menu's card takes the shape of the menu that holds it. */
+@layer vuetify-overrides.cu-cards {
+  .v-card {
+    border-radius: 12px;
+  }
+
+  .v-dialog > .v-overlay__content > .v-card,
+  .v-dialog > .v-overlay__content > form > .v-card {
+    border-radius: 16px;
+  }
+
+  .v-dialog--fullscreen > .v-overlay__content > .v-card,
+  .v-dialog--fullscreen > .v-overlay__content > form > .v-card,
+  .v-bottom-sheet > .v-bottom-sheet__content.v-overlay__content > .v-card {
+    border-radius: 0;
+  }
+
+  .v-menu > .v-overlay__content > .v-card {
+    border-radius: inherit;
+  }
+}
+
 @layer vuetify-core.cu-links {
   /* An anchor no rule dressed (a source inside a table cell, a link in injected
      HTML) wore the browser's own: #0000ee under a heavy line, purple once
@@ -735,6 +768,14 @@ textarea {
 .v-theme--light .v-alert--variant-tonal.text-primary,
 .v-theme--light .v-chip--variant-tonal.text-primary {
   color: color-mix(in srgb, rgb(var(--v-theme-primary)) 76%, rgb(var(--v-theme-on-surface)));
+}
+/* A link inside a tonal alert. The link token is tuned for the page canvas; on a tinted fill it
+   lost contrast: 4.47:1 on the light success alert (measured in production, 2026-12-03), under
+   the 4.5 that body text needs. Same treatment as the text above: the hue mixed toward the
+   surface's own ink, which deepens it on light and lifts it on dark (5.94:1 and 8.14:1 on that
+   same alert). A page that styles its own links inside an alert keeps its rule. */
+.v-alert--variant-tonal a:not(.v-btn) {
+  color: color-mix(in srgb, rgb(var(--v-theme-link)) 82%, rgb(var(--v-theme-on-surface)));
 }
 
 /* ------------------------------------------------------------------ */

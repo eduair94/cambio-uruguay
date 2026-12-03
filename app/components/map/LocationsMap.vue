@@ -31,6 +31,11 @@
           color="surface"
           @click="toggleFullscreen"
         />
+        <!-- What the page needs while the map fills the screen (search, filters, the list), so
+             the visitor does not have to leave full screen to change anything. -->
+        <div v-if="fullscreen && $slots.fullscreen" class="locations-map-overlay">
+          <slot name="fullscreen" :exit="toggleFullscreen" />
+        </div>
       </div>
     </Teleport>
     <template #fallback>
@@ -144,6 +149,7 @@ const emit = defineEmits<{
   'map-click': []
   'map-point': [point: { lat: number; lng: number }]
   ready: []
+  'fullscreen-change': [value: boolean]
 }>()
 
 const config = useRuntimeConfig()
@@ -199,8 +205,6 @@ let coarse = false
 function showHint(kind: 'touch' | 'wheel') {
   hint.value = kind
   if (hintTimer) clearTimeout(hintTimer)
-  resizeObserver?.disconnect()
-  resizeObserver = null
   hintTimer = setTimeout(() => (hint.value = null), 1400)
 }
 function onWheel(event: WheelEvent) {
@@ -226,6 +230,7 @@ function onKeydown(event: KeyboardEvent) {
 }
 async function toggleFullscreen() {
   fullscreen.value = !fullscreen.value
+  emit('fullscreen-change', fullscreen.value)
   hint.value = null
   // CSS full screen, not the Fullscreen API: iPhone Safari only grants that API to <video>.
   document.documentElement.classList.toggle('locations-map-lock', fullscreen.value)
@@ -634,7 +639,11 @@ function revealMarker(
     animate: false,
   })
 }
-defineExpose({ focusBranch, focusMarker, revealMarker, getCenter, focusPoint })
+/** Leave full screen from the page (e.g. after choosing an item in a sheet that opened over it). */
+function exitFullscreen() {
+  if (fullscreen.value) void toggleFullscreen()
+}
+defineExpose({ focusBranch, focusMarker, revealMarker, getCenter, focusPoint, exitFullscreen })
 
 // <client-only> renders its default-slot div AFTER this component's onMounted
 // fires, so el.value can still be null here. Watch the ref and init the moment
@@ -646,6 +655,8 @@ watch(el, () => {
 onBeforeUnmount(() => {
   lifecycle++
   if (hintTimer) clearTimeout(hintTimer)
+  resizeObserver?.disconnect()
+  resizeObserver = null
   window.removeEventListener('keydown', onKeydown)
   if (fullscreen.value) document.documentElement.classList.remove('locations-map-lock')
   if (map) {
@@ -730,6 +741,18 @@ watch(
 .locations-map-frame--fullscreen .locations-map-fs {
   top: calc(12px + env(safe-area-inset-top, 0px));
   right: calc(12px + env(safe-area-inset-right, 0px));
+}
+.locations-map-overlay {
+  position: absolute;
+  z-index: 3;
+  left: calc(12px + env(safe-area-inset-left, 0px));
+  right: calc(12px + env(safe-area-inset-right, 0px));
+  /* Above Leaflet's attribution line, which has to stay readable. */
+  bottom: calc(28px + env(safe-area-inset-bottom, 0px));
+  pointer-events: none;
+}
+.locations-map-overlay > :deep(*) {
+  pointer-events: auto;
 }
 .locations-map-hint {
   position: absolute;

@@ -48,7 +48,12 @@ const distance = (value: number) =>
   <section class="nearby-services" data-testid="property-nearby" :aria-label="t('nearbyTitle')">
     <h2>{{ t('nearbyTitle') }}</h2>
     <p class="nearby-services__intro">{{ t('nearbyIntro') }}</p>
-    <p v-if="status === 'pending' || status === 'idle'" role="status">{{ t('nearbyLoading') }}</p>
+    <LoadingState
+      v-if="status === 'pending' || status === 'idle'"
+      variant="skeleton"
+      type="list-item-two-line@3"
+      :label="t('nearbyLoading')"
+    />
     <div v-else-if="error || !data || data.status === 'unavailable'" role="status">
       <p>{{ t('nearbyUnavailable') }}</p>
       <VBtn variant="text" prepend-icon="mdi-refresh" @click="refresh()">{{ t('retry') }}</VBtn>

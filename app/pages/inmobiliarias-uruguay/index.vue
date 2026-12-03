@@ -54,7 +54,12 @@
       ><VBtn variant="text" min-height="44" @click="clear">{{ t('clear') }}</VBtn>
     </div>
     <section id="agencies-results" aria-live="polite" :aria-busy="pending">
-      <p v-if="pending">{{ t('loading') }}</p>
+      <LoadingState
+        v-if="pending"
+        variant="skeleton"
+        type="list-item-avatar-two-line@6"
+        :label="t('loading')"
+      />
       <div v-else-if="error">
         <h2>{{ t('unavailable') }}</h2>
         <VBtn variant="outlined" min-height="44" @click="refresh()">{{ t('retry') }}</VBtn>

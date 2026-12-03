@@ -16,12 +16,19 @@ import {
   type BrandsRawData,
 } from '../../../utils/bankosBrands'
 import { buildBrandPageIndex } from '../../../utils/bankosBrandPage'
+import { getBrandSummaryMap } from '../../utils/bankosBrandInfo'
+import { attachBrandSummaries, type BrandSummaryFields } from '../../../utils/bankosBrandSummary'
 
 const VALID_BANKS = new Set(BANKOS_BANKS.map(b => b.id))
 
 export interface BankosBrandsResponse extends Omit<BankosBrandsResult, 'brands'> {
-  /** Cada marca con el slug de su página, o null si no tiene (el 85 % del catálogo). */
-  brands: Array<BankosBrandsResult['brands'][number] & { pageSlug: string | null }>
+  /**
+   * Cada marca con el slug de su página, o null si no tiene (el 85 % del catálogo), y qué es el
+   * comercio (`summary`, `tags`; job currency-bankos-brands), null / [] si todavía no se sabe.
+   */
+  brands: Array<
+    BankosBrandsResult['brands'][number] & { pageSlug: string | null } & BrandSummaryFields
+  >
   source: 'live' | 'snapshot' | 'cache'
   generatedAt: string | null
   scope: { banco: string | null; rubro: string | null }
@@ -53,10 +60,21 @@ export default defineEventHandler(async (event): Promise<BankosBrandsResponse> =
   // (>= 4 locales O >= 2 emisores) como el desempate de una colisión dependen del conjunto, así
   // que la misma marca vista desde la página de Itaú y desde la de Farmacias produciría dos slugs
   // distintos — y uno de los dos sería un enlace a un 404.
-  const slugByBrand = new Map(
-    buildBrandPageIndex(reduceBrands(raw, {}).brands).map(e => [e.brandId, e.slug])
+  const all = reduceBrands(raw, {}).brands
+  const slugByBrand = new Map(buildBrandPageIndex(all).map(e => [e.brandId, e.slug]))
+  // Desde la página de un emisor, qué OTROS emisores descuentan en la misma marca ("También con
+  // BBVA, OCA"): el recorte por banco los borra, así que salen del catálogo completo.
+  const banksByBrand = new Map(all.map(b => [b.brandId, [...new Set(b.offers.map(o => o.bankId))]]))
+  const brands = attachBrandSummaries(
+    result.brands.map(b => ({
+      ...b,
+      pageSlug: slugByBrand.get(b.brandId) ?? null,
+      otherBankIds: banco
+        ? (banksByBrand.get(b.brandId) ?? []).filter(id => id !== banco)
+        : undefined,
+    })),
+    await getBrandSummaryMap()
   )
-  const brands = result.brands.map(b => ({ ...b, pageSlug: slugByBrand.get(b.brandId) ?? null }))
 
   // Igual que /api/bankos/discounts: el catálogo se mueve ~una vez por día y la reducción es pura.
   setResponseHeader(event, 'Cache-Control', 'public, max-age=600, s-maxage=3600')

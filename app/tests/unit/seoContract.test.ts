@@ -229,6 +229,10 @@ const NOINDEXED = [
   'cuenta/sin-publicidad.vue',
   // La herramienta "¿tengo descuento acá?": la respuesta depende de la ubicación de quien la abre.
   'descuentos-con-tarjeta-uruguay/cerca-de-mi.vue',
+  // La página de cada LOCAL del catálogo de descuentos (~4.900): casi igual a la de su marca, así
+  // que `noindex, follow` salvo que tenga contenido propio (marca con ficha aceptada y dirección,
+  // `locationPageIndexable` en utils/bankosSeo.ts, la misma regla que usa el sitemap).
+  'descuentos-con-tarjeta-uruguay/local/[local].vue',
   // La lista del lector vive en su navegador: nada que indexar. Los dos directorios de avisos de
   // equipar se indexan en su URL limpia; cada combinación de filtros se sale, como autos.
   // El asesor de vivienda se indexa en su URL; cada combinación de respuestas se sale.
@@ -332,6 +336,9 @@ const SEO_SHELL_COMPONENTS = {
  */
 const SCHEMA_BUILDERS: Record<string, string> = {
   buildVideoPageSchema: 'videoSchema.ts',
+  // Las páginas de marca y de local de /descuentos-con-tarjeta-uruguay: migas como primer nodo.
+  brandPageJsonLd: 'bankosSeo.ts',
+  locationPageJsonLd: 'bankosSeo.ts',
 }
 const BUILDER_FILES = Object.values(SCHEMA_BUILDERS).map(file =>
   join(__dirname, '..', '..', 'utils', file)

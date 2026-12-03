@@ -10,18 +10,7 @@
     </header>
 
     <!-- Back from the payment page -->
-    <VAlert
-      v-if="returnState === 'confirming'"
-      type="info"
-      variant="tonal"
-      class="mb-6"
-      role="status"
-    >
-      <div class="d-flex align-center ga-3">
-        <VProgressCircular indeterminate size="20" width="2" />
-        <span>Confirmando tu pago…</span>
-      </div>
-    </VAlert>
+    <LoadingState v-if="returnState === 'confirming'" class="mb-6" label="Confirmando tu pago…" />
     <VAlert
       v-else-if="returnState === 'approved'"
       type="success"

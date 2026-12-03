@@ -14,6 +14,8 @@ import { BANKOS_CARDS } from '../../../utils/bankos'
 import { buildBrandPageIndex } from '../../../utils/bankosBrandPage'
 import { reduceBrands, type BrandsRawData } from '../../../utils/bankosBrands'
 import { nearbyBrands, type NearbyBrand, type NearbyPoint } from '../../../utils/bankosNearby'
+import { getBrandSummaryMap } from '../../utils/bankosBrandInfo'
+import { attachBrandSummaries, type BrandSummaryFields } from '../../../utils/bankosBrandSummary'
 
 const VALID_CARDS = new Set(BANKOS_CARDS.map(c => c.id))
 const MAX_RADIUS_M = 1000
@@ -24,7 +26,8 @@ export interface BankosNearbyResponse {
   lat: number
   lng: number
   radiusM: number
-  brands: NearbyBrand[]
+  /** Con `summary`/`tags` (qué es el comercio; job currency-bankos-brands), null / [] si no se sabe. */
+  brands: Array<NearbyBrand & BrandSummaryFields>
   /** Marcas dentro del radio en total, antes del recorte. */
   found: number
   source: 'live' | 'snapshot' | 'cache'
@@ -78,7 +81,7 @@ export default defineEventHandler(async (event): Promise<BankosNearbyResponse> =
     lat,
     lng,
     radiusM,
-    brands: all.slice(0, MAX_BRANDS),
+    brands: attachBrandSummaries(all.slice(0, MAX_BRANDS), await getBrandSummaryMap()),
     found: all.length,
     source,
     generatedAt: catalog.generatedAt,

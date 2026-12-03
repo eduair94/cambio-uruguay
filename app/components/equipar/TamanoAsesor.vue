@@ -161,7 +161,7 @@
           >.
         </p>
 
-        <p v-if="loading" class="asesor__state">Buscando entre los avisos con ficha…</p>
+        <LoadingState v-if="loading" variant="block" label="Buscando entre los avisos con ficha…" />
         <p v-else-if="error || !candidatos.length" class="asesor__state">
           El asesor se está actualizando: todavía no tenemos fichas técnicas leídas de esta
           categoría. Mientras tanto, el directorio filtra por precio y marca.

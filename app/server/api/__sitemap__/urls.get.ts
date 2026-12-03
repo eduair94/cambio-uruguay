@@ -13,6 +13,8 @@ import { bankPageSlugs, categoryPageSlugs } from '../../../utils/bankosPages'
 import { buildBrandPageIndex } from '../../../utils/bankosBrandPage'
 import { reduceBrands, type BrandsRawData } from '../../../utils/bankosBrands'
 import { getRawCatalog } from '../../utils/bankos'
+import { loadIndexableBankosLocationIds } from '../../utils/bankosLocationIndex'
+import { bankosLocationPath } from '../../../utils/bankosBrandDetail'
 import { convertSlugs } from '../../../utils/convert'
 import { listCurrencySlugs } from '../../../utils/currencyPages'
 import { listFronteraSlugs } from '../../../utils/frontera'
@@ -252,6 +254,21 @@ export async function buildSitemapUrls(): Promise<{ urls: SitemapUrl[]; complete
         priority: 0.6,
       })
     )
+    // Las páginas de LOCAL que tienen contenido propio: marca con ficha aceptada y dirección. La
+    // regla es la misma función con la que la página decide su `robots`
+    // (utils/bankosSeo.ts::locationPageIndexable), así el sitemap nunca manda una URL `noindex`.
+    // En su propio try: si `bankosbrandinfos` no contesta se pierden los locales, no las marcas.
+    // Sin `lastmod` por el mismo motivo que las marcas: ni el catálogo ni la ficha dicen cuándo
+    // cambió lo que la página muestra (la ficha se relee cada 180 días aunque no cambie nada).
+    try {
+      const ids = await loadIndexableBankosLocationIds(catalog.data)
+      ids.forEach(id =>
+        urls.push({ loc: bankosLocationPath(id), changefreq: 'weekly', priority: 0.4 })
+      )
+    } catch (locationsError) {
+      complete = false
+      console.warn('Sitemap: no se pudieron leer los locales de descuentos:', locationsError)
+    }
   } catch (brandsError) {
     complete = false
     console.warn('Sitemap: no se pudo leer el catálogo de marcas:', brandsError)

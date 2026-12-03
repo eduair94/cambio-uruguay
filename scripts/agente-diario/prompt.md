@@ -30,6 +30,12 @@ No hay nadie mirando: no hagas preguntas.
    - `corridas-anteriores.jsonl`: qué hicieron las últimas corridas y cómo terminaron.
 3. `docs/seo/experiments.json` y `docs/seo/adsense-growth-loop.md`. No repitas lo que figura como descartado.
 
+## Si hay un encargo
+
+Si existe `C:/Servidor/Agentes/contexto/encargo.md`, la corrida de hoy es ESE trabajo y no elegís otro. Lo escribió el dueño para una tarea anterior en la nube, así que de ahí valen el contexto, la tarea y sus condiciones; la entrega es siempre la de este archivo: rama que te dejó `preparar`, `pr.json` y `entregar`, aunque el encargo hable de otra rama, de `gh`, de `npm install` o de empujar. Si su condición no se cumple (todavía no se publicó la cifra, otro ya lo hizo), no commitees y llamá a `entregar`.
+
+Si el encargo es terminar un PR de otra rama, traé su contenido con `git merge --squash origin/<rama>`, resolvé los conflictos y poné su número en `"replaces": [N]` de `pr.json`: el script lo cierra cuando el tuyo llega a main.
+
 ## Elegí por valor, en este orden
 
 1. **Defender**: una página o consulta que ya pagaba y está perdiendo clics (`plan.md`, «En riesgo»).

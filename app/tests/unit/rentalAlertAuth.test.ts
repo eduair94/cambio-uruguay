@@ -36,9 +36,10 @@ beforeEach(() => {
 })
 
 describe('rental subscription authentication', () => {
-  it('verifies revocation and reads the current verified address from Firebase', async () => {
+  it('reads the current verified address from Firebase in a single account lookup', async () => {
     const result = await requireRentalAlertUser(event('Bearer signed-token'))
-    expect(mocks.verify).toHaveBeenCalledWith('signed-token', true)
+    expect(mocks.verify).toHaveBeenCalledWith('signed-token')
+    expect(mocks.user).toHaveBeenCalledTimes(1)
     expect(mocks.user).toHaveBeenCalledWith('verified-uid')
     expect(result.uid).toBe('verified-uid')
     expect(result.capabilities.email).toBe('current@example.invalid')
@@ -78,6 +79,24 @@ describe('rental subscription authentication', () => {
       emailVerified: true,
       pushAvailable: false,
       pushRegistered: false,
+    })
+  })
+  it('treats a token issued before the account was revoked as an expired session', async () => {
+    mocks.verify.mockResolvedValueOnce({
+      uid: 'verified-uid',
+      auth_time: Date.parse('2026-11-01T00:00:00Z') / 1000,
+      firebase: { sign_in_provider: 'google.com' },
+    })
+    mocks.user.mockResolvedValueOnce({
+      uid: 'verified-uid',
+      email: 'current@example.invalid',
+      emailVerified: true,
+      disabled: false,
+      tokensValidAfterTime: 'Mon, 30 Nov 2026 12:00:00 GMT',
+    })
+    await expect(requireRentalAlertUser(event('Bearer token'))).rejects.toMatchObject({
+      statusCode: 401,
+      data: { code: 'auth_required' },
     })
   })
   it.each([undefined, '', 'Basic secret', `Bearer ${'x'.repeat(8200)}`])(

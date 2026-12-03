@@ -56,6 +56,10 @@ corta, la corrida siguiente la retoma.
 La segunda red está en CI: el job `automerge` de `deploy.yml` marca listo y mergea un PR de rama
 `diaria/*` aunque llegue en borrador. Para frenar uno a propósito: etiqueta `no-automerge`.
 
+**Encargos con fecha.** Un archivo `C:\Servidor\Agentes\puntuales\2026-12-10-tributos.md` es un trabajo puntual:
+desde ese día, la corrida `mejora` lo hace en vez de elegir, de a uno por día, y al terminar lo mueve a
+`hechos\`. Reemplazan a las tareas de una sola vez que corrían en la nube. Viven fuera del repo.
+
 No hace nada si no hay nada que valga la pena: un PR de relleno ensucia el libro de cambios.
 
 ## Instalación y operación
@@ -93,7 +97,7 @@ En el VPS, la clave del plan va en `authorized_keys` con `restrict`, `from=` (la
 - El informe del plan no imprime montos, y el prompt prohíbe copiar el contexto al repo, que es público.
 - El navegador es un Chrome sin cabeza y sin sesiones. No usa el Chrome del dueño, que tiene abiertas
   cuentas de pago.
-- `.claude/settings.local.json` del clon permite las herramientas sin preguntar y niega `git push`, `gh` y
-  leer las credenciales. Es una baranda y no un sandbox: un texto hostil de la web que convenza al agente
+- `.claude/settings.local.json` del clon permite las herramientas sin preguntar y niega `git push`, `gh`,
+  leer las credenciales, los conectores de la cuenta (Gmail, Composio) y el control del Chrome y del escritorio. Es una baranda y no un sandbox: un texto hostil de la web que convenza al agente
   puede ejecutar comandos como ese usuario. Por eso las credenciales son propias, mínimas y revocables.
 - El cupo del plan es compartido con el uso interactivo de la cuenta.

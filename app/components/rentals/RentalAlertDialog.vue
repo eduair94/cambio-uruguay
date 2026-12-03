@@ -59,9 +59,7 @@
             {{ t('opportunitiesHint') }}
           </p>
         </section>
-        <p v-if="alerts.pending.value" role="status" class="rental-alert-dialog__hint">
-          {{ t('loading') }}
-        </p>
+        <LoadingState v-if="alerts.pending.value" :label="t('loading')" />
         <VAlert v-if="alerts.loadError.value" type="warning" variant="tonal" class="mt-4">
           {{ t('loadError') }}<VBtn variant="text" @click="check()">{{ t('checkAgain') }}</VBtn>
         </VAlert>

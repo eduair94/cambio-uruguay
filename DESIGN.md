@@ -260,7 +260,9 @@ large decorative color fields are reserved for authored feature surfaces.
 **The Paired Contrast Rule.** Every colored surface must be checked in both themes; permanent dark
 slabs use the shared `.on-dark` treatment.
 
-**The Link Token Rule.** Blue text below 16px uses `rgb(var(--v-theme-link))`. `--v-theme-primary`
+**The Link Token Rule.** Blue text below 16px uses `rgb(var(--v-theme-link))`. Inside a tonal alert the
+token is mixed 18% toward the surface ink (`critical.css`): on a tinted fill the bare token measured
+4.47:1. `--v-theme-primary`
 is for fills, strokes, and focus rings — as small text on a tinted panel it fails AA.
 When blue LETTERS are wanted (a step number on a tint, a badge, a rank) a page writes
 `color: var(--cu-primary-ink)`: Action Blue mixed toward the surface's own ink by a ratio set on
@@ -796,7 +798,10 @@ animated again.
 ### Cards / Containers
 
 - **Corner Style:** 16px for feature surfaces, 12px for cards and inner panels, 8px for compact
-  records.
+  records. A `VCard` is 12px without writing it (16px inside a dialog): the radius lives in
+  `@layer vuetify-overrides.cu-cards` in `critical.css` since 2026-12-03, because Vuetify's own
+  scale has no 12px step and a card that forgot to declare one kept the factory 4px (536 of
+  2,184 cards measured). A page writes a radius only when its card is NOT 12px.
 - **Background:** Navy Surface in dark mode, Paper Surface in light mode.
 - **Shadow Strategy:** Tonal by default, Quiet Lift for interactive cards.
 - **Border:** One-pixel low-contrast border when adjacent surfaces would otherwise merge.

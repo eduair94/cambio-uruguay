@@ -97,7 +97,7 @@
               }}</span>
             </p>
           </div>
-          <p v-if="loading" role="status">{{ t('review') }}…</p>
+          <LoadingState v-if="loading" :label="`${t('review')}…`" />
           <p v-else-if="feedback" class="availability-dialog__notice" role="status">
             {{ t(feedback) }}
           </p>

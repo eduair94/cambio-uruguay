@@ -14,10 +14,7 @@
       data-testid="feed-status"
       :data-feed-status="feed.status"
     >
-      <template v-if="feed.status === 'loading'">
-        <VProgressCircular indeterminate size="20" width="2" color="primary" />
-        <span>{{ t('loading') }}</span>
-      </template>
+      <LoadingState v-if="feed.status === 'loading'" :label="t('loading')" />
       <template v-else-if="feed.status === 'paused'">
         <span>{{ t('paused', { n: pagesLoaded }) }}</span>
         <VBtn color="primary" variant="tonal" data-testid="feed-more" @click="feed.resume()">

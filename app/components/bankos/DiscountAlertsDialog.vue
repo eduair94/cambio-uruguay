@@ -74,9 +74,13 @@
           </template>
 
           <template v-else>
-            <p v-if="loading && !prefs" role="status" class="text-medium-emphasis">
-              Cargando tus avisos…
-            </p>
+            <LoadingState
+              v-if="loading && !prefs"
+              variant="skeleton"
+              type="list-item-two-line@2"
+              label="Cargando tus avisos"
+              min-height="136px"
+            />
             <template v-else-if="prefs">
               <VAlert v-if="!prefs.capabilities.accountEligible" type="info" class="mb-4">
                 Los avisos necesitan una cuenta con correo o Google, no una sesión de invitado.
@@ -273,9 +277,12 @@ async function load() {
       (/iPad|iPhone|iPod/.test(navigator.userAgent) ||
         (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) &&
       !window.matchMedia('(display-mode: standalone)').matches
-    const [current, pushSupport] = await Promise.all([call('GET'), getPushSupport()])
-    prefs.value = current
-    support.value = pushSupport
+    // The switches show as soon as the account answers: the push check registers the service
+    // worker and can take seconds on a phone, and it only decides the push hint.
+    void getPushSupport()
+      .then(value => (support.value = value))
+      .catch(() => {})
+    prefs.value = await call('GET')
   } catch (cause) {
     error.value = ERRORS[errorCode(cause)] || 'No pudimos leer tus avisos. Probá de nuevo.'
   } finally {
@@ -369,7 +376,10 @@ watch(open, value => {
   error.value = ''
   saved.value = ''
   // A verification link opened in another tab changes the account: re-read it on every open.
-  void (auth.user ? auth.refreshUser().catch(() => {}) : Promise.resolve()).then(load)
+  // The server reads the address status from Firebase itself, so the read does not wait for the
+  // client's refresh; what was already loaded stays on screen while it revalidates.
+  if (auth.user) void auth.refreshUser().catch(() => {})
+  void load()
 })
 // Logging in from the dialog (it stays open under the login one): show the channels right away.
 watch(

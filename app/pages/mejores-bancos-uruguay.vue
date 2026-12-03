@@ -438,14 +438,12 @@
 
       <ClientOnly>
         <template #default>
-          <VCard
+          <LoadingState
             v-if="newsPending"
-            variant="flat"
-            class="news-placeholder pa-6 d-flex align-center"
-          >
-            <VProgressCircular indeterminate size="22" width="2" color="primary" class="mr-3" />
-            <span class="text-body-2 text-medium-emphasis">Buscando y analizando novedades…</span>
-          </VCard>
+            variant="skeleton"
+            type="list-item-avatar-three-line@3"
+            label="Buscando y analizando novedades…"
+          />
 
           <template v-else>
             <!-- Sector analysis -->
@@ -572,9 +570,11 @@
           </template>
         </template>
         <template #fallback>
-          <VCard variant="flat" class="news-placeholder pa-6">
-            <span class="text-body-2 text-medium-emphasis">Cargando novedades…</span>
-          </VCard>
+          <LoadingState
+            variant="skeleton"
+            type="list-item-avatar-three-line@3"
+            label="Cargando novedades…"
+          />
         </template>
       </ClientOnly>
     </section>
