@@ -19,7 +19,7 @@
       {{ CAR_INSURANCE_MIN_ANSWERS }} respuestas mostramos el rango.
     </p>
 
-    <VAlert v-if="state === 'sent'" type="success" variant="outlined" density="compact">
+    <VAlert v-if="state === 'sent'" type="success" density="compact">
       Gracias, quedó guardado.
     </VAlert>
     <template v-else>
