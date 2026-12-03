@@ -15,8 +15,8 @@
       <p class="deal-lead" data-testid="deal-lead">
         <strong>{{ carPercent(item.gap) }} menos</strong>
         <span>
-          {{ formatCarUsd(item.sample.median - item.subject.priceUsd) }} bajo la mediana de
-          {{ item.sample.n }} avisos iguales
+          {{ formatCarUsd(item.sample.median - item.subject.priceUsd) }} bajo la mediana ·
+          comparación {{ item.tier === 'strict' ? 'sólida' : 'exploratoria' }}
         </span>
       </p>
     </template>
@@ -55,11 +55,8 @@ import type { PublicCarOpportunityItem } from '~/utils/carsPublic'
 
 const props = defineProps<{ item: PublicCarOpportunityItem; hideSubjectLink?: boolean }>()
 const localePath = useLocalePath()
-/** El nivel de la comparación va en el título del plegable: se lee sin abrirlo. */
-const detailsTitle = computed(
-  () =>
-    `Comparación ${props.item.tier === 'strict' ? 'sólida' : 'exploratoria'}: ver los ${props.item.comparables.length} avisos`
-)
+/** Corto, para que entre en un renglón del teléfono: el nivel de la comparación ya está arriba. */
+const detailsTitle = computed(() => `${props.item.comparables.length} avisos comparables`)
 // km/L o L/100 km, lo que la persona eligió en la vista rápida o en la ficha.
 const { unit: economyUnit } = useCarEconomyUnit()
 const fuelEconomy = computed(() =>
