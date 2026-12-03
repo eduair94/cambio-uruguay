@@ -303,6 +303,11 @@ export const CAR_DIMENSION_REFERENCE: Readonly<Record<string, readonly Reference
     ["*",2023,2024,3550,1495,1485,2340,"Chery QQ3"],
     ["*",2025,2027,4195,1811,1569,2700,"Chery QQ3"],
   ],
+  "chery-tiggo-2": [
+    ["hatchback",2015,2027,4200,1760,1570,2555,"Chery Tiggo 3x"],
+    ["suv",2015,2027,4200,1760,1570,2555,"Chery Tiggo 3x"],
+    ["*",2015,2027,4200,1760,1570,2555,"Chery Tiggo 3x"],
+  ],
   "chery-tiggo-5": [
     ["suv",2012,2022,4506,1841,1740,2610,"Chery Tiggo 5"],
     ["*",2012,2022,4506,1841,1740,2610,"Chery Tiggo 5"],
@@ -385,14 +390,6 @@ export const CAR_DIMENSION_REFERENCE: Readonly<Record<string, readonly Reference
   "chevrolet-onix-plus": [
     ["hatchback",2018,2027,4160,1730,1471,2550,"Chevrolet Onix"],
     ["sedan",2018,2027,4474,1730,1471,2600,"Chevrolet Onix"],
-  ],
-  "chevrolet-s-10": [
-    ["pickup",1992,1996,5156,1725,1613,null,"Chevrolet S-10"],
-    ["pickup",1999,2013,5156,1725,1613,null,"Chevrolet S-10"],
-  ],
-  "chevrolet-s10": [
-    ["pickup",1992,1996,5156,1725,1613,null,"Chevrolet S-10"],
-    ["pickup",1999,2013,5156,1725,1613,null,"Chevrolet S-10"],
   ],
   "chevrolet-silverado": [
     ["pickup",2019,2027,5885,2062,1920,3744,"Chevrolet Silverado"],
@@ -1970,6 +1967,9 @@ export const CAR_DIMENSION_REFERENCE: Readonly<Record<string, readonly Reference
   ],
   "suzuki-grand-vitara": [
     ["suv",2006,2017,4500,1810,1695,2640,"Suzuki Vitara"],
+  ],
+  "suzuki-grand-vitara/3": [
+    ["suv",2006,2017,3978,1810,1695,2440,"Suzuki Vitara"],
   ],
   "suzuki-kizashi": [
     ["sedan",2008,2016,4650,1820,1480,2700,"Suzuki Kizashi"],

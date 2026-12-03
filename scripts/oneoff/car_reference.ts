@@ -25,6 +25,8 @@ const LAST_YEAR = new Date().getFullYear() + 1;
 const EXCLUDED = new Set([
   "chevrolet-aveo", // el artículo suma el Sonic (T300) y el Aveo chino al G3 que se vendió acá
   "chevrolet-classic", // el Classic de EE.UU.; acá es el Corsa sedán
+  "chevrolet-s10", // la S-10 de EE.UU. (1,61 m de alto); acá es la de Brasil
+  "chevrolet-s-10",
   "chevrolet-sail", // el de acá es otra serie
   "chevrolet-cruze", // el artículo mezcla el Suzuki Cruze (3,6 m)
   "citroen-aircross", // el C3 Aircross europeo y el de Brasil
@@ -62,10 +64,13 @@ const BY_HAND: Record<string, readonly ReferenceRow[]> = {
   ],
   // Cinco puertas. La ficha de 2006 a 2011 dice 4,76 m, que es el Suzuki XL-7.
   "suzuki-grand-vitara": [["suv", 2006, 2017, 4500, 1810, 1695, 2640, "Suzuki Vitara"]],
+  // "modelo/puertas": el aviso que declara esa cantidad de puertas usa estas filas.
+  "suzuki-grand-vitara/3": [["suv", 2006, 2017, 3978, 1810, 1695, 2440, "Suzuki Vitara"]],
 };
 
 /** Modelos que Wikipedia archiva bajo otro: el artículo es ése y la carrocería elige las medidas. */
 const FILED_UNDER: Record<string, { title: string; from: number }> = {
+  "chery-tiggo-2": { title: "Chery Tiggo 3x", from: 2016 }, // la ficha es la del Tiggo 3 (4,39 x 1,71 m)
   "chevrolet-onix-plus": { title: "Chevrolet Onix", from: 2019 },
   "hyundai-hb20s": { title: "Hyundai HB20", from: 2012 },
   "renault-oroch": { title: "Renault Duster Oroch", from: 2015 },
@@ -166,8 +171,9 @@ async function main(): Promise<void> {
   const lines: string[] = [];
   const print = (slug: string, rows: readonly ReferenceRow[]): string => `  ${JSON.stringify(slug)}: [\n${rows.map(row => `    ${JSON.stringify(row)},\n`).join("")}  ],\n`;
   for (const [slug, model] of wanted) {
-    if (BY_HAND[slug]) {
-      lines.push(print(slug, BY_HAND[slug]!));
+    const byHand = Object.entries(BY_HAND).filter(([key]) => key.split("/")[0] === slug);
+    if (byHand.length) {
+      lines.push(...byHand.map(([key, rows]) => print(key, rows)));
       continue;
     }
     const article = articles.get(model.title);
