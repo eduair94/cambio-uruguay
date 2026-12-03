@@ -27,7 +27,7 @@ describe('el e2e frena el merge automático', () => {
     expect(step).toContain('$HEAD_SHA')
     expect(step).toMatch(/conclusion" = "success"/)
     // «Mark ready» dispara otra corrida que cancela la que estaba en curso: cancelada no es veredicto.
-    expect(step).toMatch(/conclusion" = "cancelled" ]; then sleep 30; continue/)
+    expect(step).toContain('conclusion" = "cancelled" ]; then sleep 30; continue')
     expect(step).toContain("if: needs.changes.outputs.app == 'true'")
   })
 
