@@ -23,12 +23,13 @@ async function facet(
   const rows = await CarCatalogModel.aggregate<{ _id: string; name: string; count: number }>([
     { $match: match },
     { $group: { _id: `$${slugField}`, name: { $first: `$${nameField}` }, count: { $sum: 1 } } },
+    // Los autos sin el dato son un grupo más: sin sacarlo acá ocupa un lugar del tope y deja afuera
+    // a la opción con menos autos.
+    { $match: { _id: { $nin: [null, ''] } } },
     { $sort: { count: -1, _id: 1 } },
     { $limit: limit },
   ]).option({ maxTimeMS: 10_000 })
-  return rows
-    .filter(row => row._id)
-    .map(row => ({ slug: String(row._id), name: String(row.name), count: row.count }))
+  return rows.map(row => ({ slug: String(row._id), name: String(row.name), count: row.count }))
 }
 
 export default defineEventHandler(async event => {

@@ -1765,6 +1765,10 @@ export const CAR_DIMENSION_REFERENCE: Readonly<Record<string, readonly Reference
     ["sedan",1994,1995,4418,1699,1393,2580,"Renault Mégane"],
     ["sedan",2023,2027,4632,1845,1443,2711,"Renault Mégane"],
   ],
+  "renault-oroch": [
+    ["pickup",2014,2027,4700,1822,1694,2829,"Renault Duster Oroch"],
+    ["*",2014,2027,4700,1822,1694,2829,"Renault Duster Oroch"],
+  ],
   "renault-scenic": [
     ["hatchback",1995,1999,4168,1719,1609,2580,"Renault Scénic"],
     ["rural",1995,1999,4168,1719,1609,2580,"Renault Scénic"],
