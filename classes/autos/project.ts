@@ -64,6 +64,8 @@ export function publicCarListing(
     doors: listing.doors ?? null,
     color: listing.color ?? null,
     dimensions: listing.dimensions ? { ...listing.dimensions } : null,
+    size: listing.size ? { ...listing.size } : null,
+    modelFacts: listing.modelFacts ? structuredClone(listing.modelFacts) : null,
     engine: listing.engine,
     trim: listing.trimLabel,
     department: listing.department,

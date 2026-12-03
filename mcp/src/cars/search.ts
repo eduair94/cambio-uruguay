@@ -19,6 +19,7 @@ export interface CarSearchInput {
   fuel?: string;
   transmission?: "manual" | "automatica";
   body?: string;
+  size?: string;
   doors?: number;
   color?: string;
   department?: string;
@@ -80,6 +81,7 @@ export function carSearchParams(input: CarSearchInput, slugs: { brand?: string; 
     fuel: input.fuel,
     transmission: input.transmission,
     body: input.body,
+    size: input.size,
     doors: input.doors,
     color: input.color,
     department: input.department,

@@ -10,6 +10,7 @@ import * as vue from 'vue'
 import { describe, expect, it, vi } from 'vitest'
 import * as cars from '../../utils/cars'
 import * as carConsumption from '../../utils/carConsumption'
+import * as carSize from '../../utils/carSize'
 import * as carsRisk from '../../utils/carsRisk'
 import * as carsSpecs from '../../utils/carsSpecs'
 import type { PublicCarListing } from '../../utils/carsPublic'
@@ -108,6 +109,7 @@ async function setupPage(scenario: Scenario) {
         },
         '~/utils/cars': cars,
         '~/utils/carConsumption': carConsumption,
+        '~/utils/carSize': carSize,
         '~/utils/carsRisk': carsRisk,
         '~/utils/carsSpecs': carsSpecs,
       }

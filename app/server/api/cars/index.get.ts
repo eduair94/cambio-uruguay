@@ -9,6 +9,7 @@ import {
   type CarFacet,
   type CarsResponse,
 } from '../../../utils/cars'
+import { CAR_SIZES, CAR_SIZE_LABELS } from '../../../utils/carSize'
 import { CarCatalogModel } from '../../models/CarCatalog'
 import { carListingProjection, loadCarCatalogMeta, publicCarRow } from '../../utils/cars'
 import { connectDb } from '../../utils/db'
@@ -42,7 +43,7 @@ export default defineEventHandler(async event => {
     // ascending order with the cars that lack its figure: a missing one would sort first.
     const sortField = carsSortField(query)
     if (sortField) match[sortField] = { ...((match[sortField] as object) || {}), $ne: null }
-    const [total, rows, brands, models, departments, sources, bodies] = await Promise.all([
+    const [total, rows, brands, models, departments, sources, bodies, sizes] = await Promise.all([
       CarCatalogModel.countDocuments(match).maxTimeMS(10_000),
       CarCatalogModel.find(match)
         .select(carListingProjection)
@@ -68,6 +69,7 @@ export default defineEventHandler(async event => {
       ),
       facet(carsMatch({ ...query, source: '' }, now, meta.freshDays), 'source', 'source', 10),
       facet(carsMatch({ ...query, body: '' }, now, meta.freshDays), 'body.type', 'body.type', 12),
+      facet(carsMatch({ ...query, size: [] }, now, meta.freshDays), 'size.type', 'size.type', 5),
     ])
     setResponseHeader(event, 'cache-control', 'public, max-age=60, s-maxage=120')
     const response: CarsResponse = {
@@ -93,6 +95,11 @@ export default defineEventHandler(async event => {
             ...item,
             name: CAR_BODY_LABELS[item.slug as keyof typeof CAR_BODY_LABELS],
           })),
+        // De chico a grande, no por cantidad: es una escala.
+        sizes: CAR_SIZES.flatMap(size => {
+          const found = sizes.find(item => item.slug === size)
+          return found ? [{ ...found, name: CAR_SIZE_LABELS[size] }] : []
+        }),
       },
       coverage: {
         listings: meta.listings,

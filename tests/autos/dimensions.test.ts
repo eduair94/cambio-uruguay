@@ -13,7 +13,8 @@ const car = (overrides: Partial<CarListing> = {}): CarListing =>
   ({
     key: "ml-MLU1", id: "MLU1", source: "mercadolibre", sourceName: "Mercado Libre",
     brandId: "1", brand: "Toyota", modelId: "2", model: "Corolla Cross", brandSlug: "toyota", modelSlug: "corolla-cross",
-    marketSlug: "toyota-corolla-cross", title: "Toyota Corolla Cross 1.8 Hybrid", year: 2021, km: 31_000, price: 29_990,
+    // Un modelo sin referencia externa: lo que se prueba es el consenso de las fichas.
+    marketSlug: "toyota-sin-referencia", title: "Toyota Corolla Cross 1.8 Hybrid", year: 2021, km: 31_000, price: 29_990,
     currency: "USD", priceUsd: 29_990, priceConverted: false, transmission: "automatica", fuel: "hibrido",
     neighborhood: null, department: "Montevideo", sellerType: "dealer", sellerId: null, picture: null,
     pictureCount: null, permalink: "https://auto.mercadolibre.com.uy/MLU-1", observedAt: "2026-12-01T00:00:00.000Z",
@@ -80,5 +81,25 @@ describe("attachDimensions", () => {
 
   it("publishes nothing without enough sellers", () => {
     expect(attachDimensions([...sheets(2, "4460 mm x 1620 mm x 1825 mm"), facebook()]).at(-1)!.dimensions).toBeNull();
+  });
+
+  // La ficha de Mercado Libre del Celerio es la del Grand Vitara: 4,76 m para un auto de 3,60.
+  const celerio = { marketSlug: "suzuki-celerio", year: 2016, body: { type: "hatchback", basis: "advert" } } as const;
+  it("trusts the generation's reference over a sheet that contradicts it, and says what the sheet said", () => {
+    const [own] = attachDimensions([car({ ...celerio, detail: detail("4760 mm x 1740 mm x 1810 mm") })]);
+    expect(own!.dimensions).toMatchObject({ lengthMm: 3600, basis: "reference", sellers: null, article: "Suzuki Celerio", statedLengthMm: 4760 });
+    const everyone = attachDimensions([...sheets(6, "4760 mm x 1740 mm x 1810 mm", celerio), facebook(celerio)]);
+    expect(everyone.at(-1)!.dimensions).toMatchObject({ lengthMm: 3600, basis: "reference", statedLengthMm: null });
+  });
+
+  it("keeps the advert's own sheet when the reference agrees, and uses the reference when there is no sheet", () => {
+    const [own] = attachDimensions([car({ ...celerio, detail: detail("3600 mm x 1560 mm x 1600 mm") })]);
+    expect(own!.dimensions?.basis).toBe("advert");
+    expect(attachDimensions([facebook(celerio)])[0]!.dimensions).toMatchObject({ lengthMm: 3600, basis: "reference" });
+  });
+
+  it("drops a sheet that is another model's template, without a reference to say so", () => {
+    const out = attachDimensions([...sheets(6, "3600 mm x 1560 mm x 1600 mm"), car({ key: "ml-raro", sellerId: "raro", detail: detail("4760 mm x 1740 mm x 1810 mm") })]);
+    expect(out.at(-1)!.dimensions).toMatchObject({ lengthMm: 3600, basis: "model_year" });
   });
 });

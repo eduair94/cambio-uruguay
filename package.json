@@ -6,6 +6,7 @@
   "scripts": {
     "feeds_worker": "node cloudflare/feeds-worker/deploy.mjs",
     "cars_risk_report": "ts-node scripts/oneoff/cars_risk_report.ts",
+    "car_reference": "ts-node scripts/oneoff/car_reference.ts",
     "cars_trim_report": "ts-node scripts/oneoff/cars_trim_report.ts",
     "rentals_gc_text_sample": "ts-node scripts/oneoff/rentals_gc_text_sample.ts",
     "bcu_single": "ts-node scripts/oneoff/sync_bcu_single.ts",

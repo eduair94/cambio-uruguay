@@ -4,6 +4,8 @@ import type { CarBody } from "./bodyType";
 import type { CarDimensions } from "./dimensions";
 import type { CarFuelEconomy } from "./fuelEconomy";
 import type { CarPhotoVerdict } from "./llm/vision";
+import type { CarModelFacts } from "./modelFacts";
+import type { CarSize } from "./size";
 export type CarCurrency = "USD" | "UYU";
 export type CarTransmission = "manual" | "automatica";
 export type CarFuel = "nafta" | "diesel" | "electrico" | "hibrido" | "gnc";
@@ -170,6 +172,10 @@ export interface CarListing extends RawCarListing {
   color?: string | null;
   /** Largo, ancho, alto y entre ejes: de la ficha propia o del consenso de su modelo (./dimensions.ts). */
   dimensions?: CarDimensions | null;
+  /** Muy chico, chico, mediano…: el largo contra los autos de su mismo tipo (./size.ts). */
+  size?: CarSize | null;
+  /** Puertas, caja, motor, plazas y tracción que el aviso no dice y su modelo sí; nunca en cohortes (./modelFacts.ts). */
+  modelFacts?: CarModelFacts | null;
   firstSeen: string;
   lastSeen: string;
   priceDrop: { from: number; currency: CarCurrency; since: string } | null;

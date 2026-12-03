@@ -10,9 +10,11 @@ import {
   CAR_COLORS,
   CAR_SOURCE_RULES,
   CAR_SOURCES_PUBLIC,
+  CAR_TRANSMISSIONS,
   carSafePermalink,
   carSafePicture,
 } from '../../utils/cars'
+import { CAR_SIZES } from '../../utils/carSize'
 import { CAR_DRIVETRAINS, CAR_EQUIPMENT, CAR_STEERINGS } from '../../utils/carsSpecs'
 import type {
   PublicCarAdvisorSnapshot,
@@ -23,11 +25,14 @@ import type {
   PublicCarFuelEconomy,
   PublicCarListing,
   PublicCarMarketSnapshot,
+  PublicCarModelFact,
+  PublicCarModelFacts,
   PublicCarOpportunitySnapshot,
   PublicCarReference,
   PublicCarReportSnapshot,
   PublicCarRisk,
   PublicCarRiskSnapshot,
+  PublicCarSize,
   PublicCarSource,
   PublicCarSpecs,
 } from '../../utils/carsPublic'
@@ -59,6 +64,7 @@ const CAR_FIELDS = [
   'fuelEconomy',
   'ownership',
   'body',
+  'size',
   'doors',
   'color',
   'engine',
@@ -92,6 +98,7 @@ export const carFichaProjection: Record<string, 0 | 1> = {
   pictures: 1,
   specs: 1,
   dimensions: 1,
+  modelFacts: 1,
 }
 
 const sourceOf = (value: unknown): PublicCarSource =>
@@ -139,7 +146,44 @@ function bodyOf(value: unknown): PublicCarBody | null {
   return { type, basis: row.basis === 'model' ? 'model' : 'advert' }
 }
 
-const DIMENSION_BASES = ['advert', 'model_year', 'model'] as const
+function sizeOf(value: unknown): PublicCarSize | null {
+  if (!value || typeof value !== 'object') return null
+  const row = value as Record<string, unknown>
+  const type = CAR_SIZES.find(item => item === row.type)
+  return type ? { type, basis: row.basis === 'advert' ? 'advert' : 'model' } : null
+}
+
+const FACT_BASES = ['version', 'model_year', 'model'] as const
+
+/** Un dato deducido del modelo: con su base y sus vendedores, o nada. */
+function factOf<T>(value: unknown, read: (raw: unknown) => T | null): PublicCarModelFact<T> | null {
+  if (!value || typeof value !== 'object') return null
+  const row = value as Record<string, unknown>
+  const fact = read(row.value)
+  const basis = FACT_BASES.find(item => item === row.basis)
+  const sellers = optionalNumber(row.sellers)
+  return fact !== null && basis && sellers ? { value: fact, basis, sellers } : null
+}
+
+function modelFactsOf(value: unknown): PublicCarModelFacts | null {
+  if (!value || typeof value !== 'object') return null
+  const row = value as Record<string, unknown>
+  const count = (raw: unknown): number | null =>
+    Number.isInteger(raw) && Number(raw) > 0 && Number(raw) < 20 ? Number(raw) : null
+  const facts: PublicCarModelFacts = {
+    doors: factOf(row.doors, count),
+    transmission: factOf(
+      row.transmission,
+      raw => CAR_TRANSMISSIONS.find(item => item === raw) ?? null
+    ),
+    engine: factOf(row.engine, raw => (typeof raw === 'string' && raw.length <= 8 ? raw : null)),
+    seats: factOf(row.seats, count),
+    drivetrain: factOf(row.drivetrain, raw => CAR_DRIVETRAINS.find(item => item === raw) ?? null),
+  }
+  return Object.values(facts).some(Boolean) ? facts : null
+}
+
+const DIMENSION_BASES = ['advert', 'model_year', 'model', 'reference'] as const
 
 /** Las medidas, rearmadas campo por campo y dentro del rango de un auto: sin largo o alto, nada. */
 function dimensionsOf(value: unknown): PublicCarDimensions | null {
@@ -160,6 +204,8 @@ function dimensionsOf(value: unknown): PublicCarDimensions | null {
     wheelbaseMm: within(row.wheelbaseMm, 1500, 4500),
     basis,
     sellers: optionalNumber(row.sellers),
+    article: basis === 'reference' ? optionalText(row.article) : null,
+    statedLengthMm: basis === 'reference' ? within(row.statedLengthMm, 2000, 7000) : null,
   }
 }
 
@@ -310,6 +356,8 @@ export function publicCarRow(row: Record<string, any>): PublicCarListing {
     reference: referenceOf(row.reference),
     specs: specsOf(row.specs),
     dimensions: dimensionsOf(row.dimensions),
+    size: sizeOf(row.size),
+    modelFacts: modelFactsOf(row.modelFacts),
     hasContact: row.hasContact === true,
   }
 }

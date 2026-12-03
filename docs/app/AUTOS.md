@@ -994,3 +994,63 @@ de 2026 (`CAR_INSPECTION`): se revisa a mano una vez por año y no se afirma par
 **De paso:** el precio imposible tiene techo (`PRICE_ABSOLUTE_CEILING_USD`, y ocho veces la mediana del modelo
 y año): había diez avisos con un teléfono o pesos en el campo del precio. Y quitar un chip del directorio
 ya no borra los filtros numéricos (`text()` de `app/utils/cars.ts` descartaba los números).
+
+## Tamaño, medidas de referencia y lo que el aviso no dice (3/12/2026)
+
+**Tamaño** (`classes/autos/size.ts`, espejo `app/utils/carSize.ts`, paridad en `tests/autos/size.test.ts`):
+`size: { type, basis }` en cada fila, filtro `size=chico,mediano` (uno o varios) con su faceta y su
+chip; entra solo en las alertas y en las búsquedas recientes, y el MCP lo acepta. Es el **largo contra
+los autos del mismo tipo**, porque no hay norma que lo defina:
+
+| | muy chico | chico | mediano | grande | muy grande |
+|---|---|---|---|---|---|
+| hatchback, rural, coupé, cabriolet, monovolumen | < 3,69 m | < 4,20 | < 4,60 | < 4,90 | 4,90 o más |
+| sedán | < 3,69 | < 4,40 | < 4,70 | < 4,95 | 4,95 o más |
+| SUV | < 3,69 | < 4,36 | < 4,65 | < 4,90 | 4,90 o más |
+| pick-up | — | < 4,60 (compacta) | < 5,10 (intermedia) | < 5,50 (mediana) | 5,50 o más (grande) |
+| furgón | — | < 4,50 | < 4,90 | < 5,50 | 5,50 o más |
+
+- Fuentes: segmentos europeos A a F ([Euro Car Segment](https://en.wikipedia.org/wiki/Euro_Car_Segment): la
+  Comisión Europea los nombra en 1999 y no los define), rangos de largo de
+  [RACE](https://www.race.es/medidas-de-coches) y, descartado, el área del INMETRO (un Corolla da «grande»).
+  ACAU y Autodata no publican segmento por tamaño. Los cortes propios de sedán, SUV, pick-up y furgón van
+  en los huecos del catálogo.
+- Sin medidas no hay tamaño y el aviso nunca cumple el filtro. Sin carrocería, sólo si da lo mismo como
+  hatchback, sedán y SUV.
+
+**Medidas de referencia** (`classes/autos/catalog/reference.ts`): la ficha de Mercado Libre es una
+plantilla y está mal para modelos ENTEROS (Celerio 4,76 m por 3,60; Dzire 3,70 por 3,99; Onix Plus 4,16
+por 4,47; Toro 4,41 por 4,92), así que el consenso la confirma. `dimensionReference.ts` trae las medidas
+por generación del *Infobox automobile* de en.wikipedia (255 modelos), generada a mano con
+`npm run car_reference` por la API de MediaWiki; no hay job. El artículo tiene que nombrar el modelo, dos
+generaciones que conviven con largos distintos se abstienen, y `EXCLUDED` saca los modelos cuya versión
+del Mercosur es otro auto con el mismo nombre (207 Compact, Clio II, Gol G2–G4, Suran, EcoSport con el
+auxilio colgado…). El orden: ficha propia → mismo modelo y año → años vecinos (±2) → referencia; y si lo
+medido se aparta más de 5 % de la referencia, manda la referencia, la página dice qué decía la ficha y
+enlaza el artículo. Además una ficha a más de 18 % del largo mediano de su modelo no se usa ni vota.
+Al correr el generador, revisar cada modelo que imprime como «revisar».
+
+**Lo que el aviso no dice** (`classes/autos/modelFacts.ts` → `modelFacts`, sólo en la ficha y la vista
+rápida, bloque «Lo que el aviso no dice»): puertas, caja, motor, plazas y tracción que declaran ≥ 8
+vendedores del mismo modelo con ≥ 95 % de acuerdo (versión y año → modelo y año → modelo; nunca mezcla
+carrocerías). Va en un campo aparte: no toca `doors`/`transmission`/`engine`, así que **no entra en ninguna
+cohorte ni oportunidad, y tampoco cumple un filtro**. El combustible ya tenía su consenso
+(`modelFuel.ts`) y el consumo el suyo. El color no se deduce; la potencia quedó afuera (95,1 % y cambia con
+la versión).
+
+Cobertura sobre los 21.113 avisos del 3/12/2026 (antes → después), y acierto tapando cada dato conocido y
+prediciéndolo con los otros vendedores:
+
+| dato | antes | después | acierto |
+|---|---|---|---|
+| medidas | 81,4 % | 85,2 % (y ~440 fichas equivocadas reemplazadas) | 99,1 % mismo año, 96,0 % años vecinos |
+| tamaño | — | 85,0 % | — |
+| puertas | 82,2 % | 89,5 % | 95,2 % |
+| caja | 84,6 % | 92,3 % | 97,8 % |
+| motor | 77,0 % | 83,5 % | 98,0 % |
+| plazas | 54,6 % | 80,3 % | 99,6 % |
+| tracción | 75,1 % | 89,6 % | 97,9 % |
+
+Probado y descartado para las medidas: la ventana de ±4 años (91,7 %), todos los años (72,6 %) y juntar
+carrocerías (85,0 %). La distancia entre ejes de Mercado Libre es poco fiable (Celta 3,10 m) y no se usa
+para decidir nada.

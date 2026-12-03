@@ -8,6 +8,10 @@
     <template #end>
       <VChip size="small" color="primary" variant="tonal">{{ basisLabel }}</VChip>
     </template>
+    <p v-if="sizeLabel" class="car-dims__size" data-testid="car-size">
+      <strong>{{ sizeLabel }}</strong>
+      <span>{{ sizeNote }}</span>
+    </p>
     <!-- A escala: un metro mide lo mismo para la persona y para el auto. Los dibujos son grabados
          impresos como máscara con la tinta del tema (utils/carDimensions.ts). -->
     <figure class="car-dims__stage" role="img" :aria-label="ariaLabel" :style="stageStyle">
@@ -33,6 +37,9 @@
     <p class="car-dims__note">
       Dibujado a escala. {{ garage }}
       <template v-if="basisNote"> {{ basisNote }}</template>
+      <template v-if="sourceUrl">
+        <a :href="sourceUrl" target="_blank" rel="noopener noreferrer">Ver el artículo</a>.
+      </template>
     </p>
   </CarsFigureBlock>
 </template>
@@ -47,16 +54,19 @@ import {
   formatMetres,
   garageNote,
 } from '~/utils/carDimensions'
-import type { PublicCarBodyType, PublicCarDimensions } from '~/utils/carsPublic'
+import { carReferenceUrl, carSizeNote, formatCarSize } from '~/utils/carSize'
+import type { PublicCarBodyType, PublicCarDimensions, PublicCarSize } from '~/utils/carsPublic'
 
 /**
  * El bloque «Medidas» de la vista rápida y de la ficha de un auto: el auto de perfil con su largo
  * y su alto reales al lado de una persona de 1,70 m, las cuatro medidas, y cuánto le sobra en un
- * garaje común. Sin medidas (ni del aviso ni del modelo) el bloque no aparece.
+ * garaje común, y qué tamaño es entre los de su tipo (utils/carSize.ts). Sin medidas (ni del aviso
+ * ni del modelo) el bloque no aparece.
  */
 const props = defineProps<{
   dimensions: PublicCarDimensions | null | undefined
   body: PublicCarBodyType | null | undefined
+  size?: PublicCarSize | null
 }>()
 
 const stage = computed(() => (props.dimensions ? dimensionsStage(props.dimensions) : null))
@@ -64,6 +74,9 @@ const lengthLabel = computed(() => formatMetres(props.dimensions?.lengthMm) ?? '
 const heightLabel = computed(() => formatMetres(props.dimensions?.heightMm) ?? '')
 const basisLabel = computed(() => (props.dimensions ? dimensionsBasisLabel(props.dimensions) : ''))
 const basisNote = computed(() => (props.dimensions ? dimensionsBasisNote(props.dimensions) : null))
+const sourceUrl = computed(() => carReferenceUrl(props.dimensions))
+const sizeLabel = computed(() => formatCarSize(props.size))
+const sizeNote = computed(() => carSizeNote(props.size, props.body))
 const garage = computed(() => (props.dimensions ? garageNote(props.dimensions) : ''))
 const ariaLabel = computed(
   () =>
@@ -98,6 +111,20 @@ const stageStyle = computed(() => {
 </script>
 
 <style scoped>
+.car-dims__size {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+}
+.car-dims__size strong {
+  font-size: 1.125rem;
+  line-height: 1.4;
+}
+.car-dims__size span {
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
+}
 .car-dims__stage {
   margin: 0;
   container-type: inline-size;

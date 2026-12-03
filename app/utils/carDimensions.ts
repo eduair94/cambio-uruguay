@@ -81,9 +81,13 @@ export function dimensionsBasisLabel(dimensions: Pick<PublicCarDimensions, 'basi
 
 /** La misma procedencia, dicha entera, para la nota de abajo. */
 export function dimensionsBasisNote(
-  dimensions: Pick<PublicCarDimensions, 'basis' | 'sellers'>
+  dimensions: Pick<PublicCarDimensions, 'basis' | 'sellers' | 'statedLengthMm'>
 ): string | null {
   if (dimensions.basis === 'advert') return null
+  if (dimensions.basis === 'reference')
+    return dimensions.statedLengthMm
+      ? `La ficha del aviso dice ${formatMetres(dimensions.statedLengthMm)} de largo, que no es lo que mide este modelo: mostramos las medidas de su generación según Wikipedia.`
+      : 'El aviso no trae ficha: son las medidas de esa generación del modelo según Wikipedia. La versión que se vendió acá puede variar unos centímetros.'
   const sellers = dimensions.sellers ?? 0
   return dimensions.basis === 'model_year'
     ? `El aviso no trae ficha: son las medidas que declaran ${sellers} vendedores del mismo modelo y año.`
