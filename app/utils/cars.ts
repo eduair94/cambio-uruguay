@@ -16,6 +16,7 @@ import {
   type CarCostKm,
   type CarCostPreference,
 } from './carOwnership'
+import type { PublicCarCare } from './carCare'
 import type { PublicCarModelInfo } from './carModelInfo'
 import { CAR_SIZES, CAR_SIZE_LABELS } from './carSize'
 import type {
@@ -365,6 +366,8 @@ export interface CarDetailResponse {
   insight: CarInsight | null
   /** Wikipedia y videos del modelo (currency-autos-models); null si todavía no se leyó. */
   modelInfo: PublicCarModelInfo | null
+  /** Campañas de retiro y service del modelo (currency-autos-care). */
+  care?: PublicCarCare | null
 }
 
 export interface CarMarketResponse {
@@ -373,6 +376,8 @@ export interface CarMarketResponse {
   opportunities: PublicCarOpportunityItem[]
   indexable: boolean
   modelInfo: PublicCarModelInfo | null
+  /** Campañas de retiro y service del modelo (currency-autos-care). */
+  care?: PublicCarCare | null
 }
 
 /**

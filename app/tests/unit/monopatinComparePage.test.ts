@@ -25,8 +25,8 @@ describe('/monopatines-electricos-uruguay/comparar', () => {
 
   it('arma las filas con la regla de "mejor" compartida y las dibuja con la tabla común', () => {
     expect(page).toContain('monopatinCompareRows(chosen.value)')
-    expect(template).toContain('<MovilidadCompareTable')
-    expect(template).toContain('hub="/monopatines-electricos-uruguay"')
+    expect(template).toContain('<CompareTable')
+    expect(page).toContain('to: `/monopatines-electricos-uruguay/${model.slug}`')
   })
 
   it('un solo H1', () => {

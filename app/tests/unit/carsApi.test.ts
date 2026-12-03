@@ -6,6 +6,7 @@ const loadCarCatalogMeta = vi.fn()
 const loadCarOpportunities = vi.fn()
 const loadCarMarket = vi.fn()
 const loadCarModelInfo = vi.fn().mockResolvedValue(null)
+const loadCarCare = vi.fn().mockResolvedValue(null)
 const loadCarReport = vi.fn().mockResolvedValue(null)
 const loadCarAdvisor = vi.fn().mockResolvedValue(null)
 const findOneLean = vi.fn()
@@ -24,6 +25,7 @@ vi.mock('../../server/utils/cars', async importOriginal => ({
   loadCarCatalogMeta,
   loadCarOpportunities,
   loadCarMarket,
+  loadCarCare,
   loadCarModelInfo,
   loadCarReport,
   loadCarAdvisor,

@@ -1,4 +1,5 @@
 import { CarAdvisorSnapshotModel } from '../models/CarAdvisorSnapshot'
+import { CarCareModel } from '../models/CarCare'
 import { CarCatalogMetaModel } from '../models/CarCatalogMeta'
 import { CarMarketSnapshotModel } from '../models/CarMarketSnapshot'
 import { CarModelInfoModel } from '../models/CarModelInfo'
@@ -38,6 +39,7 @@ import type {
 } from '../../utils/carsPublic'
 import { validCarAdvisorSnapshot } from '../../utils/carAdvisor'
 import { carOwnershipRow } from '../../utils/carOwnership'
+import { validCarCare, type PublicCarCare } from '../../utils/carCare'
 import { validCarModelInfo, type PublicCarModelInfo } from '../../utils/carModelInfo'
 import { connectDb } from './db'
 
@@ -587,4 +589,20 @@ export async function loadCarModelInfo(slug: string): Promise<PublicCarModelInfo
   if (modelInfoCache.size > 600) modelInfoCache.clear()
   modelInfoCache.set(slug, { info, expires: Date.now() + 1_800_000 })
   return info
+}
+
+const careCache = new Map<string, { expires: number; care: PublicCarCare | null }>()
+/** Campañas de retiro y service del modelo (`carcares`, currency-autos-care). Cambia una vez por día. */
+export async function loadCarCare(slug: string): Promise<PublicCarCare | null> {
+  const cached = careCache.get(slug)
+  if (cached && cached.expires > Date.now()) return cached.care
+  await connectDb()
+  const doc = await CarCareModel.findOne({ marketSlug: slug })
+    .select({ _id: 0 })
+    .maxTimeMS(3_000)
+    .lean()
+  const care = validCarCare(doc)
+  if (careCache.size > 600) careCache.clear()
+  careCache.set(slug, { care, expires: Date.now() + 1_800_000 })
+  return care
 }

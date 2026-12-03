@@ -228,9 +228,9 @@ const KEEP: Readonly<Record<Kind, Readonly<Record<string, readonly [number, stri
       1,
       'Comparación de autos lado a lado: su encabezado queda pegado a la PÁGINA al bajar (top: 64px), y la caja con scroll propio de un VTable lo soltaría; en el teléfono arma su propia grilla por fila.',
     ],
-    'components/movilidad/MovilidadCompareTable.vue': [
+    'components/CompareTable.vue': [
       1,
-      'Comparación de monopatines y bicicletas, la misma forma que la de autos: encabezado pegado a la página y grilla propia en el teléfono.',
+      'La tabla de los comparadores (avisos de autos, monopatines y bicicletas), la misma forma que la de autos: encabezado pegado a la página y grilla propia en el teléfono.',
     ],
     'pages/alquiler-ideal-uruguay.vue': [
       1,

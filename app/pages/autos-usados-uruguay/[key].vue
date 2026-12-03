@@ -152,6 +152,19 @@
                   </span>
                 </td>
               </tr>
+              <tr
+                v-if="car.fuel === 'electrico' && data.care?.electric"
+                data-testid="car-electric-range"
+              >
+                <th scope="row">Autonomía oficial</th>
+                <td>
+                  <strong>{{ carElectricText(data.care.electric) }}</strong>
+                  <span class="d-block text-body-2 text-medium-emphasis">
+                    De sus versiones 0 km en el registro de URSEA. En uso real, y con los años, es
+                    menos: pedí el estado de la batería.
+                  </span>
+                </td>
+              </tr>
               <tr>
                 <th scope="row">Ubicación</th>
                 <td>{{ [car.neighborhood, car.department].filter(Boolean).join(', ') || '—' }}</td>
@@ -235,10 +248,19 @@
         </VCol>
       </VRow>
 
+      <CarsRecalls
+        v-if="recalls.length"
+        :recalls="recalls"
+        :name="`${car.brand} ${car.model}`"
+        advert
+        class="mt-8"
+      />
+
       <CarsOwnershipCosts
         v-if="data.insight?.costs"
         :car="car"
         :costs="data.insight.costs"
+        :care="data.care"
         class="mt-8"
       />
 
@@ -396,6 +418,7 @@
 </template>
 
 <script setup lang="ts">
+import { carElectricText, carRecallsFor } from '~/utils/carCare'
 import { CAR_RISKS_PATH, CAR_RISK_GUIDE } from '~/utils/carsRisk'
 import { formatCarSize } from '~/utils/carSize'
 import { carConsumptionFigure } from '~/utils/carConsumption'
@@ -486,6 +509,7 @@ const specTables = computed(() =>
 )
 const equipmentGroups = computed(() => carEquipmentGroups(car.value?.specs))
 const hasSpecSheet = computed(() => !!car.value && carHasSpecSheet(car.value))
+const recalls = computed(() => (car.value ? carRecallsFor(data.value?.care, car.value.year) : []))
 const hasOwnership = computed(() => {
   const insight = data.value?.insight
   return !!insight && !!(insight.depreciation || insight.parts)
