@@ -27,6 +27,12 @@ export interface CareElectric {
   readAt: string;
 }
 
+/**
+ * Nombres que Mercado Libre usa para varios autos distintos: «E-tron» junta Q4, Q6, Q8 y A6, «Ioniq» el
+ * 5, el 6 y el 9. Un rango entre ellos (580 a 835 km) no es el de ninguno.
+ */
+export const ELECTRIC_UMBRELLA_MODELS: ReadonlySet<string> = new Set(["audi-e-tron", "hyundai-ioniq"]);
+
 const clean = (html: string): string => html.replace(/<[^>]+>/g, "").replace(/&amp;/g, "&").replace(/\s+/g, " ").trim();
 
 /** Columnas: marca, modelo, potencia (kW), batería (kWh), rendimiento, autonomía (km), clasificación… */
