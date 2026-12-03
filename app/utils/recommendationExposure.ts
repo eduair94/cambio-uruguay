@@ -3,6 +3,8 @@
 export const RECOMMENDATION_AREAS = [
   'guide_next_steps',
   'guide_inline_next',
+  // The most-read guides at the foot of every guide (2026-12-03): the way out of a theme.
+  'guide_most_read',
   'related_inline',
   'related_pages',
   'bank_decision',

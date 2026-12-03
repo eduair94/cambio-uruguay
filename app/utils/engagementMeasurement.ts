@@ -57,6 +57,9 @@ export const LINK_AREAS = [
   // down (measured 2026-11-16): same destinations, different place, so they need their own area
   // to be compared with the ones at the bottom.
   'guide_inline_next',
+  // The site's most-read guides at the foot of every guide, since 2026-12-03. Until then a guide
+  // linked only inside its own theme; its own area tells these clicks from `guide_next_steps`.
+  'guide_most_read',
   'related_inline',
   'guide_section',
   'guide_contents',
