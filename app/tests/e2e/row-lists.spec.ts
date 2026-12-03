@@ -8,6 +8,10 @@ const SHOTS = process.env.TABLE_AUDIT_SHOTS === '1'
 const ROWS = staticRoutes(/<RowList\b/)
 const ROUTES = [...new Set([...ROWS, ...staticRoutes(/cu-actions/)])].sort()
 
+// Cada página se mide por separado y sin estado compartido: en modo paralelo la suite partida
+// (e2e.yml) reparte estas pruebas entre las particiones en vez de dejar el archivo entero en una.
+test.describe.configure({ mode: 'parallel' })
+
 test('hay páginas con listas de filas para medir', () => {
   expect(ROWS.length).toBeGreaterThan(40)
 })

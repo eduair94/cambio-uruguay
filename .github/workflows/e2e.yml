@@ -29,8 +29,8 @@ on:
   workflow_dispatch:
     inputs:
       spec:
-        # Para mirar una sola cosa sin esperar la suite entera (25 min): la auditoría de tablas
-        # después de un barrido, por ejemplo. El reporte se sube siempre en ese caso.
+        # Para mirar una sola cosa sin esperar la suite entera: la auditoría de tablas después de un
+        # barrido, por ejemplo. El reporte se sube siempre en ese caso.
         description: 'Un solo spec, relativo a app/ (tests/e2e/table-audit.spec.ts). Vacío: la suite entera.'
         required: false
         default: ''
@@ -39,20 +39,22 @@ on:
         type: boolean
         default: false
 
+# Un PR cancela su corrida anterior (sólo importa el último commit). Una corrida de `main` (la
+# nocturna) no se cancela, y una de un solo spec va en su propio grupo: hasta el 2026-12-03 las tres
+# compartían `e2e-<ref>`, así que un dispatch de un spec sobre `main` cancelaba la nocturna.
 concurrency:
-  group: e2e-${{ github.ref }}
-  cancel-in-progress: true
+  group: e2e-${{ github.ref }}-${{ inputs.spec && 'spec' || 'full' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  e2e:
-    name: Playwright
+  # Un solo spec a pedido (workflow_dispatch con `spec`). Se llama distinto a propósito: la compuerta
+  # del automerge (deploy.yml) espera la corrida COMPLETA del PR, y hasta el 2026-12-03 un dispatch
+  # de un spec también publicaba un check «Playwright» sobre el mismo commit que podía contar como
+  # verde (pasó sobre 57ee00ef, #616: sólo el orden de los tiempos evitó el merge).
+  e2e-one:
+    name: E2E (un spec)
+    if: ${{ inputs.spec }}
     runs-on: ubuntu-latest
-    # 60, no 30: la suite se quedó sin presupuesto y con eso perdió la voz. Corrió en 10-14 min hasta
-    # el 2026-09-05 y desde el 06-09 pegó contra el techo en 16 corridas seguidas — 13 días sin un
-    # solo resultado, ni verde ni rojo. No se colgaba: llegaba al test 162 de 160-y-pico corriendo en
-    # serie (`workers: 1`, un único dev server), y cada test en rojo se lleva su timeout completo.
-    # Subir el techo devuelve el reporte; bajar el tiempo es otro trabajo (paralelizar contra un dev
-    # server que compila a demanda es fácil de volver inestable).
     timeout-minutes: 60
     defaults:
       run:
@@ -62,36 +64,203 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      # No lockfile is committed (package-lock.json is gitignored), so install
-      # like the server's deploy.sh does — `npm install`, not `npm ci`.
+          cache: npm
+          cache-dependency-path: app/package-lock.json
       - run: npm install --no-audit --no-fund
       # playwright.config.ts uses `channel: 'chrome'`; the runner image ships
       # Google Chrome stable, so only the driver needs fetching.
       - run: npx playwright install-deps chromium
-      # Against a production build, not `npm run dev` (see playwright.config.ts): the dev server
-      # compiles each route on first visit and on this runner that no longer fits vite-node's 10 s
-      # request timeout — half-rendered pages, 50 red tests, site healthy. Same build flags as
-      # app/scripts/deploy.sh.
       - name: Build
         run: npx nuxt build
         env:
           NODE_OPTIONS: --max-old-space-size=12288
-      - name: Run e2e suite
+      - name: Run one spec
         # El spec llega por el entorno y entre comillas, nunca interpolado en el comando.
-        run: |
-          if [ -n "$E2E_SPEC" ]; then
-            npx playwright test "$E2E_SPEC"
-          else
-            npm run test:e2e
-          fi
+        run: npx playwright test "$E2E_SPEC"
         env:
           E2E_PROD_SERVER: '1'
           E2E_SPEC: ${{ inputs.spec }}
           TABLE_AUDIT_SHOTS: ${{ inputs.shots && '1' || '' }}
-      - name: Upload report on failure
-        if: ${{ !cancelled() && (failure() || inputs.spec != '') }}
+      - name: Upload report
+        if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v4
         with:
           name: playwright-report
           path: app/test-results
           retention-days: 7
+
+  # La suite entera: UNA build, cuatro máquinas y un único check «Playwright» que junta todo.
+  # Hasta el 2026-12-03 corría en una sola máquina en serie (`workers: 1`): build ~7 min + suite
+  # 29-30 min, y el merge automático esperaba los ~38 min enteros. Partida en cuatro, el reloj es
+  # build + la partición más lenta + el agregador.
+  #
+  # Against a production build, not `npm run dev` (see playwright.config.ts): the dev server
+  # compiles each route on first visit and on this runner that no longer fits vite-node's 10 s
+  # request timeout — half-rendered pages, 50 red tests, site healthy.
+  e2e-build:
+    name: E2E build
+    if: ${{ !inputs.spec }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - run: npm install --no-audit --no-fund
+      # El repo es público y cualquiera puede bajar los artifacts de una corrida: la build que se
+      # sube no puede llevar nada horneado de un `.env`. En CI no existe; si algún día un paso lo
+      # creara, esto frena antes de compilar.
+      - name: Refuse to build with an .env
+        run: |
+          if compgen -G '.env*' > /dev/null; then
+            echo "::error::app/.env* presente: no se sube una build con secretos."; exit 1
+          fi
+      - name: Build
+        run: npx nuxt build
+        env:
+          NODE_OPTIONS: --max-old-space-size=12288
+      # Con `nitro.externals.trace: false` la build importa paquetes de app/node_modules por ruta
+      # absoluta: cada partición instala desde el mismo lockfile en la misma ruta del runner y, antes
+      # de levantar el servidor, comprueba que las versiones coincidan con éstas.
+      # chunk-failure.spec.ts lee además el manifest del cliente, que queda fuera de .output.
+      - name: Pack the build
+        run: |
+          set -euo pipefail
+          node scripts/externals-versions.mjs write .output
+          manifest=node_modules/.cache/nuxt/.nuxt/dist/server/client.manifest.mjs
+          test -f "$manifest" || { echo "::error::falta $manifest (lo necesita chunk-failure.spec.ts)"; exit 1; }
+          tar -czf "$RUNNER_TEMP/e2e-build.tgz" .output "$manifest"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: e2e-build
+          path: ${{ runner.temp }}/e2e-build.tgz
+          if-no-files-found: error
+          retention-days: 1
+
+  e2e-shard:
+    name: E2E shard (${{ matrix.shard }}/4)
+    needs: e2e-build
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - run: npm install --no-audit --no-fund
+      # playwright.config.ts uses `channel: 'chrome'`; the runner image ships
+      # Google Chrome stable, so only the driver needs fetching.
+      - run: npx playwright install-deps chromium
+      - uses: actions/download-artifact@v4
+        with:
+          name: e2e-build
+          path: ${{ runner.temp }}
+      - name: Unpack the build
+        run: |
+          set -euo pipefail
+          tar -xzf "$RUNNER_TEMP/e2e-build.tgz"
+          node scripts/externals-versions.mjs check .output
+      - name: Run shard
+        run: npx playwright test --shard="$SHARD/4" --reporter=blob,list
+        env:
+          E2E_PROD_SERVER: '1'
+          SHARD: ${{ matrix.shard }}
+          PLAYWRIGHT_BLOB_OUTPUT_FILE: blob-report/shard-${{ matrix.shard }}.zip
+      - name: Upload blob report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: blob-${{ matrix.shard }}
+          path: app/blob-report
+          retention-days: 1
+      - name: Upload report on failure
+        if: ${{ failure() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report-${{ matrix.shard }}
+          path: app/test-results
+          retention-days: 7
+
+  # El check que mira la compuerta del merge automático (deploy.yml). Verde sólo si la build y LAS
+  # CUATRO particiones terminaron bien y, además, si los resultados juntos cubren exactamente las
+  # pruebas que la suite declara (`--list`): una partición mal configurada que corre menos pruebas
+  # no puede pasar en verde.
+  e2e:
+    name: Playwright
+    needs: [e2e-build, e2e-shard]
+    if: ${{ !cancelled() && !inputs.spec }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: app
+    outputs:
+      failed: ${{ steps.merge.outputs.failed }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - run: npm install --no-audit --no-fund
+      - uses: actions/download-artifact@v4
+        if: ${{ needs.e2e-build.result == 'success' }}
+        with:
+          pattern: blob-*
+          path: app/all-blob-reports
+          merge-multiple: true
+      - name: Merge reports and check coverage
+        id: merge
+        run: node scripts/e2e-merge-check.mjs
+        env:
+          BUILD_RESULT: ${{ needs.e2e-build.result }}
+          SHARDS_RESULT: ${{ needs.e2e-shard.result }}
+
+  # La nocturna en rojo estuvo 14 días sin que nadie lo viera (del 2026-11-20 al 2026-12-03): un
+  # rojo fuera de un PR abre (o comenta) UN issue y el siguiente verde lo cierra. El cuerpo lleva
+  # sólo spec:línea y títulos de prueba —que ya están en el repo— y el enlace a la corrida.
+  nightly-alert:
+    name: Aviso de la nocturna
+    needs: [e2e-build, e2e-shard, e2e]
+    if: ${{ always() && github.event_name != 'pull_request' && !inputs.spec }}
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      RESULT: ${{ needs.e2e.result }}
+      FAILED: ${{ needs.e2e.outputs.failed }}
+      RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+      TITLE: E2E nocturno en rojo
+    steps:
+      - name: Open, comment or close the issue
+        run: |
+          set -euo pipefail
+          number="$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --limit 50 \
+            --json number,title --jq "map(select(.title == env.TITLE)) | first | .number // empty")"
+          if [ "$RESULT" = success ]; then
+            [ -n "$number" ] && gh issue close "$number" --repo "$GITHUB_REPOSITORY" --comment "Verde otra vez: $RUN_URL"
+            exit 0
+          fi
+          body="$(printf 'Resultado: %s\n\nCorrida: %s\n\nFallas:\n%s\n' "$RESULT" "$RUN_URL" "${FAILED:-(sin detalle: mirá la corrida)}")"
+          if [ -n "$number" ]; then
+            gh issue comment "$number" --repo "$GITHUB_REPOSITORY" --body "$body"
+          else
+            gh issue create --repo "$GITHUB_REPOSITORY" --title "$TITLE" --body "$body"
+          fi
