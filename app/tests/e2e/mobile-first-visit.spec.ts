@@ -8,7 +8,8 @@ test.use({
 
 for (const width of [320, 390]) {
   test(`first visit stays usable without automatic promotions at ${width}px`, async ({ page }) => {
-    test.setTimeout(180000)
+    // Room for one slow catalogue read retried (support/publicCatalogue.ts) on top of the consent.
+    test.setTimeout(240_000)
     await page.setViewportSize({ width, height: 844 })
     const errors: string[] = []
     const chatRequests: string[] = []

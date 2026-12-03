@@ -2342,13 +2342,12 @@ const applyForm = () => {
   } else {
     // Reverse mode: the input amount represents the left-side desired amount (e.g., USD to obtain)
     const rr = conversionResult.value.reverseRate
+    // Without a reverse quote there is nothing to compute: the stored right-hand figure stays, so
+    // flipping back to a side that quotes restores the reader's amount instead of 0.
     if (rr > 0) {
       // Compute the right-side amount needed to obtain the left amount
       desiredRightAmountRaw.value = Number(amount.value) / rr
       desiredRightAmount.value = round2(desiredRightAmountRaw.value)
-    } else {
-      desiredRightAmountRaw.value = 0
-      desiredRightAmount.value = 0
     }
     // Show exactly the entered left amount on the left side
     leftForReverse.value = round2(amount.value)
@@ -2407,12 +2406,11 @@ const goToRanking = () => {
 
 // Toggle display direction and update input to reflect reverse semantics. The amount it writes
 // back keeps the right-hand figure fixed; the live watcher must not recompute it from the rounded
-// left amount (a cent of drift per flip).
+// left amount (a cent of drift per flip), nor from a side without a quote: flipping to a reverse
+// rate of 0 writes amount 0, and if the watcher saw it the stored right figure became 0 and
+// flipping back showed "$ 0,00" (home-rate-comparison, nightly 3/12/2026).
 const toggleDirection = () => {
   liveSuspended = true
-  void nextTick(() => {
-    liveSuspended = false
-  })
   isForward.value = !isForward.value
   // Keep the right amount fixed; recompute left based on direction
   if (!isForward.value) {
@@ -2440,6 +2438,12 @@ const toggleDirection = () => {
   updateQueryParams()
   // Save form data to localStorage, out of the tap (a swap is not a conversion: no GA4 event)
   setTimeout(saveFormData, 0)
+  // Lifted only now: the writes above queued the flush that runs the live watcher, so this
+  // callback chains after it. Queued before them it ran FIRST (nothing was pending yet) and the
+  // watcher then took the flip for a typed amount.
+  void nextTick(() => {
+    liveSuspended = false
+  })
 }
 
 // Apply the form saved in this browser, for every field the URL does not set. Only after mount:
