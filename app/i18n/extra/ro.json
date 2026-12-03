@@ -497,11 +497,11 @@
     },
     "done": {
       "title": "Făcut!",
-      "desc": "Pentru a-l vedea din nou, butonul este sub clasament. Schimb plăcut!"
+      "desc": "Pentru a parcurge din nou acest tur, atingeți „Cum funcționează?” sub clasament. Schimb plăcut!"
     },
     "amount": {
       "title": "Cât schimbi?",
-      "desc": "Tastați suma: rezultatul se actualizează pe măsură ce tastați, nu este nimic de apăsat. Săgețile îl schimbă în pesos, dacă știți câți pesos aveți."
+      "desc": "Introduceți suma: rezultatul se actualizează pe măsură ce tastați, nu este nimic de apăsat. Dacă știți câți pesos aveți, apăsați butonul cu două săgeți din interiorul câmpului și introduceți suma în pesos."
     },
     "currencies": {
       "title": "Vânzare sau cumpărare?",
@@ -509,7 +509,7 @@
     },
     "house": {
       "title": "O anumită casă?",
-      "desc": "În Filtre poți lăsa „Cel mai bun curs” pentru a vedea cel mai bun curs de pe piață sau poți alege banca sau casa de schimb valutar pentru a-l vedea pe al tău."
+      "desc": "Pentru a vedea cursul propriei bănci sau case de schimb valutar, alegeți-o în Filtre. Cu opțiunea „Cel mai bun curs” selectată vedeți cel mai bun curs de pe piață."
     },
     "result": {
       "title": "Rezultatul",

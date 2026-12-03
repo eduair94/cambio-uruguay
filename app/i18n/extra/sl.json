@@ -497,11 +497,11 @@
     },
     "done": {
       "title": "Končano!",
-      "desc": "Če si ga želite ogledati znova, je gumb pod lestvico. Veselo menjavo!"
+      "desc": "Če želite ponovno obiskati to predstavitev, se pod lestvico dotaknite »Kako deluje?«. Veselo izmenjavo!"
     },
     "amount": {
       "title": "Koliko menjaš?",
-      "desc": "Vnesite znesek: rezultat se posodablja med tipkanjem, ni treba ničesar pritisniti. Puščice ga preklopijo v pesose, če veste, koliko pesov imate."
+      "desc": "Vnesite znesek: rezultat se posodablja med tipkanjem, ni treba ničesar pritisniti. Če veste, koliko pesov imate, tapnite gumb z dvema puščicama v polju in vnesite znesek v pesih."
     },
     "currencies": {
       "title": "Prodaja ali nakup?",
@@ -509,7 +509,7 @@
     },
     "house": {
       "title": "Določena hiša?",
-      "desc": "V filtrih lahko pustite »Najboljši tečaj«, da si ogledate najboljši tečaj na trgu, ali pa izberete svojo banko ali menjalnico, da si ogledate svojega."
+      "desc": "Če si želite ogledati tečaj vaše banke ali menjalnice, ga izberite v Filtrih. Če izberete »Najboljši tečaj«, boste videli najboljši tečaj na trgu."
     },
     "result": {
       "title": "Rezultat",

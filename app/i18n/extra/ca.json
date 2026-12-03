@@ -497,11 +497,11 @@
     },
     "done": {
       "title": "Fet!",
-      "desc": "Per tornar-ho a veure, el botó es troba a sota del rànquing. Bon intercanvi!"
+      "desc": "Per tornar a fer aquest recorregut, toca \"Com funciona?\" a sota de la classificació. Bon intercanvi!"
     },
     "amount": {
       "title": "Quant estàs intercanviant?",
-      "desc": "Escriu la quantitat: el resultat s'actualitza a mesura que escrius, no hi ha res a prémer. Les fletxes ho canvien a pesos, si el que saps és quants pesos tens."
+      "desc": "Escriu l'import: el resultat s'actualitza a mesura que escrius, no hi ha res a prémer. Si saps quants pesos tens, toca el botó de dues fletxes que hi ha dins del camp i escriu l'import en pesos."
     },
     "currencies": {
       "title": "Vendre o comprar?",
@@ -509,7 +509,7 @@
     },
     "house": {
       "title": "Una casa en concret?",
-      "desc": "A Filtres pots deixar \"Millor tipus de canvi\" per veure el millor tipus de canvi del mercat o triar el teu banc o casa de canvi per veure el seu."
+      "desc": "Per veure el tipus de canvi del vostre banc o casa de canvi, seleccioneu-lo als filtres. Amb \"Millor tipus de canvi\" seleccionat, veureu el millor tipus de canvi del mercat."
     },
     "result": {
       "title": "El resultat",

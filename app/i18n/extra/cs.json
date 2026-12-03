@@ -497,11 +497,11 @@
     },
     "done": {
       "title": "Hotovo!",
-      "desc": "Chcete-li to vidět znovu, tlačítko je pod hodnocením. Přeji vám příjemnou výměnu!"
+      "desc": "Chcete-li se na tuto prohlídku podívat znovu, klepněte na „Jak to funguje?“ pod hodnocením. Přejeme vám příjemnou výměnu!"
     },
     "amount": {
       "title": "Kolik si vyměňujete?",
-      "desc": "Zadejte částku: výsledek se aktualizuje během psaní, není třeba nic mačkat. Šipky ji přepnou na pesos, pokud víte, kolik pesos máte."
+      "desc": "Zadejte částku: výsledek se aktualizuje během psaní, není třeba nic mačkat. Pokud víte, kolik pesos máte, klepněte na tlačítko se dvěma šipkami uvnitř pole a zadejte částku v pesos."
     },
     "currencies": {
       "title": "Prodávám nebo kupuji?",
@@ -509,7 +509,7 @@
     },
     "house": {
       "title": "Konkrétní dům?",
-      "desc": "Ve Filtrech můžete nechat „Nejlepší kurz“ a zobrazit si nejlepší kurz na trhu, nebo si vybrat svou banku či směnárnu a zobrazit si její vlastní."
+      "desc": "Chcete-li zobrazit kurz vaší banky nebo směnárny, vyberte si ji ve Filtrech. Pokud vyberete možnost „Nejlepší kurz“, zobrazí se vám nejlepší kurz na trhu."
     },
     "result": {
       "title": "Výsledek",

@@ -497,11 +497,11 @@
     },
     "done": {
       "title": "Selesai!",
-      "desc": "Untuk melihatnya sekali lagi, butang berada di bawah kedudukan. Selamat bertukar!"
+      "desc": "Untuk menyertai lawatan ini sekali lagi, ketik \"Bagaimana ia berfungsi?\" di bawah kedudukan. Selamat bertukar!"
     },
     "amount": {
       "title": "Berapa banyak yang anda tukarkan?",
-      "desc": "Taip jumlah: hasilnya akan dikemas kini semasa anda menaip, tiada apa yang perlu ditekan. Anak panah akan menukarnya kepada peso, jika apa yang anda tahu ialah berapa banyak peso yang anda ada."
+      "desc": "Taip jumlah: hasilnya akan dikemas kini semasa anda menaip, tiada apa yang perlu ditekan. Jika anda tahu berapa peso yang anda ada, ketik butang dua anak panah di dalam medan dan taip jumlahnya dalam peso."
     },
     "currencies": {
       "title": "Menjual atau membeli?",
@@ -509,7 +509,7 @@
     },
     "house": {
       "title": "Sebuah rumah tertentu?",
-      "desc": "Dalam Penapis, anda boleh meninggalkan \"Kadar terbaik\", untuk melihat kadar terbaik di pasaran atau memilih bank atau rumah pertukaran anda untuk melihatnya sendiri."
+      "desc": "Untuk melihat kadar bank atau rumah pertukaran anda sendiri, pilihnya dalam Penapis. Dengan \"Kadar terbaik\" dipilih, anda akan melihat kadar terbaik di pasaran."
     },
     "result": {
       "title": "Hasilnya",

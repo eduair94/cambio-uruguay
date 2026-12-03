@@ -48,7 +48,7 @@
             <strong v-else class="rate-value">{{ money(row.rate, 2) }}</strong>
           </span>
         </NuxtLink>
-        <StaleRateChip :entry="row.frozen" dense class="rate-ranking__stale" />
+        <StaleRateChip :entry="row.frozen" dense class="rate-ranking__stale" data-tour="frozen" />
       </li>
     </ol>
   </section>

@@ -497,11 +497,11 @@
     },
     "done": {
       "title": "Fait!",
-      "desc": "Pour le consulter à nouveau, le bouton se trouve sous le classement. Bons échanges !"
+      "desc": "Pour refaire cette visite guidée, appuyez sur « Comment ça marche ? » sous le classement. Bon échange !"
     },
     "amount": {
       "title": "Quel montant échangez-vous ?",
-      "desc": "Saisissez le montant : le résultat s’affiche en temps réel, aucune touche n’est nécessaire. Les flèches permettent de convertir le montant en pesos, si vous connaissez déjà le montant en pesos."
+      "desc": "Saisissez le montant : le résultat s’affiche en temps réel, aucune touche n’est à presser. Si vous connaissez le montant en pesos, appuyez sur le bouton à deux flèches dans le champ et saisissez le montant en pesos."
     },
     "currencies": {
       "title": "Vendre ou acheter ?",
@@ -509,7 +509,7 @@
     },
     "house": {
       "title": "Une maison en particulier ?",
-      "desc": "Dans les filtres, vous pouvez laisser « Meilleur taux » pour afficher le meilleur taux du marché, ou sélectionner votre banque ou votre bureau de change pour voir son propre taux."
+      "desc": "Pour consulter le taux appliqué par votre banque ou bureau de change, sélectionnez-le dans les filtres. En sélectionnant « Meilleur taux », vous verrez le meilleur taux du marché."
     },
     "result": {
       "title": "Le résultat",

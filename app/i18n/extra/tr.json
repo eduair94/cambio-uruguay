@@ -497,11 +497,11 @@
     },
     "done": {
       "title": "Tamamlamak!",
-      "desc": "Tekrar görmek için, sıralamanın altındaki butona tıklayın. İyi alışverişler!"
+      "desc": "Bu turu tekrar yapmak için, sıralamanın altındaki \"Nasıl çalışır?\" seçeneğine dokunun. Keyifli alışverişler!"
     },
     "amount": {
       "title": "Ne kadar döviz bozduruyorsunuz?",
-      "desc": "Miktarı girin: Sonuç siz yazarken güncellenir, herhangi bir şeye basmanız gerekmez. Eğer kaç pesonuz olduğunu biliyorsanız, ok tuşlarıyla miktarı pesoya çevirebilirsiniz."
+      "desc": "Miktarı girin: Sonuç siz yazarken güncellenir, basmanız gereken bir şey yok. Kaç pesonuz olduğunu biliyorsanız, alanın içindeki iki oklu düğmeye dokunun ve miktarı peso cinsinden girin."
     },
     "currencies": {
       "title": "Satmak mı, almak mı?",
@@ -509,7 +509,7 @@
     },
     "house": {
       "title": "Belirli bir ev mi?",
-      "desc": "Filtreler bölümünde, piyasadaki en iyi kuru görmek için \"En iyi oran\" seçeneğini işaretli bırakabilir veya kendi bankanızın veya döviz büronuzun oranını görmek için o kurumu seçebilirsiniz."
+      "desc": "Kendi bankanızın veya döviz büronuzun kurunu görmek için Filtreler bölümünden ilgili bankayı veya döviz bürosunu seçin. \"En iyi kur\" seçeneğini seçtiğinizde piyasadaki en iyi kuru görürsünüz."
     },
     "result": {
       "title": "Sonuç",

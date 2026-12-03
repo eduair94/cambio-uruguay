@@ -497,11 +497,11 @@
     },
     "done": {
       "title": "Erledigt!",
-      "desc": "Um die Rangliste erneut anzuzeigen, befindet sich der Button unterhalb der Rangliste. Viel Spaß beim Tauschen!"
+      "desc": "Um diese Tour erneut zu starten, tippen Sie unter der Rangliste auf „Wie funktioniert es?“. Viel Spaß beim Tauschen!"
     },
     "amount": {
       "title": "Wie viel tauschen Sie um?",
-      "desc": "Geben Sie den Betrag ein: Das Ergebnis wird während der Eingabe aktualisiert, Sie müssen nichts drücken. Mit den Pfeiltasten können Sie zwischen Pesos und Pesos umschalten, falls Sie nur den Peso-Betrag kennen."
+      "desc": "Geben Sie den Betrag ein: Das Ergebnis wird während der Eingabe aktualisiert, Sie müssen nichts drücken. Wenn Sie wissen, wie viele Pesos Sie haben, tippen Sie auf die Schaltfläche mit den zwei Pfeilen im Feld und geben Sie den Betrag in Pesos ein."
     },
     "currencies": {
       "title": "Verkaufen oder kaufen?",
@@ -509,7 +509,7 @@
     },
     "house": {
       "title": "Ein bestimmtes Haus?",
-      "desc": "Unter Filter können Sie die Option „Bester Kurs“ deaktivieren, um den besten Kurs auf dem Markt zu sehen, oder Ihre Bank oder Wechselstube auswählen, um deren eigenen Kurs anzuzeigen."
+      "desc": "Um den Kurs Ihrer Bank oder Wechselstube zu sehen, wählen Sie diese in den Filtern aus. Wenn Sie „Bester Kurs“ auswählen, sehen Sie den günstigsten Kurs am Markt."
     },
     "result": {
       "title": "Das Ergebnis",

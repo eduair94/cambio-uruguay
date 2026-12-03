@@ -497,11 +497,11 @@
     },
     "done": {
       "title": "Valmis!",
-      "desc": "Selle uuesti nägemiseks on nupp edetabeli all. Head vahetamist!"
+      "desc": "Selle tuuri uuesti tegemiseks puuduta edetabeli all nuppu „Kuidas see toimib?“. Head vahetust!"
     },
     "amount": {
       "title": "Kui palju sa vahetad?",
-      "desc": "Tippige summa: tulemus uueneb tippimise ajal, pole vaja midagi vajutada. Nooled vahetavad selle peesodeks, kui teate, mitu peesot teil on."
+      "desc": "Tippige summa: tulemus uueneb tippimise ajal, pole vaja midagi vajutada. Kui teate, mitu peesot teil on, puudutage väljal olevat kahe noolega nuppu ja tippige summa peesodes."
     },
     "currencies": {
       "title": "Müüa või osta?",
@@ -509,7 +509,7 @@
     },
     "house": {
       "title": "Konkreetne maja?",
-      "desc": "Filtrites saate turu parima hinna nägemiseks jätta valiku „Parim hind” või valida oma panga või valuutavahetuspunkti, et näha selle enda pakkumisi."
+      "desc": "Oma panga või valuutavahetuspunkti kursi nägemiseks vali see filtrite alt. Valides „Parim hind“, näed turu parimat hinda."
     },
     "result": {
       "title": "Tulemus",

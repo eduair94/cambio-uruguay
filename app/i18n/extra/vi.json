@@ -497,11 +497,11 @@
     },
     "done": {
       "title": "Xong!",
-      "desc": "Để xem lại, hãy nhấn vào nút bên dưới bảng xếp hạng. Chúc bạn trao đổi vui vẻ!"
+      "desc": "Để tham gia chuyến tham quan này một lần nữa, hãy nhấn vào \"Cách thức hoạt động?\" bên dưới bảng xếp hạng. Chúc bạn trao đổi vui vẻ!"
     },
     "amount": {
       "title": "Bạn muốn đổi bao nhiêu tiền?",
-      "desc": "Nhập số tiền: kết quả sẽ cập nhật ngay khi bạn nhập, không cần nhấn bất cứ nút nào. Các mũi tên sẽ chuyển đổi sang peso nếu bạn biết mình có bao nhiêu peso."
+      "desc": "Nhập số tiền: kết quả sẽ cập nhật ngay khi bạn nhập, không cần nhấn bất cứ nút nào. Nếu bạn biết mình có bao nhiêu peso, hãy nhấn vào nút hai mũi tên bên trong ô nhập liệu và nhập số tiền bằng peso."
     },
     "currencies": {
       "title": "Bán hay mua?",
@@ -509,7 +509,7 @@
     },
     "house": {
       "title": "Một ngôi nhà cụ thể?",
-      "desc": "Trong mục Bộ lọc, bạn có thể để trống mục \"Tỷ giá tốt nhất\" để xem tỷ giá tốt nhất trên thị trường, hoặc chọn ngân hàng hoặc công ty chuyển đổi ngoại tệ của bạn để xem tỷ giá của họ."
+      "desc": "Để xem tỷ giá của ngân hàng hoặc công ty đổi ngoại tệ của bạn, hãy chọn ngân hàng hoặc công ty đó trong mục Bộ lọc. Khi chọn \"Tỷ giá tốt nhất\", bạn sẽ thấy tỷ giá tốt nhất trên thị trường."
     },
     "result": {
       "title": "Kết quả",

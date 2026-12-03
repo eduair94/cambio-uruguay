@@ -497,11 +497,11 @@
     },
     "done": {
       "title": "Tehty!",
-      "desc": "Nähdäksesi sen uudelleen, painike on sijoituksen alapuolella. Onnea vaihtoon!"
+      "desc": "Voit tehdä tämän kierroksen uudelleen napauttamalla sijoituksen alapuolella olevaa \"Miten se toimii?\". Hyviä vaihtoja!"
     },
     "amount": {
       "title": "Paljonko vaihdat?",
-      "desc": "Kirjoita summa: tulos päivittyy kirjoittaessasi, sinun ei tarvitse painaa mitään. Nuolet vaihtavat summan pesoiksi, jos tiedät, kuinka monta pesoa sinulla on."
+      "desc": "Kirjoita summa: tulos päivittyy kirjoittaessasi, sinun ei tarvitse painaa mitään. Jos tiedät, kuinka monta pesoa sinulla on, napauta kentän sisällä olevaa kaksinuolista painiketta ja kirjoita summa pesoina."
     },
     "currencies": {
       "title": "Myydäänkö vai ostetaanko?",
@@ -509,7 +509,7 @@
     },
     "house": {
       "title": "Joku tietty talo?",
-      "desc": "Suodattimissa voit jättää \"Paras hinta\" nähdäksesi markkinoiden parhaan hinnan tai valita pankkisi tai valuutanvaihtopisteesi nähdäksesi sen oman."
+      "desc": "Nähdäksesi oman pankkisi tai valuutanvaihtopisteesi kurssin, valitse se Suodattimet-kohdasta. Valitsemalla \"Paras kurssi\" näet markkinoiden parhaan kurssin."
     },
     "result": {
       "title": "Tulos",

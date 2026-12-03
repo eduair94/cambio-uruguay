@@ -497,11 +497,11 @@
     },
     "done": {
       "title": "Gotovo!",
-      "desc": "Da biste ga ponovno vidjeli, gumb se nalazi ispod rangiranja. Sretna razmjena!"
+      "desc": "Za ponovni obilazak dodirnite \"Kako funkcionira?\" ispod rang-liste. Sretna razmjena!"
     },
     "amount": {
       "title": "Koliko mijenjate?",
-      "desc": "Upišite iznos: rezultat se ažurira dok tipkate, nema ništa za pritisnuti. Strelice ga prebacuju u pezose, ako znate koliko pezosa imate."
+      "desc": "Upišite iznos: rezultat se ažurira dok tipkate, nema ništa za pritisnuti. Ako znate koliko pesosa imate, dodirnite gumb s dvije strelice unutar polja i upišite iznos u pesoima."
     },
     "currencies": {
       "title": "Prodajem ili kupujem?",
@@ -509,7 +509,7 @@
     },
     "house": {
       "title": "Određena kuća?",
-      "desc": "U Filterima možete ostaviti \"Najbolji tečaj\" kako biste vidjeli najbolji tečaj na tržištu ili odabrati svoju banku ili mjenjačnicu kako biste vidjeli svoj vlastiti."
+      "desc": "Da biste vidjeli tečaj vlastite banke ili mjenjačnice, odaberite ga u Filtrima. Odabirom opcije \"Najbolji tečaj\" vidjet ćete najbolji tečaj na tržištu."
     },
     "result": {
       "title": "Rezultat",

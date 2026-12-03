@@ -492,11 +492,11 @@
     },
     "done": {
       "title": "Pronto!",
-      "desc": "Para ver de novo, o botão fica abaixo do ranking. Bom câmbio!"
+      "desc": "Para refazer este passeio, toque em «Como funciona?» abaixo do ranking. Bom câmbio!"
     },
     "amount": {
       "title": "Quanto você vai trocar?",
-      "desc": "Digite o valor: o resultado é calculado enquanto você digita, não precisa apertar nada. As setas passam o valor para pesos, se o que você sabe é quantos pesos tem."
+      "desc": "Digite o valor: o resultado é calculado enquanto você digita, não precisa apertar nada. Se o que você sabe é quantos pesos tem, toque no botão das duas setas dentro do campo e digite o valor em pesos."
     },
     "currencies": {
       "title": "Vai vender ou comprar?",
@@ -504,7 +504,7 @@
     },
     "house": {
       "title": "Uma casa em particular?",
-      "desc": "Em Filtros você pode deixar «A melhor», para ver a melhor cotação do mercado, ou escolher seu banco ou casa de câmbio para ver a dela."
+      "desc": "Para ver a cotação do seu banco ou casa de câmbio, escolha-o em Filtros. Com «A melhor» escolhida você vê a melhor cotação do mercado."
     },
     "result": {
       "title": "O resultado",

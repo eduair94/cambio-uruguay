@@ -46,15 +46,23 @@ async function start(trigger: 'button') {
     step('welcome', undefined, 'paso-monedas'),
     step('amount', '[data-tour="amount"]', 'paso-monto'),
     step('currencies', '[data-tour="currencies"]'),
-    step('house', '[data-tour="house"]', 'paso-casa'),
-    step('result', '.converter-col--result'),
-    step('filters', '[data-tour="filters"]'),
+    step('result', '[data-tour="result"]'),
     step('ranking', '[data-tour="ranking"]', 'paso-pizarra'),
     step('frozen', '[data-tour="frozen"]'),
+    step('filters', '[data-tour="filters"]'),
+    step('house', '[data-tour="filters"]', 'paso-casa'),
     step('done'),
   ]
-  // Drop steps whose target isn't on screen (the frozen filter only shows when a board is frozen).
-  const steps = candidate.filter(s => !s.element || document.querySelector(s.element))
+  // Each step on the first matching element that is on screen: the ranking of the other operation
+  // is in the page, hidden, and a board badge may be in it. A step with none is dropped (a frozen
+  // badge only shows when a board has not moved).
+  const shown = (selector: string) =>
+    [...document.querySelectorAll<HTMLElement>(selector)].find(el => el.getClientRects().length)
+  const steps = candidate.flatMap(s => {
+    if (!s.element) return [s]
+    const element = shown(s.element)
+    return element ? [{ ...s, element }] : []
+  })
 
   const d = driver({
     showProgress: true,

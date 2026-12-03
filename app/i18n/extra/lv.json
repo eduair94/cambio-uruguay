@@ -497,11 +497,11 @@
     },
     "done": {
       "title": "Gatavs!",
-      "desc": "Lai to redzētu vēlreiz, poga atrodas zem ranga. Veiksmīgu apmaiņu!"
+      "desc": "Lai vēlreiz apmeklētu šo ekskursiju, zem ranga pieskarieties vienumam “Kā tas darbojas?”. Lai veicas apmaiņa!"
     },
     "amount": {
       "title": "Cik daudz jūs apmaināt?",
-      "desc": "Ievadiet summu: rezultāts tiek atjaunināts, rakstot, nekas nav jānospiež. Bultiņas to pārslēdz uz peso, ja zināt, cik peso jums ir."
+      "desc": "Ievadiet summu: rezultāts tiek atjaunināts, rakstot, nav nepieciešams neko nospiest. Ja zināt, cik peso jums ir, pieskarieties divu bultiņu pogai laukā un ievadiet summu peso."
     },
     "currencies": {
       "title": "Pārdošana vai pirkšana?",
@@ -509,7 +509,7 @@
     },
     "house": {
       "title": "Konkrēta māja?",
-      "desc": "Filtros varat atstāt \"Vislabākā likme\", lai redzētu labāko likmi tirgū, vai arī izvēlēties savu banku vai valūtas maiņas punktu, lai redzētu tās piedāvājumu."
+      "desc": "Lai redzētu savas bankas vai valūtas maiņas punkta likmi, izvēlieties to sadaļā Filtri. Atlasot \"Labākā likme\", jūs redzēsiet labāko likmi tirgū."
     },
     "result": {
       "title": "Rezultāts",

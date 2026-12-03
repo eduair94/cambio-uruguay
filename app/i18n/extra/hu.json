@@ -497,11 +497,11 @@
     },
     "done": {
       "title": "Kész!",
-      "desc": "Ha újra látni szeretnéd, a gomb a rangsor alatt található. Jó cserét!"
+      "desc": "A túra újbóli megkezdéséhez koppintson a rangsor alatti „Hogyan működik?” gombra. Jó cserét!"
     },
     "amount": {
       "title": "Mennyit cserélsz?",
-      "desc": "Írd be az összeget: az eredmény gépelés közben frissül, nincs mit megnyomni. A nyilak pesóra váltanak, ha tudod, hogy hány pesód van."
+      "desc": "Írja be az összeget: az eredmény gépelés közben frissül, nincs mit megnyomnia. Ha tudja, hány pesója van, koppintson a mezőben található két nyílra, és írja be az összeget pesóban."
     },
     "currencies": {
       "title": "Eladás vagy vásárlás?",
@@ -509,7 +509,7 @@
     },
     "house": {
       "title": "Egy adott ház?",
-      "desc": "A szűrőkben hagyhatod a „Legjobb ár” opciót, hogy a piacon elérhető legjobb árat lásd, vagy kiválaszthatod a bankod vagy pénzváltód, hogy a sajátját lásd."
+      "desc": "Saját bankod vagy pénzváltód árfolyamának megtekintéséhez válaszd ki a Szűrőkben. A „Legjobb árfolyam” kiválasztásával a piacon elérhető legjobb árfolyamot láthatod."
     },
     "result": {
       "title": "Az eredmény",

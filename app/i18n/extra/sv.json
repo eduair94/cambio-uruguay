@@ -497,11 +497,11 @@
     },
     "done": {
       "title": "Gjort!",
-      "desc": "För att se den igen, klicka på knappen nedanför rankningen. Lycka till med bytet!"
+      "desc": "För att göra den här rundturen igen, tryck på \"Hur fungerar det?\" under rankningen. Lycka till med bytet!"
     },
     "amount": {
       "title": "Hur mycket byter du?",
-      "desc": "Skriv in beloppet: resultatet uppdateras medan du skriver, det finns inget att trycka på. Pilarna växlar till pesos, om du vet hur många pesos du har."
+      "desc": "Skriv in beloppet: resultatet uppdateras medan du skriver, det finns inget att trycka på. Om du vet hur många pesos du har, tryck på knappen med två pilar i fältet och skriv in beloppet i pesos."
     },
     "currencies": {
       "title": "Sälja eller köpa?",
@@ -509,7 +509,7 @@
     },
     "house": {
       "title": "Ett särskilt hus?",
-      "desc": "I Filter kan du lämna \"Bästa kurs\" för att se den bästa kursen på marknaden, eller välja din bank eller växlingsbyrå för att se sin egen."
+      "desc": "För att se kursen för din egen bank eller växlingsbyrå, välj den i Filter. Med \"Bästa kurs\" valt ser du den bästa kursen på marknaden."
     },
     "result": {
       "title": "Resultatet",

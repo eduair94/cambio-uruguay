@@ -497,11 +497,11 @@
     },
     "done": {
       "title": "Selesai!",
-      "desc": "Untuk melihatnya lagi, tombolnya ada di bawah peringkat. Selamat bertransaksi!"
+      "desc": "Untuk mengikuti tur ini lagi, ketuk \"Bagaimana cara kerjanya?\" di bawah peringkat. Selamat bertukar!"
     },
     "amount": {
       "title": "Berapa banyak yang Anda tukarkan?",
-      "desc": "Ketik jumlahnya: hasilnya akan diperbarui saat Anda mengetik, tidak perlu menekan tombol apa pun. Panah akan mengubahnya ke peso, jika yang Anda ketahui adalah jumlah peso yang Anda miliki."
+      "desc": "Ketik jumlahnya: hasilnya akan diperbarui saat Anda mengetik, tidak perlu menekan tombol apa pun. Jika Anda tahu berapa banyak peso yang Anda miliki, ketuk tombol dua panah di dalam kolom dan ketik jumlahnya dalam peso."
     },
     "currencies": {
       "title": "Menjual atau membeli?",
@@ -509,7 +509,7 @@
     },
     "house": {
       "title": "Sebuah rumah tertentu?",
-      "desc": "Di bagian Filter, Anda dapat membiarkan \"Tarif terbaik\" untuk melihat tarif terbaik di pasaran, atau pilih bank atau lembaga penukaran mata uang Anda untuk melihat tarif mereka sendiri."
+      "desc": "Untuk melihat kurs bank atau lembaga penukaran mata uang Anda sendiri, pilih di Filter. Dengan memilih \"Kurs terbaik\", Anda akan melihat kurs terbaik di pasaran."
     },
     "result": {
       "title": "Hasilnya",

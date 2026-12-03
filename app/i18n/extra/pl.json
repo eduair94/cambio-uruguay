@@ -497,11 +497,11 @@
     },
     "done": {
       "title": "Zrobione!",
-      "desc": "Aby zobaczyć go ponownie, kliknij przycisk poniżej rankingu. Udanej wymiany!"
+      "desc": "Aby ponownie wziąć udział w tej wycieczce, kliknij „Jak to działa?” pod rankingiem. Udanej wymiany!"
     },
     "amount": {
       "title": "Ile chcesz wymienić?",
-      "desc": "Wpisz kwotę: wynik będzie aktualizowany w miarę wpisywania, nie ma potrzeby naciskania. Strzałki zmieniają wartość na pesos, jeśli wiesz, ile pesos posiadasz."
+      "desc": "Wpisz kwotę: wynik będzie aktualizowany w miarę wpisywania, nie ma potrzeby naciskania. Jeśli wiesz, ile masz pesos, naciśnij przycisk z dwiema strzałkami w polu i wpisz kwotę w pesos."
     },
     "currencies": {
       "title": "Sprzedać czy kupić?",
@@ -509,7 +509,7 @@
     },
     "house": {
       "title": "Konkretny dom?",
-      "desc": "W Filtrach możesz pozostawić opcję „Najlepszy kurs”, aby zobaczyć najlepszy kurs na rynku, albo wybrać swój bank lub kantor wymiany walut, aby zobaczyć jego ofertę."
+      "desc": "Aby zobaczyć kurs swojego banku lub kantoru wymiany walut, wybierz go w Filtrach. Po wybraniu opcji „Najlepszy kurs” zobaczysz najlepszy kurs na rynku."
     },
     "result": {
       "title": "Wynik",

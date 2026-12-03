@@ -67,8 +67,8 @@
                           size="44"
                           class="amount-input__swap"
                           data-testid="swap-btn"
-                          :aria-label="ht('writeIn', { code: otherAmountCurrency })"
-                          :title="ht('writeIn', { code: otherAmountCurrency })"
+                          :aria-label="ht('writeIn', { code: selectedTargetCurrency })"
+                          :title="ht('writeIn', { code: selectedTargetCurrency })"
                           @click="swapAmountCurrency"
                         />
                       </template>
@@ -88,8 +88,8 @@
                     </VSelect>
                   </div>
 
-                  <!-- Quick amounts: from `sm` up, where they cost no line above the ranking. -->
-                  <div class="preset-chips d-none d-sm-flex flex-wrap ga-2">
+                  <!-- Quick amounts: one row, which fits at 320 px. -->
+                  <div class="preset-chips d-flex ga-2">
                     <VChip
                       v-for="preset in presetAmounts"
                       :key="`preset-${preset}`"
@@ -116,6 +116,7 @@
                     v-else-if="hasConversionRate"
                     class="conversion-result"
                     aria-live="polite"
+                    data-tour="result"
                     data-testid="conversion-result"
                   >
                     <p class="conversion-result__note">
@@ -152,6 +153,7 @@
                     data-tour="ranking"
                   >
                     <VBtn
+                      ref="filtersButton"
                       variant="text"
                       color="link"
                       prepend-icon="mdi-tune-variant"
@@ -1342,6 +1344,12 @@ const marketFilterEmptyText = computed(() => {
 })
 
 const filtersOpen = ref(false)
+// The dialog has no activator, so Vuetify gives the focus back to nothing (the <body>): closing it
+// with Esc, the cross or «Ver ranking» puts the reader back on the button that opened it.
+const filtersButton = ref<{ $el: HTMLElement } | null>(null)
+watch(filtersOpen, (open, was) => {
+  if (was && !open) void nextTick(() => filtersButton.value?.$el.focus({ preventScroll: true }))
+})
 /** How many filters narrow what is on screen: the number on the «Filtros» button. */
 const activeFilters = computed(
   () =>

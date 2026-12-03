@@ -497,11 +497,11 @@
     },
     "done": {
       "title": "Atlikta!",
-      "desc": "Norėdami vėl pamatyti, mygtukas yra žemiau reitingo. Smagaus mainymosi!"
+      "desc": "Norėdami dar kartą peržiūrėti šį vadovą, palieskite „Kaip tai veikia?“ po reitingu. Sėkmingo keitimo!"
     },
     "amount": {
       "title": "Kiek keisitės?",
-      "desc": "Įveskite sumą: rezultatas atnaujinamas jums rašant, nieko nereikia spausti. Rodyklės pakeičia sumą į pesus, jei žinote, kiek pesų turite."
+      "desc": "Įveskite sumą: rezultatas atnaujinamas jums rašant, nieko nereikia spausti. Jei žinote, kiek pesų turite, palieskite dviejų rodyklių mygtuką lauke ir įveskite sumą pesais."
     },
     "currencies": {
       "title": "Parduodate ar perkate?",
@@ -509,7 +509,7 @@
     },
     "house": {
       "title": "Konkretus namas?",
-      "desc": "Filtruose galite palikti „Geriausias kursas“, kad pamatytumėte geriausią kursą rinkoje, arba pasirinkti savo banką ar valiutų keityklą, kad matytumėte jų pačių."
+      "desc": "Norėdami pamatyti savo banko ar valiutos keityklos kursą, pasirinkite jį filtruose. Pasirinkę „Geriausias kursas“, matysite geriausią kursą rinkoje."
     },
     "result": {
       "title": "Rezultatas",

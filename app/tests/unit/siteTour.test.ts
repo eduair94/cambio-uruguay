@@ -47,7 +47,7 @@ function mountTour() {
       throw new Error(`Unexpected import: ${name}`)
     },
     window: browser,
-    document: { visibilityState: 'visible', querySelector: () => null },
+    document: { visibilityState: 'visible', querySelectorAll: () => [] },
     onMounted: (callback: () => void) => mounted.push(callback),
     useI18n: () => ({ t: (key: string) => key }),
     useTrack: () => track,
@@ -85,5 +85,40 @@ describe('guided tour requires an explicit request', () => {
     ])
     expect(tour.drive).toHaveBeenCalledTimes(1)
     expect(tour.track).toHaveBeenCalledWith('tour_start', { tour_trigger: 'button', steps: 2 })
+  })
+})
+
+describe('every step points at something the home has', () => {
+  // The tour drops a step whose element it cannot find, without a word: after the 2026-12-03
+  // redesign three of its steps («¿Una casa en particular?», «El resultado», «Precios congelados»)
+  // pointed at selectors the home no longer had and were never shown.
+  const APP = resolve(__dirname, '../..')
+  const home = [
+    'pages/index.vue',
+    'components/home/RateRanking.vue',
+    'components/home/MarketFilters.vue',
+  ]
+    .map(file => readFileSync(resolve(APP, file), 'utf8'))
+    .join(' ')
+  const selectors = [...descriptor.scriptSetup!.content.matchAll(/step\('(\w+)', '([^']+)'/g)]
+
+  it('reads the steps', () => {
+    expect(selectors.map(m => m[1])).toEqual(
+      expect.arrayContaining([
+        'amount',
+        'currencies',
+        'result',
+        'ranking',
+        'frozen',
+        'filters',
+        'house',
+      ])
+    )
+  })
+
+  it.each(selectors.map(m => [m[1], m[2]]))('%s → %s', (_key, selector) => {
+    const attribute = /^\[data-tour="([\w-]+)"\]$/.exec(selector!)
+    expect(attribute, `${selector}: point steps at a data-tour attribute`).not.toBeNull()
+    expect(home).toContain(`data-tour="${attribute![1]}"`)
   })
 })

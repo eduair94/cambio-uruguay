@@ -494,11 +494,11 @@
     },
     "done": {
       "title": "Done!",
-      "desc": "To see it again, the button is below the ranking. Happy exchanging!"
+      "desc": "To take this tour again, tap \"How does it work?\" below the ranking. Happy exchanging!"
     },
     "amount": {
       "title": "How much are you exchanging?",
-      "desc": "Type the amount: the result updates as you type, there is nothing to press. The arrows switch it to pesos, if what you know is how many pesos you have."
+      "desc": "Type the amount: the result updates as you type, there is nothing to press. If you know how many pesos you have, tap the two-arrow button inside the field and type the amount in pesos."
     },
     "currencies": {
       "title": "Selling or buying?",
@@ -506,7 +506,7 @@
     },
     "house": {
       "title": "A particular house?",
-      "desc": "In Filters you can leave \"Best rate\", to see the best rate on the market, or pick your bank or exchange house to see its own."
+      "desc": "To see the rate of your own bank or exchange house, pick it in Filters. With \"Best rate\" selected you see the best rate on the market."
     },
     "result": {
       "title": "The result",

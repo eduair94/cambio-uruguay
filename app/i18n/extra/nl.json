@@ -497,11 +497,11 @@
     },
     "done": {
       "title": "Klaar!",
-      "desc": "Om het nogmaals te bekijken, klik je op de knop onder de ranglijst. Veel plezier met ruilen!"
+      "desc": "Om deze rondleiding opnieuw te doen, tik je op 'Hoe werkt het?' onder de ranglijst. Veel plezier met ruilen!"
     },
     "amount": {
       "title": "Hoeveel wilt u ruilen?",
-      "desc": "Voer het bedrag in: het resultaat wordt automatisch bijgewerkt terwijl u typt, u hoeft niets in te drukken. Met de pijltjes kunt u het bedrag omzetten naar peso's, als u weet hoeveel peso's u heeft."
+      "desc": "Voer het bedrag in: het resultaat wordt automatisch bijgewerkt terwijl u typt, u hoeft niets in te drukken. Als u weet hoeveel peso's u heeft, tikt u op de knop met de twee pijlen in het veld en voert u het bedrag in peso's in."
     },
     "currencies": {
       "title": "Verkopen of kopen?",
@@ -509,7 +509,7 @@
     },
     "house": {
       "title": "Een bepaald huis?",
-      "desc": "In de filters kunt u 'Beste tarief' selecteren om het beste tarief op de markt te zien, of uw bank of wisselkantoor kiezen om hun eigen tarief te bekijken."
+      "desc": "Om de koers van uw eigen bank of wisselkantoor te bekijken, selecteert u deze in de filters. Met \"Beste koers\" geselecteerd, ziet u de beste koers op de markt."
     },
     "result": {
       "title": "Het resultaat",

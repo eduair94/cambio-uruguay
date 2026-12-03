@@ -94,3 +94,18 @@ test('an impossible combination explains itself instead of showing nothing', asy
     if (!(await rows.count())) await expect(empty).toBeVisible()
   }).toPass({ timeout: 45_000 })
 })
+
+test('closing the filters puts the focus back on their button', async ({ page }) => {
+  await page.goto('/')
+  const trigger = page.getByTestId('home-filters-trigger')
+  for (const close of [
+    () => page.keyboard.press('Escape'),
+    () => page.getByRole('button', { name: 'Cerrar filtros' }).click(),
+    () => page.getByTestId('home-filters-apply').click(),
+  ]) {
+    await openFilters(page)
+    await close()
+    await expect(page.getByTestId('home-channel')).toBeHidden()
+    await expect(trigger).toBeFocused()
+  }
+})

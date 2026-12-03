@@ -497,11 +497,11 @@
     },
     "done": {
       "title": "¡Listo!",
-      "desc": "Si querés volver a verlo, el botón está debajo del ranking. ¡Buen cambio!"
+      "desc": "Para volver a hacer este recorrido, tocá «¿Cómo funciona?» debajo del ranking. ¡Buen cambio!"
     },
     "amount": {
       "title": "¿Cuánto cambiás?",
-      "desc": "Escribí el monto: el resultado se calcula mientras escribís, no hace falta apretar nada. Las flechas lo pasan a pesos, si lo que sabés es cuántos pesos tenés."
+      "desc": "Escribí el monto: el resultado se calcula mientras escribís, no hace falta apretar nada. Si lo que sabés es cuántos pesos tenés, tocá el botón de las dos flechas dentro del campo y escribí el monto en pesos."
     },
     "currencies": {
       "title": "¿Vendés o comprás?",
@@ -509,7 +509,7 @@
     },
     "house": {
       "title": "¿Una casa en particular?",
-      "desc": "En Filtros podés dejar «La mejor», para ver la mejor cotización del mercado, o elegir tu banco o casa de cambio para ver la suya."
+      "desc": "Para ver la cotización de tu banco o casa de cambio, elegila en Filtros. Con «La mejor» elegida ves la mejor cotización del mercado."
     },
     "result": {
       "title": "El resultado",

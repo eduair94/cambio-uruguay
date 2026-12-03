@@ -497,11 +497,11 @@
     },
     "done": {
       "title": "Ferdig!",
-      "desc": "For å se den igjen, er knappen under rangeringen. Lykke til med byttet!"
+      "desc": "For å ta denne turen på nytt, trykk på «Hvordan fungerer det?» under rangeringen. Lykke til med byttet!"
     },
     "amount": {
       "title": "Hvor mye bytter du?",
-      "desc": "Skriv inn beløpet: Resultatet oppdateres mens du skriver, det er ingenting å trykke på. Pilene endrer det til pesos, hvis det du vet er hvor mange pesos du har."
+      "desc": "Skriv inn beløpet: Resultatet oppdateres mens du skriver, det er ingenting å trykke på. Hvis du vet hvor mange pesos du har, trykker du på knappen med to piler i feltet og skriver inn beløpet i pesos."
     },
     "currencies": {
       "title": "Selge eller kjøpe?",
@@ -509,7 +509,7 @@
     },
     "house": {
       "title": "Et bestemt hus?",
-      "desc": "I Filtre kan du velge «Beste kurs» for å se den beste kursen på markedet, eller velge banken eller vekslingsselskapet ditt for å se sin egen."
+      "desc": "For å se kursen til din egen bank eller vekslingskontor, velg den i Filter. Med \"Beste kurs\" valgt ser du den beste kursen på markedet."
     },
     "result": {
       "title": "Resultatet",
