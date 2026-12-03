@@ -76,6 +76,7 @@ export const CAR_COMPARISON_MESSAGES = {
       monthly: 'Menor costo por mes',
     },
     searchSort: 'Ordenar resultados',
+    sortRecent: 'Más recientes',
     filters: 'Filtros',
     similar: 'Parecidos a {name}',
     bodyLabels: {
@@ -229,6 +230,7 @@ export const CAR_COMPARISON_MESSAGES = {
       monthly: 'Lowest cost per month',
     },
     searchSort: 'Sort results',
+    sortRecent: 'Most recent',
     filters: 'Filters',
     similar: 'Similar to {name}',
     bodyLabels: {
@@ -382,6 +384,7 @@ export const CAR_COMPARISON_MESSAGES = {
       monthly: 'Menor custo por mês',
     },
     searchSort: 'Ordenar resultados',
+    sortRecent: 'Mais recentes',
     filters: 'Filtros',
     similar: 'Parecidos com {name}',
     bodyLabels: {

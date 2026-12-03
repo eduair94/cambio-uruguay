@@ -15,7 +15,7 @@
 -->
 <template>
   <div class="cmp" :style="{ '--cmp-cols': String(columns.length) }">
-    <div v-if="photos" class="cmp-photos">
+    <div v-if="photos && columns.some(column => column.image)" class="cmp-photos">
       <img
         v-for="column in columns"
         :key="column.key"
@@ -175,6 +175,8 @@ const groups = computed(() => groupCompareRows(props.rows))
 .cmp-photos img {
   display: block;
   width: 100%;
+  /* En escritorio una columna pasa los 400 px: sin tope la foto empujaba los datos fuera de la vista. */
+  max-width: 260px;
   aspect-ratio: 4 / 3;
   object-fit: cover;
   border-radius: 8px;

@@ -76,8 +76,10 @@ export function carComparisonRows(
       return value === null ? null : t(value ? 'yes' : 'no')
     },
   })
-  // Litros y kWh no se comparan entre sí.
-  const sameEnergy = new Set(cars.map(car => car.fuel === 'electrico')).size === 1
+  // Litros y kWh no se comparan entre sí, ni lo que declara un aviso contra una estimación.
+  const sameConsumption =
+    new Set(cars.map(car => `${car.fuel === 'electrico'}:${car.fuelEconomy?.basis === 'advert'}`))
+      .size === 1
   const groups: Array<{ id: string; rows: RowDefinition[] }> = [
     {
       id: 'groupPrice',
@@ -163,7 +165,7 @@ export function carComparisonRows(
               : null,
           best: {
             prefer: 'min',
-            value: car => (sameEnergy ? (car.fuelEconomy?.litersPer100Km ?? null) : null),
+            value: car => (sameConsumption ? (car.fuelEconomy?.litersPer100Km ?? null) : null),
             label: t('bestConsumption'),
           },
         },
