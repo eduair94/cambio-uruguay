@@ -251,3 +251,20 @@ describe('los rubros del cajón y del pie', () => {
     expect(nav).toContain(':to="rubroHref(r.slug)"')
   })
 })
+
+describe('accesibilidad de los destacados', () => {
+  const read = (f: string) =>
+    readFileSync(new URL(`../../components/emprendimientos/${f}`, import.meta.url), 'utf8')
+
+  it('«Ver las N cuentas» lleva el foco a la primera cuenta que aparece', () => {
+    const strip = read('EmprendimientosStrip.vue')
+    expect(strip).toContain('@click="showAll"')
+    expect(strip).toMatch(/children\[PHONE_ITEMS\][\s\S]{0,60}\.focus\(\)/)
+  })
+
+  it('sobre la foto, el botón de Instagram tiene fondo sólido también con el puntero y el foco', () => {
+    const card = read('EmprendimientosCard.vue')
+    const rule = card.slice(card.indexOf('.emp-card--compact .emp-card__ig:hover'))
+    expect(rule.slice(0, rule.indexOf('}'))).toContain('rgb(var(--v-theme-surface))')
+  })
+})

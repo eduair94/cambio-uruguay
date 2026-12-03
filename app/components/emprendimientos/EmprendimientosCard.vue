@@ -334,4 +334,11 @@ const followers = computed(() => (props.compact ? null : followersLabel(props.it
 .emp-card__ig:focus-visible {
   background: rgba(var(--v-theme-primary), 0.1);
 }
+/* Sobre la foto el tinte solo dejaría el ícono encima de la imagen: va sobre la superficie. */
+.emp-card--compact .emp-card__ig:hover,
+.emp-card--compact .emp-card__ig:focus-visible {
+  background:
+    linear-gradient(rgba(var(--v-theme-primary), 0.12), rgba(var(--v-theme-primary), 0.12)),
+    rgb(var(--v-theme-surface));
+}
 </style>

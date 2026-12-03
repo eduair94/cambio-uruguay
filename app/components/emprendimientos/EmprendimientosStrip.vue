@@ -10,7 +10,7 @@ cuentas; las demás están en el HTML y se abren con el botón.
       {{ title }}
     </h2>
     <p class="emp-strip__intro">{{ intro }}</p>
-    <div class="emp-strip__grid" :class="{ 'emp-strip__grid--folded': folded }">
+    <div ref="grid" class="emp-strip__grid" :class="{ 'emp-strip__grid--folded': folded }">
       <EmprendimientosCard
         v-for="item in items"
         :key="item.handle"
@@ -25,7 +25,7 @@ cuentas; las demás están en el HTML y se abren con el botón.
       variant="tonal"
       color="primary"
       size="large"
-      @click="opened = true"
+      @click="showAll"
     >
       Ver las {{ items.length }} cuentas
     </VBtn>
@@ -48,6 +48,14 @@ const props = defineProps<{
 const PHONE_ITEMS = 4
 const opened = ref(false)
 const folded = computed(() => !opened.value && props.items.length > PHONE_ITEMS)
+// El botón se va al tocarlo: el foco pasa a la primera cuenta que apareció, así el teclado y el
+// lector de pantalla siguen ahí y no vuelven al principio de la página.
+const grid = ref<HTMLElement | null>(null)
+async function showAll() {
+  opened.value = true
+  await nextTick()
+  grid.value?.children[PHONE_ITEMS]?.querySelector<HTMLElement>('.emp-card__link')?.focus()
+}
 </script>
 
 <style scoped>
