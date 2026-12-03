@@ -102,7 +102,7 @@ el teléfono.
         @open="filtersOpen = true"
         @update:sort="value => (state.orden = value as ArmadoresState['orden'])"
       />
-      <div v-if="payload" class="am-filters d-none d-md-grid">
+      <div v-if="payload" class="am-filters">
         <ArmadoresFilterFields :state="state" :zone-counts="zoneCounts" @update="update" />
         <VSelect v-model="state.orden" :items="ordenItems" label="Ordenar" hide-details />
       </div>
@@ -127,9 +127,10 @@ el teléfono.
       <CollapsibleSection
         id="fuentes"
         class="am-sources-panel"
-        title="De dónde sale cada dato y qué no verificamos"
+        title="Fuentes y qué no verificamos"
       >
         <div class="am-prose">
+          <h3 class="am-sources__title">De dónde sale cada dato</h3>
           <p v-if="roperoRef">{{ about }}</p>
           <div v-if="entries.length" class="am-stats">
             <StatTile
@@ -195,6 +196,7 @@ el teléfono.
             v-if="groups.local.length > visibleLocal.length"
             variant="tonal"
             color="primary"
+            size="large"
             class="am-more"
             @click="localLimit += PAGE"
           >
@@ -217,6 +219,7 @@ el teléfono.
             v-if="groups.nearby.length > visibleNear.length"
             variant="tonal"
             color="primary"
+            size="large"
             class="am-more"
             @click="nearLimit += PAGE"
           >
@@ -239,6 +242,7 @@ el teléfono.
             v-if="groups.citywide.length > visibleCity.length"
             variant="tonal"
             color="primary"
+            size="large"
             class="am-more"
             @click="cityLimit += PAGE"
           >
@@ -703,11 +707,18 @@ useHead(() => ({
   font-weight: 700;
   line-height: 1.2;
 }
+/* `d-md-grid` no existe en las utilidades de Vuetify: la fila del escritorio se muestra acá. */
 .am-filters {
+  display: none;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 12px 16px;
   align-items: center;
   margin-top: 12px;
+}
+@media (min-width: 960px) {
+  .am-filters {
+    display: grid;
+  }
 }
 .am-results-head {
   display: flex;
@@ -718,7 +729,7 @@ useHead(() => ({
 }
 .am-results-title {
   margin-bottom: 0;
-  font-size: 1.125rem;
+  font-size: 1rem;
   font-weight: 700;
   line-height: 1.4;
 }
@@ -791,6 +802,11 @@ useHead(() => ({
   gap: 16px;
   max-width: 72ch;
   margin-bottom: 24px;
+}
+.am-sources__title {
+  margin-bottom: 8px;
+  font-size: 1rem;
+  font-weight: 700;
 }
 .am-sources dt {
   font-weight: 700;

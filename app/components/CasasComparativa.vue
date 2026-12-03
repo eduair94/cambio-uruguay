@@ -59,10 +59,7 @@
         @open="filtersOpen = true"
         @update:sort="value => onSortChange(value as SortKey)"
       />
-      <div
-        class="casas-filters d-none d-md-grid"
-        :class="{ 'casas-filters--locked': lockedCategory }"
-      >
+      <div class="casas-filters" :class="{ 'casas-filters--locked': lockedCategory }">
         <VSelect
           :model-value="sortBy"
           :items="sortOptions"
@@ -107,12 +104,7 @@
       </div>
 
       <!-- Methodology and what a dash means: one tap away, whole in the server's HTML. -->
-      <CollapsibleSection
-        class="mb-4"
-        icon="mdi-scale-balance"
-        :title="c.methodologyTitle"
-        data-testid="casas-methodology"
-      >
+      <CollapsibleSection class="mb-4" :title="c.methodologyTitle" data-testid="casas-methodology">
         <ul class="casas-methodology">
           <li v-for="(m, i) in c.methodology" :key="i">{{ withDate(m) }}</li>
           <li>{{ withDate(c.reviewsCaption) }} · {{ c.ratesDisclaimer }}</li>
@@ -157,12 +149,7 @@
                   class="casas-link font-weight-medium"
                   >{{ r.name }}</NuxtLink
                 >
-                <VChip
-                  size="x-small"
-                  variant="tonal"
-                  class="ms-2"
-                  :color="categoryColor(r.category)"
-                >
+                <VChip size="x-small" variant="tonal" class="ms-2">
                   {{ categoryLabel(r.category) }}
                 </VChip>
               </td>
@@ -279,7 +266,7 @@
               class="casas-link text-subtitle-1 font-weight-bold"
               >{{ r.name }}</NuxtLink
             >
-            <VChip size="x-small" variant="tonal" :color="categoryColor(r.category)">
+            <VChip size="x-small" variant="tonal">
               {{ categoryLabel(r.category) }}
             </VChip>
           </div>
@@ -383,7 +370,6 @@
         :to="localePath(CASAS_PATH)"
         :variant="lockedCategory ? 'outlined' : 'flat'"
         :color="lockedCategory ? undefined : 'primary'"
-        size="small"
         link
         data-testid="casas-type-all"
       >
@@ -395,11 +381,10 @@
         :to="localePath(`${CASAS_PATH}/${nav.slug}`)"
         :variant="lockedCategory === nav.category ? 'flat' : 'outlined'"
         :color="lockedCategory === nav.category ? 'primary' : undefined"
-        size="small"
         link
         :data-testid="`casas-type-${nav.slug}`"
       >
-        <VIcon start size="small">{{ nav.icon }}</VIcon>
+        <VIcon start>{{ nav.icon }}</VIcon>
         {{ nav.label }} ({{ nav.count }})
       </VChip>
     </nav>
@@ -633,11 +618,11 @@
           <VIcon start>mdi-cash-multiple</VIcon>
           {{ c.ctaRates }}
         </VBtn>
-        <VBtn :to="localePath('/mapa')" color="secondary" variant="tonal" class="cta-btn">
+        <VBtn :to="localePath('/mapa')" color="primary" variant="tonal" class="cta-btn">
           <VIcon start>mdi-map-marker-radius</VIcon>
           {{ c.ctaMap }}
         </VBtn>
-        <VBtn :to="localePath('/sucursales')" color="secondary" variant="tonal" class="cta-btn">
+        <VBtn :to="localePath('/sucursales')" color="primary" variant="tonal" class="cta-btn">
           <VIcon start>mdi-store-outline</VIcon>
           {{ c.ctaBranches }}
         </VBtn>
@@ -1149,8 +1134,6 @@ const categoryLabel = (cat: CasaCategory): string =>
     : cat === 'fintech'
       ? c.value.categoryFintech
       : c.value.categoryCasa
-const categoryColor = (cat: CasaCategory): string =>
-  cat === 'banco' ? 'secondary' : cat === 'fintech' ? 'purple' : 'primary'
 const operationLabel = (op: UsdComparisonEntry['operation']): string =>
   op === 'transfer' ? c.value.opTransfer : op === 'app' ? c.value.opApp : c.value.opCash
 
@@ -1367,11 +1350,18 @@ useHead(() => ({
   line-height: 1.5;
 }
 
+/* `d-md-grid` no existe en las utilidades de Vuetify: la fila del escritorio se muestra acá. */
 .casas-filters {
+  display: none;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 2fr);
   gap: 12px 16px;
   align-items: center;
   margin-bottom: 12px;
+}
+@media (min-width: 960px) {
+  .casas-filters {
+    display: grid;
+  }
 }
 
 .casas-filters--locked {

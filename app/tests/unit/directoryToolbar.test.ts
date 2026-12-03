@@ -27,6 +27,13 @@ describe('barra de filtros compartida', () => {
     expect(old).toEqual([])
   })
 
+  it('ninguna página confía en d-*-grid: Vuetify no tiene esa utilidad y el bloque no se ve nunca', () => {
+    const bad = ['components', 'pages', 'layouts']
+      .flatMap(vueFiles)
+      .filter(file => /class="[^"]*d-(?:sm|md|lg|xl)-grid/.test(read(file)))
+    expect(bad).toEqual([])
+  })
+
   it('conserva los textos y los data-testid que ya tenía en autos', () => {
     const toolbar = read('components/directory/Toolbar.vue')
     expect(toolbar).toContain("filtersLabel: 'Filtros'")
