@@ -22,6 +22,7 @@
     @prev="move(-1)"
     @next="move(1)"
   >
+    <CarsSafety :safety="car.safety" />
     <CarsConsumption :fuel="car.fuel" :economy="car.fuelEconomy" :costs="ficha?.insight?.costs" />
     <CarsDimensions
       :dimensions="ficha?.car.dimensions"

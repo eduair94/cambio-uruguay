@@ -22,6 +22,8 @@ import type {
   PublicCarBody,
   PublicCarCatalogMeta,
   PublicCarDimensions,
+  PublicCarSafety,
+  PublicCarSafetyTest,
   PublicCarEquipment,
   PublicCarFuelEconomy,
   PublicCarListing,
@@ -85,6 +87,8 @@ const CAR_FIELDS = [
   'risks',
   'opportunity',
   'reference',
+  // Las estrellas de Latin NCAP: pocas y chicas, y la tarjeta muestra la línea de seguridad.
+  'safety',
   // Only the flag: the phone itself lives in `carcontacts` and is served by /api/cars/contact/[key].
   'hasContact',
 ] as const
@@ -146,6 +150,48 @@ function bodyOf(value: unknown): PublicCarBody | null {
   const type = CAR_BODY_TYPES.find(item => item === row.type)
   if (!type) return null
   return { type, basis: row.basis === 'model' ? 'model' : 'advert' }
+}
+
+/** Una nota de 0 a 5, o null: nada fuera de eso se publica como estrellas. */
+const starsOf = (value: unknown): number | null => {
+  const number = optionalNumber(value)
+  return number !== null && Number.isInteger(number) && number >= 0 && number <= 5 ? number : null
+}
+
+const NCAP_RESULT_PREFIX = 'https://www.latinncap.com/es/resultado/'
+
+/** Un ensayo de Latin NCAP, rearmado: enlace sólo a latinncap.com y alguna nota legible. */
+function safetyTestOf(value: unknown): PublicCarSafetyTest | null {
+  if (!value || typeof value !== 'object') return null
+  const row = value as Record<string, unknown>
+  const year = optionalNumber(row.year)
+  const url = typeof row.url === 'string' && row.url.startsWith(NCAP_RESULT_PREFIX) ? row.url : null
+  const title = optionalText(row.title)
+  const stars = starsOf(row.stars)
+  const adult = starsOf(row.adult)
+  const child = starsOf(row.child)
+  if (!year || !url || !title || (stars === null && (adult === null || child === null))) return null
+  return {
+    stars,
+    adult: stars === null ? adult : null,
+    child: stars === null ? child : null,
+    year,
+    protocol: optionalNumber(row.protocol),
+    title,
+    url,
+    note: optionalText(row.note),
+  }
+}
+function safetyOf(value: unknown): PublicCarSafety | null {
+  if (!value || typeof value !== 'object') return null
+  const row = value as Record<string, unknown>
+  const list = (items: unknown) =>
+    (Array.isArray(items) ? items : [])
+      .map(safetyTestOf)
+      .filter((item): item is PublicCarSafetyTest => !!item)
+  const current = list(row.current)
+  if (!current.length) return null
+  return { current, older: list(row.older), readAt: String(row.readAt ?? '') }
 }
 
 function sizeOf(value: unknown): PublicCarSize | null {
@@ -360,6 +406,7 @@ export function publicCarRow(row: Record<string, any>): PublicCarListing {
     dimensions: dimensionsOf(row.dimensions),
     size: sizeOf(row.size),
     modelFacts: modelFactsOf(row.modelFacts),
+    safety: safetyOf(row.safety),
     hasContact: row.hasContact === true,
   }
 }
