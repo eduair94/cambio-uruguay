@@ -260,7 +260,9 @@ large decorative color fields are reserved for authored feature surfaces.
 **The Paired Contrast Rule.** Every colored surface must be checked in both themes; permanent dark
 slabs use the shared `.on-dark` treatment.
 
-**The Link Token Rule.** Blue text below 16px uses `rgb(var(--v-theme-link))`. `--v-theme-primary`
+**The Link Token Rule.** Blue text below 16px uses `rgb(var(--v-theme-link))`. Inside a tonal alert the
+token is mixed 18% toward the surface ink (`critical.css`): on a tinted fill the bare token measured
+4.47:1. `--v-theme-primary`
 is for fills, strokes, and focus rings — as small text on a tinted panel it fails AA.
 When blue LETTERS are wanted (a step number on a tint, a badge, a rank) a page writes
 `color: var(--cu-primary-ink)`: Action Blue mixed toward the surface's own ink by a ratio set on
