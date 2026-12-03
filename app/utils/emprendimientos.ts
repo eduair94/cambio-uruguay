@@ -294,6 +294,26 @@ export const emprendimientosFiltered = (
   Object.keys(emprendimientosQuery({ ...state, orden: 'descubrir', pagina: 1 }, rubroInPath))
     .length > 0
 
+/** Lo que se elige en el cajón: la búsqueda y el orden van aparte, siempre a la vista. */
+export type EmprendimientosFilters = Pick<
+  EmprendimientosState,
+  'rubro' | 'depto' | 'solo' | 'raros'
+>
+
+/** Cuántos filtros cuenta el botón «Filtros»: el rubro también, aunque viva en la ruta. */
+export const emprendimientosFilterCount = (filters: EmprendimientosFilters): number =>
+  [filters.rubro, filters.depto, filters.solo, filters.raros].filter(Boolean).length
+
+/** Los rubros con cuentas, en el orden de la taxonomía; el elegido queda aunque esté en cero. */
+export function emprendimientoRubrosConCuentas(
+  facets: EmprendimientoFacets,
+  current: string | null
+): Array<EmprendimientoRubro & { n: number }> {
+  return EMPRENDIMIENTO_RUBROS.map(r => ({ ...r, n: facets.rubros[r.slug] ?? 0 })).filter(
+    r => r.n > 0 || r.slug === current
+  )
+}
+
 // ---------------------------------------------------------------------------------------------
 // Orden "descubrir": un barajado con semilla del día, igual para todos ese día (el SSR, la caché
 // de borde y el cliente coinciden), con las cuentas activas adelante. No premia seguidores: el
