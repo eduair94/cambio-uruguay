@@ -126,8 +126,8 @@
         >
           <strong>¿El seguro de un híbrido es más caro?</strong> Con lo que pudimos leer, no se
           puede afirmar. En autos de US$ 25.000 a 40.000, 6 avisos de híbridos declaran una mediana
-          de $ 45.000 por año y 14 de nafta, $ 55.000 (diciembre de 2026). Son pocos casos y hay
-          ejemplos en contra: cotizalo antes de señar.
+          de $&nbsp;45.000 por año y 14 de nafta, $&nbsp;55.000 (diciembre de 2026). Son pocos casos
+          y hay ejemplos en contra: cotizalo antes de señar.
         </VAlert>
         <VProgressLinear v-if="searching" indeterminate color="primary" class="mb-4" />
         <p v-else-if="data && !data.items.length" class="text-body-1">
