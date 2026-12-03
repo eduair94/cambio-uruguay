@@ -7,6 +7,7 @@
 import type {
   PublicCarCostBase,
   PublicCarCover,
+  PublicCarFuel,
   PublicCarInsuranceBand,
   PublicCarMarketSnapshot,
   PublicCarMonthlyKey,
@@ -21,8 +22,14 @@ export const CAR_COST_DEFAULT_KM: CarCostKm = 12_000
 export const CAR_COST_COVERS: readonly PublicCarCover[] = ['soa', 'terceros', 'total']
 export const CAR_COST_COVER_LABELS: Record<PublicCarCover, string> = {
   soa: 'Sólo el SOA',
-  terceros: 'Terceros',
+  terceros: 'Terceros o triple',
   total: 'Todo riesgo',
+}
+/** Qué cubre cada una, en una línea. */
+export const CAR_COST_COVER_HINTS: Record<PublicCarCover, string> = {
+  soa: 'Cubre lesiones a personas. No cubre los autos ni el robo.',
+  terceros: 'Daños que le hagas a otros. El triple suma hurto e incendio del tuyo.',
+  total: 'También los daños de tu auto, con deducible. Entre compañías varía hasta el doble.',
 }
 /** Los escalones de «Costo por mes» y «Patente por año», en pesos. */
 export const CAR_COST_MONTH_STEPS = [10_000, 12_000, 14_000, 16_000, 20_000, 25_000] as const
@@ -106,11 +113,37 @@ export function carPatenteFromMarket(
     : null
 }
 
+/** La franja de todo riesgo de un auto, ajustada a su combustible si hay muestra (espejo de `insuranceBandFor`). */
 export function carInsuranceBand(
   costs: PublicCarCostBase | null | undefined,
-  priceUsd: number
+  priceUsd: number,
+  fuel: PublicCarFuel | null = null
 ): PublicCarInsuranceBand | null {
-  return costs?.insuranceTotal.find(band => band.maxUsd === null || priceUsd < band.maxUsd) ?? null
+  const band = costs?.insuranceTotal.find(item => item.maxUsd === null || priceUsd < item.maxUsd)
+  if (!band) return null
+  const own = fuel === 'hibrido' || fuel === 'electrico' ? costs?.insuranceFuel?.[fuel] : undefined
+  if (!own) return band
+  const scaled = (value: number): number => Math.round((value * own.factor) / 100) * 100
+  return {
+    ...band,
+    p25: scaled(band.p25),
+    median: scaled(band.median),
+    p75: scaled(band.p75),
+    fuel: own,
+  }
+}
+
+/** «18 avisos uruguayos de híbridos declaran lo mismo que uno a nafta de este precio», o null sin muestra. */
+export function carInsuranceFuelNote(
+  band: PublicCarInsuranceBand | null | undefined,
+  fuel: PublicCarFuel
+): string | null {
+  if (!band?.fuel) return null
+  const { factor, adverts, sellers } = band.fuel
+  const gap = Math.round(Math.abs(factor - 1) * 100)
+  return `${adverts} avisos uruguayos de ${fuel === 'electrico' ? 'eléctricos' : 'híbridos'}, de ${sellers} vendedores, declaran ${
+    gap ? `${gap} % ${factor > 1 ? 'más' : 'menos'}` : 'lo mismo'
+  } que uno a nafta de este precio.`
 }
 
 const BASES: readonly PublicCarPatenteBasis[] = ['advert', 'model_year', 'model', 'price', 'band']

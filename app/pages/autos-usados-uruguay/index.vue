@@ -121,10 +121,10 @@
           class="mb-4"
           data-testid="cars-hybrid-insurance"
         >
-          <strong>¿El seguro de un híbrido es más caro?</strong> Con lo que pudimos leer, no se
-          puede afirmar. En autos de US$ 25.000 a 40.000, 6 avisos de híbridos declaran una mediana
-          de $&nbsp;45.000 por año y 14 de nafta, $&nbsp;55.000 (diciembre de 2026). Son pocos casos
-          y hay ejemplos en contra: cotizalo antes de señar.
+          <strong>¿El seguro de un híbrido es más caro?</strong> En los avisos uruguayos no se ve:
+          18 avisos de híbridos, de 8 vendedores, declaran por todo riesgo lo mismo que uno a nafta
+          de su precio. Los que pagan menos son los eléctricos, un 11&nbsp;% (21 avisos). Son pocos
+          casos, leídos en diciembre de 2026: cotizalo antes de señar.
         </VAlert>
         <VProgressLinear v-if="searching" indeterminate color="primary" class="mb-4" />
         <p v-else-if="data && !data.items.length" class="text-body-1">
@@ -145,7 +145,9 @@
               :car="car"
               :costs="costs"
               quick-view
+              adjust-costs
               @quick-view="openQuickView(car.key)"
+              @use-costs="applyCosts"
             />
           </template>
           <FeedEdge :feed="feed" edge="bottom" />
@@ -174,6 +176,7 @@
       :offset="feedOffset"
       :costs="costs"
       :total="data?.total ?? null"
+      @use-costs="applyCosts"
     />
 
     <CarsDirectoryMarket
@@ -295,6 +298,7 @@ import {
   type CarsQuery,
   type CarsResponse,
 } from '~/utils/cars'
+import type { CarCostPreference } from '~/utils/carOwnership'
 import type { PublicCarListing } from '~/utils/carsPublic'
 import { trackFilterChanges } from '~/utils/directoryFilterTracking'
 
@@ -474,6 +478,11 @@ function update(next: CarsQuery) {
   // (utils/directoryFilterTracking.ts). La carga de la página no pasa, así que no cuenta.
   trackFilterChanges(track, 'autos', carsQueryParams(query.value), params)
   router.replace({ query: params })
+}
+
+/** «Usar en la lista», del desglose de una tarjeta: toda la lista con ese seguro y esos kilómetros. */
+function applyCosts({ cover, km }: CarCostPreference) {
+  update({ ...query.value, cover, costKm: km, page: 1 })
 }
 
 /** Un atajo del bloque de mercado reemplaza los filtros, conserva el orden y sube a la lista. */

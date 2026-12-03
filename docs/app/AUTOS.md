@@ -1003,16 +1003,28 @@ combustión del mismo modelo: paga la mitad.
 
 **El seguro voluntario es un rango por precio del auto, nunca por modelo.** Ninguna compañía publica una
 tarifa por modelo que se pueda leer con permiso: el BSE pide captcha y su `robots.txt` excluye todo; V6
-prohíbe bots; las demás piden datos personales. Hay 293 avisos que lo declaran, 204 de ellos de cuatro
-automotoras, y unos 35 casos de r/uruguay que coinciden en el orden de magnitud. La prima casi no crece
-con el valor (todo riesgo, $ 29.000 a $ 55.000 de mediana entre un auto de US$ 8.000 y uno de 40.000): por
-eso no es un porcentaje. Arranca **apagado** y el texto dice que es orientativo. `¿Cuánto pagás de
-seguro?` (`POST /api/cars/seguro`, `carinsuranceanswers`) junta respuestas anónimas y muestra el rango de
-un modelo con cinco o más.
+prohíbe bots; las demás piden datos personales. Sale de 363 avisos uruguayos únicos que lo declaran (lector
+del 2026-12-03). La prima casi no crece con el valor (todo riesgo, $ 28.000 a $ 53.000 de mediana entre un
+auto de US$ 8.000 y uno de más de 35.000): por eso no es un porcentaje. Arranca **apagado** y el texto dice
+que es orientativo. `¿Cuánto pagás de seguro?` (`POST /api/cars/seguro`, `carinsuranceanswers`) junta
+respuestas anónimas y muestra el rango de un modelo con cinco o más.
 
-**¿El híbrido paga más seguro?** No se puede afirmar. En autos de US$ 25.000 a 40.000, 6 avisos de híbridos
-declaran $ 45.000 de mediana y 14 de nafta, $ 55.000; en contra, un Ioniq híbrido paga unos $ 63.000. El
-directorio lo dice al filtrar híbridos, con fecha. Revisar esa frase cuando haya más casos.
+**El lector (`readDeclaredInsurance`, versión 2).** Entre «seguro» y el monto sólo puede haber palabras de una
+lista (cobertura, compañía, plazo, «aproximado»). El «3x2» del BSE son tres años al precio de dos: se divide
+entre tres. El «triple» (terceros, hurto e incendio) va con terceros: 8 avisos y 3 comentarios lo declaran en
+$ 12.000 a $ 21.000, lo mismo que terceros, y casi todo el dato de terceros es de una automotora. Queda afuera
+la plantilla «Seguro $: X» de una automotora, que escribe ahí su patente × 1,2. `INSURANCE_READER_VERSION`
+sube cuando cambia el lector: las filas viejas de `carcostclaims` dejan de contar y la corrida relee los
+avisos retirados una vez.
+
+**¿El híbrido paga más seguro? La cifra es de acá** (pedido del dueño, 2026-12-03: nada de España ni EE. UU.).
+Cada aviso de híbrido o eléctrico se divide por la mediana de todo riesgo de los de nafta y diésel de su mismo
+precio (`insuranceFuel`; hacen falta 15 avisos y 5 vendedores). Si el intervalo de la mediana contiene al 1, el
+factor es 1. Medido el 2026-12-03: híbridos 18 avisos de 8 vendedores, **lo mismo que uno a nafta**; eléctricos
+21 avisos de 9 vendedores, **11 % menos**, que calza con el 15 % que les descuenta el BSE. Un aviso cuenta como
+eléctrico sólo si lo dice su título o si el modelo se vende mayormente eléctrico (`insuranceFuelOf`): hay
+automotoras que marcan «eléctrico» en un Compass 2014. El aviso del directorio al filtrar híbridos escribe
+estas cifras a mano: actualizarlo si el factor cambia (lo imprime la corrida, «por combustible»).
 
 **El costo mensual se precalcula** (`classes/autos/ownership.ts`): nueve cifras por aviso, tres kilometrajes
 (8.000, 12.000 y 20.000) por tres coberturas, en `carcatalog.ownership.monthly`. Es `carOwnershipCosts` del
@@ -1020,8 +1032,9 @@ app corrida en el backend; `app/tests/unit/carOwnershipParity.test.ts` corre las
 Por eso el catálogo se arma DESPUÉS del asesor, de donde salen el consumo y los repuestos del modelo. Sin
 precios de ANCAP, `monthly` es null y el aviso sale igual.
 
-**Dónde se ve:** filtros `costMax`, `patenteMax`, `costKm` y `cover`, órdenes `cost_asc` y `patente_asc`, dos
-renglones en cada tarjeta, dos datos en la vista rápida, el bloque «Cuánto cuesta tener este…» debajo del
+**Dónde se ve:** filtros `costMax`, `patenteMax`, `costKm` y `cover`, órdenes `cost_asc` y `patente_asc`, el
+botón «Ver desglose» de cada tarjeta y de la vista rápida (`<CarsMonthlyCost>` abre `<CarsCostPanel>`, que pide la
+ficha y usa sus mismos renglones; «Usar en la lista» pasa ese seguro y esos km a los filtros), el bloque «Cuánto cuesta tener este…» debajo del
 precio en la ficha (`<CarsOwnershipCosts>`, sobre el `<VehiclesCostBreakdown>` del tasador), la tabla de
 patente por año en la página del modelo y la calculadora de patente cuando estima por modelo.
 

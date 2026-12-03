@@ -84,7 +84,6 @@ import {
 } from '~/utils/carCare'
 import type { CarInsightCosts } from '~/utils/carInsight'
 import {
-  CAR_COST_COVERS,
   CAR_INSPECTION,
   carInspectionDue,
   formatCarUyu,
@@ -93,7 +92,7 @@ import {
 import { formatCarDate, formatCarUsd } from '~/utils/cars'
 import type { PublicCarListing } from '~/utils/carsPublic'
 import { PATENTE_CALCULATOR_PATH, patenteAmounts } from '~/utils/patenteCalculator'
-import { carCostItems, type VehicleCostOptions } from '~/utils/vehicleCosts'
+import { carCostItems, carCoverOptions, type VehicleCostOptions } from '~/utils/vehicleCosts'
 
 const props = defineProps<{
   car: PublicCarListing
@@ -104,10 +103,7 @@ const props = defineProps<{
 
 const localePath = useLocalePath()
 const build = (options: VehicleCostOptions) => carCostItems(props.costs, options)
-/** Sólo las coberturas con rango medido; el SOA va siempre. */
-const covers = computed(() =>
-  CAR_COST_COVERS.filter(cover => cover === 'soa' || !!props.costs.insurance?.[cover])
-)
+const covers = computed(() => carCoverOptions(props.costs))
 const patente = computed(() => patenteAmounts(props.costs.patenteUyu))
 const nextService = computed(() => carNextService(props.car.km))
 const km = (value: number): string => value.toLocaleString('es-UY')

@@ -20,6 +20,32 @@ export const FUEL_MIN_SHARE = 0.95;
  */
 export const ELECTRIC_LABEL_TRUSTED_FROM = 2018;
 
+/**
+ * The fuel used to compare insurance. "Electric" counts only where the model is sold mostly electric or
+ * the title says so: some dealers tick "eléctrico" on every advert (a Jeep Compass 2014, a Kia Rio 2018,
+ * a Fiat Argo 2024), and a retired advert never goes through the model consensus below.
+ */
+export function insuranceFuelOf(
+  listing: { marketSlug: string; fuel: CarFuel | null; title: string },
+  electricModels: ReadonlySet<string>,
+): CarFuel | null {
+  const said = fuelFromText(listing.title);
+  if (said === "electrico" || said === "hibrido") return said;
+  return listing.fuel === "electrico" && !electricModels.has(listing.marketSlug) ? null : listing.fuel;
+}
+
+/** Models with at least half of their adverts electric. */
+export function mostlyElectricModels(listings: ReadonlyArray<{ marketSlug: string; fuel: CarFuel | null }>): Set<string> {
+  const counts = new Map<string, { electric: number; total: number }>();
+  for (const { marketSlug, fuel } of listings) {
+    const count = counts.get(marketSlug) ?? { electric: 0, total: 0 };
+    count.total += 1;
+    if (fuel === "electrico") count.electric += 1;
+    counts.set(marketSlug, count);
+  }
+  return new Set([...counts].filter(([, { electric, total }]) => electric / total >= 0.5).map(([slug]) => slug));
+}
+
 export function attachModelFuel<T extends CarListing>(listings: readonly T[]): T[] {
   const votes = new Map<string, Map<CarFuel, number>>();
   for (const listing of listings) {
