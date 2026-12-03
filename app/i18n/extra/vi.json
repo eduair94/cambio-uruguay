@@ -266,7 +266,6 @@
     "updatedAria": "Xem thời điểm cập nhật lần cuối của mỗi ngôi nhà."
   },
   "a11y": {
-    "swap": "Hoán đổi tiền tệ",
     "expandDonation": "Hỗ trợ dự án mở",
     "closeDonation": "Đóng",
     "menu": "Mở menu",
@@ -450,15 +449,10 @@
     "rangeAll": "Tất cả"
   },
   "quickExchange": "Trao đổi nhanh",
-  "quickExchangeForward": "Bạn sẽ nhận được",
-  "quickExchangeReverse": "Bạn cần bán",
-  "quickExchangeReverseHint": "Để có được {amount} và {from}, bạn sẽ bán {to}.",
-  "quickExchangeShortcuts": "Phím tắt",
   "quickExchangeSavings": "Bạn tiết kiệm được {amount} so với mức trung bình.",
   "quickExchangeCopy": "Sao chép kết quả",
   "quickExchangeCopied": "Kết quả đã được sao chép vào clipboard",
   "selectCurrency": "Chọn đơn vị tiền tệ",
-  "enterAmount": "Nhập số tiền",
   "selectExchangeHouse": "Nhà trao đổi",
   "bestRate": "Giá tốt nhất",
   "bestRateDescription": "Hiển thị mức giá tốt nhất hiện có",
@@ -503,23 +497,23 @@
     },
     "done": {
       "title": "Xong!",
-      "desc": "Để xem lại, hãy nhấn nút phía trên bộ chuyển đổi. Chúc bạn trao đổi vui vẻ!"
+      "desc": "Để xem lại, hãy nhấn vào nút bên dưới bảng xếp hạng. Chúc bạn trao đổi vui vẻ!"
     },
     "amount": {
       "title": "Bạn muốn đổi bao nhiêu tiền?",
-      "desc": "Nhập số tiền hoặc nhấn phím tắt. Kết quả sẽ cập nhật ngay khi bạn nhập: không cần nhấn bất cứ nút nào."
+      "desc": "Nhập số tiền: kết quả sẽ cập nhật ngay khi bạn nhập, không cần nhấn bất cứ nút nào. Các mũi tên sẽ chuyển đổi sang peso nếu bạn biết mình có bao nhiêu peso."
     },
     "currencies": {
-      "title": "Loại tiền tệ nào, quy đổi sang loại nào?",
-      "desc": "Chọn \"Từ\" và \"Đến\". Nút tròn ở giữa sẽ hoán đổi vị trí: từ mua đô la sang bán đô la."
+      "title": "Bán hay mua?",
+      "desc": "Chọn phép toán và đơn vị tiền tệ trong ô bên dưới. Kết quả và thứ hạng sẽ thay đổi tương ứng."
     },
     "house": {
       "title": "Một ngôi nhà cụ thể?",
-      "desc": "Hãy chọn \"Tốt nhất\" để xem tỷ giá tốt nhất trên thị trường, hoặc chọn ngân hàng hoặc công ty chuyển đổi ngoại tệ của bạn để xem tỷ giá của riêng họ."
+      "desc": "Trong mục Bộ lọc, bạn có thể để trống mục \"Tỷ giá tốt nhất\" để xem tỷ giá tốt nhất trên thị trường, hoặc chọn ngân hàng hoặc công ty chuyển đổi ngoại tệ của bạn để xem tỷ giá của họ."
     },
     "result": {
       "title": "Kết quả",
-      "desc": "Những gì bạn nhận được với tỷ lệ đó. Các mũi tên ở giữa đảo ngược câu hỏi: bạn cần bao nhiêu để nhận được số tiền đó."
+      "desc": "Bạn nhận được gì hoặc phải trả bao nhiêu cho số tiền đó, và nó chênh lệch bao nhiêu so với giá nhà trung bình."
     },
     "filters": {
       "title": "Nơi bạn có thể trao đổi",
@@ -527,11 +521,11 @@
     },
     "ranking": {
       "title": "Nơi mà nó mang lại lợi nhuận",
-      "desc": "Hiển thị những ngôi nhà có giá trị cao nhất và những ngôi nhà bán rẻ nhất, cùng với số tiền bạn trả hoặc nhận được khi mua mỗi ngôi nhà. Chạm vào một ngôi nhà để xem lịch sử giao dịch của nó."
+      "desc": "Những ngôi nhà mang lại lợi nhuận cao nhất hoặc bán được rẻ nhất, tùy thuộc vào hoạt động giao dịch, với những gì bạn nhận được hoặc phải trả ở mỗi giao dịch. Chạm vào một ngôi nhà để xem lịch sử giao dịch của nó."
     },
     "frozen": {
       "title": "Giá đóng băng",
-      "desc": "Biểu tượng màu vàng có hiển thị số ngày cho biết ngôi nhà nào đã niêm yết cùng một mức giá trong khoảng thời gian đó: mức giá có thể đã lỗi thời. Nút này sẽ loại bỏ ngôi nhà đó khỏi bảng xếp hạng."
+      "desc": "Biểu tượng màu vàng có hiển thị số ngày cho biết ngôi nhà nào đã niêm yết cùng một mức giá trong khoảng thời gian đó: mức giá có thể đã lỗi thời. Bạn có thể loại bỏ chúng khỏi bảng xếp hạng trong mục Bộ lọc."
     }
   },
   "howItWorks": "Nó hoạt động như thế nào?",
@@ -2680,8 +2674,7 @@
   "sucursalesCountSource": "Các chi nhánh {count} theo sổ đăng ký của BCU",
   "sucursalesBcuLink": "Hãy xem cơ sở này tại BCU.",
   "converterLive": {
-    "hint": "Kết quả tự động cập nhật.",
-    "cta": "Hãy xem nó mang lại lợi ích ở đâu."
+    "hint": "Kết quả tự động cập nhật."
   },
   "frozenFilter": {
     "label": "Ẩn giá đóng băng"

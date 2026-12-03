@@ -266,7 +266,6 @@
     "updatedAria": "Bekijk wanneer elk huis voor het laatst is bijgewerkt."
   },
   "a11y": {
-    "swap": "Wissel valuta's",
     "expandDonation": "Open projectondersteuning",
     "closeDonation": "Dichtbij",
     "menu": "Menu openen",
@@ -450,15 +449,10 @@
     "rangeAll": "Alle"
   },
   "quickExchange": "Snel ruilen",
-  "quickExchangeForward": "U ontvangt",
-  "quickExchangeReverse": "Je moet verkopen",
-  "quickExchangeReverseHint": "Om {amount} {from} te krijgen, zou je {to} moeten verkopen.",
-  "quickExchangeShortcuts": "Snelkoppelingen",
   "quickExchangeSavings": "Je bespaart {amount} ten opzichte van het gemiddelde.",
   "quickExchangeCopy": "Kopieer resultaat",
   "quickExchangeCopied": "Resultaat naar klembord gekopieerd",
   "selectCurrency": "Selecteer valuta",
-  "enterAmount": "Voer het bedrag in",
   "selectExchangeHouse": "Wisselkantoor",
   "bestRate": "Beste prijs",
   "bestRateDescription": "Toont het beste beschikbare tarief",
@@ -503,23 +497,23 @@
     },
     "done": {
       "title": "Klaar!",
-      "desc": "Om het nogmaals te bekijken, klikt u op de knop boven de converter. Veel plezier met ruilen!"
+      "desc": "Om het nogmaals te bekijken, klik je op de knop onder de ranglijst. Veel plezier met ruilen!"
     },
     "amount": {
       "title": "Hoeveel wilt u ruilen?",
-      "desc": "Typ het bedrag in of tik op een sneltoets. Het resultaat wordt automatisch bijgewerkt terwijl u typt: u hoeft niets in te drukken."
+      "desc": "Voer het bedrag in: het resultaat wordt automatisch bijgewerkt terwijl u typt, u hoeft niets in te drukken. Met de pijltjes kunt u het bedrag omzetten naar peso's, als u weet hoeveel peso's u heeft."
     },
     "currencies": {
-      "title": "Welke valuta, in welke",
-      "desc": "Selecteer \"Van\" en \"Naar\". Met de ronde knop ertussen kunt u ze omwisselen: van dollars kopen naar dollars verkopen."
+      "title": "Verkopen of kopen?",
+      "desc": "Selecteer de bewerking en de valuta in het onderstaande veld. Het resultaat en de rangschikking veranderen dienovereenkomstig."
     },
     "house": {
       "title": "Een bepaald huis?",
-      "desc": "Selecteer \"Het beste\" om het beste tarief op de markt te zien, of kies uw bank of wisselkantoor om hun eigen tarief te bekijken."
+      "desc": "In de filters kunt u 'Beste tarief' selecteren om het beste tarief op de markt te zien, of uw bank of wisselkantoor kiezen om hun eigen tarief te bekijken."
     },
     "result": {
       "title": "Het resultaat",
-      "desc": "Wat je voor dat bedrag krijgt. De pijlen in het midden draaien de vraag om: hoeveel je moet hebben om dat bedrag te ontvangen."
+      "desc": "Wat je voor dat bedrag krijgt of betaalt, en hoe ver dat afwijkt van het gemiddelde van de huizen."
     },
     "filters": {
       "title": "Waar je kunt ruilen",
@@ -527,11 +521,11 @@
     },
     "ranking": {
       "title": "Waar het loont",
-      "desc": "De huizen die het meest opleveren en de huizen die het goedkoopst verkocht worden, met wat je ervoor betaalt of ervoor krijgt. Tik op een huis om de verkoopgeschiedenis te bekijken."
+      "desc": "De huizen die het meest opleveren of het goedkoopst verkopen, afhankelijk van de transactie en wat je ervoor of ervoor betaalt. Tik op een huis om de geschiedenis ervan te bekijken."
     },
     "frozen": {
       "title": "Vastgevroren prijzen",
-      "desc": "Het gele icoontje met het aantal dagen geeft aan dat een huis al die tijd dezelfde prijs hanteert: deze prijs kan verouderd zijn. Met deze knop verwijder je ze uit de ranglijst."
+      "desc": "Het gele label met het aantal dagen geeft aan dat een woning al die tijd dezelfde prijs hanteert: de prijs kan verouderd zijn. In de filters kunt u deze woningen uit de ranglijst verwijderen."
     }
   },
   "howItWorks": "Hoe werkt het?",
@@ -2680,8 +2674,7 @@
   "sucursalesCountSource": "{count}-filialen volgens het BCU-register",
   "sucursalesBcuLink": "Bekijk de instelling bij de BCU.",
   "converterLive": {
-    "hint": "De resultaten worden automatisch bijgewerkt.",
-    "cta": "Kijk waar het loont"
+    "hint": "De resultaten worden automatisch bijgewerkt."
   },
   "frozenFilter": {
     "label": "Verberg bevroren prijzen"

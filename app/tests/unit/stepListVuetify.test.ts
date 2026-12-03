@@ -22,6 +22,7 @@ const KEEP: Record<string, number> = {
   'components/assistant/Links.vue': 1, // fuentes de una respuesta
   'components/assistant/Steps.vue': 1, // progreso en vivo del asistente (aria-live)
   'components/equipar/TamanoAsesor.vue': 1, // ranking de recomendados
+  'components/home/RateRanking.vue': 1, // ranking de casas
   'components/ine/McpDemo.vue': 2, // demo con estado en vivo por paso + registro
   'components/ine/StepsStrip.vue': 1, // tira ilustrada horizontal
   'components/listing/PresentationPlayer.vue': 1, // transcripción del video

@@ -266,7 +266,6 @@
     "updatedAria": "查看每栋房屋上次更新时间"
   },
   "a11y": {
-    "swap": "货币互换",
     "expandDonation": "开放项目支持",
     "closeDonation": "关闭",
     "menu": "打开菜单",
@@ -450,15 +449,10 @@
     "rangeAll": "全部"
   },
   "quickExchange": "快速兑换",
-  "quickExchangeForward": "您将收到",
-  "quickExchangeReverse": "你需要卖",
-  "quickExchangeReverseHint": "要获得 {amount} {from}，你需要出售 {to}。",
-  "quickExchangeShortcuts": "快捷方式",
   "quickExchangeSavings": "与平均水平相比，您节省了 {amount}。",
   "quickExchangeCopy": "复制结果",
   "quickExchangeCopied": "结果已复制到剪贴板",
   "selectCurrency": "选择货币",
-  "enterAmount": "输入金额",
   "selectExchangeHouse": "外汇兑换处",
   "bestRate": "最优价格",
   "bestRateDescription": "显示最优利率",
@@ -503,23 +497,23 @@
     },
     "done": {
       "title": "完毕！",
-      "desc": "想再次查看？按钮就在转换器上方。祝您兑换愉快！"
+      "desc": "想再次查看，请点击排名下方的按钮。祝您交易愉快！"
     },
     "amount": {
       "title": "你们要兑换多少？",
-      "desc": "输入金额或点击快捷键。结果会随着您的输入实时更新，无需按任何按钮。"
+      "desc": "输入金额：结果会随着您的输入实时更新，无需按任何按钮。如果您知道自己有多少比索，可以使用箭头键将其转换为比索。"
     },
     "currencies": {
-      "title": "哪种货币，兑换成哪种货币？",
-      "desc": "选择“从”和“到”。它们之间的圆形按钮可以交换它们：从购买美元切换到出售美元。"
+      "title": "卖还是买？",
+      "desc": "请在下方字段中选择运算方式和货币。结果和排名将随之改变。"
     },
     "house": {
       "title": "某栋房子？",
-      "desc": "点击“最佳”查看市场上的最佳汇率，或者选择您的银行或兑换机构查看其自身汇率。"
+      "desc": "在筛选器中，您可以保留“最佳汇率”，以查看市场上的最佳汇率，或者选择您的银行或兑换机构以查看其自身的汇率。"
     },
     "result": {
       "title": "结果",
-      "desc": "按照这个利率你能得到什么。中间的箭头则反过来问：你需要多少才能得到这个数额。"
+      "desc": "你花这笔钱能买到什么，或者要付出什么，以及它与房屋平均价格的差距有多大。"
     },
     "filters": {
       "title": "您可以在哪里兑换",
@@ -527,11 +521,11 @@
     },
     "ranking": {
       "title": "哪里有利可图",
-      "desc": "这里列出了收益最高的房屋和售价最低的房屋，以及每套房产的成交价和收益。点击即可查看其历史记录。"
+      "desc": "根据不同的交易情况，这里列出了收益最高或售价最低的房屋，以及您在每笔交易中的具体收益或支出。点击即可查看其历史记录。"
     },
     "frozen": {
       "title": "价格冻结",
-      "desc": "带有天数的黄色徽章表示该房屋的价格已连续显示该天数：价格可能已过时。点击此按钮可将其从排名中移除。"
+      "desc": "带有天数的黄色徽章表示该房屋的价格已连续显示该天数：价格可能已过时。您可以在“筛选条件”中将其从排名中移除。"
     }
   },
   "howItWorks": "它是如何运作的？",
@@ -2680,8 +2674,7 @@
   "sucursalesCountSource": "根据BCU注册信息，{count}是分支机构。",
   "sucursalesBcuLink": "请访问BCU的机构。",
   "converterLive": {
-    "hint": "结果会自动更新。",
-    "cta": "看看哪里能赚钱。"
+    "hint": "结果会自动更新。"
   },
   "frozenFilter": {
     "label": "隐藏冻结价格"

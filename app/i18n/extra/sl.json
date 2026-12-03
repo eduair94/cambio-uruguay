@@ -266,7 +266,6 @@
     "updatedAria": "Oglejte si, kdaj je bila vsaka hiša nazadnje posodobljena"
   },
   "a11y": {
-    "swap": "Zamenjaj valute",
     "expandDonation": "Podpora odprtim projektom",
     "closeDonation": "Zapri",
     "menu": "Odpri meni",
@@ -450,15 +449,10 @@
     "rangeAll": "Vse"
   },
   "quickExchange": "Hitra menjava",
-  "quickExchangeForward": "Prejeli bi",
-  "quickExchangeReverse": "Moraš prodati",
-  "quickExchangeReverseHint": "Da bi dobili {amount} {from}, bi morali prodati {to}",
-  "quickExchangeShortcuts": "Bližnjice",
   "quickExchangeSavings": "Prihranite {amount} v primerjavi s povprečjem",
   "quickExchangeCopy": "Kopiraj rezultat",
   "quickExchangeCopied": "Rezultat kopiran v odložišče",
   "selectCurrency": "Izberite valuto",
-  "enterAmount": "Vnesite znesek",
   "selectExchangeHouse": "Menjalnica",
   "bestRate": "Najboljša cena",
   "bestRateDescription": "Prikazuje najboljšo razpoložljivo ceno",
@@ -503,23 +497,23 @@
     },
     "done": {
       "title": "Končano!",
-      "desc": "Če ga želite ponovno videti, je gumb nad pretvornikom. Veselo menjavo!"
+      "desc": "Če si ga želite ogledati znova, je gumb pod lestvico. Veselo menjavo!"
     },
     "amount": {
       "title": "Koliko menjaš?",
-      "desc": "Vnesite znesek ali tapnite bližnjico. Rezultat se posodablja med tipkanjem: ni treba ničesar pritisniti."
+      "desc": "Vnesite znesek: rezultat se posodablja med tipkanjem, ni treba ničesar pritisniti. Puščice ga preklopijo v pesose, če veste, koliko pesov imate."
     },
     "currencies": {
-      "title": "V katero valuto, v katero",
-      "desc": "Izberite »Od« in »Do«. Okrogli gumb med njima ju preklaplja: od nakupa dolarjev do njihove prodaje."
+      "title": "Prodaja ali nakup?",
+      "desc": "V spodnjem polju izberite operacijo in valuto. Rezultat in uvrstitev se spremenita skupaj z njo."
     },
     "house": {
       "title": "Določena hiša?",
-      "desc": "Za ogled najboljše cene na trgu pustite možnost »Najboljše« ali pa izberite svojo banko ali menjalnico, da si ogledate njeno."
+      "desc": "V filtrih lahko pustite »Najboljši tečaj«, da si ogledate najboljši tečaj na trgu, ali pa izberete svojo banko ali menjalnico, da si ogledate svojega."
     },
     "result": {
       "title": "Rezultat",
-      "desc": "Kaj dobite pri tej stopnji. Puščici na sredini obrneta vprašanje: koliko morate prejeti ta znesek."
+      "desc": "Kaj dobite ali plačate za ta znesek in kako daleč je od povprečja hiš."
     },
     "filters": {
       "title": "Kje lahko zamenjate",
@@ -527,11 +521,11 @@
     },
     "ranking": {
       "title": "Kjer se splača",
-      "desc": "Hiše, ki plačajo največ, in tiste, ki se prodajo najceneje, glede na to, koliko plačate ali dobite pri vsaki od njih. Dotaknite se ene, da si ogledate njeno zgodovino."
+      "desc": "Hiše, ki plačajo največ, ali tiste, ki se prodajo najceneje, odvisno od operacije, s tem, koliko dobite ali plačate pri vsaki. Dotaknite se ene, da si ogledate njeno zgodovino."
     },
     "frozen": {
       "title": "Zamrznjene cene",
-      "desc": "Rumena značka z dnevi označuje hišo, ki je tako dolgo objavljala enako ceno: cena je morda zastarela. S tem gumbom jo odstranite iz lestvice."
+      "desc": "Rumena značka z dnevi označuje hišo, ki ima tako dolgo objavljeno enako ceno: morda je zastarela. V filtrih jih lahko odstranite iz lestvice."
     }
   },
   "howItWorks": "Kako deluje?",
@@ -2680,8 +2674,7 @@
   "sucursalesCountSource": "Podružnice {count} glede na register BCU",
   "sucursalesBcuLink": "Oglejte si institucijo na BCU",
   "converterLive": {
-    "hint": "Rezultat se posodablja samodejno",
-    "cta": "Poglejte, kje se splača"
+    "hint": "Rezultat se posodablja samodejno"
   },
   "frozenFilter": {
     "label": "Skrij zamrznjene cene"

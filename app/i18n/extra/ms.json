@@ -266,7 +266,6 @@
     "updatedAria": "Lihat bila setiap rumah terakhir dikemas kini"
   },
   "a11y": {
-    "swap": "Mata wang pertukaran",
     "expandDonation": "Sokongan projek terbuka",
     "closeDonation": "Tutup",
     "menu": "Buka menu",
@@ -450,15 +449,10 @@
     "rangeAll": "Semua"
   },
   "quickExchange": "Pertukaran Pantas",
-  "quickExchangeForward": "Anda akan menerima",
-  "quickExchangeReverse": "Anda perlu menjual",
-  "quickExchangeReverseHint": "Untuk mendapatkan {amount} {from}, anda perlu menjual {to}",
-  "quickExchangeShortcuts": "Pintasan",
   "quickExchangeSavings": "Anda jimat {amount} berbanding purata",
   "quickExchangeCopy": "Salin hasil",
   "quickExchangeCopied": "Hasil disalin ke papan keratan",
   "selectCurrency": "Pilih mata wang",
-  "enterAmount": "Masukkan jumlah",
   "selectExchangeHouse": "Rumah pertukaran",
   "bestRate": "Kadar terbaik",
   "bestRateDescription": "Menunjukkan kadar terbaik yang tersedia",
@@ -503,23 +497,23 @@
     },
     "done": {
       "title": "Selesai!",
-      "desc": "Untuk melihatnya sekali lagi, butang tersebut berada di atas penukar. Selamat bertukar!"
+      "desc": "Untuk melihatnya sekali lagi, butang berada di bawah kedudukan. Selamat bertukar!"
     },
     "amount": {
       "title": "Berapa banyak yang anda tukarkan?",
-      "desc": "Taip jumlah atau ketik pintasan. Hasilnya dikemas kini semasa anda menaip: tiada apa-apa untuk ditekan."
+      "desc": "Taip jumlah: hasilnya akan dikemas kini semasa anda menaip, tiada apa yang perlu ditekan. Anak panah akan menukarnya kepada peso, jika apa yang anda tahu ialah berapa banyak peso yang anda ada."
     },
     "currencies": {
-      "title": "Mata wang yang mana, ke dalam mata wang yang mana",
-      "desc": "Pilih \"Daripada\" dan \"Kepada\". Butang bulat di antara keduanya menukarnya: daripada membeli dolar kepada menjualnya."
+      "title": "Menjual atau membeli?",
+      "desc": "Pilih operasi dan mata wang dalam medan di bawah. Keputusan dan kedudukan akan berubah bersamanya."
     },
     "house": {
       "title": "Sebuah rumah tertentu?",
-      "desc": "Tinggalkan \"Yang terbaik\" untuk melihat kadar terbaik di pasaran, atau pilih bank atau rumah pertukaran anda untuk melihat kadarnya sendiri."
+      "desc": "Dalam Penapis, anda boleh meninggalkan \"Kadar terbaik\", untuk melihat kadar terbaik di pasaran atau memilih bank atau rumah pertukaran anda untuk melihatnya sendiri."
     },
     "result": {
       "title": "Hasilnya",
-      "desc": "Apa yang anda dapat pada kadar itu. Anak panah di tengah mengalihkan soalan: berapa banyak yang anda perlukan untuk menerima jumlah tersebut."
+      "desc": "Apa yang anda dapat atau bayar untuk jumlah itu, dan sejauh mana ia daripada purata rumah."
     },
     "filters": {
       "title": "Di mana anda boleh bertukar",
@@ -527,11 +521,11 @@
     },
     "ranking": {
       "title": "Di mana ia membayar",
-      "desc": "Rumah-rumah yang membayar paling tinggi dan yang paling murah, dengan harga yang anda bayar atau dapat pada setiap satu. Ketik satu untuk melihat sejarahnya."
+      "desc": "Rumah-rumah yang membayar paling tinggi atau yang menjual paling murah, bergantung pada operasi, dengan apa yang anda dapat atau bayar pada setiap satu. Ketik satu untuk melihat sejarahnya."
     },
     "frozen": {
       "title": "Harga beku",
-      "desc": "Lencana kuning dengan hari menandakan rumah yang telah menerbitkan harga yang sama untuk tempoh tersebut: ia mungkin sudah ketinggalan zaman. Butang ini mengeluarkan mereka daripada kedudukan."
+      "desc": "Lencana kuning dengan hari menandakan rumah yang telah menerbitkan harga yang sama untuk tempoh tersebut: ia mungkin sudah lapuk. Dalam Penapis, anda boleh mengeluarkannya daripada kedudukan."
     }
   },
   "howItWorks": "Bagaimana ia berfungsi?",
@@ -2680,8 +2674,7 @@
   "sucursalesCountSource": "Cawangan {count} mengikut pendaftaran BCU",
   "sucursalesBcuLink": "lihat institusi di BCU",
   "converterLive": {
-    "hint": "Keputusan dikemas kini dengan sendirinya",
-    "cta": "Lihat di mana ia membayar"
+    "hint": "Keputusan dikemas kini dengan sendirinya"
   },
   "frozenFilter": {
     "label": "Sembunyikan harga beku"

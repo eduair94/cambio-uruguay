@@ -266,7 +266,6 @@
     "updatedAria": "Skatiet, kad katra māja pēdējo reizi tika atjaunināta"
   },
   "a11y": {
-    "swap": "Apmainīt valūtas",
     "expandDonation": "Atvērtā projekta atbalsts",
     "closeDonation": "Aizvērt",
     "menu": "Atvērt izvēlni",
@@ -450,15 +449,10 @@
     "rangeAll": "Visi"
   },
   "quickExchange": "Ātrā apmaiņa",
-  "quickExchangeForward": "Jūs saņemtu",
-  "quickExchangeReverse": "Jums ir jāpārdod",
-  "quickExchangeReverseHint": "Lai iegūtu {amount} {from}, jums būtu jāpārdod {to}.",
-  "quickExchangeShortcuts": "Īsceļi",
   "quickExchangeSavings": "Jūs ietaupāt {amount} salīdzinājumā ar vidējo rādītāju",
   "quickExchangeCopy": "Kopēt rezultātu",
   "quickExchangeCopied": "Rezultāts kopēts starpliktuvē",
   "selectCurrency": "Izvēlieties valūtu",
-  "enterAmount": "Ievadiet summu",
   "selectExchangeHouse": "Valūtas maiņas nams",
   "bestRate": "Labākā cena",
   "bestRateDescription": "Parāda labāko pieejamo cenu",
@@ -503,23 +497,23 @@
     },
     "done": {
       "title": "Gatavs!",
-      "desc": "Lai to vēlreiz redzētu, poga atrodas virs pārveidotāja. Veiksmīgu apmaiņu!"
+      "desc": "Lai to redzētu vēlreiz, poga atrodas zem ranga. Veiksmīgu apmaiņu!"
     },
     "amount": {
       "title": "Cik daudz jūs apmaināt?",
-      "desc": "Ievadiet summu vai pieskarieties saīsnei. Rezultāts tiek atjaunināts, rakstot: nav nekā, ko nospiest."
+      "desc": "Ievadiet summu: rezultāts tiek atjaunināts, rakstot, nekas nav jānospiež. Bultiņas to pārslēdz uz peso, ja zināt, cik peso jums ir."
     },
     "currencies": {
-      "title": "Kurā valūtā, kurā",
-      "desc": "Izvēlieties \"No\" un \"Uz\". Apaļā poga starp tām maina tos: no dolāru pirkšanas uz pārdošanu."
+      "title": "Pārdošana vai pirkšana?",
+      "desc": "Zemāk esošajā laukā izvēlieties darbību un valūtu. Rezultāts un rangs mainīsies līdz ar to."
     },
     "house": {
       "title": "Konkrēta māja?",
-      "desc": "Atstājiet \"Labākais\", lai redzētu labāko cenu tirgū, vai izvēlieties savu banku vai valūtas maiņas punktu, lai redzētu savu."
+      "desc": "Filtros varat atstāt \"Vislabākā likme\", lai redzētu labāko likmi tirgū, vai arī izvēlēties savu banku vai valūtas maiņas punktu, lai redzētu tās piedāvājumu."
     },
     "result": {
       "title": "Rezultāts",
-      "desc": "Ko jūs saņemat par šo likmi. Bultiņas vidū apgriež jautājumu: cik daudz jums ir nepieciešams, lai saņemtu šo summu."
+      "desc": "Ko jūs saņemat vai maksājat par šo summu un cik tālu tā atšķiras no māju vidējās vērtības."
     },
     "filters": {
       "title": "Kur var apmainīties",
@@ -527,11 +521,11 @@
     },
     "ranking": {
       "title": "Kur tas atmaksājas",
-      "desc": "Mājas, kas maksā visvairāk, un tās, kas tiek pārdotas vislētāk, norādot, cik maksājat vai saņemat par katru no tām. Pieskarieties vienai no tām, lai skatītu tās vēsturi."
+      "desc": "Mājas, kas maksā visvairāk, vai tās, kas tiek pārdotas vislētāk, atkarībā no darbības veida, ar to, ko jūs saņemat vai maksājat katrā no tām. Pieskarieties vienai, lai skatītu tās vēsturi."
     },
     "frozen": {
       "title": "Saldētas cenas",
-      "desc": "Dzeltenā nozīmīte ar dienām apzīmē māju, kurai tik ilgi ir publicēta viena un tā pati cena: tā var būt novecojusi. Šī poga to izņem no reitinga."
+      "desc": "Dzeltenā nozīmīte ar dienām apzīmē māju, kurai tik ilgi ir publicēta viena un tā pati cena: tā var būt novecojusi. Filtros varat to izņemt no reitinga."
     }
   },
   "howItWorks": "Kā tas darbojas?",
@@ -2680,8 +2674,7 @@
   "sucursalesCountSource": "{count} filiāles saskaņā ar BCU reģistru",
   "sucursalesBcuLink": "apskatīt iestādi BCU",
   "converterLive": {
-    "hint": "Rezultāts atjauninās pats par sevi",
-    "cta": "Skatiet, kur tas atmaksājas"
+    "hint": "Rezultāts atjauninās pats par sevi"
   },
   "frozenFilter": {
     "label": "Slēpt iesaldētās cenas"

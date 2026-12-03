@@ -266,7 +266,6 @@
     "updatedAria": "Se hvornår hvert hus sidst blev opdateret"
   },
   "a11y": {
-    "swap": "Byt valutaer",
     "expandDonation": "Åben projektstøtte",
     "closeDonation": "Tæt",
     "menu": "Åbn menu",
@@ -450,15 +449,10 @@
     "rangeAll": "Alle"
   },
   "quickExchange": "Hurtig ombytning",
-  "quickExchangeForward": "Du ville modtage",
-  "quickExchangeReverse": "Du skal sælge",
-  "quickExchangeReverseHint": "For at få {amount} {from}, skal du sælge {to}",
-  "quickExchangeShortcuts": "Genveje",
   "quickExchangeSavings": "Du sparer {amount} i forhold til gennemsnittet",
   "quickExchangeCopy": "Kopiér resultat",
   "quickExchangeCopied": "Resultat kopieret til udklipsholder",
   "selectCurrency": "Vælg valuta",
-  "enterAmount": "Indtast beløb",
   "selectExchangeHouse": "Byttehus",
   "bestRate": "Bedste pris",
   "bestRateDescription": "Viser den bedste tilgængelige pris",
@@ -503,23 +497,23 @@
     },
     "done": {
       "title": "Færdig!",
-      "desc": "For at se den igen, er knappen over konverteren. God fornøjelse med at bytte!"
+      "desc": "For at se den igen, er knappen under rangeringen. God fornøjelse med at bytte!"
     },
     "amount": {
       "title": "Hvor meget bytter du?",
-      "desc": "Indtast beløbet, eller tryk på en genvej. Resultatet opdateres, mens du skriver: der er intet at trykke på."
+      "desc": "Indtast beløbet: Resultatet opdateres, mens du skriver, der er intet at trykke på. Pilene skifter til pesos, hvis du ved, hvor mange pesos du har."
     },
     "currencies": {
-      "title": "Hvilken valuta, til hvilken",
-      "desc": "Vælg \"Fra\" og \"Til\". Den runde knap mellem dem bytter dem om: fra at købe dollars til at sælge dem."
+      "title": "Sælger eller køber?",
+      "desc": "Vælg operationen og valutaen i feltet nedenfor. Resultatet og rangeringen ændres med det."
     },
     "house": {
       "title": "Et bestemt hus?",
-      "desc": "Vælg \"Den bedste\" for at se den bedste kurs på markedet, eller vælg din bank eller vekselkontor for at se dens egen."
+      "desc": "I Filtre kan du vælge \"Bedste kurs\" for at se den bedste kurs på markedet, eller vælge din bank eller vekselkontor for at se sin egen."
     },
     "result": {
       "title": "Resultatet",
-      "desc": "Hvad du får til den sats. Pilene i midten vender spørgsmålet om: hvor meget du skal bruge for at modtage det beløb."
+      "desc": "Hvad du får eller betaler for det beløb, og hvor langt det er fra gennemsnittet af husene."
     },
     "filters": {
       "title": "Hvor du kan bytte",
@@ -527,11 +521,11 @@
     },
     "ranking": {
       "title": "Hvor det betaler sig",
-      "desc": "De huse, der betaler mest, og dem, der sælges billigst, med hvad du betaler eller får for hver af dem. Tryk på et for at se dets historik."
+      "desc": "De huse, der betaler mest, eller dem, der sælger billigst, afhængigt af operationen, med hvad du får eller betaler ved hver. Tryk på et for at se dets historik."
     },
     "frozen": {
       "title": "Frosne priser",
-      "desc": "Det gule mærke med dage markerer et hus, der har offentliggjort den samme pris i så lang tid: det kan være forældet. Denne knap fjerner dem fra rangeringen."
+      "desc": "Det gule mærke med dage markerer et hus, der har offentliggjort den samme pris i så lang tid: det kan være forældet. I Filtre kan du fjerne dem fra rangeringen."
     }
   },
   "howItWorks": "Hvordan fungerer det?",
@@ -2680,8 +2674,7 @@
   "sucursalesCountSource": "{count}-grene i henhold til BCU-registret",
   "sucursalesBcuLink": "se institutionen på BCU",
   "converterLive": {
-    "hint": "Resultatet opdateres af sig selv",
-    "cta": "Se hvor det betaler sig"
+    "hint": "Resultatet opdateres af sig selv"
   },
   "frozenFilter": {
     "label": "Skjul fastfrosne priser"

@@ -266,7 +266,6 @@
     "updatedAria": "Consultez la date de dernière mise à jour de chaque maison."
   },
   "a11y": {
-    "swap": "Échanger des devises",
     "expandDonation": "Soutien aux projets ouverts",
     "closeDonation": "Fermer",
     "menu": "Ouvrir le menu",
@@ -450,15 +449,10 @@
     "rangeAll": "Tous"
   },
   "quickExchange": "Échange rapide",
-  "quickExchangeForward": "Vous recevriez",
-  "quickExchangeReverse": "Vous devez vendre",
-  "quickExchangeReverseHint": "Pour obtenir {amount} {from}, vous vendriez {to}.",
-  "quickExchangeShortcuts": "Raccourcis",
   "quickExchangeSavings": "Vous économisez {amount} par rapport à la moyenne",
   "quickExchangeCopy": "Copier le résultat",
   "quickExchangeCopied": "Résultat copié dans le presse-papiers",
   "selectCurrency": "Sélectionnez la devise",
-  "enterAmount": "Saisissez le montant",
   "selectExchangeHouse": "Maison de change",
   "bestRate": "Meilleur tarif",
   "bestRateDescription": "Affiche le meilleur tarif disponible",
@@ -503,23 +497,23 @@
     },
     "done": {
       "title": "Fait!",
-      "desc": "Pour le revoir, le bouton se trouve au-dessus du convertisseur. Bonnes transactions !"
+      "desc": "Pour le consulter à nouveau, le bouton se trouve sous le classement. Bons échanges !"
     },
     "amount": {
       "title": "Quel montant échangez-vous ?",
-      "desc": "Saisissez le montant ou appuyez sur un raccourci. Le résultat s'affiche en temps réel : aucune pression n'est nécessaire."
+      "desc": "Saisissez le montant : le résultat s’affiche en temps réel, aucune touche n’est nécessaire. Les flèches permettent de convertir le montant en pesos, si vous connaissez déjà le montant en pesos."
     },
     "currencies": {
-      "title": "Quelle devise, dans laquelle",
-      "desc": "Sélectionnez « De » et « À ». Le bouton rond situé entre les deux permet de les inverser : de l’achat à la vente de dollars."
+      "title": "Vendre ou acheter ?",
+      "desc": "Sélectionnez l'opération et la devise dans le champ ci-dessous. Le résultat et le classement seront modifiés en conséquence."
     },
     "house": {
       "title": "Une maison en particulier ?",
-      "desc": "Laissez l'option « Le meilleur » sur votre répondeur pour afficher le meilleur taux du marché, ou sélectionnez votre banque ou votre bureau de change pour voir son propre taux."
+      "desc": "Dans les filtres, vous pouvez laisser « Meilleur taux » pour afficher le meilleur taux du marché, ou sélectionner votre banque ou votre bureau de change pour voir son propre taux."
     },
     "result": {
       "title": "Le résultat",
-      "desc": "Ce que vous obtenez à ce taux. Les flèches au milieu inversent la question : de combien avez-vous besoin pour recevoir ce montant ?"
+      "desc": "Ce que vous obtenez ou payez pour ce montant, et à quel point cela se situe par rapport à la moyenne des maisons."
     },
     "filters": {
       "title": "Où vous pouvez échanger",
@@ -527,11 +521,11 @@
     },
     "ranking": {
       "title": "Là où ça rapporte",
-      "desc": "Les maisons qui rapportent le plus et celles qui se vendent le moins cher, avec les détails de chaque achat. Cliquez sur une maison pour consulter son historique."
+      "desc": "Les maisons qui offrent les meilleurs prix ou celles qui vendent les moins cher, selon l'opération, avec ce que vous obtenez ou payez à chaque étape. Appuyez sur une maison pour voir son historique."
     },
     "frozen": {
       "title": "Prix gelés",
-      "desc": "Le badge jaune indiquant le nombre de jours signale une maison qui affiche le même prix depuis une période prolongée : il est peut-être obsolète. Ce bouton permet de la retirer du classement."
+      "desc": "Le badge jaune indiquant le nombre de jours signale une maison dont le prix affiché est inchangé depuis une période prolongée : il est possible qu'il ne soit plus à jour. Vous pouvez l'exclure du classement dans les filtres."
     }
   },
   "howItWorks": "Comment ça marche ?",
@@ -2680,8 +2674,7 @@
   "sucursalesCountSource": "Les branches {count} selon le registre BCU",
   "sucursalesBcuLink": "voir l'institution à la BCU",
   "converterLive": {
-    "hint": "Le résultat se met à jour automatiquement.",
-    "cta": "Voyez où cela rapporte"
+    "hint": "Le résultat se met à jour automatiquement."
   },
   "frozenFilter": {
     "label": "Masquer les prix gelés"

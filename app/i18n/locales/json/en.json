@@ -263,7 +263,6 @@
     "updatedAria": "See when each house last updated"
   },
   "a11y": {
-    "swap": "Swap currencies",
     "expandDonation": "Open project support",
     "closeDonation": "Close",
     "menu": "Open menu",
@@ -447,15 +446,10 @@
     "rangeAll": "All"
   },
   "quickExchange": "Quick Exchange",
-  "quickExchangeForward": "You would receive",
-  "quickExchangeReverse": "You need to sell",
-  "quickExchangeReverseHint": "To get {amount} {from}, you would sell {to}",
-  "quickExchangeShortcuts": "Shortcuts",
   "quickExchangeSavings": "You save {amount} vs the average",
   "quickExchangeCopy": "Copy result",
   "quickExchangeCopied": "Result copied to clipboard",
   "selectCurrency": "Select currency",
-  "enterAmount": "Enter amount",
   "selectExchangeHouse": "Exchange house",
   "bestRate": "Best rate",
   "bestRateDescription": "Shows the best available rate",
@@ -500,23 +494,23 @@
     },
     "done": {
       "title": "Done!",
-      "desc": "To see it again, the button is above the converter. Happy exchanging!"
+      "desc": "To see it again, the button is below the ranking. Happy exchanging!"
     },
     "amount": {
       "title": "How much are you exchanging?",
-      "desc": "Type the amount or tap a shortcut. The result updates as you type: there is nothing to press."
+      "desc": "Type the amount: the result updates as you type, there is nothing to press. The arrows switch it to pesos, if what you know is how many pesos you have."
     },
     "currencies": {
-      "title": "Which currency, into which",
-      "desc": "Pick \"From\" and \"To\". The round button between them swaps them: from buying dollars to selling them."
+      "title": "Selling or buying?",
+      "desc": "Pick the operation, and the currency in the field below. The result and the ranking change with it."
     },
     "house": {
       "title": "A particular house?",
-      "desc": "Leave \"The best\" to see the best rate on the market, or pick your bank or exchange house to see its own."
+      "desc": "In Filters you can leave \"Best rate\", to see the best rate on the market, or pick your bank or exchange house to see its own."
     },
     "result": {
       "title": "The result",
-      "desc": "What you get at that rate. The arrows in the middle flip the question: how much you need to receive that amount."
+      "desc": "What you get or pay for that amount, and how far it is from the average of the houses."
     },
     "filters": {
       "title": "Where you can exchange",
@@ -524,11 +518,11 @@
     },
     "ranking": {
       "title": "Where it pays",
-      "desc": "The houses that pay the most and the ones that sell the cheapest, with what you pay or get at each. Tap one to see its history."
+      "desc": "The houses that pay the most or the ones that sell the cheapest, depending on the operation, with what you get or pay at each. Tap one to see its history."
     },
     "frozen": {
       "title": "Frozen prices",
-      "desc": "The yellow badge with days marks a house that has published the same price for that long: it may be out of date. This button takes them out of the ranking."
+      "desc": "The yellow badge with days marks a house that has published the same price for that long: it may be out of date. In Filters you can take them out of the ranking."
     }
   },
   "howItWorks": "How it works?",
@@ -2669,8 +2663,7 @@
   "sucursalesCountSource": "{count} branches according to the BCU registry",
   "sucursalesBcuLink": "see the institution at the BCU",
   "converterLive": {
-    "hint": "The result updates on its own",
-    "cta": "See where it pays"
+    "hint": "The result updates on its own"
   },
   "frozenFilter": {
     "label": "Hide frozen prices"

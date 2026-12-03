@@ -7,13 +7,22 @@ import { pickOption } from './support/vuetifySelect'
 
 test.setTimeout(120_000)
 
+/** The filters live in a dialog: click until the hydrated page opens it. */
+async function openFilters(page: import('@playwright/test').Page) {
+  await expect(async () => {
+    await page.getByTestId('home-filters-trigger').click()
+    await expect(page.getByTestId('home-channel')).toBeVisible({ timeout: 3_000 })
+  }).toPass({ timeout: 90_000 })
+}
+
 const gridText = async (page: import('@playwright/test').Page) =>
   (await page.locator('.best-rates-grid').allInnerTexts()).join(' ').replace(/\s+/g, ' ')
 
 test('channel filter is shareable and narrows the best-rates grid', async ({ page }) => {
-  // `?canal=` is read during setup, so the toggle reflects it on first paint.
+  // `?canal=` is read during setup, so the button counts it on first paint.
   await page.goto('/?canal=online')
-  await expect(page.locator('[data-testid="home-channel"]')).toBeVisible({ timeout: 90_000 })
+  await expect(page.getByTestId('home-filters-trigger')).toContainText('(1)', { timeout: 90_000 })
+  await openFilters(page)
   await expect(page.locator('[data-testid="home-channel-online"]')).toHaveClass(/v-btn--active/)
 
   await expect(async () => {
@@ -36,7 +45,7 @@ test('a bank branch board counts as presencial, its account rate as online', asy
   // walk-in pizarra (type '') and an account-only eBROU price. Classifying by
   // origin hid the walk-in one entirely.
   await page.goto('/?canal=presencial&house=brou')
-  await expect(page.locator('[data-testid="home-channel"]')).toBeVisible({ timeout: 90_000 })
+  await openFilters(page)
 
   await expect(async () => {
     // The house selector still offers BROU under presencial — it has a
@@ -48,8 +57,8 @@ test('a bank branch board counts as presencial, its account rate as online', asy
 
 test('department filter narrows the market and survives a reload', async ({ page }) => {
   await page.goto('/')
+  await openFilters(page)
   const dept = page.locator('[data-testid="home-department"]')
-  await expect(dept).toBeVisible({ timeout: 90_000 })
 
   // Wait for the live payload to populate the department list.
   await expect(async () => {
@@ -65,6 +74,7 @@ test('department filter narrows the market and survives a reload', async ({ page
 
   // Reload: the choice comes back from the URL, not from client state.
   await page.reload()
+  await openFilters(page)
   await expect(page.locator('[data-testid="home-department"]')).toContainText(/Rivera/i, {
     timeout: 90_000,
   })
@@ -74,15 +84,13 @@ test('an impossible combination explains itself instead of showing nothing', asy
   // Flores has casas but no bank/fintech branch, so "online + Flores" is empty
   // by construction — the page must say so and offer a way out.
   await page.goto('/?canal=online&dep=FLORES')
-  await expect(page.locator('[data-testid="home-channel"]')).toBeVisible({ timeout: 90_000 })
+  await expect(page.getByTestId('home-filters-trigger')).toBeVisible({ timeout: 90_000 })
 
   await expect(async () => {
     const empty = page.locator('[data-testid="home-filter-empty"]')
-    const grid = page.locator('.best-rates-grid')
+    const rows = page.locator('.best-rates-grid .rate-item:visible')
     // Either the grid has rows, or the empty state explains why it doesn't —
     // never a silently blank area.
-    const hasRows =
-      (await grid.count()) > 0 && (await grid.allInnerTexts()).join('').trim().length > 0
-    if (!hasRows) await expect(empty).toBeVisible()
+    if (!(await rows.count())) await expect(empty).toBeVisible()
   }).toPass({ timeout: 45_000 })
 })

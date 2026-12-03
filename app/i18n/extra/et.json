@@ -266,7 +266,6 @@
     "updatedAria": "Vaadake, millal iga maja viimati uuendati"
   },
   "a11y": {
-    "swap": "Vaheta valuutasid",
     "expandDonation": "Avatud projektide tugi",
     "closeDonation": "Sule",
     "menu": "Ava menüü",
@@ -450,15 +449,10 @@
     "rangeAll": "Kõik"
   },
   "quickExchange": "Kiire vahetus",
-  "quickExchangeForward": "Sa saaksid",
-  "quickExchangeReverse": "Sa pead müüma",
-  "quickExchangeReverseHint": "{amount} {from} saamiseks peaksite müüma {to}",
-  "quickExchangeShortcuts": "Otseteed",
   "quickExchangeSavings": "Säästad {amount} võrreldes keskmisega",
   "quickExchangeCopy": "Kopeeri tulemus",
   "quickExchangeCopied": "Tulemus kopeeriti lõikelauale",
   "selectCurrency": "Valige valuuta",
-  "enterAmount": "Sisestage summa",
   "selectExchangeHouse": "Vahetusmaja",
   "bestRate": "Parim hind",
   "bestRateDescription": "Näitab parimat saadaolevat hinda",
@@ -503,23 +497,23 @@
     },
     "done": {
       "title": "Valmis!",
-      "desc": "Selle uuesti nägemiseks on nupp konverteri kohal. Head vahetamist!"
+      "desc": "Selle uuesti nägemiseks on nupp edetabeli all. Head vahetamist!"
     },
     "amount": {
       "title": "Kui palju sa vahetad?",
-      "desc": "Tippige summa või puudutage otseteed. Tulemus uueneb tippimise ajal: pole vaja midagi vajutada."
+      "desc": "Tippige summa: tulemus uueneb tippimise ajal, pole vaja midagi vajutada. Nooled vahetavad selle peesodeks, kui teate, mitu peesot teil on."
     },
     "currencies": {
-      "title": "Milline valuuta, millisesse",
-      "desc": "Vali „Alates“ ja „Kuhu“. Nende vahel olev ümmargune nupp vahetab neid: dollarite ostmiselt müümisele."
+      "title": "Müüa või osta?",
+      "desc": "Vali alloleval väljal tehe ja valuuta. Tulemus ja järjestus muutuvad koos sellega."
     },
     "house": {
       "title": "Konkreetne maja?",
-      "desc": "Turu parima hinna nägemiseks jätke valik „Parim” või valige oma pank või valuutavahetuspunkt, et näha selle enda oma."
+      "desc": "Filtrites saate turu parima hinna nägemiseks jätta valiku „Parim hind” või valida oma panga või valuutavahetuspunkti, et näha selle enda pakkumisi."
     },
     "result": {
       "title": "Tulemus",
-      "desc": "Mida sa selle kursi juures saad. Keskel olevad nooled pööravad küsimuse ümber: kui palju sa selle summa saamiseks vajad."
+      "desc": "Mida selle summa eest saate või maksate ja kui kaugel see majade keskmisest erineb."
     },
     "filters": {
       "title": "Kus saab vahetada",
@@ -527,11 +521,11 @@
     },
     "ranking": {
       "title": "Kus see tasub end ära",
-      "desc": "Kõige kallimad ja kõige odavamad majad koos sellega, mida iga maja eest maksate või saate. Puudutage ühte, et näha selle ajalugu."
+      "desc": "Majad, mis maksavad kõige rohkem või mis müüakse kõige odavamalt, olenevalt tegevusest, koos sellega, mida te iga maja puhul saate või maksate. Puudutage ühte, et näha selle ajalugu."
     },
     "frozen": {
       "title": "Külmutatud hinnad",
-      "desc": "Kollane märk päevadega tähistab maja, mille hind on nii kaua olnud sama: see võib olla aegunud. See nupp eemaldab need edetabelist."
+      "desc": "Kollane märk päevadega tähistab maja, mille hind on nii kaua olnud sama: see võib olla aegunud. Filtrites saate need edetabelist eemaldada."
     }
   },
   "howItWorks": "Kuidas see toimib?",
@@ -2680,8 +2674,7 @@
   "sucursalesCountSource": "{count} harud vastavalt BCU registrile",
   "sucursalesBcuLink": "vaata asutust BCU-s",
   "converterLive": {
-    "hint": "Tulemus uueneb iseenesest",
-    "cta": "Vaata, kus see tasub end ära"
+    "hint": "Tulemus uueneb iseenesest"
   },
   "frozenFilter": {
     "label": "Peida külmutatud hinnad"

@@ -88,96 +88,114 @@ const moneyValue = (text: string) =>
 async function setAmount(page: Page, amount: string) {
   await expect(async () => {
     await page.getByTestId('amount-input').locator('input').fill(amount)
-    await page.getByTestId('convert-btn').click()
     await expect(page.getByTestId('amount-input').locator('input')).toHaveValue(amount)
   }).toPass({ timeout: 30_000 })
 }
 
+/** The ranking on screen: the other one is in the page, hidden. */
+const shown = (page: Page) => page.locator('.best-rates-card:visible')
+
 async function expectTotals(page: Page, quantity: number) {
   await expect(async () => {
-    const cards = page.locator('.best-rates-grid .rate-item')
-    expect(await cards.count()).toBeGreaterThan(1)
-    for (const card of await cards.all()) {
-      const rate = Number(
-        ((await card.locator('.rate-value').textContent()) ?? '').replace(/[^\d.]/g, '')
-      )
-      const total = moneyValue((await card.locator('.rate-amount__total').textContent()) ?? '')
+    const rows = page.locator('.best-rates-grid .rate-item')
+    expect(await rows.count()).toBeGreaterThan(1)
+    for (const row of await rows.all()) {
+      const rate = moneyValue((await row.locator('.rate-value').textContent()) ?? '')
+      const total = moneyValue((await row.locator('.rate-amount__total').textContent()) ?? '')
       expect(total).toBeCloseTo(Math.round(quantity * rate * 100) / 100, 2)
     }
   }).toPass({ timeout: 30_000 })
 }
 
-async function selectCurrency(page: Page, index: number, currency: string) {
-  // Vuetify's select renders a hidden input beside the text one.
-  const field = page.locator('.currency-select').nth(index).locator('input:not([type="hidden"])')
-  await expect(async () => {
-    await field.fill(currency)
-    await expect(page.getByRole('option', { name: new RegExp(`^${currency} -`) })).toBeVisible()
-  }).toPass({ timeout: 30_000 })
+async function selectCurrency(page: Page, currency: string) {
+  await page.locator('.currency-select .v-field').click()
   await pickOption(page, new RegExp(`^${currency} -`))
 }
 
-test('compares equal foreign amounts, reverses intent and keeps outliers out of best rates', async ({
+test('compares equal foreign amounts, changes the operation and keeps outliers out of best rates', async ({
   page,
 }) => {
   await openFixtureHome(page)
   await setAmount(page, '250')
 
   await expect(page.getByTestId('rate-comparison-context')).toContainText('250 USD')
-  const lists = page.locator('.best-rates-card')
-  await expect(lists.first().locator('.rate-name').first()).toHaveText('Cambio Fénix')
-  await expect(lists.first().locator('.rate-amount__label').first()).toHaveText('Recibís (UYU)')
-  await expect(lists.nth(1).locator('.rate-name').first()).toHaveText('Prex')
-  await expect(lists.nth(1).locator('.rate-amount__label').first()).toHaveText('Pagás (UYU)')
+  await expect(shown(page)).toHaveCount(1)
+  await expect(shown(page).locator('.rate-name').first()).toHaveText('Cambio Fénix')
+  await expect(shown(page).locator('.rate-amount__label').first()).toHaveText('Recibís (UYU)')
   await expect(page.locator('.best-rates-grid')).not.toContainText('Baluma')
   await expect(page.getByTestId('wtc-house-name').first()).toHaveText('Prex')
   await expectTotals(page, 250)
+  expect(moneyValue((await page.getByTestId('result-amount').textContent()) ?? '')).toBe(10_000)
 
-  const rightBefore = (await page.getByTestId('result-amount').textContent()) ?? ''
-  await page.getByTestId('conversion-result').locator('.direction-toggle').click()
-  await expect(lists.first().locator('.rate-amount__label').first()).toHaveText('Pagás (UYU)')
-  await expect(lists.first().locator('.rate-name').first()).toHaveText('Prex')
-  await expect(page.getByTestId('result-amount')).toHaveText(rightBefore)
-  const foreignQuantity = Number(
-    await page.getByTestId('amount-input').locator('input').inputValue()
-  )
-  const comparisonBasis = new Intl.NumberFormat('es-UY', { maximumFractionDigits: 8 }).format(
-    foreignQuantity
-  )
-  await expect(page.getByTestId('rate-comparison-context')).toContainText(`${comparisonBasis} USD`)
-  await expectTotals(page, foreignQuantity)
+  // Same amount, the houses' other price.
+  await page.getByTestId('operation-buy').click()
+  await expect(shown(page)).toHaveCount(1)
+  await expect(shown(page).locator('.rate-amount__label').first()).toHaveText('Pagás (UYU)')
+  await expect(shown(page).locator('.rate-name').first()).toHaveText('Prex')
+  await expect(page.getByTestId('amount-input').locator('input')).toHaveValue('250')
+  await expect(page.getByTestId('result-amount')).toContainText('10.125,00')
+  await expect(page.getByTestId('rate-comparison-context')).toContainText('250 USD')
+  await expectTotals(page, 250)
+  await expect(page).toHaveURL(/from=USD&to=UYU&amount=250&dir=r/)
 })
 
 test('a peso input compares the foreign quantity shown in the result', async ({ page }) => {
   await openFixtureHome(page)
+  await page.getByTestId('operation-buy').click()
   await page.getByTestId('swap-btn').click()
   await setAmount(page, '4050')
 
   await expect(page.getByTestId('rate-comparison-context')).toContainText('100 USD')
-  await expect(
-    page.locator('.best-rates-card').first().locator('.rate-amount__label').first()
-  ).toHaveText('Pagás (UYU)')
+  await expect(shown(page).locator('.rate-amount__label').first()).toHaveText('Pagás (UYU)')
   expect(moneyValue((await page.getByTestId('result-amount').textContent()) ?? '')).toBe(100)
   await expectTotals(page, 100)
 })
 
-test('a missing reverse quote still lets the reader return without losing their amount', async ({
+test('a missing quote on one side still lets the reader return without losing their amount', async ({
   page,
 }) => {
   await openFixtureHome(page)
-  await selectCurrency(page, 0, 'UYU')
-  await selectCurrency(page, 1, 'UI')
-  await setAmount(page, '668.73')
+  await page.getByTestId('operation-buy').click()
+  await selectCurrency(page, 'UI')
+  await setAmount(page, '100')
   await expect(page.getByTestId('conversion-result')).toBeVisible()
-  const rightBefore = (await page.getByTestId('result-amount').textContent()) ?? ''
-  expect(moneyValue(rightBefore)).toBe(100)
+  await expect(page.getByTestId('result-amount')).toContainText('668,73')
 
-  await page.getByTestId('conversion-result').locator('.direction-toggle').click()
+  await page.getByTestId('operation-sell').click()
   await expect(page.getByTestId('conversion-unavailable')).toBeVisible()
   await expect(page.getByTestId('conversion-result')).not.toBeVisible()
-  await page.getByTestId('conversion-unavailable').locator('.direction-toggle').click()
+  await page.getByTestId('operation-buy').click()
 
   await expect(page.getByTestId('conversion-result')).toBeVisible()
-  await expect(page.getByTestId('result-amount')).toHaveText(rightBefore)
-  await expect(page.getByTestId('amount-input').locator('input')).toHaveValue('668.73')
+  await expect(page.getByTestId('result-amount')).toContainText('668,73')
+  await expect(page.getByTestId('amount-input').locator('input')).toHaveValue('100')
+})
+
+test('a shared URL of the old form opens the operation it meant', async ({ page }) => {
+  // "Tengo 4.050 pesos y quiero dólares": the amount is written in pesos.
+  await page.goto('/?from=UYU&to=USD&amount=4050', { timeout: 90_000 })
+  await expect(page.getByTestId('operation-buy')).toHaveClass(/v-btn--active/)
+  await expect(page.getByTestId('amount-input').locator('input')).toHaveValue('4050')
+  await expect(page.getByTestId('result-amount')).toContainText('USD')
+})
+
+test('a shared «vendo» URL does not open as the last operation of this browser', async ({
+  page,
+}) => {
+  await page.addInitScript(() =>
+    localStorage.setItem(
+      'cambio-uruguay-home-form',
+      JSON.stringify({ from: 'USD', to: 'UYU', amount: 70, exchangeHouse: 'best', dir: false })
+    )
+  )
+  // No parameters: the saved form, «compro» included.
+  await page.goto('/', { timeout: 90_000 })
+  await expect(page.getByTestId('operation-buy')).toHaveClass(/v-btn--active/, { timeout: 60_000 })
+  await expect(page.getByTestId('amount-input').locator('input')).toHaveValue('70')
+
+  await page.goto('/?from=USD&to=UYU&amount=300', { timeout: 90_000 })
+  await expect(page.getByTestId('amount-input').locator('input')).toHaveValue('300')
+  // The saved form is applied after the mount: give it the time to be wrong.
+  await page.waitForTimeout(2_000)
+  await expect(page.getByTestId('operation-sell')).toHaveClass(/v-btn--active/)
 })

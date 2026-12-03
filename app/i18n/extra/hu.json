@@ -266,7 +266,6 @@
     "updatedAria": "Nézd meg, mikor frissült utoljára az egyes házak"
   },
   "a11y": {
-    "swap": "Valuták cseréje",
     "expandDonation": "Nyílt projektek támogatása",
     "closeDonation": "Közeli",
     "menu": "Menü megnyitása",
@@ -450,15 +449,10 @@
     "rangeAll": "Minden"
   },
   "quickExchange": "Gyors csere",
-  "quickExchangeForward": "Megkapnád",
-  "quickExchangeReverse": "El kell adnod",
-  "quickExchangeReverseHint": "A {amount} {from} megszerzéséhez el kell adnod a {to}-t.",
-  "quickExchangeShortcuts": "Gyorsbillentyűk",
   "quickExchangeSavings": "{amount}-t takarítasz meg az átlaghoz képest",
   "quickExchangeCopy": "Eredmény másolása",
   "quickExchangeCopied": "Eredmény a vágólapra másolva",
   "selectCurrency": "Válasszon pénznemet",
-  "enterAmount": "Adja meg az összeget",
   "selectExchangeHouse": "Csereház",
   "bestRate": "Legjobb ár",
   "bestRateDescription": "A legjobb elérhető árat mutatja",
@@ -503,23 +497,23 @@
     },
     "done": {
       "title": "Kész!",
-      "desc": "Ha újra szeretnéd látni, a gomb a konverter felett van. Jó cserét!"
+      "desc": "Ha újra látni szeretnéd, a gomb a rangsor alatt található. Jó cserét!"
     },
     "amount": {
       "title": "Mennyit cserélsz?",
-      "desc": "Írd be az összeget, vagy koppints egy parancsikonra. Az eredmény frissül gépelés közben: nincs mit megnyomni."
+      "desc": "Írd be az összeget: az eredmény gépelés közben frissül, nincs mit megnyomni. A nyilak pesóra váltanak, ha tudod, hogy hány pesód van."
     },
     "currencies": {
-      "title": "Melyik valutába, melyikbe",
-      "desc": "Válassz a „Feladó” és a „Címzett” lehetőségek közül. A közöttük lévő kerek gomb felcseréli őket: dollár vételéről eladásra."
+      "title": "Eladás vagy vásárlás?",
+      "desc": "Válaszd ki a műveletet és a pénznemet az alábbi mezőben. Az eredmény és a rangsor is ezzel együtt változik."
     },
     "house": {
       "title": "Egy adott ház?",
-      "desc": "Hagyd a „A legjobb” opciót a piacon elérhető legjobb ár megtekintéséhez, vagy válaszd ki a bankod vagy pénzváltód ajánlatát."
+      "desc": "A szűrőkben hagyhatod a „Legjobb ár” opciót, hogy a piacon elérhető legjobb árat lásd, vagy kiválaszthatod a bankod vagy pénzváltód, hogy a sajátját lásd."
     },
     "result": {
       "title": "Az eredmény",
-      "desc": "Amit ezen az áron kapsz. A középső nyilak megfordítják a kérdést: mennyit kell kapnod ahhoz, hogy megkapd ezt az összeget."
+      "desc": "Mit kapsz vagy fizetsz ezért az összegért, és mennyire tér el ez a házak átlagától."
     },
     "filters": {
       "title": "Hol lehet váltani",
@@ -527,11 +521,11 @@
     },
     "ranking": {
       "title": "Ahol megéri",
-      "desc": "A legtöbbet fizető és a legolcsóbban elkelt házak, azzal együtt, hogy mennyit fizet vagy kap az egyes házakért. Koppintson az egyikre az előzmények megtekintéséhez."
+      "desc": "A legtöbbet fizető vagy a legolcsóbban eladó házak, az üzemeltetéstől függően, azzal, hogy mit kapsz vagy fizetsz az egyes házaknál. Koppints az egyikre az előzmények megtekintéséhez."
     },
     "frozen": {
       "title": "Fagyasztott árak",
-      "desc": "A napokkal jelölt sárga jelvény olyan házat jelöl, amelynek ára már régóta ugyanaz: lehet, hogy elavult. Ez a gomb eltávolítja őket a rangsorból."
+      "desc": "A napokkal jelölt sárga jelvény olyan házat jelöl, amelynek ára már régóta ugyanaz: lehet, hogy elavult. A Szűrőkben eltávolíthatja őket a rangsorból."
     }
   },
   "howItWorks": "Hogyan működik?",
@@ -2680,8 +2674,7 @@
   "sucursalesCountSource": "{count} fióktelepek a BCU nyilvántartás szerint",
   "sucursalesBcuLink": "lásd az intézményt a BCU-n",
   "converterLive": {
-    "hint": "Az eredmény magától frissül",
-    "cta": "Nézd meg, hol fizet"
+    "hint": "Az eredmény magától frissül"
   },
   "frozenFilter": {
     "label": "Rögzített árak elrejtése"
