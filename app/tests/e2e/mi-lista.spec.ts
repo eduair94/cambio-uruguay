@@ -38,6 +38,26 @@ test('builds a board from a department zone and keeps it after a reload', async 
   })
 })
 
+test('picks houses with the search box and removes them one by one', async ({ page }) => {
+  await page.goto('/mi-lista')
+  const picker = page.getByTestId('wl-origin-picker')
+  await expect(picker).toBeVisible({ timeout: 90_000 })
+  // Step 3 no longer waits below one row per house.
+  await expect(page.locator('[data-testid="wl-card-chip"]').first()).toBeVisible()
+
+  const chips = picker.locator('.v-chip')
+  await expect(async () => {
+    await picker.locator('input').click({ timeout: 5_000 })
+    await page.locator('[data-testid="wl-origin-check"]').first().click({ timeout: 5_000 })
+    await expect(chips.first()).toBeVisible({ timeout: 5_000 })
+  }).toPass({ timeout: 60_000 })
+  // The page stays in the setup, so a second house or step 3 is one tap away.
+  await page.keyboard.press('Escape')
+  await expect(chips).toHaveCount(1)
+  await chips.first().locator('.v-chip__close').click()
+  await expect(chips).toHaveCount(0)
+})
+
 test('prices the cards the user picks', async ({ page }) => {
   await page.goto('/mi-lista')
   await expect(page.locator('h1')).toContainText(/lista/i, { timeout: 90_000 })

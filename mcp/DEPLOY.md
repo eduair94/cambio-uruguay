@@ -4,6 +4,18 @@ The MCP server runs as a pm2 process (`currency-mcp`, defined in the repo-root
 `ecosystem.config.js`) in HTTP mode, fronted by nginx at
 `https://mcp.cambio-uruguay.com/mcp`. Stateless and read-only.
 
+**Since 2026-12-03 a merge deploys it.** `.github/workflows/deploy.yml` runs the MCP tests when
+`mcp/` changes (job `MCP unit tests`), and `scripts/deploy-backend.sh` ends by calling
+`scripts/deploy-mcp.sh`: it builds into `mcp/dist_staging` only when the fingerprint of `mcp/`
+(its git tree + the Node version) differs from the one in the live `mcp/dist/.build-fingerprint`,
+swaps, reloads `currency-mcp` and checks `/health`; if it does not answer, the previous build goes
+back and the job goes red. `gh workflow run deploy.yml --ref main -f force=true` rebuilds anyway.
+
+What it cannot do for you: bump `ine-uruguay-mcp` inside its current range. `npm install` keeps a
+version the server's lockfile already satisfies, so a patch release needs
+`npm install ine-uruguay-mcp@^X.Y.Z` on the box once (then `git checkout -- mcp/package.json`).
+The steps below are the manual fallback and the first-time setup.
+
 ## 1. Build on the server
 
 ```bash

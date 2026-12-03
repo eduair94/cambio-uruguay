@@ -62,6 +62,53 @@ export interface OriginOption {
   distanceKm: number | null
 }
 
+/** Una fila del buscador de casas de `/mi-lista`. */
+export interface OriginPickerItem {
+  value: string
+  title: string
+  /** «a 900 m», «Nacional, por app o transferencia»… */
+  reach: string
+}
+
+/** Cómo se llega a una casa desde la zona elegida; vacío cuando no hay distancia que decir. */
+export function originReachLabel(option: OriginOption): string {
+  if (option.national) return 'Nacional, por app o transferencia'
+  const km = option.distanceKm
+  if (km == null) return ''
+  return km < 1 ? `a ${Math.round(km * 1000)} m` : `a ${km.toFixed(km < 10 ? 1 : 0)} km`
+}
+
+/** El título de la lista plegada de casas: en singular con una, y sin hablar de una zona que no hay. */
+export function originListTitle(count: number, hasZone: boolean): string {
+  if (hasZone)
+    return count === 1 ? 'La casa que llega a tu zona' : `Las ${count} casas que llegan a tu zona`
+  return count === 1 ? 'La casa con cotización hoy' : `Las ${count} casas con cotización hoy`
+}
+
+/**
+ * Las opciones del buscador: las casas que llegan a la zona y, al final, las que la persona ya tenía
+ * guardadas y hoy no llegan o ya no publican. Sin éstas el campo mostraba su id crudo, y no se podían
+ * quitar sabiendo cuáles eran.
+ */
+export function originPickerItems(
+  options: readonly OriginOption[],
+  saved: readonly string[],
+  names: Readonly<Record<string, string>>
+): OriginPickerItem[] {
+  const reachable = new Set(options.map(o => o.origin))
+  return [
+    ...options.map(o => ({ value: o.origin, title: o.name, reach: originReachLabel(o) })),
+    ...saved
+      .filter(origin => !reachable.has(origin))
+      .map(origin =>
+        // Sin nombre, la casa dejó de publicar o cambió de clave: un rótulo y no la clave interna.
+        names[origin]
+          ? { value: origin, title: names[origin]!, reach: 'Hoy no llega a tu zona' }
+          : { value: origin, title: 'Casa que ya no publica', reach: 'Podés quitarla de tu lista' }
+      ),
+  ]
+}
+
 /** One quote on the user's board. */
 export interface BoardRow {
   /** Stable identity of the quote: origin + type + currency. */

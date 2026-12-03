@@ -2555,6 +2555,12 @@ export interface CasasContent {
   clearFilters: string
   resultCount: string
   resultCountOne: string
+  /** The phone's filter drawer (components/directory/FilterPanel.vue). */
+  filtersLabel: string
+  closeFilters: string
+  /** The drawer's button, and the one that unfolds the rest of the list on a phone. */
+  showResults: string
+  showResultsOne: string
   /** Cross-link to the per-department dollar page. */
   deptPageLink: string
   /** Per-type slices of the directory. */
@@ -2716,6 +2722,10 @@ const CONTENT: Record<'es' | 'en' | 'pt', CasasContent> = {
     clearFilters: 'Limpiar filtros',
     resultCount: '{count} casas',
     resultCountOne: '1 casa',
+    filtersLabel: 'Filtros',
+    closeFilters: 'Cerrar filtros',
+    showResults: 'Ver {count} casas',
+    showResultsOne: 'Ver 1 casa',
     deptPageLink: 'Ver el dólar en {department}',
     typeNavTitle: 'Ver por tipo',
     typeAllLabel: 'Todas',
@@ -2879,6 +2889,10 @@ const CONTENT: Record<'es' | 'en' | 'pt', CasasContent> = {
     clearFilters: 'Clear filters',
     resultCount: '{count} houses',
     resultCountOne: '1 house',
+    filtersLabel: 'Filters',
+    closeFilters: 'Close filters',
+    showResults: 'Show {count} houses',
+    showResultsOne: 'Show 1 house',
     deptPageLink: 'See the dollar in {department}',
     typeNavTitle: 'Browse by type',
     typeAllLabel: 'All',
@@ -3042,6 +3056,10 @@ const CONTENT: Record<'es' | 'en' | 'pt', CasasContent> = {
     clearFilters: 'Limpar filtros',
     resultCount: '{count} casas',
     resultCountOne: '1 casa',
+    filtersLabel: 'Filtros',
+    closeFilters: 'Fechar filtros',
+    showResults: 'Ver {count} casas',
+    showResultsOne: 'Ver 1 casa',
     deptPageLink: 'Ver o dólar em {department}',
     typeNavTitle: 'Ver por tipo',
     typeAllLabel: 'Todas',

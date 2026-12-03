@@ -123,7 +123,7 @@ FAMILY: Sólo español, como autos y motos: el canonical es literal, sin prefijo
         />
       </template>
       <template #default>
-        <CarsToolbar
+        <DirectoryToolbar
           v-if="smAndDown"
           :sort="query.orden"
           :items="sortItems"

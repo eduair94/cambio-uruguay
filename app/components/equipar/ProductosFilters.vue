@@ -1,5 +1,5 @@
 <template>
-  <CarsFilterPanel
+  <DirectoryFilterPanel
     :mobile="mobile"
     :open="open"
     :total="total"
@@ -225,7 +225,7 @@
       Los precios en dólares se filtran por su equivalente en pesos a la cotización del día. Un
       aviso de Marketplace es usado salvo que el vendedor diga que es nuevo.
     </p>
-  </CarsFilterPanel>
+  </DirectoryFilterPanel>
 </template>
 
 <script setup lang="ts">

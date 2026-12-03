@@ -127,36 +127,29 @@
           Guardada en tu cuenta: la vas a encontrar igual en cualquier dispositivo.
         </p>
       </section>
-
-      <section v-if="editing" class="wl-section">
-        <WatchlistSetup
-          :branches="branches"
-          :origin-options="originOptions"
-          :available-currencies="availableCurrencies"
-        />
-        <div class="mt-6 d-flex ga-2 flex-wrap">
-          <VBtn color="primary" variant="flat" @click="editing = false">Ver mi tablero</VBtn>
-          <VBtn
-            variant="text"
-            color="danger-ink"
-            prepend-icon="mdi-trash-can-outline"
-            @click="resetAll"
-            >Borrar mi lista</VBtn
-          >
-        </div>
-      </section>
     </template>
 
-    <!-- First run: the wizard leads -->
-    <template v-else>
-      <section class="wl-section">
-        <WatchlistSetup
-          :branches="branches"
-          :origin-options="originOptions"
-          :available-currencies="availableCurrencies"
-        />
-      </section>
-    </template>
+    <!-- Una sola instancia para armar y para editar: elegir la primera casa configura la lista, y con
+         dos el buscador se desmontaba con el menú abierto. -->
+    <section v-if="!store.configured || editing" class="wl-section">
+      <WatchlistSetup
+        :branches="branches"
+        :origin-options="originOptions"
+        :origin-names="originNames"
+        :available-currencies="availableCurrencies"
+        @pick-origins="editing = true"
+      />
+      <div v-if="store.configured" class="mt-6 d-flex ga-2 flex-wrap">
+        <VBtn color="primary" variant="flat" @click="editing = false">Ver mi tablero</VBtn>
+        <VBtn
+          variant="text"
+          color="danger-ink"
+          prepend-icon="mdi-trash-can-outline"
+          @click="resetAll"
+          >Borrar mi lista</VBtn
+        >
+      </div>
+    </section>
 
     <!-- Alert dialog -->
     <VDialog v-model="alertOpen" max-width="460">

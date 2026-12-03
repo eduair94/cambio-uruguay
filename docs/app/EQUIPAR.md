@@ -452,7 +452,7 @@ Páginas, sólo en español:
   dólares, nombra las categorías del tier S que faltan (cada una enlaza a su buscador) y "Actualizar
   precios" pide `?ids=` para marcar vigente / cambió de precio / ya no está publicado.
 
-Reusa de autos `CarsSidebarLayout`, `CarsFilterPanel` y `CarsToolbar`; lo propio vive en
+Reusa `CarsSidebarLayout`, `DirectoryFilterPanel` y `DirectoryToolbar`; lo propio vive en
 `app/components/equipar/` y `app/composables/useEquiparProductosDirectorio.ts`.
 
 ## Tests

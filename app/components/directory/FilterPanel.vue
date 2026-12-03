@@ -8,15 +8,15 @@
     <form
       class="car-panel"
       :class="{ 'car-panel--dialog': mobile, 'car-panel--sidebar': !mobile }"
-      aria-label="Filtros"
+      :aria-label="title"
       @submit.prevent="emit('apply')"
     >
       <header v-if="mobile" class="car-panel__header cu-dialog-tone">
-        <h2 id="car-filters-title" ref="heading" tabindex="-1">Filtros</h2>
+        <h2 id="car-filters-title" ref="heading" tabindex="-1">{{ title }}</h2>
         <VBtn
           icon="mdi-close"
           variant="text"
-          aria-label="Cerrar filtros"
+          :aria-label="closeLabel"
           data-testid="car-filters-close"
           @click="emit('update:open', false)"
         />
@@ -25,7 +25,9 @@
         <slot />
       </div>
       <footer class="car-panel__footer">
-        <VBtn variant="text" data-testid="car-filters-clear" @click="emit('clear')"> Limpiar </VBtn>
+        <VBtn variant="text" data-testid="car-filters-clear" @click="emit('clear')">
+          {{ clearLabel }}
+        </VBtn>
         <VBtn color="primary" type="submit" data-testid="car-filters-apply">
           {{ applyLabel }}
         </VBtn>
@@ -50,8 +52,23 @@ const props = withDefaults(
     total?: number | null
     noun?: string
     nounPlural?: string
+    /** Los textos propios del panel, para las páginas traducidas a mano. */
+    title?: string
+    closeLabel?: string
+    clearLabel?: string
+    /** Reemplaza «Ver N avisos» entero: el plural de otro idioma no sale de `noun`. */
+    applyText?: string
   }>(),
-  { open: false, total: null, noun: 'aviso', nounPlural: 'avisos' }
+  {
+    open: false,
+    total: null,
+    noun: 'aviso',
+    nounPlural: 'avisos',
+    title: 'Filtros',
+    closeLabel: 'Cerrar filtros',
+    clearLabel: 'Limpiar',
+    applyText: '',
+  }
 )
 const emit = defineEmits<{
   apply: []
@@ -61,6 +78,7 @@ const emit = defineEmits<{
 
 const heading = ref<HTMLElement | null>(null)
 const applyLabel = computed(() => {
+  if (props.applyText) return props.applyText
   if (!props.mobile) return 'Aplicar'
   if (props.total === null) return 'Ver resultados'
   const noun = props.total === 1 ? props.noun : props.nounPlural

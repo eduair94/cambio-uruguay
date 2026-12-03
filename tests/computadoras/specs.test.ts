@@ -81,6 +81,41 @@ describe("RAM y discos", () => {
     // «M2 2022» es el chip y el año.
     expect(ml("Macbook Air M2 2022 13.6 - 8gb - 256gb - Midnight - Excelent", "MLU1652").storage).toEqual([{ type: "unknown", gb: 256 }]);
   });
+
+  // Descripciones reales (3/12/2026). Medido sobre 6.301 avisos: 74 discos pasan de "sin tipo" a su
+  // tipo, y 6 que eran el número de modelo dejan de leerse como discos.
+  it("la marca y el modelo del disco entre la palabra y la capacidad", () => {
+    expect(readStorage(norm("Almacenamiento: SSD NVMe M.2 HIKSEMI WAVE 1 TB + HDD 1 TB"))).toEqual([
+      { type: "nvme", gb: 1000 },
+      { type: "hdd", gb: 1000 },
+    ]);
+    expect(readStorage(norm("Almacenamiento: SSD Adata SU630 480GB + HDD Toshiba 1TB"))).toEqual([
+      { type: "ssd", gb: 480 },
+      { type: "hdd", gb: 1000 },
+    ]);
+    expect(readStorage(norm("SSD NVMe WD SN850 1TB"))).toEqual([{ type: "nvme", gb: 1000 }]);
+    expect(readStorage(norm("Disco Duro Mecánico 250gb"))).toEqual([{ type: "hdd", gb: 250 }]);
+  });
+
+  it("un número sin unidad después de la marca es el modelo, no la capacidad", () => {
+    expect(readStorage(norm("Disco SSD Adata Legend 710 SSD PCIe NVMe 1TB GEN 3.0"))).toEqual([{ type: "nvme", gb: 1000 }]);
+    expect(readStorage(norm("Disco Ssd Kioxia M.2 2230 De 512gb Nvme"))).toEqual([{ type: "nvme", gb: 512 }]);
+    expect(readStorage(norm("Ssd samsung 860 evo m.2 500gb"))).toEqual([{ type: "nvme", gb: 500 }]);
+  });
+
+  it("una palabra de otra pieza o una frase nueva cortan el disco", () => {
+    const description =
+      "🔹 SSD Crucial BX500 120 GB 💙 Windows inicia en segundos. 🔹 HDD 1 TB 💙 Muchísimo espacio. 💙 Arranque súper rápido gracias al SSD Crucial. 💙 1 TB de almacenamiento para instalar todos los juegos";
+    expect(readComputerSpecs({ title: "PC Gamer", description }).storage).toEqual([
+      { type: "ssd", gb: 120 },
+      { type: "hdd", gb: 1000 },
+    ]);
+    expect(readStorage(norm("ssd y 8gb ram"))).toEqual([]);
+  });
+
+  it("1024 GB es 1 TB: el mismo disco escrito dos veces es uno", () => {
+    expect(readComputerSpecs({ title: "PC", description: "Almacenamiento 1TB HS-SSD-FUTURE LITE 1024G" }).storage).toEqual([{ type: "ssd", gb: 1000 }]);
+  });
 });
 
 describe("la ficha de Facebook", () => {

@@ -38,7 +38,7 @@ const MUST_MASK: Record<string, string[]> = {
   'components/LocationPopup.vue': ['location_map'],
   'components/account/ApiKeysPanel.vue': ['api-keys-panel__code', 'api-keys-panel__secret'],
   'components/AccountMenu.vue': ['account-avatar'],
-  'components/watchlist/WatchlistSetup.vue': ['wl-current', 'wl-origins'],
+  'components/watchlist/WatchlistSetup.vue': ['wl-current', 'wl-origins', 'wl-origin-picker'],
   'pages/precio/[slug].vue': ['precios-cercanos'],
   'pages/mapa.vue': ['mapa-cercanos'],
   'pages/casa-de-cambio-cerca-de-mi.vue': ['nearby-list'],
