@@ -965,6 +965,14 @@ useHead(() => ({
           </div>
           <PropertyNearbyServices operation="rent" :property-key="property.key" />
           <RentalsZoneServicesPanel v-if="property.officialZone" :zone="property.officialZone" />
+          <RentalsZoneBars
+            class="rental-page__zone-bars"
+            :place="{
+              zone: property.officialZone?.zone,
+              department: property.department,
+              neighborhood: property.neighborhood,
+            }"
+          />
         </section>
         <section
           v-if="market?.status !== 'not_comparable'"
@@ -1469,6 +1477,9 @@ useHead(() => ({
 }
 .rental-page__heading-text {
   min-width: 0;
+}
+.rental-page__zone-bars {
+  margin-top: 16px;
 }
 .rental-page__zone {
   font-size: 0.8rem;

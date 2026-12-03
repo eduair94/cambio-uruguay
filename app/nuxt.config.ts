@@ -154,8 +154,8 @@ const PREPAINT_AB_SCRIPT =
   'v=s.getItem(k);if(!v||!/^[a-z0-9]{12,40}$/.test(v)){v="";' +
   'while(v.length<16)v+=Math.random().toString(36).slice(2);v=v.slice(0,16);s.setItem(k,v)}' +
   'var d=new Date().toISOString().slice(0,10),' +
-  't=[["jubilaciones","2026-11-28","2027-02-15"],["seguimiento","2026-11-28","2027-01-31"],' +
-  '["alquiler-tarjeta","2026-11-28","2027-01-15"]],e=document.documentElement;' +
+  't=[["jubilaciones","2026-11-28","2027-02-15"],["seguimiento","2026-11-28","2027-01-31"]],' +
+  'e=document.documentElement;' +
   'for(var i=0;i<t.length;i++){if(d<t[i][1]||d>t[i][2])continue;' +
   'var x=v+":"+t[i][0],h=2166136261;for(var j=0;j<x.length;j++){h^=x.charCodeAt(j);' +
   'h=Math.imul(h,16777619)>>>0}h^=h>>>16;h=Math.imul(h,2246822507);h^=h>>>13;' +

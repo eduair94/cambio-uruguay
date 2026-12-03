@@ -396,288 +396,22 @@ MOBILE: Results first; persistent filters open a right-side drawer with fixed ac
                  cambia cada vez que una página sale de la ventana y la fila de atajos saltaría. -->
             <template v-for="(property, index) in feed.items" :key="property.key">
               <FeedAd :index="index" :feed="feed" />
-              <article
-                class="rental-card"
+              <RentalsListingCard
                 :class="{ 'rental-card--lead': index === 0 && feed.atStart }"
-              >
-                <div class="rental-card__visual">
-                  <!-- Con fotos, un carrusel: se pasan sin salir de la búsqueda y tocar una abre el
-                       visor en esa foto. Sin foto no hay nada que mirar y el destino útil sigue
-                       siendo la ficha. -->
-                  <div v-if="hasPhoto(property)" class="rental-card__media">
-                    <PropertyPhotoCarousel
-                      cta="rental-photo-open"
-                      :photos="rentalCardPhotoRefs(property)"
-                      :total="property.photoCount"
-                      :source="gallerySource(property)"
-                      :title="property.title"
-                      :eager="index < 3"
-                      :raised-indicator="property.sources.length > 1"
-                      @open="openPhotoPreview(property, $event)"
-                      @failed="failedImages.add(property.key)"
-                    />
-                    <span class="rental-card__zoom" aria-hidden="true">
-                      <VIcon size="16">mdi-image-multiple-outline</VIcon>
-                      <span class="rental-card__zoom-label">{{ t('viewPhotos') }}</span>
-                    </span>
-                    <span v-if="property.sources.length > 1" class="rental-card__badge">{{
-                      t('portals', { n: property.sources.length })
-                    }}</span>
-                  </div>
-                  <NuxtLink
-                    v-else
-                    :to="rentalPropertyPath(property.key)"
-                    class="rental-card__media"
-                    :aria-label="`${t('detail')}: ${property.title}`"
-                    @pointerdown="rememberRentalSearch(route.fullPath)"
-                    @click="rememberRentalSearch(route.fullPath)"
-                  >
-                    <span class="rental-card__noimage">
-                      <VIcon size="36">mdi-home-city-outline</VIcon>
-                      <span>{{ t('noPhoto') }}</span>
-                    </span>
-                    <span v-if="property.sources.length > 1" class="rental-card__badge">{{
-                      t('portals', { n: property.sources.length })
-                    }}</span>
-                  </NuxtLink>
-                  <VBtn
-                    class="rental-card__save"
-                    :icon="isFavorite(property.key) ? 'mdi-heart' : 'mdi-heart-outline'"
-                    :color="isFavorite(property.key) ? 'primary' : undefined"
-                    :aria-label="`${t(isFavorite(property.key) ? 'unfavorite' : 'favorite')}: ${property.title}`"
-                    :aria-pressed="isFavorite(property.key)"
-                    variant="flat"
-                    size="small"
-                    @click="toggleFavorite(property)"
-                  />
-                </div>
-                <div class="rental-card__body">
-                  <div class="rental-card__main">
-                    <div class="rental-card__overview">
-                      <p class="rental-card__where">
-                        {{ rentalDisplayZone(property) || t('unknown') }}
-                      </p>
-                      <p
-                        v-if="referencePoint && !pending"
-                        class="rental-card__distance"
-                        data-testid="rental-card-distance"
-                        data-clarity-mask="true"
-                      >
-                        {{ distanceLabel(property.distanceKm) }}
-                      </p>
-                      <div class="rental-card__cost">
-                        <p class="rental-card__price" data-testid="rental-card-price">
-                          {{
-                            monthlyTotal(property) !== null
-                              ? '$ ' + numberFormat(monthlyTotal(property)!)
-                              : priceLabel(property)
-                          }}
-                        </p>
-                        <p class="rental-card__cost-label">
-                          {{ t(monthlyTotal(property) !== null ? 'rentAndExpenses' : 'rent') }}
-                        </p>
-                        <p v-if="monthlyTotal(property) !== null" class="rental-card__expenses">
-                          {{ priceLabel(property) }} {{ t('rent').toLowerCase() }} ·
-                          {{ expensesLabel(property)
-                          }}<template
-                            v-if="displayOffer(property)?.commonExpensesSource === 'description'"
-                          >
-                            ({{ t('expensesFromDescription') }})</template
-                          >
-                        </p>
-                        <p v-else class="rental-card__expenses">
-                          {{ expensesLabel(property)
-                          }}<template
-                            v-if="displayOffer(property)?.commonExpensesSource === 'description'"
-                          >
-                            ({{ t('expensesFromDescription') }})</template
-                          >
-                        </p>
-                        <p
-                          v-if="displayOffer(property)?.currencyInferred"
-                          class="rental-card__expenses"
-                          data-testid="rental-card-currency-inferred"
-                        >
-                          {{ t('currencyInferred') }}
-                        </p>
-                        <p
-                          v-if="displayOffer(property)?.stayPriceSuspect"
-                          class="rental-card__stay"
-                          data-testid="rental-card-stay-price"
-                          :title="t('stayPriceNote')"
-                        >
-                          <VIcon size="14" aria-hidden="true">mdi-weather-night</VIcon>
-                          {{ t('stayPriceChip') }}
-                        </p>
-                        <p
-                          v-if="priceGaps.get(property.key)"
-                          class="rental-card__gap"
-                          data-testid="rental-card-gap"
-                          :title="t('gapNote')"
-                        >
-                          <VIcon size="14" aria-hidden="true">mdi-swap-horizontal</VIcon>
-                          {{
-                            t('gapLine', {
-                              cheap: sourceLabel(priceGaps.get(property.key)!.cheapestSource),
-                              dear: sourceLabel(priceGaps.get(property.key)!.runnerUpSource),
-                              diff: '$ ' + numberFormat(priceGaps.get(property.key)!.diffUyu),
-                              pct: numberFormat(Math.round(priceGaps.get(property.key)!.diffPct)),
-                            })
-                          }}
-                        </p>
-                        <p
-                          v-if="property.priceDrop"
-                          class="rental-card__gap"
-                          data-testid="rental-card-drop"
-                          :title="t('dropNote')"
-                        >
-                          <VIcon size="14" aria-hidden="true">mdi-arrow-down</VIcon>
-                          {{
-                            t('dropLine', {
-                              pct: numberFormat(property.priceDrop.pct),
-                              from: rentalPriceLabel(
-                                property.priceDrop.from,
-                                property.priceDrop.currency,
-                                0
-                              ),
-                              date: dateLabel(property.priceDrop.at),
-                            })
-                          }}
-                        </p>
-                      </div>
-
-                      <h3>
-                        <NuxtLink
-                          :to="rentalPropertyPath(property.key)"
-                          @pointerdown="rememberRentalSearch(route.fullPath)"
-                          @click="rememberRentalSearch(route.fullPath)"
-                          >{{ property.title }}</NuxtLink
-                        >
-                      </h3>
-                      <p class="rental-card__specs">{{ specsLabel(property) }}</p>
-                      <p v-if="property.address" class="rental-card__address">
-                        {{ property.address }}
-                      </p>
-                    </div>
-                    <div class="rental-card__tags">
-                      <VChip
-                        v-if="listedFor.get(property.key)"
-                        size="small"
-                        variant="tonal"
-                        color="warning"
-                        data-testid="rental-card-listed"
-                        :title="
-                          listedFor.get(property.key)!.basis === 'observed'
-                            ? t('listedObservedNote')
-                            : undefined
-                        "
-                        >{{
-                          t(
-                            listedFor.get(property.key)!.basis === 'published'
-                              ? 'listedPublished'
-                              : 'listedObserved',
-                            { days: listedFor.get(property.key)!.days }
-                          )
-                        }}</VChip
-                      >
-                      <VChip
-                        v-if="displayOffer(property)?.ownerDirect?.declared"
-                        size="small"
-                        variant="tonal"
-                        color="primary"
-                        >{{ t('owner') }}</VChip
-                      >
-                      <VChip
-                        v-if="displayOffer(property)?.petsAllowed"
-                        size="small"
-                        variant="tonal"
-                        >{{ t('pets') }}</VChip
-                      ><VChip
-                        v-if="(displayOffer(property)?.parkingSpaces ?? 0) > 0"
-                        size="small"
-                        variant="tonal"
-                        >{{ t('parking') }}</VChip
-                      ><VChip
-                        v-if="displayOffer(property)?.furnished"
-                        size="small"
-                        variant="tonal"
-                        >{{ t('furnished') }}</VChip
-                      ><VChip
-                        v-if="displayOffer(property)?.furnished === false"
-                        size="small"
-                        variant="tonal"
-                        >{{ t('unfurnished') }}</VChip
-                      ><VChip
-                        v-if="displayOffer(property)?.terms?.includes('invernal')"
-                        size="small"
-                        variant="tonal"
-                        color="info"
-                        >{{ t('winter') }}</VChip
-                      ><VChip
-                        v-for="guarantee in publishedGuarantees(property)"
-                        :key="guarantee"
-                        size="small"
-                        variant="outlined"
-                        >{{ t(guarantee) }}</VChip
-                      >
-                    </div>
-                    <RentalsZoneBars
-                      :place="{
-                        zone: property.officialZone?.zone,
-                        department: property.department,
-                        neighborhood: property.neighborhood,
-                      }"
-                    />
-                    <div class="rental-card__footnote">
-                      <p class="rental-card__meta">{{ sellerLabel(property) }}</p>
-                      <RentalsAvailabilityReport
-                        :offers="property.offers"
-                        :summary="property.availability"
-                        :preferred="displayOffer(property)"
-                        :title="property.title"
-                      />
-                      <p class="rental-card__meta">
-                        {{
-                          t('seen', {
-                            date: dateLabel(displayOffer(property)?.lastSeen || property.lastSeen),
-                          })
-                        }}
-                      </p>
-                    </div>
-                  </div>
-                  <div class="rental-card__rail">
-                    <div class="rental-card__offers">
-                      <a
-                        v-for="offer in property.offers"
-                        :key="offer.listingId"
-                        :href="offer.url"
-                        target="_blank"
-                        rel="noopener noreferrer nofollow"
-                        class="rental-card__offer"
-                        data-cta="rental-card-offer"
-                        :class="{
-                          'rental-card__offer--selected':
-                            offer.listingId === displayOffer(property)?.listingId,
-                        }"
-                        ><span>{{ sourceLabel(offer.source) }}</span
-                        ><strong>{{ offerPrice(offer) }}</strong
-                        ><VIcon size="16">mdi-open-in-new</VIcon></a
-                      >
-                    </div>
-                    <NuxtLink
-                      :to="rentalPropertyPath(property.key)"
-                      class="rental-card__detail"
-                      data-testid="rental-card-detail-link"
-                      :aria-label="`${t('detail')}: ${property.title}`"
-                      @pointerdown="rememberRentalSearch(route.fullPath)"
-                      @click="rememberRentalSearch(route.fullPath)"
-                    >
-                      {{ t('detailsAndServices') }}
-                      <VIcon size="20" aria-hidden="true">mdi-arrow-right</VIcon>
-                    </NuxtLink>
-                  </div>
-                </div>
-              </article>
+                :property="property"
+                :layout="layout"
+                :usd-uyu="usdUyu"
+                :now="listedNow"
+                :favorite="isFavorite(property.key)"
+                :gallery-source="gallerySource(property)"
+                :photos-failed="failedImages.has(property.key)"
+                :distance="referencePoint && !pending ? distanceLabel(property.distanceKm) : ''"
+                :eager="index < 3"
+                @open="rememberRentalSearch(route.fullPath)"
+                @favorite="toggleFavorite(property)"
+                @photo="openPhotoPreview(property, $event)"
+                @photo-failed="failedImages.add(property.key)"
+              />
             </template>
             <FeedEdge :feed="feed" edge="bottom" />
           </div>
@@ -840,7 +574,10 @@ import RentalReactionChannels from '~/components/rentals/RentalReactionChannels.
 import { rentalMessages } from '~/utils/rentalMessages'
 import {
   rentalCardPhotoRefs,
+  rentalNumber,
   rentalPropertyPath,
+  rentalReadingDate,
+  rentalTypeMessage,
   rememberRentalSearch,
 } from '~/utils/rentalPresentation'
 import {
@@ -851,15 +588,11 @@ import {
   rentalCatalogMetadata,
 } from '~/utils/rentalCatalogSeo'
 import {
-  RENTAL_GUARANTEE_PUBLISHED,
   RENTAL_SOURCE_LABEL,
   RENTAL_SORTS,
   normalizeRentalQuery,
-  rentalAdvertiserLine,
   rentalQueryToParams,
-  rentalPriceLabel,
   staleRentalSources,
-  totalMonthlyUyu,
   type RentalQuery,
   type RentalListItem,
   type RentalProperty,
@@ -869,7 +602,6 @@ import {
   type RentalFacetValue,
   type RentalsResponse,
 } from '~/utils/rentals'
-import { portalPriceGap, rentalListedFor, type PortalPriceGap } from '~/utils/rentalPortals'
 import {
   rentalQuickFilters,
   rentalQuickPatch,
@@ -877,7 +609,6 @@ import {
 } from '~/utils/rentalQuickFilters'
 import { MUTUALISTA_SEDES } from '~/utils/mutualistaSedes'
 import { DIRECTORIOS_HUB } from '~/utils/directorios'
-import { rentalPricePerM2 } from '~/utils/rentalPricePerM2'
 import { rentalReferenceQuery, splitRentalReference } from '~/utils/rentalReference'
 import {
   RENTAL_SAVED_STORAGE_ID,
@@ -898,8 +629,6 @@ import {
   writeRentalLayout,
   type RentalLayout,
 } from '~/utils/rentalLayout'
-// The card names the place as the ficha does: "Pocitos", never the portal's "POCITOS".
-import { rentalDisplayZone } from '~/utils/rentalDisplayPlace'
 import { shareMatchingOffer } from '~/utils/rentalSharedOffer'
 import { trackFilterChanges } from '~/utils/directoryFilterTracking'
 
@@ -982,24 +711,6 @@ const items = computed(() => data.value?.items ?? [])
 // otro: Vue lo reporta como discrepancia de hidratación y vuelve a pintar la lista entera.
 const renderedAt = useState('rental-rendered-at', () => Date.now())
 const listedNow = computed(() => new Date(renderedAt.value))
-// Un cálculo por vivienda y no uno por interpolación: la tarjeta lo usa en dos lugares y la lista
-// puede traer 24 filas.
-const priceGaps = computed(() => {
-  const map = new Map<string, PortalPriceGap>()
-  for (const property of feed.items) {
-    const gap = portalPriceGap(property)
-    if (gap) map.set(property.key, gap)
-  }
-  return map
-})
-const listedFor = computed(() => {
-  const map = new Map<string, ReturnType<typeof rentalListedFor>>()
-  for (const property of feed.items) {
-    const listed = rentalListedFor(property, listedNow.value)
-    if (listed) map.set(property.key, listed)
-  }
-  return map
-})
 const total = computed(() => data.value?.total ?? 0)
 const meta = computed(() => data.value?.meta ?? null)
 const coverage = computed(() => data.value?.coverage ?? null)
@@ -1539,46 +1250,12 @@ watch(mapFrame, frame => {
 watch(mapError, error => {
   if (error) void closeMapProperty(false)
 })
-const numberFormat = (value: number) =>
-  new Intl.NumberFormat(
-    locale.value === 'en' ? 'en-US' : locale.value === 'pt' ? 'pt-BR' : 'es-UY',
-    { maximumFractionDigits: 0 }
-  ).format(value)
-const dateLabel = (value: string) => {
-  const date = new Date(value)
-  const dateOnly = /^\d{4}-\d{2}-\d{2}$/.test(value)
-  return Number.isFinite(date.getTime())
-    ? date.toLocaleString(dateLocale(locale.value), {
-        hourCycle: 'h23',
-        day: '2-digit',
-        month: '2-digit',
-        ...(dateOnly ? {} : { hour: '2-digit' as const, minute: '2-digit' as const }),
-        timeZone: dateOnly ? 'UTC' : 'America/Montevideo',
-      })
-    : t('unknown')
-}
+const numberFormat = (value: number) => rentalNumber(value, locale.value)
+const dateLabel = (value: string) => rentalReadingDate(value, locale.value) ?? t('unknown')
 const sourceLabel = (source: string) =>
   RENTAL_SOURCE_LABEL[source as keyof typeof RENTAL_SOURCE_LABEL] ?? source
-const typeLabel = (type: string) =>
-  t(
-    (
-      {
-        vivienda: 'homes',
-        garaje: 'garage',
-        apartamento: 'apartment',
-        casa: 'house',
-        habitacion: 'room',
-        local: 'commercial',
-        oficina: 'office',
-        terreno: 'land',
-        otro: 'other',
-      } as Record<string, string>
-    )[type] || 'other'
-  )
+const typeLabel = (type: string) => t(rentalTypeMessage(type))
 const displayOffer = (property: RentalProperty) => property.matchingOffer ?? property.offers[0]
-/** Sólo se previsualiza lo que la tarjeta ya pudo mostrar: sin portada no hay galería que abrir. */
-const hasPhoto = (property: RentalProperty) =>
-  Boolean(displayOffer(property)?.image) && !failedImages.has(property.key)
 // Ver las fotos no debería costar una navegación: la búsqueda, el scroll y los filtros siguen ahí
 // cuando se cierra el visor. La ficha completa sigue a un clic desde el título y desde el pie.
 const previewProperty = shallowRef<RentalListItem | null>(null)
@@ -1603,49 +1280,6 @@ function openPhotoPreview(property: RentalListItem, index = 0) {
   previewIndex.value = index
   previewOpen.value = true
 }
-const offerPrice = (offer: { price: number; currency: string }) =>
-  `${offer.currency === 'USD' ? 'U$S' : '$'} ${numberFormat(offer.price)}`
-const priceLabel = (property: RentalProperty) => {
-  const offer = displayOffer(property)
-  return offer
-    ? offerPrice(offer)
-    : rentalPriceLabel(property.price, property.currency, usdUyu.value)
-}
-/** The same rule and headline price as the "Menor precio por m²" sort; nothing when it can't say. */
-const pricePerM2Label = (property: RentalProperty) => {
-  const value = rentalPricePerM2(property)
-  return value === null ? '' : t('pricePerM2', { price: `$ ${numberFormat(Math.round(value))}` })
-}
-const specsLabel = (property: RentalProperty) =>
-  [
-    typeLabel(property.propertyType),
-    property.bedrooms !== null
-      ? property.bedrooms === 0
-        ? t('studio')
-        : t('bedroomCount', { n: property.bedrooms }, property.bedrooms)
-      : '',
-    property.bathrooms !== null
-      ? t('bathroomCount', { n: property.bathrooms }, property.bathrooms)
-      : '',
-    property.area ? `${property.area} m²` : '',
-    pricePerM2Label(property),
-  ]
-    .filter(Boolean)
-    .join(' · ')
-const monthlyTotal = (property: RentalProperty) => {
-  const offer = displayOffer(property)
-  return offer ? totalMonthlyUyu(offer, usdUyu.value) : null
-}
-const expensesLabel = (property: RentalProperty) => {
-  const offer = displayOffer(property)
-  if (offer?.commonExpenses === 0) return t('noExpenses')
-  if (!offer || offer.commonExpenses === null || !offer.commonExpensesCurrency)
-    return t('expensesUnknown')
-  return `${t('expenses')}: ${offerPrice({ price: offer.commonExpenses, currency: offer.commonExpensesCurrency })}`
-}
-const publishedGuarantees = (property: RentalProperty) =>
-  (displayOffer(property)?.guarantees ?? []).filter(g => RENTAL_GUARANTEE_PUBLISHED.includes(g))
-const sellerLabel = (property: RentalProperty) => rentalAdvertiserLine(displayOffer(property), t)
 
 const saved = ref(emptyRentalSaved())
 const showSaved = ref(false)
@@ -1861,15 +1495,6 @@ watch(
 </script>
 
 <style scoped>
-.rental-card__overview {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  min-width: 0;
-}
-.rental-card__cost-label {
-  font-size: 0.8rem;
-}
 .rentals-empty__actions {
   display: flex;
   justify-content: center;
@@ -2092,240 +1717,6 @@ watch(
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 24px;
 }
-.rental-card {
-  border: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
-  border-radius: 12px;
-  overflow: hidden;
-  background: rgb(var(--v-theme-surface));
-  display: flex;
-  flex-direction: column;
-  /* La ficha se lee en columna, como en Mercado Libre e InfoCasas: todo arranca
-     en el mismo borde izquierdo. Va declarado y no heredado porque centrado se
-     reportó dos veces desde builds viejos en el navegador, y un contenedor que
-     centre texto —un estado vacío, un ancestro nuevo— lo volvería a romper sin
-     que ninguna prueba lo note. Las excepciones (el cartel de "sin foto" y la
-     chapa de portales) fijan su propio centrado más abajo. */
-  text-align: start;
-}
-.rental-card__visual {
-  position: relative;
-}
-.rental-card__media {
-  display: block;
-  width: 100%;
-  padding: 0;
-  border: 0;
-  aspect-ratio: 3 / 2;
-  background: rgba(var(--v-theme-on-surface), 0.06);
-}
-.rental-card__media img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-/* La foto ahora hace algo distinto que el resto de la tarjeta: sin este cartel, abrir un visor en
-   vez de navegar sorprende. Aparece al pasar el mouse y queda fijo donde no hay hover (táctil). */
-.rental-card__zoom {
-  position: absolute;
-  top: 10px;
-  left: 10px;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 5px 10px;
-  border-radius: 8px;
-  background: rgb(var(--v-theme-surface));
-  color: rgb(var(--v-theme-on-surface));
-  font-size: 0.76rem;
-  font-weight: 700;
-  opacity: 0;
-  transition: opacity 160ms ease;
-  /* Va encima del carrusel: el toque tiene que llegar a la foto que está debajo. */
-  pointer-events: none;
-}
-.rental-card__media:hover .rental-card__zoom,
-.rental-card__media:focus-within .rental-card__zoom {
-  opacity: 1;
-}
-@media (hover: none) {
-  .rental-card__zoom {
-    opacity: 1;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .rental-card__zoom {
-    transition: none;
-  }
-}
-.rental-card__noimage {
-  display: flex;
-  gap: 8px;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  height: 100%;
-  color: rgba(var(--v-theme-on-surface), 0.72);
-  font-size: 0.8rem;
-}
-.rental-card__badge {
-  position: absolute;
-  bottom: 12px;
-  left: 12px;
-  padding: 4px 10px;
-  border-radius: 8px;
-  background: rgb(var(--v-theme-surface));
-  color: rgb(var(--v-theme-on-surface));
-  font-size: 0.78rem;
-  font-weight: 700;
-  pointer-events: none;
-}
-.rental-card__save {
-  position: absolute;
-  top: 10px;
-  right: 10px;
-}
-.rental-card__body {
-  padding: 18px;
-  display: flex;
-  flex-direction: column;
-  flex: 1;
-  gap: 8px;
-  min-width: 0;
-}
-/* Zonas de la tarjeta: __main es la ficha y __rail las acciones (portales y
-   detalle). Abajo de 1264 no son cajas — se disuelven para que sus hijos sigan
-   siendo hijos directos de la columna, que es el layout vertical de siempre. */
-.rental-card__main,
-.rental-card__rail,
-.rental-card__footnote {
-  display: contents;
-}
-.rental-card__body p {
-  margin: 0;
-}
-.rental-card__where {
-  color: rgb(var(--v-theme-link));
-  font-size: 0.8rem;
-  font-weight: 600;
-}
-.rental-card h3 {
-  margin: 0;
-  font-size: 1rem;
-  line-height: 1.4;
-  overflow-wrap: anywhere;
-}
-.rental-card h3 a {
-  color: inherit;
-  text-decoration: none;
-}
-.rental-card h3 a:hover {
-  text-decoration: var(--cu-link-hover, underline);
-}
-.rental-card__specs,
-.rental-card__address {
-  font-size: 0.8rem;
-}
-.rental-card__address,
-.rental-card__meta,
-.rental-card__expenses {
-  color: rgba(var(--v-theme-on-surface), 0.76);
-}
-.rental-card__cost {
-  margin: 8px 0;
-  padding: 12px 0;
-  border-block: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
-}
-.rental-card__price {
-  /* The Stat Step de DESIGN.md: la cifra titular de una tarjeta de dato. */
-  font-size: 1.5rem;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-}
-.rental-card__price span {
-  font-size: 0.75rem;
-  font-weight: 400;
-  margin-left: 4px;
-}
-.rental-card__expenses {
-  font-size: 0.8rem;
-  margin-top: 4px !important;
-}
-/* Una advertencia, no un dato: tinta del texto (contraste) sobre un fondo de alerta. */
-.rental-card__stay {
-  align-items: center;
-  background: rgba(var(--v-theme-warning), 0.16);
-  border-radius: 8px;
-  color: rgb(var(--v-theme-on-surface));
-  display: inline-flex;
-  font-size: 0.8rem;
-  font-weight: 600;
-  gap: 4px;
-  margin-top: 6px !important;
-  padding: 2px 8px;
-}
-.rental-card__stay .v-icon {
-  color: rgb(var(--v-theme-warning));
-}
-/* La única línea de la tarjeta que ningún portal puede escribir: se gana el color. */
-.rental-card__gap {
-  align-items: center;
-  color: rgb(var(--v-theme-success));
-  display: flex;
-  font-size: 0.8rem;
-  font-weight: 600;
-  gap: 4px;
-  margin-top: 4px;
-}
-.rental-card__tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-.rental-card__offers {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  margin: auto 0 4px;
-  padding-top: 16px;
-}
-.rental-card__offer {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 44px;
-  padding: 8px 10px;
-  border-radius: 8px;
-  font-size: 0.78rem;
-  text-decoration: none;
-  color: inherit;
-  background: rgba(var(--v-theme-on-surface), 0.05);
-}
-.rental-card__offer strong {
-  margin-left: auto;
-  white-space: nowrap;
-}
-.rental-card__offer--selected,
-.rental-card__offer:hover {
-  background: rgba(var(--v-theme-primary), 0.12);
-}
-.rental-card__meta {
-  font-size: 0.75rem;
-  overflow-wrap: anywhere;
-}
-.rental-card__detail {
-  display: inline-flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  min-height: 44px;
-  margin-top: 8px;
-  color: rgb(var(--v-theme-link));
-  font-weight: 700;
-  text-decoration: none;
-}
-.rental-card__detail:hover {
-  text-decoration: var(--cu-link-hover, underline);
-}
 .rentals-map {
   border-radius: 12px;
 }
@@ -2378,12 +1769,6 @@ watch(
   border-radius: 4px;
   font-size: 28px;
   line-height: 1;
-}
-.rental-card__distance {
-  margin: 0;
-  color: rgb(var(--v-theme-link));
-  font-size: 0.875rem;
-  font-weight: 600;
 }
 .rentals-map__coverage {
   margin: 0 0 16px;
@@ -2523,17 +1908,13 @@ watch(
 }
 @media (max-width: 959px) {
   .rentals-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 16px;
+    gap: 12px;
   }
   .rentals-summary {
     flex-basis: 100%;
   }
 }
 @media (max-width: 599px) {
-  .rentals-grid {
-    grid-template-columns: 1fr;
-  }
   .rentals-sort {
     flex: 1;
     min-width: 150px;
@@ -2580,104 +1961,6 @@ watch(
   }
   .rentals-grid {
     grid-template-columns: minmax(0, 1fr);
-  }
-  .rental-card {
-    display: grid;
-    grid-template-columns: clamp(80px, 24vw, 144px) minmax(0, 1fr);
-    gap: 12px;
-    padding: 12px;
-    align-items: start;
-  }
-  .rental-card__body {
-    display: contents;
-  }
-  .rental-card__visual {
-    grid-column: 1;
-    grid-row: 1;
-  }
-  .rental-card__overview {
-    grid-column: 2;
-    grid-row: 1;
-    gap: 6px;
-  }
-  .rental-card__main > :not(.rental-card__overview),
-  .rental-card__rail > *,
-  .rental-card__footnote > * {
-    grid-column: 1 / -1;
-    margin: 0;
-  }
-  .rental-card__media {
-    height: 168px;
-    aspect-ratio: auto;
-    border-radius: 8px;
-    overflow: hidden;
-  }
-  .rental-card__noimage {
-    text-align: center;
-    font-size: 0.75rem;
-    padding: 4px;
-  }
-  .rental-card__save {
-    top: 4px;
-    right: 4px;
-    width: 44px;
-    height: 44px;
-  }
-  /* Sobre la miniatura de 80-144 px la chapa con etiqueta y el corazon se pisan
-     (medido a 390 px: la chapa llegaba a 107 y el corazon arrancaba en 59). En
-     compacto queda el icono solo, que es lo que cabe al lado del corazon. */
-  .rental-card__zoom {
-    top: 4px;
-    left: 4px;
-    padding: 4px;
-    gap: 0;
-  }
-  .rental-card__zoom-label {
-    display: none;
-  }
-  .rental-card__badge {
-    bottom: 4px;
-    left: 4px;
-    right: 4px;
-    padding: 4px;
-    text-align: center;
-    font-size: 0.75rem;
-  }
-  .rental-card__cost {
-    border: 0;
-    padding: 0;
-    margin: 0;
-  }
-  .rental-card__price {
-    line-height: 1.2;
-    overflow-wrap: anywhere;
-  }
-  .rental-card__expenses {
-    font-size: 0.75rem;
-    line-height: 1.45;
-  }
-  .rental-card h3 {
-    font-size: 0.9rem;
-    line-height: 1.4;
-  }
-  .rental-card h3 a {
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-  }
-  .rental-card__address {
-    display: none;
-  }
-  .rental-card__offers {
-    padding-top: 0;
-  }
-  .rental-card__specs {
-    font-size: 0.75rem;
-    line-height: 1.5;
-  }
-  .rental-card__detail {
-    font-size: 0.875rem;
   }
 }
 /* Desde 360 px el enlace y la fecha entran en un renglón; abajo de eso van en columna, como antes
@@ -2782,188 +2065,14 @@ watch(
     margin-top: 8px;
   }
 }
-/* Fila horizontal en pantallas anchas, como InfoCasas y la vista lista de
-   Mercado Libre. Con dos columnas de tarjetas la ficha crecía hasta ~700 px de
-   ancho para cinco líneas de texto: el ojo cruzaba media pantalla vacía entre
-   la foto y el precio. Acá el ancho se reparte en tres zonas de trabajo —foto,
-   ficha, acciones— y nada queda suelto en el medio. El corte es 1264 porque
-   abajo de eso la barra de filtros (304) deja menos de 900 px de resultados y
-   la fila se comprime. */
-/* Vista "lista": filas horizontales, como InfoCasas y la vista lista de Mercado
-   Libre. Convive con el mosaico, que es lo que se sirve por defecto; la elección
-   la guarda el visitante en localStorage (utils/rentalLayout.ts).
-
-   Con tarjetas en columnas la ficha crecia hasta ~700 px de ancho para cinco
-   lineas de texto y el ojo cruzaba media pantalla vacia entre la foto y el
-   precio. Acá el ancho se reparte en zonas de trabajo y nada queda suelto en el
-   medio. Abajo de 960 no hay conmutador y manda la tarjeta compacta de siempre. */
+/* Vista "lista": filas horizontales, como InfoCasas y la vista lista de Mercado Libre. Convive con
+   el mosaico, que es lo que se sirve por defecto; la elección la guarda el visitante en
+   localStorage (utils/rentalLayout.ts). Las zonas de cada fila las dibuja property/Card.vue
+   (`layout="rail"`). Abajo de 960 no hay conmutador y manda la tarjeta compacta de siempre. */
 @media (min-width: 960px) {
   .rentals-grid.rentals-grid--lista {
     grid-template-columns: minmax(0, 1fr);
     gap: 16px;
-  }
-  .rentals-grid--lista .rental-card {
-    display: grid;
-    grid-template-columns: clamp(200px, 26%, 280px) minmax(0, 1fr);
-    align-items: stretch;
-    transition:
-      border-color 0.15s ease-out,
-      box-shadow 0.15s ease-out;
-  }
-  .rentals-grid--lista .rental-card:hover {
-    border-color: rgba(var(--v-theme-primary), 0.45);
-    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.1);
-  }
-  .rentals-grid--lista .rental-card__body {
-    display: contents;
-  }
-  /* La foto llena la columna en lugar de fijar la altura de la fila: una foto
-     vertical la estiraba a 630 px y dejaba el precio arriba, el enlace abajo y
-     medio metro de vacio en el medio. */
-  .rentals-grid--lista .rental-card__visual {
-    grid-column: 1;
-    grid-row: 1 / -1;
-    min-height: 208px;
-  }
-  .rentals-grid--lista .rental-card__media {
-    position: absolute;
-    inset: 0;
-    height: 100%;
-    aspect-ratio: auto;
-  }
-  .rentals-grid--lista .rental-card__main {
-    grid-column: 2;
-    grid-row: 1;
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    min-width: 0;
-    padding: 16px 20px;
-  }
-  /* Hasta 1280 el riel no entra como tercera columna sin comerle el ancho al
-     titulo: los portales y el enlace van en un renglon al pie de la ficha. */
-  .rentals-grid--lista .rental-card__rail {
-    grid-column: 2;
-    grid-row: 2;
-    display: flex;
-    flex-direction: row;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 8px 12px;
-    padding: 0 20px 16px;
-  }
-  .rentals-grid--lista .rental-card__offers {
-    flex: 1 1 240px;
-    flex-direction: row;
-    flex-wrap: wrap;
-    margin: 0;
-    padding-top: 0;
-  }
-  .rentals-grid--lista .rental-card__offer {
-    flex: 1 1 200px;
-  }
-  /* Zona y distancia comparten renglon: son la misma respuesta ("donde queda"). */
-  .rentals-grid--lista .rental-card__overview {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
-    align-items: baseline;
-    gap: 4px 10px;
-  }
-  .rentals-grid--lista .rental-card__where {
-    grid-column: 1;
-  }
-  .rentals-grid--lista .rental-card__distance {
-    grid-column: 2;
-    justify-self: start;
-    font-size: 0.8rem;
-  }
-  .rentals-grid--lista
-    .rental-card__overview
-    > :not(.rental-card__where):not(.rental-card__distance) {
-    grid-column: 1 / -1;
-  }
-  .rentals-grid--lista .rental-card__cost {
-    margin: 0;
-    padding: 0;
-    border: 0;
-  }
-  .rentals-grid--lista .rental-card__price {
-    font-size: 1.5rem;
-  }
-  .rentals-grid--lista .rental-card h3 {
-    font-size: 1.075rem;
-    font-weight: 700;
-  }
-  .rentals-grid--lista .rental-card h3 a {
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-  }
-  .rentals-grid--lista .rental-card__specs,
-  .rentals-grid--lista .rental-card__address {
-    font-size: 0.875rem;
-  }
-  .rentals-grid--lista .rental-card__tags {
-    margin-top: 2px;
-  }
-  /* Anunciante, aviso de ocupado y ultima lectura son una sola linea de pie:
-     apilados dejaban tres renglones cortos contra 800 px de vacio a su derecha. */
-  .rentals-grid--lista .rental-card__footnote {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 4px 16px;
-    margin-top: auto;
-    padding-top: 4px;
-  }
-  .rentals-grid--lista .rental-card__footnote :deep(.availability-report) {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 4px 12px;
-  }
-  /* En el pie en renglon el boton no arranca ninguna columna: sin el retroceso
-     de cu-btn-flush se comeria el espacio que lo separa del anunciante. */
-  .rentals-grid--lista .rental-card__footnote :deep(.cu-btn-flush) {
-    margin-inline-start: 0;
-  }
-  .rentals-grid--lista .rental-card__detail {
-    justify-content: flex-start;
-    gap: 8px;
-    margin: 0;
-  }
-}
-/* Desde 1280 la fila entra en tres zonas: foto, ficha y acciones. Foto y riel
-   ceden ancho a la ficha cuando la fila se angosta; con 288 y 264 fijos, a 1280
-   el titulo quedaba en dos lineas y el pie en otras dos. */
-@media (min-width: 1280px) {
-  .rentals-grid--lista .rental-card {
-    grid-template-columns:
-      clamp(208px, 19%, 288px)
-      minmax(0, 1fr)
-      clamp(240px, 17%, 268px);
-  }
-  .rentals-grid--lista .rental-card__visual {
-    min-height: 232px;
-  }
-  .rentals-grid--lista .rental-card__rail {
-    grid-column: 3;
-    grid-row: 1;
-    flex-direction: column;
-    flex-wrap: nowrap;
-    justify-content: center;
-    align-items: stretch;
-    gap: 12px;
-    padding: 16px 20px;
-    border-left: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
-  }
-  .rentals-grid--lista .rental-card__offers {
-    flex: 0 0 auto;
-    flex-direction: column;
-  }
-  .rentals-grid--lista .rental-card__offer {
-    flex: 0 0 auto;
   }
 }
 </style>

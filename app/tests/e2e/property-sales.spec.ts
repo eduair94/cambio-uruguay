@@ -312,12 +312,13 @@ test('desktop saved comparison, source costs, map point and zone navigation', as
     .nth(1)
     .getByRole('button', { name: 'Guardar aviso' })
     .click()
-  const visual = page.locator('[data-sale-key]').first().locator('.sale-card__visual')
-  const photo = visual.locator('.sale-card__photo')
+  const card = page.locator('[data-sale-key]').first()
+  const visual = card.locator('.property-card__photo')
+  const photo = visual.locator('.property-card__open')
   expect(
     Math.abs((await photo.boundingBox())!.width - (await visual.boundingBox())!.width)
   ).toBeLessThan(1)
-  const contrast = await visual.locator('.sale-card__save').evaluate(button => {
+  const contrast = await card.locator('.sale-card__save').evaluate(button => {
     const channels = (color: string) =>
       color
         .match(/[\d.]+/g)!
@@ -331,7 +332,8 @@ test('desktop saved comparison, source costs, map point and zone navigation', as
         })
         .reduce((sum, value, index) => sum + value * [0.2126, 0.7152, 0.0722][index]!, 0)
     const foreground = luminance(getComputedStyle(button.querySelector('.v-icon')!).color)
-    const background = luminance(getComputedStyle(button).backgroundColor)
+    // The button is transparent: what is behind it is the card.
+    const background = luminance(getComputedStyle(button.closest('.sale-card')!).backgroundColor)
     return (Math.max(foreground, background) + 0.05) / (Math.min(foreground, background) + 0.05)
   })
   expect(contrast).toBeGreaterThanOrEqual(3)
@@ -377,11 +379,7 @@ test('individual page keeps own photos, costs and canonical; no catalogue mounte
 }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await setup(page)
-  await page
-    .locator('[data-sale-key]')
-    .first()
-    .getByRole('link', { name: 'Ver ficha', exact: true })
-    .click()
+  await page.locator('[data-sale-key]').first().locator('h3 a').click()
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(properties[0]!.title)
   await expect(page.locator('.sales-directory')).toHaveCount(0)
   await expect(page.locator('.sale-detail__facts')).toContainText('U$S 150.000')

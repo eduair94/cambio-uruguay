@@ -830,6 +830,13 @@ animated again.
 - **Border:** One-pixel low-contrast border when adjacent surfaces would otherwise merge.
 - **Internal Padding:** 16px compact, 24px standard, 32–40px for feature surfaces.
 
+**The Property Card** (`app/components/property/Card.vue`, owner's approval 2026-12-03) is the one
+card of rentals, sales and property opportunities. Below 960px it is a row of about 250px (photo 112 ×
+152, then place, price, title and facts; marks below; a foot with the source, the reading date and
+44px icons). The title's link covers the card and opens the ficha, the arrow opens the original
+advert, secondary actions live in the three-dots menu. The price is written once. A warning that
+prevents a misreading (inferred currency, possible nightly price, not an appraisal) is never folded.
+
 ### Inputs / Fields
 
 - **Style:** Outlined Vuetify fields with explicit labels, 48px tall. That is the default

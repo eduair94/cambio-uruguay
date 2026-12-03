@@ -340,6 +340,10 @@ const reportDialog = (page: Page) =>
 async function openReport(page: Page, parent: Page | Locator = page) {
   await parent.getByTestId('rental-availability-report').first().getByRole('button').first().click()
   const dialog = reportDialog(page)
+  // On a card the action is inside the three-dots menu; on the ficha and the map it is the button.
+  const option = page.getByTestId('rental-report-option')
+  await expect(option.or(dialog)).toBeVisible()
+  if (await option.isVisible()) await option.click()
   await expect(dialog).toBeVisible()
   await expect(dialog.locator('[aria-busy="true"]')).toHaveCount(0)
   return dialog

@@ -31,10 +31,15 @@ dan 1,25–1,35). Diseño: `docs/superpowers/specs/2026-11-28-engagement-ab-desi
 |---|---|---|---|---|---|
 | `jubilaciones` | `ab_jubilaciones` | 2026-11-28 → 2027-02-15 | calculadora «¿Cuánto vas a cobrar en 2027?» + «Avisame cuando salga la cifra» arriba de `/guias/aumento-de-jubilaciones-uruguay` | sesiones que entran por esa guía | más % con interacción y páginas por sesión sin perder lectura; `estimator_use`, `topic_subscribe` |
 | `seguimiento` | `ab_seguimiento` | 2026-11-28 → 2027-01-31 | la invitación del final según el tema: alerta de avisos nuevos (directorios de alquileres y autos, ficha de alquiler) o el aviso del aumento de jubilaciones, en vez de «¿Seguís el dólar?» | todas las sesiones | más altas por sesión: `topic_subscribe` + alertas creadas (`cta_click` `*-alert-open`) contra `newsletter_signup` |
-| `alquiler-tarjeta` | `ab_alquiler_tarjeta` | 2026-11-28 → 2027-01-15 | tarjeta del directorio de alquileres en el celular sin «Frente a los demás barrios» ni el pie (anunciante, «¿ya no está?», última lectura), portales de a dos | sesiones de celular que entran por `/alquileres-uruguay` | más % con interacción y páginas por sesión |
+
 
 En la guía de jubilaciones, quien está en `b` de `jubilaciones` no recibe además el aviso abajo
 (`seguimiento`): sería el mismo formulario dos veces.
+
+**Cerrado sin lectura el 2026-12-03:** `alquiler-tarjeta` (desde el 2026-11-28, `b` = la tarjeta de
+alquileres del celular sin la comparación de barrios ni el pie). El dueño aprobó una tarjeta nueva
+(`components/property/Card.vue`), igual para todos, que no tiene ninguna de las dos cosas: los dos
+brazos habrían mostrado lo mismo. La dimensión `ab_alquiler_tarjeta` de GA4 queda registrada y sin uso.
 
 **Cerrar un experimento:** cuando llega su `endsOn` el script deja de marcar y todo vuelve al control.
 Si ganó `b`, se publica `b` para todos (se borra el CSS del brazo y la entrada del registro) en el

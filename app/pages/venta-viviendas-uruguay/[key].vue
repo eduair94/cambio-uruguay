@@ -125,6 +125,14 @@
             </template>
             <p v-else>{{ t('noLocation') }}</p>
             <PropertyNearbyServices operation="sale" :property-key="property.key" />
+            <RentalsZoneBars
+              class="sale-detail__zone-bars"
+              :place="{
+                department: property.department,
+                neighborhood: property.neighborhood,
+                locality: property.locality,
+              }"
+            />
           </section>
         </div>
         <aside class="sale-detail__aside">
@@ -505,6 +513,9 @@ defineOgImageComponent('Cambio', {
 .sale-detail__dates dd {
   font-weight: 600;
   overflow-wrap: anywhere;
+}
+.sale-detail__zone-bars {
+  margin-top: 16px;
 }
 .sale-detail__section {
   --price-history-gap: 16px;
