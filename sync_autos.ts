@@ -7,6 +7,7 @@ import { buildCarDictionary } from "./classes/autos/catalog/dictionary";
 import { guideKey, type CarGuideEntry } from "./classes/autos/catalog/guide";
 import { attachReferences, dedupeAcrossSources, referenceMedians, sourceCoverage } from "./classes/autos/dedupe";
 import { attachBodyType } from "./classes/autos/bodyType";
+import { attachDimensions } from "./classes/autos/dimensions";
 import { attachModelFuel } from "./classes/autos/modelFuel";
 import { dropImpossibleYears } from "./classes/autos/modelYears";
 import { dropImplausiblePrices, priceDropSummary } from "./classes/autos/priceSanity";
@@ -225,7 +226,7 @@ async function main(): Promise<void> {
     if (years.dropped.length)
       console.log(`[autos] años imposibles para el modelo: ${years.dropped.length} retirados (${years.dropped.slice(0, 10).map(c => `${c.key} ${c.year}`).join(" | ")})`);
     // The model's fuel goes first: it can put an electric car in its EV cohort (./classes/autos/modelFuel.ts).
-    const enriched = attachBodyType(attachFuelEconomy(attachReferences(attachModelFuel(years.kept), guide)));
+    const enriched = attachDimensions(attachBodyType(attachFuelEconomy(attachReferences(attachModelFuel(years.kept), guide))));
     // Un repuesto publicado en la categoría de autos tiene precio de repuesto, así que ninguna banda
     // de precios lo va a agarrar: se va por lo que dice ser (classes/autos/sources/common.ts).
     const parts = enriched.filter(listing => IS_A_PART.test(fold(listing.title).trim()));

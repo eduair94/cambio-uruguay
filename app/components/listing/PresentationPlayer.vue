@@ -27,6 +27,7 @@ import {
   type PresentationFormat,
 } from '~/utils/presentationCanvas'
 import { encodePresentation, canEncodeFast } from '~/utils/presentationExport'
+import { saveBlob } from '~/utils/download'
 import { imageFocus, type PhotoFocus } from '~/utils/presentationFocus'
 import { renderPresentationMusic } from '~/utils/presentationMusic'
 import type { PropertyInsight } from '~/utils/propertyInsight'
@@ -426,14 +427,7 @@ const canSharePoster = computed(() => {
 })
 
 function saveFile(file: File) {
-  const url = URL.createObjectURL(file)
-  const link = document.createElement('a')
-  link.href = url
-  link.download = file.name
-  document.body.appendChild(link)
-  link.click()
-  link.remove()
-  setTimeout(() => URL.revokeObjectURL(url), 10_000)
+  saveBlob(file, file.name)
 }
 
 function downloadPoster() {

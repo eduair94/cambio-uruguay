@@ -318,9 +318,9 @@ export function carPresentation(car: PublicCarListing, cohort: PublicCarMarketRo
           label: formatCarFuelEconomy(car.fuelEconomy)!,
           detail:
             car.fuelEconomy.basis === 'advert' ? 'Consumo según el aviso' : 'Consumo estimado',
-          narration: `Consume ${formatCarFuelEconomy(car.fuelEconomy)!
+          narration: `Hace ${formatCarFuelEconomy(car.fuelEconomy)!
             .replace('≈ ', 'unos ')
-            .replace(' L/100 km', ' litros cada cien kilómetros')}`,
+            .replace(' km/L', ' kilómetros por litro')}`,
         }
       : null,
     car.specs?.powerHp

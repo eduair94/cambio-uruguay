@@ -18,6 +18,7 @@ import type {
   PublicCarAdvisorSnapshot,
   PublicCarBody,
   PublicCarCatalogMeta,
+  PublicCarDimensions,
   PublicCarEquipment,
   PublicCarFuelEconomy,
   PublicCarListing,
@@ -88,6 +89,7 @@ export const carFichaProjection: Record<string, 0 | 1> = {
   ...carListingProjection,
   pictures: 1,
   specs: 1,
+  dimensions: 1,
 }
 
 const sourceOf = (value: unknown): PublicCarSource =>
@@ -133,6 +135,30 @@ function bodyOf(value: unknown): PublicCarBody | null {
   const type = CAR_BODY_TYPES.find(item => item === row.type)
   if (!type) return null
   return { type, basis: row.basis === 'model' ? 'model' : 'advert' }
+}
+
+const DIMENSION_BASES = ['advert', 'model_year', 'model'] as const
+
+/** Las medidas, rearmadas campo por campo y dentro del rango de un auto: sin largo o alto, nada. */
+function dimensionsOf(value: unknown): PublicCarDimensions | null {
+  if (!value || typeof value !== 'object') return null
+  const row = value as Record<string, unknown>
+  const within = (field: unknown, min: number, max: number): number | null => {
+    const number = optionalNumber(field)
+    return number !== null && number >= min && number <= max ? Math.round(number) : null
+  }
+  const lengthMm = within(row.lengthMm, 2000, 7000)
+  const heightMm = within(row.heightMm, 1000, 2600)
+  const basis = DIMENSION_BASES.find(item => item === row.basis)
+  if (lengthMm === null || heightMm === null || !basis) return null
+  return {
+    lengthMm,
+    heightMm,
+    widthMm: within(row.widthMm, 1000, 2600),
+    wheelbaseMm: within(row.wheelbaseMm, 1500, 4500),
+    basis,
+    sellers: optionalNumber(row.sellers),
+  }
 }
 
 const positiveNumber = (value: unknown): number | null =>
@@ -280,6 +306,7 @@ export function publicCarRow(row: Record<string, any>): PublicCarListing {
       : null,
     reference: referenceOf(row.reference),
     specs: specsOf(row.specs),
+    dimensions: dimensionsOf(row.dimensions),
     hasContact: row.hasContact === true,
   }
 }

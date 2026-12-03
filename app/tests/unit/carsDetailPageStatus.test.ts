@@ -9,6 +9,7 @@ import ts from 'typescript'
 import * as vue from 'vue'
 import { describe, expect, it, vi } from 'vitest'
 import * as cars from '../../utils/cars'
+import * as carConsumption from '../../utils/carConsumption'
 import * as carsRisk from '../../utils/carsRisk'
 import * as carsSpecs from '../../utils/carsSpecs'
 import type { PublicCarListing } from '../../utils/carsPublic'
@@ -106,6 +107,7 @@ async function setupPage(scenario: Scenario) {
           withAsyncContext: (getAwaitable: () => unknown) => [getAwaitable(), () => {}],
         },
         '~/utils/cars': cars,
+        '~/utils/carConsumption': carConsumption,
         '~/utils/carsRisk': carsRisk,
         '~/utils/carsSpecs': carsSpecs,
       }
@@ -117,6 +119,7 @@ async function setupPage(scenario: Scenario) {
     watch: vue.watch,
     useRoute: () => ({ params: { key: ADVERT }, path: event.path, query: {} }),
     useLocalePath: () => (path: string) => path,
+    useCarEconomyUnit: () => ({ unit: vue.ref('distance'), set: () => {} }),
     $fetch: fetchAdvert,
     // Lo mismo que hace `useAsyncData` de Nuxt con un handler que tira: el error queda en
     // `error.value`, nunca sale de setup (nuxt/dist/app/composables/asyncData.js).
