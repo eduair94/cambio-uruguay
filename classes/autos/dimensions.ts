@@ -43,6 +43,12 @@ export interface CarDimensions {
 
 /** Cuánto puede apartarse una ficha de la referencia de su generación (paragolpes, versiones). */
 export const DIMENSIONS_REFERENCE_TOLERANCE = 0.05;
+/**
+ * Un largo a menos de 5 % también es de otro auto si el ALTO tampoco es el suyo: la ficha del Tiggo 2
+ * es la del Tiggo 3 (4.390 x 1.705 mm contra 4.200 x 1.570). Medido sobre 21.113 avisos: 28 Tiggo 2 y
+ * un Clase E; sin el alto, 2,5 % es la diferencia entre dos paragolpes.
+ */
+export const DIMENSIONS_REFERENCE_BOTH = { length: 0.025, height: 0.08 };
 /** Al menos tres vendedores con ficha, y al menos ocho de cada diez con largos a 2,5 % entre sí. */
 export const DIMENSIONS_MIN_SELLERS = 3;
 export const DIMENSIONS_MIN_SHARE = 0.8;
@@ -165,12 +171,16 @@ export function attachDimensions<T extends CarListing>(listings: readonly T[]): 
 
   return listings.map((listing, index) => {
     const own = stated[index];
-    const reference = referenceDimensions(listing.marketSlug, listing.year, listing.body?.type);
+    const reference = referenceDimensions(listing.marketSlug, listing.year, listing.body?.type, listing.doors);
     const measured = own ?? inferred(listing)?.measures;
-    const offReference = (lengthMm: number): boolean => Math.abs(lengthMm - reference!.lengthMm) > reference!.lengthMm * DIMENSIONS_REFERENCE_TOLERANCE;
-    if (reference && (!measured || offReference(measured.lengthMm))) {
-      const sheet = statedDimensions(listing)?.lengthMm ?? null;
-      const statedLengthMm = sheet !== null && offReference(sheet) ? sheet : null;
+    const offReference = (sheet: Measures): boolean => {
+      const length = Math.abs(sheet.lengthMm / reference!.lengthMm - 1);
+      const height = Math.abs(sheet.heightMm / reference!.heightMm - 1);
+      return length > DIMENSIONS_REFERENCE_TOLERANCE || (length > DIMENSIONS_REFERENCE_BOTH.length && height > DIMENSIONS_REFERENCE_BOTH.height);
+    };
+    if (reference && (!measured || offReference(measured))) {
+      const sheet = statedDimensions(listing);
+      const statedLengthMm = sheet && offReference(sheet) ? sheet.lengthMm : null;
       return { ...listing, dimensions: { ...reference, basis: "reference" as const, sellers: null, statedLengthMm } };
     }
     if (own) return { ...listing, dimensions: { ...own, basis: "advert" as const, sellers: null } };

@@ -95,6 +95,11 @@ describe("the published table", () => {
     expect(referenceDimensions("chevrolet-sonic", 2013, "hatchback")?.lengthMm).toBe(4039);
     expect(referenceDimensions("chevrolet-sonic", 2026, "sedan")).toBeNull();
     expect(referenceDimensions("chevrolet-silverado", 2022, "pickup")?.lengthMm).toBe(5885);
+    expect(referenceDimensions("suzuki-grand-vitara", 2009, "suv", 5)?.lengthMm).toBe(4500);
+    expect(referenceDimensions("suzuki-grand-vitara", 2009, "suv", 3)?.lengthMm).toBe(3978);
+    expect(referenceDimensions("chery-tiggo-2", 2020, "suv", 5)?.lengthMm).toBe(4200);
+    // La S-10 del artículo es la de EE.UU.
+    expect(referenceDimensions("chevrolet-s10", 2009, "pickup")).toBeNull();
     expect(referenceDimensions("no-existe", 2020, "suv")).toBeNull();
   });
 });

@@ -98,6 +98,23 @@ describe("attachDimensions", () => {
     expect(attachDimensions([facebook(celerio)])[0]!.dimensions).toMatchObject({ lengthMm: 3600, basis: "reference" });
   });
 
+  it("drops a sheet whose length is close but whose height is another car's", () => {
+    const tiggo: Partial<CarListing> = { brand: "Chery", model: "Tiggo 2", marketSlug: "chery-tiggo-2", year: 2020 };
+    const [other, own] = attachDimensions([
+      car({ ...tiggo, detail: detail("4390 mm x 1705 mm x 1765 mm") }),
+      car({ ...tiggo, key: "ml-2", detail: detail("4390 mm x 1580 mm x 1765 mm") }),
+    ]);
+    expect(other!.dimensions).toMatchObject({ lengthMm: 4200, basis: "reference", statedLengthMm: 4390 });
+    // Con el alto del modelo, el mismo largo está dentro del margen: manda la ficha.
+    expect(own!.dimensions).toMatchObject({ lengthMm: 4390, basis: "advert" });
+  });
+
+  it("uses the three-door length when the advert declares three doors", () => {
+    const vitara: Partial<CarListing> = { brand: "Suzuki", model: "Grand Vitara", marketSlug: "suzuki-grand-vitara", year: 2009 };
+    const lengths = attachDimensions([facebook({ ...vitara, doors: 3 }), facebook({ ...vitara, doors: 5 }), facebook({ ...vitara, doors: null })]);
+    expect(lengths.map(item => item.dimensions?.lengthMm)).toEqual([3978, 4500, 4500]);
+  });
+
   it("drops a sheet that is another model's template, without a reference to say so", () => {
     const out = attachDimensions([...sheets(6, "3600 mm x 1560 mm x 1600 mm"), car({ key: "ml-raro", sellerId: "raro", detail: detail("4760 mm x 1740 mm x 1810 mm") })]);
     expect(out.at(-1)!.dimensions).toMatchObject({ lengthMm: 3600, basis: "model_year" });

@@ -14,8 +14,10 @@ import type { ReferenceMeasures } from "./infobox";
 /** Carrocería ("*" = cualquiera), desde, hasta, largo, ancho, alto, entre ejes, artículo. */
 export type ReferenceRow = readonly [CarBodyType | "*", number, number, number, number | null, number, number | null, string];
 
-export function referenceDimensions(marketSlug: string, year: number, body: CarBodyType | null | undefined): ReferenceMeasures | null {
-  const row = CAR_DIMENSION_REFERENCE[marketSlug]?.find(item => item[0] === (body ?? "*") && item[1] <= year && year <= item[2]);
+/** `doors`: el modelo que se vende en dos largos según las puertas tiene filas propias ("modelo/3"). */
+export function referenceDimensions(marketSlug: string, year: number, body: CarBodyType | null | undefined, doors?: number | null): ReferenceMeasures | null {
+  const rows = CAR_DIMENSION_REFERENCE[`${marketSlug}/${doors}`] ?? CAR_DIMENSION_REFERENCE[marketSlug];
+  const row = rows?.find(item => item[0] === (body ?? "*") && item[1] <= year && year <= item[2]);
   if (!row) return null;
   const [, , , lengthMm, widthMm, heightMm, wheelbaseMm, article] = row;
   return { lengthMm, widthMm, heightMm, wheelbaseMm, article };
