@@ -87,8 +87,8 @@ export function originListTitle(count: number, hasZone: boolean): string {
 
 /**
  * Las opciones del buscador: las casas que llegan a la zona y, al final, las que la persona ya tenía
- * guardadas y hoy no llegan. Sin éstas el campo mostraba su id crudo, y no se podían quitar sabiendo
- * cuáles eran.
+ * guardadas y hoy no llegan o ya no publican. Sin éstas el campo mostraba su id crudo, y no se podían
+ * quitar sabiendo cuáles eran.
  */
 export function originPickerItems(
   options: readonly OriginOption[],
@@ -100,11 +100,12 @@ export function originPickerItems(
     ...options.map(o => ({ value: o.origin, title: o.name, reach: originReachLabel(o) })),
     ...saved
       .filter(origin => !reachable.has(origin))
-      .map(origin => ({
-        value: origin,
-        title: names[origin] || origin,
-        reach: 'Hoy no llega a tu zona',
-      })),
+      .map(origin =>
+        // Sin nombre, la casa dejó de publicar o cambió de clave: un rótulo y no la clave interna.
+        names[origin]
+          ? { value: origin, title: names[origin]!, reach: 'Hoy no llega a tu zona' }
+          : { value: origin, title: 'Casa que ya no publica', reach: 'Podés quitarla de tu lista' }
+      ),
   ]
 }
 

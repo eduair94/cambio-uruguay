@@ -334,11 +334,11 @@ describe('originPickerItems', () => {
     ])
   })
 
-  it('keeps a saved house that no longer reaches the zone, with its name', () => {
+  it('keeps a saved house that no longer reaches the zone, with a readable name', () => {
     const items = originPickerItems(options, ['nelson', 'vieja'], { nelson: 'Cambio Nelson' })
     expect(items.slice(-2)).toEqual([
       { value: 'nelson', title: 'Cambio Nelson', reach: 'Hoy no llega a tu zona' },
-      { value: 'vieja', title: 'vieja', reach: 'Hoy no llega a tu zona' },
+      { value: 'vieja', title: 'Casa que ya no publica', reach: 'Podés quitarla de tu lista' },
     ])
   })
 })
