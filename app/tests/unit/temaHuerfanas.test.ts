@@ -446,14 +446,8 @@ describe('ninguna página de lectura queda fuera de todos los temas', () => {
  * (`npx vitest run tests/unit/temaIndex.test.ts -u`). El vínculo queda recíproco solo.
  */
 const GUIAS_SIN_TEMA = [
-  'cajeros-automaticos-uruguay-turistas',
-  'criptomonedas-regulacion-impuestos-uruguay',
-  'devolucion-iva-turistas-uruguay',
-  'dolar-cripto-usdt-uruguay',
-  'precio-del-oro-en-uruguay',
+  // Comentario adentro a propósito: `parseStringList` exige que el cierre abra su propia línea.
   'propinas-en-uruguay',
-  'proyeccion-dolar-uruguay-se-puede-predecir',
-  'tipo-de-cambio-fiscal-dgi-uruguay',
 ]
 
 /**
@@ -698,8 +692,12 @@ const GUIAS_SIN_TEMA = [
  * tema natural es `economia-y-mercado-uruguay` y eso es otra fila y otro día.
  *
  * Sólo puede bajar: subirlo es publicar una guía huérfana.
+ *
+ * 11 → 1 el 2026-12-03: se integran juntas las diez guías que cuatro corridas diarias habían ubicado
+ * (#450, #480, #546, #566) y que quedaron en borradores sin mergear. El motivo de cada tema está en
+ * la fila del libro de cambios que le toca.
  */
-const DEUDA_MAXIMA_GUIAS = 8
+const DEUDA_MAXIMA_GUIAS = 1
 
 describe('ninguna guía queda fuera de todos los temas', () => {
   const sinTema = guides
