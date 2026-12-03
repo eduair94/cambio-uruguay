@@ -1023,8 +1023,9 @@ precio (`insuranceFuel`; hacen falta 15 avisos y 5 vendedores). Si el intervalo 
 factor es 1. Medido el 2026-12-03: híbridos 18 avisos de 8 vendedores, **lo mismo que uno a nafta**; eléctricos
 21 avisos de 9 vendedores, **11 % menos**, que calza con el 15 % que les descuenta el BSE. Un aviso cuenta como
 eléctrico sólo si lo dice su título o si el modelo se vende mayormente eléctrico (`insuranceFuelOf`): hay
-automotoras que marcan «eléctrico» en un Compass 2014. El aviso del directorio al filtrar híbridos escribe
-estas cifras a mano: actualizarlo si el factor cambia (lo imprime la corrida, «por combustible»).
+automotoras que marcan «eléctrico» en un Compass 2014. La primera corrida real dio 8 %
+(el precio de algunos avisos cambió de franja). El aviso del directorio al filtrar híbridos se arma con el dato
+vivo (`insuranceFuel` en `/api/cars`); la corrida lo imprime como «por combustible».
 
 **El costo mensual se precalcula** (`classes/autos/ownership.ts`): nueve cifras por aviso, tres kilometrajes
 (8.000, 12.000 y 20.000) por tres coberturas, en `carcatalog.ownership.monthly`. Es `carOwnershipCosts` del
@@ -1033,8 +1034,8 @@ Por eso el catálogo se arma DESPUÉS del asesor, de donde salen el consumo y lo
 precios de ANCAP, `monthly` es null y el aviso sale igual.
 
 **Dónde se ve:** filtros `costMax`, `patenteMax`, `costKm` y `cover`, órdenes `cost_asc` y `patente_asc`, el
-botón «Ver desglose» de cada tarjeta y de la vista rápida (`<CarsMonthlyCost>` abre `<CarsCostPanel>`, que pide la
-ficha y usa sus mismos renglones; «Usar en la lista» pasa ese seguro y esos km a los filtros), el bloque «Cuánto cuesta tener este…» debajo del
+botón «Ver desglose» de cada tarjeta y de la vista rápida (`<CarsMonthlyCost>` abre `<CarsCostPanel>`, que pide
+`/api/cars/costos/<aviso>` —los `costs` de la ficha, sin sus pares— y usa sus mismos renglones; «Usar en la lista» pasa ese seguro y esos km a los filtros), el bloque «Cuánto cuesta tener este…» debajo del
 precio en la ficha (`<CarsOwnershipCosts>`, sobre el `<VehiclesCostBreakdown>` del tasador), la tabla de
 patente por año en la página del modelo y la calculadora de patente cuando estima por modelo.
 

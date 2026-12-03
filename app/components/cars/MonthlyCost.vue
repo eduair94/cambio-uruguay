@@ -17,6 +17,7 @@
       aria-haspopup="dialog"
       :aria-expanded="open"
       data-testid="car-cost-open"
+      @pointerenter.once="loadPanel"
       @click="toggle"
     >
       <span class="car-cost__content">
@@ -37,7 +38,7 @@
       <span class="car-cost__note">({{ carPatenteShortSource(car.ownership.patente) }})</span>
     </p>
 
-    <LazyCarsCostPanel
+    <CostPanel
       v-if="used"
       v-model="open"
       :car="car"
@@ -78,6 +79,10 @@ const trigger = ref<ComponentPublicInstance | null>(null)
 const open = ref(false)
 const used = ref(false)
 const monthly = computed(() => carMonthlyCost(props.car.ownership, props.preference))
+
+/** El mouse que se acerca o el dedo que toca ya piden el panel: el clic lo encuentra listo. */
+const loadPanel = () => import('~/components/cars/CostPanel.vue')
+const CostPanel = defineAsyncComponent(loadPanel)
 
 async function toggle() {
   if (!used.value) {

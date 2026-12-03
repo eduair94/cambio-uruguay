@@ -1,6 +1,6 @@
 <!--
   El desglose que abre el costo de una tarjeta: con qué seguro, cuántos kilómetros y de qué está hecha la
-  cifra. Los renglones son los de la ficha (`carCostItems` sobre `/api/cars/ficha/<aviso>`), así que las dos
+  cifra. Los renglones son los de la ficha (`carCostItems` sobre los `costs` de `/api/cars/costos/<aviso>`), así que las dos
   pantallas no pueden decir otra cosa; mientras llegan se ve el total, que ya vino con la lista.
 -->
 <template>
@@ -91,7 +91,7 @@ import {
   type CarCostKm,
   type CarCostPreference,
 } from '~/utils/carOwnership'
-import { carPath, type CarDetailResponse } from '~/utils/cars'
+import { carPath } from '~/utils/cars'
 import type { PublicCarListing } from '~/utils/carsPublic'
 import {
   carCostItems,
@@ -139,11 +139,11 @@ watch(
 const costs = ref<CarInsightCosts | null>(null)
 const loading = ref(true)
 onMounted(async () => {
-  costs.value = await $fetch<CarDetailResponse>(
-    `/api/cars/ficha/${encodeURIComponent(props.car.key)}`,
+  costs.value = await $fetch<{ costs: CarInsightCosts | null }>(
+    `/api/cars/costos/${encodeURIComponent(props.car.key)}`,
     { retry: 0 }
   )
-    .then(response => response.insight?.costs ?? null)
+    .then(response => response.costs)
     .catch(() => null)
   loading.value = false
 })

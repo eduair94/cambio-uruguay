@@ -9,6 +9,7 @@ import type {
   PublicCarCover,
   PublicCarFuel,
   PublicCarInsuranceBand,
+  PublicCarInsuranceFuel,
   PublicCarMarketSnapshot,
   PublicCarMonthlyKey,
   PublicCarOwnership,
@@ -133,17 +134,25 @@ export function carInsuranceBand(
   }
 }
 
-/** «18 avisos uruguayos de híbridos declaran lo mismo que uno a nafta de este precio», o null sin muestra. */
+/** «18 avisos uruguayos de híbridos, de 8 vendedores, declaran lo mismo». */
+export function carInsuranceFuelClaim(
+  own: PublicCarInsuranceFuel,
+  fuel: 'hibrido' | 'electrico'
+): string {
+  const gap = Math.round(Math.abs(own.factor - 1) * 100)
+  return `${own.adverts} avisos uruguayos de ${fuel === 'electrico' ? 'eléctricos' : 'híbridos'}, de ${own.sellers} vendedores, declaran ${
+    gap ? `${gap} % ${own.factor > 1 ? 'más' : 'menos'}` : 'lo mismo'
+  }`
+}
+
+/** Lo mismo como frase suelta, para un auto; null si su combustible no tiene muestra. */
 export function carInsuranceFuelNote(
   band: PublicCarInsuranceBand | null | undefined,
   fuel: PublicCarFuel
 ): string | null {
-  if (!band?.fuel) return null
-  const { factor, adverts, sellers } = band.fuel
-  const gap = Math.round(Math.abs(factor - 1) * 100)
-  return `${adverts} avisos uruguayos de ${fuel === 'electrico' ? 'eléctricos' : 'híbridos'}, de ${sellers} vendedores, declaran ${
-    gap ? `${gap} % ${factor > 1 ? 'más' : 'menos'}` : 'lo mismo'
-  } que uno a nafta de este precio.`
+  return band?.fuel && (fuel === 'hibrido' || fuel === 'electrico')
+    ? `${carInsuranceFuelClaim(band.fuel, fuel)} que uno a nafta de este precio.`
+    : null
 }
 
 const BASES: readonly PublicCarPatenteBasis[] = ['advert', 'model_year', 'model', 'price', 'band']
