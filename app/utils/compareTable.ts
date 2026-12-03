@@ -66,7 +66,7 @@ export function bestCompareIndexes(
   values: ReadonlyArray<number | null>,
   prefer: 'min' | 'max'
 ): number[] {
-  if (values.length < 2 || values.some(value => value === null)) return []
+  if (values.length < 2 || values.includes(null)) return []
   const known = values as readonly number[]
   const best = prefer === 'min' ? Math.min(...known) : Math.max(...known)
   const indexes = known.flatMap((value, index) => (value === best ? [index] : []))
