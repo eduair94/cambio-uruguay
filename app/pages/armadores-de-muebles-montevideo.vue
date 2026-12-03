@@ -483,14 +483,19 @@ const resultsLabel = computed(
 )
 
 const ordenItems = computed(() => [
-  { title: state.zona ? 'Más cerca primero' : 'Con precio primero', value: 'zona' },
+  {
+    title: state.zona ? 'Más cerca primero' : 'Con precio primero',
+    short: state.zona ? 'Más cerca' : 'Con precio',
+    value: 'zona',
+  },
   {
     title: state.mueble
       ? `Precio de ${muebleOne.value}, menor primero`
       : 'Precio más bajo publicado',
+    short: 'Más barato',
     value: 'precio-asc',
   },
-  { title: 'Más reseñas en Google', value: 'resenas' },
+  { title: 'Más reseñas en Google', short: 'Más reseñas', value: 'resenas' },
 ])
 
 const activeKeys = computed(() => Object.keys(armadoresQueryFromState(state)))

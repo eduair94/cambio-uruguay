@@ -3,7 +3,8 @@
        vez. Filtran en el acto y sólo avisan qué cambió; el estado es de la página. -->
   <VTextField
     :model-value="state.q"
-    label="Buscar (nombre, barrio, mueble)"
+    label="Buscar"
+    placeholder="Nombre, barrio o mueble"
     prepend-inner-icon="mdi-magnify"
     clearable
     hide-details

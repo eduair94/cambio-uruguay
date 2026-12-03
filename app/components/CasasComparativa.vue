@@ -428,7 +428,7 @@
               <span v-if="r.googleRating != null" class="text-caption text-grey">
                 {{ r.googleRating.toFixed(1) }}★ ({{ r.googleReviewCount }})
               </span>
-              <VChip v-if="r.founded" size="x-small" variant="tonal" color="secondary">
+              <VChip v-if="r.founded" size="x-small" variant="tonal">
                 {{ c.foundedLabel }} {{ r.founded }}
               </VChip>
             </div>
