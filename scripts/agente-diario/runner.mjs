@@ -13,6 +13,7 @@
 // eso no se acumulan.
 import { execFile, spawn } from "node:child_process";
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
@@ -32,6 +33,8 @@ const HOUR = 3600_000;
 const CLAUDE_TIMEOUT_MS = 3 * HOUR;
 const SETTLE_TIMEOUT_MS = 3 * HOUR;
 const DEPLOY_TIMEOUT_MS = HOUR;
+const MIN_FREE_GB = 3;
+const ROOM_TIMEOUT_MS = 3 * HOUR;
 
 const arg = (name) => process.argv.find((a) => a.startsWith(`--${name}=`))?.split("=")[1];
 const DRY = process.argv.includes("--dry-run");
@@ -364,6 +367,17 @@ async function daily() {
   return finishPr(number, pr.routes, result.sessionId);
 }
 
+/** El mini PC lo comparten las sesiones del dueño: sin memoria libre la suite falla por tiempo. */
+async function waitForRoom() {
+  const deadline = Date.now() + ROOM_TIMEOUT_MS;
+  const freeGb = () => os.freemem() / 2 ** 30;
+  while (freeGb() < MIN_FREE_GB) {
+    if (Date.now() > deadline) throw new Error(`el mini PC siguió con menos de ${MIN_FREE_GB} GB libres durante tres horas`);
+    log(`esperando lugar: ${freeGb().toFixed(1)} GB libres`);
+    await sleep(10 * 60_000);
+  }
+}
+
 /** Dos horarios y una corrida que puede durar horas: la segunda cede, no compite por el checkout. */
 function acquireLock() {
   const pid = Number(readIf(LOCK));
@@ -386,6 +400,7 @@ if (!acquireLock()) {
 try {
   const missing = ["GH_TOKEN", "CLAUDE_CODE_OAUTH_TOKEN"].filter((name) => !secrets[name]);
   if (!DRY && missing.length) throw new Error(`faltan credenciales en agente.env: ${missing.join(", ")}`);
+  await waitForRoom();
   if (!DRY) await drain();
   if (!DRAIN_ONLY) await daily();
 } catch (error) {
