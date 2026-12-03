@@ -134,7 +134,9 @@ async function dependenciesReady() {
 /** `npm install` pasa de diez minutos cuando la máquina está ocupada: es un paso aparte, en segundo plano. */
 async function install() {
   const { done } = await dependenciesReady();
-  await shell("npm install --no-audit --no-fund");
+  // npm 12 rechaza por defecto los paquetes que no vienen del registro, y ine-uruguay-mcp toma xlsx de
+  // cdn.sheetjs.com, que es donde SheetJS lo publica.
+  await shell("npm install --allow-remote=all --no-audit --no-fund");
   await shell("npm install --force --no-audit --no-fund", path.join(REPO_DIR, "app"));
   // npm reescribe el lockfile del app: sin esto el agente arranca con un cambio que no es suyo.
   await git("checkout", "--", "package.json", "app/package.json", "app/package-lock.json");
