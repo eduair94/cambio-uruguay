@@ -170,6 +170,7 @@
                   <VBtnToggle
                     v-model="chartType"
                     mandatory
+                    density="default"
                     color="primary"
                     role="group"
                     :aria-label="tx('chartType')"
