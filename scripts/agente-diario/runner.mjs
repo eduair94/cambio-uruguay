@@ -100,7 +100,7 @@ const push = (branch) =>
   );
 
 /** npm es un .cmd en Windows y necesita shell: sólo líneas fijas, nunca texto que venga del agente. */
-const shell = (command, cwd = REPO_DIR) => run(command, { cwd, shell: true, maxBuffer: 1e8, timeout: HOUR / 2 });
+const shell = (command, cwd = REPO_DIR) => run(command, { cwd, shell: true, maxBuffer: 1e8, timeout: HOUR });
 
 async function syncTo(ref) {
   await withNetwork(() => git("fetch", "--prune", "origin"));
