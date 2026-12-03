@@ -1,6 +1,6 @@
 <template>
   <!-- El mismo panel que autos y motos (columna en escritorio, cajón en el celular, "Ver N avisos"). -->
-  <CarsFilterPanel
+  <DirectoryFilterPanel
     :mobile="mobile"
     :open="open"
     :total="total"
@@ -254,7 +254,7 @@
         </p>
       </div>
     </CollapsibleSection>
-  </CarsFilterPanel>
+  </DirectoryFilterPanel>
 </template>
 
 <script setup lang="ts">

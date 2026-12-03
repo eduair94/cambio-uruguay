@@ -149,7 +149,7 @@ function mountFilters(initial: CarsQuery, translation: TranslationState = null) 
         onApply: (next: CarsQuery) => applied.push(next),
       }),
   })
-  app.component('CarsFilterPanel', panel)
+  app.component('DirectoryFilterPanel', panel)
   app.component('CollapsibleSection', collapsible)
   for (const name of ['VSelect', 'VTextField', 'VCheckbox']) app.component(name, field)
   app.config.warnHandler = () => {}

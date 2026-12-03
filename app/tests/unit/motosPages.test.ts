@@ -141,7 +141,7 @@ describe('index.vue: el directorio', () => {
     expect(template).toContain('<CarsSidebarLayout')
     expect(template).toContain('<MotosFilters')
     expect(template).toContain('mobile')
-    expect(template).toContain('<CarsToolbar')
+    expect(template).toContain('<DirectoryToolbar')
     expect(template).toContain('<CarsActiveFilters')
     expect(template).toContain('<FeedEdge')
     expect(indexSrc).toContain('definePageMeta({ wide: true })')
