@@ -1,6 +1,7 @@
 import moment from "moment-timezone";
 import { CambioObj } from "../interfaces/Cambio";
 import BCU_Details from "./bcu_details";
+import { evolutionStatistics } from "./evolution_stats";
 import { currentFrozenMarks, markFrozen } from "./frozen_marks";
 import { Cambio } from "./cambio";
 import { origins } from "./origins";
@@ -303,37 +304,14 @@ class CambioInfo extends Cambio {
       name: entry.name,
     }));
 
-    // Calculate some basic statistics
-    const buyRates = historicalData.map((entry) => entry.buy).filter((rate) => rate > 0);
-    const sellRates = historicalData.map((entry) => entry.sell).filter((rate) => rate > 0);
-
+    // De una sola serie: la consulta sin tipo trae todos los precios de la casa intercalados.
     const statistics = {
-      totalDataPoints: historicalData.length,
+      ...evolutionStatistics(evolution),
       dateRange: {
         start: startDate,
         end: endDate,
         periodMonths,
       },
-      buy:
-        buyRates.length > 0
-          ? {
-              min: Math.min(...buyRates),
-              max: Math.max(...buyRates),
-              avg: buyRates.reduce((sum, rate) => sum + rate, 0) / buyRates.length,
-              current: buyRates[buyRates.length - 1] || null,
-              change: buyRates.length > 1 ? ((buyRates[buyRates.length - 1] - buyRates[0]) / buyRates[0]) * 100 : 0,
-            }
-          : null,
-      sell:
-        sellRates.length > 0
-          ? {
-              min: Math.min(...sellRates),
-              max: Math.max(...sellRates),
-              avg: sellRates.reduce((sum, rate) => sum + rate, 0) / sellRates.length,
-              current: sellRates[sellRates.length - 1] || null,
-              change: sellRates.length > 1 ? ((sellRates[sellRates.length - 1] - sellRates[0]) / sellRates[0]) * 100 : 0,
-            }
-          : null,
     };
 
     const bcu_details = new BCU_Details();

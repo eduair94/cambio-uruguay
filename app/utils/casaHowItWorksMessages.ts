@@ -154,6 +154,7 @@ const es = {
   links: {
     website: 'Sitio oficial',
     bcu: 'Ficha en el BCU',
+    maps: 'Ubicación en el mapa',
     documents: 'Qué documentos llevar para cambiar',
     compare: 'Comparar este precio con el resto del mercado',
     sources: 'Fuentes y comparación con las demás casas',
@@ -301,6 +302,7 @@ const en: typeof es = {
   links: {
     website: 'Official site',
     bcu: 'Central Bank (BCU) record',
+    maps: 'Location on the map',
     documents: 'Which documents to bring to exchange money',
     compare: 'Compare this rate with the rest of the market',
     sources: 'Sources and comparison with the other houses',
@@ -448,6 +450,7 @@ const pt: typeof es = {
   links: {
     website: 'Site oficial',
     bcu: 'Registro no BCU',
+    maps: 'Localização no mapa',
     documents: 'Que documentos levar para trocar',
     compare: 'Comparar este preço com o resto do mercado',
     sources: 'Fontes e comparação com as demais casas',

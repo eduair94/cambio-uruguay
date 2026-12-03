@@ -1,0 +1,43 @@
+/* Lo que comparten «Cómo cambiar en <casa>» (HowItWorks.vue) y «Dónde ir» (Branches.vue). Cada uno
+   lo importa `scoped`. */
+
+/* El reset va en la capa de resets del sitio: una regla sin capa le gana a las utilidades de
+   Vuetify (`mt-*`, `mb-*`) sin importar la especificidad. Y con `:where()`, para que no pese más
+   que las clases de abajo y les borre el margen que declaran. */
+@layer vuetify-overrides.cu-reset {
+  :where(.chw, .chw-part) :where(p, h2, h3, h4, ul, ol, dl, dd) {
+    margin: 0;
+  }
+}
+
+.chw__subtitle {
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.5;
+}
+.chw__text,
+.chw__note {
+  margin-top: 12px;
+  max-width: 72ch;
+  line-height: 1.5;
+}
+.chw__note {
+  font-size: 0.875rem;
+  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
+}
+.chw__link {
+  color: rgb(var(--v-theme-link));
+  font-weight: 600;
+  text-decoration: none;
+}
+.chw__link:hover {
+  text-decoration: var(--cu-link-hover, underline);
+}
+/* Enlaces sueltos: alto de toque de 44px. */
+.chw__action {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 44px;
+  font-size: 0.875rem;
+}
