@@ -2,6 +2,7 @@
 <template>
   <PropertyCard
     class="sale-card"
+    :layout="layout"
     :data-sale-key="property.key"
     :title="property.title"
     :to="localePath(propertySalePath(property.key))"
@@ -93,8 +94,10 @@ const props = withDefaults(
     compared?: boolean
     /** La foto abre el visor de quien la contiene; sin él, la foto también lleva a la ficha. */
     preview?: boolean
+    /** Desde 960 px: `tile` (foto arriba, para grillas) o `row` (foto a la izquierda). */
+    layout?: 'tile' | 'row'
   }>(),
-  { areaBasis: 'built', compareable: false, compared: false, preview: false }
+  { areaBasis: 'built', compareable: false, compared: false, preview: false, layout: 'tile' }
 )
 const emit = defineEmits<{ compare: [key: string]; preview: [PropertyPreviewRequest] }>()
 const { t, locale } = useI18n({ useScope: 'local', messages: propertySalesMessages })

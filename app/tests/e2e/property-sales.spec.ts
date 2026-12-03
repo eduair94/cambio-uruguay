@@ -298,6 +298,36 @@ for (const width of [320, 390])
     ).toBeTruthy()
     await page.screenshot({ path: `../.sdd-property-sales-mobile-${width}.png`, fullPage: false })
   })
+// The map panel takes the shared property card (components/property/Card.vue): a row with the photo
+// on the left both on the phone and, below 1200 px, under the map. Until 2026-12-03 the panel kept
+// its own `.sale-card` grid rules, which beat the card's layout.
+for (const width of [390, 1100])
+  test(`map panel card at ${width}px is a row, photo beside the facts`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 })
+    await setup(page, width < 960 ? 'dark' : 'light')
+    if (width < 960) await page.getByTestId('sale-view-trigger').click()
+    else await page.getByRole('button', { name: 'Mapa', exact: true }).click()
+    await page.locator('.casa-pin, .marker-cluster').first().waitFor({ state: 'visible' })
+    if (await page.locator('.marker-cluster').count())
+      await page.locator('.marker-cluster').first().click()
+    await page
+      .getByRole('button', {
+        name: 'U$S 150.000 · Apartamento de prueba 1 con terraza en Cordón',
+        exact: true,
+      })
+      .click()
+    const card = page.locator('.sale-map__panel .sale-card')
+    await expect(card).toBeVisible()
+    await card.scrollIntoViewIfNeeded()
+    const photo = (await card.locator('.property-card__photo').boundingBox())!
+    const main = (await card.locator('.property-card__main').boundingBox())!
+    expect(photo.x + photo.width).toBeLessThanOrEqual(main.x)
+    expect(Math.abs(photo.y - main.y)).toBeLessThan(24)
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)
+    ).toBeTruthy()
+    await page.screenshot({ path: test.info().outputPath(`sale-map-card-${width}.png`) })
+  })
 test('desktop saved comparison, source costs, map point and zone navigation', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1000 })
   await setup(page, 'light')
