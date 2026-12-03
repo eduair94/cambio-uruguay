@@ -45,7 +45,7 @@
         </VCol>
       </VRow>
 
-      <div class="d-flex flex-wrap ga-2 mt-3">
+      <div class="d-flex flex-wrap ga-2 mt-3 cu-actions">
         <VBtn :to="mapLink" color="primary" size="small">
           <VIcon start size="small">mdi-map-marker-radius-outline</VIcon>
           Ver el rubro en el mapa

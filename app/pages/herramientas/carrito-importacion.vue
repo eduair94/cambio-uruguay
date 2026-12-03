@@ -32,9 +32,9 @@
               <VBtn
                 v-if="store.items.length"
                 variant="text"
-                color="error"
-                size="small"
-                @click="store.clear()"
+                color="danger-ink"
+                prepend-icon="mdi-trash-can-outline"
+                @click="clearCart"
               >
                 {{ t('importCart.clear') }}
               </VBtn>
@@ -59,7 +59,7 @@
               v-for="line in result.lines"
               :key="line.item.id"
               :line="line"
-              @remove="store.removeItem"
+              @remove="removeLine"
               @qty="onQty"
             />
           </div>
@@ -209,6 +209,7 @@
       <ClientOnly>
         <AdSlot placement="after-tool" />
       </ClientOnly>
+      <UndoSnackbar :undo="undo" testid="cart-undo" />
     </VContainer>
   </div>
 </template>
@@ -223,6 +224,19 @@ import { useAuthStore } from '~/stores/auth'
 const { t, locale } = useI18n()
 const localePath = useLocalePath()
 const store = useImportCartStore()
+const undo = useUndo()
+function offerUndo(text: string) {
+  const before = [...store.items]
+  undo.offer({ text, undo: () => (store.items = before) })
+}
+function removeLine(id: string) {
+  offerUndo(t('importCart.lineRemoved'))
+  store.removeItem(id)
+}
+function clearCart() {
+  offerUndo(t('importCart.cleared'))
+  store.clear()
+}
 const auth = useAuthStore()
 const { bestSell } = useExchangeRates()
 

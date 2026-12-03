@@ -22,7 +22,7 @@
         </VCol>
       </VRow>
 
-      <div class="d-flex flex-wrap ga-2 mt-4">
+      <div class="d-flex flex-wrap ga-2 mt-4 cu-actions">
         <VBtn color="primary" variant="flat" size="small" href="#apoyos">
           Qué te corresponde del Estado
         </VBtn>
@@ -793,39 +793,25 @@
     <!-- ── 8. Relacionadas ───────────────────────────────────────────────── -->
     <section class="mb-12">
       <h2 class="text-h6 font-weight-bold mb-3">Seguir por acá</h2>
-      <div class="d-flex flex-wrap ga-2">
-        <VBtn :to="localePath('/cuanto-me-tienen-que-pagar-uruguay')" variant="tonal" size="small">
+      <RowList>
+        <RowItem :to="localePath('/cuanto-me-tienen-que-pagar-uruguay')">
           Cuál es tu mínimo real (el laudo)
-        </VBtn>
-        <VBtn
-          :to="localePath('/herramientas/calculadora-sueldo-liquido')"
-          variant="tonal"
-          size="small"
-        >
+        </RowItem>
+        <RowItem :to="localePath('/herramientas/calculadora-sueldo-liquido')">
           Calculadora de sueldo líquido
-        </VBtn>
-        <VBtn :to="localePath('/herramientas/costo-de-vida')" variant="tonal" size="small">
-          Cuánto cuesta vivir acá
-        </VBtn>
-        <VBtn :to="localePath('/salud-financiera')" variant="tonal" size="small">
-          Salud financiera
-        </VBtn>
-        <VBtn :to="localePath('/descuentos-con-tarjeta-uruguay')" variant="tonal" size="small">
+        </RowItem>
+        <RowItem :to="localePath('/herramientas/costo-de-vida')"> Cuánto cuesta vivir acá </RowItem>
+        <RowItem :to="localePath('/salud-financiera')"> Salud financiera </RowItem>
+        <RowItem :to="localePath('/descuentos-con-tarjeta-uruguay')">
           Descuentos con tarjeta, por banco y por día
-        </VBtn>
-        <VBtn :to="localePath('/apps-de-beneficios-uruguay')" variant="tonal" size="small">
+        </RowItem>
+        <RowItem :to="localePath('/apps-de-beneficios-uruguay')">
           Programas de beneficios del comercio
-        </VBtn>
-        <VBtn :to="localePath('/saldar-deudas-uruguay')" variant="tonal" size="small">
-          Si además tenés deudas
-        </VBtn>
-        <VBtn :to="localePath('/salir-del-clearing')" variant="tonal" size="small">
-          Salir del Clearing
-        </VBtn>
-        <VBtn :to="localePath('/alquilar-en-uruguay')" variant="tonal" size="small">
-          Alquilar: garantías y costos
-        </VBtn>
-      </div>
+        </RowItem>
+        <RowItem :to="localePath('/saldar-deudas-uruguay')"> Si además tenés deudas </RowItem>
+        <RowItem :to="localePath('/salir-del-clearing')"> Salir del Clearing </RowItem>
+        <RowItem :to="localePath('/alquilar-en-uruguay')"> Alquilar: garantías y costos </RowItem>
+      </RowList>
     </section>
 
     <!-- En video: un creador uruguayo que contesta lo mismo (utils/creatorVideos.ts) -->

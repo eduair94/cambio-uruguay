@@ -234,7 +234,7 @@
         Simulá el interés compuesto de un plazo o convertí tu dinero a la moneda que necesitás con
         nuestras herramientas.
       </p>
-      <div class="d-flex justify-center flex-wrap ga-3">
+      <div class="d-flex justify-center flex-wrap ga-3 cu-actions">
         <VBtn
           :to="localePath('/herramientas/calculadora-plazo-fijo')"
           color="primary"

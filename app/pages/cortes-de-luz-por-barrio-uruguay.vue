@@ -169,13 +169,11 @@
         caso por caso: se descuentan de la factura cuando el agrupamiento incumple. Eso está
         explicado en la página de la factura.
       </p>
-      <div class="d-flex flex-wrap ga-3">
-        <VBtn to="/factura-de-ute-uruguay" color="primary" variant="flat">
-          Cómo se arma la factura de UTE
-        </VBtn>
-        <VBtn to="/a-quien-le-reclamo-uruguay" variant="outlined">A quién le reclamo</VBtn>
-        <VBtn to="/barrios-alquileres-uruguay" variant="text">Comparar barrios para alquilar</VBtn>
-      </div>
+      <RowList>
+        <RowItem to="/factura-de-ute-uruguay"> Cómo se arma la factura de UTE </RowItem>
+        <RowItem to="/a-quien-le-reclamo-uruguay">A quién le reclamo</RowItem>
+        <RowItem to="/barrios-alquileres-uruguay">Comparar barrios para alquilar</RowItem>
+      </RowList>
     </section>
 
     <section id="fuentes">

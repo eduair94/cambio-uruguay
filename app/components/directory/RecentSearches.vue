@@ -5,12 +5,12 @@
     primera es la última que hizo. Ver utils/recentSearches.ts.
 
     Plegada: una línea sobre los resultados. Abierta: una fila por búsqueda con su texto ENTERO
-    (cortado, dos búsquedas distintas se leían iguales), una cruz para sacar ésa y «Borrar todo» al
+    (cortado, dos búsquedas distintas se leían iguales), un tacho para borrar ésa y «Borrar todo» al
     final. Todo borrado se puede deshacer. Hasta el 2026-12-03 era una tira de tarjetas que se
     deslizaba de costado y sólo se podía borrar entera.
   -->
   <section
-    v-if="items.length || undoOpen"
+    v-if="items.length || undo.open.value"
     class="recent-searches"
     :class="{ 'recent-searches--empty': !items.length }"
     :aria-label="t('title')"
@@ -38,12 +38,9 @@
               </span>
             </span>
           </VBtn>
-          <VBtn
-            variant="text"
-            icon="mdi-close"
+          <RemoveBtn
             class="recent-searches__remove"
-            :aria-label="t('remove', { label: item.label })"
-            :title="t('removeShort')"
+            :label="t('remove', { label: item.label })"
             data-testid="recent-search-remove"
             @click="remove(index)"
           />
@@ -51,7 +48,7 @@
       </ul>
       <VBtn
         variant="text"
-        color="link"
+        color="danger-ink"
         class="recent-searches__clear"
         data-testid="recent-searches-clear"
         @click="clear"
@@ -60,17 +57,12 @@
       </VBtn>
     </CollapsibleSection>
 
-    <VSnackbar v-model="undoOpen" :timeout="6000" location="bottom">
-      {{ undoText }}
-      <template #actions>
-        <VBtn variant="text" data-testid="recent-searches-undo" @click="undo">{{ t('undo') }}</VBtn>
-      </template>
-    </VSnackbar>
+    <UndoSnackbar :undo="undo" testid="recent-searches-undo" />
   </section>
 </template>
 
 <script setup lang="ts">
-import { recentSearchKey, recentSearchWhen, type RecentSearch } from '~/utils/recentSearches'
+import { recentSearchKey, recentSearchWhen } from '~/utils/recentSearches'
 
 const props = defineProps<{
   /** Lo que devuelve `useRecentSearches(id)` del directorio. */
@@ -87,10 +79,8 @@ const { t } = useI18n({
       title: 'Búsquedas recientes',
       clear: 'Borrar todo',
       remove: 'Borrar la búsqueda {label}',
-      removeShort: 'Borrar',
       removed: 'Búsqueda borrada',
       cleared: 'Búsquedas borradas',
-      undo: 'Deshacer',
       open: 'Volver a la búsqueda {label}',
       one: 'resultado',
       many: 'resultados',
@@ -99,10 +89,8 @@ const { t } = useI18n({
       title: 'Recent searches',
       clear: 'Clear all',
       remove: 'Remove the search {label}',
-      removeShort: 'Remove',
       removed: 'Search removed',
       cleared: 'Searches removed',
-      undo: 'Undo',
       open: 'Go back to the search {label}',
       one: 'result',
       many: 'results',
@@ -111,10 +99,8 @@ const { t } = useI18n({
       title: 'Buscas recentes',
       clear: 'Apagar tudo',
       remove: 'Apagar a busca {label}',
-      removeShort: 'Apagar',
       removed: 'Busca apagada',
       cleared: 'Buscas apagadas',
-      undo: 'Desfazer',
       open: 'Voltar à busca {label}',
       one: 'resultado',
       many: 'resultados',
@@ -127,18 +113,15 @@ const open = ref(false)
 const list = ref<HTMLElement | null>(null)
 
 /* Borrar no pregunta: se hace y se puede deshacer durante seis segundos. */
-const undoOpen = ref(false)
-const undoText = ref('')
-let beforeRemoval: RecentSearch[] = []
+const undo = useUndo()
 function offerUndo(text: string) {
-  beforeRemoval = [...items.value]
-  undoText.value = text
-  undoOpen.value = true
+  const before = [...items.value]
+  undo.offer({ text, undo: () => props.searches.restore(before) })
 }
 function remove(index: number) {
   offerUndo(t('removed'))
   props.searches.forget(items.value[index]!.params)
-  // El foco sigue en la cruz que quedó en ese lugar: sin esto, el teclado vuelve al principio.
+  // El foco sigue en el tacho que quedó en ese lugar: sin esto, el teclado vuelve al principio.
   nextTick(() => {
     const buttons = list.value?.querySelectorAll<HTMLElement>('.recent-searches__remove')
     buttons?.[Math.min(index, buttons.length - 1)]?.focus({ preventScroll: true })
@@ -147,10 +130,6 @@ function remove(index: number) {
 function clear() {
   offerUndo(t('cleared'))
   props.searches.clear()
-}
-function undo() {
-  props.searches.restore(beforeRemoval)
-  undoOpen.value = false
 }
 </script>
 
@@ -214,13 +193,9 @@ function undo() {
   color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
   font-variant-numeric: tabular-nums;
 }
-/* 44 px de toque; la cruz queda centrada bajo la flecha del plegable (24 px contra el borde). */
+/* 44 px de toque; el tacho queda centrado bajo la flecha del plegable (24 px contra el borde). */
 .recent-searches__remove {
-  flex: none;
-  width: 44px;
-  height: 44px;
   margin-inline-end: -10px;
-  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
 }
 .recent-searches__clear {
   min-height: 44px;

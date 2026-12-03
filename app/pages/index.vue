@@ -831,7 +831,7 @@
           </VCol>
         </VRow>
         <PromoVideo :label="t('promo.heading')" />
-        <div class="d-flex justify-center flex-wrap ga-3 mt-6">
+        <div class="d-flex justify-center flex-wrap ga-3 mt-6 cu-actions">
           <VBtn :to="localePath('/comparar')" color="primary" variant="elevated" size="large">
             <VIcon start>mdi-chart-multiple</VIcon>
             {{ t('promo.cta') }}

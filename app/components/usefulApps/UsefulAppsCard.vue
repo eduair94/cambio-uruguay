@@ -49,7 +49,7 @@
     <p v-if="view.developerLine" class="ua-card__dev">{{ view.developerLine }}</p>
 
     <template #footer>
-      <div class="ua-card__actions">
+      <div class="ua-card__actions cu-actions">
         <VBtn
           v-for="button in view.buttons"
           :key="button.store"

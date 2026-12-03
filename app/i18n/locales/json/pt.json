@@ -280,6 +280,8 @@
     "system": "Automático (sistema)"
   },
   "importCart": {
+    "lineRemoved": "Produto removido do carrinho",
+    "cleared": "Carrinho esvaziado",
     "nav": "Carrinho de importação",
     "tag": "CARRINHO DE IMPORTAÇÃO",
     "h1": "Carrinho de importação: o custo final das suas compras do exterior",

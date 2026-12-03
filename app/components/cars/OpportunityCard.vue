@@ -86,7 +86,7 @@
         este auto no tiene más km que tres de cada cuatro comparables.
       </p>
     </CollapsibleSection>
-    <div class="d-flex flex-wrap ga-2 mt-3">
+    <div class="d-flex flex-wrap ga-2 mt-3 cu-actions">
       <VBtn
         size="small"
         color="primary"

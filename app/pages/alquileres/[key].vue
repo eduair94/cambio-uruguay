@@ -731,7 +731,7 @@ useHead(() => ({
       <div class="rental-page__unavailable-text">
         <p>{{ t(failureCode === 404 ? 'unavailableHint' : 'unavailableRetry') }}</p>
         <VBtn v-if="failureCode !== 404" color="primary" @click="refresh()">{{ t('retry') }}</VBtn>
-        <div v-else class="rental-page__gone-links">
+        <div v-else class="rental-page__gone-links cu-actions">
           <VBtn v-if="goneBrowse" color="primary" :to="goneBrowse.path">{{
             t('goneBrowse', { name: goneBrowse.label })
           }}</VBtn>

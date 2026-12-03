@@ -587,54 +587,51 @@
     </VCard>
 
     <!-- Related -->
-    <VCard variant="flat" class="pa-4 pa-sm-5 mb-5">
+    <section class="mb-8">
       <h2 class="text-subtitle-1 font-weight-bold mb-3">Seguí leyendo</h2>
-      <div class="d-flex flex-wrap ga-2">
-        <VBtn :to="localePath('/mejores-bancos-uruguay')" variant="tonal" size="small">
-          <VIcon start size="small">mdi-bank-outline</VIcon>Mejores bancos (tier list)
-        </VBtn>
-        <VBtn :to="localePath('/cuenta-remunerada-uruguay')" variant="tonal" size="small">
-          <VIcon start size="small">mdi-chart-line</VIcon>La plata que rinde sola
-        </VBtn>
-        <VBtn :to="localePath('/tarjetas-de-credito-uruguay')" variant="tonal" size="small">
-          <VIcon start size="small">mdi-credit-card-multiple-outline</VIcon>Tarjetas de crédito
-        </VBtn>
-        <VBtn
+      <RowList>
+        <RowItem :to="localePath('/mejores-bancos-uruguay')" icon="mdi-bank-outline"
+          >Mejores bancos (tier list)
+        </RowItem>
+        <RowItem :to="localePath('/cuenta-remunerada-uruguay')" icon="mdi-chart-line"
+          >La plata que rinde sola
+        </RowItem>
+        <RowItem
+          :to="localePath('/tarjetas-de-credito-uruguay')"
+          icon="mdi-credit-card-multiple-outline"
+          >Tarjetas de crédito
+        </RowItem>
+        <RowItem
           :to="localePath('/tarjetas-sin-recibo-de-sueldo-uruguay')"
-          variant="tonal"
-          size="small"
-        >
-          <VIcon start size="small">mdi-card-account-details-star-outline</VIcon>Sin recibo de
-          sueldo
-        </VBtn>
-        <VBtn :to="localePath('/descuentos-con-tarjeta-uruguay')" variant="tonal" size="small">
-          <VIcon start size="small">mdi-map-marker-radius-outline</VIcon>Mapa de descuentos
-        </VBtn>
-        <VBtn :to="localePath('/herramientas/calculadora-spread')" variant="tonal" size="small">
-          <VIcon start size="small">mdi-calculator</VIcon>Calculadora de spread
-        </VBtn>
-        <VBtn :to="localePath('/casas-de-cambio')" variant="tonal" size="small">
-          <VIcon start size="small">mdi-cash-multiple</VIcon>Casas de cambio
-        </VBtn>
-        <VBtn :to="localePath('/apps-economia-uruguay')" variant="tonal" size="small">
-          <VIcon start size="small">mdi-cellphone</VIcon>Apps de dinero
-        </VBtn>
-        <VBtn
+          icon="mdi-card-account-details-star-outline"
+          >Sin recibo de sueldo
+        </RowItem>
+        <RowItem
+          :to="localePath('/descuentos-con-tarjeta-uruguay')"
+          icon="mdi-map-marker-radius-outline"
+          >Mapa de descuentos
+        </RowItem>
+        <RowItem :to="localePath('/herramientas/calculadora-spread')" icon="mdi-calculator"
+          >Calculadora de spread
+        </RowItem>
+        <RowItem :to="localePath('/casas-de-cambio')" icon="mdi-cash-multiple"
+          >Casas de cambio
+        </RowItem>
+        <RowItem :to="localePath('/apps-economia-uruguay')" icon="mdi-cellphone"
+          >Apps de dinero
+        </RowItem>
+        <RowItem
           :to="localePath('/guias/saldo-retenido-tarjeta-debito-uruguay')"
-          variant="tonal"
-          size="small"
-        >
-          <VIcon start size="small">mdi-lock-clock</VIcon>Saldo retenido
-        </VBtn>
-        <VBtn
+          icon="mdi-lock-clock"
+          >Saldo retenido
+        </RowItem>
+        <RowItem
           :to="localePath('/guias/comercio-no-acepta-debito-uruguay')"
-          variant="tonal"
-          size="small"
-        >
-          <VIcon start size="small">mdi-store-alert-outline</VIcon>Mínimo para pagar con débito
-        </VBtn>
-      </div>
-    </VCard>
+          icon="mdi-store-alert-outline"
+          >Mínimo para pagar con débito
+        </RowItem>
+      </RowList>
+    </section>
 
     <!-- Sources -->
     <VCard variant="flat" class="pa-4 pa-sm-5">

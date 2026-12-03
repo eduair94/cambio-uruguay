@@ -233,24 +233,14 @@
         el que figura publicado. Lo que sí sirve de antemano es saber <em>qué lunes</em> va a ser
         feriado, que es la tabla de arriba.
       </p>
-      <div class="d-flex flex-wrap ga-2">
-        <VBtn
-          :to="localePath('/casas-de-cambio-abiertas-fin-de-semana')"
-          variant="tonal"
-          size="small"
-        >
+      <RowList>
+        <RowItem :to="localePath('/casas-de-cambio-abiertas-fin-de-semana')">
           Casas abiertas fin de semana
-        </VBtn>
-        <VBtn :to="localePath('/sucursal')" variant="tonal" size="small">
-          Horarios por sucursal
-        </VBtn>
-        <VBtn :to="localePath('/licencias-especiales-uruguay')" variant="tonal" size="small">
-          Licencias especiales
-        </VBtn>
-        <VBtn :to="localePath('/salario-vacacional-uruguay')" variant="tonal" size="small">
-          Salario vacacional
-        </VBtn>
-      </div>
+        </RowItem>
+        <RowItem :to="localePath('/sucursal')"> Horarios por sucursal </RowItem>
+        <RowItem :to="localePath('/licencias-especiales-uruguay')"> Licencias especiales </RowItem>
+        <RowItem :to="localePath('/salario-vacacional-uruguay')"> Salario vacacional </RowItem>
+      </RowList>
     </section>
 
     <!-- La unidad intermedia, antes de las preguntas: mismo corte que FaqSection (ver

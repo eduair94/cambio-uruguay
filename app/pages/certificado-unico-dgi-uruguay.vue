@@ -202,27 +202,19 @@
     <!-- Relacionadas -->
     <section class="mb-12">
       <h2 class="text-h5 font-weight-bold mb-4">Relacionadas</h2>
-      <div class="d-flex flex-wrap ga-2">
-        <VBtn :to="localePath('/certificados-bps-uruguay')" variant="tonal" size="small">
-          Certificados del BPS
-        </VBtn>
-        <VBtn
-          :to="localePath('/guias/costos-de-escrituracion-uruguay')"
-          variant="tonal"
-          size="small"
-        >
+      <RowList>
+        <RowItem :to="localePath('/certificados-bps-uruguay')"> Certificados del BPS </RowItem>
+        <RowItem :to="localePath('/guias/costos-de-escrituracion-uruguay')">
           Costos de escrituración
-        </VBtn>
-        <VBtn :to="localePath('/guias/transferir-un-auto-uruguay')" variant="tonal" size="small">
+        </RowItem>
+        <RowItem :to="localePath('/guias/transferir-un-auto-uruguay')">
           Transferir un auto
-        </VBtn>
-        <VBtn :to="localePath('/facturar-en-monotributo-uruguay')" variant="tonal" size="small">
+        </RowItem>
+        <RowItem :to="localePath('/facturar-en-monotributo-uruguay')">
           Facturar en monotributo
-        </VBtn>
-        <VBtn :to="localePath('/impuesto-de-primaria-uruguay')" variant="tonal" size="small">
-          Impuesto de primaria
-        </VBtn>
-      </div>
+        </RowItem>
+        <RowItem :to="localePath('/impuesto-de-primaria-uruguay')"> Impuesto de primaria </RowItem>
+      </RowList>
     </section>
 
     <!-- Fuentes -->

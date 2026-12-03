@@ -11,7 +11,7 @@
       verificables, incluido lo que Bankos hace mejor.
     </p>
 
-    <div class="d-flex flex-wrap ga-2 mb-5">
+    <div class="d-flex flex-wrap ga-2 mb-5 cu-actions">
       <v-btn color="primary" :to="localePath('/descuentos-con-tarjeta-uruguay')">
         <v-icon start>mdi-map-search-outline</v-icon>Abrir el mapa de descuentos
       </v-btn>

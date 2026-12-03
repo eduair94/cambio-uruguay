@@ -285,6 +285,8 @@
     "system": "Automático (sistema)"
   },
   "importCart": {
+    "lineRemoved": "Producto quitado del carrito",
+    "cleared": "Carrito vaciado",
     "nav": "Carrito de importación",
     "tag": "CARRITO DE IMPORTACIÓN",
     "h1": "Carrito de importación: el costo final de tus compras del exterior",

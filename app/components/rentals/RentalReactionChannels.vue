@@ -16,7 +16,7 @@
       <VCardTitle class="rental-reaction-channels__name">{{ channel.name }}</VCardTitle>
       <VCardText>
         <p v-if="locale === 'es' && channel.blurb">{{ channel.blurb }}</p>
-        <div class="rental-reaction-channels__links">
+        <div class="rental-reaction-channels__links cu-actions">
           <VBtn
             :href="channel.tiktokUrl"
             target="_blank"

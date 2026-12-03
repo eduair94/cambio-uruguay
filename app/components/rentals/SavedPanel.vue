@@ -112,13 +112,10 @@ function reset() {
 }
 
 /* Sacar no pregunta: se hace y se puede deshacer durante seis segundos. */
-const undoOpen = ref(false)
-const undoText = ref('')
-let beforeRemoval: RentalSavedState | null = null
+const undo = useUndo()
 function offerUndo(text: string) {
-  beforeRemoval = props.state
-  undoText.value = text
-  undoOpen.value = true
+  const before = props.state
+  undo.offer({ text, undo: () => emit('restore', before) })
 }
 function removeFavorite(key: string) {
   offerUndo(t('favoriteRemoved'))
@@ -127,10 +124,6 @@ function removeFavorite(key: string) {
 function removeSearch(id: string) {
   offerUndo(t('searchRemoved'))
   emit('removeSearch', id)
-}
-function undo() {
-  if (beforeRemoval) emit('restore', beforeRemoval)
-  undoOpen.value = false
 }
 function openSearch(params: Record<string, string>) {
   open.value = false
@@ -420,12 +413,9 @@ const columns = computed(() =>
               </span>
             </VBtn>
             <RentalAlertButton kind="rental-search" :filters="search.params" compact notify />
-            <VBtn
-              variant="text"
-              icon="mdi-close"
+            <RemoveBtn
               class="saved-search__remove"
-              :aria-label="t('removeSearch', { name: search.label })"
-              :title="t('remove')"
+              :label="t('removeSearch', { name: search.label })"
               @click="removeSearch(search.id)"
             />
           </li>
@@ -439,12 +429,7 @@ const columns = computed(() =>
       </footer>
     </VCard>
 
-    <VSnackbar v-model="undoOpen" :timeout="6000" location="bottom">
-      {{ undoText }}
-      <template #actions>
-        <VBtn variant="text" data-testid="rental-saved-undo" @click="undo">{{ t('undo') }}</VBtn>
-      </template>
-    </VSnackbar>
+    <UndoSnackbar :undo="undo" testid="rental-saved-undo" />
   </VDialog>
 </template>
 

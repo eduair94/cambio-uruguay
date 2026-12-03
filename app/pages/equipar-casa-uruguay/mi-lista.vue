@@ -64,7 +64,7 @@
               · {{ usedCount }} {{ usedCount === 1 ? 'usado' : 'usados' }}</template
             ><template v-if="refreshedAt"> · precios verificados hoy</template>
           </p>
-          <div class="d-flex flex-wrap ga-2 mt-3">
+          <div class="cu-actions mt-3">
             <VBtn
               color="primary"
               variant="tonal"
@@ -78,7 +78,13 @@
             <VBtn variant="outlined" size="small" prepend-icon="mdi-content-copy" @click="copy">
               {{ copied ? 'Copiado' : 'Copiar como texto' }}
             </VBtn>
-            <VBtn variant="text" size="small" prepend-icon="mdi-delete-outline" @click="clearAll">
+            <VBtn
+              variant="text"
+              color="danger-ink"
+              size="small"
+              prepend-icon="mdi-trash-can-outline"
+              @click="clearAll"
+            >
               Vaciar
             </VBtn>
           </div>
@@ -174,12 +180,9 @@
                 <p v-if="line.currency === 'USD'" class="eq-line__orig">
                   US$&nbsp;{{ Math.round(line.price).toLocaleString('es-UY') }}
                 </p>
-                <VBtn
-                  variant="text"
-                  size="small"
-                  icon="mdi-close"
-                  :aria-label="`Quitar ${line.title} de la lista`"
-                  @click="lista.remove(line.listingId)"
+                <RemoveBtn
+                  :label="`Quitar ${line.title} de la lista`"
+                  @click="removeLine(line.listingId)"
                 />
               </div>
             </li>
@@ -207,6 +210,7 @@
         <li>Los avisos en dólares se suman en pesos a la cotización del día del relevamiento.</li>
       </ul>
     </section>
+    <UndoSnackbar :undo="undo" />
   </VContainer>
 </template>
 
@@ -319,8 +323,18 @@ async function copy() {
     window.prompt('Copiá tu lista:', text)
   }
 }
+const undo = useUndo()
+function offerUndo(text: string) {
+  const before = [...lista.lines.value]
+  undo.offer({ text, undo: () => lista.replace(before) })
+}
+function removeLine(listingId: string) {
+  offerUndo('Aviso quitado de la lista')
+  lista.remove(listingId)
+}
 function clearAll() {
-  if (window.confirm('¿Vaciar la lista? No se puede deshacer.')) lista.clear()
+  offerUndo('Lista vaciada')
+  lista.clear()
 }
 
 // --- SEO: the page is the reader's own; nothing here is for a crawler ---------------------------

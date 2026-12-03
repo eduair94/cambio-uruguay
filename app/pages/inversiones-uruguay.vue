@@ -739,7 +739,7 @@
         Simulá el interés de un plazo fijo en pesos, dólares o UI, o convertí tu dinero a la moneda
         que necesitás para invertir con nuestras herramientas.
       </p>
-      <div class="d-flex justify-center flex-wrap ga-3">
+      <div class="d-flex justify-center flex-wrap ga-3 cu-actions">
         <VBtn
           :to="localePath('/herramientas/calculadora-plazo-fijo')"
           color="primary"

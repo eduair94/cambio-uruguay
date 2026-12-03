@@ -377,27 +377,25 @@
     <FaqSection :items="faqs" class="mb-5" />
 
     <!-- Related -->
-    <VCard variant="flat" class="pa-4 pa-sm-5 mb-5">
+    <section class="mb-8">
       <h2 class="text-subtitle-1 font-weight-bold mb-3">Seguí por acá</h2>
-      <div class="d-flex flex-wrap ga-2">
-        <VBtn :to="localePath('/cuenta-remunerada-uruguay')" variant="tonal" size="small">
-          <VIcon start size="small">mdi-chart-line</VIcon>Qué rinde tu saldo
-        </VBtn>
-        <VBtn
+      <RowList>
+        <RowItem :to="localePath('/cuenta-remunerada-uruguay')" icon="mdi-chart-line"
+          >Qué rinde tu saldo
+        </RowItem>
+        <RowItem
           :to="localePath('/conviene-pagar-todo-con-credito-uruguay')"
-          variant="tonal"
-          size="small"
-        >
-          <VIcon start size="small">mdi-credit-card-clock-outline</VIcon>Pagar todo con crédito
-        </VBtn>
-        <VBtn :to="localePath('/tarjetas-de-credito-uruguay')" variant="tonal" size="small">
-          <VIcon start size="small">mdi-credit-card-outline</VIcon>Ranking de tarjetas
-        </VBtn>
-        <VBtn :to="localePath('/comisiones-de-transferencia-uruguay')" variant="tonal" size="small">
-          <VIcon start size="small">mdi-bank-transfer</VIcon>Comisiones de transferencia
-        </VBtn>
-      </div>
-    </VCard>
+          icon="mdi-credit-card-clock-outline"
+          >Pagar todo con crédito
+        </RowItem>
+        <RowItem :to="localePath('/tarjetas-de-credito-uruguay')" icon="mdi-credit-card-outline"
+          >Ranking de tarjetas
+        </RowItem>
+        <RowItem :to="localePath('/comisiones-de-transferencia-uruguay')" icon="mdi-bank-transfer"
+          >Comisiones de transferencia
+        </RowItem>
+      </RowList>
+    </section>
 
     <!-- Sources -->
     <VCard variant="flat" class="pa-4 pa-sm-5">

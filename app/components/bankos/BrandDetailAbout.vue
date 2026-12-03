@@ -33,7 +33,7 @@
       <VChip v-for="tag in info.tags" :key="tag" size="small" variant="tonal">{{ tag }}</VChip>
     </div>
 
-    <div v-if="info.website || info.instagram" class="d-flex flex-wrap ga-2 mb-2">
+    <div v-if="info.website || info.instagram" class="d-flex flex-wrap ga-2 mb-2 cu-actions">
       <VBtn
         v-if="info.website"
         :href="info.website"

@@ -274,48 +274,32 @@
     <!-- Related -->
     <section class="mb-12">
       <h2 class="text-h6 font-weight-bold mb-3">Seguir por acá</h2>
-      <div class="d-flex flex-wrap ga-2">
-        <VBtn :to="localePath('/guias/credito-hipotecario-uruguay')" variant="tonal" size="small">
+      <RowList>
+        <RowItem :to="localePath('/guias/credito-hipotecario-uruguay')">
           Crédito hipotecario
-        </VBtn>
-        <VBtn :to="localePath('/guias/bhu-como-funciona')" variant="tonal" size="small">
-          Cómo funciona el BHU
-        </VBtn>
-        <VBtn
-          :to="localePath('/guias/comprar-primera-vivienda-uruguay')"
-          variant="tonal"
-          size="small"
-        >
+        </RowItem>
+        <RowItem :to="localePath('/guias/bhu-como-funciona')"> Cómo funciona el BHU </RowItem>
+        <RowItem :to="localePath('/guias/comprar-primera-vivienda-uruguay')">
           Comprar la primera vivienda
-        </VBtn>
-        <VBtn
-          :to="localePath('/guias/costos-de-escrituracion-uruguay')"
-          variant="tonal"
-          size="small"
-        >
+        </RowItem>
+        <RowItem :to="localePath('/guias/costos-de-escrituracion-uruguay')">
           Costos de escrituración
-        </VBtn>
+        </RowItem>
         <!-- La tercera puerta, que esta página da por inexistente: comparar la cuota contra el
              alquiler supone que la vivienda se compra con un crédito a nombre de una persona, y en
              Uruguay la otra vía es la cooperativa, donde el préstamo lo toma el colectivo y el
              requisito que decide es un TECHO de ingresos del hogar. -->
-        <VBtn :to="localePath('/cooperativas-de-vivienda-uruguay')" variant="tonal" size="small">
+        <RowItem :to="localePath('/cooperativas-de-vivienda-uruguay')">
           Cooperativas de vivienda
-        </VBtn>
-        <VBtn
-          :to="localePath('/impuesto-a-las-trasmisiones-patrimoniales-uruguay')"
-          variant="tonal"
-          size="small"
-        >
+        </RowItem>
+        <RowItem :to="localePath('/impuesto-a-las-trasmisiones-patrimoniales-uruguay')">
           ITP: el impuesto de la escritura
-        </VBtn>
-        <VBtn :to="localePath('/por-que-no-baja-el-alquiler-uruguay')" variant="tonal" size="small">
+        </RowItem>
+        <RowItem :to="localePath('/por-que-no-baja-el-alquiler-uruguay')">
           Por qué no baja el alquiler
-        </VBtn>
-        <VBtn :to="localePath('/alquilar-en-uruguay')" variant="tonal" size="small">
-          Alquilar en Uruguay
-        </VBtn>
-      </div>
+        </RowItem>
+        <RowItem :to="localePath('/alquilar-en-uruguay')"> Alquilar en Uruguay </RowItem>
+      </RowList>
     </section>
 
     <!-- En video: un creador uruguayo que contesta lo mismo (utils/creatorVideos.ts) -->

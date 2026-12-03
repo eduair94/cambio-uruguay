@@ -7,7 +7,7 @@
         Cada semana mejoramos el sitio y arreglamos lo que nos reportan. Acá queda registrado qué
         cambió y cuándo llegó al sitio, para que veas en qué estamos trabajando.
       </p>
-      <div class="d-flex flex-wrap ga-3">
+      <div class="d-flex flex-wrap ga-3 cu-actions">
         <VBtn
           color="primary"
           :href="localePath('/contacto') + '?tipo=bug#sugerencias'"

@@ -119,7 +119,7 @@
           locality: subject.locality,
         }"
       />
-      <div class="opportunity-card__actions">
+      <div class="opportunity-card__actions cu-actions">
         <VBtn v-if="propertyPath" :to="localePath(propertyPath)" variant="flat" color="primary">{{
           t(subject.operation === 'sale' ? 'saleDetail' : 'detail')
         }}</VBtn
