@@ -1367,8 +1367,14 @@
     "resetSent": "Enviamos um e-mail para redefinir a senha.",
     "magicSent": "Enviamos um link de acesso. Verifique seu e-mail.",
     "verifySent": "Conta criada. Verifique seu e-mail para concluir o cadastro.",
-    "tabPassword": "E-mail e senha",
+    "tabPassword": "Senha",
     "tabMagic": "Link por e-mail",
+    "googlePending": "Conectando com o Google…",
+    "googlePendingHint": "Termine na janela do Google. Quando voltar, a sessão já estará iniciada.",
+    "showPassword": "Mostrar senha",
+    "hidePassword": "Ocultar senha",
+    "popupBlocked": "O navegador bloqueou a janela do Google. Permita pop-ups deste site e toque de novo em «Continuar com Google», ou entre com seu e-mail.",
+    "storageBlocked": "O navegador bloqueia o que o Google precisa para entrar (acontece com o Brave Shields ou no modo privado). Desative a proteção para este site ou entre com seu e-mail.",
     "error": "Não foi possível concluir. Verifique os dados e tente novamente."
   },
   "account": {
