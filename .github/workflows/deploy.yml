@@ -132,13 +132,12 @@ jobs:
       # app/ecosystem.config.cjs.
       APP_PORT: 3311
       FORCE: ${{ github.event_name == 'workflow_dispatch' && inputs.force && 'true' || 'false' }}
-    outputs:
-      fingerprint: ${{ steps.fp.outputs.fingerprint }}
-      # La ruta del tarball (relativa al $HOME del servidor) se publica ANTES de subirlo, para que la
-      # limpieza también borre uno que quedó a medio subir. `built` recién después de la subida.
-      artifact: ${{ steps.pack.outputs.artifact }}
-      sha256: ${{ steps.pack.outputs.sha256 }}
-      built: ${{ steps.upload.outputs.built }}
+    # Sin `outputs:` a propósito. Este job lee secretos (el paso `&ssh-prod`), y el runner DESCARTA
+    # todo output de job que contenga el valor de uno ("Skip output 'x' since it may contain
+    # secret"): con DEPLOY_PORT de cuatro dígitos, un hash de 64 hex lo contiene ~1 de cada 1.000
+    # veces, y la huella es la misma en cada reintento del mismo app/, así que el run fallaría igual
+    # en cada "Re-run". Lo que `deploy` necesita viaja por el servidor: la huella y el sha256 en
+    # `app-<sha>.meta`, al lado del tarball `app-<sha>.tgz`, los dos nombrados por `github.sha`.
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -217,9 +216,15 @@ jobs:
           echo "Fingerprint ${fp:0:12} (app tree ${tree:0:12}, node $(node --version))"
 
       # SÓLO LECTURA (ver el comentario de arriba del job): las mismas tres condiciones con que
-      # deploy.sh saltea el build —la huella guardada en el `.output` vivo, su server/index.mjs y un
-      # 200 de la app—, leídas sin tocar el árbol. La confirmación con health check de verdad la hace
-      # `deploy` con `deploy.sh --check`, después de la compuerta.
+      # deploy.sh saltea el build —la huella guardada en el `.output` vivo, su server/index.mjs y la
+      # app sana—, leídas sin tocar el árbol. `deploy` vuelve a confirmar con `deploy.sh --check`
+      # después de la compuerta.
+      #
+      # "Sana" es lo mismo que exige wait_healthy() de deploy.sh: tres 200 SEGUIDOS, porque pm2 reparte
+      # el socket round-robin y un solo 200 lo contesta una instancia arriba con la otra en crash-loop
+      # (o un worker huérfano con el build anterior). Con un solo curl este paso decía "no hay nada que
+      # compilar", `--check` decía `build` y el deploy fallaba sin nada compilado, con producción a
+      # medias. Con 10 intentos en vez de 40 es más estricto que wait_healthy(): ante la duda, compila.
       - name: Look up the live build (read-only)
         id: live
         if: env.FORCE != 'true'
@@ -236,12 +241,24 @@ jobs:
             echo "Misma huella pero sin .output/server/index.mjs en el servidor; se compila."
             exit 0
           fi
-          code="$(ssh prod "curl -s -o /dev/null -w '%{http_code}' --max-time 5 'http://127.0.0.1:$APP_PORT/'" || true)"
-          if [ "$code" != "200" ]; then
-            echo "Misma huella pero la app contesta ${code:-nada} en :$APP_PORT; se compila."
+          if ! ssh prod "bash -s -- $APP_PORT" <<'HEALTH'
+          hits=0
+          for _ in $(seq 1 10); do
+            if [ "$(curl -s -o /dev/null -w '%{http_code}' --max-time 5 "http://127.0.0.1:$1/" || true)" = "200" ]; then
+              hits=$((hits + 1))
+              [ "$hits" -ge 3 ] && exit 0
+            else
+              hits=0
+            fi
+            sleep 2
+          done
+          exit 1
+          HEALTH
+          then
+            echo "Misma huella pero la app no contestó tres 200 seguidos en :$APP_PORT; se compila."
             exit 0
           fi
-          echo "El build vivo ya es ${FP:0:12} y contesta 200: no hay nada que compilar."
+          echo "El build vivo ya es ${FP:0:12} y contesta tres 200 seguidos: no hay nada que compilar."
           echo "same=true" >> "$GITHUB_OUTPUT"
 
       - name: Install dependencies
@@ -268,21 +285,30 @@ jobs:
           node scripts/externals-versions.mjs write .output
           tar -C .output -czf "$RUNNER_TEMP/app-output.tgz" .
           echo "sha256=$(sha256sum "$RUNNER_TEMP/app-output.tgz" | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
-          echo "artifact=.cache/cambio-uruguay-deploy/app-$GITHUB_SHA.tgz" >> "$GITHUB_OUTPUT"
           du -h "$RUNNER_TEMP/app-output.tgz"
 
       # Sube el build al servidor y nada más: no lo desempaqueta ni lo publica. Queda en ~/.cache con
       # permisos 600 hasta que `deploy` lo publique (deploy.sh lo borra al terminar, salga bien o mal)
       # o `discard-app-build` lo borre porque la compuerta no pasó.
       - name: Upload the build to the server
-        id: upload
         if: steps.live.outputs.same != 'true'
-        env:
-          REMOTE: ${{ steps.pack.outputs.artifact }}
         run: |
           set -euo pipefail
+          REMOTE=".cache/cambio-uruguay-deploy/app-$GITHUB_SHA.tgz"
           ssh prod "umask 077 && mkdir -p .cache/cambio-uruguay-deploy && cat > '$REMOTE'" < "$RUNNER_TEMP/app-output.tgz"
-          echo "built=true" >> "$GITHUB_OUTPUT"
+
+      # Lo que `deploy` necesita de este job, por el servidor y no como output (ver arriba del job):
+      # la huella, y el sha256 del tarball si se compiló (vacío = no hubo nada que compilar). Va
+      # DESPUÉS de la subida: un registro con sha256 promete un tarball entero.
+      - name: Record the build for deploy
+        env:
+          FP: ${{ steps.fp.outputs.fingerprint }}
+          SUM: ${{ steps.pack.outputs.sha256 }}
+        run: |
+          set -euo pipefail
+          RECORD=".cache/cambio-uruguay-deploy/app-$GITHUB_SHA.meta"
+          printf 'fingerprint=%s\nsha256=%s\n' "$FP" "$SUM" |
+            ssh prod "umask 077 && mkdir -p .cache/cambio-uruguay-deploy && cat > '$RECORD'"
 
       - name: Remove the secrets from the runner
         if: always()
@@ -334,21 +360,42 @@ jobs:
     timeout-minutes: 20
     env:
       APP_DIR: ${{ vars.DEPLOY_APP_DIR || '/root/cambio-uruguay/app' }}
-      FP: ${{ needs.build-app.outputs.fingerprint }}
     steps:
       - *ssh-prod
+
+      # El registro que dejó `build-app` al lado del tarball (huella y sha256; por qué no son outputs,
+      # arriba de build-app). Se lee y se borra en el mismo ssh, y los valores se validan antes de
+      # llegar a ninguna línea de comando.
+      - name: Read the build record
+        id: record
+        run: |
+          set -euo pipefail
+          RECORD=".cache/cambio-uruguay-deploy/app-$GITHUB_SHA.meta"
+          if ! meta="$(ssh prod "cat -- '$RECORD' && rm -f -- '$RECORD'")"; then
+            echo "::error::El registro del build de este run ya no está en el servidor (lo borró la limpieza de un intento anterior o tiene más de una hora). Reintentá con «Re-run all jobs», no con «Re-run failed jobs»."
+            exit 1
+          fi
+          fp="$(printf '%s\n' "$meta" | sed -n 's/^fingerprint=//p')"
+          sum="$(printf '%s\n' "$meta" | sed -n 's/^sha256=//p')"
+          if ! [[ "$fp" =~ ^[0-9a-f]{64}$ ]] || ! [[ "$sum" =~ ^([0-9a-f]{64})?$ ]]; then
+            echo "::error::El registro del build no trae una huella y un sha256 válidos."
+            exit 1
+          fi
+          echo "FP=$fp" >> "$GITHUB_ENV"
+          if [ -n "$sum" ]; then
+            echo "SUM=$sum" >> "$GITHUB_ENV"
+            echo "built=true" >> "$GITHUB_OUTPUT"
+          fi
 
       # deploy.sh --artifact: sync the tree, checksum, unpack into the staging dir, external package
       # versions, candidate SSR on a side port, swap, rolling reload, health checks, edge purge.
       # Anything that fails before the swap leaves the live site untouched, and the tarball is
       # deleted either way.
       - name: Publish on the server
-        if: needs.build-app.outputs.built == 'true'
-        env:
-          REMOTE: ${{ needs.build-app.outputs.artifact }}
-          SUM: ${{ needs.build-app.outputs.sha256 }}
+        if: steps.record.outputs.built == 'true'
         run: |
           set -euo pipefail
+          REMOTE=".cache/cambio-uruguay-deploy/app-$GITHUB_SHA.tgz"
           if ! ssh prod "test -s '$REMOTE'"; then
             echo "::error::El build de este run ya no está en el servidor (lo borró la limpieza de un intento anterior o tiene más de una hora). Reintentá con «Re-run all jobs», no con «Re-run failed jobs»."
             exit 1
@@ -360,33 +407,33 @@ jobs:
       # camino hasta el 2026-12-03) y confirma con el health check completo. Si en estos minutos el
       # build vivo cambió o dejó de contestar, no hay nada compilado para publicar: se falla avisando.
       - name: Confirm the live build (nothing to publish)
-        if: needs.build-app.outputs.built != 'true'
+        if: steps.record.outputs.built != 'true'
         run: |
           set -euo pipefail
           ssh prod "cd '$APP_DIR' && bash scripts/deploy.sh --check $FP" | tee "$RUNNER_TEMP/check.log"
           if ! grep -q 'DEPLOY_DECISION=skip' "$RUNNER_TEMP/check.log"; then
-            echo "::error::El build vivo dejó de coincidir o de contestar después de la consulta de build-app. Volvé a correr el deploy con force=true."
+            echo "::error::El build vivo dejó de coincidir o de contestar en los minutos que pasaron desde la consulta de build-app (que ya exige los mismos tres 200 seguidos). Volvé a correr el deploy con force=true."
             exit 1
           fi
 
   # El tarball de `build-app` lleva app/.env horneado. Si `deploy` no lo publicó (la compuerta falló,
-  # el run se canceló, el publish abortó antes de su propia limpieza), se borra acá. `rm -f`, así que
-  # da igual que deploy.sh ya lo haya borrado.
+  # el run se canceló, el publish abortó antes de su propia limpieza), se borra acá, con su registro.
+  # `rm -f`, así que da igual que deploy.sh ya lo haya borrado o que build-app no haya llegado a
+  # subir nada. Las rutas salen de `github.sha`, no de outputs de build-app (ver arriba de ese job).
   discard-app-build:
     name: Discard unpublished app build
     needs: [build-app, deploy]
-    if: always() && needs.build-app.outputs.artifact != '' && needs.deploy.result != 'success'
+    if: always() && needs.build-app.result != 'skipped' && needs.deploy.result != 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
       - *ssh-prod
       - name: Remove the build from the server
-        env:
-          REMOTE: ${{ needs.build-app.outputs.artifact }}
         run: |
           set -euo pipefail
-          [[ "$REMOTE" =~ ^\.cache/cambio-uruguay-deploy/app-[0-9a-f]{40}\.tgz$ ]]
-          ssh prod "rm -f -- '$REMOTE'"
+          [[ "$GITHUB_SHA" =~ ^[0-9a-f]{40}$ ]]
+          base=".cache/cambio-uruguay-deploy/app-$GITHUB_SHA"
+          ssh prod "rm -f -- '$base.tgz' '$base.meta'"
 
   # --- Root Express backend (index.ts, classes/, sync*.ts, ecosystem.config.js…)
   # This is a SEPARATE deploy surface from app/ above: different repo area,

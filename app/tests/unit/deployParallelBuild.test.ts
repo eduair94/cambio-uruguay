@@ -10,7 +10,10 @@ import { afterEach, describe, expect, it } from 'vitest'
 //   1. antes de los tests nada toca el árbol de git del servidor: `build-app` no llama a deploy.sh
 //      (su `--check` sincroniza el árbol, y ese árbol lo leen los cron de producción);
 //   2. lo único que publica espera a TODA la compuerta;
-//   3. el tarball (lleva app/.env horneado) se borra si no se publicó, y deploy.sh barre los viejos.
+//   3. el tarball (lleva app/.env horneado) se borra si no se publicó, y deploy.sh barre los viejos;
+//   4. build-app dice "no hay nada que compilar" sólo con el mismo health check que `--check`;
+//   5. nada viaja de build-app a deploy como output de job (el runner descarta el que contiene un
+//      secreto, y un hash de 64 hex contiene el puerto SSH de cuatro dígitos ~1 de cada 1.000 veces).
 const repoRoot = resolve(__dirname, '../../..')
 const workflow = readFileSync(resolve(repoRoot, '.github/workflows/deploy.yml'), 'utf8')
 const script = readFileSync(resolve(repoRoot, 'app/scripts/deploy.sh'), 'utf8')
@@ -49,6 +52,21 @@ describe('deploy del app: build en paralelo con la compuerta', () => {
     expect(stamp, 'deploy.sh perdió BUILD_STAMP').toBe('.build-fingerprint')
     expect(build).toContain(`cat '$APP_DIR/.output/${stamp}'`)
     expect(build).toContain("test -f '$APP_DIR/.output/server/index.mjs'")
+    // La app "contesta" con tres 200 SEGUIDOS, como wait_healthy() de deploy.sh (pm2 reparte
+    // round-robin: un solo 200 sale de una instancia sana con la otra en crash-loop). Con un curl
+    // solo, build-app salteaba el build y `--check` en `deploy` decía `build` sin nada compilado.
+    const healthy = /\nwait_healthy\(\) \{\n([\s\S]*?)\n\}\n/.exec(script)?.[1] ?? ''
+    expect(healthy, 'deploy.sh perdió wait_healthy()').toContain('[ "$hits" -ge 3 ] && return 0')
+    const serverTries = Number(/seq 1 (\d+)/.exec(healthy)?.[1])
+    expect(build).toContain('[ "$hits" -ge 3 ] && exit 0')
+    expect(build).toMatch(/\n\s*hits=0\n\s*fi\n/)
+    const buildTries = Number(/for _ in \$\(seq 1 (\d+)\)/.exec(build)?.[1])
+    expect(buildTries).toBeGreaterThan(0)
+    expect(
+      buildTries,
+      'build-app tiene que ser igual o más estricto que wait_healthy()'
+    ).toBeLessThanOrEqual(serverTries)
+    expect(build).not.toMatch(/code="\$\(ssh prod "curl/)
     const port = /^APP_PORT="\$\{APP_PORT:-(\d+)\}"$/m.exec(script)?.[1]
     expect(port, 'deploy.sh perdió APP_PORT').toBeTruthy()
     expect(build).toContain(`APP_PORT: ${port}\n`)
@@ -78,16 +96,32 @@ describe('deploy del app: build en paralelo con la compuerta', () => {
     expect(/\n {4}needs: \[([^\]]+)\]/.exec(backend)?.[1]).toMatch(/\bdeploy\b/)
   })
 
-  it('un build que no se publicó se borra del servidor', () => {
+  it('un build que no se publicó se borra del servidor, con su registro', () => {
     expect(discard).toMatch(/\n {4}needs: \[build-app, deploy\]\n/)
     expect(discard).toContain(
-      "if: always() && needs.build-app.outputs.artifact != '' && needs.deploy.result != 'success'"
+      "if: always() && needs.build-app.result != 'skipped' && needs.deploy.result != 'success'"
     )
-    expect(discard).toContain('rm -f --')
-    // La ruta se publica antes de subir, para que también se borre uno que quedó a medio subir.
-    const pack = build.indexOf('echo "artifact=')
-    expect(pack).toBeGreaterThan(-1)
-    expect(pack).toBeLessThan(build.indexOf("cat > '$REMOTE'"))
+    expect(discard).toContain('base=".cache/cambio-uruguay-deploy/app-$GITHUB_SHA"')
+    expect(discard).toContain("rm -f -- '$base.tgz' '$base.meta'")
+  })
+
+  it('nada pasa de build-app a deploy como output de job', () => {
+    // build-app lee secretos (DEPLOY_PORT entre ellos): un output que contenga el valor de uno se
+    // descarta en silencio, y la huella o el sha256 vacíos rompen el deploy en cada reintento.
+    expect(build).not.toMatch(/\n {4}outputs:/)
+    expect(build).toContain('secrets.DEPLOY_PORT')
+    for (const body of [deploy, discard]) expect(body).not.toContain('needs.build-app.outputs')
+    // Viajan por el servidor, en un archivo al lado del tarball, escrito después de subirlo.
+    const record = 'RECORD=".cache/cambio-uruguay-deploy/app-$GITHUB_SHA.meta"'
+    expect(build).toContain(record)
+    expect(build).toContain('REMOTE=".cache/cambio-uruguay-deploy/app-$GITHUB_SHA.tgz"')
+    expect(build.indexOf(record)).toBeGreaterThan(build.indexOf("cat > '$REMOTE'"))
+    expect(deploy).toContain(record)
+    expect(deploy).toContain(`"cat -- '$RECORD' && rm -f -- '$RECORD'"`)
+    expect(deploy).toContain('REMOTE=".cache/cambio-uruguay-deploy/app-$GITHUB_SHA.tgz"')
+    // Validados antes de llegar a una línea de comando.
+    expect(deploy).toContain('[[ "$fp" =~ ^[0-9a-f]{64}$ ]]')
+    expect(deploy).toContain("if: steps.record.outputs.built == 'true'")
   })
 })
 
@@ -115,11 +149,12 @@ describe('deploy.sh barre los tarballs huérfanos', () => {
     const cache = join(home, '.cache', 'cambio-uruguay-deploy')
     mkdirSync(cache, { recursive: true })
     const old = new Date(Date.now() - 2 * 60 * 60 * 1000)
-    for (const name of ['app-old.tgz', 'otro-old.tgz']) {
+    for (const name of ['app-old.tgz', 'app-old.meta', 'otro-old.tgz']) {
       writeFileSync(join(cache, name), 'x')
       utimesSync(join(cache, name), old, old)
     }
     writeFileSync(join(cache, 'app-new.tgz'), 'x')
+    writeFileSync(join(cache, 'app-new.meta'), 'x')
     const runner = join(home, 'purge.sh')
     writeFileSync(runner, ['set -euo pipefail', script.slice(start, end)].join('\n'))
     const shell = (path: string) =>
@@ -133,6 +168,10 @@ describe('deploy.sh barre los tarballs huérfanos', () => {
     })
     expect(result.status, result.stderr).toBe(0)
     const left = spawnSync(bash, ['-c', `ls "${shell(cache)}"`], { encoding: 'utf8' }).stdout
-    expect(left.split('\n').filter(Boolean).sort()).toEqual(['app-new.tgz', 'otro-old.tgz'])
+    expect(left.split('\n').filter(Boolean).sort()).toEqual([
+      'app-new.meta',
+      'app-new.tgz',
+      'otro-old.tgz',
+    ])
   }, 30_000)
 })
