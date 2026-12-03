@@ -39,7 +39,7 @@
         <section>
           <h3>{{ t(RENTAL_ALERT_KIND_FOLLOW[draft.kind]) }}</h3>
           <RentalAlertSummary :kind="draft.kind" :filters="draft.filters" />
-          <p v-if="draft.kind === 'rental-opportunity'" class="rental-alert-dialog__hint mt-2">
+          <p v-if="draft.kind === 'rental-opportunity'" class="rental-alert-dialog__hint">
             {{ t('opportunitiesHint') }}
           </p>
         </section>
@@ -424,6 +424,9 @@ onMounted(() => {
   line-height: 1.5;
   color: rgba(var(--v-theme-on-surface), 0.78);
   overflow-wrap: anywhere;
+}
+.rental-alert-dialog__body > section > .rental-alert-dialog__hint {
+  margin-top: 12px;
 }
 .rental-alert-dialog__notice-title {
   margin: 0;

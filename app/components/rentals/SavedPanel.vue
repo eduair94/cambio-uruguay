@@ -301,7 +301,13 @@ const columns = computed(() =>
         @back="comparing = false"
         @close="open = false"
       />
-      <VTabs v-if="!comparing" v-model="tab" grow class="saved-tabs cu-dialog-tone">
+      <VTabs
+        v-if="!comparing"
+        v-model="tab"
+        grow
+        slider-color="link"
+        class="saved-tabs cu-dialog-tone"
+      >
         <VTab value="favorites">{{ t('tabFavorites', { n: state.favorites.length }) }}</VTab>
         <VTab value="searches">{{ t('tabSearches', { n: state.searches.length }) }}</VTab>
       </VTabs>

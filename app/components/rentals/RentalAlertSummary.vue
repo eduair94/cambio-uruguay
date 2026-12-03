@@ -147,7 +147,7 @@ const rows = computed(() => {
 .rental-alert-summary__chips li {
   padding: 4px 12px;
   border: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
-  border-radius: 999px;
+  border-radius: 16px;
   font-size: 0.875rem;
   line-height: 1.5;
   overflow-wrap: anywhere;

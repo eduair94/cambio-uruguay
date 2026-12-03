@@ -283,6 +283,10 @@ a.cmp-value {
     padding: 8px 10px;
     border-bottom: 0;
   }
+  /* «Monoambiente» no entra en un tercio de 350 px: se parte con guion, no en cualquier letra. */
+  .cmp-value {
+    hyphens: auto;
+  }
   .cmp-corner {
     display: none;
   }
