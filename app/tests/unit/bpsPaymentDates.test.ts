@@ -6,9 +6,12 @@ import {
   BPS_COBRO_VERIFIED_AT,
   BPS_CONSULT_CHANNELS,
   BPS_ELECTRONIC_INSTRUMENTS,
+  BPS_MONTH_CALENDARS,
   BPS_NETWORKS_INTERIOR,
   BPS_NETWORKS_MONTEVIDEO,
   BPS_REQUIRED_DOCUMENTS,
+  bpsCalendarFor,
+  bpsPaymentRange,
   cobroSmsHref,
   cobroSmsText,
 } from '../../utils/bpsPaymentDates'
@@ -82,7 +85,7 @@ describe('el catálogo de cobro del BPS', () => {
       expect(source.url).toMatch(/^https:\/\/www\.bps\.gub\.uy\//)
       expect(source.label.length).toBeGreaterThan(5)
     }
-    expect(BPS_COBRO_VERIFIED_AT).toBe('2026-09-20')
+    expect(BPS_COBRO_VERIFIED_AT).toBe('2026-12-02')
   })
 
   it('el FAQ contesta con texto propio y sin ids repetidos', () => {
@@ -95,10 +98,8 @@ describe('el catálogo de cobro del BPS', () => {
     expect(BPS_REQUIRED_DOCUMENTS.length).toBeGreaterThanOrEqual(2)
   })
 
-  // La razón por la que esta página existe en vez de copiar el PDF del mes: una fecha copiada
-  // envejece el 1.º del mes siguiente. Si algún día alguien pega un día concreto en el catálogo,
-  // esto lo frena.
-  it('no publica ninguna fecha de cobro concreta', () => {
+  // Una fecha copiada vence el 1.º del mes siguiente: sólo puede vivir en BPS_MONTH_CALENDARS.
+  it('no escribe fechas concretas fuera del calendario del mes', () => {
     const texto = [
       ...BPS_CONSULT_CHANNELS.flatMap(c => [c.how, c.availability]),
       ...BPS_COBRO_FAQ.map(f => f.answer),
@@ -106,6 +107,38 @@ describe('el catálogo de cobro del BPS', () => {
     ].join(' ')
     expect(texto).not.toMatch(
       /\b\d{1,2} de (enero|febrero|marzo|abril|mayo|junio|julio|agosto|setiembre|septiembre|octubre|noviembre|diciembre)\b/i
+    )
+  })
+})
+
+describe('el calendario del mes', () => {
+  it('se muestra sólo durante su mes, contado en Uruguay', () => {
+    // 02:59 UTC del 1.º todavía es el mes anterior en Montevideo.
+    expect(bpsCalendarFor(new Date('2026-12-01T02:59:00Z'))).toBeNull()
+    expect(bpsCalendarFor(new Date('2026-12-01T03:01:00Z'))?.month).toBe('2026-12')
+    expect(bpsCalendarFor(new Date('2027-01-01T02:59:00Z'))?.month).toBe('2026-12')
+    expect(bpsCalendarFor(new Date('2027-01-01T03:01:00Z'))).toBeNull()
+  })
+
+  it('cada fila cae en su mes, en orden, y cada fuente es del BPS', () => {
+    for (const calendar of BPS_MONTH_CALENDARS) {
+      for (const row of calendar.rows) {
+        expect(row.from.slice(0, 7)).toBe(calendar.month)
+        if (row.to) {
+          expect(row.to.slice(0, 7)).toBe(calendar.month)
+          expect(row.to > row.from).toBe(true)
+        }
+      }
+      for (const source of calendar.sources) {
+        expect(source.url).toMatch(/^https:\/\/www\.bps\.gub\.uy\//)
+      }
+    }
+  })
+
+  it('escribe un día solo o el período entero', () => {
+    expect(bpsPaymentRange({ from: '2026-12-02', to: null })).toBe('2 de diciembre')
+    expect(bpsPaymentRange({ from: '2026-12-03', to: '2026-12-21' })).toBe(
+      'Del 3 al 21 de diciembre'
     )
   })
 })

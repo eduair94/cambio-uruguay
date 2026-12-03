@@ -1,24 +1,16 @@
 // Fecha y lugar de cobro de las prestaciones del BPS.
 //
-// Verificado el 2026-09-20 contra las páginas oficiales del BPS:
-//   https://www.bps.gub.uy/22437/calendario-de-cobros.html
-//   https://www.bps.gub.uy/23774/como-se-cuando-cobro.html
-//   https://www.bps.gub.uy/21940/pago-de-prestaciones-en-setiembre.html
+// Verificado el 2026-12-02 contra las páginas y los PDF oficiales del BPS (BPS_COBRO_SOURCES).
 //
-// POR QUÉ ESTA PÁGINA NO PUBLICA UN CALENDARIO. El BPS publica DOS PDF por mes (activos y
-// pasivos) y la fecha exacta depende de la prestación y de dónde cobres, así que cualquier
-// tabla de días que copiáramos acá envejece el 1.º del mes siguiente y manda a alguien a la
-// sucursal el día equivocado. Lo que no cambia de un mes al otro es el mecanismo: el pago va
-// vencido, quien cobra por banco o dinero electrónico lo tiene el primer día del calendario
-// del mes, y hay cuatro formas de averiguar TU fecha. Eso es lo que se publica; la fecha del
-// mes se busca en el origen, enlazado.
+// Las fechas de un mes vencen el 1.º del siguiente: viven sólo en BPS_MONTH_CALENDARS y la página
+// las muestra sólo durante su mes. Un mes sin cargar manda al calendario oficial.
 //
 // Módulo PURO (sin Vue/Nuxt, imports relativos) para que vitest lo cargue en Node.
 
 import type { FaqItem } from './faqAnswers'
 
 /** Fecha de la última verificación contra las páginas del BPS. */
-export const BPS_COBRO_VERIFIED_AT = '2026-09-20'
+export const BPS_COBRO_VERIFIED_AT = '2026-12-02'
 
 export interface BpsSourceLink {
   label: string
@@ -35,10 +27,122 @@ export const BPS_COBRO_SOURCES: readonly BpsSourceLink[] = Object.freeze([
     url: 'https://www.bps.gub.uy/23774/como-se-cuando-cobro.html',
   },
   {
-    label: 'BPS — Pago de prestaciones en setiembre',
-    url: 'https://www.bps.gub.uy/21940/pago-de-prestaciones-en-setiembre.html',
+    label: 'BPS — Pago de prestaciones en diciembre (30/11/2026)',
+    url: 'https://www.bps.gub.uy/24791/pago-de-prestaciones-en-diciembre.html',
+  },
+  {
+    label: 'BPS — R.D. 37-3/2025, fechas de pago de pasividades y activos de 2026 (PDF)',
+    url: 'https://www.bps.gub.uy/bps/file/23695/1/37-3-2025---fechas-de-pago-de-pasividades-y-activos-periodo-enero---diciembre-2026.pdf',
   },
 ])
+
+export interface BpsPaymentRow {
+  id: string
+  /** Cómo se cobra, o qué prestación con fecha propia. */
+  how: string
+  /** A quién le corresponde la fila. */
+  who: string
+  /** Primer día de pago, YYYY-MM-DD. */
+  from: string
+  /** Último día habilitado, o null cuando el BPS publica una sola fecha. */
+  to: string | null
+}
+
+export interface BpsMonthCalendar {
+  /** Mes en que se cobra, YYYY-MM. */
+  month: string
+  label: string
+  /** Mes al que corresponde el pago. */
+  paysFor: string
+  rows: readonly BpsPaymentRow[]
+  sources: readonly BpsSourceLink[]
+}
+
+export const BPS_MONTH_CALENDARS: readonly BpsMonthCalendar[] = Object.freeze([
+  {
+    month: '2026-12',
+    label: 'diciembre de 2026',
+    paysFor: 'noviembre de 2026',
+    rows: [
+      {
+        id: 'banco',
+        how: 'Banco o dinero electrónico',
+        who: 'Pasivos y activos, en todo el país; incluye la tarjeta de asignaciones con beneficio de IVA',
+        from: '2026-12-02',
+        to: null,
+      },
+      {
+        id: 'red',
+        how: 'Locales de la red de cobranza',
+        who: 'Pasivos y activos, en Montevideo y el interior',
+        from: '2026-12-03',
+        to: '2026-12-21',
+      },
+      {
+        id: 'sede',
+        how: 'Oficinas centrales del BPS',
+        who: 'Pasivos y activos, en Montevideo',
+        from: '2026-12-02',
+        to: '2026-12-21',
+      },
+      {
+        id: 'giras',
+        how: 'Giras de pago del BPS',
+        who: 'Pasivos, en el interior',
+        from: '2026-12-03',
+        to: '2026-12-08',
+      },
+      {
+        id: 'construccion',
+        how: 'Construcción',
+        who: 'Calendario propio, en todo el país',
+        from: '2026-12-15',
+        to: null,
+      },
+      {
+        id: 'domicilio',
+        how: 'Trabajo a domicilio',
+        who: 'Calendario propio, en todo el país',
+        from: '2026-12-22',
+        to: null,
+      },
+    ],
+    sources: [
+      {
+        label: 'Pasivos',
+        url: 'https://www.bps.gub.uy/bps/file/22443/25/12-diciembre-2026-pasivos-calendario-publicacion-web.pdf',
+      },
+      {
+        label: 'Activos',
+        url: 'https://www.bps.gub.uy/bps/file/22438/26/12-diciembre-2026-activos-calendario-publicacion-web.pdf',
+      },
+      {
+        label: 'Construcción',
+        url: 'https://www.bps.gub.uy/bps/file/16596/70/12-diciembre-2026-construccion.pdf',
+      },
+      {
+        label: 'Trabajo a domicilio',
+        url: 'https://www.bps.gub.uy/bps/file/24211/2/12-diciembre-2026-trabajo-a-domicilio.pdf',
+      },
+    ],
+  },
+])
+
+/** El calendario del mes de `now` en Uruguay, o null si ese mes no está cargado. */
+export function bpsCalendarFor(now: Date): BpsMonthCalendar | null {
+  const month = now.toLocaleDateString('en-CA', { timeZone: 'America/Montevideo' }).slice(0, 7)
+  return BPS_MONTH_CALENDARS.find(calendar => calendar.month === month) ?? null
+}
+
+/** «2 de diciembre» o «Del 3 al 21 de diciembre»; las dos puntas caen en el mismo mes. */
+export function bpsPaymentRange(row: Pick<BpsPaymentRow, 'from' | 'to'>): string {
+  const last = new Date(`${row.to ?? row.from}T00:00:00Z`).toLocaleDateString('es-UY', {
+    day: 'numeric',
+    month: 'long',
+    timeZone: 'UTC',
+  })
+  return row.to ? `Del ${Number(row.from.slice(8))} al ${last}` : last
+}
 
 export interface BpsConsultChannel {
   id: string
@@ -152,7 +256,7 @@ export const BPS_COBRO_FAQ: readonly FaqItem[] = Object.freeze([
     id: 'mes-que-se-paga',
     question: '¿El pago de este mes es por este mes?',
     answer:
-      'No: el BPS paga vencido. En su propio calendario, el pago que se cobra en setiembre de 2026 es el que corresponde a agosto de 2026.',
+      'No: el BPS paga vencido. En su propio calendario, el pago que se cobra en diciembre de 2026 es el que corresponde a noviembre de 2026.',
   },
   {
     id: 'banco-o-boca',
@@ -176,6 +280,6 @@ export const BPS_COBRO_FAQ: readonly FaqItem[] = Object.freeze([
     id: 'activos-pasivos',
     question: '¿Es el mismo calendario para todas las prestaciones?',
     answer:
-      'No. El BPS publica dos calendarios por mes, uno para las prestaciones de activos y otro para las de pasivos, y por eso esta página no copia fechas: la que te toca sale del calendario del mes o de la consulta con tu cédula.',
+      'No. El BPS publica dos calendarios por mes, uno para las prestaciones de activos y otro para las de pasivos, y aparte los de construcción y trabajo a domicilio. Si cobrás en persona, el día que te toca dentro del período sale de la consulta con tu cédula.',
   },
 ])

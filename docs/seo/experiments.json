@@ -4692,6 +4692,20 @@
         "beneficios brou restaurantes"
       ],
       "hypothesis": "La ficha de marca cambia de contenido y de titulo, y nace una pagina por local. Antes la ficha decia que bancos descuentan pero no que es el comercio: el dueño lo planteo como la pregunta que traba la decision (si no conozco el local, como se si me conviene el descuento). Ahora cada ficha dice que es el comercio (job currency-bankos-brands: Gemini con busqueda de Google, publicado solo si las fuentes nombran a la marca), con fotos de su propio sitio y atribucion, la tabla de tarjetas con el texto exacto de cada emisor, los locales en el mapa y comercios parecidos; el titulo pasa a llevar el beneficio textual mas corto que entra (Farmashop: 20% de descuento con Itau) y el JSON-LD el tipo de negocio de schema.org segun el rubro, sin aggregateRating porque Bankos no da cantidad de reseñas. La pagina por local se indexa solo cuando su marca tiene resumen aceptado y hay direccion; la misma funcion decide robots y sitemap. El hub y las paginas de banco y rubro no se declaran: el hub tiene ventana abierta (fila del 20/11) y en banco y rubro el cambio es de interfaz (tabla con filtros), no de lo que el buscador lee arriba. En los locales el antes es cero; en las fichas se mide la porcion de clics a 28 dias."
+    },
+    {
+      "id": "fecha-de-cobro-bps-calendario-del-mes",
+      "shippedOn": "2026-12-03",
+      "routes": [
+        "/fecha-de-cobro-bps-uruguay"
+      ],
+      "queries": [
+        "pagos bps fecha y lugar",
+        "bps fecha y hora",
+        "bps fecha de cobro",
+        "lugar y fecha de cobro"
+      ],
+      "hypothesis": "Solo contenido: titulo, descripcion y H1 quedan iguales. Quien busca la fecha de cobro del BPS quiere el dia, y la pagina explicaba el mecanismo y mandaba a buscar el calendario a otro lado. Ahora abre con las fechas de diciembre de 2026 por forma de cobro (banco, red de cobranza, oficinas centrales, giras del interior, construccion y trabajo a domicilio), leidas de los cuatro PDF oficiales del mes; las de pasivos y activos se cruzaron con la R.D. 37-3/2025. La objecion que dejo la pagina sin fechas era que envejecen: el bloque se muestra solo durante su mes, contado en Uruguay, y un mes sin cargar manda al calendario oficial. El calendario de enero de 2027 no estaba publicado en lo que se leyo. Se espera mas porcion de clics por contestar la consulta en la propia pagina; si enero no se carga, la segunda mitad de la ventana mide la pagina sin fechas."
     }
   ]
 }
