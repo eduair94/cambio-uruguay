@@ -1808,6 +1808,7 @@
     "saludFinanciera": "재무 건전성",
     "apps": "돈 관련 앱",
     "appsUtiles": "유용한 앱",
+    "cuantoCuestaUnEmpleado": "직원 한 명당 비용",
     "appsHechasEnUruguay": "우루과이에서 제작된 앱",
     "redditTopics": "레딧의 돈 관련 주제",
     "tendencias": "우루과이가 오늘날 찾고 있는 것",
@@ -1939,7 +1940,8 @@
     "paginasMasVisitadas": "가장 많이 방문한 페이지",
     "origenDelTrafico": "방문객들이 오는 곳",
     "fondoDeSolidaridad": "Fondo de Solidaridad(졸업세)",
-    "iass": "IASS(연금소득세)"
+    "iass": "IASS(연금소득세)",
+    "trabajoZafral": "계절별 (zafral) 작업"
   },
   "sitemapPage": {
     "h1": "Cambio Uruguay 사이트맵",

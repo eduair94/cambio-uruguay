@@ -1808,6 +1808,7 @@
     "saludFinanciera": "Finantsiline tervis",
     "apps": "Raharakendused",
     "appsUtiles": "Kasulikud rakendused",
+    "cuantoCuestaUnEmpleado": "Kui palju töötaja maksab",
     "appsHechasEnUruguay": "Uruguays loodud rakendused",
     "redditTopics": "Rahateemad Redditis",
     "tendencias": "Mida Uruguay tänapäeval otsib",
@@ -1939,7 +1940,8 @@
     "paginasMasVisitadas": "Kõige külastatumad lehed",
     "origenDelTrafico": "Kust külastajad tulevad",
     "fondoDeSolidaridad": "Fondo de Solidaridad (lõpetanute tasu)",
-    "iass": "IASS (pensionitulu maks)"
+    "iass": "IASS (pensionitulu maks)",
+    "trabajoZafral": "Hooajaline (zafraal) töö"
   },
   "sitemapPage": {
     "h1": "Cambio Uruguay saidikaart",

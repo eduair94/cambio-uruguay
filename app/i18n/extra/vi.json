@@ -1808,6 +1808,7 @@
     "saludFinanciera": "Sức khỏe tài chính",
     "apps": "Ứng dụng tiền bạc",
     "appsUtiles": "Ứng dụng hữu ích",
+    "cuantoCuestaUnEmpleado": "Chi phí nhân viên là bao nhiêu?",
     "appsHechasEnUruguay": "Ứng dụng được sản xuất tại Uruguay",
     "redditTopics": "Các chủ đề về tiền bạc trên Reddit",
     "tendencias": "Uruguay đang tìm kiếm điều gì ngày nay?",
@@ -1939,7 +1940,8 @@
     "paginasMasVisitadas": "Các trang được truy cập nhiều nhất",
     "origenDelTrafico": "Khách du lịch đến từ đâu",
     "fondoDeSolidaridad": "Fondo de Solidaridad (thuế sau đại học)",
-    "iass": "IASS (thuế thu nhập hưu trí)"
+    "iass": "IASS (thuế thu nhập hưu trí)",
+    "trabajoZafral": "Công việc thời vụ (zafral)"
   },
   "sitemapPage": {
     "h1": "Sơ đồ trang web Cambio Uruguay",

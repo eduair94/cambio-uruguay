@@ -1808,6 +1808,7 @@
     "saludFinanciera": "Salute finanziaria",
     "apps": "App per guadagnare soldi",
     "appsUtiles": "App utili",
+    "cuantoCuestaUnEmpleado": "Quanto costa un dipendente",
     "appsHechasEnUruguay": "Applicazioni create in Uruguay",
     "redditTopics": "Argomenti finanziari su Reddit",
     "tendencias": "Cosa sta cercando l'Uruguay oggi",
@@ -1939,7 +1940,8 @@
     "paginasMasVisitadas": "Pagine più visitate",
     "origenDelTrafico": "Da dove provengono i visitatori",
     "fondoDeSolidaridad": "Fondo de Solidaridad (prelievo di laurea)",
-    "iass": "IASS (imposta sul reddito da pensione)"
+    "iass": "IASS (imposta sul reddito da pensione)",
+    "trabajoZafral": "Lavoro stagionale (zafral)"
   },
   "sitemapPage": {
     "h1": "Mappa del sito Cambio Uruguay",

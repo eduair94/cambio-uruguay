@@ -1808,6 +1808,7 @@
     "saludFinanciera": "مالی صحت",
     "apps": "منی ایپس",
     "appsUtiles": "مفید ایپس",
+    "cuantoCuestaUnEmpleado": "ایک ملازم کی قیمت کتنی ہے۔",
     "appsHechasEnUruguay": "یوراگوئے میں بنائی گئی ایپس",
     "redditTopics": "Reddit پر پیسے کے موضوعات",
     "tendencias": "یوراگوئے آج کیا تلاش کر رہا ہے۔",
@@ -1939,7 +1940,8 @@
     "paginasMasVisitadas": "سب سے زیادہ دیکھے جانے والے صفحات",
     "origenDelTrafico": "جہاں سے زائرین آتے ہیں۔",
     "fondoDeSolidaridad": "Fondo de Solidaridad (گریجویٹ لیوی)",
-    "iass": "IASS (پینشن انکم ٹیکس)"
+    "iass": "IASS (پینشن انکم ٹیکس)",
+    "trabajoZafral": "موسمی (ظفرال) کام"
   },
   "sitemapPage": {
     "h1": "Cambio Uruguay سائٹ کا نقشہ",

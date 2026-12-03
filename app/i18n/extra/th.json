@@ -1808,6 +1808,7 @@
     "saludFinanciera": "สุขภาพทางการเงิน",
     "apps": "แอปเกี่ยวกับการเงิน",
     "appsUtiles": "แอปที่มีประโยชน์",
+    "cuantoCuestaUnEmpleado": "ต้นทุนของพนักงานหนึ่งคน",
     "appsHechasEnUruguay": "แอปที่ผลิตในอุรุกวัย",
     "redditTopics": "หัวข้อเกี่ยวกับการเงินบน Reddit",
     "tendencias": "สิ่งที่อุรุกวัยกำลังค้นหาในวันนี้",
@@ -1939,7 +1940,8 @@
     "paginasMasVisitadas": "หน้าเว็บที่มีผู้เข้าชมมากที่สุด",
     "origenDelTrafico": "แหล่งที่มาของผู้มาเยือน",
     "fondoDeSolidaridad": "Fondo de Solidaridad (จัดเก็บภาษีบัณฑิต)",
-    "iass": "IASS (ภาษีเงินได้จากเงินบำนาญ)"
+    "iass": "IASS (ภาษีเงินได้จากเงินบำนาญ)",
+    "trabajoZafral": "งานตามฤดูกาล (ซาฟราล)"
   },
   "sitemapPage": {
     "h1": "แผนผังเว็บไซต์ Cambio Uruguay",

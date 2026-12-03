@@ -1808,6 +1808,7 @@
     "saludFinanciera": "Finanční zdraví",
     "apps": "Aplikace pro peníze",
     "appsUtiles": "Užitečné aplikace",
+    "cuantoCuestaUnEmpleado": "Kolik stojí zaměstnanec",
     "appsHechasEnUruguay": "Aplikace vyrobené v Uruguayi",
     "redditTopics": "Témata o penězích na Redditu",
     "tendencias": "Co dnes Uruguay hledá",
@@ -1939,7 +1940,8 @@
     "paginasMasVisitadas": "Nejnavštěvovanější stránky",
     "origenDelTrafico": "Odkud návštěvníci přicházejí",
     "fondoDeSolidaridad": "Fondo de Solidaridad (odvod pro absolventy)",
-    "iass": "IASS (daň z příjmu z důchodu)"
+    "iass": "IASS (daň z příjmu z důchodu)",
+    "trabajoZafral": "Sezónní (zafral) práce"
   },
   "sitemapPage": {
     "h1": "Mapa stránek Cambio Uruguay",

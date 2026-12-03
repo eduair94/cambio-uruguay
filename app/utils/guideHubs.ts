@@ -71,12 +71,22 @@ export const guideHubs: readonly GuideHub[] = [
       'evitar-comisiones-cambio',
       'euros-reales-donde-cambiar',
       'cambiar-pesos-argentinos-uruguay',
+      'cambiar-monedas-poco-comunes-uruguay',
       'billetes-y-monedas-de-uruguay',
       'billete-roto-o-manchado-uruguay',
+      'dolares-deteriorados-billetes-rechazados-uruguay',
       'moneda-de-uruguay',
       'pagar-en-dolares-o-pesos-uruguay',
       'documentos-para-cambiar-dolares-uruguay',
+      'horarios-casas-de-cambio-uruguay',
       'cambiar-dolares-aeropuerto-carrasco',
+      // Las dos del visitante que llega con plata de afuera. Entran acá y no al hub de bancos
+      // porque el lector de las dos no tiene cuenta uruguaya: su alternativa al cajero ES la casa
+      // de cambio, y el beneficio de IVA se pierde justamente si paga en efectivo. Los TRES
+      // enlaces de contenido que recibían salían de este hub (`pagar-en-dolares-o-pesos-uruguay`,
+      // `documentos-para-cambiar-dolares-uruguay` y `cambiar-dolares-aeropuerto-carrasco`).
+      'cajeros-automaticos-uruguay-turistas',
+      'devolucion-iva-turistas-uruguay',
       'dolares-para-viajar',
     ],
     resources: [
@@ -369,6 +379,7 @@ export const guideHubs: readonly GuideHub[] = [
     guideSlugs: [
       'inflacion-y-dolar-uruguay',
       'como-afecta-la-fed-al-dolar',
+      'proyeccion-dolar-uruguay-se-puede-predecir',
       'proteger-ahorros-de-la-inflacion',
       'unidad-indexada-explicada',
       'ui-ur-bpc-diferencias',
@@ -1280,6 +1291,12 @@ export const guideHubs: readonly GuideHub[] = [
         to: '/denunciar-trabajo-en-negro-uruguay',
       },
       {
+        label: 'Trabajo zafral o de temporada',
+        description:
+          'Aguinaldo, licencia y vacacional se cobran; la indemnización por despido, no.',
+        to: '/trabajo-zafral-uruguay',
+      },
+      {
         label: 'Qué empresa abrir',
         description: 'Para facturar como unipersonal o empresa.',
         to: '/que-empresa-abrir-uruguay',
@@ -1489,9 +1506,22 @@ export const guideHubs: readonly GuideHub[] = [
       // La de al lado contesta "¿conviene?" y ésta "¿en qué moneda, según en qué vas a gastar?":
       // dos preguntas distintas sobre la misma plata, y por eso las etiquetas no se repiten.
       'ahorrar-en-dolares-o-pesos',
+      // El tercer activo de refugio del sitio, detrás del par de arriba: el oro. Entra acá porque
+      // `moneda-refugio`, `oro`, `onza-troy` y `quilate` ya son cuatro de los `terms` de este tema
+      // —o sea que el glosario del hub ya explicaba lo que esta guía calcula— y su propio `related`
+      // apunta a `/cotizacion/oro` y `/cotizacion/dolar`, que son las dos cotizaciones de las que
+      // sale su número.
+      'precio-del-oro-en-uruguay',
       'interes-compuesto-explicado-uruguay',
       'errores-y-estafas-al-invertir-uruguay',
       'comprar-criptomonedas-en-uruguay',
+      // Las dos que le faltaban al lado de la de arriba, que contesta CÓMO se compra: qué es lo que
+      // se está comprando cuando dice «dólar» (`usdt` y `stablecoin` ya son `terms` de este tema, y
+      // los dos son el `related` escrito a mano de esa guía) y bajo qué marco se opera y cómo
+      // tributa, que es la pregunta que este hub ya recibe por `/impuestos-inversiones-uruguay` y
+      // `/herramientas/calculadora-impuestos-inversiones`, sus dos recursos de impuestos.
+      'dolar-cripto-usdt-uruguay',
+      'criptomonedas-regulacion-impuestos-uruguay',
       // El impuesto de TENER va en este tema y no en el del sueldo: este hub ya lleva como recurso
       // `/impuestos-inversiones-uruguay`, que es el impuesto de lo que RINDE, así que acá el par
       // queda completo. Y el lector que cruza los $ 6.653.000 llegó ahí ahorrando o comprando, que
@@ -1776,6 +1806,7 @@ export const guideHubs: readonly GuideHub[] = [
       'monotributo-uruguay-que-es-y-cuando-conviene',
       'abrir-empresa-unipersonal-uruguay',
       'facturar-como-freelancer-uruguay',
+      'tipo-de-cambio-fiscal-dgi-uruguay',
       'vender-por-mercado-libre-uruguay',
     ],
     resources: [
@@ -1783,6 +1814,11 @@ export const guideHubs: readonly GuideHub[] = [
         label: 'Qué empresa abrir',
         description: 'Comparador de formas jurídicas según tu ingreso.',
         to: '/que-empresa-abrir-uruguay',
+      },
+      {
+        label: 'Cuánto cuesta un empleado',
+        description: 'Los aportes patronales sobre el nominal, con la norma de cada tasa.',
+        to: '/cuanto-cuesta-un-empleado-uruguay',
       },
       {
         label: 'Facturar en monotributo',

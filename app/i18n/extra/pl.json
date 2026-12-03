@@ -1808,6 +1808,7 @@
     "saludFinanciera": "Zdrowie finansowe",
     "apps": "Aplikacje finansowe",
     "appsUtiles": "Przydatne aplikacje",
+    "cuantoCuestaUnEmpleado": "Ile kosztuje pracownik",
     "appsHechasEnUruguay": "Aplikacje stworzone w Urugwaju",
     "redditTopics": "Tematy o pieniądzach na Reddicie",
     "tendencias": "Czego szuka dziś Urugwaj",
@@ -1939,7 +1940,8 @@
     "paginasMasVisitadas": "Najczęściej odwiedzane strony",
     "origenDelTrafico": "Skąd pochodzą goście",
     "fondoDeSolidaridad": "Fondo de Solidaridad (opłata za studia)",
-    "iass": "IASS (podatek od dochodów emerytalnych)"
+    "iass": "IASS (podatek od dochodów emerytalnych)",
+    "trabajoZafral": "Praca sezonowa (zafral)"
   },
   "sitemapPage": {
     "h1": "Mapa witryny Cambio Uruguay",

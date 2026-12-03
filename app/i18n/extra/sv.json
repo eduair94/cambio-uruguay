@@ -1808,6 +1808,7 @@
     "saludFinanciera": "Finansiell hälsa",
     "apps": "Pengaappar",
     "appsUtiles": "Användbara appar",
+    "cuantoCuestaUnEmpleado": "Vad en anställd kostar",
     "appsHechasEnUruguay": "Appar tillverkade i Uruguay",
     "redditTopics": "Pengaämnen på Reddit",
     "tendencias": "Vad Uruguay söker idag",
@@ -1939,7 +1940,8 @@
     "paginasMasVisitadas": "Mest besökta sidor",
     "origenDelTrafico": "Varifrån besökarna kommer",
     "fondoDeSolidaridad": "Fondo de Solidaridad (examensavgift)",
-    "iass": "IASS (pensionsinkomstskatt)"
+    "iass": "IASS (pensionsinkomstskatt)",
+    "trabajoZafral": "Säsongsarbete (zafralarbete)"
   },
   "sitemapPage": {
     "h1": "Cambio Uruguay webbplatskarta",

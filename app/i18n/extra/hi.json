@@ -1808,6 +1808,7 @@
     "saludFinanciera": "वित्तीय स्वास्थ्य",
     "apps": "पैसे से संबंधित ऐप्स",
     "appsUtiles": "उपयोगी ऐप्स",
+    "cuantoCuestaUnEmpleado": "एक कर्मचारी की लागत क्या होती है",
     "appsHechasEnUruguay": "उरुग्वे में बने ऐप्स",
     "redditTopics": "रेडिट पर पैसों से जुड़े विषयों पर चर्चा",
     "tendencias": "आज उरुग्वे क्या खोज रहा है?",
@@ -1939,7 +1940,8 @@
     "paginasMasVisitadas": "सबसे अधिक देखे गए पृष्ठ",
     "origenDelTrafico": "जहां से आगंतुक आते हैं",
     "fondoDeSolidaridad": "फोंडो डी सॉलिडेरिडाड (स्नातक लेवी)",
-    "iass": "आईएएसएस (पेंशन आय कर)"
+    "iass": "आईएएसएस (पेंशन आय कर)",
+    "trabajoZafral": "मौसमी (ज़फ़रल) काम"
   },
   "sitemapPage": {
     "h1": "Cambio Uruguay साइटमैप",

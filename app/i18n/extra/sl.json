@@ -1808,6 +1808,7 @@
     "saludFinanciera": "Finančno zdravje",
     "apps": "Aplikacije za denar",
     "appsUtiles": "Uporabne aplikacije",
+    "cuantoCuestaUnEmpleado": "Koliko stane zaposleni",
     "appsHechasEnUruguay": "Aplikacije, izdelane v Urugvaju",
     "redditTopics": "Teme o denarju na Redditu",
     "tendencias": "Kaj Urugvaj išče danes",
@@ -1939,7 +1940,8 @@
     "paginasMasVisitadas": "Najbolj obiskane strani",
     "origenDelTrafico": "Od kod prihajajo obiskovalci",
     "fondoDeSolidaridad": "Fondo de Solidaridad (dajatev za diplomante)",
-    "iass": "IASS (davek od dohodka od pokojnin)"
+    "iass": "IASS (davek od dohodka od pokojnin)",
+    "trabajoZafral": "Sezonsko (zafral) delo"
   },
   "sitemapPage": {
     "h1": "Zemljevid spletnega mesta Cambio Uruguay",

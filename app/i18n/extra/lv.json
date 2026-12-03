@@ -1808,6 +1808,7 @@
     "saludFinanciera": "Finansiālā veselība",
     "apps": "Naudas lietotnes",
     "appsUtiles": "Noderīgas lietotnes",
+    "cuantoCuestaUnEmpleado": "Cik maksā darbinieks",
     "appsHechasEnUruguay": "Urugvajā izstrādātas lietotnes",
     "redditTopics": "Naudas tēmas vietnē Reddit",
     "tendencias": "Ko Urugvaja meklē šodien",
@@ -1939,7 +1940,8 @@
     "paginasMasVisitadas": "Visvairāk apmeklētās lapas",
     "origenDelTrafico": "No kurienes nāk apmeklētāji",
     "fondoDeSolidaridad": "Fondo de Solidaridad (absolventu nodeva)",
-    "iass": "IASS (pensiju ienākuma nodoklis)"
+    "iass": "IASS (pensiju ienākuma nodoklis)",
+    "trabajoZafral": "Sezonas (zafrāls) darbs"
   },
   "sitemapPage": {
     "h1": "Cambio Uruguay vietnes karte",

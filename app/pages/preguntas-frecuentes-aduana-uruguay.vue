@@ -58,7 +58,7 @@
     <VAlert type="info" variant="tonal" density="comfortable" class="mb-6">
       <strong>Actualización importante:</strong> Aduanas ya
       <a
-        href="https://www.aduanas.gub.uy/innovaportal/v/28221/1/innova.front/"
+        :href="ADUANA_FAQ_SOURCES['dna-franquicia']!.url"
         target="_blank"
         rel="noopener noreferrer"
       >

@@ -1808,6 +1808,7 @@
     "saludFinanciera": "Οικονομική υγεία",
     "apps": "Εφαρμογές χρημάτων",
     "appsUtiles": "Χρήσιμες εφαρμογές",
+    "cuantoCuestaUnEmpleado": "Πόσο κοστίζει ένας υπάλληλος",
     "appsHechasEnUruguay": "Εφαρμογές κατασκευασμένες στην Ουρουγουάη",
     "redditTopics": "Θέματα για τα χρήματα στο Reddit",
     "tendencias": "Τι αναζητά η Ουρουγουάη σήμερα",
@@ -1939,7 +1940,8 @@
     "paginasMasVisitadas": "Σελίδες με τις περισσότερες επισκέψεις",
     "origenDelTrafico": "Από πού προέρχονται οι επισκέπτες",
     "fondoDeSolidaridad": "Fondo de Solidaridad (εισφορά μεταπτυχιακών σπουδών)",
-    "iass": "IASS (φόρος εισοδήματος από συντάξεις)"
+    "iass": "IASS (φόρος εισοδήματος από συντάξεις)",
+    "trabajoZafral": "Εποχιακή (zafral) εργασία"
   },
   "sitemapPage": {
     "h1": "Χάρτης ιστότοπου Cambio Uruguay",

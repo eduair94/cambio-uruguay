@@ -1954,6 +1954,28 @@ export const NAV_SECTIONS: readonly NavSection[] = Object.freeze([
         ],
       },
       {
+        // La otra mitad de la cuenta de la calculadora de sueldo líquido: lo que paga el que paga.
+        // «aporte patronal» aparecía suelto en tres páginas y el número no estaba en ninguna; hay
+        // que sumar cuatro páginas del BPS para armarlo (utils/employerCost.ts).
+        to: '/cuanto-cuesta-un-empleado-uruguay',
+        labelKey: 'nav.cuantoCuestaUnEmpleado',
+        icon: 'mdi-account-hard-hat',
+        priority: 0.7,
+        changefreq: 'monthly',
+        keywords: [
+          'cuanto cuesta un empleado uruguay',
+          'costo de contratar un empleado uruguay',
+          'aportes patronales uruguay',
+          'aporte patronal bps',
+          'cuanto le cuesta al empleador un sueldo',
+          'costo laboral uruguay',
+          'fonasa patronal',
+          'fondo de reconversion laboral',
+          'fondo de garantia de creditos laborales',
+          'tomar un empleado en planilla',
+        ],
+      },
+      {
         to: '/que-empresa-abrir-uruguay',
         labelKey: 'nav.queEmpresaAbrir',
         icon: 'mdi-store-outline',
@@ -2470,6 +2492,28 @@ export const NAV_SECTIONS: readonly NavSection[] = Object.freeze([
           'ley 16074',
           'me accidente trabajando que hago',
           'la empresa me echa la culpa del accidente',
+        ],
+      },
+      {
+        // Va pegada a trabajo en negro y a accidente de trabajo porque es la otra mitad de lo que
+        // pregunta quien entra por una temporada: no cómo reclamar que no lo declaren, sino qué se
+        // le liquida cuando el contrato se termina en la fecha prevista.
+        to: '/trabajo-zafral-uruguay',
+        labelKey: 'nav.trabajoZafral',
+        icon: 'mdi-calendar-clock-outline',
+        priority: 0.8,
+        changefreq: 'monthly',
+        fresh: true,
+        keywords: [
+          'trabajo zafral',
+          'trabajo zafral uruguay',
+          'contrato zafral',
+          'trabajo de temporada uruguay',
+          'zafral cobra aguinaldo',
+          'zafral indemnizacion por despido',
+          'seguro de paro zafral',
+          'cuantos dias de licencia genera una temporada',
+          'trabajo por temporada en balneario',
         ],
       },
       {

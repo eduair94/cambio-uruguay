@@ -1808,6 +1808,7 @@
     "saludFinanciera": "الصحة المالية",
     "apps": "تطبيقات دفع الأموال",
     "appsUtiles": "تطبيقات مفيدة",
+    "cuantoCuestaUnEmpleado": "تكلفة الموظف",
     "appsHechasEnUruguay": "تطبيقات مصنوعة في أوروغواي",
     "redditTopics": "مواضيع مالية على موقع ريديت",
     "tendencias": "ما الذي تبحث عنه أوروغواي اليوم؟",
@@ -1939,7 +1940,8 @@
     "paginasMasVisitadas": "الصفحات الأكثر زيارة",
     "origenDelTrafico": "من أين يأتي الزوار",
     "fondoDeSolidaridad": "مؤسسة التضامن (ضريبة الدراسات العليا)",
-    "iass": "ضريبة دخل المعاشات التقاعدية (IASS)"
+    "iass": "ضريبة دخل المعاشات التقاعدية (IASS)",
+    "trabajoZafral": "العمل الموسمي (الزفرال)"
   },
   "sitemapPage": {
     "h1": "خريطة الموقع Cambio Uruguay",

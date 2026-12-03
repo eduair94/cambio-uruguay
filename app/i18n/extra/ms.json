@@ -1808,6 +1808,7 @@
     "saludFinanciera": "Kesihatan kewangan",
     "apps": "Aplikasi wang",
     "appsUtiles": "Aplikasi berguna",
+    "cuantoCuestaUnEmpleado": "Kos seorang pekerja",
     "appsHechasEnUruguay": "Aplikasi yang dibuat di Uruguay",
     "redditTopics": "Topik kewangan di Reddit",
     "tendencias": "Apa yang dicari oleh Uruguay hari ini",
@@ -1939,7 +1940,8 @@
     "paginasMasVisitadas": "Halaman yang paling kerap dilawati",
     "origenDelTrafico": "Dari mana pelawat datang",
     "fondoDeSolidaridad": "Fondo de Solidaridad (levi siswazah)",
-    "iass": "IASS (cukai pendapatan pencen)"
+    "iass": "IASS (cukai pendapatan pencen)",
+    "trabajoZafral": "Kerja bermusim (zafral)"
   },
   "sitemapPage": {
     "h1": "Peta laman Cambio Uruguay",

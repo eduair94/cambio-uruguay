@@ -1808,6 +1808,7 @@
     "saludFinanciera": "Фінансове здоров'я",
     "apps": "Грошові програми",
     "appsUtiles": "Корисні програми",
+    "cuantoCuestaUnEmpleado": "Скільки коштує працівник",
     "appsHechasEnUruguay": "Додатки, створені в Уругваї",
     "redditTopics": "Теми про гроші на Reddit",
     "tendencias": "Що сьогодні шукає Уругвай",
@@ -1939,7 +1940,8 @@
     "paginasMasVisitadas": "Найбільш відвідувані сторінки",
     "origenDelTrafico": "Звідки приходять відвідувачі",
     "fondoDeSolidaridad": "Fondo de Solidaridad (збір з випускників)",
-    "iass": "IASS (пенсійний дохідний податок)"
+    "iass": "IASS (пенсійний дохідний податок)",
+    "trabajoZafral": "Сезонна (зафральна) робота"
   },
   "sitemapPage": {
     "h1": "Карта сайту Cambio Uruguay",

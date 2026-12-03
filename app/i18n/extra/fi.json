@@ -1808,6 +1808,7 @@
     "saludFinanciera": "Taloudellinen terveys",
     "apps": "Rahasovellukset",
     "appsUtiles": "Hyödyllisiä sovelluksia",
+    "cuantoCuestaUnEmpleado": "Mitä työntekijä maksaa",
     "appsHechasEnUruguay": "Uruguayssa tehdyt sovellukset",
     "redditTopics": "Raha-aiheet Redditissä",
     "tendencias": "Mitä Uruguay etsii tänään",
@@ -1939,7 +1940,8 @@
     "paginasMasVisitadas": "Käydyimmät sivut",
     "origenDelTrafico": "Mistä vierailijat tulevat",
     "fondoDeSolidaridad": "Fondo de Solidaridad (tutkinnon suorittaneiden maksu)",
-    "iass": "IASS (eläketulovero)"
+    "iass": "IASS (eläketulovero)",
+    "trabajoZafral": "Kausityö (zafral)"
   },
   "sitemapPage": {
     "h1": "Cambio Uruguay-sivustokartta",
