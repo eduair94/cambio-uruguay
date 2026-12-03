@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 // La paridad vive en la suite del APP a propósito (como productosVidaParity): el app puede importar
 // la raíz y la raíz no puede cargar app/. El job clasifica con classes/emprendimientos/taxonomy.ts y
@@ -10,6 +11,8 @@ import {
   EMPRENDIMIENTO_DEPARTAMENTOS,
   EMPRENDIMIENTO_RUBROS,
   activityTier,
+  emprendimientoRubrosConCuentas,
+  emprendimientosFilterCount,
   emprendimientosFiltered,
   emprendimientosQuery,
   emprendimientosStateFromQuery,
@@ -210,5 +213,41 @@ describe('textos', () => {
       'Pocitos, Montevideo'
     )
     expect(placeLabel({ barrio: null, departamento: 'paysandu' })).toBe('Paysandú')
+  })
+})
+
+describe('los rubros del cajón y del pie', () => {
+  const facets = {
+    rubros: { mascotas: 6, comida: 41 },
+    departamentos: {},
+    soloInstagram: 0,
+    raros: 0,
+  }
+
+  it('sólo los que tienen cuentas, en el orden de la taxonomía y con su cantidad', () => {
+    expect(emprendimientoRubrosConCuentas(facets, null).map(r => [r.slug, r.n])).toEqual([
+      ['comida', 41],
+      ['mascotas', 6],
+    ])
+  })
+
+  it('el rubro de la página queda aunque hoy esté en cero', () => {
+    expect(emprendimientoRubrosConCuentas(facets, 'ropa').map(r => r.slug)).toContain('ropa')
+  })
+
+  it('el botón Filtros cuenta el rubro de la ruta', () => {
+    expect(
+      emprendimientosFilterCount({ rubro: 'comida', depto: null, solo: true, raros: false })
+    ).toBe(2)
+  })
+
+  it('cada rubro es un enlace del HTML del servidor, no sólo una opción del cajón', () => {
+    const src = readFileSync(
+      new URL('../../components/emprendimientos/EmprendimientosDirectory.vue', import.meta.url),
+      'utf8'
+    )
+    const nav = src.slice(src.indexOf('<nav class="emp-dir__rubros"'))
+    expect(nav).toContain('v-for="r in rubroLinks"')
+    expect(nav).toContain(':to="rubroHref(r.slug)"')
   })
 })

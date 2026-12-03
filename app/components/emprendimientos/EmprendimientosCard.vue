@@ -29,7 +29,7 @@ nombre); el botón de Instagram va aparte, por encima, para no anidar enlaces.
     <div class="emp-card__body">
       <div class="emp-card__who">
         <img
-          v-if="item.profilePic"
+          v-if="item.profilePic && !compact"
           :src="item.profilePic"
           class="emp-card__avatar"
           alt=""
@@ -39,9 +39,12 @@ nombre); el botón de Instagram va aparte, por encima, para no anidar enlaces.
           decoding="async"
           referrerpolicy="no-referrer"
         />
-        <span v-else class="emp-card__avatar emp-card__avatar--initial" aria-hidden="true">{{
-          initial
-        }}</span>
+        <span
+          v-else-if="!compact"
+          class="emp-card__avatar emp-card__avatar--initial"
+          aria-hidden="true"
+          >{{ initial }}</span
+        >
         <div class="emp-card__names">
           <h3 class="emp-card__name">
             <NuxtLink :to="localePath(fichaPath)" class="emp-card__link">{{ item.name }}</NuxtLink>
@@ -195,9 +198,29 @@ const followers = computed(() => (props.compact ? null : followersLabel(props.it
 }
 .emp-card__who {
   display: grid;
-  grid-template-columns: 36px minmax(0, 1fr) 36px;
-  column-gap: 10px;
+  grid-template-columns: 36px minmax(0, 1fr) 44px;
+  column-gap: 8px;
   align-items: center;
+}
+/* En la grilla de a dos (163 px por tarjeta) el nombre va a todo el ancho, con dos renglones
+   reservados para que las filas queden parejas; uno más largo se lee entero. */
+.emp-card--compact .emp-card__who {
+  grid-template-columns: minmax(0, 1fr) 44px;
+}
+.emp-card--compact .emp-card__names {
+  display: contents;
+}
+.emp-card--compact .emp-card__name {
+  grid-column: 1 / -1;
+  min-height: 2.6em;
+  font-size: 0.9375rem;
+}
+.emp-card--compact .emp-card__body {
+  padding: 12px;
+}
+.emp-card--compact .emp-card__handle {
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 .emp-card__avatar {
   width: 36px;
@@ -215,12 +238,10 @@ const followers = computed(() => (props.compact ? null : followersLabel(props.it
   min-width: 0;
 }
 .emp-card__name {
-  overflow: hidden;
   font-size: 1rem;
   font-weight: 700;
   line-height: 1.3;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 .emp-card__link {
   color: inherit;
@@ -293,8 +314,8 @@ const followers = computed(() => (props.compact ? null : followersLabel(props.it
   z-index: 1;
   display: grid;
   place-items: center;
-  width: 36px;
-  height: 36px;
+  width: 44px;
+  height: 44px;
   border-radius: 50%;
   color: rgb(var(--v-theme-link));
 }

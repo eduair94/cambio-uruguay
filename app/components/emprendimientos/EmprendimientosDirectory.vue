@@ -1,8 +1,9 @@
 <!--
-El directorio navegable: búsqueda, rubros (enlaces a la página de cada rubro), departamento,
-orden, «sólo Instagram» y «poco comunes», los destacados de la primera página y la grilla con su
-paginado. El estado vive en la URL (lo lee el servidor: un enlace compartido llega filtrado); cada
-cambio reemplaza la URL y la página vuelve a pedir el listado.
+El directorio navegable: la búsqueda, la barra de Filtros y Orden de los demás directorios (en el
+celular, con el rubro como primer filtro del cajón), los destacados de la primera página, la grilla
+con su paginado y, al pie, los enlaces a la página de cada rubro (en el HTML del servidor). El estado
+vive en la URL (lo lee el servidor: un enlace compartido llega filtrado); cada cambio reemplaza la
+URL y la página vuelve a pedir el listado.
 -->
 <template>
   <div class="emp-dir">
@@ -34,113 +35,63 @@ cambio reemplaza la URL y la página vuelve a pedir el listado.
       </VBtn>
     </div>
 
-    <nav class="emp-dir__rubros" aria-label="Rubros">
-      <NuxtLink :to="rubroHref(null)" class="emp-chip" :class="{ 'emp-chip--on': !rubro }">
-        Todos
-      </NuxtLink>
-      <NuxtLink
-        v-for="r in rubroChips"
-        :key="r.slug"
-        :to="rubroHref(r.slug)"
-        class="emp-chip"
-        :class="{ 'emp-chip--on': rubro === r.slug }"
-        :aria-current="rubro === r.slug ? 'page' : undefined"
-      >
-        <VIcon size="16" aria-hidden="true">{{ r.icon }}</VIcon>
-        <span>{{ r.label }}</span>
-        <span class="emp-chip__n">{{ r.n }}</span>
-      </NuxtLink>
-    </nav>
-
-    <div class="emp-dir__filters">
-      <VSelect
-        :model-value="state.depto"
-        :items="deptoItems"
-        label="Departamento"
-        density="comfortable"
-        variant="outlined"
-        hide-details
-        class="emp-dir__select"
-        @update:model-value="v => update({ depto: v ?? null })"
+    <DirectoryFilterPanel
+      v-model:open="filtersOpen"
+      mobile
+      @apply="applyDraft"
+      @clear="Object.assign(draft, NO_FILTERS)"
+    >
+      <EmprendimientosFilterFields
+        :filters="draft"
+        :facets="response.facets"
+        @update="patch => Object.assign(draft, patch)"
       />
+    </DirectoryFilterPanel>
+
+    <DirectoryToolbar
+      class="emp-dir__toolbar d-md-none"
+      :sort="state.orden"
+      :items="ordenItems"
+      :active-count="emprendimientosFilterCount(current)"
+      :open="filtersOpen"
+      @open="openFilters"
+      @update:sort="value => update({ orden: value as EmprendimientoOrden })"
+    />
+    <div class="emp-dir__filters d-none d-md-grid">
+      <EmprendimientosFilterFields :filters="current" :facets="response.facets" @update="go" />
       <VSelect
         :model-value="state.orden"
         :items="ordenItems"
         label="Orden"
-        density="comfortable"
-        variant="outlined"
         hide-details
-        class="emp-dir__select"
         @update:model-value="v => update({ orden: v })"
-      />
-      <VCheckbox
-        :model-value="state.solo"
-        :label="`Sólo Instagram (${response.facets.soloInstagram})`"
-        density="comfortable"
-        hide-details
-        @update:model-value="v => update({ solo: !!v })"
-      />
-      <VCheckbox
-        :model-value="state.raros"
-        :label="`Poco comunes (${response.facets.raros})`"
-        density="comfortable"
-        hide-details
-        @update:model-value="v => update({ raros: !!v })"
       />
     </div>
 
     <template v-if="response.destacados">
-      <section
+      <EmprendimientosStrip
         v-if="response.destacados.raros.length"
-        class="emp-strip"
-        aria-labelledby="emp-raros"
-      >
-        <h2 id="emp-raros" class="emp-strip__title">
-          <VIcon size="22" aria-hidden="true">mdi-star-four-points-outline</VIcon>
-          Cosas que no sabías que existían
-        </h2>
-        <p class="emp-strip__intro">
-          Lo que vende poca gente en Uruguay: tarjetas que se despliegan en 3D, figuras pintadas a
-          mano, piezas que nadie más hace.
-        </p>
-        <div class="emp-strip__row">
-          <EmprendimientosCard
-            v-for="item in response.destacados.raros"
-            :key="item.handle"
-            :item="item"
-            :now="now"
-            compact
-          />
-        </div>
-      </section>
-      <section
+        title-id="emp-raros"
+        title="Cosas que no sabías que existían"
+        icon="mdi-star-four-points-outline"
+        intro="Lo que vende poca gente en Uruguay: tarjetas que se despliegan en 3D, figuras pintadas a mano, piezas que nadie más hace."
+        :items="response.destacados.raros"
+        :now="now"
+      />
+      <EmprendimientosStrip
         v-if="response.destacados.joyitas.length"
-        class="emp-strip"
-        aria-labelledby="emp-joyitas"
-      >
-        <h2 id="emp-joyitas" class="emp-strip__title">
-          <VIcon size="22" aria-hidden="true">mdi-diamond-stone</VIcon>
-          Joyitas: cuentas chicas que publican seguido
-        </h2>
-        <p class="emp-strip__intro">
-          Menos de 3.000 seguidores y una publicación en el último mes: las que el algoritmo casi no
-          muestra.
-        </p>
-        <div class="emp-strip__row">
-          <EmprendimientosCard
-            v-for="item in response.destacados.joyitas"
-            :key="item.handle"
-            :item="item"
-            :now="now"
-            compact
-          />
-        </div>
-      </section>
+        title-id="emp-joyitas"
+        title="Joyitas: cuentas chicas que publican seguido"
+        icon="mdi-diamond-stone"
+        intro="Menos de 3.000 seguidores y una publicación en el último mes: las que el algoritmo casi no muestra."
+        :items="response.destacados.joyitas"
+        :now="now"
+      />
     </template>
 
     <section id="todos" class="emp-dir__all" aria-labelledby="emp-todos">
       <div class="emp-dir__head">
-        <h2 id="emp-todos" class="emp-strip__title">{{ allTitle }}</h2>
+        <h2 id="emp-todos" class="emp-dir__title">{{ allTitle }}</h2>
         <p class="emp-dir__count" role="status">
           {{ countLine }}
           <NuxtLink v-if="filtered" :to="clearHref" class="emp-dir__clear">
@@ -181,18 +132,48 @@ cambio reemplaza la URL y la página vuelve a pedir el listado.
         </NuxtLink>
       </nav>
     </section>
+
+    <nav class="emp-dir__rubros" aria-labelledby="emp-rubros">
+      <h2 id="emp-rubros" class="emp-dir__title">Por rubro</h2>
+      <ul class="emp-rubros">
+        <li>
+          <NuxtLink
+            :to="rubroHref(null)"
+            class="emp-rubro"
+            :aria-current="rubro ? undefined : 'page'"
+          >
+            <VIcon size="20" aria-hidden="true">mdi-shape-outline</VIcon>
+            <span>Todos</span>
+          </NuxtLink>
+        </li>
+        <li v-for="r in rubroLinks" :key="r.slug">
+          <NuxtLink
+            :to="rubroHref(r.slug)"
+            class="emp-rubro"
+            :aria-current="rubro === r.slug ? 'page' : undefined"
+          >
+            <VIcon size="20" aria-hidden="true">{{ r.icon }}</VIcon>
+            <span>{{ r.label }}</span>
+            <span class="emp-rubro__n">{{ r.n }}</span>
+          </NuxtLink>
+        </li>
+      </ul>
+    </nav>
   </div>
 </template>
 
 <script setup lang="ts">
+import { useDisplay } from 'vuetify'
 import {
-  EMPRENDIMIENTO_DEPARTAMENTOS,
   EMPRENDIMIENTO_ORDENES,
-  EMPRENDIMIENTO_RUBROS,
   EMPRENDIMIENTOS_PATH,
   emprendimientoRubro,
+  emprendimientoRubrosConCuentas,
+  emprendimientosFilterCount,
   emprendimientosFiltered,
   emprendimientosQuery,
+  type EmprendimientoOrden,
+  type EmprendimientosFilters,
   type EmprendimientosResponse,
   type EmprendimientosState,
 } from '~/utils/emprendimientos'
@@ -242,10 +223,8 @@ onBeforeUnmount(() => {
   if (timer) clearTimeout(timer)
 })
 
-const rubroChips = computed(() =>
-  EMPRENDIMIENTO_RUBROS.map(r => ({ ...r, n: props.response.facets.rubros[r.slug] ?? 0 })).filter(
-    r => r.n > 0 || r.slug === props.rubro
-  )
+const rubroLinks = computed(() =>
+  emprendimientoRubrosConCuentas(props.response.facets, props.rubro)
 )
 function rubroHref(slug: string | null) {
   const query = emprendimientosQuery(
@@ -257,15 +236,40 @@ function rubroHref(slug: string | null) {
     query,
   }
 }
-const deptoItems = computed(() => [
-  { title: 'Todo el país', value: null },
-  ...EMPRENDIMIENTO_DEPARTAMENTOS.filter(
-    d => (props.response.facets.departamentos[d.slug] ?? 0) > 0 || d.slug === props.state.depto
-  ).map(d => ({
-    title: `${d.label} (${props.response.facets.departamentos[d.slug] ?? 0})`,
-    value: d.slug,
-  })),
-])
+
+// Los filtros vigentes. El rubro sale de la ruta: cada uno tiene su página.
+const current = computed<EmprendimientosFilters>(() => ({
+  rubro: props.rubro,
+  depto: props.state.depto,
+  solo: props.state.solo,
+  raros: props.state.raros,
+}))
+/** Aplica filtros: si cambia el rubro es otra página; si no, se reemplaza la URL de ésta. */
+function go(patch: Partial<EmprendimientosFilters>) {
+  const { rubro, ...rest } = { ...current.value, ...patch }
+  if (rubro === props.rubro) return update(rest)
+  return router.push({
+    path: localePath(rubro ? `${EMPRENDIMIENTOS_PATH}/${rubro}` : EMPRENDIMIENTOS_PATH),
+    query: emprendimientosQuery({ ...props.state, ...rest, pagina: 1 }, true),
+  })
+}
+
+// El cajón del celular junta los cambios y navega una sola vez, como el de autos.
+const NO_FILTERS: EmprendimientosFilters = { rubro: null, depto: null, solo: false, raros: false }
+const draft = reactive<EmprendimientosFilters>({ ...NO_FILTERS })
+const filtersOpen = ref(false)
+function openFilters() {
+  Object.assign(draft, current.value)
+  filtersOpen.value = true
+}
+function applyDraft() {
+  filtersOpen.value = false
+  go({ ...draft })
+}
+const { mdAndUp } = useDisplay()
+watch(mdAndUp, wide => {
+  if (wide) filtersOpen.value = false
+})
 const ordenItems = EMPRENDIMIENTO_ORDENES.map(o => ({ title: o.label, value: o.id }))
 
 const filtered = computed(() => emprendimientosFiltered(props.state, true))
@@ -325,81 +329,56 @@ async function azar() {
 .emp-dir__q {
   flex: 1 1 280px;
 }
-.emp-dir__rubros {
-  display: flex;
-  gap: 8px;
-  margin-inline: -4px;
-  padding: 4px;
-  overflow-x: auto;
-  scrollbar-width: thin;
+@media (max-width: 599px) {
+  /* Los dos del mismo ancho. */
+  .emp-dir__search > .v-btn {
+    flex: 1 1 100%;
+  }
 }
-.emp-chip {
-  display: inline-flex;
-  flex: 0 0 auto;
-  gap: 6px;
-  align-items: center;
-  min-height: 36px;
-  padding: 0 12px;
-  border: 1px solid rgba(var(--v-border-color), 0.2);
-  border-radius: 999px;
-  color: rgba(var(--v-theme-on-surface), 0.87);
-  font-size: 0.875rem;
-  font-weight: 600;
-  text-decoration: none;
-  white-space: nowrap;
-}
-.emp-chip:hover {
-  border-color: rgba(var(--v-theme-primary), 0.6);
-}
-.emp-chip--on {
-  border-color: rgb(var(--v-theme-primary));
-  background: rgb(var(--v-theme-primary));
-  color: #fff;
-}
-.emp-chip__n {
-  font-variant-numeric: tabular-nums;
-  opacity: 0.75;
+/* La barra trae su propio aire abajo; la grilla ya separa 20 px. */
+.emp-dir__toolbar {
+  margin-block: -8px;
 }
 .emp-dir__filters {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px 16px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px 16px;
   align-items: center;
 }
-.emp-dir__select {
-  flex: 0 1 240px;
-  min-width: 200px;
-}
-.emp-strip {
-  display: grid;
-  gap: 8px;
-}
-.emp-strip__title {
-  display: flex;
-  gap: 8px;
-  align-items: center;
+.emp-dir__title {
   font-size: clamp(1.35rem, 3vw, 1.75rem);
   font-weight: 700;
   line-height: 1.2;
 }
-.emp-strip__intro {
-  max-width: 72ch;
-  color: rgba(var(--v-theme-on-surface), 0.76);
-  font-size: 0.95rem;
-}
-.emp-strip__row {
+.emp-dir__rubros {
   display: grid;
-  grid-auto-columns: minmax(180px, 220px);
-  grid-auto-flow: column;
-  gap: 12px;
-  margin-inline: -4px;
-  padding: 4px 4px 10px;
-  overflow-x: auto;
-  scroll-snap-type: x proximity;
-  scrollbar-width: thin;
+  gap: 8px;
 }
-.emp-strip__row > * {
-  scroll-snap-align: start;
+.emp-rubros {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr));
+  gap: 0 24px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.emp-rubro {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  min-height: 44px;
+  border-bottom: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
+  color: rgb(var(--v-theme-link));
+  font-weight: 600;
+  text-decoration: none;
+}
+.emp-rubro__n {
+  margin-left: auto;
+  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
+  font-variant-numeric: tabular-nums;
+}
+.emp-rubro[aria-current='page'] {
+  color: rgb(var(--v-theme-on-surface));
+  font-weight: 800;
 }
 .emp-dir__all {
   display: grid;
@@ -414,6 +393,9 @@ async function azar() {
   font-size: 0.95rem;
 }
 .emp-dir__clear {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
   margin-left: 8px;
   color: rgb(var(--v-theme-link));
 }
@@ -441,6 +423,7 @@ async function azar() {
   display: inline-flex;
   gap: 4px;
   align-items: center;
+  min-height: 44px;
   color: rgb(var(--v-theme-link));
   font-weight: 600;
 }
