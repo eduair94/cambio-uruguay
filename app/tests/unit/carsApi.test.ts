@@ -9,6 +9,7 @@ const loadCarModelInfo = vi.fn().mockResolvedValue(null)
 const loadCarCare = vi.fn().mockResolvedValue(null)
 const loadCarReport = vi.fn().mockResolvedValue(null)
 const loadCarAdvisor = vi.fn().mockResolvedValue(null)
+const loadCarFuelPrices = vi.fn().mockResolvedValue(null)
 const findOneLean = vi.fn()
 const findLean = vi.fn()
 const countDocuments = vi.fn()
@@ -31,7 +32,7 @@ vi.mock('../../server/utils/cars', async importOriginal => ({
   loadCarAdvisor,
 }))
 vi.mock('../../server/utils/carFuelPrices', () => ({
-  loadCarFuelPrices: vi.fn().mockResolvedValue(null),
+  loadCarFuelPrices,
 }))
 vi.mock('../../server/models/CarCatalog', () => ({
   CarCatalogModel: {
@@ -46,6 +47,7 @@ vi.stubGlobal('setResponseHeader', vi.fn())
 
 const listHandler = (await import('../../server/api/cars/index.get')).default
 const fichaHandler = (await import('../../server/api/cars/ficha/[key].get')).default
+const costsHandler = (await import('../../server/api/cars/costos/[key].get')).default
 const marketHandler = (await import('../../server/api/cars/market/[slug].get')).default
 const opportunitiesHandler = (await import('../../server/api/car-opportunities.get')).default
 
@@ -287,6 +289,19 @@ describe('used-car APIs', () => {
     getQuery.mockReturnValue({ fuel: 'nafta' })
     await listHandler({} as never)
     expect(loadCarAdvisor).not.toHaveBeenCalled()
+  })
+  it('el desglose de la tarjeta da sólo los costos, y sin precios de nafta no inventa', async () => {
+    getRouterParam.mockReturnValue('ml-MLU700355317')
+    expect(await costsHandler({} as never)).toEqual({ costs: null })
+    loadCarFuelPrices.mockResolvedValueOnce({
+      asOf: 'hoy',
+      latest: { super95: 87, gasoil50s: 62 },
+    })
+    loadCarAdvisor.mockResolvedValueOnce({ usdUyu: 40, data: { models: [], typicalDrop: 0.06 } })
+    const { costs } = (await costsHandler({} as never)) as { costs: Record<string, unknown> }
+    expect(costs).toMatchObject({ kmYear: 12_000, usdUyu: 40, insurance: { terceros: null } })
+    findOneLean.mockResolvedValueOnce(null)
+    await expect(costsHandler({} as never)).rejects.toMatchObject({ statusCode: 404 })
   })
   it('answers 503 while the catalogue is being prepared', async () => {
     loadCarCatalogMeta.mockResolvedValue(null)
