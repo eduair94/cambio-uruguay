@@ -31,8 +31,9 @@ describe("carSizeOf", () => {
   });
 });
 
+type Sized = Parameters<typeof attachSize>[0][number];
 describe("attachSize", () => {
-  const row = (dimensions: object | null, body: object | null) => attachSize([{ dimensions, body } as never])[0]!.size;
+  const row = (dimensions: object | null, body: object | null) => attachSize([{ dimensions, body } as unknown as Sized])[0]!.size;
   it("has no size without measures", () => {
     expect(row(null, { type: "suv", basis: "advert" })).toBeNull();
   });
