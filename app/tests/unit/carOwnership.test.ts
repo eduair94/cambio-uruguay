@@ -91,7 +91,7 @@ describe('la fila pública', () => {
 
   it('sólo lo estimado lleva ≈', () => {
     expect(formatCarPatente(ownership.patente)).toBe('$ 43.290')
-    expect(carPatenteShortSource(ownership.patente)).toBe('6 avisos del modelo y año')
+    expect(carPatenteShortSource(ownership.patente)).toBe('según 6 avisos')
     expect(formatCarPatente({ ...ownership.patente, basis: 'price' })).toBe('≈ $ 43.290')
   })
 })

@@ -132,7 +132,12 @@
       </tbody>
     </VTable>
 
-    <p v-if="patente" class="text-body-2 mt-3 mb-0" data-testid="vehicle-cost-patente">
+    <!-- Con algo en el slot (la ficha: «Lo que se viene»), las cuotas de la patente las dice quien lo llena. -->
+    <p
+      v-if="patente && !$slots.default"
+      class="text-body-2 mt-3 mb-0"
+      data-testid="vehicle-cost-patente"
+    >
       La patente se paga en seis cuotas bimestrales: unos
       <strong>{{ uyu(patente.instalmentOnTimeUyu) }} cada una</strong> pagando en fecha (10 %
       menos), o <strong>{{ uyu(patente.yearUpfrontUyu) }} el año entero</strong> con la primera

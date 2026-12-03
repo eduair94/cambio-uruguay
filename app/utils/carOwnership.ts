@@ -59,7 +59,7 @@ export const formatCarPatente = (patente: PublicCarPatente): string =>
 /** De dónde sale la patente, en pocas palabras, para la tarjeta. */
 export function carPatenteShortSource(patente: PublicCarPatente): string {
   if (patente.basis === 'advert') return 'según el aviso'
-  if (patente.basis === 'model_year') return `${patente.adverts} avisos del modelo y año`
+  if (patente.basis === 'model_year') return `según ${patente.adverts} avisos`
   if (patente.basis === 'model') return 'estimada por el modelo'
   if (patente.basis === 'band') return 'monto fijo por año'
   return 'estimada por su precio'
@@ -80,8 +80,8 @@ export function carPatenteSource(patente: PublicCarPatente): string {
 /** El texto que acompaña al costo mensual: qué incluye de seguro. */
 export const carCoverNote = (cover: PublicCarCover): string =>
   cover === 'soa'
-    ? 'con el SOA, sin seguro voluntario'
-    : `con ${cover === 'total' ? 'todo riesgo' : 'seguro de terceros'} (orientativo)`
+    ? 'sin seguro voluntario'
+    : `con ${cover === 'total' ? 'todo riesgo' : 'terceros'}, orientativo`
 
 /** Cuánto más declaran los avisos que la fórmula sobre el precio, si el snapshot no lo trae. */
 export const CAR_PATENTE_DEFAULT_FACTOR = 1.14
@@ -220,7 +220,7 @@ export interface CarInsuranceSummary {
 
 /** Los pesos como los escribe la gente: «35.000», «$ 35000». */
 export function carParseUyu(value: unknown): number | null {
-  const digits = String(value ?? '').replace(/[^\d]/g, '')
+  const digits = String(value ?? '').replace(/\D/g, '')
   return digits ? Number(digits) : null
 }
 

@@ -13,6 +13,7 @@
     :energy-unit="costs.fuel === 'electrico' ? 'kWh' : 'L'"
     :covers="covers"
     :preference="preference"
+    class="car-costs"
     data-testid="car-ownership-costs"
   >
     <h3 class="text-subtitle-1 font-weight-bold mt-6 mb-2">Lo que se viene</h3>
@@ -27,6 +28,7 @@
           <template v-if="costs.fuel !== 'electrico'">
             En los de combustión, 2027 mantiene los valores de 2026.
           </template>
+          <NuxtLink :to="localePath(PATENTE_CALCULATOR_PATH)">Calculadora de patente</NuxtLink>.
         </span>
       </li>
       <li>
@@ -57,7 +59,7 @@ import {
 } from '~/utils/carOwnership'
 import { formatCarUsd } from '~/utils/cars'
 import type { PublicCarListing } from '~/utils/carsPublic'
-import { patenteAmounts } from '~/utils/patenteCalculator'
+import { PATENTE_CALCULATOR_PATH, patenteAmounts } from '~/utils/patenteCalculator'
 import { carCostItems, type VehicleCostOptions } from '~/utils/vehicleCosts'
 
 const props = defineProps<{
@@ -66,6 +68,7 @@ const props = defineProps<{
   preference?: CarCostPreference
 }>()
 
+const localePath = useLocalePath()
 const build = (options: VehicleCostOptions) => carCostItems(props.costs, options)
 /** Sólo las coberturas con rango medido; el SOA va siempre. */
 const covers = computed(() =>
@@ -76,6 +79,10 @@ const inspection = computed(() => carInspectionDue(props.car.year, new Date().ge
 </script>
 
 <style scoped>
+/* A todo el ancho de la ficha el monto queda a mil píxeles de su rótulo. */
+.car-costs {
+  max-width: 880px;
+}
 .car-next {
   display: grid;
   gap: 16px;
