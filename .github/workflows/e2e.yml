@@ -118,9 +118,11 @@ jobs:
       # creara, esto frena antes de compilar.
       - name: Refuse to build with an .env
         run: |
-          if compgen -G '.env*' > /dev/null; then
-            echo "::error::app/.env* presente: no se sube una build con secretos."; exit 1
-          fi
+          # `.env.example` está versionado y no lleva secretos; cualquier otro `.env*` sí.
+          for f in .env .env.*; do
+            [ -e "$f" ] && [ "$f" != .env.example ] && { echo "::error::app/$f presente: no se sube una build con secretos."; exit 1; }
+          done
+          true
       - name: Build
         run: npx nuxt build
         env:
