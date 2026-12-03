@@ -1,7 +1,21 @@
 import { describe, expect, it } from 'vitest'
+import * as backend from '../../../classes/autos/size'
 import { dimensionsBasisNote } from '../../utils/carDimensions'
 import { carModelFactRows } from '../../utils/carModelFacts'
-import { carReferenceUrl, carSizeNote, formatCarSize } from '../../utils/carSize'
+import {
+  CAR_SIZES,
+  CAR_SIZE_BOUNDS,
+  carReferenceUrl,
+  carSizeNote,
+  formatCarSize,
+} from '../../utils/carSize'
+
+describe('el espejo del backend', () => {
+  it('nombra los mismos tamaños con los mismos cortes', () => {
+    expect(CAR_SIZES).toEqual(backend.CAR_SIZES)
+    expect(CAR_SIZE_BOUNDS).toEqual(backend.CAR_SIZE_BOUNDS)
+  })
+})
 
 describe('el tamaño dicho en la ficha', () => {
   it('lleva «≈» cuando no sale del aviso', () => {

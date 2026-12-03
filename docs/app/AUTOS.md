@@ -997,7 +997,7 @@ ya no borra los filtros numéricos (`text()` de `app/utils/cars.ts` descartaba l
 
 ## Tamaño, medidas de referencia y lo que el aviso no dice (3/12/2026)
 
-**Tamaño** (`classes/autos/size.ts`, espejo `app/utils/carSize.ts`, paridad en `tests/autos/size.test.ts`):
+**Tamaño** (`classes/autos/size.ts`, espejo `app/utils/carSize.ts`, paridad en `app/tests/unit/carSize.test.ts`):
 `size: { type, basis }` en cada fila, filtro `size=chico,mediano` (uno o varios) con su faceta y su
 chip; entra solo en las alertas y en las búsquedas recientes, y el MCP lo acepta. Es el **largo contra
 los autos del mismo tipo**, porque no hay norma que lo defina:

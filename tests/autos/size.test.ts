@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
-import * as app from "../../app/utils/carSize";
-import { attachSize, CAR_SIZE_BOUNDS, CAR_SIZES, carSizeOf } from "../../classes/autos/size";
+import { attachSize, carSizeOf } from "../../classes/autos/size";
 
 describe("carSizeOf", () => {
   it.each([
@@ -41,12 +40,5 @@ describe("attachSize", () => {
     expect(row({ lengthMm: 4295, basis: "advert" }, { type: "suv", basis: "advert" })).toEqual({ type: "chico", basis: "advert" });
     expect(row({ lengthMm: 4295, basis: "reference" }, { type: "suv", basis: "advert" })?.basis).toBe("model");
     expect(row({ lengthMm: 4295, basis: "advert" }, { type: "suv", basis: "model" })?.basis).toBe("model");
-  });
-});
-
-describe("the app mirror", () => {
-  it("names the same sizes with the same bounds", () => {
-    expect(app.CAR_SIZES).toEqual(CAR_SIZES);
-    expect(app.CAR_SIZE_BOUNDS).toEqual(CAR_SIZE_BOUNDS);
   });
 });

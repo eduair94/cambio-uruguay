@@ -8,7 +8,7 @@ import type {
 /**
  * El tamaño de un auto, dicho en palabras. La regla —el largo contra los autos de su mismo tipo— y
  * de dónde salen los cortes están en classes/autos/size.ts; `CAR_SIZE_BOUNDS` es su espejo
- * (tests/autos/size.test.ts compara las dos copias).
+ * (tests/unit/carSize.test.ts compara las dos copias).
  */
 export const CAR_SIZES: readonly PublicCarSizeType[] = [
   'mini',
