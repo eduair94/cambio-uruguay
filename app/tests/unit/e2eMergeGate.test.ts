@@ -10,7 +10,10 @@ import { collectTests, verdict } from '../../scripts/e2e-merge-check.mjs'
 //   2. el e2e corre en todo PR que ese paso espera (o el paso esperaría 80 minutos a nada);
 //   3. cada prueba tiene un reintento en CI, para que un corte de la API pública no frene un PR;
 //   4. desde el 2026-12-03 la suite corre partida en cuatro: hay UN solo job «Playwright», que no
-//      corre en el modo de un spec, y sólo da verde si las particiones cubrieron todo lo declarado.
+//      corre en el modo de un spec, y sólo da verde si las particiones cubrieron todo lo declarado;
+//   5. desde el 2026-12-03 la espera es OPT-IN (etiqueta `e2e-gate`, decisión del dueño: velocidad
+//      con margen de fallo aceptado) y la suite completa corre igual después de cada merge sobre
+//      `main`, con un issue si queda en rojo. Lo que no puede pasar es que deje de correr en algún lado.
 const ROOT = join(__dirname, '..', '..', '..')
 const read = (path: string) => readFileSync(join(ROOT, path), 'utf8')
 
@@ -35,7 +38,30 @@ describe('el e2e frena el merge automático', () => {
     expect(step).toMatch(/conclusion" = "success"/)
     // «Mark ready» dispara otra corrida que cancela la que estaba en curso: cancelada no es veredicto.
     expect(step).toContain('conclusion" = "cancelled" ]; then sleep 30; continue')
+    expect(step).toContain(
+      "if: needs.changes.outputs.app == 'true' && contains(github.event.pull_request.labels.*.name, 'e2e-gate')"
+    )
+  })
+
+  it('sin la etiqueta, la suite corre después del merge sobre main y un rojo abre un issue', () => {
+    const merge = automerge.indexOf('name: Merge')
+    const dispatch = automerge.indexOf('name: Dispatch e2e on main')
+    expect(dispatch).toBeGreaterThan(merge)
+    const step = automerge.slice(dispatch, automerge.indexOf('- name:', dispatch + 10))
     expect(step).toContain("if: needs.changes.outputs.app == 'true'")
+    expect(step).toContain('gh workflow run e2e.yml --repo "$GITHUB_REPOSITORY" --ref main')
+    // El PR con la etiqueta corre la suite; sin ella, los jobs de la suite no corren en el PR.
+    const label =
+      "(github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'e2e-gate'))"
+    const build = e2e.slice(e2e.indexOf('  e2e-build:'), e2e.indexOf('  e2e-shard:'))
+    const agg = e2e.slice(e2e.indexOf('name: Playwright'), e2e.indexOf('\n  nightly-alert:'))
+    expect(build).toContain(label)
+    expect(agg).toContain(label)
+    expect(e2e).toContain('types: [opened, synchronize, reopened, labeled]')
+    // El aviso cubre toda corrida fuera de un PR (nocturna y post-merge).
+    const alert = e2e.slice(e2e.indexOf('\n  nightly-alert:'))
+    expect(alert).toContain("github.event_name != 'pull_request'")
+    expect(alert).toContain('issues: write')
   })
 
   it('el e2e corre en todo PR que el filtro app del deploy marca', () => {

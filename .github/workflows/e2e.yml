@@ -18,7 +18,10 @@ name: E2E
 # includes deploy.yml itself.
 
 on:
+  # En un PR sólo corre con la etiqueta `e2e-gate` (ver los `if:` de los jobs y deploy.yml). Sin ella,
+  # la suite corre después del merge: el automerge la despacha sobre `main`.
   pull_request:
+    types: [opened, synchronize, reopened, labeled]
     paths:
       - 'app/**'
       - '.github/workflows/e2e.yml'
@@ -99,7 +102,7 @@ jobs:
   # request timeout — half-rendered pages, 50 red tests, site healthy.
   e2e-build:
     name: E2E build
-    if: ${{ !inputs.spec }}
+    if: ${{ !inputs.spec && (github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'e2e-gate')) }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     defaults:
@@ -205,7 +208,7 @@ jobs:
   e2e:
     name: Playwright
     needs: [e2e-build, e2e-shard]
-    if: ${{ !cancelled() && !inputs.spec }}
+    if: ${{ !cancelled() && !inputs.spec && (github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'e2e-gate')) }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     defaults:
@@ -234,8 +237,9 @@ jobs:
           BUILD_RESULT: ${{ needs.e2e-build.result }}
           SHARDS_RESULT: ${{ needs.e2e-shard.result }}
 
-  # La nocturna en rojo estuvo 14 días sin que nadie lo viera (del 2026-11-20 al 2026-12-03): un
-  # rojo fuera de un PR abre (o comenta) UN issue y el siguiente verde lo cierra. El cuerpo lleva
+  # La nocturna en rojo estuvo 14 días sin que nadie lo viera (del 2026-11-20 al 2026-12-03), y desde
+  # el 2026-12-03 la suite corre DESPUÉS del merge sin frenarlo: un rojo fuera de un PR (nocturna o
+  # post-merge) abre (o comenta) UN issue y el siguiente verde lo cierra. El cuerpo lleva
   # sólo spec:línea y títulos de prueba —que ya están en el repo— y el enlace a la corrida.
   nightly-alert:
     name: Aviso de la nocturna
@@ -249,7 +253,7 @@ jobs:
       RESULT: ${{ needs.e2e.result }}
       FAILED: ${{ needs.e2e.outputs.failed }}
       RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
-      TITLE: E2E nocturno en rojo
+      TITLE: E2E de main en rojo
     steps:
       - name: Open, comment or close the issue
         run: |
