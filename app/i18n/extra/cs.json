@@ -266,7 +266,6 @@
     "updatedAria": "Podívejte se, kdy byl každý dům naposledy aktualizován"
   },
   "a11y": {
-    "swap": "Swap měn",
     "expandDonation": "Podpora otevřených projektů",
     "closeDonation": "Blízko",
     "menu": "Otevřít nabídku",
@@ -450,15 +449,10 @@
     "rangeAll": "Vše"
   },
   "quickExchange": "Rychlá výměna",
-  "quickExchangeForward": "Dostali byste",
-  "quickExchangeReverse": "Musíš prodat",
-  "quickExchangeReverseHint": "Abyste získali {amount}, {from}, musíte prodat {to}",
-  "quickExchangeShortcuts": "Zkratky",
   "quickExchangeSavings": "Ušetříte {amount} oproti průměru",
   "quickExchangeCopy": "Kopírovat výsledek",
   "quickExchangeCopied": "Výsledek zkopírován do schránky",
   "selectCurrency": "Vyberte měnu",
-  "enterAmount": "Zadejte částku",
   "selectExchangeHouse": "Směnárna",
   "bestRate": "Nejlepší sazba",
   "bestRateDescription": "Zobrazuje nejlepší dostupnou sazbu",
@@ -503,23 +497,23 @@
     },
     "done": {
       "title": "Hotovo!",
-      "desc": "Chcete-li to vidět znovu, tlačítko je nad převodníkem. Přeji vám šťastnou výměnu!"
+      "desc": "Chcete-li se na tuto prohlídku podívat znovu, klepněte na „Jak to funguje?“ pod hodnocením. Přejeme vám příjemnou výměnu!"
     },
     "amount": {
       "title": "Kolik si vyměňujete?",
-      "desc": "Zadejte částku nebo klepněte na zkratku. Výsledek se aktualizuje během psaní: není třeba nic stisknout."
+      "desc": "Zadejte částku: výsledek se aktualizuje během psaní, není třeba nic mačkat. Pokud víte, kolik pesos máte, klepněte na tlačítko se dvěma šipkami uvnitř pole a zadejte částku v pesos."
     },
     "currencies": {
-      "title": "Do jaké měny, do které",
-      "desc": "Vyberte „Od“ a „Do“. Kulaté tlačítko mezi nimi je přepíná: z nákupu dolarů na jejich prodej."
+      "title": "Prodávám nebo kupuji?",
+      "desc": "Vyberte operaci a měnu v poli níže. Výsledek a pořadí se s ní změní."
     },
     "house": {
       "title": "Konkrétní dům?",
-      "desc": "Nechte možnost „Nejlepší“ a podívejte se na nejlepší kurz na trhu, nebo si vyberte svou banku či směnárnu a podívejte se na její vlastní."
+      "desc": "Chcete-li zobrazit kurz vaší banky nebo směnárny, vyberte si ji ve Filtrech. Pokud vyberete možnost „Nejlepší kurz“, zobrazí se vám nejlepší kurz na trhu."
     },
     "result": {
       "title": "Výsledek",
-      "desc": "Kolik při této sazbě dostanete. Šipky uprostřed obracejí otázku: kolik potřebujete k obdržení dané částky."
+      "desc": "Co za tuto částku dostanete nebo zaplatíte a jak daleko je to od průměru domů."
     },
     "filters": {
       "title": "Kde si můžete vyměnit",
@@ -527,11 +521,11 @@
     },
     "ranking": {
       "title": "Kde se to vyplatí",
-      "desc": "Domy, které platí nejvíce, a ty, které se prodávají nejlevněji, s ohledem na to, co u každého z nich zaplatíte nebo dostanete. Klepnutím na jeden z nich zobrazíte jeho historii."
+      "desc": "Domy, které platí nejvíce, nebo ty, které se prodávají nejlevněji, v závislosti na provozu, s tím, co u každého z nich dostanete nebo zaplatíte. Klepnutím na jeden zobrazíte jeho historii."
     },
     "frozen": {
       "title": "Zmrazené ceny",
-      "desc": "Žlutý odznak s počtem dnů označuje dům, který zveřejňuje stejnou cenu po tak dlouhou dobu: cena může být zastaralá. Toto tlačítko jej vyřadí z hodnocení."
+      "desc": "Žlutý odznak s počtem dnů označuje dům, který zveřejňuje stejnou cenu po tak dlouhou dobu: může být zastaralý. Ve filtrech je můžete z hodnocení vyřadit."
     }
   },
   "howItWorks": "Jak to funguje?",
@@ -2680,8 +2674,7 @@
   "sucursalesCountSource": "Pobočky {count} podle registru BCU",
   "sucursalesBcuLink": "podívejte se na instituci na BCU",
   "converterLive": {
-    "hint": "Výsledek se aktualizuje sám",
-    "cta": "Podívejte se, kde se to vyplatí"
+    "hint": "Výsledek se aktualizuje sám"
   },
   "frozenFilter": {
     "label": "Skrýt zmrazené ceny"

@@ -36,8 +36,7 @@ test.describe('currency converter', () => {
     await amountInput.fill('250')
     await expect(amountInput).toHaveValue(/250/)
 
-    // Run the conversion and assert a result is shown.
-    await page.getByTestId('convert-btn').click()
+    // The result follows the field: there is no button to press.
     const result = page.getByTestId('conversion-result')
     await expect(result).toBeVisible()
     const resultAmount = page.getByTestId('result-amount')
@@ -52,20 +51,24 @@ test.describe('currency converter', () => {
     await page.getByTestId('preset-1000').click()
     await expect(amountInput).toHaveValue('1000')
 
-    // Capture the current from/to currency, then swap and assert they switch.
+    // «Compro» asks the houses' other price for the same amount: a dollar costs more than it pays.
+    const pesos = async () =>
+      Number(((await resultAmount.textContent()) ?? '').replace(/[^\d,]/g, '').replace(',', '.'))
+    const selling = await pesos()
+    await page.getByTestId('operation-buy').click()
+    await expect(page).toHaveURL(/dir=r/)
+    await expect(amountInput).toHaveValue('1000')
+    await expect.poll(pesos).not.toBe(selling)
+
+    // The amount written in pesos is the same operation: the currencies trade places.
     const fromBefore = (await page.getByTestId('from-currency').textContent())?.trim()
     const toBefore = (await page.getByTestId('to-currency').textContent())?.trim()
-    expect(fromBefore).toBeTruthy()
-    expect(toBefore).toBeTruthy()
-    expect(fromBefore).not.toEqual(toBefore)
-
+    expect([fromBefore, toBefore]).toEqual(['USD', 'UYU'])
     await page.getByTestId('swap-btn').click()
-    // Swap mutates the input refs; commit them via convert so the displayed
-    // result reflects the new direction.
-    await page.getByTestId('convert-btn').click()
-
-    await expect(page.getByTestId('from-currency')).toHaveText(toBefore as string)
-    await expect(page.getByTestId('to-currency')).toHaveText(fromBefore as string)
+    await expect(page.getByTestId('from-currency')).toHaveText('UYU')
+    await expect(page.getByTestId('to-currency')).toHaveText('USD')
+    await expect(page.getByTestId('operation-buy')).toHaveClass(/v-btn--active/)
+    await expect(resultAmount).toHaveText(/1\.000,00 USD|999,99 USD|1\.000,01 USD/)
   })
 
   // Regression: typing a 5-digit amount keystroke-by-keystroke used to get
@@ -102,7 +105,9 @@ test.describe('currency converter', () => {
   // shrink the entered amount by orders of magnitude (a genuine decimal
   // point from the recomputed reverse amount, e.g. "25410.87", is fine and
   // unambiguous - only a *grouping* dot mixed with decimal parsing is not).
-  test('toggling direction after blur does not corrupt a multi-digit amount', async ({ page }) => {
+  test('changing the operation after blur does not corrupt a multi-digit amount', async ({
+    page,
+  }) => {
     await page.goto('/')
 
     const amountInput = page.getByTestId('amount-input').locator('input')
@@ -115,11 +120,13 @@ test.describe('currency converter', () => {
     await amountInput.blur()
     await expect(amountInput).toHaveValue('25000')
 
-    await page.getByTestId('convert-btn').click()
-    await page.locator('.direction-toggle').click()
+    await page.getByTestId('operation-buy').click()
+    await expect(amountInput).toHaveValue('25000')
 
-    const value = await amountInput.inputValue()
-    expect(value).not.toBe('')
-    expect(Number(value.replace(',', '.'))).toBeGreaterThan(1000)
+    // In pesos it is a much larger figure, never one collapsed by a misread separator.
+    await page.getByTestId('swap-btn').click()
+    await expect
+      .poll(async () => Number((await amountInput.inputValue()).replace(',', '.')))
+      .toBeGreaterThan(25000)
   })
 })

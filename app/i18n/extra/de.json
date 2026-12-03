@@ -266,7 +266,6 @@
     "updatedAria": "Sehen Sie, wann die einzelnen Häuser zuletzt aktualisiert wurden."
   },
   "a11y": {
-    "swap": "Währungen tauschen",
     "expandDonation": "Unterstützung für offene Projekte",
     "closeDonation": "Schließen",
     "menu": "Menü öffnen",
@@ -450,15 +449,10 @@
     "rangeAll": "Alle"
   },
   "quickExchange": "Schneller Austausch",
-  "quickExchangeForward": "Sie würden erhalten",
-  "quickExchangeReverse": "Du musst verkaufen",
-  "quickExchangeReverseHint": "Um {amount} {from} zu erhalten, müssten Sie {to} verkaufen.",
-  "quickExchangeShortcuts": "Abkürzungen",
   "quickExchangeSavings": "Sie sparen {amount} im Vergleich zum Durchschnitt",
   "quickExchangeCopy": "Ergebnis kopieren",
   "quickExchangeCopied": "Ergebnis in die Zwischenablage kopiert",
   "selectCurrency": "Währung auswählen",
-  "enterAmount": "Betrag eingeben",
   "selectExchangeHouse": "Wechselstube",
   "bestRate": "Bestpreis",
   "bestRateDescription": "Zeigt den besten verfügbaren Tarif an",
@@ -503,23 +497,23 @@
     },
     "done": {
       "title": "Erledigt!",
-      "desc": "Um es erneut anzuzeigen, befindet sich die Schaltfläche über dem Konverter. Viel Spaß beim Umtauschen!"
+      "desc": "Um diese Tour erneut zu starten, tippen Sie unter der Rangliste auf „Wie funktioniert es?“. Viel Spaß beim Tauschen!"
     },
     "amount": {
       "title": "Wie viel tauschen Sie um?",
-      "desc": "Geben Sie den Betrag ein oder tippen Sie auf eine Tastenkombination. Das Ergebnis wird während der Eingabe aktualisiert: Sie müssen nichts drücken."
+      "desc": "Geben Sie den Betrag ein: Das Ergebnis wird während der Eingabe aktualisiert, Sie müssen nichts drücken. Wenn Sie wissen, wie viele Pesos Sie haben, tippen Sie auf die Schaltfläche mit den zwei Pfeilen im Feld und geben Sie den Betrag in Pesos ein."
     },
     "currencies": {
-      "title": "In welche Währung, in welche",
-      "desc": "Wählen Sie „Von“ und „Bis“. Der runde Knopf dazwischen tauscht die Optionen: vom Kauf von Dollar zum Verkauf."
+      "title": "Verkaufen oder kaufen?",
+      "desc": "Wählen Sie die Operation und die Währung im Feld unten aus. Das Ergebnis und die Rangfolge ändern sich entsprechend."
     },
     "house": {
       "title": "Ein bestimmtes Haus?",
-      "desc": "Lassen Sie „Das Beste“ ausgewählt, um den besten Kurs auf dem Markt zu sehen, oder wählen Sie Ihre Bank oder Wechselstube, um deren eigenen Kurs zu sehen."
+      "desc": "Um den Kurs Ihrer Bank oder Wechselstube zu sehen, wählen Sie diese in den Filtern aus. Wenn Sie „Bester Kurs“ auswählen, sehen Sie den günstigsten Kurs am Markt."
     },
     "result": {
       "title": "Das Ergebnis",
-      "desc": "Was Sie zu diesem Preis erhalten. Die Pfeile in der Mitte stellen die Frage umgekehrt: Wie viel Sie benötigen, um diesen Betrag zu erhalten."
+      "desc": "Was man für diesen Betrag erhält bzw. bezahlt und wie weit er vom Durchschnitt der Häuser abweicht."
     },
     "filters": {
       "title": "Wo Sie umtauschen können",
@@ -527,11 +521,11 @@
     },
     "ranking": {
       "title": "Wo es sich lohnt",
-      "desc": "Die Häuser, die am meisten einbringen, und die, die am günstigsten verkauft werden, inklusive der jeweiligen Preise. Tippen Sie auf ein Haus, um dessen Historie anzuzeigen."
+      "desc": "Die Häuser, die je nach Transaktion am meisten einbringen oder am günstigsten verkauft werden, zeigen an, was Sie jeweils dafür erhalten oder bezahlen. Tippen Sie auf ein Haus, um dessen Historie anzuzeigen."
     },
     "frozen": {
       "title": "Gefrorene Preise",
-      "desc": "Das gelbe Symbol mit der Tageangabe kennzeichnet ein Haus, das seit dieser Zeit denselben Preis veröffentlicht hat: Die Angaben könnten veraltet sein. Mit diesem Button kann das Haus aus der Rangliste entfernt werden."
+      "desc": "Das gelbe Symbol mit der Tageangabe kennzeichnet Häuser, die seit so langer Zeit denselben Preis angegeben haben: Die Angaben könnten veraltet sein. In den Filtern können Sie diese Häuser aus der Rangliste entfernen."
     }
   },
   "howItWorks": "Wie funktioniert es?",
@@ -2680,8 +2674,7 @@
   "sucursalesCountSource": "{count}-Zweige laut BCU-Register",
   "sucursalesBcuLink": "Besuchen Sie die Einrichtung an der BCU.",
   "converterLive": {
-    "hint": "Das Ergebnis aktualisiert sich automatisch.",
-    "cta": "Sehen Sie, wo es sich lohnt."
+    "hint": "Das Ergebnis aktualisiert sich automatisch."
   },
   "frozenFilter": {
     "label": "Ausblenden der eingefrorenen Preise"

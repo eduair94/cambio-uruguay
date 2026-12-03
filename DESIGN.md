@@ -681,8 +681,8 @@ icon tiles the home had accumulated, all of which this document already banned.
   in light, Link Sky in dark) so one file serves both themes and nothing competes for the LCP; below
   the fold, as a lazy `<img>`, navy on paper in light and `filter: brightness(0) invert(1)` at about
   half opacity in dark.
-- **Never behind a line of text.** The hero's Rambla is cleared in the middle by a second, radial
-  mask; the plan in the nearby-finder card fades out toward the copy. Opacity stays between 0.14
+- **Never behind a line of text.** The home's Rambla opens the band under the ranking: a strip of its
+  own on a phone, behind solid cards and faded out toward the left from 600px; the plan in the nearby-finder card fades out toward the copy. Opacity stays between 0.14
   and 0.3: the drawing is felt before it is looked at.
 - **Box in px.** An engraving is its own element whose top and height are pixels, never a share of
   a section whose height depends on content (`tests/unit/homeHeroStability.test.ts`).

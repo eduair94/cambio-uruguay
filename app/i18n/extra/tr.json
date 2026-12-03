@@ -266,7 +266,6 @@
     "updatedAria": "Her evin en son ne zaman güncellendiğini görün."
   },
   "a11y": {
-    "swap": "Döviz takası",
     "expandDonation": "Açık proje desteği",
     "closeDonation": "Kapalı",
     "menu": "Menüyü aç",
@@ -450,15 +449,10 @@
     "rangeAll": "Tüm"
   },
   "quickExchange": "Hızlı Değişim",
-  "quickExchangeForward": "Alacaksınız",
-  "quickExchangeReverse": "Satmanız gerekiyor.",
-  "quickExchangeReverseHint": "{amount} ve {from}'yi elde etmek için {to}'yi satmanız gerekir.",
-  "quickExchangeShortcuts": "Kısayollar",
   "quickExchangeSavings": "Ortalamaya kıyasla {amount} tasarruf edersiniz.",
   "quickExchangeCopy": "Sonucu kopyala",
   "quickExchangeCopied": "Sonuç panoya kopyalandı",
   "selectCurrency": "Para birimi seçin",
-  "enterAmount": "Miktarı girin",
   "selectExchangeHouse": "Döviz bürosu",
   "bestRate": "En iyi fiyat",
   "bestRateDescription": "Mevcut en iyi fiyatı gösterir.",
@@ -503,23 +497,23 @@
     },
     "done": {
       "title": "Tamamlamak!",
-      "desc": "Tekrar görmek için, düğme dönüştürücünün üzerinde yer almaktadır. İyi alışverişler!"
+      "desc": "Bu turu tekrar yapmak için, sıralamanın altındaki \"Nasıl çalışır?\" seçeneğine dokunun. Keyifli alışverişler!"
     },
     "amount": {
       "title": "Ne kadar döviz bozduruyorsunuz?",
-      "desc": "Miktarı yazın veya bir kısayol tuşuna basın. Siz yazarken sonuç güncellenir: basmanız gereken bir şey yok."
+      "desc": "Miktarı girin: Sonuç siz yazarken güncellenir, basmanız gereken bir şey yok. Kaç pesonuz olduğunu biliyorsanız, alanın içindeki iki oklu düğmeye dokunun ve miktarı peso cinsinden girin."
     },
     "currencies": {
-      "title": "Hangi para birimi, hangi",
-      "desc": "\"Kimden\" ve \"Kime\" seçeneklerini belirleyin. Aralarındaki yuvarlak düğme, bu seçenekleri değiştirir: dolar satın almaktan dolar satmaya."
+      "title": "Satmak mı, almak mı?",
+      "desc": "Aşağıdaki alandan işlemi ve para birimini seçin. Sonuç ve sıralama buna göre değişecektir."
     },
     "house": {
       "title": "Belirli bir ev mi?",
-      "desc": "Piyasadaki en iyi kuru görmek için \"En İyi\" seçeneğini bırakın veya kendi bankanızın veya döviz büronuzun kursunu görmek için o kurumu seçin."
+      "desc": "Kendi bankanızın veya döviz büronuzun kurunu görmek için Filtreler bölümünden ilgili bankayı veya döviz bürosunu seçin. \"En iyi kur\" seçeneğini seçtiğinizde piyasadaki en iyi kuru görürsünüz."
     },
     "result": {
       "title": "Sonuç",
-      "desc": "Bu oranda ne elde edersiniz? Ortadaki oklar soruyu tersine çeviriyor: Bu miktarı almak için ne kadar paraya ihtiyacınız var?"
+      "desc": "Bu tutar karşılığında ne elde edersiniz veya ne ödersiniz ve bu tutar evlerin ortalama fiyatından ne kadar uzaktır."
     },
     "filters": {
       "title": "Döviz bozdurabileceğiniz yer",
@@ -527,11 +521,11 @@
     },
     "ranking": {
       "title": "Nerede kazanç sağlıyor?",
-      "desc": "En yüksek getiri sağlayan ve en ucuz satılan evler, her birinden ne kadar ödediğiniz veya ne kadar aldığınızı gösteriyor. Geçmişini görmek için üzerine dokunun."
+      "desc": "İşlem türüne bağlı olarak en yüksek getiri sağlayan veya en ucuza satılan evler, her birinde ne kadar kazanç veya ödeme yapacağınızı gösterir. Geçmişini görmek için üzerine dokunun."
     },
     "frozen": {
       "title": "Dondurulmuş fiyatlar",
-      "desc": "Günleri gösteren sarı rozet, aynı fiyatı o kadar süredir yayınlayan bir evi işaretler: fiyat güncel olmayabilir. Bu düğme onları sıralamadan çıkarır."
+      "desc": "Günleri gösteren sarı rozet, aynı fiyatı o kadar süredir yayınlayan bir evi işaretler: fiyat güncel olmayabilir. Filtreler bölümünden bu evleri sıralamadan çıkarabilirsiniz."
     }
   },
   "howItWorks": "Nasıl çalışıyor?",
@@ -2680,8 +2674,7 @@
   "sucursalesCountSource": "BCU kayıtlarına göre {count} şubeleri",
   "sucursalesBcuLink": "BCU'daki kurumu görün",
   "converterLive": {
-    "hint": "Sonuç otomatik olarak güncellenir.",
-    "cta": "Nerede kazanç sağladığına bakın."
+    "hint": "Sonuç otomatik olarak güncellenir."
   },
   "frozenFilter": {
     "label": "Dondurulmuş fiyatları gizle"

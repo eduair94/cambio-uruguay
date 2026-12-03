@@ -191,11 +191,13 @@ describe('a converter tap stays cheap', () => {
     expect(insideSetTimeout(saves[0]!)).toBe(true)
   })
 
-  it('the direction swap defers its storage write and sends no key event', () => {
-    const toggle = declaration('toggleDirection')
-    expect(callsIn(toggle, 'trackConvert')).toHaveLength(0)
-    expect(callsIn(toggle, 'saveFormData')).toHaveLength(0)
-    expect(toggle.getText(source)).toContain('setTimeout(saveFormData, 0)')
+  it('«Vendo» / «Compro», the currency and the filters all go through updateExchange', () => {
+    const apply = declaration('applyPair')
+    expect(callsIn(apply, 'updateExchange')).toHaveLength(1)
+    for (const name of ['trackConvert', 'saveFormData', 'updateQueryParams'])
+      expect(callsIn(apply, name), name).toHaveLength(0)
+    for (const control of ['setOperation', 'setSubject', 'setCounter', 'swapAmountCurrency'])
+      expect(callsIn(declaration(control), 'applyPair'), control).toHaveLength(1)
   })
 
   it('the page builds no Intl.NumberFormat of its own', () => {
@@ -219,16 +221,10 @@ describe('a converter tap stays cheap', () => {
 })
 
 describe('clearing a currency select keeps a currency', () => {
-  it('both selects are guarded by keepCurrency', () => {
-    for (const name of ['selectedCurrencyInput', 'selectedTargetCurrencyInput']) {
-      const guard = callsTo(source, 'watch').find(
-        call => call.arguments[0]?.getText(source) === name
-      )
-      expect(guard, name).toBeDefined()
-      const body = guard!.arguments[1]!.getText(source)
-      expect(body, name).toContain('keepCurrency(next, previous')
-      expect(body, name).toContain(`${name}.value = kept`)
-    }
+  it('the one field that can be emptied is guarded by keepCurrency', () => {
+    expect(declaration('setCounter').getText(source)).toContain(
+      "keepCurrency(code, counterCode.value, 'UYU')"
+    )
   })
 
   it('a cleared value goes back to the previous currency', () => {
@@ -242,20 +238,6 @@ describe('clearing a currency select keeps a currency', () => {
     expect(keepCurrency(null, null, 'UYU')).toBe('UYU')
     expect(keepCurrency(null, '', 'UYU')).toBe('UYU')
     expect(keepCurrency('EUR', 'USD', 'UYU')).toBe('EUR')
-  })
-
-  it('the guard, run as the page wires it, puts the previous currency back', async () => {
-    const { watch, nextTick } = await import('vue')
-    const input = ref<string | null>('USD')
-    watch(input, (next, previous) => {
-      const kept = keepCurrency(next, previous, 'USD')
-      if (kept !== next) input.value = kept
-    })
-    input.value = 'EUR'
-    await nextTick()
-    input.value = null // the clear icon
-    await nextTick()
-    expect(input.value).toBe('EUR')
   })
 })
 

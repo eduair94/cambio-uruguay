@@ -88,25 +88,6 @@ function keyframes(css: string, name: string): string {
   throw new Error(`unbalanced @keyframes ${name}`)
 }
 
-/** The inside of every `@media <query> { ... }` block, braces balanced. */
-function media(css: string, query: string): string {
-  const out: string[] = []
-  const head = new RegExp(`@media\\s*${query.replace(/[()]/g, '\\$&')}\\s*\\{`, 'g')
-  for (const match of css.matchAll(head)) {
-    const open = match.index! + match[0].length - 1
-    let depth = 0
-    for (let i = open; i < css.length; i++) {
-      if (css[i] === '{') depth++
-      if (css[i] === '}' && --depth === 0) {
-        out.push(css.slice(open + 1, i))
-        break
-      }
-    }
-  }
-  expect(out.length, `@media ${query}`).toBeGreaterThan(0)
-  return out.join('\n')
-}
-
 function isElement(node: TemplateChildNode): node is ElementNode {
   return node.type === NodeTypes.ELEMENT
 }
@@ -203,7 +184,7 @@ describe('nothing inside the hero pops in after hydration', () => {
 
   it('DollarMomentum falls back to its own skeleton, inside the animated wrapper', () => {
     const wrapper = [...elements(hero)].find(el => classes(el).includes('hero-live'))!
-    expect(classes(wrapper)).toEqual(expect.arrayContaining(['hero-live', 'hero-anim', 'mb-6']))
+    expect(classes(wrapper)).toEqual(expect.arrayContaining(['hero-live', 'hero-anim']))
     // The animation lives on a node that survives hydration: on the swapped node it would run
     // twice (the card would vanish and fade in again).
     expect(wrapper.tag).toBe('div')
@@ -243,75 +224,24 @@ describe('the H1 and the subtitle are visible from the first paint', () => {
   })
 })
 
-describe('the direction toggle is not squeezed', () => {
-  const row = [...elements(hero)].find(el => classes(el).includes('conversion-display-row'))!
-  const cols = row.children.filter(isElement)
+describe('the converter card', () => {
+  const card = [...elements(hero)].find(el => classes(el).includes('exchange-card'))!
 
-  it('its column takes its own width on xs, the two amounts share the rest', () => {
-    expect(cols).toHaveLength(3)
-    const middle = cols[1]!
-    expect([...elements(middle)].some(el => el.tag === 'DirectionToggle')).toBe(true)
-    expect(attr(middle, 'cols')).toBe('auto')
-    for (const side of [cols[0]!, cols[2]!]) {
-      // No `cols`: Vuetify's bare `.v-col` grows into the space the toggle leaves.
-      expect(attr(side, 'cols')).toBeUndefined()
-      expect(attr(side, 'sm')).toBe('4')
-      expect(classes(side)).toContain('conversion-side')
-    }
-    expect(attr(middle, 'sm')).toBe('4')
-  })
-
-  it('below sm the three stay on one line and the text wraps inside its own column', () => {
-    // A grow column's Vuetify min-width is its min-content and `.v-row` wraps: without this the
-    // answer dropped onto a second line at 320 and 360 px.
-    const phone = media(home.css, '(max-width: 600px)')
-    const at = (selector: string, property: string) =>
-      declaration(bodiesFor(phone, selector), property)
-    expect(at('.conversion-result .conversion-display-row', 'flex-wrap')).toBe('nowrap')
-    expect(at('.conversion-result .conversion-display-row', '--v-col-gap-x')).toBe('8px')
-    expect(at('.conversion-result .conversion-side', 'min-width')).toBe('0')
-    expect(at('.conversion-result .conversion-display', 'min-width')).toBe('0')
-    expect(at('.conversion-result .conversion-display .amount-text', 'overflow-wrap')).toBe(
-      'anywhere'
+  it('is in the first screen, so it never starts transparent', () => {
+    expect(declaration(bodiesFor(home.css, '.exchange-card.hero-anim'), 'animation-name')).toBe(
+      'heroRise'
     )
-    expect(at('.conversion-result .conversion-display .currency-name', 'overflow-wrap')).toBe(
-      'anywhere'
-    )
-    expect(at('.conversion-result .conversion-display .currency-name', 'hyphens')).toBe('auto')
   })
 
-  it('the button cannot shrink under 44 px', () => {
-    const { css } = sfc('components/DirectionToggle.vue')
-    const bodies = bodiesFor(css, '.direction-toggle')
-    expect(declaration(bodies, 'flex-shrink')).toBe('0')
-    expect(parseFloat(declaration(bodies, 'min-width') ?? '0')).toBeGreaterThanOrEqual(44)
-    expect(parseFloat(declaration(bodies, 'min-height') ?? '0')).toBeGreaterThanOrEqual(44)
-  })
-})
-
-describe('the rate cards do not break a word in half on a phone', () => {
-  const rateTypes = [...elements(hero)].filter(el => classes(el).includes('rate-type'))
-
-  it('the code below sm, the full name from sm up', () => {
-    expect(rateTypes).toHaveLength(2)
-    for (const el of rateTypes) {
-      const spans = el.children.filter(isElement)
-      const code = spans.find(s => classes(s).includes('d-sm-none'))!
-      const name = spans.find(s => classes(s).includes('d-sm-inline'))!
-      expect(code.loc.source).toMatch(/\{\{\s*subjectCode\s*\}\}/)
-      expect(classes(name)).toContain('d-none')
-      expect(name.loc.source).toMatch(/t\('codes\.' \+ subjectCode\)/)
-      // Whitespace condense drops the newline between the two spans: without a space of its
-      // own the server text read «vender USDDólares estadounidenses».
-      expect(name.loc.source).toMatch(/\{\{\s*' ' \+ t\('codes\./)
-    }
-  })
-
-  it('the converter card pads 12 px on xs and 24 from sm up, with no override undoing it', () => {
-    const card = [...elements(hero)].find(el => classes(el).includes('exchange-card'))!
-    expect(classes(card)).toEqual(expect.arrayContaining(['pa-3', 'pa-sm-6']))
-    expect(classes(card)).not.toContain('pa-6')
+  it('pads 16 px on a phone and 24 from md up, with no override undoing it', () => {
+    expect(classes(card)).toEqual(expect.arrayContaining(['pa-4', 'pa-md-6']))
     expect(declaration(bodiesFor(home.css, '.exchange-card'), 'padding')).toBeUndefined()
+  })
+
+  it('asks sell or buy with the site’s segmented control', () => {
+    const toggle = [...elements(card)].find(el => el.tag === 'VBtnToggle')!
+    expect(classes(toggle)).toContain('cu-btn-grid')
+    expect(attr(toggle, 'color')).toBe('primary')
   })
 
   it('the BCU badge is small (12 px), not x-small (10 px)', () => {
@@ -389,22 +319,14 @@ const CHIP: Library = {
   root: '.v-chip',
   parts: ['.v-chip__overlay', '.v-chip__underlay'],
 }
-const BTN: Library = {
-  file: 'VBtn/VBtn.css',
-  root: '.v-btn',
-  parts: ['.v-btn__overlay', '.v-btn__underlay'],
-}
 
 describe('the hit-area check sees what the library ships', () => {
-  it('VBtn draws its focus ring on ::after with pointer-events none; VChip uses neither', () => {
-    const btn = readFileSync(join(VUETIFY, BTN.file), 'utf8')
-    expect(btn).toMatch(/\.v-btn::after\s*\{[^}]*pointer-events:\s*none/)
-    expect(btn).not.toMatch(/::before/)
+  it('VChip uses no pseudo-element of its own', () => {
     expect(readFileSync(join(VUETIFY, CHIP.file), 'utf8')).not.toMatch(/::(?:before|after)/)
   })
 
   it('their overlay and underlay are absolute boxes with no radius of their own', () => {
-    for (const lib of [CHIP, BTN]) {
+    for (const lib of [CHIP]) {
       const shipped = readFileSync(join(VUETIFY, lib.file), 'utf8')
       for (const part of lib.parts) {
         // Every rule that ends on the part (`.v-chip .v-chip__underlay`, variants included).
@@ -420,14 +342,16 @@ describe('the hit-area check sees what the library ships', () => {
 })
 
 describe('the most tapped targets of the hero are 44 px for the finger', () => {
-  it('the preset amount chips and the pair shortcuts', () => {
-    // Both rows wrap with `ga-2` (8 px).
+  it('the preset amount chips', () => {
+    // The row wraps with `ga-2` (8 px).
     expectHitArea(home.css, '.preset-chip', { library: CHIP, placement: { rowGap: 8 } })
-    expectHitArea(home.css, '.shortcut-chip', { library: CHIP, placement: { rowGap: 8 } })
   })
 
-  it('«Copiar resultado»', () => {
-    expectHitArea(home.css, '.copy-result-btn', { library: BTN, placement: 'centred' })
+  it('«Copiar resultado» and the currency of the amount', () => {
+    for (const name of ['copy-result-btn', 'amount-input__swap']) {
+      const button = [...elements(hero)].find(el => classes(el).includes(name))!
+      expect(attr(button, 'size'), name).toBe('44')
+    }
   })
 
   it('«Ver detalle» of DollarMomentum', () => {
@@ -437,13 +361,9 @@ describe('the most tapped targets of the hero are 44 px for the finger', () => {
   })
 
   it('the chips keep their visual size', () => {
-    const chips = [...elements(hero)].filter(
-      el => classes(el).includes('preset-chip') || classes(el).includes('shortcut-chip')
-    )
-    expect(chips).toHaveLength(2)
-    for (const chip of chips) expect(attr(chip, 'size')).toBe('small')
-    const copy = [...elements(hero)].find(el => classes(el).includes('copy-result-btn'))!
-    expect(attr(copy, 'size')).toBe('small')
+    const chips = [...elements(hero)].filter(el => classes(el).includes('preset-chip'))
+    expect(chips).toHaveLength(1)
+    expect(attr(chips[0]!, 'size')).toBe('small')
   })
 })
 

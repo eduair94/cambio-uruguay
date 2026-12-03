@@ -1,661 +1,237 @@
 <template>
   <div class="home-container">
     <!-- Hero Section -->
-    <section class="hero-section pt-0 pt-md-5">
-      <!-- La Rambla de Montevideo grabada como la viñeta de un billete (public/img/grabados/,
-           DESIGN.md → Engraving). Decoration only: a CSS mask painted in the theme's link ink, so it
-           follows light and dark, sits behind the copy, and is sized and placed in px from the top
-           of the hero so no change in the hero's height ever moves it. -->
-      <div class="hero-engraving" aria-hidden="true" />
+    <section class="hero-section">
       <VContainer>
         <VRow justify="center" align="center" class="min-height-hero">
-          <VCol cols="12" class="hero-col text-center">
+          <VCol cols="12" class="hero-col">
             <div class="hero-content">
               <h1 class="hero-title hero-anim">
                 {{ t('simpleTitle') }}
               </h1>
+              <!-- Second in the HTML; on a phone it is painted after the ranking (`order`). -->
               <p class="hero-subtitle hero-anim">
                 {{ t('simpleSubtitle') }}
               </p>
 
-              <!-- Trust signals: BCU source, coverage, freshness, Trustpilot -->
-              <TrustBar class="hero-trust hero-anim" />
+              <!-- The question (sell or buy, how much, which currency) and, next to it, where to do
+                   it. On a phone one follows the other and the first casa shows without scrolling. -->
+              <div class="hero-desk">
+                <VCard
+                  class="exchange-card hero-anim pa-4 pa-md-6"
+                  role="group"
+                  :aria-labelledby="deskTitleId"
+                >
+                  <h2 :id="deskTitleId" class="d-sr-only">{{ t('quickExchange') }}</h2>
 
-              <!-- Live USD rate band: momentum chip + sparkline, the hero hook. The server
-                   renders the card's skeleton in its place, so the card no longer pops in after
-                   hydration and pushes the converter down. The entrance animation sits on this
-                   wrapper, which survives hydration: on the swapped node it would run twice. -->
-              <div class="hero-live hero-anim mb-6">
-                <ClientOnly>
-                  <DollarMomentum />
-                  <template #fallback>
-                    <DollarMomentumSkeleton />
-                  </template>
-                </ClientOnly>
-              </div>
-
-              <!-- Guided tour: loaded and started only from this button (driver.js is
-                   imported inside start(), so the button itself renders on the server). -->
-              <div class="d-flex justify-center mb-4">
-                <SiteTour />
-              </div>
-
-              <!-- Currency Converter Card -->
-              <VCard
-                variant="elevated"
-                class="exchange-card hero-anim pa-3 pa-sm-6 mb-6"
-                elevation="8"
-              >
-                <h2 class="text-h5 font-weight-bold mb-6 text-center">
-                  {{ t('quickExchange') }}
-                </h2>
-
-                <!-- Loading State -->
-                <LoadingState
-                  v-if="initialLoading"
-                  variant="block"
-                  min-height="232px"
-                  :label="`${t('loading')}…`"
-                />
-
-                <!-- Loaded Content -->
-                <template v-else>
-                  <!-- Desktop (lg+): form on the left, live result on the right
-                       so the converter uses the available width instead of a
-                       narrow centred column. Stacks on smaller screens. -->
-                  <VRow class="converter-grid" align="start">
-                    <VCol cols="12" lg="6" class="converter-col converter-col--form">
-                      <!-- Amount Input -->
-                      <VRow class="mb-0 mb-md-4">
-                        <VCol cols="12" md="6" data-tour="amount">
-                          <VTextField
-                            :model-value="amountDisplay"
-                            hide-details
-                            :label="t('enterAmount')"
-                            variant="outlined"
-                            density="comfortable"
-                            type="text"
-                            inputmode="decimal"
-                            class="amount-input"
-                            data-testid="amount-input"
-                            prepend-inner-icon="mdi-cash"
-                            @update:model-value="onAmountTyped"
-                          />
-                          <!-- Quick preset amount chips -->
-                          <div class="preset-chips d-flex flex-wrap ga-2 mt-3">
-                            <VChip
-                              v-for="preset in presetAmounts"
-                              :key="`preset-${preset}`"
-                              size="small"
-                              variant="outlined"
-                              color="primary"
-                              class="preset-chip"
-                              :data-testid="`preset-${preset}`"
-                              @click="setPresetAmount(preset)"
-                            >
-                              {{ formatAmount(preset, 0) }}
-                            </VChip>
-                          </div>
-                        </VCol>
-                        <VCol cols="12" md="6" data-tour="house">
-                          <VAutocomplete
-                            v-model="selectedExchangeHouseInput"
-                            hide-details
-                            :items="exchangeHouseOptions"
-                            :label="t('selectExchangeHouse')"
-                            variant="outlined"
-                            density="comfortable"
-                            item-title="title"
-                            item-value="value"
-                            class="exchange-house-select"
-                            prepend-inner-icon="mdi-bank"
-                          />
-                        </VCol>
-                      </VRow>
-
-                      <!-- Currency Selection Row -->
-                      <VRow class="currency-row" align="center" data-tour="currencies">
-                        <VCol cols="12" md="5">
-                          <div class="currency-section">
-                            <VAutocomplete
-                              v-model="selectedCurrencyInput"
-                              hide-details
-                              :items="currencyOptions"
-                              :label="t('from')"
-                              variant="outlined"
-                              density="comfortable"
-                              item-title="title"
-                              item-value="value"
-                              class="currency-select"
-                              clearable
-                            />
-                          </div>
-                        </VCol>
-
-                        <!-- One round control between the two currencies. It applies at once
-                             (the converter is live), turns half a turn per press so the reader
-                             sees that something swapped, and on a phone, where the two fields
-                             stack, it sits on a hairline between them with the arrows upright. -->
-                        <VCol cols="12" md="2" class="swap-col">
-                          <div class="swap-btn_container" data-tour="swap">
-                            <VBtn
-                              icon
-                              variant="outlined"
-                              color="link"
-                              class="swap-btn"
-                              data-testid="swap-btn"
-                              :aria-label="t('a11y.swap')"
-                              :title="t('a11y.swap')"
-                              @click="swapCurrencies"
-                            >
-                              <VIcon
-                                class="swap-btn__icon"
-                                :style="{ transform: `rotate(${swapTurns * 180}deg)` }"
-                                size="22"
-                              >
-                                mdi-swap-horizontal
-                              </VIcon>
-                            </VBtn>
-                          </div>
-                        </VCol>
-
-                        <VCol cols="12" md="5">
-                          <div class="currency-section">
-                            <VAutocomplete
-                              v-model="selectedTargetCurrencyInput"
-                              hide-details
-                              :items="currencyOptions"
-                              :label="t('to')"
-                              variant="outlined"
-                              density="comfortable"
-                              item-title="title"
-                              item-value="value"
-                              class="currency-select"
-                              clearable
-                            />
-                          </div>
-                        </VCol>
-                      </VRow>
-
-                      <!-- Quick currency-pair shortcuts -->
-                      <div class="shortcut-chips d-flex flex-wrap justify-center ga-2 my-4">
-                        <span class="text-caption text-grey-lighten-1 align-self-center mr-1">
-                          {{ t('quickExchangeShortcuts') }}:
-                        </span>
-                        <VChip
-                          v-for="pair in currencyShortcuts"
-                          :key="`pair-${pair.from}-${pair.to}`"
-                          size="small"
-                          :variant="isActiveShortcut(pair) ? 'elevated' : 'outlined'"
-                          :color="isActiveShortcut(pair) ? 'success' : 'primary'"
-                          class="shortcut-chip"
-                          @click="applyCurrencyShortcut(pair)"
-                        >
-                          {{ pair.from }}
-                          <VIcon size="14" class="mx-1">mdi-arrow-right</VIcon>
-                          {{ pair.to }}
-                        </VChip>
-                      </div>
-
-                      <!-- The result follows every keystroke, swap and pick (Clarity, 15-29/11/2026:
-                           17 of 28 recorded converters tapped "Encontrar mejor cotización" after
-                           each change, one of them 15 times in three minutes, because nothing
-                           moved until they did). So the button no longer computes: it takes the
-                           reader to the ranking, which is the question it was named after. -->
-                      <VCardActions class="convert-actions pa-0 pt-md-3 pb-3">
-                        <span class="live-hint" data-testid="live-hint">
-                          <VIcon
-                            size="16"
-                            class="live-hint__icon"
-                            icon="mdi-lightning-bolt-outline"
-                          />
-                          {{ t('converterLive.hint') }}
-                        </span>
-                        <VBtn
-                          color="primary"
-                          variant="elevated"
-                          size="large"
-                          class="convert-btn px-5"
-                          data-testid="convert-btn"
-                          @click.prevent="goToRanking"
-                        >
-                          {{ t('converterLive.cta') }}
-                          <VIcon end>mdi-arrow-down</VIcon>
-                        </VBtn>
-                      </VCardActions>
-                    </VCol>
-
-                    <VCol cols="12" lg="6" class="converter-col converter-col--result">
-                      <!-- Conversion Result -->
-                      <VCard
-                        v-if="hasConversionRate"
-                        class="conversion-result pa-4 mb-md-4"
-                        color="rgba(76, 175, 80, 0.1)"
-                        variant="outlined"
-                        data-testid="conversion-result"
-                      >
-                        <!-- Show selected exchange house name if not 'best' -->
-                        <div v-if="selectedExchangeHouse !== 'best'" class="text-center mb-3">
-                          <VChip
-                            color="primary"
-                            variant="outlined"
-                            size="small"
-                            prepend-icon="mdi-bank"
-                          >
-                            {{ selectedExchangeHouseName }}
-                          </VChip>
-                          <StaleRateChip :entry="selectedQuoteFrozen" class="ml-2" />
-                        </div>
-                        <VRow align="center" justify="center" class="conversion-display-row">
-                          <VCol sm="4" class="conversion-side text-center align-self-start">
-                            <div class="conversion-display">
-                              <span class="amount-text">
-                                {{ formatCurrency(isForward ? amount : leftForReverse) }}
-                              </span>
-                              <span
-                                v-if="selectedCurrency"
-                                class="currency-name"
-                                data-testid="from-currency"
-                              >
-                                {{ t('codes.' + selectedCurrency) }}
-                              </span>
-                            </div>
-                          </VCol>
-
-                          <!-- `auto` on xs: a 2/12 column squeezed the toggle to 23 px. -->
-                          <VCol cols="auto" sm="4" class="text-center">
-                            <DirectionToggle
-                              :is-forward="isForward"
-                              size="32"
-                              color="success"
-                              @toggle="toggleDirection"
-                            />
-                          </VCol>
-
-                          <VCol sm="4" class="conversion-side text-center align-self-start">
-                            <div class="conversion-display">
-                              <span class="amount-text converted" data-testid="result-amount">
-                                {{ formatCurrency(desiredRightAmount) }}
-                              </span>
-                              <span
-                                v-if="selectedTargetCurrency"
-                                class="currency-name"
-                                data-testid="to-currency"
-                              >
-                                {{ t('codes.' + selectedTargetCurrency) }}
-                              </span>
-                            </div>
-                          </VCol>
-                        </VRow>
-
-                        <VDivider class="my-3" />
-
-                        <div class="rate-info text-center">
-                          <span v-if="isForward" class="rate-text">
-                            1 {{ selectedCurrency }} =
-                            {{ formatCurrency(conversionResult.rate) }}
-                            {{ selectedTargetCurrency }}
-                          </span>
-                          <span v-else class="rate-text">
-                            1 {{ selectedTargetCurrency }} =
-                            {{ formatCurrency(conversionResult.reverseRate) }}
-                            {{ selectedCurrency }}
-                          </span>
-                        </div>
-                        <div class="rate-info text-center">
-                          <span v-if="isForward" class="rate-text">
-                            {{ formatCurrency(conversionResult.invertedRate) }}
-                            {{ selectedCurrency }} = 1 {{ selectedTargetCurrency }}
-                          </span>
-                          <span v-else class="rate-text">
-                            {{ formatCurrency(reverseInvertedRate) }}
-                            {{ selectedTargetCurrency }} = 1 {{ selectedCurrency }}
-                          </span>
-                        </div>
-                        <VDivider class="my-3" />
-                        <!-- Dual conversion summary -->
-                        <VRow class="text-center" align="center" justify="center">
-                          <VCol cols="12" md="6">
-                            <div class="text-subtitle-2 text-grey-lighten-1 mb-1">
-                              {{ t('quickExchangeForward') }}
-                            </div>
-                            <div class="text-h6 font-weight-bold text-white">
-                              {{ formatCurrency(dualConversion.forwardToAmount) }}
-                              <span class="text-caption">{{ selectedTargetCurrency }}</span>
-                            </div>
-                          </VCol>
-                          <VCol cols="12" md="6">
-                            <div class="text-subtitle-2 text-grey-lighten-1 mb-1">
-                              {{ t('quickExchangeReverse') }}
-                            </div>
-                            <div class="text-h6 font-weight-bold text-white">
-                              {{ formatCurrency(dualConversion.reverseNeededAmount) }}
-                              <span class="text-caption">{{ selectedTargetCurrency }}</span>
-                            </div>
-                            <div class="text-caption text-grey-lighten-1 mt-1">
-                              {{ reverseHintText }}
-                            </div>
-                          </VCol>
-                        </VRow>
-
-                        <!-- Savings vs market average hint -->
-                        <div
-                          v-if="showSavings"
-                          class="savings-hint d-flex align-center justify-center mt-3"
-                        >
-                          <VChip
-                            color="success"
-                            variant="tonal"
-                            size="small"
-                            prepend-icon="mdi-piggy-bank"
-                          >
-                            {{ savingsText }}
-                          </VChip>
-                        </div>
-
-                        <!-- Copy result to clipboard -->
-                        <div class="d-flex justify-center mt-3">
-                          <VBtn
-                            variant="tonal"
-                            color="success"
-                            size="small"
-                            class="copy-result-btn"
-                            :aria-label="t('quickExchangeCopy')"
-                            @click="copyResult"
-                          >
-                            <VIcon start>mdi-content-copy</VIcon>
-                            {{ t('quickExchangeCopy') }}
-                          </VBtn>
-                        </div>
-                      </VCard>
-                      <VAlert
-                        v-else
-                        type="info"
-                        variant="tonal"
-                        data-testid="conversion-unavailable"
-                      >
-                        {{ t('whereToChange.noData') }}
-                        <!-- The card (and its toggle) is gone: without this the reader who flipped
-                             into a missing quote had no way back to the amount they typed. -->
-                        <template #append>
-                          <DirectionToggle
-                            :is-forward="isForward"
-                            size="32"
-                            color="success"
-                            @toggle="toggleDirection"
-                          />
-                        </template>
-                      </VAlert>
-                    </VCol>
-                  </VRow>
-
-                  <!-- Market view: WHERE you can operate (channel) and WHERE
-                       you are (department). Both narrow the same
-                       `filteredExchangeData`, which governs the best-rates
-                       grid, the top houses list, the house selector and the
-                       converter's best rate — a price in a department you
-                       cannot reach is noise, not an option. -->
-                  <div
-                    class="channel-filter d-flex flex-column align-center mt-6 mb-2"
-                    data-tour="filters"
+                  <VBtnToggle
+                    :model-value="intentIsSellingSubject ? 'sell' : 'buy'"
+                    mandatory
+                    color="primary"
+                    class="cu-btn-grid"
+                    :aria-label="t('whereToChange.operation')"
+                    data-tour="currencies"
+                    @update:model-value="setOperation"
                   >
-                    <div class="channel-filter__controls d-flex flex-wrap align-center ga-3">
-                      <VBtnToggle
-                        :model-value="channelFilter"
-                        mandatory
-                        density="comfortable"
-                        color="primary"
-                        variant="outlined"
-                        rounded="pill"
-                        :aria-label="t('channelFilter.label')"
-                        data-testid="home-channel"
-                        @update:model-value="onChannelChange"
-                      >
-                        <VBtn value="all" size="small">
-                          <VIcon start size="18">mdi-view-grid-outline</VIcon>
-                          {{ t('channelFilter.all') }}
-                        </VBtn>
-                        <VBtn value="online" size="small" data-testid="home-channel-online">
-                          <VIcon start size="18">mdi-laptop</VIcon>
-                          {{ t('channelFilter.online') }}
-                        </VBtn>
-                        <VBtn value="presencial" size="small">
-                          <VIcon start size="18">mdi-storefront-outline</VIcon>
-                          {{ t('channelFilter.presencial') }}
-                        </VBtn>
-                      </VBtnToggle>
-                      <VSelect
-                        :model-value="departmentFilter"
-                        :items="departmentOptions"
-                        :label="t('departmentFilter.label')"
-                        density="compact"
-                        variant="outlined"
-                        rounded="pill"
-                        hide-details
-                        class="channel-filter__dept"
-                        prepend-inner-icon="mdi-map-marker-outline"
-                        data-testid="home-department"
-                        @update:model-value="onDepartmentChange"
-                      />
-                      <!-- A board that has published the same price for days drifts to the end
-                           of the distribution as the market moves, so it is the one most likely
-                           to top a "cheapest" list. The chip on each card says so; this hides
-                           them for the reader who would rather not chase one. Off by default:
-                           a quiet board can be a real price. -->
-                      <VChip
-                        v-if="frozenInView > 0 || hideFrozen"
-                        :variant="hideFrozen ? 'flat' : 'outlined'"
-                        :color="hideFrozen ? 'warning' : undefined"
-                        class="frozen-filter"
-                        role="switch"
-                        :aria-checked="hideFrozen ? 'true' : 'false'"
-                        data-testid="home-hide-frozen"
-                        data-tour="frozen"
-                        @click="toggleHideFrozen"
-                      >
-                        <VIcon start size="18">
-                          {{ hideFrozen ? 'mdi-check' : 'mdi-snowflake-off' }}
-                        </VIcon>
-                        {{ t('frozenFilter.label') }}
-                        <span v-if="frozenInView > 0" class="frozen-filter__count">{{
-                          frozenInView
-                        }}</span>
-                      </VChip>
-                    </div>
-                    <p class="channel-filter__hint text-caption text-grey-lighten-1 mt-2 mb-0">
-                      {{ t('channelFilter.hint') }}
-                    </p>
-                    <p
-                      v-if="hasMarketFilter"
-                      class="channel-filter__hint text-caption text-grey-lighten-1 mt-1 mb-0"
-                      data-testid="home-filter-notice"
+                    <VBtn value="sell" data-testid="operation-sell">
+                      {{ ht(isDollar ? 'sellDollars' : 'sellCode', { code: subjectCode }) }}
+                    </VBtn>
+                    <VBtn value="buy" data-testid="operation-buy">
+                      {{ ht(isDollar ? 'buyDollars' : 'buyCode', { code: subjectCode }) }}
+                    </VBtn>
+                  </VBtnToggle>
+
+                  <div class="desk-fields">
+                    <VTextField
+                      :model-value="amountDisplay"
+                      hide-details
+                      :label="
+                        selectedCurrency === subjectCode
+                          ? t('whereToChange.amount')
+                          : ht('amountIn', { code: selectedCurrency })
+                      "
+                      type="text"
+                      inputmode="decimal"
+                      class="amount-input"
+                      data-testid="amount-input"
+                      data-tour="amount"
+                      @update:model-value="onAmountTyped"
                     >
-                      {{ t('marketFilter.notice', { count: filteredExchangeData.length }) }}
-                      <a
-                        href="#"
-                        class="channel-filter__reset"
-                        @click.prevent="resetMarketFilters"
-                        >{{ t('marketFilter.reset') }}</a
-                      >
-                    </p>
+                      <!-- "I have 4.000 pesos": the same operation with the amount written in the
+                           other currency. -->
+                      <template v-if="counterCode === 'UYU'" #append-inner>
+                        <VBtn
+                          icon="mdi-swap-horizontal"
+                          variant="text"
+                          color="link"
+                          size="44"
+                          class="amount-input__swap"
+                          data-testid="swap-btn"
+                          :aria-label="ht('writeIn', { code: selectedTargetCurrency })"
+                          :title="ht('writeIn', { code: selectedTargetCurrency })"
+                          @click="swapAmountCurrency"
+                        />
+                      </template>
+                    </VTextField>
+                    <VSelect
+                      :model-value="subjectCode"
+                      hide-details
+                      :items="subjectOptions"
+                      :label="t('whereToChange.currency')"
+                      class="currency-select"
+                      @update:model-value="setSubject"
+                    >
+                      <template #selection="{ item }">
+                        {{ subjectCode }}
+                        <span class="d-sr-only">{{ item.title }}</span>
+                      </template>
+                    </VSelect>
                   </div>
 
-                  <!-- Best rates, full width below the converter: two columns
-                       (sell | buy) only where the multi-column layout applies
-                       (lg+); stacks on smaller screens. -->
-                  <template v-if="subjectCode">
-                    <VAlert
-                      v-if="
-                        hasMarketFilter &&
-                        !primaryRatesForSubject.length &&
-                        !secondaryRatesForSubject.length
-                      "
-                      type="info"
-                      variant="tonal"
-                      density="comfortable"
-                      class="mb-4"
-                      data-testid="home-filter-empty"
+                  <!-- Quick amounts: one row, which fits at 320 px. -->
+                  <div class="preset-chips d-flex ga-2">
+                    <VChip
+                      v-for="preset in presetAmounts"
+                      :key="`preset-${preset}`"
+                      size="small"
+                      variant="outlined"
+                      color="link"
+                      class="preset-chip"
+                      :data-testid="`preset-${preset}`"
+                      @click="setPresetAmount(preset)"
                     >
-                      {{ marketFilterEmptyText }}
-                      <template #append>
-                        <VBtn
-                          size="small"
-                          variant="text"
-                          color="primary"
-                          @click="resetMarketFilters"
-                        >
-                          {{ t('marketFilter.reset') }}
-                        </VBtn>
-                      </template>
-                    </VAlert>
-                    <RateComparisonContext
-                      :amount="comparisonSubjectAmount"
-                      :currency="subjectCode"
-                      :excluded-count="recommendationExcludedCount"
-                      :selected-off-market="selectedQuoteOffMarket"
-                    />
-                    <VRow id="donde-conviene" class="best-rates-grid" data-tour="ranking">
-                      <VCol v-if="primaryRatesForSubject.length" cols="12" lg="6">
-                        <!-- First card: current intent (sell or buy) -->
-                        <VCard
-                          class="best-rates-card pa-0 pa-sm-4 h-100"
-                          color="rgba(33, 150, 243, 0.1)"
-                          variant="outlined"
-                        >
-                          <h3
-                            class="best-rates-title text-subtitle-1 text-sm-h6 font-weight-bold mb-2 mb-sm-3 mb-md-6 text-left text-sm-center text-white"
-                          >
-                            {{ primaryTitle }}
-                          </h3>
-                          <VRow class="rate-grid">
-                            <VCol
-                              v-for="(rate, index) in primaryRatesForSubject"
-                              :key="`${rate.origin}-${index}-primary`"
-                              cols="12"
-                              sm="6"
-                              md="3"
-                              lg="6"
-                            >
-                              <nuxt-link
-                                class="d-flex w-100 h-100 text-decoration-none"
-                                :to="
-                                  localePath(
-                                    canonicalRoutePath(`/historico/${rate.origin}/${subjectCode}`)
-                                  )
-                                "
-                              >
-                                <VCard
-                                  class="rate-item pa-3 text-center flex-grow-1"
-                                  :class="{ 'rate-item--best': index === 0 }"
-                                  variant="flat"
-                                >
-                                  <div class="rate-position text-h6 font-weight-bold mb-sm-2">
-                                    #{{ index + 1 }}
-                                  </div>
-                                  <div class="rate-name text-body-2 font-weight-medium mb-sm-1">
-                                    {{ rate.source }}
-                                  </div>
-                                  <div class="rate-value text-h6 font-weight-bold mb-sm-1">
-                                    ${{ rate.rate.toFixed(2) }}
-                                  </div>
-                                  <div class="rate-type text-caption">
-                                    {{ intentIsSellingSubject ? t('sell') : t('buy') }}
-                                    <span class="d-sm-none">{{ subjectCode }}</span>
-                                    <span class="d-none d-sm-inline">{{
-                                      ' ' + t('codes.' + subjectCode)
-                                    }}</span>
-                                  </div>
-                                  <RateAmountComparison
-                                    :amount="comparisonSubjectAmount"
-                                    :rate="rate.rate"
-                                    :best-rate="primaryRatesForSubject[0]!.rate"
-                                    :selling="intentIsSellingSubject"
-                                    :first="index === 0"
-                                  />
-                                  <StaleRateChip
-                                    :entry="frozenFor(rate.origin, subjectCode, rate.type)"
-                                    dense
-                                    class="mt-2"
-                                  />
-                                </VCard>
-                              </nuxt-link>
-                            </VCol>
-                          </VRow>
-                        </VCard>
-                      </VCol>
+                      {{ formatAmount(preset, 0) }}
+                    </VChip>
+                  </div>
 
-                      <!-- Second card: the other intent -->
-                      <VCol v-if="secondaryRatesForSubject.length" cols="12" lg="6">
-                        <VCard
-                          class="best-rates-card pa-0 pa-sm-4 h-100"
-                          color="rgba(33, 150, 243, 0.1)"
-                          variant="outlined"
-                        >
-                          <h3
-                            class="best-rates-title text-subtitle-1 text-sm-h6 font-weight-bold mb-2 mb-sm-3 mb-md-6 text-left text-sm-center text-white"
-                          >
-                            {{ secondaryTitle }}
-                          </h3>
-                          <VRow class="rate-grid">
-                            <VCol
-                              v-for="(rate, index) in secondaryRatesForSubject"
-                              :key="`${rate.origin}-${index}-secondary`"
-                              cols="12"
-                              sm="6"
-                              md="3"
-                              lg="6"
-                            >
-                              <nuxt-link
-                                class="d-flex w-100 h-100 text-decoration-none"
-                                :to="
-                                  localePath(
-                                    canonicalRoutePath(`/historico/${rate.origin}/${subjectCode}`)
-                                  )
-                                "
-                              >
-                                <VCard
-                                  class="rate-item pa-3 text-center flex-grow-1"
-                                  :class="{ 'rate-item--best': index === 0 }"
-                                  variant="flat"
-                                >
-                                  <div class="rate-position text-h6 font-weight-bold mb-sm-2">
-                                    #{{ index + 1 }}
-                                  </div>
-                                  <div class="rate-name text-body-2 font-weight-medium mb-sm-1">
-                                    {{ rate.source }}
-                                  </div>
-                                  <div class="rate-value text-h6 font-weight-bold mb-sm-1">
-                                    ${{ rate.rate.toFixed(2) }}
-                                  </div>
-                                  <div class="rate-type text-caption">
-                                    {{ intentIsSellingSubject ? t('buy') : t('sell') }}
-                                    <span class="d-sm-none">{{ subjectCode }}</span>
-                                    <span class="d-none d-sm-inline">{{
-                                      ' ' + t('codes.' + subjectCode)
-                                    }}</span>
-                                  </div>
-                                  <RateAmountComparison
-                                    :amount="comparisonSubjectAmount"
-                                    :rate="rate.rate"
-                                    :best-rate="secondaryRatesForSubject[0]!.rate"
-                                    :selling="!intentIsSellingSubject"
-                                    :first="index === 0"
-                                  />
-                                  <StaleRateChip
-                                    :entry="frozenFor(rate.origin, subjectCode, rate.type)"
-                                    dense
-                                    class="mt-2"
-                                  />
-                                </VCard>
-                              </nuxt-link>
-                            </VCol>
-                          </VRow>
-                        </VCard>
-                      </VCol>
-                    </VRow>
-                  </template>
-                </template>
-              </VCard>
+                  <LoadingState
+                    v-if="initialLoading"
+                    variant="block"
+                    min-height="92px"
+                    :label="`${t('loading')}…`"
+                  />
+                  <!-- The result follows every keystroke, tap and pick (Clarity, 15-29/11/2026: 17 of
+                       28 recorded converters tapped the old button after each change). -->
+                  <div
+                    v-else-if="hasConversionRate"
+                    class="conversion-result"
+                    aria-live="polite"
+                    data-tour="result"
+                    data-testid="conversion-result"
+                  >
+                    <p class="conversion-result__note">
+                      {{ resultLabel }}
+                      <StaleRateChip :entry="selectedQuoteFrozen" dense class="ml-1" />
+                    </p>
+                    <div class="conversion-result__line">
+                      <strong class="conversion-result__amount" data-testid="result-amount">{{
+                        formatConverterAmount(resultAmount, selectedTargetCurrency)
+                      }}</strong>
+                      <VBtn
+                        icon="mdi-content-copy"
+                        variant="text"
+                        color="link"
+                        size="44"
+                        class="copy-result-btn"
+                        :aria-label="t('quickExchangeCopy')"
+                        :title="t('quickExchangeCopy')"
+                        @click="copyResult"
+                      />
+                    </div>
+                    <p v-if="showSavings" class="conversion-result__note">{{ savingsText }}</p>
+                  </div>
+                  <VAlert v-else type="info" density="compact" data-testid="conversion-unavailable">
+                    {{ t('whereToChange.noData') }}
+                  </VAlert>
+                </VCard>
+
+                <div class="hero-ranking">
+                  <div
+                    v-if="!initialLoading"
+                    id="donde-conviene"
+                    class="best-rates-grid"
+                    data-tour="ranking"
+                  >
+                    <VBtn
+                      ref="filtersButton"
+                      variant="text"
+                      color="link"
+                      prepend-icon="mdi-tune-variant"
+                      class="filters-btn"
+                      aria-haspopup="dialog"
+                      :aria-expanded="filtersOpen"
+                      data-testid="home-filters-trigger"
+                      data-tour="filters"
+                      @click="filtersOpen = true"
+                    >
+                      {{ activeFilters ? `${ht('filters')} (${activeFilters})` : ht('filters') }}
+                    </VBtn>
+                    <!-- Both rankings are in the HTML with their links; «Vendo» / «Compro» says which
+                         one is on screen. -->
+                    <HomeRateRanking
+                      v-for="ranking in rankings"
+                      v-show="ranking.selling === intentIsSellingSubject"
+                      :key="ranking.key"
+                      :title="ranking.title"
+                      :rates="ranking.rates"
+                      :code="subjectCode"
+                      :amount="comparisonSubjectAmount"
+                      :selling="ranking.selling"
+                      :data-testid="`home-ranking-${ranking.key}`"
+                    />
+                  </div>
+
+                  <VAlert
+                    v-if="hasMarketFilter && !initialLoading && !hasRanking"
+                    type="info"
+                    density="comfortable"
+                    class="mt-4"
+                    data-testid="home-filter-empty"
+                  >
+                    {{ marketFilterEmptyText }}
+                  </VAlert>
+                  <p v-if="hasMarketFilter" class="desk-note" data-testid="home-filter-notice">
+                    {{ t('marketFilter.notice', { count: filteredExchangeData.length }) }}
+                    <a href="#" class="desk-note__reset" @click.prevent="clearFilters">{{
+                      t('marketFilter.reset')
+                    }}</a>
+                  </p>
+
+                  <RateComparisonContext
+                    :amount="comparisonSubjectAmount"
+                    :currency="subjectCode"
+                    :excluded-count="recommendationExcludedCount"
+                    :selected-off-market="selectedQuoteOffMarket"
+                  />
+                  <p v-if="hasConversionRate" class="desk-note">
+                    1 <span data-testid="from-currency">{{ selectedCurrency }}</span> =
+                    {{
+                      effectiveRate < 1 ? formatAmount(effectiveRate, 4) : fmtRate(effectiveRate)
+                    }}
+                    <span data-testid="to-currency">{{ selectedTargetCurrency }}</span>
+                    · {{ t('converterLive.hint') }}
+                  </p>
+                </div>
+              </div>
+
+              <HomeMarketFilters
+                v-model:open="filtersOpen"
+                :channel="channelFilter"
+                :department="departmentFilter"
+                :departments="departmentOptions"
+                :house="selectedExchangeHouseInput"
+                :houses="exchangeHouseOptions"
+                :counter="counterCode"
+                :counters="counterOptions"
+                :hide-frozen="hideFrozen"
+                :frozen-count="frozenInView"
+                @channel="onChannelChange"
+                @department="onDepartmentChange"
+                @house="selectedExchangeHouseInput = $event || 'best'"
+                @counter="setCounter"
+                @frozen="toggleHideFrozen"
+                @clear="clearFilters"
+              />
 
               <!-- Copy confirmation snackbar -->
               <VSnackbar v-model="copySnackbar" color="success" :timeout="2000" location="bottom">
@@ -663,21 +239,48 @@
                 {{ t('quickExchangeCopied') }}
               </VSnackbar>
 
-              <!-- Secondary band: SEO answer + savings tool + share + advanced.
-                   De-emphasized below the converter so the hero stays focused. -->
-              <div class="hero-secondary">
-                <!-- SSR-visible live answer to "¿a cuánto está el dólar hoy?" — plain
-                     text (not hidden in the FAQ accordion) so AI Overviews/Gemini can
-                     extract and cite the figure. -->
-                <p v-if="usdHeadline" class="hero-answer text-body-1">
-                  {{ usdHeadline }}
-                </p>
+              <!-- What used to stand above the converter (provenance, the dollar's day, the tour) and
+                   what already stood below it. -->
+              <div class="hero-more">
+                <!-- La Rambla de Montevideo grabada como la viñeta de un billete
+                     (public/img/grabados/, DESIGN.md → Engraving). Decoration only: a CSS mask
+                     painted in the theme's link ink, behind the copy, sized and placed in px from the
+                     top of this band so no change in its height ever moves it. -->
+                <div class="hero-engraving" aria-hidden="true" />
+
+                <!-- Trust signals: BCU source, coverage, freshness, Trustpilot -->
+                <TrustBar class="hero-trust hero-anim" />
+
+                <div class="hero-more__pair">
+                  <!-- Live USD rate band: momentum chip + sparkline. The server renders the card's
+                       skeleton in its place, so the card does not pop in after hydration. The
+                       entrance animation sits on this wrapper, which survives hydration: on the
+                       swapped node it would run twice. -->
+                  <div class="hero-live hero-anim">
+                    <ClientOnly>
+                      <DollarMomentum />
+                      <template #fallback>
+                        <DollarMomentumSkeleton />
+                      </template>
+                    </ClientOnly>
+                  </div>
+
+                  <!-- SSR-visible live answer to "¿a cuánto está el dólar hoy?" — plain
+                       text (not hidden in the FAQ accordion) so AI Overviews/Gemini can
+                       extract and cite the figure. -->
+                  <p v-if="usdHeadline" class="hero-answer text-body-1">
+                    {{ usdHeadline }}
+                  </p>
+                </div>
 
                 <!-- Server-rendered: it reads only the shared rates the page already awaits, and
                      inside <ClientOnly> it appeared after hydration and pushed everything below. -->
                 <SavingsHighlight class="hero-savings" />
 
                 <div class="hero-actions">
+                  <!-- Guided tour: loaded and started only from this button (driver.js is
+                       imported inside start(), so the button itself renders on the server). -->
+                  <SiteTour />
                   <ShareButtons />
                   <VBtn
                     :to="localePath('/avanzado')"
@@ -1203,12 +806,10 @@
 </template>
 
 <script setup lang="ts">
-import { VAutocomplete } from 'vuetify/components'
 import { useLocalePath } from '#imports'
 import { prLabel } from '~/utils/pageRanking'
 import { viewerShowsAds } from '~/utils/adFree'
 import { topicOf, type TopPageRow, type TopPagesSnapshot } from '~/utils/topPages'
-import DirectionToggle from '@/components/DirectionToggle.vue'
 import { computed, nextTick, onBeforeUnmount, onMounted, onServerPrefetch, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { HOME_FAQ_IDS, type FaqItem } from '~/utils/faqAnswers'
@@ -1218,9 +819,11 @@ import {
   formatAmount,
   currencyAmountSavings,
   parseAmount,
+  round2,
   type RateRow,
 } from '@/utils/conversion'
 import { crownable } from '@/utils/marketOutlier'
+import type { RankedRate } from '~/components/home/RateRanking.vue'
 import { publicRates } from '@/utils/rateSource'
 import {
   matchesChannel,
@@ -1230,7 +833,19 @@ import {
 } from '@/utils/exchangeChannel'
 import { dedupeDepartmentNames, sameDepartment } from '@/utils/departments'
 import { replaceQueryInPlace } from '@/utils/historyQuery'
-import { formatUyuCurrency, keepCurrency } from '@/utils/homeConverter'
+import {
+  formatConverterAmount,
+  formatUyuCurrency,
+  isSellingPair,
+  keepCurrency,
+  pairCounter,
+  pairSubject,
+  withAmountInOtherCurrency,
+  withCounter,
+  withOperation,
+  withSubject,
+  type ConverterPair,
+} from '@/utils/homeConverter'
 
 /** Cuántas guías muestra la portada. */
 // An ad-free account (/cuenta/sin-publicidad) does not get the promotion labelled as advertising.
@@ -1276,6 +891,64 @@ interface Feature {
 
 // Composables
 const { t, locale } = useI18n()
+/** The words of the converter itself (sell / buy, the result's line). */
+const { t: ht } = useI18n({
+  useScope: 'local',
+  messages: {
+    es: {
+      sellDollars: 'Vendo dólares',
+      buyDollars: 'Compro dólares',
+      sellCode: 'Vendo {code}',
+      buyCode: 'Compro {code}',
+      amountIn: 'Monto en {code}',
+      writeIn: 'Escribir el monto en {code}',
+      filters: 'Filtros',
+      getBest: 'Te dan, en la mejor',
+      payBest: 'Pagás, en la mejor',
+      needBest: 'Tenés que vender, en la mejor',
+      getHouse: 'Te dan en {house}',
+      payHouse: 'Pagás en {house}',
+      needHouse: 'Tenés que vender en {house}',
+      moreThanAverage: '{amount} más que el promedio',
+      lessThanAverage: '{amount} menos que el promedio',
+    },
+    en: {
+      sellDollars: 'Sell dollars',
+      buyDollars: 'Buy dollars',
+      sellCode: 'Sell {code}',
+      buyCode: 'Buy {code}',
+      amountIn: 'Amount in {code}',
+      writeIn: 'Write the amount in {code}',
+      filters: 'Filters',
+      getBest: 'You get, at the best one',
+      payBest: 'You pay, at the best one',
+      needBest: 'You have to sell, at the best one',
+      getHouse: 'You get at {house}',
+      payHouse: 'You pay at {house}',
+      needHouse: 'You have to sell at {house}',
+      moreThanAverage: '{amount} more than the average',
+      lessThanAverage: '{amount} less than the average',
+    },
+    pt: {
+      sellDollars: 'Vendo dólares',
+      buyDollars: 'Compro dólares',
+      sellCode: 'Vendo {code}',
+      buyCode: 'Compro {code}',
+      amountIn: 'Valor em {code}',
+      writeIn: 'Escrever o valor em {code}',
+      filters: 'Filtros',
+      getBest: 'Você recebe, na melhor',
+      payBest: 'Você paga, na melhor',
+      needBest: 'Você precisa vender, na melhor',
+      getHouse: 'Você recebe em {house}',
+      payHouse: 'Você paga em {house}',
+      needHouse: 'Você precisa vender em {house}',
+      moreThanAverage: '{amount} a mais que a média',
+      lessThanAverage: '{amount} a menos que a média',
+    },
+  },
+})
+const deskTitleId = useId()
 // Las pizarras que no se mueven, para poder advertirlo en la tarjeta que las publica como #1.
 const { frozenFor } = useFrozenQuotes()
 
@@ -1517,24 +1190,6 @@ const setPresetAmount = (value: number): void => {
   updateExchange()
 }
 
-// Quick currency-pair shortcuts (from -> to) as clickable chips.
-interface CurrencyPair {
-  from: string
-  to: string
-}
-const currencyShortcuts: readonly CurrencyPair[] = [
-  { from: 'USD', to: 'UYU' },
-  { from: 'UYU', to: 'USD' },
-  { from: 'USD', to: 'EUR' },
-]
-const applyCurrencyShortcut = (pair: CurrencyPair): void => {
-  selectedCurrencyInput.value = pair.from
-  selectedTargetCurrencyInput.value = pair.to
-  updateExchange()
-}
-const isActiveShortcut = (pair: CurrencyPair): boolean =>
-  selectedCurrency.value === pair.from && selectedTargetCurrency.value === pair.to
-
 // Exchange house selector - 'best' means show best rate
 const selectedExchangeHouseInput = ref(queryString(route.query.house) ?? 'best')
 const selectedExchangeHouse = ref(selectedExchangeHouseInput.value)
@@ -1543,53 +1198,6 @@ const selectedExchangeHouse = ref(selectedExchangeHouseInput.value)
 const selectedCurrency = ref(selectedCurrencyInput.value)
 const selectedTargetCurrency = ref(selectedTargetCurrencyInput.value)
 const amount = ref(amountInput.value)
-
-// The two currency selects can be cleared (their clear icon emits null). An empty currency is not
-// a choice: the converter would copy it on the next tap and stop converting. Put the previous
-// currency back instead (utils/homeConverter.ts, keepCurrency).
-watch(selectedCurrencyInput, (next, previous) => {
-  const kept = keepCurrency(next, previous, selectedCurrency.value || 'USD')
-  if (kept !== next) selectedCurrencyInput.value = kept
-})
-watch(selectedTargetCurrencyInput, (next, previous) => {
-  const kept = keepCurrency(next, previous, selectedTargetCurrency.value || 'UYU')
-  if (kept !== next) selectedTargetCurrencyInput.value = kept
-})
-// Rounding helper (shared)
-const round2 = (n: number) => Math.round((Number(n) + Number.EPSILON) * 100) / 100
-const round4 = (n: number) => {
-  const num = Number(n)
-  const rounded = Math.round((num + Number.EPSILON) * 10000) / 10000
-
-  // Check if the number ends with repetitive 999s and round up appropriately
-  const str = rounded.toString()
-  if (str.includes('.')) {
-    const parts = str.split('.')
-    const decimal = parts[1]
-    // If decimal part ends with 999 or 9999, round up to cleaner number
-    if (decimal && /9{3,}$/.test(decimal)) {
-      // For numbers ending in 999+ pattern, round up to the next clean number
-      const wholePart = parseInt(parts[0] || '0', 10)
-      const nineCount = decimal.match(/9+$/)?.[0].length || 0
-
-      if (nineCount >= 3) {
-        // Round up to next whole number or to 2 decimal places
-        if (decimal.length === 4 && nineCount === 4) {
-          // 99.9999 -> 100.00
-          return wholePart + 1
-        } else if (nineCount >= 3) {
-          // 12.3999 -> 12.40, 45.0999 -> 45.10
-          const cleanDecimal = decimal.substring(0, decimal.length - nineCount)
-          const lastDigit = parseInt(cleanDecimal[cleanDecimal.length - 1] || '0', 10)
-          const newDecimal = cleanDecimal.substring(0, cleanDecimal.length - 1) + (lastDigit + 1)
-          return parseFloat(`${wholePart}.${newDecimal.padEnd(2, '0')}`)
-        }
-      }
-    }
-  }
-
-  return rounded
-}
 
 const initialLoading = ref<boolean>(true)
 const realExchangeData = ref<any[]>([])
@@ -1693,14 +1301,13 @@ watch(filteredExchangeData, rows => {
 
 const trackChannel = useTrack()
 // React to a channel change: drop a specific house that no longer has a quote
-// in the active channel (falling back to "best"), re-run the converter against
-// the filtered rows and reflect the choice in the URL.
+// in the active channel (falling back to "best") and reflect the choice in the URL; the converter
+// and the ranking are computed from the filtered rows.
 const onChannelChange = (value: ExchangeChannelFilter | null) => {
   // VBtnToggle emits null when the active button is re-clicked; keep the value.
   channelFilter.value = normalizeChannelFilter(value)
   dropSelectedHouseIfFilteredOut()
   trackChannel('channel_filter', { channel: channelFilter.value })
-  setConversionRate()
   updateQueryParams()
 }
 
@@ -1708,7 +1315,6 @@ const onDepartmentChange = (value: string | null) => {
   departmentFilter.value = normalizeDepartmentFilter(value)
   dropSelectedHouseIfFilteredOut()
   trackChannel('department_filter', { department: departmentFilter.value })
-  setConversionRate()
   updateQueryParams()
 }
 
@@ -1737,11 +1343,34 @@ const marketFilterEmptyText = computed(() => {
     : t('channelFilter.emptyPresencial')
 })
 
-const resetMarketFilters = () => {
+const filtersOpen = ref(false)
+// The dialog has no activator, so Vuetify gives the focus back to nothing (the <body>): closing it
+// with Esc, the cross or «Ver ranking» puts the reader back on the button that opened it.
+const filtersButton = ref<{ $el: HTMLElement } | null>(null)
+watch(filtersOpen, (open, was) => {
+  if (was && !open) void nextTick(() => filtersButton.value?.$el.focus({ preventScroll: true }))
+})
+/** How many filters narrow what is on screen: the number on the «Filtros» button. */
+const activeFilters = computed(
+  () =>
+    [
+      channelFilter.value !== 'all',
+      departmentFilter.value !== ALL_DEPARTMENTS,
+      selectedExchangeHouse.value !== 'best',
+      counterCode.value !== 'UYU',
+      hideFrozen.value,
+    ].filter(Boolean).length
+)
+
+/** "Ver todo el mercado": every filter off. */
+const clearFilters = () => {
   channelFilter.value = 'all'
   departmentFilter.value = ALL_DEPARTMENTS
-  setConversionRate()
-  updateQueryParams()
+  selectedExchangeHouse.value = 'best'
+  selectedExchangeHouseInput.value = 'best'
+  if (hideFrozen.value) toggleHideFrozen()
+  if (counterCode.value !== 'UYU') setCounter('UYU')
+  else updateQueryParams()
 }
 
 // Popular currencies without flags - for autocomplete
@@ -1751,6 +1380,11 @@ const currencyOptions = computed(() => {
     value: code,
   }))
 })
+
+const subjectOptions = computed(() => currencyOptions.value.filter(o => o.value !== 'UYU'))
+const counterOptions = computed(() =>
+  currencyOptions.value.filter(o => o.value !== subjectCode.value)
+)
 
 // Exchange house options for autocomplete
 const exchangeHouseOptions = computed(() => {
@@ -1802,11 +1436,6 @@ const topExchanges = computed(() => {
 
   if (currencyData.length === 0) return []
 
-  // Determine if we're converting FROM or TO the selected currency
-  const isConvertingFrom =
-    selectedCurrency.value !== 'UYU' && selectedTargetCurrency.value === 'UYU'
-  const isConvertingTo = selectedCurrency.value === 'UYU' && selectedTargetCurrency.value !== 'UYU'
-
   // Best first among the prices the site crowns (utils/marketOutlier.ts): sorted raw, "UYU → USD"
   // put the board frozen since July at 39,55 first while the converter above named another casa.
   // `type` is the house's side: what it pays (`buy`, the user sells) or charges (`sell`).
@@ -1831,22 +1460,15 @@ const topExchanges = computed(() => {
       boardType: item.type || '',
     }))
 
-  let rates = []
-  if (isConvertingFrom) {
-    // User is selling the selected currency (FROM currency TO UYU): highest buy first.
-    rates = best(selectedCurrency.value, 'buy')
-  } else if (isConvertingTo) {
-    // User is buying the selected currency (FROM UYU TO currency): lowest sell first.
-    rates = best(selectedTargetCurrency.value, 'sell')
-  } else {
-    // For other conversions, show mixed rates (4 buy + 4 sell)
-    rates = [
-      ...best(selectedCurrency.value, 'buy').slice(0, 4),
-      ...best(selectedTargetCurrency.value, 'sell').slice(0, 4),
-    ]
-  }
-
-  // Remove duplicates based on source name and type
+  // The houses of the operation on screen: highest buy for a seller, lowest sell for a buyer.
+  // A pair without pesos shows both legs (4 buy + 4 sell).
+  const rates =
+    counterCode.value === 'UYU'
+      ? best(subjectCode.value, rankedSide.value)
+      : [
+          ...best(selectedCurrency.value, 'buy').slice(0, 4),
+          ...best(selectedTargetCurrency.value, 'sell').slice(0, 4),
+        ]
 
   return rates.slice(0, 8)
 })
@@ -1931,45 +1553,30 @@ const features = computed<Feature[]>(() => [
 // so the pure conversion module consumes the live data directly.
 const rateRows = computed<RateRow[]>(() => filteredExchangeData.value as RateRow[])
 
-const conversionResult = ref({
-  rate: 0,
-  invertedRate: 0,
-  convertedAmount: 0,
-  reverseRate: 0,
-  reverseReceiveAmount: 0,
-})
-
-// Inverted reverse rate helper (1 / reverseRate)
-const reverseInvertedRate = computed(() =>
-  conversionResult.value.reverseRate > 0 ? 1 / conversionResult.value.reverseRate : 0
-)
-
-// Dual conversion: forward (from -> to) and reverse-needed (how much of target to sell to get the entered amount)
-const dualConversion = ref({
-  forwardToAmount: 0,
-  reverseNeededAmount: 0,
-})
-
-// UI direction: forward (left->right) vs reverse (right->left)
+// `forward`: the reader gives `amount` of the left currency. Back: they want that amount and the
+// result is what it takes of the other one. Initialized from the query param dir=f|r (defaults to
+// forward); the saved form, in onMounted.
 const isForward = ref(true)
-// Initialize from query param dir=f|r (defaults to forward); the saved form, in onMounted
 if (typeof route.query.dir === 'string') {
   const lower = route.query.dir.toLowerCase()
   isForward.value = !(lower === 'r' || lower === 'reverse' || lower === '0' || lower === 'false')
 }
-// We keep the right-hand amount constant across direction toggles
-const desiredRightAmount = ref(0)
-// High-precision right-hand amount to avoid toggle rounding drift
-const desiredRightAmountRaw = ref(0)
-// Left-side needed when we are in reverse (buying on left to receive desiredRightAmount on right)
-const leftForReverse = ref(0)
 
-// Conversion result computed property
-const setConversionRate = (preserveRightAmount = false) => {
-  // Core forward/reverse math comes from the pure util (unit-tested).
-  // Judged against the whole market: a department or a channel alone is too few boards to tell
-  // a frozen one (utils/marketOutlier.ts).
-  const core = convertAmount(
+/** The applied pair, and what the form says about it (utils/homeConverter.ts). */
+const pair = computed<ConverterPair>(() => ({
+  from: selectedCurrency.value,
+  to: selectedTargetCurrency.value,
+  forward: isForward.value,
+}))
+const subjectCode = computed(() => pairSubject(pair.value))
+const counterCode = computed(() => pairCounter(pair.value))
+const intentIsSellingSubject = computed(() => isSellingPair(pair.value))
+const isDollar = computed(() => subjectCode.value === 'USD')
+
+// Core math comes from the pure util (unit-tested). Judged against the whole market: a department
+// or a channel alone is too few boards to tell a frozen one (utils/marketOutlier.ts).
+const conversion = computed(() =>
+  convertAmount(
     rateRows.value,
     Number(amount.value),
     selectedCurrency.value,
@@ -1977,101 +1584,33 @@ const setConversionRate = (preserveRightAmount = false) => {
     selectedExchangeHouse.value,
     realExchangeData.value as RateRow[]
   )
-  const rate = core.rate
-  const reverseRate = core.reverseRate
-  const rawConvertedAmount = Number(amount.value) * rate
-  conversionResult.value = {
-    rate,
-    invertedRate: core.invertedRate,
-    convertedAmount: core.convertedAmount,
-    reverseRate,
-    reverseReceiveAmount: round2(Number(amount.value) * reverseRate),
-  }
-  // Forward amount (entered amount converted to target)
-  dualConversion.value.forwardToAmount = conversionResult.value.convertedAmount
-  // Market/filter updates recalculate the displayed figure too. Preserve it
-  // only when the user flips direction (which adjusts the left amount).
-  if (!preserveRightAmount || desiredRightAmountRaw.value <= 0) {
-    desiredRightAmountRaw.value = isForward.value
-      ? rawConvertedAmount
-      : reverseRate > 0
-        ? Number(amount.value) / reverseRate
-        : 0
-    desiredRightAmount.value = round2(desiredRightAmountRaw.value)
-  }
-  // Reverse summary:
-  // - In forward mode: target to sell to get the entered left amount
-  // - In reverse mode: show the fixed right-hand amount (avoid double rounding)
-  if (reverseRate > 0) {
-    const reverseNeeded = isForward.value
-      ? Number(amount.value) / reverseRate
-      : desiredRightAmountRaw.value > 0
-        ? desiredRightAmountRaw.value
-        : Number(amount.value) / reverseRate
-    dualConversion.value.reverseNeededAmount = round2(reverseNeeded)
-  } else {
-    dualConversion.value.reverseNeededAmount = 0
-  }
-  // end setConversionRate
-
-  // - leftForReverse display depends on direction
-  if (isForward.value) {
-    // Forward: show how much you'd get on the left if you sell the right amount
-    leftForReverse.value = reverseRate > 0 ? round2(desiredRightAmountRaw.value * reverseRate) : 0
-  } else {
-    // Reverse: show exactly the desired left amount the user is targeting
-    leftForReverse.value = round2(Number(amount.value))
-  }
-}
-
-// UI text helpers
-const reverseHintText = computed(() =>
-  t('quickExchangeReverseHint', {
-    // Use left-hand amount for the message; in reverse it's leftForReverse
-    amount: formatCurrency(isForward.value ? amount.value : leftForReverse.value),
-    from: selectedCurrency.value,
-    to: selectedTargetCurrency.value,
-  })
 )
-
-// (removed) legacy combined list replaced by intent-ordered dual lists
-
-// Subject currency is the non-UYU currency among from/to; user intent flags
-const subjectCode = computed(() => {
-  if (selectedCurrency.value !== 'UYU' && selectedCurrency.value) return selectedCurrency.value
-  if (selectedTargetCurrency.value !== 'UYU' && selectedTargetCurrency.value)
-    return selectedTargetCurrency.value
-  return 'USD' // default fallback for UI; hidden by v-if if no data
+/** Units of the right currency per unit of the left one, at the price of this direction. */
+const effectiveRate = computed(() => {
+  const { rate, reverseRate } = conversion.value
+  if (isForward.value) return rate
+  return reverseRate > 0 ? 1 / reverseRate : 0
 })
+const hasConversionRate = computed(() => effectiveRate.value > 0)
+const resultAmount = computed(() => round2(Number(amount.value) * effectiveRate.value))
 
-// User intent for the subject currency (sell vs buy) that flips with arrow direction
-// - If forward and FROM is subject (to UYU): selling subject
-// - If forward and TO is subject (from UYU): buying subject
-// - Reverse inverts the intent
-const intentIsSellingSubject = computed(() => {
-  const subj = subjectCode.value
-  if (!subj) return false
-  const fromIsSubject = selectedCurrency.value === subj
-  const toIsSubject = selectedTargetCurrency.value === subj
-  if (!fromIsSubject && !toIsSubject) return false
-  return isForward.value ? fromIsSubject : !fromIsSubject
+/** "Te dan", "Pagás" or "Tenés que vender", at the best house or at the one picked. */
+const resultLabel = computed(() => {
+  const verb = isForward.value
+    ? 'get'
+    : selectedCurrency.value === subjectCode.value
+      ? 'pay'
+      : 'need'
+  return selectedExchangeHouse.value === 'best'
+    ? ht(`${verb}Best`)
+    : ht(`${verb}House`, { house: selectedExchangeHouseName.value })
 })
-
-const hasConversionRate = computed(() =>
-  isForward.value ? conversionResult.value.rate > 0 : conversionResult.value.reverseRate > 0
-)
 
 // All house comparisons use the same quantity of the foreign currency, whichever side of the
 // converter holds the pesos.
 const comparisonSubjectAmount = computed(() => {
-  if (!hasConversionRate.value) return 0
-  if (selectedCurrency.value === subjectCode.value && selectedTargetCurrency.value === 'UYU') {
-    return Number(amount.value)
-  }
-  if (selectedTargetCurrency.value === subjectCode.value && selectedCurrency.value === 'UYU') {
-    return desiredRightAmount.value
-  }
-  return 0
+  if (!hasConversionRate.value || counterCode.value !== 'UYU') return 0
+  return selectedCurrency.value === subjectCode.value ? Number(amount.value) : resultAmount.value
 })
 
 /** The side the ranking crowns: selling dollars, the houses' buy price. */
@@ -2130,17 +1669,18 @@ const showSavings = computed(
     selectedExchangeHouse.value === 'best' &&
     (selectedCurrency.value === 'UYU' || selectedTargetCurrency.value === 'UYU')
 )
-const savingsText = computed(() =>
-  t('quickExchangeSavings', {
-    amount: formatCurrency(savingsInfo.value.savings),
-  })
-)
+const savingsText = computed(() => {
+  const saved = { amount: formatCurrency(savingsInfo.value.savings) }
+  // Next to a figure in pesos, the same figure against the average; next to one in dollars, the
+  // pesos saved.
+  if (selectedCurrency.value !== subjectCode.value) return t('quickExchangeSavings', saved)
+  return ht(intentIsSellingSubject.value ? 'moreThanAverage' : 'lessThanAverage', saved)
+})
 
 // Copy-result-to-clipboard with a confirmation snackbar.
 const copySnackbar = ref(false)
-// The headline converted figure currently shown on the right side.
 const copyResult = async (): Promise<void> => {
-  const text = formatCurrency(desiredRightAmount.value)
+  const text = formatConverterAmount(resultAmount.value, selectedTargetCurrency.value)
   try {
     if (typeof navigator !== 'undefined' && navigator.clipboard) {
       await navigator.clipboard.writeText(text)
@@ -2165,42 +1705,39 @@ const marketFor = computed(() => {
   }
 })
 
-// Build top 4 lists for subject currency: sell (houses buy) and buy (houses sell)
-const top4SellRatesForSubject = computed(() => {
-  if (!filteredExchangeData.value.length || !subjectCode.value) return []
+/** The four best houses of the subject currency on one side of their board. */
+const topRates = (side: 'buy' | 'sell'): RankedRate[] => {
   const code = subjectCode.value
   const items = filteredExchangeData.value.filter(
     item => item.code === code && item.localData?.name
   )
-  return withoutFrozen(crownable(items, marketFor.value(code), code, 'buy'))
+  return withoutFrozen(crownable(items, marketFor.value(code), code, side))
     .slice(0, 4)
     .map(item => ({
       origin: item.origin,
       source: item.localData?.name || item.origin,
-      rate: item.buy,
+      rate: item[side],
       // La punta importa: una casa puede tener el mostrador quieto y el eBROU moviendose.
       type: item.type || '',
+      frozen: frozenFor(item.origin, code, item.type),
     }))
-})
+}
 
-const top4BuyRatesForSubject = computed(() => {
-  if (!filteredExchangeData.value.length || !subjectCode.value) return []
-  const code = subjectCode.value
-  const items = filteredExchangeData.value.filter(
-    item => item.code === code && item.localData?.name
-  )
-  return withoutFrozen(crownable(items, marketFor.value(code), code, 'sell'))
-    .slice(0, 4)
-    .map(item => ({
-      origin: item.origin,
-      source: item.localData?.name || item.origin,
-      rate: item.sell,
-      type: item.type || '',
-    }))
-})
+/** Both operations, always rendered: the one the reader did not pick is hidden, not absent. */
+const rankings = computed(() =>
+  [
+    { key: 'sell', selling: true, title: t('bestToSell'), rates: topRates('buy') },
+    { key: 'buy', selling: false, title: t('bestToBuy'), rates: topRates('sell') },
+  ]
+    .filter(ranking => ranking.rates.length)
+    .map(ranking => ({ ...ranking, title: `${ranking.title} ${subjectCode.value}` }))
+)
+const hasRanking = computed(() =>
+  rankings.value.some(ranking => ranking.selling === intentIsSellingSubject.value)
+)
 
 // How many boards the two rankings would show that have not moved for days: the count on the
-// "hide" chip, and the reason the chip appears at all.
+// "hide" switch, and the reason the switch appears at all.
 const frozenInView = computed(() => {
   const code = subjectCode.value
   if (!code || !filteredExchangeData.value.length) return 0
@@ -2216,32 +1753,27 @@ const frozenInView = computed(() => {
   return frozen.size
 })
 
-// Primary/secondary intent-ordered lists and titles
-const primaryRatesForSubject = computed(() =>
-  intentIsSellingSubject.value ? top4SellRatesForSubject.value : top4BuyRatesForSubject.value
-)
-const secondaryRatesForSubject = computed(() =>
-  intentIsSellingSubject.value ? top4BuyRatesForSubject.value : top4SellRatesForSubject.value
-)
-const primaryTitle = computed(() =>
-  intentIsSellingSubject.value
-    ? `${t('bestToSell')} ${subjectCode.value}`
-    : `${t('bestToBuy')} ${subjectCode.value}`
-)
-const secondaryTitle = computed(() =>
-  intentIsSellingSubject.value
-    ? `${t('bestToBuy')} ${subjectCode.value}`
-    : `${t('bestToSell')} ${subjectCode.value}`
-)
-
-// Swap currencies. The live watcher applies it; `swapTurns` turns the icon half a turn per press.
-const swapTurns = ref(0)
-const swapCurrencies = () => {
-  const temp = selectedCurrencyInput.value
-  selectedCurrencyInput.value = selectedTargetCurrencyInput.value
-  selectedTargetCurrencyInput.value = temp
-  swapTurns.value++
+// What the form's controls do to the pair. They apply at once: no button, no wait.
+const applyPair = (next: ConverterPair, amountFollows = false) => {
+  // The amount is now written in the other currency: same operation, same money.
+  if (amountFollows && next.from !== selectedCurrency.value) {
+    applyForm() // what was typed a moment ago, still waiting for the live watcher
+    if (resultAmount.value > 0) {
+      amountInput.value = resultAmount.value
+      amountDisplay.value = plainAmountString(amountInput.value)
+    }
+  }
+  selectedCurrencyInput.value = next.from
+  selectedTargetCurrencyInput.value = next.to
+  isForward.value = next.forward
+  updateExchange()
 }
+const setOperation = (value: unknown) => applyPair(withOperation(pair.value, value === 'sell'))
+const setSubject = (code: string) => applyPair(withSubject(pair.value, code))
+// Clearing the field is not a choice: the previous currency stays (utils/homeConverter.ts).
+const setCounter = (code: string | null) =>
+  applyPair(withCounter(pair.value, keepCurrency(code, counterCode.value, 'UYU')), true)
+const swapAmountCurrency = () => applyPair(withAmountInOtherCurrency(pair.value), true)
 
 // Methods
 // One shared Intl.NumberFormat (utils/homeConverter.ts): the page built a new one on every call,
@@ -2279,8 +1811,6 @@ const applyExchangeData = (data: ExchangeItem[]) => {
   data.forEach(item => currencies.add(item.code))
   currencies.add('UYU')
   availableCurrencies.value = Array.from(currencies).sort()
-
-  setConversionRate()
 }
 
 // Drive the calculator off the shared `useExchangeRates` fetch: populate when
@@ -2324,7 +1854,7 @@ onBeforeUnmount(() => {
 
 const trackConvert = useTrack()
 
-// The arithmetic half of a conversion: copy the form into the applied state and recompute. No
+// Copy the form into the applied state; the result and the rankings are computed from it. No
 // tracking, no URL, no storage — restoring the saved form on mount uses it too, and that is not a
 // conversion the visitor asked for.
 const applyForm = () => {
@@ -2332,27 +1862,6 @@ const applyForm = () => {
   selectedTargetCurrency.value = selectedTargetCurrencyInput.value
   selectedExchangeHouse.value = selectedExchangeHouseInput.value
   amount.value = Number(amountInput.value) || 0
-  setConversionRate()
-  // Preserve the shown result when inverted; only reset desiredRightAmount in forward mode
-  if (isForward.value) {
-    // Recompute desiredRight using high precision to avoid future drift
-    const r = conversionResult.value.rate
-    desiredRightAmountRaw.value = amount.value * r
-    desiredRightAmount.value = round2(desiredRightAmountRaw.value)
-  } else {
-    // Reverse mode: the input amount represents the left-side desired amount (e.g., USD to obtain)
-    const rr = conversionResult.value.reverseRate
-    if (rr > 0) {
-      // Compute the right-side amount needed to obtain the left amount
-      desiredRightAmountRaw.value = Number(amount.value) / rr
-      desiredRightAmount.value = round2(desiredRightAmountRaw.value)
-    } else {
-      desiredRightAmountRaw.value = 0
-      desiredRightAmount.value = 0
-    }
-    // Show exactly the entered left amount on the left side
-    leftForReverse.value = round2(amount.value)
-  }
 }
 
 // GA4 `convert` once the reader settles, not per keystroke: typing "25000" is one conversion.
@@ -2379,9 +1888,8 @@ const updateExchange = () => {
 // The converter is live: every change of amount, currency or house recomputes the result and the
 // ranking below it (Clarity 15-29/11/2026: readers typed, tapped the button, typed again; the swap
 // button changed the two fields and left the old result on screen). A short debounce keeps a
-// typed "25000" from rendering the page five times. Writes the page makes itself (restoring the
-// saved form, flipping direction) happen while `liveSuspended` is set and are not conversions.
-// It starts set and is lifted after the mount, once the saved form has been restored.
+// typed "25000" from rendering the page five times. Restoring the saved form happens while
+// `liveSuspended` is set and is not a conversion: it is lifted after the mount.
 let liveSuspended = true
 let liveTimer: ReturnType<typeof setTimeout> | undefined
 watch(
@@ -2392,55 +1900,6 @@ watch(
     liveTimer = setTimeout(updateExchange, 150)
   }
 )
-
-// The button under the form: apply what is typed now and go to the answer.
-const goToRanking = () => {
-  clearTimeout(liveTimer)
-  updateExchange()
-  void nextTick(() => {
-    const target = document.getElementById('donde-conviene')
-    if (!target) return
-    const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
-    target.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' })
-  })
-}
-
-// Toggle display direction and update input to reflect reverse semantics. The amount it writes
-// back keeps the right-hand figure fixed; the live watcher must not recompute it from the rounded
-// left amount (a cent of drift per flip).
-const toggleDirection = () => {
-  liveSuspended = true
-  void nextTick(() => {
-    liveSuspended = false
-  })
-  isForward.value = !isForward.value
-  // Keep the right amount fixed; recompute left based on direction
-  if (!isForward.value) {
-    // Selling on right to buy on left: left obtained = desiredRightAmount * reverseRate
-    const r = conversionResult.value.reverseRate
-    if (r > 0) {
-      amount.value = round4(desiredRightAmountRaw.value * r)
-    } else {
-      amount.value = 0
-    }
-    amountInput.value = amount.value
-  } else {
-    // Selling on left to buy on right (forward): left is the amount needed to receive desiredRightAmount
-    const r = conversionResult.value.rate
-    if (r > 0) {
-      amount.value = round4(desiredRightAmountRaw.value / r)
-    } else {
-      amount.value = 0
-    }
-    amountInput.value = amount.value
-  }
-  amountDisplay.value = plainAmountString(amountInput.value)
-  setConversionRate(true)
-  // Reflect current direction in the URL
-  updateQueryParams()
-  // Save form data to localStorage, out of the tap (a swap is not a conversion: no GA4 event)
-  setTimeout(saveFormData, 0)
-}
 
 // Apply the form saved in this browser, for every field the URL does not set. Only after mount:
 // reading it during setup made a returning visitor's first render differ from the shared server
@@ -2478,7 +1937,11 @@ const restoreStoredForm = () => {
     selectedExchangeHouseInput.value = stored.exchangeHouse
     changed = true
   }
-  if (typeof route.query.dir !== 'string' && typeof stored.dir === 'boolean') {
+  // A URL that names its currencies says its direction too: «Vendo» is the one that writes no `dir`,
+  // and it must not open as «Compro» because that was this browser's last operation.
+  const urlHasPair =
+    queryString(route.query.from) !== undefined || queryString(route.query.to) !== undefined
+  if (!urlHasPair && typeof route.query.dir !== 'string' && typeof stored.dir === 'boolean') {
     changed ||= isForward.value !== stored.dir
     isForward.value = stored.dir
   }
@@ -2866,8 +2329,8 @@ useSeoMeta({
    in the manner of a banknote vignette (public/img/grabados/), drawn
    in the theme's own link ink. No aurora, no glass, no gradient text:
    the design system bans all three, and the home had all three.
-   Converter-internal rules (inputs, chips, result, best-rates) are
-   preserved further down.
+   The converter and its ranking (utils/homeConverter.ts, components/home/) come first; the
+   ranking's own rules live in RateRanking.vue.
    ============================================================ */
 .home-container {
   position: relative;
@@ -2897,49 +2360,48 @@ useSeoMeta({
 /* ---- Hero ---- */
 /* The hero used to paint an indigo spotlight here (and before that a `::before` sized in percent
    of the hero, CLS 0.78 on a phone). The only ornament now is `.hero-engraving`, an element of its
-   own whose box is set in px from the hero's top, so a taller or shorter hero never moves it. */
+   own whose box is set in px from its band's top, so a taller or shorter band never resizes it. */
 .hero-section {
   position: relative;
   overflow: hidden;
-  padding-top: clamp(20px, 4vw, 48px);
+  /* The container brings 16 px: the title starts 20 px under the bar on a phone. */
+  padding-top: clamp(4px, 2vw, 32px);
 }
 
 /* La Rambla, engraved. The file is ink-only alpha (navy lines, transparent paper), used as a MASK
-   over the theme's link ink, so one asset serves both themes. On a phone it is a band behind the
-   "Dólar hoy" row, under the trust line; from 600 px it moves right so the Palacio Salvo stands at
-   about 80 % of the width, below the title, and a second, linear mask clears the middle third where
-   the figures sit. Every coordinate is px from the hero's top. */
+   over the theme's link ink, so one asset serves both themes. On a phone it is a strip of its own
+   that opens the band under the ranking (`.hero-more` pads for it); from 600 px it stands at the
+   right, below the trust line, behind solid cards, and a second, linear mask fades it out toward
+   the left. Never behind a line of text. Every coordinate is px from the band's top. */
 .hero-engraving {
   position: absolute;
-  z-index: 0;
-  left: 0;
-  right: 0;
-  top: 420px;
-  height: 220px;
+  z-index: -1;
+  left: calc(50% - 50vw);
+  right: calc(50% - 50vw);
+  top: 0px;
+  height: 96px;
   pointer-events: none;
   background-color: var(--engraving-ink);
-  opacity: 0.14;
+  opacity: 0.24;
   -webkit-mask-image: url('/img/grabados/rambla-800.webp');
   mask-image: url('/img/grabados/rambla-800.webp');
   -webkit-mask-size: auto 100%;
   mask-size: auto 100%;
-  -webkit-mask-position: calc(50% + 40px) bottom;
-  mask-position: calc(50% + 40px) bottom;
+  -webkit-mask-position: center bottom;
+  mask-position: center bottom;
   -webkit-mask-repeat: no-repeat;
   mask-repeat: no-repeat;
 }
 
 @media (min-width: 600px) {
   .hero-engraving {
-    top: 300px;
+    top: 112px;
     height: 320px;
     opacity: 0.2;
     -webkit-mask-image:
-      url('/img/grabados/rambla.webp'),
-      linear-gradient(90deg, #000 0 16%, transparent 32% 66%, #000 76% 100%);
+      url('/img/grabados/rambla.webp'), linear-gradient(90deg, transparent 0 60%, #000 78% 100%);
     mask-image:
-      url('/img/grabados/rambla.webp'),
-      linear-gradient(90deg, #000 0 16%, transparent 32% 66%, #000 76% 100%);
+      url('/img/grabados/rambla.webp'), linear-gradient(90deg, transparent 0 60%, #000 78% 100%);
     -webkit-mask-size:
       auto 100%,
       100% 100%;
@@ -2957,22 +2419,45 @@ useSeoMeta({
   }
 }
 
-@media (min-width: 960px) {
-  .hero-engraving {
-    top: 280px;
-    height: 360px;
-  }
-}
-
 .min-height-hero {
   min-height: auto;
 }
 
 .hero-content {
-  position: relative;
-  z-index: 1;
-  max-width: 760px;
+  display: flex;
+  flex-direction: column;
+  max-width: 720px;
   margin: 0 auto;
+}
+
+/* The desk: the form, and the ranking that answers it. Side by side from `md`. */
+.hero-desk {
+  display: grid;
+  gap: 16px;
+}
+
+.hero-desk > *,
+.hero-more > * {
+  min-width: 0;
+}
+
+@media (max-width: 599.98px) {
+  .hero-subtitle,
+  .hero-more {
+    order: 1;
+  }
+}
+
+@media (min-width: 960px) {
+  .hero-content {
+    max-width: 1180px;
+  }
+
+  .hero-desk {
+    grid-template-columns: minmax(0, 400px) minmax(0, 1fr);
+    gap: 40px;
+    align-items: start;
+  }
 }
 
 /* Staggered hero entrance — pure CSS so it runs on first paint (SSR-safe, no
@@ -2982,8 +2467,9 @@ useSeoMeta({
   animation: fadeInUp 0.6s ease-out both;
 }
 
-/* The H1 and the subtitle are the LCP candidates: they rise but never start transparent, so the
-   largest paint is the first paint (it waited for the fade: 1,388 ms against a load of 810). */
+/* The H1, the subtitle and the converter are the LCP candidates: they rise but never start
+   transparent, so the largest paint is the first paint (it waited for the fade: 1,388 ms against a
+   load of 810). */
 .hero-title.hero-anim {
   animation-name: heroRise;
   animation-delay: 0.12s;
@@ -2999,16 +2485,17 @@ useSeoMeta({
   animation-delay: 0.36s;
 }
 .exchange-card.hero-anim {
-  animation-delay: 0.44s;
+  animation-name: heroRise;
+  animation-delay: 0.2s;
 }
 
 .hero-title {
-  font-size: clamp(2rem, 5.2vw, 3.35rem);
-  line-height: 1.12;
-  font-weight: 800;
-  letter-spacing: -0.025em;
+  font-size: clamp(1.5rem, 4vw, 2.75rem);
+  line-height: 1.25;
+  font-weight: 700;
+  letter-spacing: -0.02em;
   text-wrap: balance;
-  margin: 0 auto 1rem;
+  margin: 0 0 16px;
   color: var(--ink);
 }
 
@@ -3017,61 +2504,80 @@ useSeoMeta({
   line-height: 1.6;
   font-weight: 400;
   color: var(--ink-soft);
-  max-width: 56ch;
-  margin: 0 auto 1.5rem;
+  max-width: 72ch;
+  text-wrap: pretty;
+  margin: 0 0 24px;
 }
 
+@media (max-width: 599.98px) {
+  .hero-subtitle {
+    margin: 24px 0 0;
+  }
+}
+
+/* Under the ranking: provenance, the dollar's day, the SEO answer, savings and share. */
+.hero-more {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  gap: 24px;
+  margin-top: 24px;
+  padding-top: 112px;
+}
+
+@media (min-width: 600px) {
+  .hero-more {
+    margin-top: 40px;
+    padding-top: 0;
+  }
+}
+
+@media (min-width: 960px) {
+  .hero-engraving {
+    top: 68px;
+  }
+}
+
+.hero-more__pair {
+  display: grid;
+  gap: 24px;
+}
+
+.hero-live,
+.hero-answer {
+  min-width: 0;
+}
+
+/* The bar is centred on the pages that open with it; here it starts where everything starts. */
 .hero-trust {
-  margin-bottom: 1.5rem;
+  margin-bottom: 0;
+}
+.hero-trust :deep(.trust-bar) {
+  justify-content: flex-start;
+  margin-inline: 0;
 }
 
-.hero-live {
-  max-width: 560px;
-  margin-left: auto;
-  margin-right: auto;
+/* Over the engraving, the dollar's card stands on the same solid surface as the others. */
+.hero-live :deep(.dollar-momentum) {
+  height: 100%;
+  background: var(--surface);
+  border-color: var(--hairline);
 }
 
-/* Secondary hero band: SEO answer + savings + share, de-emphasized. */
-.hero-secondary {
-  max-width: 720px;
-  margin: 2.25rem auto 0;
-  display: flex;
-  flex-direction: column;
-  gap: 1.25rem;
-}
-
-.channel-filter__hint {
-  max-width: 560px;
-  text-align: center;
-  line-height: 1.5;
-}
-
-.channel-filter__controls {
-  justify-content: center;
-}
-
-/* Wide enough for "TREINTA Y TRES" without truncating, capped so the pair
-   stays on one row from sm up and wraps cleanly below it. */
-.channel-filter__dept {
-  min-width: 208px;
-  max-width: 260px;
-}
-
-.channel-filter__reset {
-  color: rgb(var(--v-theme-link));
-  font-weight: 600;
-  text-decoration: var(--cu-link-line);
+@media (min-width: 960px) {
+  .hero-more__pair {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 .hero-answer {
   color: var(--ink-soft);
   font-size: 0.92rem;
   line-height: 1.7;
-  text-align: left;
-  background: var(--tint);
+  background: var(--surface);
   border: 1px solid var(--hairline);
   border-radius: 12px;
-  padding: 16px 20px;
+  padding: 16px;
   margin: 0;
 }
 
@@ -3079,7 +2585,6 @@ useSeoMeta({
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: center;
   gap: 1rem;
 }
 
@@ -3111,211 +2616,130 @@ useSeoMeta({
 }
 
 /* ---- Exchange (converter) card: the desk itself ---- */
-/* A solid surface over the engraving, Overlay Depth shadow (DESIGN.md → Elevation). */
 .exchange-card {
-  position: relative;
-  max-width: 720px;
-  margin: 0 auto 1.5rem;
-  text-align: left;
+  display: grid;
+  gap: 20px;
   background: var(--surface) !important;
   border: 1px solid var(--hairline);
-  border-radius: var(--radius-lg) !important;
-  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.32) !important;
 }
 
-.amount-input {
-  .v-field__input {
-    font-size: 1.2em;
-    font-weight: 500;
-  }
+.exchange-card > * {
+  min-width: 0;
 }
 
-/* Quick preset + shortcut chips */
-.preset-chip,
-.shortcut-chip {
+/* The currency says only its code, so the amount takes the rest of the line. */
+.desk-fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 128px;
+  gap: 12px;
+}
+
+.amount-input :deep(.v-field__input) {
+  font-size: 1.125rem;
+  font-weight: 500;
+}
+
+/* The glyph ends on the field's own 12 px, as the select's arrow does. */
+.amount-input__swap {
+  /* The site caps a button at 100% of its box, and the field's slot is narrower than a finger. */
+  min-width: 44px;
+  margin-inline-end: -12px;
+}
+
+/* Quick amounts */
+.preset-chip {
   cursor: pointer;
-  transition: all 0.2s ease;
+  overflow: visible;
+  transition: transform 0.2s ease;
 }
 
-.preset-chip:hover,
-.shortcut-chip:hover {
+.preset-chip:hover {
   transform: translateY(-1px);
 }
 
-/* The most tapped targets of the page were 26 px (chips) and 28 px ("Copiar resultado") tall.
-   Each gets a 44 px tall hit area from an out-of-flow, transparent `::before`, so the chip, the
-   button and the rows keep their size.
-   - `::before`, never `::after`: VBtn 4.2 draws its :focus-visible ring on `.v-btn::after`
-     (`pointer-events: none`, a 2 px border at the button's own box). VChip and VBtn ship no
-     `::before`, so nothing of theirs is touched. `pointer-events: auto` is explicit so the area
-     takes the tap even if a library rule ever reaches it.
-   - VChip and VBtn ship `overflow: hidden`, which would clip the pseudo-element for hit-testing
-     too, so it is lifted. That clip was also what rounded their hover/focus overlay and tonal
-     underlay (absolute, 100 % box, NO inherited radius); `border-radius: inherit` below keeps
-     those highlights inside the pill. The ripple container already inherits the radius.
-   - The chip rows wrap with an 8 px row gap (`ga-2`). A centred 44 px area would reach 9 px into
-     that gap and cover the bottom pixel of the chip above, so the chips' area is asymmetric:
-     8 px up (exactly the gap) and the rest down. Downward it only overlaps the lower row's chip,
-     which comes later in the DOM and so stays on top of it for hit-testing. */
-.preset-chip,
-.shortcut-chip,
-.copy-result-btn {
-  overflow: visible;
-}
-
+/* 26 px tall chips get a 44 px tall hit area from an out-of-flow, transparent `::before`, so the chip
+   and the row keep their size.
+   - VChip ships `overflow: hidden`, which would clip the pseudo-element for hit-testing too, so it is
+     lifted. That clip was also what rounded its hover/focus overlay and underlay (absolute, 100 %
+     box, NO inherited radius); `border-radius: inherit` keeps those highlights inside the pill.
+   - The row wraps with an 8 px gap (`ga-2`): the area is asymmetric, 8 px up (exactly the gap) and the
+     rest down, where the next row's chip comes later in the DOM and stays on top for hit-testing. */
 .preset-chip :deep(.v-chip__overlay),
-.preset-chip :deep(.v-chip__underlay),
-.shortcut-chip :deep(.v-chip__overlay),
-.shortcut-chip :deep(.v-chip__underlay),
-.copy-result-btn :deep(.v-btn__overlay),
-.copy-result-btn :deep(.v-btn__underlay) {
+.preset-chip :deep(.v-chip__underlay) {
   border-radius: inherit;
 }
 
-.preset-chip::before,
-.shortcut-chip::before,
-.copy-result-btn::before {
+.preset-chip::before {
   content: '';
   position: absolute;
+  top: -8px;
   left: 50%;
   width: max(100%, 44px);
   height: max(100%, 44px);
+  transform: translateX(-50%);
   pointer-events: auto;
   background: transparent;
 }
 
-.preset-chip::before,
-.shortcut-chip::before {
-  top: -8px;
-  transform: translateX(-50%);
-}
-
-.copy-result-btn::before {
-  top: 50%;
-  transform: translate(-50%, -50%);
-}
-
-.shortcut-chips {
-  row-gap: 0.5rem;
-  /* Breathing room above/below the quick-pair shortcuts ("Atajos:"). */
-  margin-block: 14px;
-}
-
-/* ---- Desktop converter: two columns (form | live result) ----
-   Below lg the two .converter-col stack (cols=12), so this only reshapes wide
-   screens — filling the width instead of a narrow centred column. */
-@media (min-width: 1280px) {
-  .hero-content {
-    max-width: 1180px;
-  }
-  .exchange-card {
-    max-width: 1180px;
-  }
-  .converter-col--result {
-    border-left: 1px solid var(--hairline);
-  }
-}
-
-.copy-result-btn {
-  text-transform: none;
-}
-
-/* Currency Selection Row */
-.currency-row {
-  position: relative;
-
-  .currency-section {
-    position: relative;
-  }
-}
-
-/* The swap: a 48 px round control in the home's own ink, quiet at rest and blue when it can be
-   pressed. Its icon turns half a turn per press (state, not hover: a hover that spins says nothing
-   about what happened). Below md the two fields stack and the control sits on a hairline between
-   them with the arrows turned upright, instead of floating a filled blue disc over both fields. */
-.swap-col {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.swap-btn_container {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 100%;
-}
-
-.swap-btn {
-  flex-shrink: 0;
-}
-
-.swap-btn__icon {
-  transition: transform 0.24s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-@media (max-width: 959.98px) {
-  .swap-col {
-    padding-block: 0;
-  }
-
-  /* A hairline on each side of the control: the two stacked fields read as one pair. */
-  .swap-btn_container {
-    gap: 12px;
-
-    &::before,
-    &::after {
-      content: '';
-      flex: 1 1 auto;
-      height: 1px;
-      background: var(--hairline);
-    }
-  }
-
-  .swap-btn {
-    width: 40px;
-    height: 40px;
-  }
-
-  .swap-btn__icon {
-    rotate: 90deg;
-  }
-}
-
-/* The converter's foot: what the result does on its own, and where the button takes you. */
-.convert-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px 16px;
-}
-
-.live-hint {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  font-size: 0.8rem;
+/* ---- The result, written once ---- */
+.conversion-result__note {
+  margin: 0;
+  font-size: 0.875rem;
+  line-height: 1.5;
   color: var(--ink-soft);
 }
 
-.live-hint__icon {
+.conversion-result__line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.conversion-result__amount {
+  min-width: 0;
+  font-size: 2rem;
+  font-weight: 700;
+  line-height: 1.3;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
   color: rgb(var(--v-theme-success));
 }
 
-/* The button scrolls here; the fixed app bar is 64 px (56 under 768). */
+/* ---- The ranking's frame: its title and «Filtros» share a line (RateRanking.vue) ---- */
+/* A link to #donde-conviene lands here; the fixed app bar is 64 px (56 under 768). */
 .best-rates-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 8px;
   scroll-margin-top: 80px;
 }
 
-@media (max-width: 599.98px) {
-  .convert-btn {
-    width: 100%;
-  }
+/* Its label ends on the rows' right edge; the padding stays for the hover box. */
+.filters-btn {
+  grid-column: 2;
+  grid-row: 1;
+  align-self: start;
+  z-index: 1;
+  min-height: 44px;
+  /* Its column is 16 px narrower than the button because of the margin below. */
+  max-width: none;
+  margin-inline-end: -16px;
+  font-weight: 600;
+  letter-spacing: normal;
+  text-transform: none;
 }
 
-.frozen-filter {
+.desk-note {
+  margin: 8px 0 0;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: var(--ink-soft);
+}
+
+.desk-note__reset {
+  color: rgb(var(--v-theme-link));
   font-weight: 600;
+  text-decoration: var(--cu-link-line);
 }
 
 /* The house card is a flex column that stretches its children; the chip keeps its own width. */
@@ -3323,243 +2747,13 @@ useSeoMeta({
   align-self: flex-start;
 }
 
-.frozen-filter__count {
-  display: inline-grid;
-  place-items: center;
-  min-width: 20px;
-  height: 20px;
-  margin-inline-start: 8px;
-  padding-inline: 4px;
-  border-radius: 999px;
-  background: rgba(var(--v-theme-warning), 0.9);
-  color: #1a1200;
-  font-size: 0.75rem;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-}
-
-/* Conversion Result */
-.conversion-result {
-  border-radius: 12px;
-
-  .conversion-display-row {
-    min-height: 60px;
-    align-items: center;
-  }
-
-  .conversion-display {
-    height: 100%;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-
-    .amount-text {
-      font-size: 1.4em;
-      font-weight: 600;
-      color: white;
-
-      &.converted {
-        color: #4caf50;
-      }
-    }
-
-    .currency-name {
-      font-size: 0.9em;
-      color: #b0bec5;
-      margin-top: 4px;
-    }
-  }
-
-  .rate-info {
-    .rate-text {
-      font-size: 0.9em;
-      color: #81c784;
-      font-weight: 500;
-    }
-  }
-}
-
-/* Mobile responsiveness for conversion result */
-@media (max-width: 600px) {
-  /* One line on phones: amount, toggle (48 px, `auto` column), amount. The side columns are
-     grow columns, whose Vuetify min-width is their min-content ("estadounidenses", an amount
-     glued by a NBSP), and the row wraps: that dropped the answer onto a second line at 320
-     and 360. `nowrap` + `min-width: 0` keep the three on one line, an 8 px gap leaves the
-     sides as wide as the old 5/12 columns, and the text wraps inside its column instead of
-     running under the toggle. */
-  .conversion-result .conversion-display-row {
-    flex-wrap: nowrap;
-    --v-col-gap-x: 8px;
-  }
-
-  .conversion-result .conversion-display-row .v-col {
-    margin-bottom: 8px;
-  }
-
-  .conversion-result .conversion-side,
-  .conversion-result .conversion-display {
-    min-width: 0;
-    max-width: 100%;
-  }
-
-  .conversion-result .conversion-display .amount-text {
-    font-size: 1.2em;
-    overflow-wrap: anywhere;
-  }
-
-  .conversion-result .conversion-display .currency-name {
-    font-size: 0.8em;
-    overflow-wrap: anywhere;
-    hyphens: auto;
-  }
-}
-
-/* At 320-399 px a side column is ~83-100 px: "$ 4.050,00" at 1.2em is ~89 px. */
-@media (max-width: 399.98px) {
-  .conversion-result .conversion-display .amount-text {
-    font-size: 1.05em;
-  }
-}
-
-/* Best Rates Card */
-.best-rates-card {
-  border-radius: 12px;
-
-  /* One quiet record per casa. The first is the answer, so it alone carries the action tint;
-     the rest were a gold/silver/orange/blue tonal palette that read as four unrelated colors. */
-  .rate-item {
-    border-radius: 8px;
-    background: var(--tint) !important;
-    border: 1px solid var(--hairline);
-    transition:
-      transform 0.2s cubic-bezier(0.2, 0, 0, 1),
-      box-shadow 0.2s cubic-bezier(0.2, 0, 0, 1),
-      border-color 0.2s cubic-bezier(0.2, 0, 0, 1);
-
-    &:hover {
-      transform: translateY(-3px);
-      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
-    }
-
-    &.rate-item--best {
-      background: rgba(var(--v-theme-primary), 0.1) !important;
-      border-color: rgba(var(--v-theme-primary), 0.45);
-    }
-
-    .rate-position {
-      color: #ffc107;
-    }
-
-    .rate-name {
-      color: #e0e0e0;
-      font-size: 0.8em;
-    }
-
-    .rate-value {
-      color: #4caf50;
-    }
-
-    .rate-type {
-      color: #b0bec5;
-    }
-  }
-}
-
-/* Vuetify 4 spaces a row with `gap` (24 px by default); the columns still carried the Vuetify 3
-   gutter as `pa-2 pa-sm-3`, so two casas stood 40-48 px apart. One gutter, set here. */
-.rate-grid {
-  --v-col-gap-x: 12px;
-  --v-col-gap-y: 12px;
-}
-
-/* On a phone each ranking is a list inside the converter card, one row per casa (the board the
-   hero answers from), instead of a 2×2 of 133 px cards inside a card inside the card: the names
-   wrapped onto three lines and the four casas took 730 px. */
 @media (max-width: 599.98px) {
-  .best-rates-card {
-    background: transparent !important;
-    border-width: 0;
-    border-radius: 0;
-
-    /* Nested like the base rules above so these win on specificity, not on luck. */
-    .rate-item {
-      display: grid;
-      grid-template-columns: 1.75rem minmax(0, 1fr) auto;
-      column-gap: 10px;
-      align-items: center;
-      text-align: left;
-
-      .rate-position {
-        grid-column: 1;
-        grid-row: 1 / 3;
-        font-size: 1rem;
-      }
-
-      .rate-name {
-        grid-column: 2;
-        grid-row: 1;
-        font-size: 0.9375rem;
-        font-weight: 600;
-        line-height: 1.3;
-      }
-
-      .rate-type {
-        grid-column: 2;
-        grid-row: 2;
-      }
-
-      .rate-value {
-        grid-column: 3;
-        grid-row: 1 / 3;
-        font-size: 1.25rem;
-        font-variant-numeric: tabular-nums;
-        text-align: right;
-      }
-
-      /* RateAmountComparison's root: under the name and the price, the amount on one line and
-         how it compares on the next. */
-      .rate-amount {
-        grid-column: 2 / -1;
-        grid-row: 3;
-        flex-flow: row wrap;
-        align-items: baseline;
-        gap: 0 6px;
-        margin-top: 8px;
-        padding-top: 8px;
-      }
-
-      :deep(.rate-amount__difference) {
-        flex-basis: 100%;
-        color: rgba(var(--v-theme-on-surface), 0.72);
-      }
-
-      .stale-rate-chip {
-        grid-column: 2 / -1;
-        grid-row: 4;
-        justify-self: start;
-      }
-    }
-  }
-
-  .rate-grid {
-    --v-col-gap-y: 8px;
-  }
-
   /* The home's own grids (houses, steps, guides, links, features): 12 px between stacked cards
      instead of 24, and the head row 16 px above them instead of 56. */
   .home-container > section:not(.hero-section) .v-row {
     --v-col-gap-x: 12px;
     --v-col-gap-y: 12px;
   }
-}
-
-/* Action Button */
-.convert-btn {
-  min-width: 180px;
-  margin-inline-start: auto;
-  font-weight: 600;
-  text-transform: none;
-  letter-spacing: 0.5px;
 }
 
 /* ---- Section rhythm: one canvas, optional translucent bands ---- */
@@ -3931,7 +3125,6 @@ useSeoMeta({
 }
 
 /* ---- Accessibility ---- */
-.exchange-card:focus-within,
 .house-card:focus-within {
   outline: 2px solid #42a5f5;
   outline-offset: 2px;
@@ -3940,10 +3133,6 @@ useSeoMeta({
 /* ---- Responsive ---- */
 
 @media (max-width: 600px) {
-  /* The converter card pads with `pa-3 pa-sm-6` (12 px on a phone). An 18px !important here
-     outranked the utility and, with three more nested paddings, left the rate cards narrower
-     than "estadounidenses". */
-
   .house-rate {
     font-size: 1.25rem;
   }
@@ -4027,7 +3216,7 @@ useSeoMeta({
 
 /* Light ground: the engravings print in navy directly. */
 .v-theme--light .home-container .hero-engraving {
-  opacity: 0.12;
+  opacity: 0.24;
 }
 
 @media (min-width: 600px) {
@@ -4052,48 +3241,15 @@ useSeoMeta({
   }
 }
 
-/* Overlay Depth and Quiet Lift, light variants (DESIGN.md → Elevation). */
-.v-theme--light .home-container .exchange-card {
-  box-shadow: 0 16px 40px rgba(20, 25, 40, 0.14) !important;
-}
-
+/* Quiet Lift, light variant (DESIGN.md → Elevation). */
 .v-theme--light .home-container .house-card:hover,
 .v-theme--light .home-container .internal-link-card:hover,
-.v-theme--light .home-container .feature-card.cursor-pointer:hover,
-.v-theme--light .home-container .best-rates-card .rate-item:hover {
+.v-theme--light .home-container .feature-card.cursor-pointer:hover {
   box-shadow: 0 6px 16px rgba(0, 0, 0, 0.15) !important;
 }
 
 /* Text/icons hardcoded light for the dark canvas. */
 .v-theme--light .home-container .house-rate {
   color: var(--ink);
-}
-
-/* Converter result + best-rates cards: the text was authored white/pale-green for the dark
-   canvas — flip it to readable ink on the light card. The CTA slab (.cta-section) is `.on-dark`
-   and keeps its white text. */
-.v-theme--light .home-container .conversion-result .text-white,
-.v-theme--light .home-container .best-rates-card .text-white,
-.v-theme--light .home-container .conversion-result .amount-text {
-  color: var(--ink) !important;
-}
-
-.v-theme--light .home-container .conversion-result .amount-text.converted,
-.v-theme--light .home-container .conversion-result .rate-text,
-.v-theme--light .home-container .best-rates-card .rate-value {
-  color: #2e7d32 !important;
-}
-
-.v-theme--light .home-container .conversion-result .currency-name,
-.v-theme--light .home-container .best-rates-card .rate-type {
-  color: var(--ink-muted) !important;
-}
-
-.v-theme--light .home-container .best-rates-card .rate-name {
-  color: var(--ink-soft) !important;
-}
-
-.v-theme--light .home-container .best-rates-card .rate-position {
-  color: #b45309 !important;
 }
 </style>

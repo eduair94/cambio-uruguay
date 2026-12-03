@@ -21,10 +21,29 @@ describe('the home converter is live', () => {
     expect(page).toMatch(/liveTimer = setTimeout\(updateExchange, \d+\)/)
   })
 
-  it('the button under the form goes to the ranking instead of computing', () => {
-    expect(page).toContain('@click.prevent="goToRanking"')
-    expect(page).not.toContain('@click.prevent="updateExchange"')
+  // Until 2026-12-03 a button under the form scrolled to the ranking, two screens below on a phone.
+  // The ranking now starts right under the form, so there is nothing to press.
+  it('has no button to press: the ranking stands next to the form', () => {
+    expect(page).not.toMatch(/convert-btn|goToRanking/)
     expect(page).toContain('id="donde-conviene"')
+    const form = page.indexOf('data-testid="conversion-result"')
+    const ranking = page.indexOf('id="donde-conviene"')
+    expect(ranking).toBeGreaterThan(form)
+    // Provenance, the dollar's day and the tour come after it, not before.
+    for (const later of ['<TrustBar', '<DollarMomentum />', '<SiteTour'])
+      expect(page.indexOf(later), later).toBeGreaterThan(ranking)
+  })
+
+  it('writes the result once', () => {
+    expect(
+      page.match(/formatConverterAmount\(resultAmount, selectedTargetCurrency\)/g)
+    ).toHaveLength(1)
+  })
+
+  it('keeps both rankings in the HTML and shows the one of the operation', () => {
+    expect(page).toMatch(
+      /<HomeRateRanking\s+v-for="ranking in rankings"\s+v-show="ranking\.selling === intentIsSellingSubject"/
+    )
   })
 
   it('"Mejores Casas de Cambio" marks a frozen board like the ranking does', () => {

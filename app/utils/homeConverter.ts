@@ -57,3 +57,74 @@ export function keepCurrency(
   if (typeof previous === 'string' && previous.trim()) return previous
   return fallback
 }
+
+/**
+ * El formulario de la portada pregunta «vendo o compro», qué moneda y cuánto. Por dentro sigue siendo
+ * el par de siempre (`from`, `to` y el sentido), que es lo que guardan las URL compartidas y el
+ * formulario guardado en el navegador: estas funciones traducen de uno al otro.
+ *
+ * `forward` es el sentido: de ida se ENTREGA `amount` de `from`; de vuelta se QUIERE `amount` de
+ * `from` y la cuenta dice cuánto hay que poner de `to`.
+ */
+export interface ConverterPair {
+  from: string
+  to: string
+  forward: boolean
+}
+
+const PESO = 'UYU'
+
+/** La moneda de la que se habla: la del par que no es el peso. */
+export function pairSubject({ from, to }: ConverterPair): string {
+  if (from && from !== PESO) return from
+  if (to && to !== PESO) return to
+  return 'USD'
+}
+
+/** Contra qué se cambia: casi siempre pesos. */
+export function pairCounter(pair: ConverterPair): string {
+  return pair.from === pairSubject(pair) ? pair.to || PESO : PESO
+}
+
+/** Si quien lee vende la moneda (la casa paga su `buy`) o la compra. */
+export function isSellingPair(pair: ConverterPair): boolean {
+  const subject = pairSubject(pair)
+  if (pair.from !== subject && pair.to !== subject) return false
+  return pair.forward === (pair.from === subject)
+}
+
+/** «Vendo» / «Compro», sin tocar la moneda ni en qué moneda está escrito el monto. */
+export function withOperation(pair: ConverterPair, selling: boolean): ConverterPair {
+  const subject = pairSubject(pair)
+  if (pair.from !== subject && pair.to !== subject) {
+    return { from: subject, to: PESO, forward: selling }
+  }
+  return isSellingPair(pair) === selling ? pair : { ...pair, forward: !pair.forward }
+}
+
+/** Otra moneda, la misma operación. */
+export function withSubject(pair: ConverterPair, code: string): ConverterPair {
+  if (pair.to === pairSubject(pair) && pair.from !== pair.to) return { ...pair, to: code }
+  const counter = pairCounter(pair)
+  return { ...pair, from: code, to: counter === code ? PESO : counter }
+}
+
+/** Cambiar contra otra cosa que no sean pesos (un par cruzado, como dólares por euros). */
+export function withCounter(pair: ConverterPair, code: string): ConverterPair {
+  const subject = pairSubject(pair)
+  if (code === subject || code === pairCounter(pair)) return pair
+  return pair.from === subject
+    ? { ...pair, to: code }
+    : { from: subject, to: code, forward: isSellingPair(pair) }
+}
+
+/** El monto escrito en la otra moneda del par; la operación es la misma. */
+export function withAmountInOtherCurrency(pair: ConverterPair): ConverterPair {
+  return { from: pair.to, to: pair.from, forward: !pair.forward }
+}
+
+/** `$ 4.054,00`, o `97,80 USD` cuando no son pesos. */
+export function formatConverterAmount(value: number, code: string): string {
+  const pesos = formatUyuCurrency(value)
+  return code === PESO ? pesos : `${pesos.replace('$', '').trim()} ${code}`
+}

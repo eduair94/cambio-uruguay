@@ -10,24 +10,27 @@ import { describe, expect, it } from 'vitest'
 
 const appRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
 const home = readFileSync(resolve(appRoot, 'pages/index.vue'), 'utf8')
+const ranking = readFileSync(resolve(appRoot, 'components/home/RateRanking.vue'), 'utf8')
 
 describe('home spacing on a phone', () => {
-  it('spaces the rankings with the row gap only, never with a column gutter on top', () => {
-    const grids = home.match(/<VRow class="rate-grid">[\s\S]*?<nuxt-link/g) ?? []
-    expect(grids).toHaveLength(2)
-    for (const grid of grids) {
-      const col = /<VCol[\s\S]*?>/.exec(grid)![0]
-      expect(col).not.toMatch(/\bclass="[^"]*\bp[axy]?-/)
-      expect(col).toMatch(/cols="12"/)
-    }
-    expect(home).toMatch(/\.rate-grid\s*\{[^}]*--v-col-gap-x/)
+  // 2026-12-03: the rankings are lists on every screen (components/home/RateRanking.vue). The four
+  // casas had been a 2×2 of cards on a desktop and rows of 100+ px on a phone.
+  it('each ranking is a list of rows with a hairline, never a grid of cards', () => {
+    expect(ranking).toMatch(/<ol class="rate-ranking__list">/)
+    expect(ranking).not.toMatch(/<V(Card|Row|Col)\b/)
+    expect(ranking).toMatch(/\.rate-ranking__row \{\s*border-top: 1px solid/)
+    expect(ranking).toMatch(/\.rate-item \{[^}]*grid-template-columns: 24px minmax\(0, 1fr\) auto/)
+    const height = Number(/\.rate-item \{[^}]*min-height: (\d+)px/.exec(ranking)![1])
+    expect(height).toBeGreaterThanOrEqual(44)
+    expect(height).toBeLessThanOrEqual(64)
   })
 
-  it('turns each ranking into rows inside the converter card below 600 px', () => {
-    const xs = home.slice(home.indexOf('@media (max-width: 599.98px)'))
-    expect(xs).toMatch(/\.best-rates-card\s*\{[\s\S]*?background: transparent/)
-    expect(xs).toMatch(/\.rate-item\s*\{\s*display: grid;/)
-    expect(home).toMatch(/best-rates-card pa-0 pa-sm-4/)
+  it('the provenance line and the subtitle are painted after the ranking on a phone', () => {
+    expect(home).toMatch(
+      /@media \(max-width: 599\.98px\) \{\s*\.hero-subtitle,\s*\.hero-more \{\s*order: 1;/
+    )
+    // The HTML keeps the subtitle right after the H1.
+    expect(home).toMatch(/<\/h1>\s*(?:<!--[\s\S]*?-->\s*)?<p class="hero-subtitle/)
   })
 
   // 2026-11-30: one rhythm for every top-level block. 32 px a side with an 8vw ramp to 104 put

@@ -266,7 +266,6 @@
     "updatedAria": "Vedeți când a fost actualizată ultima dată fiecare casă"
   },
   "a11y": {
-    "swap": "Schimbați valutele",
     "expandDonation": "Suport pentru proiecte deschise",
     "closeDonation": "Aproape",
     "menu": "Deschide meniul",
@@ -450,15 +449,10 @@
     "rangeAll": "Toate"
   },
   "quickExchange": "Schimb rapid",
-  "quickExchangeForward": "Ai primi",
-  "quickExchangeReverse": "Trebuie să vinzi",
-  "quickExchangeReverseHint": "Pentru a obține {amount} {from}, ar trebui să vindeți {to}",
-  "quickExchangeShortcuts": "Scurtături",
   "quickExchangeSavings": "Economisești {amount} față de media",
   "quickExchangeCopy": "Copiați rezultatul",
   "quickExchangeCopied": "Rezultatul a fost copiat în clipboard",
   "selectCurrency": "Selectați moneda",
-  "enterAmount": "Introduceți suma",
   "selectExchangeHouse": "Casă de schimb valutar",
   "bestRate": "Cel mai bun tarif",
   "bestRateDescription": "Afișează cel mai bun tarif disponibil",
@@ -503,23 +497,23 @@
     },
     "done": {
       "title": "Făcut!",
-      "desc": "Pentru a-l vedea din nou, butonul este deasupra convertorului. Schimb plăcut!"
+      "desc": "Pentru a parcurge din nou acest tur, atingeți „Cum funcționează?” sub clasament. Schimb plăcut!"
     },
     "amount": {
       "title": "Cât schimbi?",
-      "desc": "Tastați suma sau atingeți o comandă rapidă. Rezultatul se actualizează pe măsură ce tastați: nu este nimic de apăsat."
+      "desc": "Introduceți suma: rezultatul se actualizează pe măsură ce tastați, nu este nimic de apăsat. Dacă știți câți pesos aveți, apăsați butonul cu două săgeți din interiorul câmpului și introduceți suma în pesos."
     },
     "currencies": {
-      "title": "Ce monedă, în ce",
-      "desc": "Alegeți „De la” și „La”. Butonul rotund dintre ele le schimbă: de la cumpărarea de dolari la vânzarea lor."
+      "title": "Vânzare sau cumpărare?",
+      "desc": "Alegeți operațiunea și moneda în câmpul de mai jos. Rezultatul și clasamentul se modifică odată cu aceasta."
     },
     "house": {
       "title": "O anumită casă?",
-      "desc": "Lăsați „Cel mai bun” pentru a vedea cel mai bun curs de pe piață sau alegeți banca sau casa de schimb valutar pentru a-l vedea pe al său."
+      "desc": "Pentru a vedea cursul propriei bănci sau case de schimb valutar, alegeți-o în Filtre. Cu opțiunea „Cel mai bun curs” selectată vedeți cel mai bun curs de pe piață."
     },
     "result": {
       "title": "Rezultatul",
-      "desc": "Ce primești la acel ritm. Săgețile din mijloc inversează întrebarea: cât ai nevoie pentru a primi suma respectivă."
+      "desc": "Ce primești sau plătești pentru acea sumă și cât de departe este de media caselor."
     },
     "filters": {
       "title": "Unde poți face schimb",
@@ -527,11 +521,11 @@
     },
     "ranking": {
       "title": "Unde se plătește",
-      "desc": "Casele care plătesc cel mai mult și cele care se vând cel mai ieftin, cu cât plătești sau primești la fiecare. Atingeți una pentru a-i vedea istoricul."
+      "desc": "Casele care plătesc cel mai mult sau cele care se vând cel mai ieftin, în funcție de operațiune, cu ceea ce primești sau plătești la fiecare. Atingeți una pentru a-i vedea istoricul."
     },
     "frozen": {
       "title": "Prețuri înghețate",
-      "desc": "Insigna galbenă cu zile marchează o casă care a publicat același preț pentru acel timp: este posibil să fie depășită. Acest buton o scoate din clasament."
+      "desc": "Insigna galbenă cu zile marchează o casă care a publicat același preț pentru acel timp: este posibil să fie depășită. În Filtre le puteți elimina din clasament."
     }
   },
   "howItWorks": "Cum funcționează?",
@@ -2680,8 +2674,7 @@
   "sucursalesCountSource": "Ramurile {count} conform registrului BCU",
   "sucursalesBcuLink": "vezi instituția de la BCU",
   "converterLive": {
-    "hint": "Rezultatul se actualizează de la sine",
-    "cta": "Vezi unde se plătește"
+    "hint": "Rezultatul se actualizează de la sine"
   },
   "frozenFilter": {
     "label": "Ascunde prețurile înghețate"

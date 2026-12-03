@@ -266,7 +266,6 @@
     "updatedAria": "Zobacz, kiedy każdy dom został ostatnio zaktualizowany"
   },
   "a11y": {
-    "swap": "Wymiana walut",
     "expandDonation": "Otwarte wsparcie projektu",
     "closeDonation": "Zamknąć",
     "menu": "Otwórz menu",
@@ -450,15 +449,10 @@
     "rangeAll": "Wszystko"
   },
   "quickExchange": "Szybka wymiana",
-  "quickExchangeForward": "Otrzymałbyś",
-  "quickExchangeReverse": "Musisz sprzedać",
-  "quickExchangeReverseHint": "Aby uzyskać {amount} {from}, należy sprzedać {to}",
-  "quickExchangeShortcuts": "Skróty",
   "quickExchangeSavings": "Oszczędzasz {amount} w porównaniu do średniej",
   "quickExchangeCopy": "Kopiuj wynik",
   "quickExchangeCopied": "Wynik skopiowany do schowka",
   "selectCurrency": "Wybierz walutę",
-  "enterAmount": "Wprowadź kwotę",
   "selectExchangeHouse": "Dom wymiany walut",
   "bestRate": "Najlepsza stawka",
   "bestRateDescription": "Pokazuje najlepszą dostępną stawkę",
@@ -503,23 +497,23 @@
     },
     "done": {
       "title": "Zrobione!",
-      "desc": "Aby zobaczyć go ponownie, kliknij przycisk nad konwerterem. Udanej wymiany!"
+      "desc": "Aby ponownie wziąć udział w tej wycieczce, kliknij „Jak to działa?” pod rankingiem. Udanej wymiany!"
     },
     "amount": {
       "title": "Ile chcesz wymienić?",
-      "desc": "Wpisz kwotę lub dotknij skrótu. Wynik będzie się aktualizował w miarę wpisywania: nie ma nic do naciśnięcia."
+      "desc": "Wpisz kwotę: wynik będzie aktualizowany w miarę wpisywania, nie ma potrzeby naciskania. Jeśli wiesz, ile masz pesos, naciśnij przycisk z dwiema strzałkami w polu i wpisz kwotę w pesos."
     },
     "currencies": {
-      "title": "Jaka waluta, na jaką",
-      "desc": "Wybierz „Od” i „Do”. Okrągły przycisk między nimi zamienia je: z kupna dolarów na ich sprzedaż."
+      "title": "Sprzedać czy kupić?",
+      "desc": "Wybierz operację i walutę w polu poniżej. Wynik i ranking ulegną zmianie."
     },
     "house": {
       "title": "Konkretny dom?",
-      "desc": "Zaznacz opcję „Najlepszy”, aby zobaczyć najlepszy kurs na rynku, albo wybierz swój bank lub kantor wymiany walut, aby zobaczyć jego ofertę."
+      "desc": "Aby zobaczyć kurs swojego banku lub kantoru wymiany walut, wybierz go w Filtrach. Po wybraniu opcji „Najlepszy kurs” zobaczysz najlepszy kurs na rynku."
     },
     "result": {
       "title": "Wynik",
-      "desc": "Co otrzymasz w tym tempie? Strzałki na środku odwracają pytanie: ile potrzebujesz, żeby otrzymać tę kwotę."
+      "desc": "Co otrzymujesz lub płacisz za tę kwotę i jak bardzo odbiega ona od średniej ceny domów."
     },
     "filters": {
       "title": "Gdzie można wymienić",
@@ -527,11 +521,11 @@
     },
     "ranking": {
       "title": "Gdzie się opłaca",
-      "desc": "Domy, które płacą najwięcej i te, które sprzedają się najtaniej, z tym, ile płacisz lub ile otrzymujesz za każdy z nich. Kliknij jeden, aby zobaczyć jego historię."
+      "desc": "Domy, które płacą najwięcej lub te, które sprzedają się najtaniej, w zależności od transakcji, z tym, co otrzymujesz lub płacisz w każdym przypadku. Kliknij jeden, aby zobaczyć jego historię."
     },
     "frozen": {
       "title": "Ceny mrożonek",
-      "desc": "Żółta odznaka z liczbą dni oznacza dom, którego cena jest publikowana przez tak długi czas: może być nieaktualna. Ten przycisk usuwa go z rankingu."
+      "desc": "Żółta etykieta z liczbą dni oznacza dom, którego cena jest publikowana przez tak długi czas: może być nieaktualna. W Filtrach możesz usunąć ją z rankingu."
     }
   },
   "howItWorks": "Jak to działa?",
@@ -2680,8 +2674,7 @@
   "sucursalesCountSource": "Oddziały {count} według rejestru BCU",
   "sucursalesBcuLink": "zobacz instytucję w BCU",
   "converterLive": {
-    "hint": "Wynik aktualizuje się automatycznie",
-    "cta": "Zobacz, gdzie się opłaca"
+    "hint": "Wynik aktualizuje się automatycznie"
   },
   "frozenFilter": {
     "label": "Ukryj zamrożone ceny"

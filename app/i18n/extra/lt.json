@@ -266,7 +266,6 @@
     "updatedAria": "Pažiūrėkite, kada kiekvienas namas paskutinį kartą atnaujintas"
   },
   "a11y": {
-    "swap": "Valiutų keitimas",
     "expandDonation": "Atvirojo projekto palaikymas",
     "closeDonation": "Uždaryti",
     "menu": "Atidaryti meniu",
@@ -450,15 +449,10 @@
     "rangeAll": "Visi"
   },
   "quickExchange": "Greitas keitimas",
-  "quickExchangeForward": "Jūs gautumėte",
-  "quickExchangeReverse": "Jums reikia parduoti",
-  "quickExchangeReverseHint": "Norėdami gauti {amount} {from}, turėtumėte parduoti {to}",
-  "quickExchangeShortcuts": "Spartieji klavišai",
   "quickExchangeSavings": "Sutaupote {amount}, palyginti su vidurkiu",
   "quickExchangeCopy": "Kopijuoti rezultatą",
   "quickExchangeCopied": "Rezultatas nukopijuotas į iškarpinę",
   "selectCurrency": "Pasirinkite valiutą",
-  "enterAmount": "Įveskite sumą",
   "selectExchangeHouse": "Keitykla",
   "bestRate": "Geriausia kaina",
   "bestRateDescription": "Rodo geriausią galimą kainą",
@@ -503,23 +497,23 @@
     },
     "done": {
       "title": "Atlikta!",
-      "desc": "Norėdami vėl pamatyti, mygtukas yra virš keitiklio. Sėkmingo keitimo!"
+      "desc": "Norėdami dar kartą peržiūrėti šį vadovą, palieskite „Kaip tai veikia?“ po reitingu. Sėkmingo keitimo!"
     },
     "amount": {
       "title": "Kiek keisitės?",
-      "desc": "Įveskite sumą arba palieskite spartųjį klavišą. Rezultatas atnaujinamas jums rašant: nėra ką paspausti."
+      "desc": "Įveskite sumą: rezultatas atnaujinamas jums rašant, nieko nereikia spausti. Jei žinote, kiek pesų turite, palieskite dviejų rodyklių mygtuką lauke ir įveskite sumą pesais."
     },
     "currencies": {
-      "title": "Kuri valiuta, į kurią",
-      "desc": "Pasirinkite „Nuo“ ir „Iki“. Apvalus mygtukas tarp jų sukeičia juos: iš dolerių pirkimo į pardavimą."
+      "title": "Parduodate ar perkate?",
+      "desc": "Žemiau esančiame lauke pasirinkite operaciją ir valiutą. Rezultatas ir reitingas keisis kartu su ja."
     },
     "house": {
       "title": "Konkretus namas?",
-      "desc": "Palikite „Geriausias“, kad pamatytumėte geriausią kainą rinkoje, arba pasirinkite savo banką ar valiutų keityklą, kad pamatytumėte jos pačios."
+      "desc": "Norėdami pamatyti savo banko ar valiutos keityklos kursą, pasirinkite jį filtruose. Pasirinkę „Geriausias kursas“, matysite geriausią kursą rinkoje."
     },
     "result": {
       "title": "Rezultatas",
-      "desc": "Ką gaunate tokiu tarifu. Rodyklės viduryje apverčia klausimą: kiek jums reikia norint gauti tokią sumą."
+      "desc": "Ką gaunate arba sumokate už tą sumą ir kiek ji skiriasi nuo namų vidurkio."
     },
     "filters": {
       "title": "Kur galite keistis",
@@ -527,11 +521,11 @@
     },
     "ranking": {
       "title": "Kur apsimoka",
-      "desc": "Didžiausią kainą mokantys ir pigiausi parduodami namai, nurodant, kiek už kiekvieną mokate arba gaunate. Palieskite vieną iš jų, kad pamatytumėte jo istoriją."
+      "desc": "Namai, kurie moka daugiausiai, arba tie, kurie parduodami pigiausiai, priklausomai nuo operacijos, su tuo, ką gaunate arba mokate už kiekvieną. Palieskite vieną, kad pamatytumėte jo istoriją."
     },
     "frozen": {
       "title": "Užšaldytos kainos",
-      "desc": "Geltonas ženklelis su dienomis žymi namą, kurio kaina tiek laiko buvo skelbiama ta pati: ji gali būti pasenusi. Šis mygtukas pašalina jį iš reitingo."
+      "desc": "Geltonas ženklelis su dienomis žymi namą, kurio kaina tiek laiko buvo skelbiama ta pati: ši informacija gali būti pasenusi. Filtruose galite juos pašalinti iš reitingo."
     }
   },
   "howItWorks": "Kaip tai veikia?",
@@ -2680,8 +2674,7 @@
   "sucursalesCountSource": "{count} filialai pagal BCU registrą",
   "sucursalesBcuLink": "pamatyti įstaigą BCU",
   "converterLive": {
-    "hint": "Rezultatas atnaujinamas savaime",
-    "cta": "Pažiūrėkite, kur tai apsimoka"
+    "hint": "Rezultatas atnaujinamas savaime"
   },
   "frozenFilter": {
     "label": "Slėpti įšaldytas kainas"

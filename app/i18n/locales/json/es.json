@@ -266,7 +266,6 @@
     "updatedAria": "Ver cuándo actualizó cada casa"
   },
   "a11y": {
-    "swap": "Intercambiar monedas",
     "expandDonation": "Abrir apoyo al proyecto",
     "closeDonation": "Cerrar",
     "menu": "Abrir menú",
@@ -450,15 +449,10 @@
     "rangeAll": "Todo"
   },
   "quickExchange": "Cambio Rápido",
-  "quickExchangeForward": "Recibirías",
-  "quickExchangeReverse": "Necesitas vender",
-  "quickExchangeReverseHint": "Para obtener {amount} {from}, venderías {to}",
-  "quickExchangeShortcuts": "Atajos",
   "quickExchangeSavings": "Ahorrás {amount} vs el promedio",
   "quickExchangeCopy": "Copiar resultado",
   "quickExchangeCopied": "Resultado copiado al portapapeles",
   "selectCurrency": "Selecciona la moneda",
-  "enterAmount": "Ingresa el monto",
   "selectExchangeHouse": "Casa de cambio",
   "bestRate": "La mejor",
   "bestRateDescription": "Muestra la mejor cotización disponible",
@@ -503,23 +497,23 @@
     },
     "done": {
       "title": "¡Listo!",
-      "desc": "Si querés volver a verlo, el botón está arriba del conversor. ¡Buen cambio!"
+      "desc": "Para volver a hacer este recorrido, tocá «¿Cómo funciona?» debajo del ranking. ¡Buen cambio!"
     },
     "amount": {
       "title": "¿Cuánto cambiás?",
-      "desc": "Escribí el monto o tocá un atajo. El resultado se calcula mientras escribís: no hace falta apretar nada."
+      "desc": "Escribí el monto: el resultado se calcula mientras escribís, no hace falta apretar nada. Si lo que sabés es cuántos pesos tenés, tocá el botón de las dos flechas dentro del campo y escribí el monto en pesos."
     },
     "currencies": {
-      "title": "Qué moneda y hacia cuál",
-      "desc": "Elegí «De» y «A». El botón redondo del medio las invierte: de comprar dólares pasás a venderlos."
+      "title": "¿Vendés o comprás?",
+      "desc": "Elegí la operación, y la moneda en el campo de abajo. El resultado y el ranking cambian con ella."
     },
     "house": {
       "title": "¿Una casa en particular?",
-      "desc": "Dejá «La mejor» para ver la mejor cotización del mercado, o elegí tu banco o casa de cambio para ver la suya."
+      "desc": "Para ver la cotización de tu banco o casa de cambio, elegila en Filtros. Con «La mejor» elegida ves la mejor cotización del mercado."
     },
     "result": {
       "title": "El resultado",
-      "desc": "Lo que recibís con esa cotización. Las flechas del medio dan vuelta la pregunta: cuánto necesitás para recibir ese monto."
+      "desc": "Lo que recibís o pagás por ese monto, y cuánto te separa del promedio de las casas."
     },
     "filters": {
       "title": "Dónde podés cambiar",
@@ -527,11 +521,11 @@
     },
     "ranking": {
       "title": "Dónde conviene",
-      "desc": "Las casas que mejor pagan y las que más barato venden, con lo que pagás o recibís en cada una. Tocá una para ver su historia."
+      "desc": "Las casas que mejor pagan o las que más barato venden, según la operación, con lo que recibís o pagás en cada una. Tocá una para ver su historia."
     },
     "frozen": {
       "title": "Precios congelados",
-      "desc": "La marca amarilla con días señala una casa que publica el mismo precio hace ese tiempo: puede estar desactualizado. Este botón las saca del ranking."
+      "desc": "La marca amarilla con días señala una casa que publica el mismo precio hace ese tiempo: puede estar desactualizado. En Filtros podés sacarlas del ranking."
     }
   },
   "howItWorks": "¿Cómo funciona?",
@@ -2680,8 +2674,7 @@
   "sucursalesCountSource": "{count} sucursales según el padrón del BCU",
   "sucursalesBcuLink": "ver la institución en el BCU",
   "converterLive": {
-    "hint": "El resultado se actualiza solo",
-    "cta": "Ver dónde conviene"
+    "hint": "El resultado se actualiza solo"
   },
   "frozenFilter": {
     "label": "Ocultar precios congelados"

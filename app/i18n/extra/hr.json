@@ -266,7 +266,6 @@
     "updatedAria": "Pogledajte kada je svaka kuća zadnji put ažurirana"
   },
   "a11y": {
-    "swap": "Zamijenite valute",
     "expandDonation": "Podrška za otvorene projekte",
     "closeDonation": "Zatvoriti",
     "menu": "Otvori izbornik",
@@ -450,15 +449,10 @@
     "rangeAll": "Sve"
   },
   "quickExchange": "Brza zamjena",
-  "quickExchangeForward": "Primili biste",
-  "quickExchangeReverse": "Trebaš prodati",
-  "quickExchangeReverseHint": "Da biste dobili {amount} {from}, trebali biste prodati {to}",
-  "quickExchangeShortcuts": "Prečaci",
   "quickExchangeSavings": "Uštedite {amount} u odnosu na prosjek",
   "quickExchangeCopy": "Kopiraj rezultat",
   "quickExchangeCopied": "Rezultat kopiran u međuspremnik",
   "selectCurrency": "Odaberite valutu",
-  "enterAmount": "Unesite iznos",
   "selectExchangeHouse": "Mjenjačnica",
   "bestRate": "Najbolja cijena",
   "bestRateDescription": "Prikazuje najbolju dostupnu cijenu",
@@ -503,23 +497,23 @@
     },
     "done": {
       "title": "Gotovo!",
-      "desc": "Da biste ga ponovno vidjeli, gumb se nalazi iznad pretvarača. Sretna zamjena!"
+      "desc": "Za ponovni obilazak dodirnite \"Kako funkcionira?\" ispod rang-liste. Sretna razmjena!"
     },
     "amount": {
       "title": "Koliko mijenjate?",
-      "desc": "Upišite iznos ili dodirnite prečac. Rezultat se ažurira dok tipkate: nema ništa za pritisnuti."
+      "desc": "Upišite iznos: rezultat se ažurira dok tipkate, nema ništa za pritisnuti. Ako znate koliko pesosa imate, dodirnite gumb s dvije strelice unutar polja i upišite iznos u pesoima."
     },
     "currencies": {
-      "title": "Koja valuta, u koju",
-      "desc": "Odaberite \"Od\" i \"Do\". Okrugli gumb između njih ih mijenja: od kupnje dolara do prodaje."
+      "title": "Prodajem ili kupujem?",
+      "desc": "Odaberite operaciju i valutu u polju ispod. Rezultat i rang se mijenjaju s njom."
     },
     "house": {
       "title": "Određena kuća?",
-      "desc": "Ostavite \"Najbolji\" da biste vidjeli najbolji tečaj na tržištu ili odaberite svoju banku ili mjenjačnicu da biste vidjeli njihov vlastiti."
+      "desc": "Da biste vidjeli tečaj vlastite banke ili mjenjačnice, odaberite ga u Filtrima. Odabirom opcije \"Najbolji tečaj\" vidjet ćete najbolji tečaj na tržištu."
     },
     "result": {
       "title": "Rezultat",
-      "desc": "Što dobijete po toj stopi. Strelice u sredini obrću pitanje: koliko vam je potrebno da biste primili taj iznos."
+      "desc": "Što dobijete ili platite za taj iznos i koliko je to daleko od prosjeka kuća."
     },
     "filters": {
       "title": "Gdje možete zamijeniti",
@@ -527,11 +521,11 @@
     },
     "ranking": {
       "title": "Gdje se isplati",
-      "desc": "Kuće koje plaćaju najviše i one koje se prodaju najjeftinije, s onim što platite ili dobijete za svaku od njih. Dodirnite jednu da biste vidjeli njezinu povijest."
+      "desc": "Kuće koje plaćaju najviše ili one koje se prodaju najjeftinije, ovisno o vrsti posla, s onim što dobijete ili platite u svakoj. Dodirnite jednu da biste vidjeli njezinu povijest."
     },
     "frozen": {
       "title": "Zamrznute cijene",
-      "desc": "Žuta značka s danima označava kuću koja je toliko dugo objavljivala istu cijenu: cijena je možda zastarjela. Ovaj gumb ih uklanja s rangiranja."
+      "desc": "Žuta značka s danima označava kuću koja je toliko dugo objavljivala istu cijenu: cijena je možda zastarjela. U Filterima ih možete ukloniti iz rangiranja."
     }
   },
   "howItWorks": "Kako to funkcionira?",
@@ -2680,8 +2674,7 @@
   "sucursalesCountSource": "{count} podružnice prema BCU registru",
   "sucursalesBcuLink": "pogledajte instituciju na BCU-u",
   "converterLive": {
-    "hint": "Rezultat se ažurira sam od sebe",
-    "cta": "Pogledajte gdje se isplati"
+    "hint": "Rezultat se ažurira sam od sebe"
   },
   "frozenFilter": {
     "label": "Sakrij zamrznute cijene"

@@ -266,7 +266,6 @@
     "updatedAria": "Veure quan es va actualitzar cada casa per última vegada"
   },
   "a11y": {
-    "swap": "Intercanviar divises",
     "expandDonation": "Suport a projectes oberts",
     "closeDonation": "Tanca",
     "menu": "Obre el menú",
@@ -450,15 +449,10 @@
     "rangeAll": "Tot"
   },
   "quickExchange": "Intercanvi ràpid",
-  "quickExchangeForward": "Rebries",
-  "quickExchangeReverse": "Necessites vendre.",
-  "quickExchangeReverseHint": "Per obtenir {amount} {from}, hauries de vendre {to}.",
-  "quickExchangeShortcuts": "Dreceres",
   "quickExchangeSavings": "Estalvieu {amount} respecte a la mitjana",
   "quickExchangeCopy": "Copia el resultat",
   "quickExchangeCopied": "El resultat s'ha copiat al porta-retalls",
   "selectCurrency": "Selecciona la moneda",
-  "enterAmount": "Introduïu l'import",
   "selectExchangeHouse": "Casa de canvi",
   "bestRate": "Millor tarifa",
   "bestRateDescription": "Mostra la millor tarifa disponible",
@@ -503,23 +497,23 @@
     },
     "done": {
       "title": "Fet!",
-      "desc": "Per tornar-ho a veure, el botó és a sobre del convertidor. Bon intercanvi!"
+      "desc": "Per tornar a fer aquest recorregut, toca \"Com funciona?\" a sota de la classificació. Bon intercanvi!"
     },
     "amount": {
       "title": "Quant estàs intercanviant?",
-      "desc": "Escriu la quantitat o toca una drecera. El resultat s'actualitza a mesura que escrius: no hi ha res per prémer."
+      "desc": "Escriu l'import: el resultat s'actualitza a mesura que escrius, no hi ha res a prémer. Si saps quants pesos tens, toca el botó de dues fletxes que hi ha dins del camp i escriu l'import en pesos."
     },
     "currencies": {
-      "title": "Quina moneda, en quina",
-      "desc": "Trieu \"De\" i \"A\". El botó rodó entre ells els intercanvia: de comprar dòlars a vendre'ls."
+      "title": "Vendre o comprar?",
+      "desc": "Trieu l'operació i la moneda al camp següent. El resultat i la classificació canvien amb això."
     },
     "house": {
       "title": "Una casa en concret?",
-      "desc": "Deixa \"El millor\" per veure el millor tipus de canvi del mercat o tria el teu banc o casa de canvi per veure el seu propi."
+      "desc": "Per veure el tipus de canvi del vostre banc o casa de canvi, seleccioneu-lo als filtres. Amb \"Millor tipus de canvi\" seleccionat, veureu el millor tipus de canvi del mercat."
     },
     "result": {
       "title": "El resultat",
-      "desc": "Què obtens a aquest ritme. Les fletxes del mig inverteixen la pregunta: quant necessites per rebre aquesta quantitat."
+      "desc": "Què rebeu o pagueu per aquesta quantitat i quant s'allunya de la mitjana de les cases."
     },
     "filters": {
       "title": "On pots intercanviar",
@@ -527,11 +521,11 @@
     },
     "ranking": {
       "title": "On paga.",
-      "desc": "Les cases que paguen més i les que es venen més barates, amb el que pagues o reps a cadascuna. Toca'n una per veure'n l'historial."
+      "desc": "Les cases que paguen més o les que es venen més barat, depenent de l'operació, amb el que reps o pagues a cadascuna. Toca'n una per veure'n l'historial."
     },
     "frozen": {
       "title": "Preus congelats",
-      "desc": "El distintiu groc amb dies marca una casa que ha publicat el mateix preu durant aquest temps: pot estar desactualitzada. Aquest botó la treu del rànquing."
+      "desc": "El distintiu groc amb dies marca una casa que ha publicat el mateix preu durant aquest temps: pot estar desactualitzada. A Filtres podeu treure-les del rànquing."
     }
   },
   "howItWorks": "Com funciona?",
@@ -2680,8 +2674,7 @@
   "sucursalesCountSource": "Branques {count} segons el registre de la BCU",
   "sucursalesBcuLink": "veure la institució a la BCU",
   "converterLive": {
-    "hint": "El resultat s'actualitza sol",
-    "cta": "Veure on val la pena"
+    "hint": "El resultat s'actualitza sol"
   },
   "frozenFilter": {
     "label": "Amaga els preus congelats"

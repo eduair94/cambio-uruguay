@@ -266,7 +266,6 @@
     "updatedAria": "Se när varje hus senast uppdaterades"
   },
   "a11y": {
-    "swap": "Växla valutor",
     "expandDonation": "Öppet projektstöd",
     "closeDonation": "Nära",
     "menu": "Öppna menyn",
@@ -450,15 +449,10 @@
     "rangeAll": "Alla"
   },
   "quickExchange": "Snabbt byte",
-  "quickExchangeForward": "Du skulle få",
-  "quickExchangeReverse": "Du behöver sälja",
-  "quickExchangeReverseHint": "För att få {amount} {from} skulle du sälja {to}",
-  "quickExchangeShortcuts": "Genvägar",
   "quickExchangeSavings": "Du sparar {amount} jämfört med genomsnittet",
   "quickExchangeCopy": "Kopiera resultat",
   "quickExchangeCopied": "Resultat kopierat till urklipp",
   "selectCurrency": "Välj valuta",
-  "enterAmount": "Ange belopp",
   "selectExchangeHouse": "Byteshus",
   "bestRate": "Bästa pris",
   "bestRateDescription": "Visar bästa tillgängliga pris",
@@ -503,23 +497,23 @@
     },
     "done": {
       "title": "Gjort!",
-      "desc": "För att se den igen, finns knappen ovanför konverteraren. Lycka till med bytet!"
+      "desc": "För att göra den här rundturen igen, tryck på \"Hur fungerar det?\" under rankningen. Lycka till med bytet!"
     },
     "amount": {
       "title": "Hur mycket byter du?",
-      "desc": "Skriv in beloppet eller tryck på en genväg. Resultatet uppdateras medan du skriver: det finns inget att trycka på."
+      "desc": "Skriv in beloppet: resultatet uppdateras medan du skriver, det finns inget att trycka på. Om du vet hur många pesos du har, tryck på knappen med två pilar i fältet och skriv in beloppet i pesos."
     },
     "currencies": {
-      "title": "Vilken valuta, till vilken",
-      "desc": "Välj \"Från\" och \"Till\". Den runda knappen mellan dem byter plats: från att köpa dollar till att sälja dem."
+      "title": "Sälja eller köpa?",
+      "desc": "Välj operationen och valutan i fältet nedan. Resultatet och rankningen ändras med det."
     },
     "house": {
       "title": "Ett särskilt hus?",
-      "desc": "Lämna \"Bäst\" för att se den bästa kursen på marknaden, eller välj din bank eller växlingsbyrå för att se sin egen."
+      "desc": "För att se kursen för din egen bank eller växlingsbyrå, välj den i Filter. Med \"Bästa kurs\" valt ser du den bästa kursen på marknaden."
     },
     "result": {
       "title": "Resultatet",
-      "desc": "Vad du får med den takten. Pilarna i mitten vänder på frågan: hur mycket du behöver för att få det beloppet."
+      "desc": "Vad du får eller betalar för den summan, och hur långt det är från genomsnittet av husen."
     },
     "filters": {
       "title": "Var du kan byta",
@@ -527,11 +521,11 @@
     },
     "ranking": {
       "title": "Där det lönar sig",
-      "desc": "De hus som betalar mest och de som säljer billigast, med vad du betalar eller får för varje. Tryck på ett för att se dess historik."
+      "desc": "De hus som betalar mest eller de som säljer billigast, beroende på verksamheten, med vad du får eller betalar vid varje köp. Tryck på ett för att se dess historik."
     },
     "frozen": {
       "title": "Frysta priser",
-      "desc": "Den gula märket med dagar markerar ett hus som har publicerat samma pris under så lång tid: det kan vara föråldrat. Den här knappen tar bort dem från rankningen."
+      "desc": "Den gula märket med dagar markerar ett hus som har publicerat samma pris under så lång tid: det kan vara föråldrat. I Filter kan du ta bort dem från rankningen."
     }
   },
   "howItWorks": "Hur fungerar det?",
@@ -2680,8 +2674,7 @@
   "sucursalesCountSource": "{count}-grenar enligt BCU-registret",
   "sucursalesBcuLink": "se institutionen vid BCU",
   "converterLive": {
-    "hint": "Resultatet uppdateras av sig självt",
-    "cta": "Se var det lönar sig"
+    "hint": "Resultatet uppdateras av sig självt"
   },
   "frozenFilter": {
     "label": "Dölj frysta priser"

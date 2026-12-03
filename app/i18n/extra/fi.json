@@ -266,7 +266,6 @@
     "updatedAria": "Katso, milloin kutakin taloa viimeksi päivitettiin"
   },
   "a11y": {
-    "swap": "Vaihda valuuttoja",
     "expandDonation": "Avoimen projektin tuki",
     "closeDonation": "Lähellä",
     "menu": "Avaa valikko",
@@ -450,15 +449,10 @@
     "rangeAll": "Kaikki"
   },
   "quickExchange": "Nopea vaihto",
-  "quickExchangeForward": "Sinä saisit",
-  "quickExchangeReverse": "Sinun täytyy myydä",
-  "quickExchangeReverseHint": "Saadaksesi {amount} {from}:n, myisit {to}:n",
-  "quickExchangeShortcuts": "Pikanäppäimet",
   "quickExchangeSavings": "Säästät {amount} keskiarvoon verrattuna",
   "quickExchangeCopy": "Kopioi tulos",
   "quickExchangeCopied": "Tulos kopioitu leikepöydälle",
   "selectCurrency": "Valitse valuutta",
-  "enterAmount": "Syötä summa",
   "selectExchangeHouse": "Vaihtotalo",
   "bestRate": "Paras hinta",
   "bestRateDescription": "Näyttää parhaan saatavilla olevan hinnan",
@@ -503,23 +497,23 @@
     },
     "done": {
       "title": "Tehty!",
-      "desc": "Nähdäksesi sen uudelleen, painike on muuntimen yläpuolella. Onnea vaihtoon!"
+      "desc": "Voit tehdä tämän kierroksen uudelleen napauttamalla sijoituksen alapuolella olevaa \"Miten se toimii?\". Hyviä vaihtoja!"
     },
     "amount": {
       "title": "Paljonko vaihdat?",
-      "desc": "Kirjoita summa tai napauta pikanäppäintä. Tulos päivittyy kirjoittaessasi: sinun ei tarvitse painaa mitään."
+      "desc": "Kirjoita summa: tulos päivittyy kirjoittaessasi, sinun ei tarvitse painaa mitään. Jos tiedät, kuinka monta pesoa sinulla on, napauta kentän sisällä olevaa kaksinuolista painiketta ja kirjoita summa pesoina."
     },
     "currencies": {
-      "title": "Mikä valuutta, mihin",
-      "desc": "Valitse \"Lähettäjä\" ja \"Vastaanottaja\". Niiden välissä oleva pyöreä painike vaihtaa vaihtoehdot: dollareiden ostamisesta myymiseen."
+      "title": "Myydäänkö vai ostetaanko?",
+      "desc": "Valitse operaatio ja valuutta alla olevasta kentästä. Tulos ja sijoitus muuttuvat sen mukana."
     },
     "house": {
       "title": "Joku tietty talo?",
-      "desc": "Jätä \"Paras\" nähdäksesi markkinoiden parhaan hinnan tai valitse pankkisi tai valuutanvaihtopisteesi nähdäksesi oman."
+      "desc": "Nähdäksesi oman pankkisi tai valuutanvaihtopisteesi kurssin, valitse se Suodattimet-kohdasta. Valitsemalla \"Paras kurssi\" näet markkinoiden parhaan kurssin."
     },
     "result": {
       "title": "Tulos",
-      "desc": "Mitä saat tuolla hinnalla. Keskellä olevat nuolet kääntävät kysymyksen: kuinka paljon tarvitset saadaksesi kyseisen summan."
+      "desc": "Mitä saat tai maksat tuolla summalla ja kuinka kaukana se on talojen keskiarvosta."
     },
     "filters": {
       "title": "Missä voit vaihtaa",
@@ -527,11 +521,11 @@
     },
     "ranking": {
       "title": "Missä se kannattaa",
-      "desc": "Eniten maksavat ja halvimmin myyvät talot sekä niiden hinta ja saatavuus. Napauta yhtä taloa nähdäksesi sen historian."
+      "desc": "Eniten maksavat tai halvimmin myyvät talot toiminnasta riippuen, ja mitä saat tai maksat kussakin. Napauta yhtä nähdäksesi sen historian."
     },
     "frozen": {
       "title": "Jäädytetyt hinnat",
-      "desc": "Keltainen merkki päivillä merkitsee talon, jonka hinta on ollut sama tietyn ajan: se voi olla vanhentunut. Tämä painike poistaa sen listalta."
+      "desc": "Keltainen merkki päivillä merkitsee taloa, jonka hinta on ollut sama tietyn ajan: se voi olla vanhentunut. Suodattimissa voit poistaa ne listalta."
     }
   },
   "howItWorks": "Miten se toimii?",
@@ -2680,8 +2674,7 @@
   "sucursalesCountSource": "{count}-haarat BCU-rekisterin mukaan",
   "sucursalesBcuLink": "katso laitos BCU:ssa",
   "converterLive": {
-    "hint": "Tulos päivittyy itsestään",
-    "cta": "Katso, mistä se kannattaa"
+    "hint": "Tulos päivittyy itsestään"
   },
   "frozenFilter": {
     "label": "Piilota jäädytetyt hinnat"

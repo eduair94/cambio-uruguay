@@ -266,7 +266,6 @@
     "updatedAria": "Scopri quando ogni casa è stata aggiornata l'ultima volta."
   },
   "a11y": {
-    "swap": "Scambio di valute",
     "expandDonation": "Supporto per progetti aperti",
     "closeDonation": "Vicino",
     "menu": "Apri il menu",
@@ -450,15 +449,10 @@
     "rangeAll": "Tutto"
   },
   "quickExchange": "Scambio rapido",
-  "quickExchangeForward": "Riceveresti",
-  "quickExchangeReverse": "Devi vendere",
-  "quickExchangeReverseHint": "Per ottenere {amount} {from}, dovresti vendere {to}",
-  "quickExchangeShortcuts": "Scorciatoie",
   "quickExchangeSavings": "Risparmi {amount} rispetto alla media",
   "quickExchangeCopy": "Risultato della copia",
   "quickExchangeCopied": "Risultato copiato negli appunti",
   "selectCurrency": "Seleziona la valuta",
-  "enterAmount": "Inserisci l'importo",
   "selectExchangeHouse": "Casa di scambio",
   "bestRate": "Miglior tariffa",
   "bestRateDescription": "Mostra la migliore tariffa disponibile",
@@ -503,23 +497,23 @@
     },
     "done": {
       "title": "Fatto!",
-      "desc": "Per visualizzarlo di nuovo, il pulsante si trova sopra il convertitore. Buono scambio!"
+      "desc": "Per ripetere questo tour, tocca \"Come funziona?\" sotto la classifica. Buono scambio!"
     },
     "amount": {
       "title": "Quanto stai scambiando?",
-      "desc": "Digita l'importo oppure premi una scorciatoia. Il risultato si aggiorna in tempo reale: non c'è bisogno di premere nulla."
+      "desc": "Inserisci l'importo: il risultato si aggiorna automaticamente mentre digiti, non devi premere nulla. Se sai quanti pesos hai, tocca il pulsante con le due frecce all'interno del campo e inserisci l'importo in pesos."
     },
     "currencies": {
-      "title": "Quale valuta, in quale",
-      "desc": "Seleziona \"Da\" e \"A\". Il pulsante rotondo tra di essi li inverte: da acquisto a vendita di dollari."
+      "title": "Vendere o comprare?",
+      "desc": "Seleziona l'operazione e la valuta nel campo sottostante. Il risultato e la classifica cambieranno di conseguenza."
     },
     "house": {
       "title": "Una casa in particolare?",
-      "desc": "Lascia \"Il migliore\" per visualizzare il miglior tasso di cambio sul mercato, oppure seleziona la tua banca o istituto di cambio per visualizzare il suo."
+      "desc": "Per visualizzare il tasso della tua banca o del tuo istituto di cambio, selezionalo nella sezione Filtri. Selezionando \"Miglior tasso\" visualizzerai il miglior tasso disponibile sul mercato."
     },
     "result": {
       "title": "Il risultato",
-      "desc": "Ciò che si ottiene a quel tasso. Le frecce al centro ribaltano la domanda: quanto serve per ricevere quell'importo."
+      "desc": "Cosa si ottiene o si paga per quella somma e quanto si discosta dalla media delle case."
     },
     "filters": {
       "title": "Dove puoi scambiare",
@@ -527,11 +521,11 @@
     },
     "ranking": {
       "title": "Dove conviene",
-      "desc": "Le case che rendono di più e quelle che si vendono al prezzo più basso, con il relativo prezzo di acquisto o di vendita. Tocca una casa per visualizzarne la cronologia."
+      "desc": "Le case che pagano di più o quelle che si vendono al prezzo più basso, a seconda dell'operazione, con quanto si ottiene o si paga in ciascuna. Tocca una per vederne la cronologia."
     },
     "frozen": {
       "title": "Prezzi congelati",
-      "desc": "Il badge giallo con i giorni indica un immobile che ha pubblicato lo stesso prezzo per quel periodo: potrebbe essere obsoleto. Cliccando su questo pulsante, l'immobile verrà rimosso dalla classifica."
+      "desc": "Il badge giallo con i giorni indica un immobile che ha pubblicato lo stesso prezzo per quel periodo: potrebbe essere obsoleto. Puoi rimuoverlo dalla classifica nella sezione Filtri."
     }
   },
   "howItWorks": "Come funziona?",
@@ -2680,8 +2674,7 @@
   "sucursalesCountSource": "Filiali {count} secondo il registro BCU",
   "sucursalesBcuLink": "vedere l'istituzione alla BCU",
   "converterLive": {
-    "hint": "Il risultato si aggiorna automaticamente",
-    "cta": "Scopri dove conviene"
+    "hint": "Il risultato si aggiorna automaticamente"
   },
   "frozenFilter": {
     "label": "Nascondi i prezzi congelati"
