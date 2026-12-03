@@ -64,8 +64,6 @@ const maxMedian = computed(() => Math.max(1, ...props.rows.map(row => row.median
   /* El texto para lectores de pantalla va en posición absoluta: sin este ancla se ubica contra
      la página entera y la ensancha (medido: 461 px en un celular de 400). */
   position: relative;
-  border: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
-  border-radius: 12px;
 }
 .nb-table th,
 .nb-table td {
@@ -78,23 +76,13 @@ const maxMedian = computed(() => Math.max(1, ...props.rows.map(row => row.median
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
-/* Desde 600 px vuelve a ser una tabla. Si en una pantalla intermedia no entra, se desplaza
-   dentro de su marco en vez de ensanchar la página; en el teléfono no hay nada que desplazar. */
 @media (min-width: 600px) {
-  .nb-table-frame {
-    overflow-x: auto;
-  }
   .nb-table .num {
     white-space: nowrap;
   }
 }
-/* Teléfono: cada fila es una tarjeta con su propio marco; el del contenedor se va, y la barra
-   (que dibuja otra vez la mediana) también. */
+/* Teléfono: la barra, que dibuja otra vez la mediana, no va en la ficha. */
 @media (max-width: 599.98px) {
-  .nb-table-frame {
-    border: 0;
-    border-radius: 0;
-  }
   .nb-table .num {
     text-align: start;
   }

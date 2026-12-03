@@ -221,6 +221,61 @@
   margin-block: 2px;
 }
 
+/* Under the text of its own cell, a chip keeps a line's gap instead of giving it back. */
+.v-table
+  :is(td, .v-data-table__td-value)
+  > :is(div, p, .d-block)
+  + .v-chip:is(.v-chip--size-small, .v-chip--size-x-small) {
+  margin-block: 4px 0;
+}
+
+/* ───────────────────────────────────────────────────────────────────────────
+ * The wide table in a narrow column.
+ *
+ * Beside the ad rail the content column is 885 to 900px on a 1280 or 1440px screen, which CI (no
+ * rail) never shows. There a short chip wrapped in some rows and not in others: 60 and 44px rows in
+ * the same table. A short fact's chip stays on one line, and the room between columns gives way
+ * first; the 16px at the edges stays.
+ * ─────────────────────────────────────────────────────────────────────────── */
+.cu-data-tools {
+  container: cu-table / inline-size;
+}
+
+.cu-record:not(.v-data-table__tr--mobile) > td:is(.cu-cell-fact, .cu-cell-lead) .v-chip {
+  white-space: nowrap;
+}
+
+@container cu-table (max-width: 1000px) {
+  .cu-data-tools .v-table__wrapper > table > * > tr:not(.v-data-table__tr--mobile) > :is(td, th) {
+    padding-inline: 8px;
+  }
+  .cu-data-tools
+    .v-table__wrapper
+    > table
+    > *
+    > tr:not(.v-data-table__tr--mobile)
+    > :is(td, th):first-child {
+    padding-inline-start: 16px;
+  }
+  .cu-data-tools
+    .v-table__wrapper
+    > table
+    > *
+    > tr:not(.v-data-table__tr--mobile)
+    > :is(td, th):last-child {
+    padding-inline-end: 16px;
+  }
+  .cu-data-tools
+    .v-table__wrapper
+    > table
+    > *
+    > tr:not(.v-data-table__tr--mobile)
+    > .v-data-table-column--align-end
+    + .v-data-table-column--align-start {
+    padding-inline-start: 16px;
+  }
+}
+
 /* ───────────────────────────────────────────────────────────────────────────
  * `cu-roomy` — a DESKTOP table whose cells hold a value plus its caption.
  *
