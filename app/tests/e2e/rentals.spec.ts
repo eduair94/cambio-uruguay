@@ -813,7 +813,8 @@ test.describe('rental directory', () => {
       .toBe(true)
     const deepCard = page.locator('.rental-card').nth(15)
     await deepCard.scrollIntoViewIfNeeded()
-    await deepCard.locator('.property-card__photo').click({ trial: true })
+    // These fixtures have no photo: the title's link covers the whole card.
+    await deepCard.click({ trial: true })
     await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(1800)
     const resultScroll = await page.evaluate(() => window.scrollY)
     const apply = sidebar.getByTestId('rental-filters-apply')

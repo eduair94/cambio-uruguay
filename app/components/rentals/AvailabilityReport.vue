@@ -3,7 +3,7 @@
   menú de tres puntos y el aviso (`AvailabilityNotice`) lo pone la tarjeta donde se lee.
 -->
 <template>
-  <div class="availability-report" data-testid="rental-availability-report">
+  <div ref="root" class="availability-report" data-testid="rental-availability-report">
     <RentalsAvailabilityNotice
       v-if="!menu"
       :summary="shownSummary"
@@ -12,7 +12,6 @@
     <VMenu v-if="menu && validOffers.length" location="top end">
       <template #activator="{ props: activatorProps }">
         <VBtn
-          ref="menuButton"
           v-bind="activatorProps"
           icon="mdi-dots-vertical"
           size="44"
@@ -203,7 +202,7 @@ const { t, locale } = useI18n({ useScope: 'local', messages: rentalAvailabilityM
 const availability = useRentalAvailability()
 const id = useId()
 const headingId = `availability-heading-${id}`
-const menuButton = ref<{ $el: HTMLElement } | null>(null)
+const root = ref<HTMLElement | null>(null)
 const heading = ref<{ focus: (options?: FocusOptions) => void } | null>(null)
 const selectedKey = ref('')
 const loading = ref(false)
@@ -270,8 +269,11 @@ const errorMessage = computed(
 )
 
 function show(event: MouseEvent | KeyboardEvent) {
-  // La opción del menú desaparece con él: el foco vuelve a los tres puntos.
-  activator = menuButton.value?.$el ?? (event.currentTarget as HTMLElement | null)
+  // La opción del menú desaparece con él: el foco vuelve a los tres puntos. Por el DOM y no por un
+  // `ref` en el botón, que los props del activador de VMenu pisan con el suyo.
+  activator = props.menu
+    ? (root.value?.querySelector('button') ?? null)
+    : (event.currentTarget as HTMLElement | null)
   selectedKey.value = props.preferred ? availability.key(props.preferred) : selectedKey.value
   if (!validOffers.value.some(offer => availability.key(offer) === selectedKey.value))
     selectedKey.value = validOffers.value[0] ? availability.key(validOffers.value[0]) : ''
