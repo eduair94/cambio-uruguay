@@ -381,7 +381,10 @@
   display: grid;
   grid-row: span 2;
   grid-template-rows: subgrid;
-  row-gap: 0;
+  /* Vuetify's own stacked cell is a grid of two halves. */
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+  align-items: start;
 }
 
 .v-data-table__tr--mobile.cu-record > td.cu-cell-fact > .v-data-table__td-title {
@@ -628,7 +631,9 @@
      under the figure would break it. */
   .cu-mobile-cards.cu-stack-md
     tbody
-    tr:not(:has(.text-caption, .text-medium-emphasis, .cu-cell-note, small, .d-block)) {
+    tr:not(:has(.text-caption)):not(:has(.text-medium-emphasis)):not(:has(.cu-cell-note)):not(
+      :has(small)
+    ):not(:has(.d-block)) {
     align-items: flex-end;
   }
 
@@ -699,6 +704,10 @@
     line-height: 24px;
   }
 
+  .cu-mobile-cards.cu-stack-md tbody tr > td:first-child > .font-weight-medium {
+    font-weight: inherit;
+  }
+
   .cu-mobile-cards.cu-stack-md tbody td > .text-caption,
   .cu-mobile-cards.cu-stack-md tbody td > .cu-cell-note {
     display: block;
@@ -746,7 +755,9 @@
      under the figure would break it. */
   .cu-mobile-cards
     tbody
-    tr:not(:has(.text-caption, .text-medium-emphasis, .cu-cell-note, small, .d-block)) {
+    tr:not(:has(.text-caption)):not(:has(.text-medium-emphasis)):not(:has(.cu-cell-note)):not(
+      :has(small)
+    ):not(:has(.d-block)) {
     align-items: flex-end;
   }
 
@@ -815,6 +826,10 @@
     font-size: 1rem;
     font-weight: 700;
     line-height: 24px;
+  }
+
+  .cu-mobile-cards tbody tr > td:first-child > .font-weight-medium {
+    font-weight: inherit;
   }
 
   .cu-mobile-cards tbody td > .text-caption,
