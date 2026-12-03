@@ -9,6 +9,7 @@ import {
 import type { CarInsight } from './carInsight'
 import {
   CAR_COST_COVERS,
+  CAR_DEPARTMENTS,
   CAR_COST_DEFAULT,
   CAR_COST_DEFAULT_KM,
   CAR_COST_KM,
@@ -146,27 +147,8 @@ export const CAR_FUELS: readonly PublicCarFuel[] = [
 ]
 export const CAR_TRANSMISSIONS: readonly PublicCarTransmission[] = ['manual', 'automatica']
 export const CAR_SELLERS: readonly PublicCarSeller[] = ['dealer', 'private']
-export const CAR_DEPARTMENTS: readonly string[] = [
-  'Artigas',
-  'Canelones',
-  'Cerro Largo',
-  'Colonia',
-  'Durazno',
-  'Flores',
-  'Florida',
-  'Lavalleja',
-  'Maldonado',
-  'Montevideo',
-  'Paysandú',
-  'Río Negro',
-  'Rivera',
-  'Rocha',
-  'Salto',
-  'San José',
-  'Soriano',
-  'Tacuarembó',
-  'Treinta y Tres',
-]
+// Los departamentos viven en carOwnership.ts: el todo riesgo por zona los necesita y ese archivo no importa éste.
+export { CAR_DEPARTMENTS }
 
 export const CAR_FUEL_LABELS: Record<PublicCarFuel, string> = {
   nafta: 'Nafta',

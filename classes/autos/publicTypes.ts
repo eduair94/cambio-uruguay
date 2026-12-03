@@ -194,12 +194,22 @@ export interface PublicCarInsuranceBand {
   topSeller?: number;
   /** Con cuántos avisos del mismo combustible (híbrido o eléctrico) se ajustó la franja general. */
   fuel?: PublicCarInsuranceFuel;
+  /** Con cuántos avisos de la zona del aviso se ajustó el todo riesgo (sólo con el departamento conocido). */
+  zone?: PublicCarInsuranceZoneFactor;
 }
-/** Cuánto declaran los avisos de un combustible contra uno a nafta o diésel del mismo precio (1,05 = 5 % más). */
-export interface PublicCarInsuranceFuel {
+/** Cuánto declaran unos avisos contra la franja general del mismo precio (1,05 = 5 % más). */
+export interface PublicCarInsuranceFactor {
   factor: number;
   adverts: number;
   sellers: number;
+}
+/** Un combustible (híbrido o eléctrico) contra uno a nafta o diésel del mismo precio. */
+export type PublicCarInsuranceFuel = PublicCarInsuranceFactor;
+/** Las tres zonas del BSE: Montevideo, Canelones (área metropolitana) y el resto del país. */
+export type PublicCarInsuranceZone = "montevideo" | "canelones" | "interior";
+/** Los avisos de una zona contra la franja de todo el país, con la zona que es. */
+export interface PublicCarInsuranceZoneFactor extends PublicCarInsuranceFactor {
+  zone: PublicCarInsuranceZone;
 }
 /** Desde qué año y qué precio hay avisos que declaran un todo riesgo. */
 export interface PublicCarInsuranceFrom {
@@ -216,6 +226,8 @@ export interface PublicCarCostBase {
   insuranceTerceros: PublicCarInsuranceBand | null;
   /** Sólo los combustibles con muestra; sin la clave, vale la franja general. */
   insuranceFuel?: Partial<Record<"hibrido" | "electrico", PublicCarInsuranceFuel>>;
+  /** Todo riesgo por zona, sólo las zonas con muestra; sin la clave, vale la franja del país. Terceros no tiene. */
+  insuranceZone?: Partial<Record<PublicCarInsuranceZone, PublicCarInsuranceFactor>>;
   /** Más viejo o más barato que esto nadie declara un todo riesgo: no se ofrece. */
   insuranceFrom?: PublicCarInsuranceFrom | null;
   insuranceAdverts: number;

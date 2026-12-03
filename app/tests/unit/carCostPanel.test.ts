@@ -138,6 +138,23 @@ const costs = {
   },
 }
 
+/** Un aviso de Montevideo con el todo riesgo medido por zona (como lo arma `buildCarCosts`). */
+const zoned = {
+  ...costs,
+  insurance: {
+    terceros: null,
+    total: {
+      ...costs.insurance.total,
+      zone: { zone: 'montevideo' as const, factor: 1, adverts: 186, sellers: 78 },
+    },
+    zone: 'montevideo' as const,
+    zones: {
+      montevideo: { factor: 1, adverts: 186, sellers: 78 },
+      interior: { factor: 0.79, adverts: 34, sellers: 17 },
+    },
+  },
+}
+
 const answers: Array<() => Promise<unknown>> = []
 let requests = 0
 beforeEach(() => {
@@ -161,9 +178,9 @@ describe('el desglose que abre el costo de una tarjeta', () => {
   const open = vue.ref(true)
   const listed = vue.ref<carOwnershipUtils.CarCostPreference>({ cover: 'soa', km: 12_000 })
   const activator = document.createElement('button')
-  const panel = () =>
+  const panel = (over: Attrs = {}) =>
     mount(CostPanel, () => ({
-      car: car as unknown as PublicCarListing,
+      car: { ...car, ...over } as unknown as PublicCarListing,
       preference: listed.value,
       adjustable: true,
       activator,
@@ -266,22 +283,108 @@ describe('el desglose que abre el costo de una tarjeta', () => {
   })
 })
 
+describe('dónde va a estar el auto', () => {
+  const CostPanel = load('cars/CostPanel.vue')
+  const car = {
+    key: 'ml-a',
+    brand: 'Fiat',
+    model: 'Uno',
+    year: 2019,
+    ownership: {
+      patente: { annualUyu: 20_000, basis: 'price', adverts: null, sellers: null },
+      monthly: { total12: 99_999 },
+    },
+  }
+  const panel = () =>
+    mount(CostPanel, () => ({
+      car: car as unknown as PublicCarListing,
+      preference: { cover: 'total', km: 12_000 },
+      adjustable: true,
+      modelValue: true,
+    }))
+  const voluntary = () =>
+    (received.VehiclesCostTable!.items as Array<{ id: string; annualUyu: number }>).find(
+      item => item.id === 'voluntario'
+    )
+  const total = (host: HTMLElement) =>
+    host.querySelector('[data-testid="car-cost-panel-total"]')?.textContent ?? ''
+
+  it('arranca en la zona del aviso con la cifra de la lista; otra zona cambia sólo el todo riesgo', async () => {
+    answers.push(() => Promise.resolve({ costs: zoned }))
+    const host = await panel()
+    expect(received.VehiclesCoverPicker).toMatchObject({ zone: 'montevideo' })
+    expect((received.VehiclesCoverPicker!.zones as unknown[]).length).toBe(3)
+    expect(voluntary()?.annualUyu).toBe(42_000)
+    expect(total(host)).toContain('$ 99.999')
+    const before = (received.VehiclesCostTable!.items as Array<{ id: string }>).filter(
+      item => item.id !== 'voluntario'
+    )
+    await send('VehiclesCoverPicker', 'onUpdate:zone', 'interior')
+    expect(voluntary()?.annualUyu).toBe(33_200)
+    expect(total(host)).not.toContain('99.999')
+    expect(
+      (received.VehiclesCostTable!.items as Array<{ id: string }>).filter(
+        item => item.id !== 'voluntario'
+      )
+    ).toEqual(before)
+    host.querySelector<HTMLElement>('[data-testid="car-cost-detail"]')!.click()
+    expect(preference.value).toEqual({ cover: 'total', km: 12_000, zone: 'interior' })
+  })
+
+  it('sigue la zona que la persona eligió en otro aviso', async () => {
+    preference.value = { cover: 'total', km: 12_000, zone: 'interior' }
+    answers.push(() => Promise.resolve({ costs: zoned }))
+    await panel()
+    expect(received.VehiclesCoverPicker).toMatchObject({ zone: 'interior' })
+    expect(voluntary()?.annualUyu).toBe(33_200)
+  })
+
+  it('los filtros del directorio no borran la zona', () => {
+    const source = readFileSync(
+      join(__dirname, '..', '..', 'pages', 'autos-usados-uruguay', 'index.vue'),
+      'utf8'
+    )
+    expect(source).toMatch(/const zone = costPreference\.value\?\.zone/)
+    expect(source).toContain('costPreference.value = { ...next, ...(zone && { zone }) }')
+  })
+})
+
 describe('el desglose de la ficha y del tasador', () => {
   const CostBreakdown = load('vehicles/CostBreakdown.vue')
   let asked: VehicleCostOptions | null = null
-  const breakdown = (choice?: CarCostChoice) =>
+  const breakdown = (choice?: CarCostChoice, source: typeof costs = costs) =>
     mount(CostBreakdown, () => ({
       vehicle: 'auto',
       build: (options: VehicleCostOptions) => {
         asked = options
-        return vehicleCosts.carCostItems(costs, options)
+        return vehicleCosts.carCostItems(source, options)
       },
       defaultKmYear: 12_000,
       priceLabel: 'el precio del aviso',
       priceText: 'US$ 12.000',
-      covers: vehicleCosts.carCoverOptions(costs),
+      insurance: vehicleCosts.carInsuranceChoices(source),
       preference: choice,
     }))
+
+  it('la zona arranca en la del aviso o en la que eligió la persona, y la elige ella', async () => {
+    await breakdown({ cover: 'total', km: 12_000 }, zoned)
+    expect(asked).toMatchObject({ cover: 'total', zone: 'montevideo' })
+    const totalOption = () =>
+      (received.VehiclesCoverPicker!.options as Array<{ value: string; price: string }>).find(
+        option => option.value === 'total'
+      )?.price
+    expect(totalOption()).toBe('+ $ 3.500 por mes')
+    await send('VehiclesCoverPicker', 'onUpdate:zone', 'interior')
+    expect(asked!.zone).toBe('interior')
+    expect(totalOption()).toBe('+ $ 2.767 por mes')
+    app?.unmount()
+    await breakdown({ cover: 'total', km: 12_000, zone: 'interior' }, zoned)
+    expect(asked!.zone).toBe('interior')
+    app?.unmount()
+    await breakdown({ cover: 'total', km: 12_000 })
+    expect(asked!.zone).toBeNull()
+    expect(received.VehiclesCoverPicker!.zones).toEqual([])
+  })
 
   it('una entrada directa abre con el SOA y 12.000 km', async () => {
     await breakdown()
@@ -311,6 +414,25 @@ describe('el desglose de la ficha y del tasador', () => {
     await send('VehiclesCoverPicker', 'onUpdate:own', '3.845.000')
     expect(asked!.ownInsuranceUyu).toBe(0)
     expect(host.textContent).toContain('Sin seguro voluntario')
+  })
+})
+
+describe('la pregunta de la zona', () => {
+  const picker = (cover: string, source: typeof costs) =>
+    mount(load('vehicles/CoverPicker.vue'), () => ({
+      cover,
+      own: '',
+      zone: 'montevideo',
+      options: vehicleCosts.carCoverOptions(source),
+      zones: vehicleCosts.carInsuranceChoices(source).zones,
+    }))
+  it('sólo con todo riesgo y sólo si alguna zona cambia la cifra', async () => {
+    expect((await picker('total', zoned)).textContent).toContain('¿Dónde vas a tener el auto?')
+    expect(received.VBtnToggle).toMatchObject({ modelValue: 'montevideo' })
+    app?.unmount()
+    expect((await picker('terceros', zoned)).textContent).not.toContain('¿Dónde')
+    app?.unmount()
+    expect((await picker('total', costs)).textContent).not.toContain('¿Dónde')
   })
 })
 

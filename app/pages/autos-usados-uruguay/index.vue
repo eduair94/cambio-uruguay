@@ -329,7 +329,9 @@ onMounted(() => {
   watch(
     costs,
     next => {
-      costPreference.value = next
+      // La zona es de la persona, no de la lista: los filtros no la borran.
+      const zone = costPreference.value?.zone
+      costPreference.value = { ...next, ...(zone && { zone }) }
     },
     { immediate: true }
   )
