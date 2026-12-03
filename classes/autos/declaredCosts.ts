@@ -11,9 +11,13 @@
 //
 // SEGURO. Muy pocos avisos lo dicen y casi nunca con qué cobertura. Sirve para un rango por precio
 // del auto, nunca para una cifra por modelo (`insuranceBands`).
+import { CAR_DEPARTMENTS, fold } from "./normalize";
 import { quantile, weightedQuantile } from "./stats";
 import type { CarFuel } from "./types";
-import type { PublicCarCostBase, PublicCarInsuranceBand, PublicCarInsuranceFrom, PublicCarPatente, PublicCarPatenteYear } from "./publicTypes";
+import type {
+  PublicCarCostBase, PublicCarInsuranceBand, PublicCarInsuranceFactor, PublicCarInsuranceFrom, PublicCarInsuranceZone, PublicCarPatente,
+  PublicCarPatenteYear,
+} from "./publicTypes";
 
 /** Espejo de `PATENTE_2026` (app/utils/carAdvisorFigures.ts); lo vigila app/tests/unit/carOwnershipParity.test.ts. */
 export const PATENTE_RULES = {
@@ -72,10 +76,11 @@ export interface DeclaredInsurance {
 }
 
 /**
- * Sube cuando cambia cómo se lee el seguro: una fila de `carcostclaims` leída con otra versión no entra en
- * los rangos, y la corrida vuelve a leer los avisos retirados (sync_autos.ts).
+ * Sube cuando cambia cómo se lee el seguro o lo que guarda cada fila: una fila de `carcostclaims` leída con otra
+ * versión no entra en los rangos, y la corrida vuelve a leer los avisos retirados (sync_autos.ts). La 4 lee igual
+ * que la 3 y suma el departamento del aviso, que hace falta para el todo riesgo por zona.
  */
-export const INSURANCE_READER_VERSION = 3;
+export const INSURANCE_READER_VERSION = 4;
 
 const insuranceAmount = (text: string): number | null => {
   const value = amountOf(text);
@@ -193,6 +198,8 @@ export interface CarCostClaim {
   reader?: number;
   /** Para no contar dos veces la misma plantilla de una automotora. */
   seller: string;
+  /** El departamento del aviso, para el todo riesgo por zona; null si no se sabe. */
+  department?: string | null;
   priceUsd: number;
   readAt: string;
   patenteUyu: number | null;
@@ -200,7 +207,9 @@ export interface CarCostClaim {
 }
 
 export function costClaimOf(
-  listing: { key: string; marketSlug: string; year: number; fuel: CarFuel | null; sellerId: string | null; priceUsd: number },
+  listing: {
+    key: string; marketSlug: string; year: number; fuel: CarFuel | null; sellerId: string | null; priceUsd: number; department?: string | null;
+  },
   description: string | null | undefined,
   readAt: string | null | undefined,
   insuranceFuel: CarFuel | null = listing.fuel,
@@ -217,6 +226,7 @@ export function costClaimOf(
     fuel: insuranceFuel,
     reader: INSURANCE_READER_VERSION,
     seller: listing.sellerId ?? listing.key,
+    department: listing.department ?? null,
     priceUsd: listing.priceUsd,
     readAt,
     patenteUyu,
@@ -334,8 +344,22 @@ export function buildPatenteIndex(claims: readonly CarCostClaim[]): PatenteIndex
 export const INSURANCE_BAND_EDGES = [9_000, 13_000, 18_000, 25_000, 35_000, null] as const;
 /** Con menos vendedores distintos la mediana salta con cada aviso (la de US$ 25.000 a 35.000, con 9, de 42 a 49 mil). */
 const MIN_BAND = { adverts: 15, sellers: 10 } as const;
-/** Para comparar un combustible con los de nafta y diésel del mismo precio hacen falta avisos y vendedores distintos. */
+/** Para comparar un combustible o una zona con la franja del mismo precio hacen falta avisos y vendedores distintos. */
 export const INSURANCE_FUEL_MIN = { adverts: 15, sellers: 5 } as const;
+
+/** Las zonas del BSE, en el orden en que se muestran. */
+export const INSURANCE_ZONES: readonly PublicCarInsuranceZone[] = ["montevideo", "canelones", "interior"];
+
+/**
+ * La zona del BSE de un departamento: Montevideo, Canelones o el resto del país, Maldonado incluido (con 38 avisos de
+ * 10 vendedores no alcanza para una zona propia). Lo que no es un departamento no tiene zona. Espejo de
+ * `carInsuranceZoneOf` (app/utils/carOwnership.ts).
+ */
+export function insuranceZoneOf(department: string | null | undefined): PublicCarInsuranceZone | null {
+  const name = CAR_DEPARTMENTS.find(item => fold(item) === fold(String(department ?? "")).trim());
+  if (!name) return null;
+  return name === "Montevideo" ? "montevideo" : name === "Canelones" ? "canelones" : "interior";
+}
 
 type InsuranceClaim = CarCostClaim & { insurance: DeclaredInsurance };
 type TotalClaim = InsuranceClaim & { insurance: { total: number } };
@@ -380,27 +404,46 @@ function totalBands(claims: readonly TotalClaim[]): PublicCarInsuranceBand[] {
 }
 
 /**
- * Cuánto declaran los híbridos y los eléctricos contra un auto a nafta o diésel del MISMO precio: cada aviso
- * sobre la mediana de su franja (1,05 = 5 % más), una sola cifra por vendedor. Es la respuesta uruguaya a «el
- * híbrido paga más». Con menos avisos que `INSURANCE_FUEL_MIN` no hay factor; y si el intervalo de la mediana
- * (90 %) contiene al 1, la diferencia no se distingue de cero y el factor es 1.
+ * Cuánto declaran unos avisos contra la franja de su MISMO precio: cada aviso sobre la mediana de su franja (1,05 =
+ * 5 % más), una sola cifra por vendedor. Con menos avisos que `INSURANCE_FUEL_MIN` no hay factor; y si el intervalo
+ * de la mediana (90 %) contiene al 1, la diferencia no se distingue de cero y el factor es 1.
  */
+function relativeFactor(claims: readonly TotalClaim[], bands: readonly PublicCarInsuranceBand[]): PublicCarInsuranceFactor | null {
+  const bySeller = new Map<string, number[]>();
+  let adverts = 0;
+  for (const claim of claims) {
+    const band = bands.find(item => item.maxUsd === null || claim.priceUsd < item.maxUsd);
+    if (!band) continue;
+    adverts += 1;
+    push(bySeller, claim.seller, claim.insurance.total / band.median);
+  }
+  if (adverts < INSURANCE_FUEL_MIN.adverts || bySeller.size < INSURANCE_FUEL_MIN.sellers) return null;
+  const ratios = [...bySeller.values()].map(median).sort((x, y) => x - y);
+  const tail = Math.max(0, Math.floor((ratios.length - 1.64 * Math.sqrt(ratios.length)) / 2));
+  const same = ratios[tail]! <= 1 && ratios[ratios.length - 1 - tail]! >= 1;
+  return { factor: same ? 1 : Math.round(median(ratios) * 100) / 100, adverts, sellers: bySeller.size };
+}
+
+/** Los híbridos y los eléctricos contra uno a nafta o diésel del mismo precio: la respuesta uruguaya a «el híbrido paga más». */
 function fuelFactors(claims: readonly TotalClaim[], bands: readonly PublicCarInsuranceBand[]): PublicCarCostBase["insuranceFuel"] {
   const factors: NonNullable<PublicCarCostBase["insuranceFuel"]> = {};
   for (const fuel of ["hibrido", "electrico"] as const) {
-    const bySeller = new Map<string, number[]>();
-    let adverts = 0;
-    for (const claim of claims) {
-      const band = claim.fuel === fuel && bands.find(item => item.maxUsd === null || claim.priceUsd < item.maxUsd);
-      if (!band) continue;
-      adverts += 1;
-      push(bySeller, claim.seller, claim.insurance.total / band.median);
-    }
-    if (adverts < INSURANCE_FUEL_MIN.adverts || bySeller.size < INSURANCE_FUEL_MIN.sellers) continue;
-    const ratios = [...bySeller.values()].map(median).sort((x, y) => x - y);
-    const tail = Math.max(0, Math.floor((ratios.length - 1.64 * Math.sqrt(ratios.length)) / 2));
-    const same = ratios[tail]! <= 1 && ratios[ratios.length - 1 - tail]! >= 1;
-    factors[fuel] = { factor: same ? 1 : Math.round(median(ratios) * 100) / 100, adverts, sellers: bySeller.size };
+    const factor = relativeFactor(claims.filter(claim => claim.fuel === fuel), bands);
+    if (factor) factors[fuel] = factor;
+  }
+  return factors;
+}
+
+/**
+ * El todo riesgo de cada zona contra la franja de todo el país, sólo con los de combustión: el factor del combustible
+ * se multiplica aparte. Medido el 2026-12-03 sobre los avisos: Montevideo 1,04, Canelones 0,89, Maldonado 0,76 y el
+ * resto 0,62; el BSE dice lo mismo (Canelones 8 % más barato que Montevideo, el interior un tercio).
+ */
+function zoneFactors(claims: readonly TotalClaim[], bands: readonly PublicCarInsuranceBand[]): PublicCarCostBase["insuranceZone"] {
+  const factors: NonNullable<PublicCarCostBase["insuranceZone"]> = {};
+  for (const zone of INSURANCE_ZONES) {
+    const factor = relativeFactor(claims.filter(claim => insuranceZoneOf(claim.department) === zone), bands);
+    if (factor) factors[zone] = factor;
   }
   return factors;
 }
@@ -423,7 +466,7 @@ const isFacebook = (claim: CarCostClaim): boolean => claim.key.startsWith("fb-")
 /** Los rangos de seguro que declaran los avisos. Una franja con menos de 15 avisos se une a la siguiente. */
 export function insuranceBands(
   claims: readonly CarCostClaim[],
-): Pick<PublicCarCostBase, "insuranceTotal" | "insuranceTerceros" | "insuranceFuel" | "insuranceFrom" | "insuranceAdverts"> {
+): Pick<PublicCarCostBase, "insuranceTotal" | "insuranceTerceros" | "insuranceFuel" | "insuranceZone" | "insuranceFrom" | "insuranceAdverts"> {
   const figures = ({ year, insurance }: InsuranceClaim): string => [year, insurance.total, insurance.terceros].join("|");
   const usable = claims.filter((claim): claim is InsuranceClaim =>
     !!claim.insurance && claim.reader === INSURANCE_READER_VERSION && claim.priceUsd >= 1_000);
@@ -438,12 +481,15 @@ export function insuranceBands(
   const unique = once.filter(claim => !isFacebook(claim) || !elsewhere.has(sameCar(claim)));
   const totals = unique.filter((claim): claim is TotalClaim => claim.insurance.total !== null);
   // La base es la de combustión: mezclados, los eléctricos bajarían la franja con que se los compara.
-  const bands = totalBands(totals.filter(claim => claim.fuel !== "hibrido" && claim.fuel !== "electrico"));
+  const combustion = totals.filter(claim => claim.fuel !== "hibrido" && claim.fuel !== "electrico");
+  const bands = totalBands(combustion);
   const terceros = unique.filter(claim => claim.insurance.terceros !== null);
   return {
     insuranceTotal: bands,
+    // Terceros queda con la cifra del país: no se parte por zona.
     insuranceTerceros: terceros.length >= MIN_BAND.adverts ? bandOf(terceros, "terceros", null) : null,
     insuranceFuel: fuelFactors(totals, bands),
+    insuranceZone: zoneFactors(combustion, bands),
     insuranceFrom: coverageFrom(totals),
     insuranceAdverts: unique.length,
   };

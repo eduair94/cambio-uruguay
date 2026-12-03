@@ -337,7 +337,7 @@ async function main(): Promise<void> {
   const claims = await costClaims(listings, enrich, now, dryRun);
   const patente = buildPatenteIndex(claims);
   const costBase = buildCarCostBase(claims, patente);
-  console.log(`[autos] costos declarados: ${claims.length} avisos; patente de ${patente.adverts} (${patente.sellers} vendedores, factor ${patente.factor}); seguro de ${costBase.insuranceAdverts}, por combustible ${JSON.stringify(costBase.insuranceFuel)}`);
+  console.log(`[autos] costos declarados: ${claims.length} avisos; patente de ${patente.adverts} (${patente.sellers} vendedores, factor ${patente.factor}); seguro de ${costBase.insuranceAdverts}, por combustible ${JSON.stringify(costBase.insuranceFuel)}, por zona ${JSON.stringify(costBase.insuranceZone)}`);
   const markets = buildMarketSnapshots(listings, { now, generatedAt, freshDays: CAR_CATALOG_FRESH_DAYS, guide, patente });
   // Los que están baratos CON motivo declarado: otro tablero, otra cohorte (la limpia) y ninguna
   // pretensión de que sean oportunidades. Ver classes/autos/riskAnalyze.ts.

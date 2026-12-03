@@ -258,7 +258,7 @@
             "
             :price-text="formatCarUsd(appraisal.subject.priceUsd)"
             :energy-unit="appraisal.insight.costs.fuel === 'electrico' ? 'kWh' : 'L'"
-            :covers="costCovers"
+            :insurance="costInsurance"
             class="valuation-panel mt-6"
           />
 
@@ -389,7 +389,7 @@ import { PATENTE_CALCULATOR_PATH } from '~/utils/patenteCalculator'
 import { VALUATION_COMPARISON_PATH } from '~/utils/valuationComparison'
 import {
   carCostItems,
-  carCoverOptions,
+  carInsuranceChoices,
   VEHICLE_COST_DEFAULT_KM,
   type VehicleCostOptions,
 } from '~/utils/vehicleCosts'
@@ -559,8 +559,8 @@ const automaticNote = computed(() => {
 // servidor. La `key` reinicia el bloque cuando cambia el auto, no cuando cambian los km.
 const buildCosts = (options: VehicleCostOptions) =>
   appraisal.value?.insight?.costs ? carCostItems(appraisal.value.insight.costs, options) : []
-const costCovers = computed(() =>
-  appraisal.value?.insight?.costs ? carCoverOptions(appraisal.value.insight.costs) : []
+const costInsurance = computed(() =>
+  appraisal.value?.insight?.costs ? carInsuranceChoices(appraisal.value.insight.costs) : undefined
 )
 const costKey = computed(() =>
   appraisal.value

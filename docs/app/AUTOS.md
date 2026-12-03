@@ -1039,6 +1039,22 @@ si lo dice su título, si el modelo se vende mayormente eléctrico o si es la et
 (`insuranceFuelOf`): en Facebook hay automotoras que marcan «eléctrico» en un Compass 2014. El aviso del directorio al
 filtrar híbridos se arma con el dato vivo (`insuranceFuel` en `/api/cars`); la corrida lo imprime como «por combustible».
 
+**El todo riesgo por zona, también de acá** (`insuranceZone`, 2026-12-03). Tres zonas como el BSE: Montevideo,
+Canelones y el resto del país (Maldonado con el resto: 38 avisos de 10 vendedores no alcanzan para una zona propia).
+Misma cuenta que el combustible: cada aviso de combustión sobre la mediana de su franja del país, una cifra por
+vendedor, 15 avisos y 5 vendedores, factor 1 si el intervalo contiene al 1. Con el código real sobre las filas de ese
+día: Montevideo 186 avisos de 78 vendedores (1,04, intervalo 1,00–1,13 → 1), Canelones 79 de 24 (0,905, intervalo
+0,84–1,00 → 1) y el resto del país 34 de 17 (**0,79**, intervalo 0,62–0,97). Coincide con lo que publica el BSE (El
+País, 2024: Canelones 8 % más barato que Montevideo, el interior un tercio); Canelones toca el 1 por un vendedor que
+declara justo la mediana. La fila de `carcostclaims` guarda el departamento del aviso (el retirado, el de
+`doc.listing`): por eso el lector pasó a la versión 4 y la corrida relee una vez los retirados. La zona del aviso se
+multiplica con su combustible en `insuranceBandFor` y en su espejo `carInsuranceBand`, así que las cifras mensuales del
+catálogo son las de la zona del aviso; sin departamento, la del país. **Terceros no se parte**: es la cifra del país y la
+nota lo dice. En el desglose (ficha, tasador y panel de la tarjeta, `carInsuranceChoices`) «¿Dónde vas a tener el
+auto?» aparece con todo riesgo y si alguna zona cambia la cifra; arranca en la zona del aviso, reescala sólo ese
+renglón (factor elegido ÷ factor del aviso, `carTotalForZone`), dice de cuántos avisos de la zona sale y viaja a la
+ficha en `useCarCostPreference`. Las tarjetas no cambian.
+
 **El costo mensual se precalcula** (`classes/autos/ownership.ts`): nueve cifras por aviso, tres kilometrajes
 (8.000, 12.000 y 20.000) por tres coberturas, en `carcatalog.ownership.monthly`. Es `carOwnershipCosts` del
 app corrida en el backend; `app/tests/unit/carOwnershipParity.test.ts` corre las dos sobre los mismos autos.

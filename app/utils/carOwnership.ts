@@ -9,7 +9,9 @@ import type {
   PublicCarCover,
   PublicCarFuel,
   PublicCarInsuranceBand,
+  PublicCarInsuranceFactor,
   PublicCarInsuranceFuel,
+  PublicCarInsuranceZone,
   PublicCarMarketSnapshot,
   PublicCarMonthlyKey,
   PublicCarOwnership,
@@ -116,9 +118,65 @@ export function carPatenteFromMarket(
     : null
 }
 
-type InsuredCar = { priceUsd: number; year: number }
+/** Los 19 departamentos, como los escribe el catálogo. */
+export const CAR_DEPARTMENTS: readonly string[] = [
+  'Artigas',
+  'Canelones',
+  'Cerro Largo',
+  'Colonia',
+  'Durazno',
+  'Flores',
+  'Florida',
+  'Lavalleja',
+  'Maldonado',
+  'Montevideo',
+  'Paysandú',
+  'Río Negro',
+  'Rivera',
+  'Rocha',
+  'Salto',
+  'San José',
+  'Soriano',
+  'Tacuarembó',
+  'Treinta y Tres',
+]
 
-/** La franja de todo riesgo de un auto, ajustada a su combustible si hay muestra (espejo de `insuranceBandFor`). */
+/** Las zonas del BSE, en el orden en que se ofrecen. */
+export const CAR_INSURANCE_ZONES: readonly PublicCarInsuranceZone[] = [
+  'montevideo',
+  'canelones',
+  'interior',
+]
+export const CAR_INSURANCE_ZONE_LABELS: Record<PublicCarInsuranceZone, string> = {
+  montevideo: 'Montevideo',
+  canelones: 'Canelones',
+  interior: 'Resto del país',
+}
+
+const fold = (text: string): string =>
+  text
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+
+/**
+ * La zona del BSE de un departamento: Montevideo, Canelones o el resto del país (Maldonado incluido). Lo que no
+ * es un departamento no tiene zona. Espejo de `insuranceZoneOf` (classes/autos/declaredCosts.ts).
+ */
+export function carInsuranceZoneOf(
+  department: string | null | undefined
+): PublicCarInsuranceZone | null {
+  const name = CAR_DEPARTMENTS.find(item => fold(item) === fold(String(department ?? '')).trim())
+  if (!name) return null
+  return name === 'Montevideo' ? 'montevideo' : name === 'Canelones' ? 'canelones' : 'interior'
+}
+
+type InsuredCar = { priceUsd: number; year: number; department?: string | null }
+
+/**
+ * La franja de todo riesgo de un auto, ajustada a su combustible y a la zona de su departamento si hay muestra (los
+ * dos factores se multiplican). Sin departamento vale la franja del país. Espejo de `insuranceBandFor`.
+ */
 export function carInsuranceBand(
   costs: PublicCarCostBase | null | undefined,
   car: InsuredCar,
@@ -129,27 +187,40 @@ export function carInsuranceBand(
   const band = costs.insuranceTotal.find(item => item.maxUsd === null || car.priceUsd < item.maxUsd)
   if (!band) return null
   const own = fuel === 'hibrido' || fuel === 'electrico' ? costs.insuranceFuel?.[fuel] : undefined
-  if (!own) return band
-  const scaled = (value: number): number => Math.round((value * own.factor) / 100) * 100
+  const zone = carInsuranceZoneOf(car.department)
+  const place = zone ? costs.insuranceZone?.[zone] : undefined
+  if (!own && !place) return band
+  const factor = (own?.factor ?? 1) * (place?.factor ?? 1)
+  const scaled = (value: number): number => Math.round((value * factor) / 100) * 100
   return {
     ...band,
     p25: scaled(band.p25),
     median: scaled(band.median),
     p75: scaled(band.p75),
-    fuel: own,
+    ...(own && { fuel: own }),
+    ...(zone && place && { zone: { zone, ...place } }),
   }
 }
 
 /** «18 avisos uruguayos de híbridos, de 8 vendedores, declaran más o menos lo mismo». */
-export function carInsuranceFuelClaim(
-  own: PublicCarInsuranceFuel,
-  fuel: 'hibrido' | 'electrico'
-): string {
+const carInsuranceFactorClaim = (own: PublicCarInsuranceFactor, whose: string): string => {
   const gap = Math.round(Math.abs(own.factor - 1) * 100)
-  return `${own.adverts} avisos uruguayos de ${fuel === 'electrico' ? 'eléctricos' : 'híbridos'}, de ${own.sellers} vendedores, declaran ${
+  return `${own.adverts} avisos uruguayos ${whose}, de ${own.sellers} vendedores, declaran ${
     gap ? `${gap} % ${own.factor > 1 ? 'más' : 'menos'}` : 'más o menos lo mismo'
   }`
 }
+
+export const carInsuranceFuelClaim = (
+  own: PublicCarInsuranceFuel,
+  fuel: 'hibrido' | 'electrico'
+): string => carInsuranceFactorClaim(own, `de ${fuel === 'electrico' ? 'eléctricos' : 'híbridos'}`)
+
+/** «En Canelones, 79 avisos uruguayos de la zona, de 24 vendedores, declaran más o menos lo mismo que el promedio del país.» */
+export const carInsuranceZoneClaim = (
+  own: PublicCarInsuranceFactor,
+  zone: PublicCarInsuranceZone
+): string =>
+  `${zone === 'interior' ? 'En el resto del país' : `En ${CAR_INSURANCE_ZONE_LABELS[zone]}`}, ${carInsuranceFactorClaim(own, 'de la zona')} que el promedio del país.`
 
 /** Lo mismo como frase suelta, para un auto; null si su combustible no tiene muestra. */
 export function carInsuranceFuelNote(

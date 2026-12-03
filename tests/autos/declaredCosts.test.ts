@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  buildPatenteIndex, costClaimOf, INSURANCE_READER_VERSION, insuranceBands, PATENTE_DEFAULT_FACTOR, patenteFormulaUyu, readDeclaredInsurance, readDeclaredPatente,
+  buildPatenteIndex, costClaimOf, INSURANCE_READER_VERSION, insuranceBands, insuranceZoneOf, PATENTE_DEFAULT_FACTOR, patenteFormulaUyu, readDeclaredInsurance, readDeclaredPatente,
   type CarCostClaim,
 } from "../../classes/autos/declaredCosts";
 
@@ -168,7 +168,7 @@ describe("insuranceBands", () => {
   });
   it("sin avisos no inventa un rango", () => {
     expect(insuranceBands([])).toEqual({
-      insuranceTotal: [], insuranceTerceros: null, insuranceFuel: {}, insuranceFrom: null, insuranceAdverts: 0,
+      insuranceTotal: [], insuranceTerceros: null, insuranceFuel: {}, insuranceZone: {}, insuranceFrom: null, insuranceAdverts: 0,
     });
   });
   const group = (fuel: "hibrido" | "electrico", totals: number[], sellers = totals.length) => totals.map((total, index) => claim({
@@ -214,11 +214,48 @@ describe("insuranceBands", () => {
     expect(insuranceBands([...base, ...group("hibrido", spread(28_000, 36_000, 14))]).insuranceFuel).toEqual({});
     expect(insuranceBands([...base, ...group("hibrido", spread(28_000, 36_000), 4)]).insuranceFuel).toEqual({});
   });
+  const zoneGroup = (department: string | null, totals: number[], sellers = totals.length, fuel: "nafta" | "hibrido" = "nafta") =>
+    totals.map((total, index) => claim({
+      key: `ml-${department}-${fuel}-${index}`, seller: `${department}-${index % sellers}`, year: 2005 + index, priceUsd: 11_000, fuel, department,
+      patenteUyu: null, insurance: { terceros: null, total },
+    }));
+  it("el todo riesgo de cada zona contra la franja del país: sólo ajusta una diferencia clara", () => {
+    const result = insuranceBands([
+      ...many(20, 11_000, 39_000).map(item => ({ ...item, department: "Montevideo" })),
+      ...zoneGroup("Canelones", spread(34_000, 44_000)),
+      ...zoneGroup("Rocha", spread(22_000, 28_000, 8)),
+      ...zoneGroup("Maldonado", spread(23_000, 29_000, 8)),
+    ]);
+    expect(result.insuranceTotal[0]).toMatchObject({ adverts: 52, sellers: 52, median: 39_150 });
+    expect(result.insuranceZone).toEqual({
+      montevideo: { factor: 1.02, adverts: 20, sellers: 20 },
+      canelones: { factor: 1, adverts: 16, sellers: 16 },
+      interior: { factor: 0.65, adverts: 16, sellers: 16 },
+    });
+  });
+  it("una zona con pocos avisos o vendedores, un departamento desconocido o un híbrido no entran en la zona", () => {
+    const base = many(20, 11_000, 39_000);
+    const low = spread(22_000, 28_000);
+    expect(insuranceBands([...base, ...zoneGroup("Salto", spread(22_000, 28_000, 14))]).insuranceZone).toEqual({});
+    expect(insuranceBands([...base, ...zoneGroup("Salto", low, 4)]).insuranceZone).toEqual({});
+    expect(insuranceBands([...base, ...zoneGroup(null, low)]).insuranceZone).toEqual({});
+    expect(insuranceBands([...base, ...zoneGroup("Buenos Aires", low)]).insuranceZone).toEqual({});
+    expect(insuranceBands([...base, ...zoneGroup("Salto", low, 16, "hibrido")]).insuranceZone).toEqual({});
+  });
   it("una fila leída con otro lector no cuenta, y el mismo auto con dos modelos cuenta una vez", () => {
     expect(insuranceBands(many(20, 11_000, 39_000).map(item => ({ ...item, reader: undefined }))).insuranceAdverts).toBe(0);
     const twice = [claim({ key: "a", marketSlug: "peugeot-308", insurance: { terceros: null, total: 53_000 } }),
       claim({ key: "b", marketSlug: "peugeot-308-hybrid", insurance: { terceros: null, total: 53_000 } })];
     expect(insuranceBands(twice).insuranceAdverts).toBe(1);
+  });
+});
+
+describe("insuranceZoneOf", () => {
+  it("las tres zonas del BSE: Montevideo, Canelones y el resto del país", () => {
+    expect(insuranceZoneOf("Montevideo")).toBe("montevideo");
+    expect(insuranceZoneOf("canelones")).toBe("canelones");
+    for (const department of ["Maldonado", "Paysandú", "Paysandu", "Treinta y Tres", "San José"]) expect(insuranceZoneOf(department)).toBe("interior");
+    for (const department of [null, undefined, "", "Buenos Aires", "Ciudad de la Costa"]) expect(insuranceZoneOf(department)).toBeNull();
   });
 });
 
@@ -228,6 +265,10 @@ describe("costClaimOf", () => {
     expect(costClaimOf(listing, "Muy buen estado", "2026-12-01")).toBeNull();
     expect(costClaimOf(listing, null, "2026-12-01")).toBeNull();
     expect(costClaimOf(listing, "Seguro: 30.000", "2026-12-01")).toMatchObject({ seller: "ml-1", patenteUyu: null, insurance: { total: 30_000 } });
+  });
+  it("guarda el departamento del aviso, para el todo riesgo por zona", () => {
+    expect(costClaimOf({ ...listing, department: "Canelones" }, "Seguro: 30.000", "2026-12-01")).toMatchObject({ department: "Canelones" });
+    expect(costClaimOf(listing, "Seguro: 30.000", "2026-12-01")).toMatchObject({ department: null });
   });
   it("un combustible dudoso queda en null, no vuelve a la etiqueta del aviso", () => {
     expect(costClaimOf({ ...listing, fuel: "electrico" }, "Seguro: 30.000", "2026-12-01", null)).toMatchObject({ electric: true, fuel: null });

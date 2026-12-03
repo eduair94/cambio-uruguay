@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import {
   buildPatenteIndex,
+  INSURANCE_ZONES,
+  insuranceZoneOf,
   PATENTE_DEFAULT_FACTOR,
   PATENTE_RULES,
   patenteFormulaUyu,
@@ -8,6 +10,7 @@ import {
 import {
   createOwnership,
   fuelFallbackOf,
+  insuranceBandFor,
   OWNERSHIP_FIGURES,
   OWNERSHIP_KM,
 } from '../../../classes/autos/ownership'
@@ -18,7 +21,15 @@ import {
   estimatePatenteUyu,
   PATENTE_2026,
 } from '../../utils/carAdvisorFigures'
-import { CAR_COST_KM, CAR_PATENTE_DEFAULT_FACTOR, carInsuranceBand } from '../../utils/carOwnership'
+import {
+  CAR_COST_KM,
+  CAR_DEPARTMENTS,
+  CAR_INSURANCE_ZONES,
+  CAR_PATENTE_DEFAULT_FACTOR,
+  carInsuranceBand,
+  carInsuranceZoneOf,
+} from '../../utils/carOwnership'
+import { CAR_DEPARTMENTS as BACKEND_DEPARTMENTS } from '../../../classes/autos/normalize'
 import type {
   PublicCarAdvisorModel,
   PublicCarAdvisorSnapshot,
@@ -47,6 +58,10 @@ const costs = {
   insuranceTotal: [{ maxUsd: null, p25: 30_000, median: 35_000, p75: 40_000, adverts: 60 }],
   insuranceTerceros: { maxUsd: null, p25: 16_000, median: 17_000, p75: 18_000, adverts: 52 },
   insuranceFuel: { electrico: { factor: 0.89, adverts: 21, sellers: 9 } },
+  insuranceZone: {
+    canelones: { factor: 1, adverts: 79, sellers: 24 },
+    interior: { factor: 0.79, adverts: 34, sellers: 17 },
+  },
   insuranceFrom: { year: 1999, priceUsd: 2_400 },
   insuranceAdverts: 100,
 }
@@ -122,6 +137,13 @@ describe('el costo de tenerlo, backend y app', () => {
     ['modelo viejo', { year: 1988, priceUsd: 2_500 }],
     ['del año más viejo con todo riesgo', { year: 1999, priceUsd: 5_000 }],
     ['más barato que cualquier seguro declarado', { year: 2012, priceUsd: 300 }],
+    ['del interior: el todo riesgo de su zona', { department: 'Rocha' }],
+    [
+      'eléctrico del interior: los dos factores se multiplican',
+      { fuel: 'electrico', department: 'Paysandú' },
+    ],
+    ['de Canelones, con la diferencia que no se distingue de cero', { department: 'Canelones' }],
+    ['de una zona sin muestra: la franja del país', { department: 'Montevideo' }],
   ] as Array<[string, Partial<CarListing>]>)('cada cifra mensual coincide: %s', (_name, over) => {
     const car = listing(over)
     const ownership = createOwnership({
@@ -170,6 +192,33 @@ describe('el costo de tenerlo, backend y app', () => {
           band ? Math.round(result.monthlyCashUyu + band.median / 12) : undefined
         )
     }
+  })
+
+  it('las zonas y la franja de cada auto son las mismas', () => {
+    expect([...CAR_DEPARTMENTS]).toEqual([...BACKEND_DEPARTMENTS])
+    expect([...CAR_INSURANCE_ZONES]).toEqual([...INSURANCE_ZONES])
+    for (const department of [...CAR_DEPARTMENTS, 'paysandu', 'Buenos Aires', '', null, undefined])
+      expect(carInsuranceZoneOf(department)).toBe(insuranceZoneOf(department))
+    for (const department of [null, 'Montevideo', 'Canelones', 'Maldonado'])
+      for (const fuel of ['nafta', 'hibrido', 'electrico'] as PublicCarFuel[])
+        for (const priceUsd of [1_000, 17_100, 40_000]) {
+          const car = { priceUsd, year: 2018, department }
+          expect(carInsuranceBand(costs, car, fuel)).toEqual(insuranceBandFor(costs, car, fuel))
+        }
+    expect(
+      insuranceBandFor(
+        costs,
+        { priceUsd: 17_100, year: 2018, department: 'Maldonado' },
+        'electrico'
+      )
+    ).toMatchObject({
+      median: 24_600,
+      fuel: { factor: 0.89 },
+      zone: { zone: 'interior', factor: 0.79, adverts: 34 },
+    })
+    expect(
+      insuranceBandFor(costs, { priceUsd: 17_100, year: 2018, department: null }, 'nafta')
+    ).toBe(costs.insuranceTotal[0])
   })
 
   it('sin precios de combustible o sin rango de seguro no hay cifra, en vez de una a medias', () => {

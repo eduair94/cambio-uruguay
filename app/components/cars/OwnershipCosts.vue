@@ -11,7 +11,7 @@
     price-label="el precio del aviso"
     :price-text="formatCarUsd(car.priceUsd)"
     :energy-unit="costs.fuel === 'electrico' ? 'kWh' : 'L'"
-    :covers="covers"
+    :insurance="insurance"
     :preference="preference"
     class="car-costs"
     data-testid="car-ownership-costs"
@@ -89,7 +89,7 @@ import type { PublicCarListing } from '~/utils/carsPublic'
 import { PATENTE_CALCULATOR_PATH, patenteAmounts } from '~/utils/patenteCalculator'
 import {
   carCostItems,
-  carCoverOptions,
+  carInsuranceChoices,
   type CarCostChoice,
   type VehicleCostOptions,
 } from '~/utils/vehicleCosts'
@@ -103,7 +103,7 @@ const props = defineProps<{
 
 const localePath = useLocalePath()
 const build = (options: VehicleCostOptions) => carCostItems(props.costs, options)
-const covers = computed(() => carCoverOptions(props.costs))
+const insurance = computed(() => carInsuranceChoices(props.costs))
 const patente = computed(() => patenteAmounts(props.costs.patenteUyu))
 const nextService = computed(() => carNextService(props.car.km))
 const km = (value: number): string => value.toLocaleString('es-UY')
