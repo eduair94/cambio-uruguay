@@ -12,7 +12,7 @@
       novalidate
       @submit.prevent="submit"
     >
-      <header>
+      <header :class="{ 'cu-dialog-tone': mobile }">
         <h2 id="opportunity-filters-title" ref="heading" tabindex="-1">{{ t('filters') }}</h2>
         <VBtn
           v-if="mobile"

@@ -678,6 +678,7 @@ test('desktop: shared and saved searches keep the filters and never the point', 
 
   // Saved like a shared link, filters only: the point is this tab's session, never stored.
   await tools.getByRole('button', { name: 'Guardar búsqueda', exact: true }).click()
+  await tools.getByRole('button', { name: /^Mis guardados \(/ }).click()
   const open = page.locator('#rental-saved .saved-search-open').first()
   await expect(open).toBeVisible()
   const stored = await page.evaluate(() => localStorage.getItem('cu_rentals_saved_v1') ?? '')

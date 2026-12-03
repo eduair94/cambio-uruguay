@@ -93,7 +93,8 @@
       <p class="field-hint">{{ t('targetHint') }}</p>
     </CollapsibleSection>
     <VDialog v-model="mapOpen" max-width="720" scrollable>
-      <VCard variant="elevated" :title="t('map')" data-clarity-mask="true">
+      <VCard variant="elevated" data-clarity-mask="true">
+        <DialogHeader :title="t('map')" :close-label="t('cancel')" @close="mapOpen = false" />
         <VCardText>
           <RentalsFitPointMap v-if="mapOpen" @select="selectMap" />
         </VCardText>

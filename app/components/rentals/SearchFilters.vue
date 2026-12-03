@@ -13,7 +13,7 @@
       @invalid.capture="revealInvalidField"
       @submit.prevent="submit"
     >
-      <header class="rental-search__header">
+      <header class="rental-search__header" :class="{ 'cu-dialog-tone': mobile }">
         <h2 id="rental-filters-title" ref="dialogHeading" tabindex="-1">
           {{ t('mobileFilters') }}
         </h2>

@@ -88,7 +88,7 @@ MOBILE: Results first; persistent filters open a right-side drawer with fixed ac
               <VListItem
                 prepend-icon="mdi-heart-outline"
                 :title="t('saved') + ' (' + (saved.favorites.length + saved.searches.length) + ')'"
-                @click="showSaved = !showSaved"
+                @click="showSaved = true"
               />
               <VListItem
                 prepend-icon="mdi-share-variant-outline"
@@ -133,9 +133,9 @@ MOBILE: Results first; persistent filters open a right-side drawer with fixed ac
             :icon="smAndDown"
             :aria-label="`${t('saved')} (${saved.favorites.length + saved.searches.length})`"
             :title="t('saved')"
+            aria-haspopup="dialog"
             :aria-expanded="showSaved"
-            aria-controls="rental-saved"
-            @click="showSaved = !showSaved"
+            @click="showSaved = true"
             ><VIcon v-if="smAndDown" icon="mdi-heart-outline" /><template v-else
               >{{ t('saved') }} ({{ saved.favorites.length + saved.searches.length }})</template
             ></VBtn
@@ -153,15 +153,6 @@ MOBILE: Results first; persistent filters open a right-side drawer with fixed ac
               t('share')
             }}</template>
           </VBtn>
-        </div>
-        <div v-if="showSaved" id="rental-saved" class="mb-6">
-          <SavedPanel
-            :state="saved"
-            :usd-uyu="usdUyu"
-            @open-search="openSavedSearch"
-            @remove-search="removeSearch"
-            @remove-favorite="removeFavorite"
-          />
         </div>
         <section
           id="rental-results"
@@ -818,6 +809,16 @@ MOBILE: Results first; persistent filters open a right-side drawer with fixed ac
         </div>
       </CollapsibleSection>
     </section>
+    <SavedPanel
+      v-model:open="showSaved"
+      v-model:tab="savedTab"
+      :state="saved"
+      :usd-uyu="usdUyu"
+      @open-search="openSavedSearch"
+      @remove-search="removeSearch"
+      @remove-favorite="removeFavorite"
+      @restore="restoreSaved"
+    />
     <VSnackbar v-model="snackbar" :timeout="4500" role="status">{{ feedback }}</VSnackbar>
     <RentalAlertDialogHost />
   </VContainer>
@@ -1650,6 +1651,7 @@ const sellerLabel = (property: RentalProperty) => rentalAdvertiserLine(displayOf
 
 const saved = ref(emptyRentalSaved())
 const showSaved = ref(false)
+const savedTab = ref<'favorites' | 'searches'>('favorites')
 const snackbar = ref(false)
 const feedback = ref('')
 function notify(message: string) {
@@ -1670,12 +1672,15 @@ function saveSearch() {
     )
   ) {
     notify(t('searchLimit'))
+    savedTab.value = 'searches'
     showSaved.value = true
     return
   }
   saved.value = next
+  // Guardar no tapa los resultados: la búsqueda queda en la pestaña que se va a abrir.
+  savedTab.value = 'searches'
+  notify(t('searchSaved'))
   persist()
-  showSaved.value = true
 }
 function removeSearch(id: string) {
   saved.value = removeRentalSearch(saved.value, id)
@@ -1685,9 +1690,15 @@ function removeFavorite(key: string) {
   saved.value = removeRentalFavorite(saved.value, key)
   persist()
 }
+/** Deshacer: el panel devuelve el estado de antes de quitar. */
+function restoreSaved(state: typeof saved.value) {
+  saved.value = state
+  persist()
+}
 function toggleFavorite(property: RentalPublicProperty, rate = usdUyu.value) {
   if (!isFavorite(property.key) && saved.value.favorites.length >= RENTAL_SAVED_FAVORITE_LIMIT) {
     notify(t('favoriteLimit'))
+    savedTab.value = 'favorites'
     showSaved.value = true
     return
   }

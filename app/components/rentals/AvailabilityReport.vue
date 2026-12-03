@@ -37,16 +37,14 @@
       @after-leave="restoreFocus"
     >
       <section class="availability-dialog">
-        <header>
-          <h2 :id="headingId" ref="heading" tabindex="-1">{{ t('title') }}</h2>
-          <VBtn
-            icon="mdi-close"
-            variant="text"
-            :aria-label="t('close')"
-            :disabled="saving"
-            @click="close"
-          />
-        </header>
+        <DialogHeader
+          ref="heading"
+          :title="t('title')"
+          :title-id="headingId"
+          :close-label="t('close')"
+          :disabled="saving"
+          @close="close"
+        />
         <div class="availability-dialog__body" :aria-busy="loading || saving">
           <VSelect
             v-if="validOffers.length > 1"
@@ -186,7 +184,7 @@ const { t, locale } = useI18n({ useScope: 'local', messages: rentalAvailabilityM
 const availability = useRentalAvailability()
 const id = useId()
 const headingId = `availability-heading-${id}`
-const heading = ref<HTMLElement | null>(null)
+const heading = ref<{ focus: (options?: FocusOptions) => void } | null>(null)
 const selectedKey = ref('')
 const loading = ref(false)
 const feedback = ref('')
@@ -369,22 +367,10 @@ onBeforeUnmount(() => {
   border-radius: 12px;
   overflow: hidden;
 }
-.availability-dialog header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 12px 16px;
-}
-.availability-dialog h2 {
-  margin: 0;
-  font-size: 1.1rem;
-  line-height: 1.3;
-}
 .availability-dialog__body {
   min-height: 0;
   overflow-y: auto;
-  padding: 4px 20px 20px;
+  padding: 20px;
 }
 .availability-dialog__body p {
   margin: 12px 0 0;
@@ -426,7 +412,7 @@ onBeforeUnmount(() => {
   justify-content: flex-end;
   align-items: stretch;
   gap: 8px;
-  padding: 12px 16px;
+  padding: 12px 20px;
   border-top: 1px solid rgba(var(--v-theme-on-surface), 0.14);
 }
 .availability-dialog .v-btn {
@@ -444,14 +430,8 @@ onBeforeUnmount(() => {
   font-size: 16px;
 }
 @media (max-width: 599px) {
-  .availability-dialog header {
-    padding: 8px 12px;
-  }
-  .availability-dialog__body {
-    padding: 4px 16px 16px;
-  }
   .availability-dialog footer {
-    padding: 8px 12px max(8px, env(safe-area-inset-bottom));
+    padding: 8px 20px max(8px, env(safe-area-inset-bottom));
   }
 }
 </style>

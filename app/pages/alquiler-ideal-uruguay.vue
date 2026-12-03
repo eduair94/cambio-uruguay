@@ -392,7 +392,12 @@ The user delegated design choices. The composition study informs hierarchy, neve
       </template>
       <VBtn variant="text" class="reset-action" @click="resetOpen = true">{{ t('restart') }}</VBtn>
       <VDialog v-model="compareOpen" max-width="1100" scrollable>
-        <VCard variant="elevated" :title="t('comparison')" data-clarity-mask="true">
+        <VCard variant="elevated" data-clarity-mask="true">
+          <DialogHeader
+            :title="t('comparison')"
+            :close-label="t('close')"
+            @close="compareOpen = false"
+          />
           <VCardText
             ><div class="compare-scroll" tabindex="0" :aria-label="t('comparison')">
               <table class="compare-table">
@@ -436,7 +441,12 @@ The user delegated design choices. The composition study informs hierarchy, neve
         </VCard>
       </VDialog>
       <VDialog v-model="resetOpen" max-width="460">
-        <VCard variant="elevated" :title="t('resetTitle')">
+        <VCard variant="elevated">
+          <DialogHeader
+            :title="t('resetTitle')"
+            :close-label="t('cancel')"
+            @close="resetOpen = false"
+          />
           <VCardText>{{ t('resetHint') }}</VCardText>
           <VCardActions>
             <VBtn @click="resetOpen = false">{{ t('cancel') }}</VBtn>

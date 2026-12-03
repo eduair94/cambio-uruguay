@@ -176,15 +176,23 @@
     </VRow>
 
     <VDialog v-model="revokeOpen" max-width="440">
-      <VCard variant="elevated" class="pa-4">
-        <h3 class="text-subtitle-1 font-weight-bold mb-2">¿Revocar «{{ revoking?.label }}»?</h3>
-        <p class="text-body-2 mb-4">
-          Deja de funcionar en menos de un minuto y no se puede reactivar desde acá.
-        </p>
-        <div class="d-flex justify-end ga-2">
-          <VBtn variant="text" @click="revokeOpen = false">Cancelar</VBtn>
-          <VBtn color="error" variant="flat" :loading="revokingBusy" @click="revoke">Revocar</VBtn>
-        </div>
+      <VCard variant="elevated">
+        <DialogHeader
+          :title="`¿Revocar «${revoking?.label ?? ''}»?`"
+          close-label="Cerrar"
+          @close="revokeOpen = false"
+        />
+        <VCardText>
+          <p class="text-body-2 mb-4">
+            Deja de funcionar en menos de un minuto y no se puede reactivar desde acá.
+          </p>
+          <div class="d-flex justify-end ga-2">
+            <VBtn variant="text" @click="revokeOpen = false">Cancelar</VBtn>
+            <VBtn color="error" variant="flat" :loading="revokingBusy" @click="revoke"
+              >Revocar</VBtn
+            >
+          </div>
+        </VCardText>
       </VCard>
     </VDialog>
   </section>
