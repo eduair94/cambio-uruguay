@@ -521,6 +521,7 @@ const imageAttrs = computed(() => ({
   .property-card--tile {
     display: flex;
     flex-direction: column;
+    overflow: hidden;
     padding: 0;
   }
   .property-card--tile .property-card__photo {
@@ -528,7 +529,7 @@ const imageAttrs = computed(() => ({
     height: auto;
     max-height: 240px;
     flex: none;
-    border-radius: 11px 11px 0 0;
+    border-radius: 0;
   }
   .property-card--tile .property-card__main,
   .property-card--tile .property-card__notes {
@@ -622,6 +623,10 @@ const imageAttrs = computed(() => ({
   .property-card--rail .property-card__foot {
     flex-wrap: wrap;
     padding-top: 12px;
+  }
+  /* El primer ícono arranca donde arranca el texto. */
+  .property-card--rail .property-card__actions {
+    margin-inline-start: -11px;
   }
 }
 </style>
