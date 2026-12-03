@@ -716,11 +716,6 @@ useHead(() => ({
 /* Las dos tablas son VTable con tarjetas en el teléfono. Hasta el 30/11/2026 llevaban un
    `min-width: 780px` que las hacía deslizarse de costado entre 600 y 960 px: cuatro columnas de
    texto entran partiendo renglón. */
-.route-table {
-  border: 1px solid rgba(var(--v-border-color), 0.16);
-  border-radius: 12px;
-}
-
 .route-table td {
   vertical-align: top;
 }
@@ -804,10 +799,6 @@ useHead(() => ({
 }
 
 @media (max-width: 599px) {
-  .route-table {
-    border: 0;
-  }
-
   .actions :deep(.v-btn) {
     width: 100%;
   }

@@ -84,6 +84,8 @@ test.describe('tabla de registros', () => {
     await page.goto(PAGE)
     const table = page.locator('.cu-data-tools').first()
     await expect(table.locator('thead th')).toHaveCount(5)
+    // El ancho de la columna de contenido al lado del riel de anuncios, que en el CI no está.
+    await table.evaluate((element: HTMLElement) => (element.style.width = '885px'))
     const heights = await table
       .locator('tbody tr')
       .evaluateAll(rows =>
