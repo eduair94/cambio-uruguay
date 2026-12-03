@@ -155,10 +155,10 @@ const { t, locale } = useI18n({
       'op>': 'Más de',
       'op<=': 'Igual o menos de',
       'op<': 'Menos de',
-      'is>=': '{currency} a $ {n} o más',
-      'is>': '{currency} a más de $ {n}',
-      'is<=': '{currency} a $ {n} o menos',
-      'is<': '{currency} a menos de $ {n}',
+      'is>=': '{currency} a $\u00A0{n} o más',
+      'is>': '{currency} a más de $\u00A0{n}',
+      'is<=': '{currency} a $\u00A0{n} o menos',
+      'is<': '{currency} a menos de $\u00A0{n}',
     },
     en: {
       rates: 'Rate alerts',
@@ -184,10 +184,10 @@ const { t, locale } = useI18n({
       'op>': 'Above',
       'op<=': 'At or below',
       'op<': 'Below',
-      'is>=': '{currency} at $ {n} or more',
-      'is>': '{currency} above $ {n}',
-      'is<=': '{currency} at $ {n} or less',
-      'is<': '{currency} below $ {n}',
+      'is>=': '{currency} at $\u00A0{n} or more',
+      'is>': '{currency} above $\u00A0{n}',
+      'is<=': '{currency} at $\u00A0{n} or less',
+      'is<': '{currency} below $\u00A0{n}',
     },
     pt: {
       rates: 'Alertas de cotação',
@@ -213,10 +213,10 @@ const { t, locale } = useI18n({
       'op>': 'Acima de',
       'op<=': 'Igual ou abaixo de',
       'op<': 'Abaixo de',
-      'is>=': '{currency} a $ {n} ou mais',
-      'is>': '{currency} acima de $ {n}',
-      'is<=': '{currency} a $ {n} ou menos',
-      'is<': '{currency} abaixo de $ {n}',
+      'is>=': '{currency} a $\u00A0{n} ou mais',
+      'is>': '{currency} acima de $\u00A0{n}',
+      'is<=': '{currency} a $\u00A0{n} ou menos',
+      'is<': '{currency} abaixo de $\u00A0{n}',
     },
   },
 })
@@ -462,8 +462,11 @@ watch(() => auth.user?.uid, checkPush)
   color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
 }
 .account-alerts__again {
+  display: flex;
   min-height: 32px;
   margin-inline-start: -12px;
+  letter-spacing: normal;
+  text-transform: none;
 }
 .account-alerts__new {
   min-height: 44px;
@@ -474,6 +477,7 @@ watch(() => auth.user?.uid, checkPush)
   gap: 16px;
   margin-top: 12px;
   padding: 16px;
+  border-color: rgba(var(--v-border-color), var(--v-border-opacity));
 }
 .account-alerts__fields {
   display: grid;

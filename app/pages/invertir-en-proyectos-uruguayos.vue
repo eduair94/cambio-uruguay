@@ -244,7 +244,7 @@
           <VIcon start>mdi-calculator</VIcon>
           Calcular rendimiento
         </VBtn>
-        <VBtn :to="localePath('/convertir')" variant="outlined" class="cta-btn cta-btn-outline">
+        <VBtn :to="localePath('/convertir')" variant="outlined" class="cta-btn">
           <VIcon start>mdi-swap-horizontal</VIcon>
           Convertir moneda
         </VBtn>
@@ -427,11 +427,6 @@ useHead(() => ({
   white-space: normal;
   padding-block: 8px;
 }
-.cta-btn-outline {
-  border-color: rgba(255, 255, 255, 0.4);
-  color: #fff;
-}
-
 .proyecto-card,
 .proyectos-section {
   background: rgba(255, 255, 255, 0.03);

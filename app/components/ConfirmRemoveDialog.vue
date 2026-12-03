@@ -50,12 +50,12 @@ const { t } = useI18n({
 
 <style scoped>
 .confirm-remove__actions {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
+  display: flex;
   gap: 8px;
   margin-top: 20px;
 }
 .confirm-remove__actions .v-btn {
+  flex: 1 1 auto;
   min-height: 44px;
 }
 </style>

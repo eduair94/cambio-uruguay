@@ -749,7 +749,7 @@
           <VIcon start>mdi-calculator</VIcon>
           Calcular plazo fijo
         </VBtn>
-        <VBtn :to="localePath('/convertir')" variant="outlined" class="cta-btn cta-btn-outline">
+        <VBtn :to="localePath('/convertir')" variant="outlined" class="cta-btn">
           <VIcon start>mdi-swap-horizontal</VIcon>
           Convertir moneda
         </VBtn>
@@ -1012,11 +1012,6 @@ useHead(() => ({
 .cta-btn :deep(.v-btn__content) {
   white-space: normal;
   padding-block: 8px;
-}
-
-.cta-btn-outline {
-  border-color: rgba(255, 255, 255, 0.4);
-  color: #fff;
 }
 
 .inversiones-card,

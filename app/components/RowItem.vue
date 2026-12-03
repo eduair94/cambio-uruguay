@@ -1,14 +1,10 @@
 <!-- One row of a `RowList`. With `to` or `href` the whole row is the link and ends in an arrow. -->
 <template>
   <li class="cu-row">
-    <VListItem
-      v-bind="$attrs"
-      :to="to"
-      :href="href"
-      :active="false"
-      :prepend-icon="icon"
-      class="cu-row__item"
-    >
+    <VListItem v-bind="$attrs" :to="to" :href="href" :active="false" class="cu-row__item">
+      <template v-if="icon" #prepend>
+        <VIcon :icon="icon" :color="iconColor" aria-hidden="true" />
+      </template>
       <VListItemTitle><slot /></VListItemTitle>
       <VListItemSubtitle v-if="$slots.subtitle"><slot name="subtitle" /></VListItemSubtitle>
       <template v-if="$slots.append || goIcon" #append>
@@ -24,7 +20,13 @@
 import type { RouteLocationRaw } from 'vue-router'
 
 defineOptions({ inheritAttrs: false })
-const props = defineProps<{ to?: RouteLocationRaw; href?: string; icon?: string }>()
+const props = defineProps<{
+  to?: RouteLocationRaw
+  href?: string
+  icon?: string
+  /** Only when the colour says something: the amber star of a favourite. */
+  iconColor?: string
+}>()
 const attrs = useAttrs()
 
 /** Where the row goes: another page, another site, or further down this one. */

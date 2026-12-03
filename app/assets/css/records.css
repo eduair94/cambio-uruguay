@@ -57,7 +57,7 @@
     width: auto;
     margin-inline-end: 12px;
   }
-  .cu-row__item > .v-list-item__prepend > .v-icon {
+  .cu-row__item > .v-list-item__prepend > .v-icon:not([class*='text-']) {
     margin-inline-end: 0;
     opacity: var(--v-medium-emphasis-opacity);
   }
@@ -189,9 +189,10 @@
   @container (max-width: 357px) {
     .record-card__foot > .v-btn > .v-btn__prepend {
       margin-inline-end: 4px;
+      font-size: 0.875rem;
     }
   }
-  @container (max-width: 318px) {
+  @container (max-width: 296px) {
     .record-card__foot > .v-btn > .v-btn__prepend {
       display: none;
     }

@@ -29,7 +29,7 @@
       <pre class="api-keys-panel__code"><code>{{ curlExample(created) }}</code></pre>
     </VAlert>
 
-    <VCard variant="outlined" class="pa-4 mb-6">
+    <VCard variant="outlined" class="api-keys-panel__form pa-4 mb-6">
       <h3 class="text-subtitle-1 font-weight-bold mb-3">Crear una clave</h3>
       <VAlert v-if="!eligible" type="info" variant="tonal" density="compact" class="mb-3">
         Para crear una clave necesitás una cuenta con correo verificado: entrá con Google, o abrí el
@@ -302,6 +302,9 @@ onMounted(load)
 </script>
 
 <style scoped>
+.api-keys-panel__form {
+  border-color: rgba(var(--v-border-color), var(--v-border-opacity));
+}
 .api-keys-panel__intro {
   max-width: 760px;
 }

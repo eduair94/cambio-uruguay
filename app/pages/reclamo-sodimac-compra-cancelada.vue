@@ -34,6 +34,7 @@ puesta en escena directa, sin seed por tratarse de una ruta estrechamente especi
             href="https://www.gub.uy/ministerio-economia-finanzas/comunicacion/publicaciones/me-equivoque-precio-informe-mailing-mi-portal-ventas-estoy-obligado"
             target="_blank"
             rel="noopener noreferrer"
+            color="white"
             variant="outlined"
             size="large"
             prepend-icon="mdi-open-in-new"

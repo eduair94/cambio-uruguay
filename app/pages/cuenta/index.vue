@@ -49,7 +49,7 @@
       <VTabsWindowItem value="favorites">
         <p v-if="!favoriteIds.length" class="mb-0">{{ $t('account.favoritesEmpty') }}</p>
         <RowList v-else stack>
-          <RowItem v-for="id in favoriteIds" :key="id" icon="mdi-star" class="cuenta-favorite">
+          <RowItem v-for="id in favoriteIds" :key="id" icon="mdi-star" icon-color="secondary">
             {{ favoriteName(id) }}
             <template #subtitle>{{ t(favoriteType(id)) }}</template>
             <template #append>
@@ -230,10 +230,6 @@ onMounted(load)
     min-width: 0;
     padding-inline: 4px;
   }
-}
-.cuenta-favorite :deep(.v-list-item__prepend > .v-icon) {
-  color: rgb(var(--v-theme-secondary));
-  opacity: 1;
 }
 /* Four short figures that fit at 320px: a grid, because a table this wide would have to stack. */
 .saved-rates {
