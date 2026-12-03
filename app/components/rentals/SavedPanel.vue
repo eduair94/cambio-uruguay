@@ -602,7 +602,6 @@ const columns = computed(() =>
   height: 100dvh;
   max-height: 100dvh;
   margin: 0;
-  transition: width 220ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 .saved-dialog--side.saved-dialog--wide > .v-overlay__content {
   width: 960px;
