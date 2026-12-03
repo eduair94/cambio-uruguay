@@ -183,6 +183,8 @@ export interface PublicCarListing {
   /** Puertas y color: sólo si los declara la ficha propia del aviso. */
   doors: number | null
   color: string | null
+  /** Medidas exteriores: de la ficha del aviso, o "≈" del consenso de su modelo (classes/autos/dimensions.ts). */
+  dimensions: PublicCarDimensions | null
   engine: string | null
   trim: string | null
   department: string | null
@@ -204,8 +206,6 @@ export interface PublicCarListing {
   reference: PublicCarReference | null
   /** La ficha técnica del aviso (sólo Mercado Libre); sólo la sirve la ficha, las listas no. */
   specs: PublicCarSpecs | null
-  /** Medidas exteriores; sólo la sirve la ficha (`/api/cars/ficha/<key>`), las listas no. */
-  dimensions?: PublicCarDimensions | null
   /** Hay un teléfono publicable para este aviso; se pide aparte, a /api/cars/contact/<key>. */
   hasContact?: boolean
 }

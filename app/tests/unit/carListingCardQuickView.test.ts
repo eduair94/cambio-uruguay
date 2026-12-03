@@ -24,7 +24,16 @@ function loadCard(): vue.Component {
     compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
   })
   const exports = {} as { default: vue.Component }
-  new Function('exports', 'require', 'ref', 'computed', 'useLocalePath', 'useRouter', outputText)(
+  new Function(
+    'exports',
+    'require',
+    'ref',
+    'computed',
+    'useLocalePath',
+    'useRouter',
+    'useCarEconomyUnit',
+    outputText
+  )(
     exports,
     (name: string) => {
       if (name === 'vue') return vue
@@ -34,7 +43,8 @@ function loadCard(): vue.Component {
     vue.ref,
     vue.computed,
     () => (path: string) => path,
-    () => ({ push: (path: string) => pushed.push(path) })
+    () => ({ push: (path: string) => pushed.push(path) }),
+    () => ({ unit: vue.ref('distance'), set: () => {} })
   )
   return exports.default
 }
