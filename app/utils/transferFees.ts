@@ -125,6 +125,8 @@ export const INSTANT_TRANSFER_CAP: Readonly<Record<TransferCurrency, number>> = 
 export const PREX_DAILY_LOAD_CAP_USD = 10_000
 /** Cartilla de uso Prex: acumulado de cargas sin presentar información adicional. */
 export const PREX_CUMULATIVE_CAP_USD = 15_000
+/** Cartilla de uso Prex: una carga desde banco por debajo de esto se cobra (USD 1,97 + IVA). */
+export const PREX_SMALL_LOAD_USD = 50
 
 export const TRANSFER_SCHEDULES: readonly TransferSchedule[] = [
   {
@@ -665,8 +667,9 @@ function routeWarnings(q: RouteQuery): string[] {
       'Scotiabank no habilita giros instantáneos a bancos de plaza por encima de U$S 500 o $ 22.000: la ida tiene que ir por transferencia común.'
     )
   }
-  // Scotiabank y OCA Blue ya avisan su propio corte de U$S 500: uno por ruta.
-  if (q.amountUsd > INSTANT_TRANSFER_CAP.USD && q.home !== 'scotiabank' && q.via !== 'oca') {
+  // Sólo desde Itaú, que es de quien hay fuente del corte y de las 16 h. Scotiabank y OCA Blue
+  // avisan su propio corte de U$S 500 más arriba: uno por ruta.
+  if (q.home === 'itau' && q.via !== 'oca' && q.amountUsd > INSTANT_TRANSFER_CAP.USD) {
     out.push(
       'Por encima de U$S 500 (o $ 22.000) la transferencia ya no es instantánea: va por transferencia común y, si la hacés después de las 16 h o en un día inhábil, se acredita el siguiente día hábil. Mientras tanto la pizarra se puede mover.'
     )
@@ -674,6 +677,11 @@ function routeWarnings(q: RouteQuery): string[] {
   if (q.home === 'brou' && q.amountUsd > 10_000) {
     out.push(
       'BROU cobra por recibir transferencias mayores a U$S 10.000 y los demás bancos trasladan ese costo a quien envía; la vuelta puede salir hasta U$S 50 más.'
+    )
+  }
+  if (q.via === 'prex' && q.amountUsd > 0 && q.amountUsd < PREX_SMALL_LOAD_USD) {
+    out.push(
+      'Una carga a Prex desde el banco menor a U$S 50 cuesta USD 1,97 + IVA: con montos así la comisión se come la diferencia de pizarra.'
     )
   }
   if (q.returnLeg && q.via === 'prex' && pesos < 1_500) {

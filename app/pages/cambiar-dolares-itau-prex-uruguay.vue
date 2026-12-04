@@ -56,34 +56,40 @@
           </VBtnToggle>
         </div>
 
-        <template v-if="state.kind === 'gain'">
+        <template v-if="figures.year">
           <div class="ip-months" aria-hidden="true">
             <i
-              v-for="m in projection.months"
+              v-for="m in figures.year.months"
               :key="m.month"
               :style="{ height: `${barHeight(m.cumulativeNetUyu)}%` }"
             />
           </div>
-          <p class="ip-big ip-gain">+ {{ formatUYU(projection.yearNetUyu, 0) }}</p>
+          <p class="ip-big ip-gain">+ {{ formatUYU(figures.year.yearNetUyu, 0) }}</p>
           <p class="ip-meta">
             en un año, cambiando {{ formatUSD(monthly, 0) }} por mes en Prex en vez de Itaú
           </p>
         </template>
-        <p v-else class="ip-meta mt-4">
+        <p v-else-if="state.kind === 'gain'" class="ip-meta mt-4">
+          Escribí cuántos dólares cambiás por mes y te mostramos lo que dejás en un año.
+        </p>
+        <p v-else-if="state.kind === 'worse'" class="ip-meta mt-4">
           {{ quotesLine }}. Con la pizarra de hoy la cuenta del año no da ganancia, así que no la
           dibujamos.
         </p>
+        <p v-else class="ip-meta mt-4">
+          Sin la pizarra de Itaú y la de Prex no podemos hacer la cuenta. Volvé a mirar en un rato.
+        </p>
 
         <VAlert
-          v-if="capNotice"
+          v-if="figures.capNotice"
           type="info"
           variant="tonal"
           density="compact"
           class="mt-4"
-          :text="capNotice"
+          :text="figures.capNotice"
         />
         <VAlert
-          v-for="w in monthWarnings"
+          v-for="w in figures.warnings"
           :key="w"
           type="warning"
           variant="tonal"
@@ -106,12 +112,14 @@
           </div>
           <div>
             <dt>Transferencias</dt>
-            <dd>{{ formatUYU(perThousand.feesUyu, 0) }}</dd>
+            <dd>
+              {{ figures.today.fees === null ? 'sin dato' : formatUYU(figures.today.fees, 0) }}
+            </dd>
           </div>
           <div>
             <dt>Te quedás de más</dt>
-            <dd :class="{ 'ip-gain': perThousand.netUyu > 0 }">
-              {{ signedUyu(perThousand.netUyu) }}
+            <dd :class="{ 'ip-gain': (figures.today.net ?? 0) > 0 }">
+              {{ figures.today.net === null ? 'sin dato' : signedUyu(figures.today.net) }}
             </dd>
           </div>
         </dl>
@@ -263,13 +271,8 @@
 import { computed, ref } from 'vue'
 import type { FaqItem } from '~/utils/faqAnswers'
 import { formatUSD, formatUYU } from '~/utils/format'
-import { capMonthNotice, itauPrexState, itauPrexTitle, parseMonthlyUsd } from '~/utils/itauPrexCopy'
-import {
-  evaluateRoute,
-  PREX_CUMULATIVE_CAP_USD,
-  projectMonthlyRoute,
-  SCHEDULE_BY_ORIGIN,
-} from '~/utils/transferFees'
+import { itauPrexFigures, itauPrexTitle, parseMonthlyUsd } from '~/utils/itauPrexCopy'
+import { PREX_CUMULATIVE_CAP_USD, SCHEDULE_BY_ORIGIN } from '~/utils/transferFees'
 
 const localePath = useLocalePath()
 const { quoteFor, frozenNoticeFor } = useTransferQuotes()
@@ -278,7 +281,6 @@ const CHIPS = [500, 1_000, 2_000, 5_000] as const
 
 const itauBuy = computed<number | null>(() => quoteFor('itau')?.buy ?? null)
 const prexBuy = computed<number | null>(() => quoteFor('prex')?.buy ?? null)
-const state = computed(() => itauPrexState(itauBuy.value, prexBuy.value))
 
 /** El campo guarda lo que se escribe; la cuenta usa sólo un número válido. */
 const monthlyInput = ref<string | number>(2_000)
@@ -291,35 +293,13 @@ const chip = computed<number | null>({
   },
 })
 
-const routeFor = (amountUsd: number) =>
-  evaluateRoute({
-    amountUsd,
-    home: 'itau',
-    via: 'prex',
-    homeBuy: itauBuy.value,
-    viaBuy: prexBuy.value ?? 0,
-    returnLeg: true,
-  })
-
-const perThousand = computed(() => routeFor(1_000))
-const monthWarnings = computed(() => (monthly.value > 0 ? routeFor(monthly.value).warnings : []))
-
-const projection = computed(() =>
-  projectMonthlyRoute({
-    monthlyUsd: monthly.value,
-    home: 'itau',
-    via: 'prex',
-    homeBuy: itauBuy.value,
-    viaBuy: prexBuy.value ?? 0,
-  })
-)
-const capNotice = computed(() =>
-  state.value.kind === 'gain' ? capMonthNotice(projection.value.capMonth) : null
-)
+/** Toda la cuenta sale de un helper probado: sin una de las dos pizarras, `null`, nunca un número. */
+const figures = computed(() => itauPrexFigures(itauBuy.value, prexBuy.value, monthly.value))
+const state = computed(() => figures.value.state)
 
 /** Doce barras que acumulan; la primera nunca desaparece del todo. */
 const barHeight = (value: number): number => {
-  const top = projection.value.yearNetUyu
+  const top = figures.value.year?.yearNetUyu ?? 0
   if (top <= 0) return 0
   return Math.max(6, Math.round((value / top) * 100))
 }

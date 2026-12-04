@@ -1,5 +1,11 @@
+import { parseAmount } from '~/utils/conversion'
 import { formatUYU } from '~/utils/format'
-import { PREX_CUMULATIVE_CAP_USD } from '~/utils/transferFees'
+import {
+  evaluateRoute,
+  PREX_CUMULATIVE_CAP_USD,
+  projectMonthlyRoute,
+  type MonthlyProjection,
+} from '~/utils/transferFees'
 
 /**
  * Lo que la página `/cambiar-dolares-itau-prex-uruguay` puede afirmar hoy. Un día en que
@@ -36,8 +42,54 @@ export function capMonthNotice(capMonth: number | null): string | null {
   return `En el mes ${capMonth} pasás los US$ ${cap} acumulados: Prex te va a pedir información adicional para seguir cargando.`
 }
 
-/** El campo «por mes»: cualquier cosa que no sea un número finito y no negativo vale 0. */
+/**
+ * El campo «por mes»: cualquier cosa que no sea un número finito y no negativo vale 0.
+ * Se escribe como en Uruguay: «2.000» son dos mil (un punto seguido de grupos de tres
+ * cifras es de miles) y «1.000,5» lleva coma decimal.
+ */
 export function parseMonthlyUsd(v: unknown): number {
-  const n = typeof v === 'number' ? v : typeof v === 'string' && v.trim() !== '' ? Number(v) : NaN
+  if (typeof v !== 'number' && typeof v !== 'string') return 0
+  const raw =
+    typeof v === 'string' && /^\s*\d{1,3}(\.\d{3})+\s*$/.test(v) ? v.replace(/\./g, '') : v
+  const n = parseAmount(raw)
   return Number.isFinite(n) && n >= 0 ? n : 0
+}
+
+/** Lo que dibuja la página. `null` donde no hay con qué hacer la cuenta: nunca un número inventado. */
+export interface ItauPrexFigures {
+  state: ItauPrexState
+  /** Por US$ 1.000 con la pizarra de hoy. */
+  today: { fees: number | null; net: number | null }
+  /** Los doce meses, sólo si hoy conviene y hay un monto. */
+  year: MonthlyProjection | null
+  /** Topes que pisa el monto mensual. */
+  warnings: string[]
+  capNotice: string | null
+}
+
+export function itauPrexFigures(
+  itauBuy: number | null | undefined,
+  prexBuy: number | null | undefined,
+  monthlyUsd: number
+): ItauPrexFigures {
+  const state = itauPrexState(itauBuy, prexBuy)
+  if (state.kind === 'unknown') {
+    return { state, today: { fees: null, net: null }, year: null, warnings: [], capNotice: null }
+  }
+  const homeBuy = itauBuy as number
+  const viaBuy = prexBuy as number
+  const route = (amountUsd: number) =>
+    evaluateRoute({ amountUsd, home: 'itau', via: 'prex', homeBuy, viaBuy, returnLeg: true })
+  const perThousand = route(1_000)
+  const year =
+    state.kind === 'gain' && monthlyUsd > 0
+      ? projectMonthlyRoute({ monthlyUsd, home: 'itau', via: 'prex', homeBuy, viaBuy })
+      : null
+  return {
+    state,
+    today: { fees: perThousand.feesUyu, net: perThousand.netUyu },
+    year,
+    warnings: monthlyUsd > 0 ? route(monthlyUsd).warnings : [],
+    capNotice: year ? capMonthNotice(year.capMonth) : null,
+  }
 }

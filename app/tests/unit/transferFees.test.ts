@@ -438,3 +438,41 @@ describe('projectMonthlyRoute', () => {
     expect(projectMonthlyRoute({ ...base, monthlyUsd: 0 }).capMonth).toBeNull()
   })
 })
+
+describe('topes con fuente', () => {
+  it('el corte de la instantánea sólo se afirma de Itaú, que es lo que tiene fuente', () => {
+    const r = evaluateRoute({
+      amountUsd: 1_000,
+      home: 'brou',
+      via: 'prex',
+      homeBuy: 39.5,
+      viaBuy: 40.99,
+      returnLeg: true,
+    })
+    expect(r.warnings.join(' ')).not.toMatch(/instantánea/)
+  })
+
+  it('una carga a Prex menor a U$S 50 avisa que se cobra', () => {
+    const r = evaluateRoute({
+      amountUsd: 45,
+      home: 'itau',
+      via: 'prex',
+      homeBuy: 39.9,
+      viaBuy: 40.99,
+      returnLeg: false,
+    })
+    expect(r.warnings.join(' ')).toMatch(/U\$S 50/)
+  })
+
+  it('con U$S 50 justos no avisa de la carga chica', () => {
+    const r = evaluateRoute({
+      amountUsd: 50,
+      home: 'itau',
+      via: 'prex',
+      homeBuy: 39.9,
+      viaBuy: 40.99,
+      returnLeg: false,
+    })
+    expect(r.warnings.join(' ')).not.toMatch(/U\$S 50/)
+  })
+})
