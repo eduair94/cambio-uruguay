@@ -1,6 +1,6 @@
 /**
  * El estilo del sitio, dicho UNA vez y a Vuetify: los valores por defecto de cada componente
- * (`createVuetify({ defaults })`, en `plugins/vuetify.ts`).
+ * (`createVuetify({ defaults })`, vía el blueprint del sitio en `utils/vuetifyBlueprint.ts`).
  *
  * POR QUÉ EXISTE. Hasta el 2026-11-30 el plugin no declaraba ninguno y cada página repetía el
  * aspecto del sitio a mano: 397 de 425 campos de texto escribían `variant="outlined"`, 578 de 627
