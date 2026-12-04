@@ -62,7 +62,7 @@ describe('what analytics must never read in a page URL', () => {
 })
 
 // The real plugin, transpiled and run with stubs: no Nuxt, no browser, no Google request.
-function boot(path: string, search: string) {
+function boot(path: string, search: string, extraWindow: Record<string, unknown> = {}) {
   const file = resolve(__dirname, '../../plugins/gtag-init.client.ts')
   const source = readFileSync(file, 'utf8').replaceAll('import.meta.client', 'true')
   const { outputText } = ts.transpileModule(source, {
@@ -74,7 +74,10 @@ function boot(path: string, search: string) {
     afterEach: [] as Array<(to: { path: string }) => void>,
     now: 0,
   }
-  const window = { location: { pathname: path, search } }
+  const window = Object.defineProperties(
+    { location: { pathname: path, search } },
+    Object.getOwnPropertyDescriptors(extraWindow)
+  ) as { location: { pathname: string; search: string } }
   const context: Record<string, any> = {
     exports: {},
     require: (name: string) => {
@@ -137,5 +140,30 @@ describe('gtag waits for a clean address bar', () => {
 
   it('never starts on a bare route', () => {
     expect(boot('/pizarra', '').state.initialized).toBe(0)
+  })
+})
+
+// Sentry CAMBIO-URUGUAY-BACKEND-17 (2026-12-04, release e112c2e, Chrome 158): with the site's data
+// blocked, merely READING `window.localStorage` throws a SecurityError DOMException. The plugin
+// read it outside its try, and as a sequential plugin its throw aborted the whole Nuxt startup.
+describe('gtag with the site data blocked', () => {
+  it('does not throw when reading window.localStorage throws, and still starts GA', () => {
+    const blocked = {
+      get localStorage(): Storage {
+        throw Object.assign(new Error('The operation is insecure.'), { name: 'SecurityError' })
+      },
+    }
+    let booted: ReturnType<typeof boot> | undefined
+    expect(() => {
+      booted = boot('/dolar-hoy', '', blocked)
+    }).not.toThrow()
+    expect(booted?.state.initialized).toBe(1)
+  })
+
+  it('still honours the internal-browser mark when storage works', () => {
+    const marked = {
+      localStorage: { getItem: (key: string) => (key === 'cu_internal' ? '1' : null) },
+    }
+    expect(boot('/dolar-hoy', '', marked).state.initialized).toBe(0)
   })
 })
