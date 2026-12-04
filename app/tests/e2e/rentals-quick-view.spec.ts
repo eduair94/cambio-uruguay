@@ -185,11 +185,15 @@ async function setup(page: Page): Promise<Fixture> {
       ? route.continue()
       : route.abort('blockedbyclient')
   )
+  // Un píxel claro o uno oscuro según el nombre: el corazón de guardar va sobre la foto y tiene
+  // que leerse en las dos.
   await page.route(/^https:\/\/example\.invalid\/quick-fixture-/, route =>
     route.fulfill({
       contentType: 'image/png',
       body: Buffer.from(
-        'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=',
+        route.request().url().length % 2
+          ? 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGP4+vkdAAW3AtdRQvf4AAAAAElFTkSuQmCC'
+          : 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGNQ0zEBAAECAId2SyWnAAAAAElFTkSuQmCC',
         'base64'
       ),
     })
@@ -574,3 +578,43 @@ test('con Ctrl, la foto abre la ficha en otra pestaña y no la vista rápida', a
   await tab.close()
   await expect(quickView(page)).toHaveCount(0)
 })
+
+// Capturas para revisar a ojo (claro y oscuro, teléfono y computadora). No afirman nada sobre el
+// aspecto: quedan en `test-results` del CI, que es donde se mira un cambio visual de este repo.
+for (const theme of ['light', 'dark'] as const) {
+  for (const size of sizes) {
+    test(`capturas de la tarjeta y la vista rápida · ${theme} · ${size.width}px`, async ({
+      page,
+    }, info) => {
+      await page.setViewportSize({ width: size.width, height: size.height })
+      await page.addInitScript(value => {
+        try {
+          localStorage.setItem('cu_theme', value)
+        } catch {
+          // Sin almacenamiento queda el tema por defecto.
+        }
+      }, theme)
+      await setup(page)
+      await card(page, 0).scrollIntoViewIfNeeded()
+      await page.screenshot({ path: info.outputPath(`lista-${theme}-${size.width}.png`) })
+      await card(page, 0).screenshot({
+        path: info.outputPath(`tarjeta-${theme}-${size.width}.png`),
+      })
+      await card(page, 1).screenshot({
+        path: info.outputPath(`tarjeta-2-${theme}-${size.width}.png`),
+      })
+
+      await openFromButton(page, 0)
+      await expect(quickView(page)).toBeVisible()
+      await expect(page.getByTestId('rental-quick-zone')).toBeVisible()
+      await page.waitForTimeout(600)
+      await page.screenshot({ path: info.outputPath(`vista-rapida-${theme}-${size.width}.png`) })
+      // Lo que queda debajo de la primera pantalla: el barrio y los portales.
+      await page.getByTestId('rental-offers').scrollIntoViewIfNeeded()
+      await page.waitForTimeout(300)
+      await page.screenshot({
+        path: info.outputPath(`vista-rapida-abajo-${theme}-${size.width}.png`),
+      })
+    })
+  }
+}
