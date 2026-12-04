@@ -37,6 +37,37 @@ export function rentalMoney(
   return `${currency === 'USD' ? 'U$S' : '$'} ${rentalNumber(value, locale)}`
 }
 
+/**
+ * Sólo para PRESENTAR: el mismo texto con espacios que no cortan, para que «$ 541» o «45 m²» nunca
+ * queden con el «$» al final de un renglón y el número en el siguiente (medido el 4/12/2026: 4 de
+ * 24 tarjetas a 390 px). `rentalMoney` sigue con el espacio común porque alimenta títulos, la
+ * descripción para buscadores y los textos de compartir, que no se dibujan en un renglón angosto.
+ */
+export function rentalTight(text: string): string {
+  return text.replace(/ /g, '\u00A0')
+}
+
+/**
+ * «Apartamento · 2 dormitorios · $ 541/m²» que sólo puede cortarse ENTRE datos: cada dato entero
+ * y el separador pegado al dato anterior, así un renglón nunca empieza con «·».
+ */
+export function rentalTightList(
+  parts: ReadonlyArray<string | false | null | undefined | 0>
+): string {
+  return parts
+    .filter((part): part is string => typeof part === 'string' && part.length > 0)
+    .map(rentalTight)
+    .join('\u00A0· ')
+}
+
+/** La cotización con sus dos decimales y la coma o el punto del idioma: «40,12», «40.12». */
+export function rentalRate(value: number, locale = 'es'): string {
+  return new Intl.NumberFormat(rentalNumberLocale(locale), {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  }).format(value)
+}
+
 export function rentalDate(value: string | null | undefined, locale = 'es'): string | null {
   if (!value) return null
   const date = new Date(value)

@@ -872,9 +872,19 @@ animated again.
 **The Property Card** (`app/components/property/Card.vue`, owner's approval 2026-12-03) is the one
 card of rentals, sales and property opportunities. Below 960px it is a row of about 250px (photo 112 ×
 152, then place, price, title and facts; marks below; a foot with the source, the reading date and
-44px icons). The title's link covers the card and opens the ficha, the arrow opens the original
-advert, secondary actions live in the three-dots menu. The price is written once. A warning that
-prevents a misreading (inferred currency, possible nightly price, not an appraisal) is never folded.
+44px icons), except with `photo-first` (rentals since 2026-12-04): from 360 to 959px the photo
+spans the card at 4:3 and the text follows without a box. The title's link covers the card and
+opens the ficha, the arrow opens the original advert, secondary actions live in the three-dots
+menu. In rentals the photo opens the quick view instead of a photo viewer, and the foot starts
+with a «Vista rápida» text button (`#actions`: link ink, sentence case, 44px tall) in place of
+the old «Ver ficha, contacto y servicios» row: the card itself is already that link. Save sits on the photo, top right (`#photo-action`): a 44px solid surface circle with a
+hairline, the heart in `link`, outline when unsaved and filled when saved; without a photo it
+keeps that place on the "no photo" box. The price is written once. A warning that prevents a
+misreading (inferred currency, possible nightly price, winter rent, not an appraisal) is never
+folded. Colored marks are only what no portal can write (a price drop, the gap between portals);
+what the advert declares, how many portals carry it and how long it has been listed are soft text
+on the features line (`featureNotes`). Card text is set with no-break spaces where a line must not
+split (`rentalTight`): «$ 541/m²» breaks only between facts.
 
 ### Inputs / Fields
 
@@ -925,6 +935,15 @@ prevents a misreading (inferred currency, possible nightly price, not an apprais
   entry; a popup inside another one (zones inside filters, «Comparar» inside saved items) is one
   more Back. Small anchored menus (VMenu, VSelect, ⋮, recent searches) do not use it.
   `app/tests/unit/overlayHistoryAdoption.test.ts` keeps the list.
+
+**The Quick View** (`app/components/directory/QuickView.vue`, shared by cars and rentals) shows
+one listing over its list: full screen with a fixed foot on a phone, a 960px two-column dialog
+from 960px up (photos on a permanently dark column, which therefore carries its own inks). It has
+no URL of its own; Back closes it (`useOverlayHistory`) and focus returns to the card. Order is
+fixed: title, what prevents a misreading, the price (the one large figure, tabular), one
+comparison, the facts grid, then whatever the directory adds. Groups are separated by space, the
+facts grid is the only box, and the step to the full page is always visible in the foot. A
+directory adds content through the slot, never a second scroll or a card inside the dialog.
 
 ### Step lists
 

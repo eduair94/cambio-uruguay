@@ -11,6 +11,8 @@ const consumers = [
   'pages/alquileres-uruguay.vue',
   'components/rentals/ListingCard.vue',
   'components/rentals/MapPropertyDetail.vue',
+  'components/rentals/OfferList.vue',
+  'components/rentals/QuickView.vue',
   'components/rentals/ReferenceAddress.vue',
   'components/rentals/SearchFilters.vue',
 ]

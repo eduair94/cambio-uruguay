@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import {
   LIST_RETURN_ANCHOR_MAX_AGE_MS,
+  LIST_RETURN_ANCHOR_OFFSCREEN_TOP,
   listReturnAnchorDelta,
+  listReturnAnchorTop,
   parseListReturnAnchor,
 } from '~/utils/listReturnAnchor'
 
@@ -40,6 +42,17 @@ describe('volver a la lista con el aviso a la misma altura', () => {
       matches: false,
       delta: 0,
     })
+  })
+
+  it('un aviso que no estaba en pantalla vuelve cerca del borde de arriba, a la vista', () => {
+    // En pantalla, aunque sea en parte: su altura tal cual.
+    expect(listReturnAnchorTop(320.4, 480, 844)).toBe(320)
+    expect(listReturnAnchorTop(-200, 480, 844)).toBe(-200)
+    expect(listReturnAnchorTop(800, 480, 844)).toBe(800)
+    // Se llegó a él con las flechas de la vista rápida: está más abajo o más arriba que la pantalla.
+    expect(listReturnAnchorTop(3_000, 480, 844)).toBe(LIST_RETURN_ANCHOR_OFFSCREEN_TOP)
+    expect(listReturnAnchorTop(-900, 480, 844)).toBe(LIST_RETURN_ANCHOR_OFFSCREEN_TOP)
+    expect(listReturnAnchorTop(844, 480, 844)).toBe(LIST_RETURN_ANCHOR_OFFSCREEN_TOP)
   })
 
   it('un recuerdo de hace más de media hora ya no vale', () => {

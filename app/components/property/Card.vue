@@ -4,7 +4,9 @@
   Diseño aprobado por el dueño el 2026-12-03 sobre una propuesta dibujada.
 
   - El enlace del título cubre la tarjeta: tocarla abre la ficha, y en el HTML del servidor es un
-    `<a>` de verdad. La foto conserva lo suyo (el visor) y el pie, sus botones.
+    `<a>` de verdad. La foto conserva lo suyo (el visor, o la vista rápida en alquileres) y el
+    pie, sus botones (`#actions` suma los de cada directorio delante de la flecha).
+  - `#photo-action` va sobre la foto, arriba a la derecha (guardar, desde el 4/12/2026).
   - La flecha del pie abre el aviso original, con el `rel` y el `data-cta` de cada directorio.
   - Hasta 959 px es una FILA (foto a la izquierda) de ~250 px, salvo con `photo-first`: la foto
     a lo ancho arriba y el texto debajo, sin caja (alquileres desde el 4/12/2026, ver abajo); desde
@@ -47,6 +49,11 @@
       <span v-if="photoCredit && image && !failed" class="property-card__credit">{{
         photoCredit
       }}</span>
+      <!-- Guardar, sobre la foto y arriba a la derecha: donde lo busca quien usó un buscador de
+           alojamiento. Sin foto queda en el mismo lugar, sobre el recuadro de «sin foto». -->
+      <div v-if="$slots['photo-action']" class="property-card__photo-action">
+        <slot name="photo-action" />
+      </div>
     </div>
     <div class="property-card__main">
       <p class="property-card__place">{{ place }}</p>
@@ -74,7 +81,16 @@
           }}<span v-if="mark.note" class="d-sr-only">: {{ mark.note }}</span>
         </li>
       </ul>
-      <p v-if="features" class="property-card__soft">{{ features }}</p>
+      <!-- Los datos que escribe el portal van en texto suave, uno detrás del otro; los que llevan
+           aclaración la muestran al pasar el mouse y la leen los lectores de pantalla. -->
+      <p v-if="featureLine.length" class="property-card__soft property-card__features">
+        <template v-for="(item, index) in featureLine" :key="item.id">
+          <template v-if="index">{{ FEATURE_SEPARATOR }}</template>
+          <span v-bind="{ title: item.note, 'data-testid': item.testid }"
+            >{{ item.text }}<span v-if="item.note" class="d-sr-only">: {{ item.note }}</span></span
+          >
+        </template>
+      </p>
       <slot name="notes" />
     </div>
     <div class="property-card__rail">
@@ -141,6 +157,8 @@ const props = withDefaults(
     address?: string
     /** Datos sueltos en un renglón: «Admite mascotas · Garaje · ANDA». */
     features?: string
+    /** Más datos para ese renglón, con su aclaración: «3 portales, desde $ 18.000». */
+    featureNotes?: PropertyCardMark[]
     marks?: PropertyCardMark[]
     marksLabel?: string
     source: string
@@ -170,6 +188,7 @@ const props = withDefaults(
     photoFirst: false,
     address: '',
     features: '',
+    featureNotes: () => [],
     marks: () => [],
     marksLabel: '',
     seller: '',
@@ -197,6 +216,12 @@ watch(
     failed.value = false
   }
 )
+/** Pegado al dato anterior: el renglón se corta después del «·», nunca antes. */
+const FEATURE_SEPARATOR = '\u00A0· '
+const featureLine = computed<PropertyCardMark[]>(() => [
+  ...(props.features ? [{ id: 'features', text: props.features }] : []),
+  ...props.featureNotes,
+])
 const opensViewer = computed(
   () => props.viewer && Boolean(slots.photo || (props.image && !failed.value))
 )
@@ -335,6 +360,22 @@ const imageAttrs = computed(() => ({
   line-height: 1.3;
   pointer-events: none;
 }
+/* Encima del carrusel y del enlace que cubre la tarjeta: tocarlo guarda, no abre la ficha ni el
+   visor. Un círculo de superficie, macizo y con su filete, se lee igual sobre una foto clara, una
+   oscura o el recuadro sin foto, en los dos temas; el corazón lleva el color del botón. */
+.property-card__photo-action {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  z-index: 2;
+}
+.property-card__photo-action .v-btn {
+  background: rgb(var(--v-theme-surface));
+  box-shadow: 0 0 0 1px var(--property-card-line);
+}
+.property-card__photo-action .v-icon {
+  font-size: 22px;
+}
 .property-card__main {
   display: flex;
   flex-direction: column;
@@ -436,6 +477,7 @@ const imageAttrs = computed(() => ({
 /* Con mouse, la aclaración al pasar por encima vale más que sumar ese renglón al enlace. */
 @media (hover: hover) {
   .property-card__mark[title],
+  .property-card__features [title],
   .property-card__source [title] {
     position: relative;
     z-index: 1;
@@ -520,6 +562,10 @@ const imageAttrs = computed(() => ({
   .property-card--photo-first .property-card__main {
     margin-top: 12px;
   }
+  .property-card--photo-first .property-card__photo-action {
+    top: 8px;
+    right: 8px;
+  }
   /* Dónde y qué antes que cuánto: el lugar y el título abren, el precio los sigue. */
   .property-card--photo-first .property-card__place {
     order: -2;
@@ -557,6 +603,10 @@ const imageAttrs = computed(() => ({
   }
   .property-card__zoom-label {
     display: inline;
+  }
+  .property-card__photo-action {
+    top: 8px;
+    right: 8px;
   }
   .property-card__price {
     font-size: 1.5rem;

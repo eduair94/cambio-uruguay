@@ -429,19 +429,28 @@ MOBILE: Results first; persistent filters open a right-side drawer with fixed ac
                 :eager="index < 3"
                 @open="openProperty(property.key)"
                 @favorite="toggleFavorite(property)"
-                @photo="openPhotoPreview(property, $event)"
+                @quick-view="openQuickView(property.key, $event)"
                 @photo-failed="failedImages.add(property.key)"
               />
             </template>
             <FeedEdge :feed="feed" edge="bottom" />
           </div>
-          <PropertyPhotoLightbox
-            v-model="previewOpen"
-            :title="previewProperty?.title || ''"
-            :photos="previewPhotos"
-            :source="previewSource"
-            :start-index="previewIndex"
-            :detail-href="previewProperty ? rentalPropertyPath(previewProperty.key) : ''"
+          <!-- La vista rápida de un aviso: se descarga recién la primera vez que alguien la abre. -->
+          <LazyRentalsQuickView
+            v-if="quickViewUsed"
+            v-model:index="quickIndex"
+            :properties="feed.items"
+            :photo="quickPhoto"
+            :offset="feedOffset"
+            :total="data?.total ?? null"
+            :usd-uyu="usdUyu"
+            :now="listedNow"
+            :is-favorite="isFavorite"
+            :gallery-source="gallerySource"
+            :distance="referencePoint && !pending ? quickDistance : undefined"
+            @favorite="toggleFavorite"
+            @detail="openProperty"
+            @closed="onQuickViewClosed"
           />
           <FeedControls v-if="view === 'lista' && !error" :feed="feed">
             <template #pagination>
@@ -593,11 +602,10 @@ import RentalAlertDialogHost from '~/components/rentals/RentalAlertDialogHost.vu
 import RentalReactionChannels from '~/components/rentals/RentalReactionChannels.vue'
 import { rentalMessages } from '~/utils/rentalMessages'
 import {
-  rentalCardPhotoRefs,
   rentalMoney,
   rentalNumber,
-  rentalNumberLocale,
   rentalPropertyPath,
+  rentalRate,
   rentalReadingDate,
   rentalReturnPath,
   rentalTypeMessage,
@@ -740,12 +748,7 @@ const coverage = computed(() => data.value?.coverage ?? null)
 const medianUyu = computed(() => data.value?.medianUyu ?? 0)
 const usdUyu = computed(() => meta.value?.usdUyu ?? 0)
 /** La cotización con la coma del idioma («40,12»), no el punto de `toFixed`. */
-const rateLabel = computed(() =>
-  new Intl.NumberFormat(rentalNumberLocale(locale.value), {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  }).format(usdUyu.value)
-)
+const rateLabel = computed(() => rentalRate(usdUyu.value, locale.value))
 const pageCount = computed(() => Math.max(1, Math.ceil(total.value / (data.value?.perPage || 24))))
 // "Cargar más al bajar": la grilla recorre `feed.items`, que en modo páginas son los mismos avisos
 // de la página y en modo scroll la ventana cargada (ver composables/useInfiniteFeed.ts).
@@ -781,11 +784,12 @@ const feed = useInfiniteFeed<RentalListItem>({
 // Volver de una ficha deja el aviso que se abrió a la misma altura de la pantalla, aunque lo de
 // arriba haya cambiado de alto (composables/useListReturnAnchor.ts). La búsqueda se compara
 // normalizada: el «Volver» de la ficha arma la misma URL con los parámetros en otro orden.
+const findCard = (key: string) =>
+  resultsList.value?.querySelector<HTMLElement>(`[data-rental-key="${CSS.escape(key)}"]`) ?? null
 const returnAnchor = useListReturnAnchor({
   id: 'alquileres',
   path: () => (rentalReturnPath(route.fullPath) || route.fullPath).split('#')[0]!,
-  find: key =>
-    resultsList.value?.querySelector<HTMLElement>(`[data-rental-key="${CSS.escape(key)}"]`) ?? null,
+  find: findCard,
 })
 function openProperty(key: string) {
   rememberRentalSearch(route.fullPath)
@@ -1324,29 +1328,75 @@ const sourceLabel = (source: string) =>
   RENTAL_SOURCE_LABEL[source as keyof typeof RENTAL_SOURCE_LABEL] ?? source
 const typeLabel = (type: string) => t(rentalTypeMessage(type))
 const displayOffer = (property: RentalProperty) => property.matchingOffer ?? property.offers[0]
-// Ver las fotos no debería costar una navegación: la búsqueda, el scroll y los filtros siguen ahí
-// cuando se cierra el visor. La ficha completa sigue a un clic desde el título y desde el pie.
-const previewProperty = shallowRef<RentalListItem | null>(null)
-const previewOpen = ref(false)
-/** La foto del carrusel que se tocó: el visor abre ahí, y no en la primera. */
-const previewIndex = ref(0)
-const previewParams = computed(() => availability.withRevision(mapParams.value))
-const previewPhotos = computed(() =>
-  previewProperty.value ? rentalCardPhotoRefs(previewProperty.value) : []
-)
-// La misma lectura sirve al carrusel que llega al final de sus fotos y al visor (caché compartido).
+// Las fotos que la lista no mandó, con los filtros de la búsqueda. La misma lectura sirve al
+// carrusel que llega al final de sus fotos y a la vista rápida (caché compartido).
+const galleryParams = computed(() => availability.withRevision(mapParams.value))
 const gallerySource = (property: RentalListItem) => ({
   kind: 'rental' as const,
   key: property.key,
-  params: previewParams.value,
+  params: galleryParams.value,
 })
-const previewSource = computed(() =>
-  previewProperty.value ? gallerySource(previewProperty.value) : null
+
+// Vista rápida (components/rentals/QuickView.vue): mirar un aviso no debería costar una
+// navegación. La búsqueda, el scroll y los filtros siguen ahí cuando se cierra, y la ficha completa
+// queda a un toque. Se guarda QUÉ aviso está abierto (su clave) y no su posición: la lista cambia
+// con el popup abierto (un reporte con el filtro en «ocultar», la ventana del scroll, una recarga)
+// y la misma posición pasaría a ser otro aviso, con su corazón y su reporte, sin avisar.
+const quickKey = ref<string | null>(null)
+const quickIndex = computed<number | null>({
+  get: () => {
+    if (quickKey.value === null) return null
+    const index = feed.items.findIndex(property => property.key === quickKey.value)
+    return index < 0 ? null : index
+  },
+  set: index => {
+    quickKey.value = index === null ? null : (feed.items[index]?.key ?? null)
+  },
+})
+const quickViewUsed = ref(false)
+/** La foto del carrusel que se tocó: la vista rápida abre ahí, y no en la primera. */
+const quickPhoto = ref(0)
+const feedOffset = computed(
+  () => ((feed.active ? feed.windowStart : query.value.page) - 1) * (data.value?.perPage || 24)
 )
-function openPhotoPreview(property: RentalListItem, index = 0) {
-  previewProperty.value = property
-  previewIndex.value = index
-  previewOpen.value = true
+function openQuickView(key: string, photo = 0) {
+  if (!feed.items.some(property => property.key === key)) return
+  quickPhoto.value = photo
+  quickViewUsed.value = true
+  quickKey.value = key
+  track('quick_view', { feed: 'alquileres' })
+}
+// Pasar a otro aviso con las flechas lo abre en su primera foto.
+watch(quickKey, (next, previous) => {
+  if (next !== null && previous !== null) quickPhoto.value = 0
+})
+// Otra búsqueda es otra lista.
+watch(feedResetKey, () => {
+  quickKey.value = null
+})
+// El aviso abierto salió de la lista: se cierra, en vez de mostrar el que quedó en su lugar.
+watch(
+  () => feed.items,
+  items => {
+    if (quickKey.value !== null && !items.some(property => property.key === quickKey.value))
+      quickKey.value = null
+  }
+)
+const quickDistance = (property: RentalListItem) =>
+  typeof property.distanceKm === 'number' ? distanceLabel(property.distanceKm) : ''
+// Al cerrar, la lista queda parada en el último aviso que se miró y el foco vuelve a su tarjeta.
+function onQuickViewClosed(key: string) {
+  const card = findCard(key)
+  if (!card) {
+    // El aviso ya no está en la lista (se reportó con el filtro en «ocultar»): el foco va a los
+    // resultados, sin mover la página, en vez de perderse en el body.
+    document.getElementById('rental-results')?.focus({ preventScroll: true })
+    return
+  }
+  card.scrollIntoView({ block: 'nearest' })
+  card
+    .querySelector<HTMLElement>('[data-testid="rental-card-quick"]')
+    ?.focus({ preventScroll: true })
 }
 
 const saved = ref(emptyRentalSaved())
@@ -1434,7 +1484,10 @@ availability.watchChanges(async () => {
       await closeMapProperty(false)
       focusSearchResults()
     }
-  } else if (query.value.availability !== 'all') focusSearchResults()
+  } else if (query.value.availability !== 'all' && quickKey.value === null) {
+    // Con la vista rápida abierta no se le saca el foco: el reporte se hizo desde adentro.
+    focusSearchResults()
+  }
 })
 onMounted(() => {
   saved.value = readRentalSaved()
@@ -1715,6 +1768,23 @@ watch(
   .rentals-quick::-webkit-scrollbar {
     display: none;
   }
+  /* Sin barra, nada decía que la fila sigue (937 px en 334 visibles, 4/12/2026). El borde derecho
+     se desvanece con una máscara de opacidad, que no pinta ningún color y vale igual en claro y en
+     oscuro, y el atajo cortado asoma. El hueco del final (24 + el `gap`) deja el último atajo
+     entero fuera del desvanecido cuando la fila llega a su tope. */
+  .rentals-quick {
+    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 32px), transparent);
+    mask-image: linear-gradient(to right, #000 calc(100% - 32px), transparent);
+  }
+  /* De derecha a izquierda la fila sigue hacia el otro lado. */
+  [dir='rtl'] .rentals-quick {
+    -webkit-mask-image: linear-gradient(to left, #000 calc(100% - 32px), transparent);
+    mask-image: linear-gradient(to left, #000 calc(100% - 32px), transparent);
+  }
+  .rentals-quick::after {
+    content: '';
+    flex: 0 0 24px;
+  }
   .rentals-quick .v-chip {
     flex: 0 0 auto;
   }
@@ -1799,6 +1869,11 @@ watch(
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 24px;
+}
+/* Al cerrar la vista rápida, la tarjeta del último aviso mirado vuelve a la vista debajo de la
+   cabecera fija y de la barra de filtros del teléfono, no tapada por ellas. */
+.rentals-grid > article.rental-card {
+  scroll-margin-block: 128px 16px;
 }
 .rentals-map {
   border-radius: 12px;

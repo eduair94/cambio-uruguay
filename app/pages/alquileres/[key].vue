@@ -60,6 +60,7 @@ import {
   rentalPropertyPath,
   rentalReturnPath,
   rentalStreet,
+  rentalTight,
   RENTAL_RETURN_STORAGE,
 } from '~/utils/rentalPresentation'
 
@@ -154,8 +155,6 @@ const seen = computed(() =>
 )
 const money = (value: number, currency: RentalOffer['currency'] = 'UYU') =>
   rentalMoney(value, currency, locale.value)
-/** Para rangos: "$ 37.000 – $ 42.000" se parte en el guion, nunca entre "$" y el número. */
-const tightMoney = (value: number) => money(value).replace(' ', '\u00A0')
 const date = (value: string | null | undefined) =>
   rentalDate(value, locale.value) || t('notPublished')
 const title = computed(() => property.value?.title || t('unavailableTitle'))
@@ -1007,7 +1006,11 @@ useHead(() => ({
               </div>
               <div v-if="market.p25RentUyu !== null && market.p75RentUyu !== null">
                 <dt>{{ t('middleRange') }}</dt>
-                <dd>{{ tightMoney(market.p25RentUyu) }} – {{ tightMoney(market.p75RentUyu) }}</dd>
+                <!-- Se parte en el guion, nunca entre «$» y el número. -->
+                <dd>
+                  {{ rentalTight(money(market.p25RentUyu)) }} –
+                  {{ rentalTight(money(market.p75RentUyu)) }}
+                </dd>
               </div>
             </dl>
             <p v-if="difference !== null" class="rental-page__verdict">

@@ -1149,6 +1149,19 @@ for (const mobile of [true, false]) {
     if (mobile) expect(row!.y).toBeGreaterThanOrEqual(card!.y + card!.height - 1)
     else expect(row!.y + row!.height).toBeLessThanOrEqual(card!.y + 1)
     if (mobile) expect(row!.height).toBeLessThan(48)
+    // En el teléfono la fila se desplaza de costado sin barra: el borde derecho se desvanece para
+    // que se note que sigue (4/12/2026), y la página no gana scroll horizontal por eso.
+    if (mobile) {
+      const edge = await quick.evaluate(element => {
+        const style = getComputedStyle(element)
+        return {
+          overflows: element.scrollWidth > element.clientWidth,
+          mask:
+            style.getPropertyValue('mask-image') || style.getPropertyValue('-webkit-mask-image'),
+        }
+      })
+      if (edge.overflows) expect(edge.mask).toContain('gradient')
+    }
     await quick.getByText('Bajaron de precio', { exact: true }).click()
     await expect.poll(() => new URL(page.url()).searchParams.get('bajo')).toBe('1')
     await expect(quick.getByText('Bajaron de precio', { exact: true })).toHaveCount(0)

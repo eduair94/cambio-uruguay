@@ -1,5 +1,80 @@
 # Directorio de alquileres (`/alquileres-uruguay`)
 
+## Vista rápida — 4 de diciembre de 2026
+
+Pedido del dueño: «replantear popup o desplegable para mostrar datos relevantes del alquiler, como
+lo de la zona y otras cosas que se perdieron y ahora hay que ir a la ficha para ver (incómodo)». De
+la tarjeta habían salido de verdad dos cosas en el #616: la comparación del barrio (`ZoneBars`) y
+la lista de portales con el precio y el enlace de cada uno.
+
+**Qué es.** Un popup compacto, sin URL propia, que se abre sobre la lista: en el teléfono a pantalla
+completa con los pasos que siguen fijos abajo, en la computadora un diálogo de dos columnas (fotos
+a la izquierda). No es una tarjeta que se despliega: eso empuja la lista y hace perder el lugar. No
+lleva parámetro en la URL: un `?aviso=` cambiaría `route.query`, le pisaría el borrador al cajón de
+filtros y sumaría variantes `noindex`; para compartir está el enlace de la ficha.
+
+**Cómo se abre.** Tocando la foto de la tarjeta (abre en esa foto) o el botón «Vista rápida» del pie,
+que reemplaza al enlace «Ver ficha, contacto y servicios» (la tarjeta entera ya es el enlace a la
+ficha). Sobre la foto, Ctrl, Cmd, Shift o el botón del medio abren la ficha en otra pestaña. Flechas
+(y ← → del teclado) pasan al aviso anterior o siguiente de la misma lista. Atrás, la cruz y Esc la
+cierran; Atrás no saca de la lista (`composables/useOverlayHistory.ts`) y, con el visor de fotos
+abierto encima, cierra sólo el visor. Al cerrar, el foco vuelve a la tarjeta del último aviso
+mirado y la lista lo deja a la vista.
+
+**Qué muestra y de dónde sale cada dato.**
+
+| Bloque | Dato | Origen |
+|---|---|---|
+| Fotos | las de la tarjeta al instante; el resto de la galería | `galleryPreview` de la lista; **un** pedido a `GET /api/rentals/propiedad/<key>` sólo si `photoCount` supera lo que mandó la lista |
+| Fotos | «Foto: <portal>» | el aviso dueño de cada foto (`rentalCardPhotoRefs`) |
+| Título y lugar | título con mayúsculas de nombre, «Barrio, Departamento», distancia si hay punto | la lista |
+| Precio | total mensual si el aviso publica gastos comunes; si no, el alquiler | `matchingOffer` de la lista (la regla de la tarjeta) |
+| Nota del precio | alquiler · gastos comunes (y si salieron de la descripción) · cotización si hay dólares | la lista |
+| Avisos | moneda deducida, «¿precio por noche?», alquiler de invierno | `currencyInferred`, `stayPriceSuspect`, `terms` |
+| Comparación | baja de precio o, si no hubo, diferencia entre portales | `priceDrop`, `portalPriceGap` |
+| Datos | tipo, dormitorios, baños, m², $/m², garantías publicadas, lo que el aviso dice (mascotas, garaje, muebles, dueño directo), plazo, antigüedad | la lista; lo que el aviso no dice no aparece |
+| El barrio frente a los demás | `RentalsZoneBars`, el mismo bloque de la ficha | `GET /api/rentals/zone-scores`, una vez por página y compartido |
+| Avisos de esta propiedad | un renglón por portal: alquiler, gastos comunes, total y enlace; «Informar posible alquiler» a la vista | `offers[]` de la lista |
+| Pie | guardar, «Ver en <portal>», «Ver ficha completa» | — |
+
+Todo menos la galería se arma sin pedir nada, en `app/utils/rentalQuickView.ts` (puro, con
+`tests/unit/rentalQuickView.test.ts`).
+
+**Qué queda en la ficha, y por qué.** Contacto del anunciante, servicios cercanos, luz, agua y
+reclamos del barrio con su detalle, descripción, comodidades, mediana del barrio, parecidos, fotos
+según la IA y videos. Cada uno es otro pedido (`/ficha/<key>` trae `similar[]`), y una vista rápida
+que los cargara todos sería la ficha en un popup: más lenta y sin su URL. «Ver ficha completa» está
+siempre a la vista en el pie y pasa por `openProperty(key)`, así «Volver» y Atrás dejan la lista en
+ese aviso (un aviso al que se llegó con las flechas, fuera de pantalla, vuelve cerca del borde de
+arriba: `listReturnAnchorTop`).
+
+**Estados.** Mientras viaja la galería, el contador ya dice el total y la tira de miniaturas reserva
+el lugar de las fotos que faltan (sin ruedita encima). Si el pedido falla, lo de la lista sigue a la
+vista y la columna de fotos ofrece «Volver a intentar». Sin fotos, el recuadro lo dice. Sin zona
+oficial o con datos que no alcanzan, el bloque del barrio lo dice en una línea. Con un solo portal,
+la lista tiene un renglón.
+
+**Piezas.**
+
+- `app/components/directory/QuickView.vue`: la cáscara que comparte con autos. Sumó, todo opcional:
+  ícono y texto de «sin foto», crédito por foto, total de fotos, foto de arranque, descarga
+  apagable (las fotos son de terceros), `rel` del enlace externo, subtítulo, nombre del precio,
+  ranuras `#actions` y `#media-note`, y los eventos `detail` y `closed`. Con `useOverlayHistory`
+  adentro, autos ganó el mismo arreglo de Atrás y la devolución del foco.
+- `app/components/rentals/QuickView.vue`: el adaptador, cargado aparte (`LazyRentalsQuickView`).
+- `app/components/rentals/OfferList.vue`: la lista de portales.
+- `app/composables/usePropertyGalleries.ts`: guarda la respuesta entera de `/propiedad/<key>`; el
+  carrusel de la tarjeta y la vista rápida la piden una sola vez entre los dos.
+
+**Cuidado con el chunk de la página.** La vista rápida se carga con `import()`. Un módulo que
+importen a la vez la página (de forma estática) y la vista rápida, y nadie más, queda dentro del
+chunk de la página y le saca su entrada del manifiesto: la página sale sin su CSS
+(`app/modules/catalogue-prefetch/README.md`, «A chunk without a facade»). Por eso el panel del mapa
+conserva su propia lista de portales en vez de compartir `OfferList`, y `rentalQuickView.ts` no se
+importa desde la tarjeta. El build avisa con `has no chunk of its own`.
+
+**Pruebas.** `app/tests/e2e/rentals-quick-view.spec.ts`, a 390 × 844 y 1280 × 900.
+
 ## Dólares que son pesos: medido y no construido — 20 de noviembre de 2026
 
 El espejo de «Pesos que son dólares» (8/10): el portal mismo trae la moneda equivocada porque quien
