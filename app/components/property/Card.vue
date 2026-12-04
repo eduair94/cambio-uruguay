@@ -4,7 +4,8 @@
   Diseño aprobado por el dueño el 2026-12-03 sobre una propuesta dibujada.
 
   - El enlace del título cubre la tarjeta: tocarla abre la ficha, y en el HTML del servidor es un
-    `<a>` de verdad. La foto conserva lo suyo (el visor) y el pie, sus botones.
+    `<a>` de verdad. La foto conserva lo suyo (el visor, o la vista rápida en alquileres) y el
+    pie, sus botones (`#actions` suma los de cada directorio delante de la flecha).
   - `#photo-action` va sobre la foto, arriba a la derecha (guardar, desde el 4/12/2026).
   - La flecha del pie abre el aviso original, con el `rel` y el `data-cta` de cada directorio.
   - Hasta 959 px es una FILA (foto a la izquierda) de ~250 px, salvo con `photo-first`: la foto
@@ -85,7 +86,7 @@
       <p v-if="featureLine.length" class="property-card__soft property-card__features">
         <template v-for="(item, index) in featureLine" :key="item.id">
           <template v-if="index">{{ FEATURE_SEPARATOR }}</template>
-          <span :title="item.note" :data-testid="item.testid"
+          <span v-bind="{ title: item.note, 'data-testid': item.testid }"
             >{{ item.text }}<span v-if="item.note" class="d-sr-only">: {{ item.note }}</span></span
           >
         </template>
