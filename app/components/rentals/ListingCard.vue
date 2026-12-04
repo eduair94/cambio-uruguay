@@ -56,7 +56,7 @@
       </p>
       <p class="rental-card__cost">
         <span class="property-card__price rental-card__price" data-testid="rental-card-price">{{
-          total === null ? rent : rentalMoney(total, 'UYU', locale)
+          total === null ? rent : rentalTight(rentalMoney(total, 'UYU', locale))
         }}</span>
         <span class="property-card__soft rental-card__cost-label">{{
           t(total === null ? 'rent' : 'rentAndExpenses')
@@ -127,6 +127,8 @@ import {
   rentalNumber,
   rentalPropertyPath,
   rentalReadingDate,
+  rentalTight,
+  rentalTightList,
   rentalTypeMessage,
 } from '~/utils/rentalPresentation'
 import { rentalPricePerM2 } from '~/utils/rentalPricePerM2'
@@ -170,7 +172,7 @@ const seenAt = computed(() => offer.value?.lastSeen || props.property.lastSeen)
 const total = computed(() => (offer.value ? totalMonthlyUyu(offer.value, props.usdUyu) : null))
 const rent = computed(() =>
   offer.value
-    ? rentalMoney(offer.value.price, offer.value.currency, locale.value)
+    ? rentalTight(rentalMoney(offer.value.price, offer.value.currency, locale.value))
     : rentalPriceLabel(props.property.price, props.property.currency, props.usdUyu)
 )
 const expenses = computed(() => {
@@ -178,22 +180,22 @@ const expenses = computed(() => {
   if (advert?.commonExpenses === 0) return t('noExpenses')
   if (!advert || advert.commonExpenses === null || !advert.commonExpensesCurrency)
     return t('expensesUnknown')
-  return `${t('expenses')}: ${rentalMoney(advert.commonExpenses, advert.commonExpensesCurrency, locale.value)}`
+  return `${t('expenses')}: ${rentalTight(rentalMoney(advert.commonExpenses, advert.commonExpensesCurrency, locale.value))}`
 })
 const facts = computed(() => {
   const { propertyType, bedrooms, bathrooms, area } = props.property
   /** The same rule and headline price as the "Menor precio por m²" sort; nothing when it can't say. */
   const perM2 = rentalPricePerM2(props.property)
-  return [
+  // Cada dato entero (espacios que no cortan) y el renglón sólo se parte entre datos: «$ 541/m²»
+  // quedaba con el «$» al final de un renglón (4 de 24 tarjetas a 390 px, 4/12/2026).
+  return rentalTightList([
     t(rentalTypeMessage(propertyType)),
     bedrooms === 0 ? t('studio') : bedrooms && t('bedroomCount', { n: bedrooms }, bedrooms),
     bathrooms !== null && t('bathroomCount', { n: bathrooms }, bathrooms),
-    // Separador de miles y espacio que no corta: «1.200 m²», nunca «1200» y «m²» en otro renglón.
+    // Con separador de miles: «1.200 m²», nunca «1200».
     area && `${rentalNumber(area, locale.value)}\u00A0m²`,
     perM2 !== null && t('pricePerM2', { price: rentalMoney(perM2, 'UYU', locale.value) }),
-  ]
-    .filter(Boolean)
-    .join(' · ')
+  ])
 })
 const features = computed(() => {
   const advert = offer.value
@@ -225,7 +227,7 @@ const marks = computed<PropertyCardMark[]>(() => {
       note: t('dropNote'),
       text: t('dropLine', {
         pct: rentalNumber(drop.pct, locale.value),
-        from: rentalPriceLabel(drop.from, drop.currency, 0),
+        from: rentalTight(rentalPriceLabel(drop.from, drop.currency, 0)),
         date: rentalReadingDate(drop.at, locale.value) || t('unknown'),
       }),
     })
@@ -237,7 +239,9 @@ const marks = computed<PropertyCardMark[]>(() => {
       text: portals.cheapest
         ? t(several ? 'portalsFrom' : 'advertsFrom', {
             n: several ? portals.portals : portals.adverts,
-            price: rentalMoney(portals.cheapest.price, portals.cheapest.currency, locale.value),
+            price: rentalTight(
+              rentalMoney(portals.cheapest.price, portals.cheapest.currency, locale.value)
+            ),
           })
         : t(several ? 'portals' : 'adverts', { n: several ? portals.portals : portals.adverts }),
     })
@@ -253,7 +257,7 @@ const marks = computed<PropertyCardMark[]>(() => {
       text: t('gapLine', {
         cheap: RENTAL_SOURCE_LABEL[gap.cheapestSource],
         dear: RENTAL_SOURCE_LABEL[gap.runnerUpSource],
-        diff: rentalMoney(gap.diffUyu, 'UYU', locale.value),
+        diff: rentalTight(rentalMoney(gap.diffUyu, 'UYU', locale.value)),
         pct: rentalNumber(gap.diffPct, locale.value),
       }),
     })

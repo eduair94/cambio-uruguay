@@ -377,7 +377,8 @@ export const rentalMessages = {
       'Primero las que más bajaron en los últimos 30 días; después, el resto de la más nueva a la más vieja.',
     pricePerM2SortHint:
       'Alquiler dividido por la superficie publicada. Las habitaciones y los avisos sin una superficie creíble quedan al final.',
-    pricePerM2: '{price}/m²',
+    // Sin corte después de la barra: «$ 541/» en un renglón y «m²» en el siguiente.
+    pricePerM2: '{price}/\u2060m²',
     anda: 'ANDA',
     contaduria: 'Contaduría',
     aseguradora: 'Aseguradora',
@@ -746,7 +747,8 @@ export const rentalMessages = {
       'First the ones that dropped the most in the last 30 days; then the rest, newest first.',
     pricePerM2SortHint:
       'Rent divided by the published area. Rooms and listings without a plausible area appear last.',
-    pricePerM2: '{price}/m²',
+    // Sin corte después de la barra: «$ 541/» en un renglón y «m²» en el siguiente.
+    pricePerM2: '{price}/\u2060m²',
     anda: 'ANDA',
     contaduria: 'Contaduría',
     aseguradora: 'Insurance company',
@@ -1125,7 +1127,8 @@ export const rentalMessages = {
       'Primeiro os que mais baixaram nos últimos 30 dias; depois, o resto do mais novo ao mais antigo.',
     pricePerM2SortHint:
       'Aluguel dividido pela área informada. Quartos e anúncios sem área plausível ficam no final.',
-    pricePerM2: '{price}/m²',
+    // Sin corte después de la barra: «$ 541/» en un renglón y «m²» en el siguiente.
+    pricePerM2: '{price}/\u2060m²',
     anda: 'ANDA',
     contaduria: 'Contaduría',
     aseguradora: 'Seguradora',

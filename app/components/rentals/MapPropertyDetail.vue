@@ -72,7 +72,7 @@
             {{ t(total === null ? 'mapTotalUnknown' : 'totalHint') }}
           </p>
           <p v-if="usesConversion && usdUyu > 0" class="rental-map-detail__note">
-            {{ t('rate', { rate: usdUyu.toFixed(2) }) }}
+            {{ t('rate', { rate: rentalRate(usdUyu, locale) }) }}
           </p>
         </div>
 
@@ -80,7 +80,7 @@
         <dl class="rental-map-detail__facts">
           <div>
             <dt>{{ t('type') }}</dt>
-            <dd>{{ typeLabel }}</dd>
+            <dd>{{ t(rentalTypeMessage(property.propertyType)) }}</dd>
           </div>
           <div>
             <dt>{{ t('bedrooms') }}</dt>
@@ -94,7 +94,7 @@
           </div>
           <div>
             <dt>{{ t('mapArea') }}</dt>
-            <dd>{{ property.area ? `${property.area} m²` : t('unknown') }}</dd>
+            <dd>{{ property.area ? area(property.area) : t('unknown') }}</dd>
           </div>
         </dl>
         <div v-if="features.length" class="rental-map-detail__tags">
@@ -121,9 +121,9 @@
           </p>
           <p v-if="description" class="rental-map-detail__description">{{ description }}</p>
           <dl v-if="detailedAreas.length" class="rental-map-detail__facts">
-            <div v-for="area in detailedAreas" :key="area.label">
-              <dt>{{ t(area.label) }}</dt>
-              <dd>{{ area.value }} m²</dd>
+            <div v-for="item in detailedAreas" :key="item.label">
+              <dt>{{ t(item.label) }}</dt>
+              <dd>{{ area(item.value!) }}</dd>
             </div>
           </dl>
           <template v-if="amenities.length">
@@ -181,7 +181,7 @@
         :icon="favorite ? 'mdi-heart' : 'mdi-heart-outline'"
         :aria-label="t(favorite ? 'unfavorite' : 'favorite')"
         :aria-pressed="favorite"
-        :color="favorite ? 'primary' : undefined"
+        color="link"
         variant="tonal"
         @click="emit('favorite', property)"
       />
@@ -211,8 +211,13 @@
 import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import { rentalMessages } from '~/utils/rentalMessages'
 import {
+  rentalMoney,
+  rentalNumberLocale,
   rentalPhotoRefs,
   rentalPropertyPath,
+  rentalRate,
+  rentalTight,
+  rentalTypeMessage,
   rememberRentalSearch,
 } from '~/utils/rentalPresentation'
 import { rentalSavedSafeUrl } from '~/utils/rentalSaved'
@@ -297,12 +302,11 @@ const total = computed(() => (offer.value ? totalMonthlyUyu(offer.value, props.u
 const usesConversion = computed(
   () => offer.value?.currency === 'USD' || offer.value?.commonExpensesCurrency === 'USD'
 )
-const numberLocale = computed(() =>
-  locale.value === 'en' ? 'en-US' : locale.value === 'pt' ? 'pt-BR' : 'es-UY'
-)
-function money(value: number, currency: RentalCurrency = 'UYU') {
-  return `${currency === 'USD' ? 'U$S' : '$'} ${new Intl.NumberFormat(numberLocale.value, { maximumFractionDigits: 0 }).format(value)}`
-}
+// Los formatos de la tarjeta y de la ficha, con espacios que no cortan: «$ 32.000», «45 m²».
+const money = (value: number, currency: RentalCurrency = 'UYU') =>
+  rentalTight(rentalMoney(value, currency, locale.value))
+// La superficie como la publica el portal, igual que en la ficha (sin redondear).
+const area = (value: number) => rentalTight(`${value} m²`)
 function expensesLabel(entry: RentalOffer) {
   if (entry.commonExpenses === 0) return t('noExpenses')
   if (entry.commonExpenses === null || !entry.commonExpensesCurrency) return t('expensesUnknown')
@@ -311,22 +315,6 @@ function expensesLabel(entry: RentalOffer) {
 const sourceLabel = (source: RentalOffer['source']) => RENTAL_SOURCE_LABEL[source]
 const isMatching = (entry: RentalOffer) =>
   entry.source === offer.value?.source && entry.listingId === offer.value?.listingId
-const typeLabel = computed(() =>
-  t(
-    (
-      {
-        apartamento: 'apartment',
-        casa: 'house',
-        habitacion: 'room',
-        local: 'commercial',
-        oficina: 'office',
-        garaje: 'garage',
-        terreno: 'land',
-        otro: 'other',
-      } as Record<string, string>
-    )[props.property?.propertyType ?? 'otro'] || 'other'
-  )
-)
 // Conditions belong to the displayed offer, just like its rent and common expenses.
 const features = computed(() =>
   [
@@ -348,7 +336,7 @@ const seen = computed(() => {
   const date = new Date(value)
   const dateOnly = /^\d{4}-\d{2}-\d{2}$/.test(value)
   return Number.isFinite(date.getTime())
-    ? new Intl.DateTimeFormat(numberLocale.value, {
+    ? new Intl.DateTimeFormat(rentalNumberLocale(locale.value), {
         hourCycle: 'h23',
         day: '2-digit',
         month: '2-digit',

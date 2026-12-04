@@ -596,8 +596,8 @@ import {
   rentalCardPhotoRefs,
   rentalMoney,
   rentalNumber,
-  rentalNumberLocale,
   rentalPropertyPath,
+  rentalRate,
   rentalReadingDate,
   rentalReturnPath,
   rentalTypeMessage,
@@ -740,12 +740,7 @@ const coverage = computed(() => data.value?.coverage ?? null)
 const medianUyu = computed(() => data.value?.medianUyu ?? 0)
 const usdUyu = computed(() => meta.value?.usdUyu ?? 0)
 /** La cotización con la coma del idioma («40,12»), no el punto de `toFixed`. */
-const rateLabel = computed(() =>
-  new Intl.NumberFormat(rentalNumberLocale(locale.value), {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  }).format(usdUyu.value)
-)
+const rateLabel = computed(() => rentalRate(usdUyu.value, locale.value))
 const pageCount = computed(() => Math.max(1, Math.ceil(total.value / (data.value?.perPage || 24))))
 // "Cargar más al bajar": la grilla recorre `feed.items`, que en modo páginas son los mismos avisos
 // de la página y en modo scroll la ventana cargada (ver composables/useInfiniteFeed.ts).
