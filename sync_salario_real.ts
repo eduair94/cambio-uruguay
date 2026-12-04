@@ -20,7 +20,7 @@ async function main(): Promise<void> {
   const s = r.snapshot;
   console.log(
     `[salario-real] ${s.latest}: real ${s.general.yoy} % interanual (privado ${s.privado.yoy}, público ${s.publico.yoy}), ` +
-      `nominal ${s.nominalYoy} %, inflación implícita ${s.impliedInflation} % — ${r.saved ? "guardado" : dryRun ? "dry-run" : "NO guardado"}`
+      `nominal ${s.nominalYoy} %, IPC interanual ${s.ipcYoy} % — ${r.saved ? "guardado" : dryRun ? "dry-run" : "NO guardado"}`
   );
   if (!r.saved && !dryRun) {
     console.error(`[salario-real] lectura rechazada, se conserva la anterior: ${r.reason}`);

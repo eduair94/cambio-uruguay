@@ -1,10 +1,8 @@
 // /salario-real-uruguay: ¿los sueldos le ganan a la inflación?
 //
-// Todo sale de dos planillas del INE, ninguna cifra se estima: el Índice de Salario Real (general,
-// privado y público, base julio 2008 = 100, que el INE ya publica deflactado por el IPC) y el Índice
-// Medio de Salarios Nominales del nivel general. La inflación que se muestra al lado es la
-// IMPLÍCITA entre las dos —(1 + nominal) / (1 + real) − 1—, no otra serie: así las tres cifras de la
-// tarjeta cierran entre sí por construcción y nadie puede encontrar una que no sume.
+// Tres series oficiales del INE: el salario real publicado, el IMS general (el que se
+// deflacta con el IPC, no el IMSN para pasividades) y la variación interanual publicada del IPC.
+// Se compara el mismo mes de las tres series aunque el IPC ya tenga un mes más reciente.
 //
 // Puro a propósito (sin red ni base), para poder testear cada cuenta con series chicas.
 
@@ -18,8 +16,10 @@ export interface SalarioRealInput {
   general: Obs[];
   privado: Obs[];
   publico: Obs[];
-  /** Índice nominal, nivel general. */
+  /** Índice Medio de Salarios (IMS), nivel general, en pesos corrientes. */
   nominal: Obs[];
+  /** Variación interanual del IPC publicada por el INE, en %. */
+  ipcYoy: Obs[];
 }
 
 export interface SalarioRealSource {
@@ -65,8 +65,8 @@ export interface SalarioRealSnapshot {
   monthChange: number | null;
   /** Variación nominal interanual (nivel general), en %. */
   nominalYoy: number | null;
-  /** Inflación implícita de los mismos doce meses, en %. */
-  impliedInflation: number | null;
+  /** Inflación oficial de los mismos doce meses, en %. */
+  ipcYoy: number | null;
   /** Máximo histórico del índice real general desde 1996 y cuánto falta (o sobra) hoy. */
   record: { periodo: string; index: number; gapPct: number };
   /** Promedio de los últimos 12 meses contra el promedio de 2019 (antes de la pandemia), en %. */
@@ -121,10 +121,9 @@ export function buildSalarioReal(input: SalarioRealInput, sources: SalarioRealSo
     yoy: change(s, latest, 12),
   });
 
-  const realYoy = change(general, latest, 12);
   const nominalYoy = change(nominal, latest, 12);
-  const impliedInflation =
-    realYoy != null && nominalYoy != null ? round(((1 + nominalYoy / 100) / (1 + realYoy / 100) - 1) * 100) : null;
+  const ipc = byPeriod(input.ipcYoy).get(latest);
+  const ipcYoy = ipc == null ? null : round(ipc);
 
   let recordPeriod = periods[0];
   for (const p of periods) if (general.get(p)! > general.get(recordPeriod)!) recordPeriod = p;
@@ -172,7 +171,7 @@ export function buildSalarioReal(input: SalarioRealInput, sources: SalarioRealSo
     publico: sector(publico),
     monthChange: change(general, latest, 1),
     nominalYoy,
-    impliedInflation,
+    ipcYoy,
     record: { periodo: recordPeriod, index: round(recordIndex), gapPct: round((latestIndex / recordIndex - 1) * 100) },
     vs2019,
     vsBase: round(latestIndex - 100),
