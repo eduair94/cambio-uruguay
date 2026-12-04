@@ -24,8 +24,8 @@ FAMILY: Sólo español, como autos, motos y computadoras: el canonical es litera
       <p class="lead">
         Tractores cortacésped, cortadoras de empuje y robots publicados en Mercado Libre, Facebook
         Marketplace y tiendas uruguayas de jardín y herramientas, nuevos y usados, con lo que dice
-        cada aviso: motor, potencia y ancho de corte. Son precios <strong>pedidos en avisos</strong>,
-        no precios de venta cerrados.
+        cada aviso: motor, potencia y ancho de corte. Son precios
+        <strong>pedidos en avisos</strong>, no precios de venta cerrados.
         <template v-if="payload.status === 'ok' && payload.total > 0">
           Hoy hay {{ payload.total.toLocaleString('es-UY') }}
           {{ payload.total === 1 ? 'aviso' : 'avisos' }} con estos filtros{{
@@ -57,12 +57,13 @@ FAMILY: Sólo español, como autos, motos y computadoras: el canonical es litera
     <section v-if="summaryTiles.length" class="mb-8" aria-labelledby="cc-precios">
       <h2 id="cc-precios" class="cc-section-title">Cuánto se pide hoy por cada tipo</h2>
       <div class="cc-tiles">
-        <button
+        <VBtn
           v-for="tile in summaryTiles"
           :key="tile.key"
-          type="button"
+          :variant="tile.active ? 'tonal' : 'outlined'"
+          :color="tile.active ? 'primary' : undefined"
+          height="auto"
           class="cc-tile"
-          :class="{ 'cc-tile--active': tile.active }"
           :aria-pressed="tile.active"
           @click="applyShortcut(tile.active ? {} : tile.params)"
         >
@@ -70,9 +71,9 @@ FAMILY: Sólo español, como autos, motos y computadoras: el canonical es litera
           <span class="cc-tile__value">{{ tile.median }}</span>
           <span class="cc-tile__range">{{ tile.range }}</span>
           <span class="cc-tile__n">{{ tile.n }}</span>
-        </button>
+        </VBtn>
       </div>
-      <p class="price-note mt-2 mb-0">
+      <p class="price-note price-note--tiles">
         Mediana de los precios pedidos por máquinas <strong>nuevas</strong>, y entre paréntesis la
         mitad del medio de los avisos. Tocá un tipo para ver sus avisos.
       </p>
@@ -215,9 +216,9 @@ FAMILY: Sólo español, como autos, motos y computadoras: el canonical es litera
       <h2>Cómo elegir: tractor, cortadora o robot</h2>
       <ul class="guide-list">
         <li>
-          <strong>Hasta unos 300 m² de pasto</strong> alcanza con una cortadora eléctrica con cable o
-          a batería, de 32 a 40 cm de corte. Es lo más barato y lo más liviano; la de cable pide un
-          enchufe cerca y un alargue.
+          <strong>Hasta unos 300 m² de pasto</strong> alcanza con una cortadora eléctrica con cable
+          o a batería, de 32 a 40 cm de corte. Es lo más barato y lo más liviano; la de cable pide
+          un enchufe cerca y un alargue.
         </li>
         <li>
           <strong>De 300 a 1.500 m²</strong> la de empuje a nafta (o a batería grande) de 46 a 53
@@ -225,9 +226,9 @@ FAMILY: Sólo español, como autos, motos y computadoras: el canonical es litera
           el esfuerzo de empujarla.
         </li>
         <li>
-          <strong>Desde unos 2.000 m²</strong> conviene un <strong>tractor cortacésped</strong>: corta
-          de 76 a 107 cm por pasada. Uno de <strong>giro cero</strong> esquiva árboles y canteros
-          sin maniobrar, y cuesta bastante más.
+          <strong>Desde unos 2.000 m²</strong> conviene un <strong>tractor cortacésped</strong>:
+          corta de 76 a 107 cm por pasada. Uno de <strong>giro cero</strong> esquiva árboles y
+          canteros sin maniobrar, y cuesta bastante más.
         </li>
         <li>
           <strong>Un robot</strong> corta solo, todos los días, dentro de un cable perimetral o con
@@ -309,8 +310,8 @@ FAMILY: Sólo español, como autos, motos y computadoras: el canonical es litera
     />
 
     <VAlert type="info" variant="tonal" density="comfortable" icon="mdi-scale-balance">
-      Esto es una comparación de precios pedidos en avisos públicos, con su fecha. No es una tasación
-      ni una recomendación de compra, y no dice si una máquina anda.
+      Esto es una comparación de precios pedidos en avisos públicos, con su fecha. No es una
+      tasación ni una recomendación de compra, y no dice si una máquina anda.
     </VAlert>
   </VContainer>
 </template>
@@ -622,33 +623,26 @@ useHead(() => ({
   grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
   gap: 8px;
 }
+/* Un VBtn por tarjeta (filtra la lista): el contenido en columna y alineado a la izquierda, y el
+   borde fino de las tarjetas del sitio en vez del currentColor del variant outlined. */
 .cc-tile {
-  display: flex;
+  justify-content: flex-start;
+  padding: 12px;
+  border-radius: 12px;
+  text-align: left;
+  text-transform: none;
+  letter-spacing: normal;
+  white-space: normal;
+}
+.cc-tile.v-btn--variant-outlined {
+  border-color: rgba(var(--v-border-color), var(--v-border-opacity));
+}
+.cc-tile :deep(.v-btn__content) {
   flex-direction: column;
   align-items: flex-start;
   gap: 2px;
-  padding: 12px;
-  border: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
-  border-radius: 12px;
-  background: rgb(var(--v-theme-surface));
-  color: inherit;
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-  transition:
-    border-color 0.15s ease,
-    background-color 0.15s ease;
-}
-.cc-tile:hover {
-  border-color: rgba(var(--v-theme-primary), 0.6);
-}
-.cc-tile:focus-visible {
-  outline: 2px solid rgb(var(--v-theme-primary));
-  outline-offset: 2px;
-}
-.cc-tile--active {
-  border-color: rgb(var(--v-theme-primary));
-  background: rgba(var(--v-theme-primary), 0.08);
+  width: 100%;
+  white-space: normal;
 }
 .cc-tile__label {
   font-size: 0.8rem;
@@ -672,6 +666,9 @@ useHead(() => ({
   font-size: 0.8rem;
   max-width: 72ch;
   color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
+}
+.price-note--tiles {
+  margin: 8px 0 0;
 }
 .results-head {
   display: flex;

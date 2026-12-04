@@ -184,8 +184,8 @@
           hide-details
         />
         <p class="text-caption text-medium-emphasis mb-0">
-          La potencia, el corte y los extras son lo que dice el aviso: una máquina que no lo
-          declara no entra en ese filtro, aunque lo tenga.
+          La potencia, el corte y los extras son lo que dice el aviso: una máquina que no lo declara
+          no entra en ese filtro, aunque lo tenga.
         </p>
       </div>
     </CollapsibleSection>
@@ -193,6 +193,7 @@
 </template>
 
 <script setup lang="ts">
+import { VAutocomplete } from 'vuetify/components'
 import {
   CORTACESPED_CUT_RANGES,
   CORTACESPED_HP_STEPS,
@@ -281,7 +282,9 @@ const facet = (rows: CortacespedFacet[] | undefined) =>
 
 const kindItems = computed(() => [
   { title: 'Tractores, cortadoras y robots', value: '' },
-  ...CORTACESPED_KINDS.map(kind => counted(props.facets.kinds, kind, CORTACESPED_KIND_PLURAL[kind])),
+  ...CORTACESPED_KINDS.map(kind =>
+    counted(props.facets.kinds, kind, CORTACESPED_KIND_PLURAL[kind])
+  ),
 ])
 const motorItems = computed(() => [
   { title: 'Cualquier motor', value: '' },

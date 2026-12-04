@@ -236,12 +236,7 @@ export const CORTACESPED_HP_STEPS = Object.freeze([4, 6, 15, 20] as const)
 export const CORTACESPED_SINCE_STEPS = Object.freeze([1, 3, 7, 30] as const)
 
 export type CortacespedSort =
-  | 'precio_asc'
-  | 'precio_desc'
-  | 'recientes'
-  | 'corte'
-  | 'potencia'
-  | 'descuento'
+  'precio_asc' | 'precio_desc' | 'recientes' | 'corte' | 'potencia' | 'descuento'
 
 export const CORTACESPED_SORT_ITEMS: ReadonlyArray<{
   title: string
@@ -343,7 +338,8 @@ export function cortacespedNormalizeQuery(raw: Record<string, unknown>): Cortace
     conFoto: flag(raw.conFoto),
     descuento: flag(raw.descuento),
     envioGratis: flag(raw.envioGratis),
-    dias: dias != null && (CORTACESPED_SINCE_STEPS as readonly number[]).includes(dias) ? dias : null,
+    dias:
+      dias != null && (CORTACESPED_SINCE_STEPS as readonly number[]).includes(dias) ? dias : null,
     orden: SORTS.has(orden) ? (orden as CortacespedSort) : CORTACESPED_DEFAULT_SORT,
     pagina,
   }
@@ -408,12 +404,12 @@ export function cortacespedQueryWithout(
 // ── Etiquetas ──────────────────────────────────────────────────────────────
 
 export function cortacespedUsd(value: number): string {
-  return `US$ ${Math.round(value).toLocaleString('es-UY')}`
+  return `US$\u00A0${Math.round(value).toLocaleString('es-UY')}`
 }
 
 export function cortacespedMoney(value: number, currency: 'UYU' | 'USD'): string {
   const amount = Math.round(value).toLocaleString('es-UY')
-  return currency === 'USD' ? `US$ ${amount}` : `$ ${amount}`
+  return currency === 'USD' ? `US$\u00A0${amount}` : `$\u00A0${amount}`
 }
 
 export function cortacespedLongDate(value: string | null | undefined): string {
@@ -528,7 +524,10 @@ const FACET_LABELERS: Readonly<Record<FacetName, (value: string, label: string) 
   })
 
 /** Las filas del `$group` de una faceta, con su rótulo y el valor que viaja en la URL. */
-export function cortacespedLabelFacet(name: FacetName, rows: ComputerFacetRow[]): CortacespedFacet[] {
+export function cortacespedLabelFacet(
+  name: FacetName,
+  rows: ComputerFacetRow[]
+): CortacespedFacet[] {
   return rows
     .filter(row => row._id != null && row._id !== '')
     .map(row => {
@@ -569,7 +568,7 @@ function accentInsensitive(value: string): string {
     value
       .toLowerCase()
       .normalize('NFD')
-      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/[\u0300-\u036F]/g, '')
   ).replace(/[aeioun]/g, letter => groups[letter] ?? letter)
 }
 
@@ -769,7 +768,8 @@ export function cortacespedFilterChips(
   if (query.q) chips.push({ keys: ['q'], label: `"${query.q}"` })
   if (query.tipo) chips.push({ keys: ['tipo'], label: CORTACESPED_KIND_PLURAL[query.tipo] })
   if (query.motor) chips.push({ keys: ['motor'], label: CORTACESPED_MOTOR_LABEL[query.motor] })
-  if (query.estado) chips.push({ keys: ['estado'], label: query.estado === 'usado' ? 'Usadas' : 'Nuevas' })
+  if (query.estado)
+    chips.push({ keys: ['estado'], label: query.estado === 'usado' ? 'Usadas' : 'Nuevas' })
   if (query.marca) chips.push({ keys: ['marca'], label: named(facets?.brands, query.marca) })
   if (query.precioMinUsd != null && query.precioMaxUsd != null)
     chips.push({
@@ -797,7 +797,8 @@ export function cortacespedFilterChips(
       keys: ['fuente'],
       label: CORTACESPED_SOURCE_LABEL[SOURCE_BY_PARAM[query.fuente]!],
     })
-  if (query.vendedor) chips.push({ keys: ['vendedor'], label: named(facets?.sellers, query.vendedor) })
+  if (query.vendedor)
+    chips.push({ keys: ['vendedor'], label: named(facets?.sellers, query.vendedor) })
   if (query.departamento) chips.push({ keys: ['departamento'], label: query.departamento })
   if (query.conFoto) chips.push({ keys: ['conFoto'], label: 'Con foto' })
   if (query.descuento) chips.push({ keys: ['descuento'], label: 'Con descuento' })
@@ -834,7 +835,9 @@ export function cortacespedSpecChips(row: CortacespedPublicListing): string[] {
 }
 
 /** La cifra del aviso, y su equivalente en dólares cuando está en pesos (lo comparable). */
-export function cortacespedPriceLine(row: Pick<CortacespedPublicListing, 'price' | 'currency' | 'priceUsd' | 'listPrice'>): {
+export function cortacespedPriceLine(
+  row: Pick<CortacespedPublicListing, 'price' | 'currency' | 'priceUsd' | 'listPrice'>
+): {
   main: string
   usd: string | null
   before: string | null
@@ -843,12 +846,16 @@ export function cortacespedPriceLine(row: Pick<CortacespedPublicListing, 'price'
     main: cortacespedMoney(row.price, row.currency),
     usd: row.currency === 'UYU' && row.priceUsd > 0 ? `≈ ${cortacespedUsd(row.priceUsd)}` : null,
     before:
-      row.listPrice && row.listPrice > row.price ? cortacespedMoney(row.listPrice, row.currency) : null,
+      row.listPrice && row.listPrice > row.price
+        ? cortacespedMoney(row.listPrice, row.currency)
+        : null,
   }
 }
 
 /** «Tienda · Sodimac», «Mercado Libre · tienda oficial», «Facebook Marketplace». */
-export function cortacespedSourceLine(row: Pick<CortacespedPublicListing, 'source' | 'sellerName' | 'officialStore'>): string {
+export function cortacespedSourceLine(
+  row: Pick<CortacespedPublicListing, 'source' | 'sellerName' | 'officialStore'>
+): string {
   if (row.source === 'store') return row.sellerName
   if (row.source === 'mercadolibre')
     return row.officialStore ? 'Mercado Libre · tienda oficial' : 'Mercado Libre'

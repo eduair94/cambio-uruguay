@@ -644,7 +644,6 @@ export const CURATED: Readonly<Record<string, readonly string[]>> = Object.freez
   // Quien compara una cortadora o un tractor está por equipar la casa y suele comprarle a un
   // particular o a una tienda que no conoce (4/12/2026).
   '/cortadoras-de-cesped-uruguay': [
-    '/equipar-casa-uruguay',
     '/tiendas-online-uruguay',
     '/estafas-uruguay',
     '/cambios-de-precio-uruguay',

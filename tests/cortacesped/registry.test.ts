@@ -10,7 +10,7 @@ const specs = specsFor(CORTACESPED_CATEGORIES);
 const claim = (title: string): string | null => specs.find((spec) => spec.accept(title, ""))?.key ?? null;
 const fromCategory = (key: string, title: string): boolean => {
   const spec = specs.find((candidate) => candidate.key === key)!;
-  return Boolean(spec.acceptFromCategory?.(title));
+  return Boolean(spec.acceptFromCategory?.(title, {}));
 };
 
 describe("cortacésped registry: which machine a title is", () => {

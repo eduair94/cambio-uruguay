@@ -56,6 +56,8 @@ export const LLMS_DIRECTORIO_FRESHNESS: Readonly<Record<string, string>> = Objec
   // currency-computadoras (diaria, todas las búsquedas) + currency-computadoras-hourly (novedades).
   computadoras:
     'novedades cada hora y lectura completa de Facebook Marketplace y Mercado Libre una vez por día',
+  // currency-cortacesped: una corrida diaria de todas las fuentes.
+  cortacesped: 'una lectura completa de Mercado Libre, Facebook Marketplace y las tiendas por día',
   // currency-emprendimientos: once corridas por día; cada cuenta publicada se relee cada pocos días.
   emprendimientos: 'cuentas nuevas todos los días; cada cuenta se vuelve a leer cada pocos días',
   // currency-store-profiles (semanal) + currency-store-reddit (sólo Reddit, cada noche).
