@@ -54,6 +54,12 @@
         banco la ida cuesta lo que cobre ese banco y la vuelta cuesta $ 45 o U$S 1,90. Por eso esta
         página no dice «hacé esto»: pone la cuenta.
       </p>
+      <p class="text-body-2 mt-3 mb-0">
+        ¿Tenés Itaú?
+        <NuxtLink :to="localePath('/cambiar-dolares-itau-prex-uruguay')">
+          Mirá la cuenta del año en la página del truco Itaú → Prex</NuxtLink
+        >, con los topes de cada transferencia.
+      </p>
     </VCard>
 
     <RelatedInline class="mb-8" />
@@ -460,8 +466,6 @@
 
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import type { ExchangeRate } from '~/types/api'
-import { ACCOUNT_ONLY_TYPES } from '~/utils/exchangeChannel'
 import type { FaqItem } from '~/utils/faqAnswers'
 import type { DataTableToolsHeader } from '~/utils/tableTools'
 import { formatUSD, formatUYU } from '~/utils/format'
@@ -477,8 +481,7 @@ import {
 
 const localePath = useLocalePath()
 
-const { rows } = useExchangeRates(['USD'])
-const { frozenFor } = useFrozenQuotes()
+const { quoteFor, withQuote, frozenNoticeFor } = useTransferQuotes()
 
 const schedules = TRANSFER_SCHEDULES
 const tips = TRANSFER_TIPS
@@ -486,35 +489,10 @@ const tips = TRANSFER_TIPS
 const labelFor = (origin: string): string =>
   schedules.find(s => s.origin === origin)?.label ?? origin
 
-/**
- * La cotización del canal por el que se opera.
- *
- * Un banco publica DOS dólares bajo el mismo origen: el de mostrador y el de
- * cuenta (`TRANSFERENCIA` / `EBROU`). Quien hace esta ruta opera desde su cuenta,
- * así que la comparación honesta es contra el segundo. Hoy la diferencia entre
- * los dos, en el mismo banco, es mayor que toda la comisión de la ruta.
- */
-const quoteFor = (origin: string): { buy: number | null; type: string } | null => {
-  const list = (rows.value ?? []).filter(
-    (r: ExchangeRate) => r.origin === origin && r.code === 'USD'
-  )
-  const account = list.find((r: ExchangeRate) => ACCOUNT_ONLY_TYPES.has(r.type ?? ''))
-  const plain = list.find((r: ExchangeRate) => !(r.type ?? ''))
-  const chosen = account ?? plain ?? null
-  if (!chosen) return null
-  return { buy: typeof chosen.buy === 'number' ? chosen.buy : null, type: chosen.type ?? '' }
-}
-
 const amountUsd = ref(1_000)
 const home = ref('itau')
 const via = ref('prex')
 const returnLeg = ref(true)
-
-const withQuote = computed(() =>
-  schedules
-    .map(s => ({ schedule: s, quote: quoteFor(s.origin) }))
-    .filter(x => x.quote !== null && x.quote.buy !== null)
-)
 
 const homeItems = computed(() => schedules.map(s => ({ title: s.label, value: s.origin })))
 const viaItems = computed(() =>
@@ -587,13 +565,7 @@ function onRankingRowClick(event: MouseEvent, origin: string) {
 }
 
 /** La pizarra que se está usando para decidir, si lleva días quieta. */
-const frozenNotice = computed<string | null>(() => {
-  const q = quoteFor(via.value)
-  if (!q) return null
-  const entry = frozenFor(via.value, 'USD', q.type)
-  if (!entry) return null
-  return `La cotización de ${viaLabel.value} lleva ${entry.days} días publicando el mismo número. Una pizarra quieta puede ser un precio real, pero también puede ser un tablero que dejó de actualizarse: confirmá antes de mover el dinero.`
-})
+const frozenNotice = computed<string | null>(() => frozenNoticeFor(via.value, viaLabel.value))
 
 const headline = computed(() => {
   const best = withQuote.value

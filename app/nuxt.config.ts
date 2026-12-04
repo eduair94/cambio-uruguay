@@ -825,6 +825,15 @@ export default defineNuxtConfig({
     '/pt/comisiones-de-transferencia-uruguay': {
       headers: { 'cache-control': 'public, max-age=0, must-revalidate, s-maxage=21600' },
     },
+    '/cambiar-dolares-itau-prex-uruguay': {
+      headers: { 'cache-control': 'public, max-age=0, must-revalidate, s-maxage=21600' },
+    },
+    '/en/cambiar-dolares-itau-prex-uruguay': {
+      headers: { 'cache-control': 'public, max-age=0, must-revalidate, s-maxage=21600' },
+    },
+    '/pt/cambiar-dolares-itau-prex-uruguay': {
+      headers: { 'cache-control': 'public, max-age=0, must-revalidate, s-maxage=21600' },
+    },
     '/alquilar-estando-en-clearing': {
       headers: { 'cache-control': 'public, max-age=0, must-revalidate, s-maxage=21600' },
     },

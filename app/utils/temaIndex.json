@@ -1707,6 +1707,10 @@
           "label": "Comisiones de transferencia"
         },
         {
+          "to": "/cambiar-dolares-itau-prex-uruguay",
+          "label": "Cambiar dólares de Itaú en Prex"
+        },
+        {
           "to": "/mejores-bancos-uruguay",
           "label": "Mejores bancos de Uruguay"
         },

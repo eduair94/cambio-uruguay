@@ -116,6 +116,18 @@ export interface TransferSchedule {
 
 const UI = (n: number) => Math.round(n * TRANSFER_UI_VALUE)
 
+/** Tope por transferencia del sistema de pagos instantáneos (Itaú, OCA Blue, Scotiabank). */
+export const INSTANT_TRANSFER_CAP: Readonly<Record<TransferCurrency, number>> = {
+  UYU: 22_000,
+  USD: 500,
+}
+/** Cartilla de uso Prex: cada carga desde banco, por día. */
+export const PREX_DAILY_LOAD_CAP_USD = 10_000
+/** Cartilla de uso Prex: acumulado de cargas sin presentar información adicional. */
+export const PREX_CUMULATIVE_CAP_USD = 15_000
+/** Cartilla de uso Prex: una carga desde banco por debajo de esto se cobra (USD 1,97 + IVA). */
+export const PREX_SMALL_LOAD_USD = 50
+
 export const TRANSFER_SCHEDULES: readonly TransferSchedule[] = [
   {
     origin: 'itau',
@@ -151,7 +163,20 @@ export const TRANSFER_SCHEDULES: readonly TransferSchedule[] = [
       { count: 2, label: 'primeras 2 del mes sin costo (persona física y jurídica)' },
       { count: 8, label: '8 por mes en cuentas de Inclusión Financiera (Ley 19.210)' },
     ],
+    // Topes de monto leídos el 4/12/2026: Itaú, páginas «Transferencias» y «Giros a IEDE»
+    // (límite diario acordado con cada cliente, token SMS hasta U$S 10.000) y El Observador,
+    // 15/6/2023 (instantáneas hasta U$S 500 / $ 22.000, el corte del sistema de pagos).
     limits: [
+      {
+        label: 'La instantánea corta en U$S 500',
+        detail:
+          'Las transferencias instantáneas llegan hasta $ 22.000 o U$S 500 por transferencia. Por encima van por transferencia común: después de las 16 h o en día inhábil se acreditan el siguiente día hábil.',
+      },
+      {
+        label: 'Tu límite diario lo acordaste con el banco',
+        detail:
+          'Itaú no publica un tope único: el límite diario de transferencias a terceros e IEDE es el acordado con cada cliente. Con token SMS se puede transferir hasta U$S 10.000; por encima hace falta token físico. No hay tope mensual publicado.',
+      },
       {
         label: 'Hasta U$S 100.000 por canal digital',
         detail:
@@ -624,7 +649,7 @@ function routeWarnings(q: RouteQuery): string[] {
   const out: string[] = []
   const pesos = q.amountUsd * q.viaBuy
 
-  if (q.via === 'prex' && q.amountUsd > 10_000) {
+  if (q.via === 'prex' && q.amountUsd > PREX_DAILY_LOAD_CAP_USD) {
     out.push(
       'Prex no admite una carga desde banco mayor a U$S 10.000 por día (acumulado U$S 15.000 sin presentar información adicional).'
     )
@@ -642,9 +667,21 @@ function routeWarnings(q: RouteQuery): string[] {
       'Scotiabank no habilita giros instantáneos a bancos de plaza por encima de U$S 500 o $ 22.000: la ida tiene que ir por transferencia común.'
     )
   }
+  // Sólo desde Itaú, que es de quien hay fuente del corte y de las 16 h. Scotiabank y OCA Blue
+  // avisan su propio corte de U$S 500 más arriba: uno por ruta.
+  if (q.home === 'itau' && q.via !== 'oca' && q.amountUsd > INSTANT_TRANSFER_CAP.USD) {
+    out.push(
+      'Por encima de U$S 500 (o $ 22.000) la transferencia ya no es instantánea: va por transferencia común y, si la hacés después de las 16 h o en un día inhábil, se acredita el siguiente día hábil. Mientras tanto la pizarra se puede mover.'
+    )
+  }
   if (q.home === 'brou' && q.amountUsd > 10_000) {
     out.push(
       'BROU cobra por recibir transferencias mayores a U$S 10.000 y los demás bancos trasladan ese costo a quien envía; la vuelta puede salir hasta U$S 50 más.'
+    )
+  }
+  if (q.via === 'prex' && q.amountUsd > 0 && q.amountUsd < PREX_SMALL_LOAD_USD) {
+    out.push(
+      'Una carga a Prex desde el banco menor a U$S 50 cuesta USD 1,97 + IVA: con montos así la comisión se come la diferencia de pizarra.'
     )
   }
   if (q.returnLeg && q.via === 'prex' && pesos < 1_500) {
@@ -653,6 +690,50 @@ function routeWarnings(q: RouteQuery): string[] {
     )
   }
   return out
+}
+
+/** Un año de cambiar el mismo monto todos los meses por la misma ruta. */
+export interface MonthlyProjection {
+  months: { month: number; cumulativeUsd: number; cumulativeNetUyu: number }[]
+  yearNetUyu: number
+  /** Primer mes en que el acumulado pasa `capUsd` (el de Prex por defecto). `null` si no llega. */
+  capMonth: number | null
+}
+
+/**
+ * Proyección de doce meses de la ruta con la pizarra de hoy. No es un pronóstico:
+ * repite la cuenta de hoy, y avisa en qué mes el acumulado choca con el tope de
+ * cargas de Prex, que la proyección anual pisa enseguida (U$S 2.000 por mes son
+ * U$S 24.000 al año).
+ */
+export function projectMonthlyRoute(q: {
+  monthlyUsd: number
+  home: string
+  via: string
+  homeBuy: number | null
+  viaBuy: number
+  capUsd?: number
+}): MonthlyProjection {
+  const capUsd = q.capUsd ?? PREX_CUMULATIVE_CAP_USD
+  const usable = q.homeBuy !== null && q.monthlyUsd > 0
+  const perMonth = usable
+    ? evaluateRoute({
+        amountUsd: q.monthlyUsd,
+        home: q.home,
+        via: q.via,
+        homeBuy: q.homeBuy,
+        viaBuy: q.viaBuy,
+        returnLeg: true,
+      }).netUyu
+    : 0
+  const months: MonthlyProjection['months'] = []
+  let capMonth: number | null = null
+  for (let month = 1; month <= 12; month++) {
+    const cumulativeUsd = usable ? q.monthlyUsd * month : 0
+    if (usable && capMonth === null && cumulativeUsd > capUsd) capMonth = month
+    months.push({ month, cumulativeUsd, cumulativeNetUyu: perMonth * month })
+  }
+  return { months, yearNetUyu: perMonth * 12, capMonth }
 }
 
 // ─────────────────────────────────────────────────────────────────────────────

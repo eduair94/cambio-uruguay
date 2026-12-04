@@ -31,6 +31,7 @@ export const RELATED_INLINE_LIMIT = 3
  */
 export const RELATED_INLINE_ROUTES: readonly string[] = Object.freeze([
   '/alquilar-estando-en-clearing',
+  '/cambiar-dolares-itau-prex-uruguay',
   '/carne-de-salud-uruguay',
   '/comisiones-de-transferencia-uruguay',
   '/declarar-compra-exterior-uruguay',

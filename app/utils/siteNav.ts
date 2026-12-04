@@ -180,6 +180,22 @@ export const NAV_SECTIONS: readonly NavSection[] = Object.freeze([
         ],
       },
       {
+        // El truco Itaú → Prex → cambiar → volver, con la cifra del día en el título: vivía en el
+        // segundo bloque de la página de comisiones, cuyo título habla de comisiones.
+        to: '/cambiar-dolares-itau-prex-uruguay',
+        labelKey: 'nav.cambiarDolaresItauPrex',
+        icon: 'mdi-swap-horizontal',
+        priority: 0.8,
+        changefreq: 'weekly',
+        fresh: true,
+        keywords: [
+          'pasar dolares de itau a prex',
+          'cambiar dolares en prex',
+          'prex itau transferencia gratis',
+          'donde cambiar dolares si tengo itau',
+        ],
+      },
+      {
         // Trends UY 2026-09-15: «cuánto es la comisión de mercado pago» y «point smart» breakout,
         // «mercado pago pos» +1.150 %. Tabla oficial por medio y plazo, con el neto de cada venta.
         to: '/comisiones-mercado-pago-uruguay',
