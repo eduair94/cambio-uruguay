@@ -4714,6 +4714,14 @@
         "/guias/casarse-por-civil-uruguay"
       ],
       "hypothesis": "Revierte la mitad de snippets-respuesta-primero-los-tres-libres (29/10) que toca esta guia, con el mismo criterio que tarjetas-mejores-vuelve-al-titulo. Aquel cambio puso el costo en el titulo (\"Casarse por civil: $1.149 en la oficina\") en lugar de los tres temas de la guia, y el libro lo dictamino empeoro; en esta ruta la caida de clics llego sin cambio de posicion, o sea que se perdio en el renglon sobre el que se hace clic y no en el ranking. La guia contesta tres cosas y el titulo pasaba a nombrar una sola, con una tarifa que la hace leer como una pagina de precios. Vuelve a nombrar tramite, testigos y costo, ahora dentro de los 60 caracteres con la marca (sin \"en Uruguay\" y sin la \"y\"), asi que no reabre el pozo de titulos de guideSnippetBudget. La descripcion, que ya abria por el costo de oficina y domicilio con su fecha, no se toca, ni el cuerpo, la URL o los anuncios. Medir por porcion de clics del sitio con 28 dias archivados antes y despues, sin el dia del deploy."
+    },
+    {
+      "id": "no-pagar-prestamo-vuelve-a-la-pregunta",
+      "shippedOn": "2026-12-04",
+      "routes": [
+        "/guias/no-pagar-prestamo-e-irse-del-pais-uruguay"
+      ],
+      "hypothesis": "Revierte la parte de titulos-de-las-guias-respuesta-primero-7 (30/10) que toca esta guia, con el criterio de casarse-por-civil-vuelve-al-titulo y tarjetas-mejores-vuelve-al-titulo. Aquel cambio reemplazo la pregunta del lector ('Que pasa si no pago un prestamo en Uruguay (y me voy del pais)?') por una afirmacion juridica ('No pagar un prestamo no es delito (art. 52)'), y el libro lo dictamino empeoro; en esta ruta los clics cayeron mientras la posicion mejoraba levemente, o sea que se perdieron en el renglon sobre el que se hace clic. El titulo dejo de nombrar la mitad de la consulta (irse del pais) y paso a leerse como una nota legal. Vuelve la pregunta, ahora dentro de los 43 caracteres que deja la marca ('Que pasa si no pago un prestamo y me voy?'), asi que no reabre el pozo de titulos de guideSnippetBudget. La descripcion, que ya contesta con el art. 52, el juicio ejecutivo y el embargo, no se toca, ni el cuerpo, la URL, los enlaces o los anuncios. Medir por porcion de clics del sitio con 28 dias archivados antes y despues, sin el dia del deploy."
     }
   ]
 }
