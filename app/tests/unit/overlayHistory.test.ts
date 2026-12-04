@@ -35,6 +35,7 @@ function fakeBrowser(first: State) {
     if (!stopped) seenByRouter.push(entries[index]!)
   }
   const history = {
+    scrollRestoration: 'auto' as ScrollRestoration,
     get state() {
       return entries[index]
     },
@@ -61,6 +62,14 @@ function fakeBrowser(first: State) {
     timers,
     get index() {
       return index
+    },
+    history,
+    /** Corre los turnos pendientes (`setTimeout(…, 0)`), no el tiempo límite de un traslado. */
+    nextTurn() {
+      for (const timer of timers.filter(timer => timer.ms === 0)) {
+        timers.splice(timers.indexOf(timer), 1)
+        timer.fn()
+      }
     },
     set userActive(value: boolean) {
       userActive = value
@@ -329,6 +338,83 @@ describe('createOverlayHistory', () => {
     const menu = overlay()
     expect(await history.open(menu.handle, () => false)).toBe(false)
     expect(browser.entries).toHaveLength(1)
+  })
+
+  it('cada cierre dice por qué: sólo Atrás devuelve el foco (el detalle del mapa, al marcador)', async () => {
+    const browser = fakeBrowser(page(0))
+    const history = createOverlayHistory(browser.env)
+    const reasons: string[] = []
+    const handle = (name: string): OverlayHandle => ({
+      close: reason => reasons.push(`${name}:${reason}`),
+    })
+    const detail = handle('detalle')
+    const viewer = handle('visor')
+    await history.open(detail, () => true)
+    await history.open(viewer, () => true)
+
+    await browser.user(-1)
+    expect(reasons).toEqual(['visor:back'])
+
+    // «Ver ficha» desde el detalle: la página se va.
+    const leaving = history.unwind()
+    await browser.flush()
+    await leaving
+    expect(reasons).toEqual(['visor:back', 'detalle:navigation'])
+
+    const saved = handle('guardados')
+    const compare = handle('comparar')
+    await history.open(saved, () => true)
+    await history.open(compare, () => true)
+    history.close(saved)
+    await browser.flush()
+    expect(reasons.slice(2)).toEqual(['comparar:manual', 'guardados:manual'])
+  })
+
+  it('el navegador no repone el scroll de cuando se abrió: manual mientras haya popups', async () => {
+    const browser = fakeBrowser(page(0))
+    const history = createOverlayHistory(browser.env)
+    const detail = overlay()
+    await history.open(detail.handle, () => true)
+    expect(browser.history.scrollRestoration).toBe('manual')
+
+    // Cerrado por código (salió de la vista): sigue en manual hasta un turno DESPUÉS del popstate,
+    // que es cuando el navegador restaura.
+    history.close(detail.handle)
+    expect(browser.history.scrollRestoration).toBe('manual')
+    await browser.flush()
+    expect(browser.history.scrollRestoration).toBe('manual')
+    browser.nextTurn()
+    expect(browser.history.scrollRestoration).toBe('auto')
+  })
+
+  it('con Atrás pasa lo mismo, y abrir otro antes del turno no guarda "manual" como lo de antes', async () => {
+    const browser = fakeBrowser(page(0))
+    const history = createOverlayHistory(browser.env)
+    const filters = overlay()
+    const saved = overlay()
+    await history.open(filters.handle, () => true)
+    await browser.user(-1)
+    expect(browser.history.scrollRestoration).toBe('manual')
+
+    await history.open(saved.handle, () => true)
+    browser.nextTurn()
+    expect(browser.history.scrollRestoration).toBe('manual')
+
+    history.close(saved.handle)
+    await browser.flush()
+    browser.nextTurn()
+    expect(browser.history.scrollRestoration).toBe('auto')
+  })
+
+  it('una página que ya estaba en manual queda en manual', async () => {
+    const browser = fakeBrowser(page(0))
+    browser.history.scrollRestoration = 'manual'
+    const history = createOverlayHistory(browser.env)
+    const viewer = overlay()
+    await history.open(viewer.handle, () => true)
+    await browser.user(-1)
+    browser.nextTurn()
+    expect(browser.history.scrollRestoration).toBe('manual')
   })
 
   it('recargar sobre una entrada de popup la convierte en una entrada común', () => {

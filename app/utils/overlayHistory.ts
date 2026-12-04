@@ -73,7 +73,7 @@ export function overlayPopAction(
 }
 
 export interface OverlayHistoryEnv {
-  history: Pick<History, 'state' | 'pushState' | 'replaceState' | 'go'>
+  history: Pick<History, 'state' | 'pushState' | 'replaceState' | 'go' | 'scrollRestoration'>
   /** `popstate` EN CAPTURA sobre window: corre antes que vue-router, Vuetify y useInfiniteFeed. */
   listen: (handler: (event: PopStateEvent) => void) => void
   /** Chrome saltea con Atrás las entradas que una página agrega sin un gesto de la persona. */
@@ -82,8 +82,16 @@ export interface OverlayHistoryEnv {
   clearTimeout: (id: unknown) => void
 }
 
+/**
+ * Por qué se cierra: `back` es el Atrás de la persona (el popup devuelve el foco como con la
+ * cruz), `navigation` es que la página se va (un enlace, una búsqueda aplicada, «Ver ficha», un
+ * salto del historial: devolver el foco a algo que se está yendo no sirve) y `manual` es la cruz,
+ * Esc o el código del propio popup cerrando uno que tenía encima.
+ */
+export type OverlayCloseReason = 'back' | 'navigation' | 'manual'
+
 export interface OverlayHandle {
-  close: () => void
+  close: (reason: OverlayCloseReason) => void
 }
 
 /** Un traslado que el navegador descarta no puede trabar una navegación para siempre. */
@@ -97,10 +105,50 @@ export function createOverlayHistory(env: OverlayHistoryEnv) {
   let idle: Promise<void> = Promise.resolve()
   let settleIdle: (() => void) | null = null
   let timer: unknown = null
+  /** Lo que tenía la entrada de la página antes de apilar; null si no lo estamos sosteniendo. */
+  let heldRestoration: ScrollRestoration | null = null
+  let releaseTimer: unknown = null
 
   // Recarga, o documento nuevo, sobre una entrada de popup: no hay nada abierto, es de la página.
   if (overlayMarker(env.history.state))
     env.history.replaceState(withoutOverlayMarker(env.history.state as State), '')
+
+  /*
+   * Volver a la entrada de la página es un traslado DEL NAVEGADOR, y con `scrollRestoration`
+   * en 'auto' (Nuxt lo deja así hasta la primera navegación interna) el navegador repone el scroll
+   * que la página tenía al abrir el popup. Con un popup que no traba el scroll —el detalle del mapa
+   * en el celular, que se cierra solo al salir de la vista— eso devolvía a la persona al mapa.
+   * El modo se guarda POR ENTRADA y se lee al volver a ella, después del `popstate`: se pone en
+   * 'manual' sobre la entrada de la página antes de apilar y se devuelve un turno después de
+   * haber vuelto, nunca en el mismo `popstate` (el navegador todavía no restauró).
+   */
+  function holdScroll() {
+    if (releaseTimer !== null) {
+      env.clearTimeout(releaseTimer)
+      releaseTimer = null
+    }
+    if (heldRestoration !== null) return
+    try {
+      heldRestoration = env.history.scrollRestoration
+      env.history.scrollRestoration = 'manual'
+    } catch {
+      heldRestoration = null
+    }
+  }
+  function releaseScroll() {
+    if (heldRestoration === null || releaseTimer !== null || stack.length || expected) return
+    releaseTimer = env.setTimeout(() => {
+      releaseTimer = null
+      if (heldRestoration === null || stack.length || expected) return
+      const previous = heldRestoration
+      heldRestoration = null
+      try {
+        env.history.scrollRestoration = previous
+      } catch {
+        // Sin el setter el navegador hace lo de siempre.
+      }
+    }, 0)
+  }
 
   function expectPop() {
     if (!expected) idle = new Promise(resolve => (settleIdle = resolve))
@@ -115,15 +163,18 @@ export function createOverlayHistory(env: OverlayHistoryEnv) {
     timer = null
     settleIdle?.()
     settleIdle = null
+    releaseScroll()
   }
-  function closeFrom(index: number, moveHistory: boolean) {
+  function closeFrom(index: number, moveHistory: boolean, reason: OverlayCloseReason) {
     const closing = stack.splice(index)
     if (!stack.length) base = null
     if (moveHistory && closing.length) {
       expectPop()
       env.history.go(-closing.length)
     }
-    for (const handle of closing.reverse()) handle.close()
+    for (const handle of closing.reverse()) handle.close(reason)
+    // Con el traslado en curso, lo devuelve `settle` al llegar.
+    releaseScroll()
   }
 
   env.listen(event => {
@@ -141,11 +192,11 @@ export function createOverlayHistory(env: OverlayHistoryEnv) {
     }
     if (action.kind === 'release') {
       // El router navega; las entradas de los popups quedan adelante y el próximo push las pisa.
-      closeFrom(0, false)
+      closeFrom(0, false, 'navigation')
       return
     }
     event.stopImmediatePropagation()
-    if (action.kind === 'close') closeFrom(action.keep, false)
+    if (action.kind === 'close') closeFrom(action.keep, false, 'back')
     else {
       expectPop()
       env.history.go(-action.by)
@@ -167,11 +218,14 @@ export function createOverlayHistory(env: OverlayHistoryEnv) {
       const state = env.history.state as State
       const own = overlayBaseOf(state)
       if (!own || (stack.length && !sameBase(own, base))) return false
+      // Sobre la entrada de la página, antes de dejarla: el modo viaja con cada entrada.
+      if (!stack.length) holdScroll()
       try {
         // Sin URL y con el estado anterior entero: `position`, `current` y el punto de referencia
         // de alquileres (`cuRentalRef`) tienen que seguir ahí.
         env.history.pushState({ ...state, [OVERLAY_STATE_KEY]: stack.length + 1 }, '')
       } catch {
+        releaseScroll()
         return false
       }
       if (!stack.length) base = own
@@ -181,11 +235,11 @@ export function createOverlayHistory(env: OverlayHistoryEnv) {
     /** Cerrado a mano (cruz, Esc, fondo, código): consume su entrada y la de lo que tenga encima. */
     close(handle: OverlayHandle) {
       const index = stack.indexOf(handle)
-      if (index >= 0) closeFrom(index, true)
+      if (index >= 0) closeFrom(index, true, 'manual')
     },
     /** Antes de una navegación del router: salen las entradas y recién ahí se sigue. */
     unwind(): Promise<void> {
-      if (stack.length) closeFrom(0, true)
+      if (stack.length) closeFrom(0, true, 'navigation')
       return idle
     },
     /** `router.afterEach`: la entrada de la página en la que quedamos. */

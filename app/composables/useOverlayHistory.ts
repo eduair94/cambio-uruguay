@@ -1,6 +1,7 @@
 import type { MaybeRefOrGetter, Ref } from 'vue'
 import {
   createOverlayHistory,
+  type OverlayCloseReason,
   type OverlayHandle,
   type OverlayHistory,
 } from '~/utils/overlayHistory'
@@ -28,8 +29,12 @@ function overlayHistory(): OverlayHistory {
 }
 
 export interface OverlayHistoryOptions {
-  /** Cómo cerrarlo. Por defecto pone en false el ref recibido (v-model / defineModel). */
-  close?: () => void
+  /**
+   * Cómo cerrarlo. Por defecto pone en false el ref recibido (v-model / defineModel). Recibe el
+   * motivo (`utils/overlayHistory.ts`, OverlayCloseReason): sólo con `back` tiene sentido devolver
+   * el foco a lo que lo abrió.
+   */
+  close?: (reason: OverlayCloseReason) => void
   /** Apagado se comporta como antes (p. ej. un panel que sólo es popup en el celular). */
   enabled?: MaybeRefOrGetter<boolean>
 }
@@ -65,9 +70,9 @@ export function useOverlayHistory(
   function onOpen() {
     if (handle || !toValue(options.enabled ?? true)) return
     const own: OverlayHandle = {
-      close: () => {
+      close: reason => {
         if (handle === own) handle = null
-        close()
+        close(reason)
       },
     }
     handle = own

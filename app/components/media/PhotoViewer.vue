@@ -13,6 +13,7 @@
 <template>
   <VDialog
     v-model="open"
+    :close-on-back="false"
     :max-width="1180"
     :fullscreen="fullscreen"
     :scrim-opacity="0.86"
@@ -160,6 +161,8 @@ const props = withDefaults(
 )
 
 const open = defineModel<boolean>({ required: true })
+// Atrás cierra el visor (también dentro del detalle del mapa, encima de él) y no la página.
+useOverlayHistory(open)
 
 const { smAndDown } = useDisplay()
 

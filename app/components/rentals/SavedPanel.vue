@@ -36,6 +36,16 @@ const headingId = useId()
 const heading = ref<{ focus: (options?: FocusOptions) => void } | null>(null)
 const picking = ref(false)
 const comparing = ref(false)
+// Atrás sale primero de «comparar» (como la flecha del encabezado) y después cierra el panel.
+useOverlayHistory(open)
+useOverlayHistory(comparing, {
+  enabled: open,
+  // Con el panel entero cerrándose, la comparación sigue dibujada hasta el final de la salida
+  // (`reset`): volver a la lista en plena animación le cambiaría el título y el ancho.
+  close: () => {
+    if (open.value) comparing.value = false
+  },
+})
 const { t, locale } = useI18n({ useScope: 'local', messages: rentalSavedMessages })
 const selected = ref<string[]>([])
 
@@ -277,6 +287,7 @@ const columns = computed(() =>
   <VDialog
     v-model="open"
     :fullscreen="smAndDown"
+    :close-on-back="false"
     :transition="smAndDown ? 'dialog-bottom-transition' : 'cu-side-panel-transition'"
     class="saved-dialog"
     :class="{ 'saved-dialog--side': !smAndDown, 'saved-dialog--wide': comparing }"

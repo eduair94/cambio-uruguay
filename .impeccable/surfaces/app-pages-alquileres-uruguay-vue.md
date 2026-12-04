@@ -90,7 +90,10 @@ y el estado sin resultados ofrece modificar o retirar un criterio sin borrar tod
 Los rangos se validan antes de normalizar. Un máximo cero no se descarta silenciosamente:
 se pide un importe positivo o dejar vacío. Gastos comunes cero conserva su significado expreso.
 Limpiar en los paneles móviles de alquiler, venta, oportunidades y presupuesto sólo modifica el
-borrador hasta aplicar. Cerrar y Escape conservan resultados, URL, foco y posición.
+borrador hasta aplicar. Cerrar y Escape conservan resultados, URL, foco y posición. Atrás también
+(2026-12-04): cierra el popup de arriba —filtros, zonas, guardados y «comparar», alerta, visor,
+reportar disponibilidad, la hoja del mapa en el celular— y nunca saca de la página
+(`useOverlayHistory`, regla «Back closes the popup» de DESIGN.md).
 
 ## Datos del barrio — 2026-09-19
 

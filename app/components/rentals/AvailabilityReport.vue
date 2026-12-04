@@ -47,6 +47,7 @@
       max-width="480"
       scrollable
       :persistent="saving"
+      :close-on-back="false"
       :aria-labelledby="headingId"
       @update:model-value="
         value => {
@@ -214,6 +215,10 @@ const needsAccount = computed(
 let request = 0
 let activator: HTMLElement | null = null
 const open = computed(() => availability.activeDialog.value === id)
+// Atrás lo cierra aunque se esté guardando: la entrada del historial ya se fue y un diálogo que se
+// queda después de Atrás deja el siguiente Atrás fuera de la página. El envío sigue y su resultado
+// queda en el estado compartido (`useRentalAvailability`).
+useOverlayHistory(open, { close: dismiss })
 const validOffers = computed(() => props.offers.filter(offer => availability.key(offer)))
 watch(
   () => props.offers,
@@ -306,6 +311,9 @@ async function submit() {
 }
 function close() {
   if (saving.value) return
+  dismiss()
+}
+function dismiss() {
   request++
   availability.activeDialog.value = null
   nextTick(restoreFocus)

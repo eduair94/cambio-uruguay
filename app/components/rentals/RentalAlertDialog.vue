@@ -1,6 +1,7 @@
 <template>
   <VDialog
     v-model="isOpen"
+    :close-on-back="false"
     max-width="560"
     scrollable
     :aria-labelledby="headingId"
@@ -190,6 +191,9 @@ const localePath = useLocalePath()
 const headingId = useId()
 const heading = ref<{ focus: (options?: FocusOptions) => void } | null>(null)
 const isOpen = alerts.open
+// Reabierta sola después del login (`recover`) no hay gesto de la persona y no se apila: Atrás
+// hace lo de antes. Abierta con un toque, Atrás la cierra.
+useOverlayHistory(isOpen)
 const draft = alerts.draft
 // GA4 `cta_click` and Clarity: rental-alert-login, car-alert-login… (the button, the same way).
 const loginCta = computed(

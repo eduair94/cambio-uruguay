@@ -655,6 +655,11 @@ const availabilityItems = computed(() =>
   }))
 )
 const dialogHeading = ref<HTMLElement | null>(null)
+// Sólo el cajón del celular es un popup: Atrás lo cierra como la cruz, sin aplicar el borrador.
+useOverlayHistory(() => props.open, {
+  close: () => emit('update:open', false),
+  enabled: () => props.mobile,
+})
 // The six collapsible groups. On desktop a group starts open when the query already uses it; on
 // mobile every group starts closed and its title shows what is active.
 type FilterGroup = 'costs' | 'advanced' | 'conditions' | 'services' | 'source' | 'nearby'
@@ -844,6 +849,8 @@ const dialogProps = computed(() =>
         // The background is locked with `overflow: hidden` on <body> instead (lockPageScroll),
         // which nothing inherits; the drawer's own list already contains its overscroll.
         scrollStrategy: 'none' as const,
+        // Atrás lo cierra useOverlayHistory (arriba); el de Vuetify sólo ve las del router.
+        closeOnBack: false,
         transition: 'rental-drawer-transition',
         class: 'rental-filters-drawer',
         id: 'rental-mobile-filters-dialog',

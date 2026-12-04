@@ -1298,6 +1298,13 @@ async function closeMapProperty(restoreFocus = true) {
     if (!rentalMap.value?.focusMarker(key)) mapFrame.value?.focus({ preventScroll: true })
   }
 }
+// En el celular el detalle es una hoja sobre el mapa: Atrás la cierra (y el foco vuelve al
+// marcador, como con la cruz) en vez de dejar la vista del mapa. Si se va la página («Ver ficha»,
+// cambiar de vista) se cierra sin mover el foco. En escritorio es un panel al costado: no se apila.
+useOverlayHistory(() => selectedMapKey.value !== null, {
+  close: reason => void closeMapProperty(reason === 'back'),
+  enabled: smAndDown,
+})
 let mapVisibility: IntersectionObserver | null = null
 watch(mapFrame, frame => {
   mapVisibility?.disconnect()
