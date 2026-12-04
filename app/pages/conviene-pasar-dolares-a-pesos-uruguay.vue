@@ -17,7 +17,10 @@
       <p class="carry-lead">
         Calculá cuánto ganás —o perdés— dejando la plata en Prex Inversión Violeta o en Mercado
         Pago, contando lo que cuesta cambiar dos veces: vendés los dólares al precio de compra y los
-        recomprás al de venta.
+        recomprás al de venta. Si los dólares están en Itaú, venderlos en Prex suele pagar más:
+        <NuxtLink :to="localePath('/cambiar-dolares-itau-prex-uruguay')"
+          >las transferencias entre Itaú y Prex son gratis</NuxtLink
+        >.
       </p>
     </header>
 

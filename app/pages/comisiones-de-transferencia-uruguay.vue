@@ -54,6 +54,12 @@
         banco la ida cuesta lo que cobre ese banco y la vuelta cuesta $ 45 o U$S 1,90. Por eso esta
         página no dice «hacé esto»: pone la cuenta.
       </p>
+      <p class="text-body-2 mt-3 mb-0">
+        ¿Tenés Itaú?
+        <NuxtLink :to="localePath('/cambiar-dolares-itau-prex-uruguay')">
+          Mirá la cuenta del año en la página del truco Itaú → Prex</NuxtLink
+        >, con los topes de cada transferencia.
+      </p>
     </VCard>
 
     <RelatedInline class="mb-8" />

@@ -1785,6 +1785,7 @@
     "coeficienteReajusteAlquileres": "สัมประสิทธิ์การปรับค่าเช่า",
     "cobrarEnDolares": "จ่ายเป็นดอลลาร์ แต่ใช้จ่ายเป็นเปโซ",
     "comisionesTransferencia": "ค่าธรรมเนียมการโอนเงินผ่านธนาคารในอุรุกวัย",
+    "cambiarDolaresItauPrex": "แลกดอลลาร์: จาก Itaú ไป Prex",
     "clonacionTarjetas": "การปลอมแปลงบัตรเครดิตในอุรุกวัย: อะไรคุ้มครองคุณบ้าง",
     "declaracionIrpf": "ยื่นแบบแสดงรายการภาษี IRPF ของคุณ",
     "creditoFiscalAlquiler": "เครดิตภาษีค่าเช่า (IRPF)",
