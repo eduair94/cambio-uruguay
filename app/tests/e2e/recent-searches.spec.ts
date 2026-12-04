@@ -88,7 +88,9 @@ for (const width of [360, 1280]) {
     await expect(rows).toHaveCount(3)
     await expect(rows.nth(1)).toContainText('Florida')
 
-    if (!(await rows.first().isVisible())) await toggle.click()
+    // «Deshacer» vive fuera del menú: tocarlo lo cierra, como cualquier toque afuera.
+    await expect(toggle).toHaveAttribute('aria-expanded', 'false')
+    await toggle.click()
     await menu.getByTestId('recent-searches-clear').click()
     await expect(toggle).toBeHidden()
     expect(await page.evaluate(key => localStorage.getItem(key), KEY)).toBeNull()
