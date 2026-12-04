@@ -269,14 +269,14 @@ When blue LETTERS are wanted (a step number on a tint, a badge, a rank) a page w
 each theme element (`--cu-ink-primary`, `critical.css`). `.text-primary` uses the same token, and
 `.text-error` its sibling ratio. Raw, they measured 3.76:1 and 3.65:1 on the navy surface (axe,
 2026-11-30); 231 page rules painted text with the raw token until that day, and
-`tests/unit/primaryInkToken.test.ts` keeps a new one out. `.text-disabled` is quiet text here, not a
+`app/tests/unit/primaryInkToken.test.ts` keeps a new one out. `.text-disabled` is quiet text here, not a
 disabled control, and sits at 60 % of the ink.
 
 **The Map Ramp Is Data Rule.** The map shades, Map No Data and Map Ink are the only literals allowed
 outside the theme tokens, and only inside a map layer: they answer to the tile background, not to
 the light/dark surfaces. They never become text, chips, borders or panel fills, and a map that uses
 them always ships the legend that decodes them. The ramp lives twice today —
-`components/rentals/zones/Explorer.vue` and `utils/rentalAnalysisMap.ts` — and the two must stay
+`app/components/rentals/zones/Explorer.vue` and `app/utils/rentalAnalysisMap.ts` — and the two must stay
 identical; a third map imports one of them instead of pasting new hexes.
 
 **The Ramp Not Grey Rule.** Secondary text on a colored surface is tinted from that surface's own
@@ -348,7 +348,7 @@ its own gutter (each page's `<VContainer>` adds the other 16px), and full-bleed 
 rather than by page-local CSS. The app bar is fixed; `VMain` reserves 64px (56px under 768px).
 
 **The Page Fills Its Column Rule.** The page's `<VContainer>` fills the frame (Vuetify's
-per-viewport 1000/1400px cap is lifted in `layouts/default.vue`, «Reading column»), and next to the
+per-viewport 1000/1400px cap is lifted in `app/layouts/default.vue`, «Reading column»), and next to the
 desktop ad rail a page's single centred column (`<VRow justify="center"><VCol md="10" lg="9">`)
 takes the whole ~900px reading column. A page that wants a narrower measure says so on purpose
 (`max-width: 72ch` on its prose), never through a grid span sized for a wider container — that left
@@ -368,7 +368,7 @@ single evenly-spaced list no matter how correct each label is.
 Desktop can support side rails, sticky markers, wide
 comparison regions, and dense controls; mobile reorders the same evidence into one readable column
 with 44px-or-larger interactive targets. No table ever scrolls sideways on a phone — an owner rule
-since 2026-11-30, guarded by `tests/unit/tablesMobileContract.test.ts`: a table that slides hides
+since 2026-11-30, guarded by `app/tests/unit/tablesMobileContract.test.ts`: a table that slides hides
 columns and reads as broken. Wide tables use, in order of preference, `<DataTableTools>` (records: each row
 stacks into a record below 960px, and the server already renders it stacked) or the `cu-mobile-cards`
 contract (small or explanatory tables, CSS only): put the class on the table, give every `<td>` a
@@ -386,7 +386,7 @@ how 57 of 214 templates measured 12px on 2026-09-12 while the rest measured 28. 
 width is information (charts, wide tables, the branches directory) so the 1200px cap does not crop
 them; the full-bleed exceptions stay on the route class, never on the page. Directories are the
 one exception a page declares, and only as a flag the layout reads (The Directory Frame Rule).
-`tests/unit/pageContainer.test.ts` reads the source; `npm run audit:gutters` reads the rendered
+`app/tests/unit/pageContainer.test.ts` reads the source; `npm run audit:gutters` reads the rendered
 result.
 
 **The Layout Owns The Top Rule.** The same 28px holds above the page: the layout's 12px plus a
@@ -403,9 +403,9 @@ Margin Rule), a direct `<h1>` adds 22.8 that collapse with it, and two headers b
 their own. The one thing the rule cannot reach is a margin that collapses *through* the next
 block — equipar's eyebrow carried 12px from `.equipar p` and surfaced above its `<header>` — and
 that is the page's to zero.
-The rule lives in `layouts/default.vue` next to `.container_custom` and is the sibling of the one
+The rule lives in `app/layouts/default.vue` next to `.container_custom` and is the sibling of the one
 `FamiliaNav.vue` applies after the family bar: when the bar renders it is the first child and owns
-the gap; when it does not, the layout does. `tests/unit/layoutTop.test.ts` reads the source.
+the gap; when it does not, the layout does. `app/tests/unit/layoutTop.test.ts` reads the source.
 
 **The Eyebrow Belongs To Its Title Rule.** The centred head that opens an index page — a chip, the
 `h1`, a lead — is one group, and on a phone it spends its height on content. Measured at 390px on
@@ -435,7 +435,7 @@ including the margin collapsing between the container's children, which a grid s
 sticks at 80px (the 64px bar plus the 16px the page keeps under it), and that is acceptable only
 because it covers nothing: it lives in its own column. A rail whose unit goes unfilled leaves its
 column empty rather than reflowing the text to full width — a wider column mid-read is the
-layout shift the reserved box exists to prevent. `tests/unit/adRail.test.ts` reads the source.
+layout shift the reserved box exists to prevent. `app/tests/unit/adRail.test.ts` reads the source.
 
 **The Directory Frame Rule.** A directory — filters beside a grid of results — is the one page where
 width is the content: inside the 1280px cap with a rail, a 2048px monitor showed two cards per row
@@ -453,7 +453,7 @@ width) and is **left-aligned**, not centred in a wide column. A loose paragraph 
 56rem it had in the 900px column. The tail aligns left with them. A child route that is reading (a
 listing's own page) sets `wide: false`, which wins over its parent's meta. Text pages never take
 the flag: a guide's measure is its design, and an editorial hub with a directory embedded halfway
-down stays capped. `tests/unit/wideDirectories.test.ts` reads the source.
+down stays capped. `app/tests/unit/wideDirectories.test.ts` reads the source.
 
 **The Min-Width Zero Rule.** Any grid or flex item that can contain an image, a long thread title,
 or a URL carries `min-width: 0`. Without it the item's min-content floor silently widens the whole
@@ -500,7 +500,7 @@ one line, and every comparison surface here holds two or three: a value plus its
 `comfortable` the 8px of vertical padding that separates two one-line rows has to separate two
 three-line rows, and the table renders as a grey slab — the arrangements comparativa shipped that
 way and read as compressed even though every individual value was right. `cu-roomy` (in
-`assets/css/responsive-tables.css`) is the shared fix: 14px above and below each cell, a 4px lead-in
+`app/assets/css/responsive-tables.css`) is the shared fix: 14px above and below each cell, a 4px lead-in
 between a value and its caption, and `vertical-align: top` so rows of unequal height still start on
 one baseline. Two things it deliberately does not do — flip a short caption's alignment away from
 the number it belongs to (that stays inherited; `cu-cell-prose` is the opt-in for text that actually
@@ -536,7 +536,7 @@ failures read as *our* spacing, which is why they survived on 20 pages: a callou
 authored margin — including an `mt-*` utility — still wins. Everything else is on the author: a text
 block whose vertical position matters declares its own `margin-top`, and a page that wants the whole
 question closed resets `:is(p, h1, h2, h3, ul, ol, pre) { margin-top: 0 }` in its scoped block and
-declares each gap (see `pages/recibir-regalos-del-exterior-uruguay.vue`). Never read a gap off the
+declares each gap (see `app/pages/recibir-regalos-del-exterior-uruguay.vue`). Never read a gap off the
 screen and assume the CSS asked for it — `npm run audit:margins` reports every element still spaced
 by the browser rather than by us.
 
@@ -685,7 +685,7 @@ icon tiles the home had accumulated, all of which this document already banned.
   mask; the plan in the nearby-finder card fades out toward the copy. Opacity stays between 0.14
   and 0.3: the drawing is felt before it is looked at.
 - **Box in px.** An engraving is its own element whose top and height are pixels, never a share of
-  a section whose height depends on content (`tests/unit/homeHeroStability.test.ts`).
+  a section whose height depends on content (`app/tests/unit/homeHeroStability.test.ts`).
 
 **The Engraving Is The Ornament Rule.** A surface that wants character gets an engraving from this
 set, or a new one made the same way (same style sentence, ink extracted, under 100 KB). It does not
@@ -701,15 +701,15 @@ imported on demand (when something is primed, or once the app is idle for the pa
 feedback) and four durations (0.14 s feedback, 0.24 s state, 0.56 s arrival, 0.9 s the board).
 
 - **The focal moment, "la pizarra".** When today's dollar lands in the home's hero, its digits roll
-  into place right to left like the board of an exchange house (`utils/pizarraRoll.ts`). It runs
+  into place right to left like the board of an exchange house (`app/utils/pizarraRoll.ts`). It runs
   once, over the real text (painted transparent for under a second, never replaced), so what is
   read, copied and announced is always the figure itself.
 - **Arrivals (`v-reveal`).** A block the reader scrolls down to settles 14px and fades in;
   `v-reveal.children` does the same to a list, one item after another, the whole stagger capped at
   0.4s. Nothing is hidden by CSS: an element on screen at mount, the server HTML, a failed script
-  and reduced motion all render as written (`plugins/reveal.ts`).
+  and reduced motion all render as written (`app/plugins/reveal.ts`).
 - **Page arrival.** After a client-side navigation the page column goes from 35% to full opacity in
-  0.24s (`plugins/page-arrive.client.ts`). Opacity only: a transform would re-parent every
+  0.24s (`app/plugins/page-arrive.client.ts`). Opacity only: a transform would re-parent every
   `position: fixed` child, and a leave animation or a View Transition would hold the old page while
   slow directories resolve.
 - **Feedback.** A pressed button gives to `scale: 0.97` (its own property, so it composes with any
@@ -737,7 +737,7 @@ slot machine.
   label — and a prepend icon, which sits in a negative margin — on the edge, and the control reads
   as cut off. A label that has to align with the paragraph above it uses `cu-btn-flush`
   (`legacy-vuetify.css`): the padding stays and a negative start margin moves the box.
-  `scripts/btn-overflow-audit.mjs` reports the breach as `FLUSH`.
+  `app/scripts/btn-overflow-audit.mjs` reports the breach as `FLUSH`.
 - **Disabled:** a filled button that is off is neutral (12% ink fill, 60% ink label), never a pale
   Action Blue. One that is loading keeps its colour. Defined once in `legacy-vuetify.css`.
 - **Options (segmented control):** `<VBtnToggle color="primary" class="cu-btn-grid">`: one 1px frame at
@@ -745,7 +745,7 @@ slot machine.
   (22% Action Blue) with link ink darkened to 4.5:1. It takes as many rows as it needs. A compact strip in a toolbar stays
   a plain `VBtnToggle`, which wraps on its own; never add `flex-wrap` or a height to one by hand.
 
-- **A few actions together** (`cu-actions`, `assets/css/records.css`): on a phone every line of buttons
+- **A few actions together** (`cu-actions`, `app/assets/css/records.css`): on a phone every line of buttons
   fills the width, so two stacked actions are the same size; wider, a plain wrapping row.
 
 ### Deleting
@@ -788,7 +788,7 @@ taking off a filter stay neutral, so the red still warns. Owner's approval of th
 
 ### Tables
 
-One skin and one geometry for every table (`assets/css/responsive-tables.css`); every distance is a
+One skin and one geometry for every table (`app/assets/css/responsive-tables.css`); every distance is a
 `--cu-table-*` token on the 4px grid. Owner's approval of the comp: 2026-12-03.
 
 - **One frame, drawn once:** 1px hairline, 12px radius, 16px gutter. `DataTableTools` and a standalone
@@ -843,8 +843,8 @@ lives once in `critical.css`. A link that wears the hairline at rest keeps it un
 inks it to 72 %, at once and without moving (`!important` declarations in the lowest cascade layer,
 so they sit above every declaration a page could write); on touch the answer is the Action Blue tap
 highlight. Before 2026-11-30 the site had 198 hover rules, one per page, each switching on a bare
-`underline`; `tests/unit/linkHoverToken.test.ts` fails on a new one. The same holds at rest with
-`--cu-link-line` and `tests/unit/linkRestToken.test.ts`, which also fails if a link's line is ever
+`underline`; `app/tests/unit/linkHoverToken.test.ts` fails on a new one. The same holds at rest with
+`--cu-link-line` and `app/tests/unit/linkRestToken.test.ts`, which also fails if a link's line is ever
 animated again.
 
 ### Cards / Containers
@@ -926,7 +926,7 @@ prevents a misreading (inferred currency, possible nightly price, not an apprais
 
 Medium-weight Open Sans, rounded active regions, short tonal transitions. Desktop exposes broad
 wayfinding in the app bar and mega menu; mobile consolidates the same source of truth into a drawer
-built from `utils/siteNav.ts`, so a route can never exist in one and be missing from the other. A
+built from `app/utils/siteNav.ts`, so a route can never exist in one and be missing from the other. A
 skip link is the first focusable element on every page.
 
 ### Permanently Dark Slab (`.on-dark`)
@@ -957,11 +957,11 @@ the closing call to action rather than floating over the content.
 - **Do** let Vuetify carry the site's look: the defaults in `app/utils/vuetifyDefaults.ts` make a
   bare `<VTextField>`, `<VCard>`, `<VAlert>`, `<VTable>` or `<VDataTable>` the site's own. A page
   writes only the prop that sets it apart, and a hand-built `<select>`, `<input>`, `<button>` or
-  `<table>` is debt counted by `tests/unit/nativeControls.test.ts`.
+  `<table>` is debt counted by `app/tests/unit/nativeControls.test.ts`.
 - **Do** preserve readable content and meaning when reduced motion is requested — the global
   `prefers-reduced-motion` block already flattens durations; do not fight it.
 - **Do** put `min-width: 0` on grid and flex items that can hold media or long unbroken strings.
-- **Do** register every new route in `utils/siteNav.ts` so nav, sitemap, search, and the command
+- **Do** register every new route in `app/utils/siteNav.ts` so nav, sitemap, search, and the command
   palette stay in agreement.
 
 ### Don't:

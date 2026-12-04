@@ -274,7 +274,7 @@ const marks = computed<PropertyCardMark[]>(() => {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  column-gap: 6px;
+  column-gap: 8px;
 }
 /* Una advertencia, no un dato: tinta del texto (contraste) sobre un fondo de alerta. */
 .rental-card__stay {

@@ -281,7 +281,7 @@ const imageAttrs = computed(() => ({
   left: 4px;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 4px;
   padding: 4px;
   border-radius: 8px;
   background: rgb(var(--v-theme-surface));
@@ -315,7 +315,7 @@ const imageAttrs = computed(() => ({
   position: absolute;
   inset-inline: 0;
   bottom: 0;
-  padding: 4px 6px;
+  padding: 4px 8px;
   background: #121a2e;
   color: #fff;
   font-size: 0.75rem;
@@ -336,7 +336,8 @@ const imageAttrs = computed(() => ({
   color: var(--property-card-soft);
 }
 .property-card__place,
-.property-card__facts {
+.property-card__facts,
+.property-card__address {
   max-width: 100%;
   overflow-wrap: anywhere;
 }
@@ -388,7 +389,7 @@ const imageAttrs = computed(() => ({
 .property-card__marks {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: 8px;
   max-width: 100%;
   list-style: none;
 }
@@ -440,9 +441,10 @@ const imageAttrs = computed(() => ({
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  min-height: 45px;
   margin-inline: -12px;
-  padding: 2px 4px 2px 12px;
+  /* 8 arriba y abajo: con el vendedor en tres renglones el texto quedaba a 3 px del borde de la
+     tarjeta, que arriba lleva 12. Los botones de 44 ya fijan el alto mínimo. */
+  padding: 8px 4px 8px 12px;
   border-top: 1px solid var(--property-card-line);
 }
 .property-card__source {
@@ -488,9 +490,10 @@ const imageAttrs = computed(() => ({
     border-color: rgba(var(--v-theme-primary), 0.45);
   }
   .property-card__zoom {
-    top: 10px;
-    left: 10px;
-    padding: 5px 10px;
+    top: 8px;
+    left: 8px;
+    gap: 8px;
+    padding: 4px 8px;
   }
   .property-card__zoom-label {
     display: inline;
@@ -512,6 +515,8 @@ const imageAttrs = computed(() => ({
     justify-content: space-between;
     gap: 12px;
     min-height: 44px;
+    /* En dos renglones el texto llegaba al filo del pie; en uno manda el alto de 44. */
+    padding-block: 8px;
     color: rgb(var(--v-theme-link));
     font-size: 0.875rem;
     font-weight: 700;
@@ -545,11 +550,15 @@ const imageAttrs = computed(() => ({
   .property-card--tile .property-card__foot {
     flex-wrap: wrap;
     margin-inline: -16px;
-    padding: 6px 8px 2px 16px;
+    padding: 8px 8px 4px 16px;
   }
-  /* Con el riel de anuncios una tarjeta mide 222 px: los botones bajan antes de cortar el texto. */
+  /* Los botones bajan a su propio renglón antes de partir la fuente en cuatro: a 294 px (dos
+     columnas con el riel de anuncios) le quedaban 129 y «Facebook Marketplace · visto 3/12» se
+     partía en tres más el anunciante. Desde unos 340 px de tarjeta van al lado. El relleno de abajo
+     cuida el caso en que el texto queda más alto que los botones: si no, tocaba el borde. */
   .property-card--tile .property-card__source {
-    flex: 1 1 120px;
+    flex: 1 1 160px;
+    padding-block-end: 4px;
   }
   .property-card--tile .property-card__actions {
     margin-inline-start: auto;

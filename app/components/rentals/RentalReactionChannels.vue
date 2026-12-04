@@ -195,7 +195,7 @@ onMounted(async () => {
   margin: 12px 0 0;
   list-style: none;
   display: grid;
-  gap: 10px;
+  gap: 12px;
 }
 .rental-reaction-channels__video {
   font-weight: 600;
@@ -205,12 +205,12 @@ onMounted(async () => {
 }
 .rental-reaction-channels__meta {
   display: inline-block;
-  margin-left: 6px;
+  margin-left: 8px;
   font-size: 0.8rem;
   color: rgba(var(--v-theme-on-surface), 0.72);
 }
 .rental-reaction-channels__found {
-  padding-left: 18px;
+  padding-left: 16px;
   margin: 4px 0 0;
   font-size: 0.875rem;
 }

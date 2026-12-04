@@ -1505,7 +1505,7 @@ watch(
   height: auto;
   min-height: 44px;
   max-width: 100%;
-  padding-block: 10px;
+  padding-block: 8px;
 }
 .rentals-empty__actions :deep(.v-btn__content) {
   white-space: normal;
@@ -1533,7 +1533,7 @@ watch(
   z-index: 8;
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   /* 4 y no 5: la barra mide 53 con botones de 44 (contrato del e2e: ≤ 72, un renglón). */
   padding: 4px 0;
   background: rgb(var(--v-theme-background));
@@ -1616,7 +1616,7 @@ watch(
   order: -1;
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: 8px;
 }
 @media (max-width: 959px) {
   .rentals-chips {
@@ -1673,7 +1673,7 @@ watch(
 }
 .rentals--mobile .rentals-toolbar {
   margin: 8px 0 12px;
-  gap: 10px;
+  gap: 8px;
 }
 /* Las recientes, a 16 px de la barra de filtros; su margen de abajo se funde con el del contador. */
 .rentals--mobile .rentals-recent {
@@ -1885,23 +1885,27 @@ watch(
   }
   .rentals-content {
     grid-area: results;
+    /* Las columnas se cuentan con el ancho de la lista y no con el de la pantalla (abajo). */
+    container: rentals-results / inline-size;
   }
 }
-/* Más columnas a medida que hay ancho, con saltos medidos y no auto-fill: la
-   grilla vive al lado de un sidebar de 304 a 400px (20vw), así que el ancho de
-   columna no se deduce del viewport. Cada salto entra cuando la tarjeta queda
-   >= 320px (a 2560 son 5 de ~344px; a 1920, 4 de ~364px; a 1440, 3 de ~352px). */
-@media (min-width: 1400px) {
+/* Más columnas a medida que hay ancho, con saltos medidos y no auto-fill. Cada salto entra cuando
+   la tarjeta queda >= 320px: 3 × 320 + 2 × 24 = 1008, y así. Por el ancho de la LISTA y no de la
+   pantalla: con el riel de anuncios, a 1440 la lista mide 613 px y la regla por pantalla le metía
+   tres tarjetas de 188, con «Ver ficha, contacto y servicios» en tres renglones pegados al pie
+   (medido en producción el 3/12/2026). Sin riel da lo mismo que antes: a 1440, 3 de ~352; a 1920,
+   4 de ~354; a 2560, 5 de ~327. */
+@container rentals-results (min-width: 1008px) {
   .rentals-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
-@media (min-width: 1750px) {
+@container rentals-results (min-width: 1352px) {
   .rentals-grid {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
-@media (min-width: 2100px) {
+@container rentals-results (min-width: 1696px) {
   .rentals-grid {
     grid-template-columns: repeat(5, minmax(0, 1fr));
   }
