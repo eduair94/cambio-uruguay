@@ -41,7 +41,10 @@
         <span class="quick-view__position" aria-live="polite">
           {{ positionLabel }}
         </span>
+        <!-- Al pasar de aviso se anuncia también cuál es, no sólo su número. -->
+        <span class="d-sr-only" aria-live="polite">{{ title }}</span>
         <VBtn
+          ref="prevBtn"
           icon="mdi-chevron-left"
           variant="text"
           :disabled="!hasPrev"
@@ -50,6 +53,7 @@
           @click="emit('prev')"
         />
         <VBtn
+          ref="nextBtn"
           icon="mdi-chevron-right"
           variant="text"
           :disabled="!hasNext"
@@ -479,6 +483,23 @@ const positionLabel = computed(() => {
 function syncOpen(value: boolean) {
   if (value !== props.open) emit('update:open', value)
 }
+
+// En el primer aviso o en el último, la flecha que se acaba de usar se deshabilita: el foco se
+// pasa a la otra, que si no caía al body y el teclado quedaba fuera del diálogo.
+const prevBtn = ref<{ $el?: HTMLElement } | null>(null)
+const nextBtn = ref<{ $el?: HTMLElement } | null>(null)
+watch(
+  () => [props.hasPrev, props.hasNext] as const,
+  ([hasPrev, hasNext]) => {
+    const active = document.activeElement
+    const prev = prevBtn.value?.$el
+    const next = nextBtn.value?.$el
+    if (!hasPrev && hasNext && active === prev) next?.focus()
+    else if (!hasNext && hasPrev && active === next) prev?.focus()
+  },
+  // Antes de que el botón se deshabilite: un botón deshabilitado ya perdió el foco.
+  { flush: 'pre' }
+)
 
 /**
  * Las flechas del teclado pasan de aviso. Dentro de la galería las maneja el VWindow (de foto en

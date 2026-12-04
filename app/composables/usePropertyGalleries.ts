@@ -36,13 +36,10 @@ type RentalGallerySource = Extract<PropertyGallerySource, { kind: 'rental' }>
 
 /**
  * One rental property, read once. A failure rejects and is not remembered, so a retry asks again.
- * `signal` belongs to whoever starts the read: a caller that joins a read already under way waits
- * for it and cannot cancel it for the others.
+ * The read is shared (the card's carousel and the quick view join the same one), so nobody can
+ * cancel it: an abort by whoever started it would also fail it for the ones that joined.
  */
-function readRentalDetail(
-  source: RentalGallerySource,
-  signal?: AbortSignal
-): Promise<RentalPropertyDetailResponse> {
+function readRentalDetail(source: RentalGallerySource): Promise<RentalPropertyDetailResponse> {
   const id = propertyGalleryId(source)
   const cached = rentalDetails.get(id)
   if (cached) return Promise.resolve(cached)
@@ -50,7 +47,7 @@ function readRentalDetail(
   if (inflight) return inflight
   const request = $fetch<RentalPropertyDetailResponse>(
     `/api/rentals/propiedad/${encodeURIComponent(source.key)}`,
-    { query: source.params, retry: 0, signal }
+    { query: source.params, retry: 0 }
   )
     .then(detail => {
       if (!detail?.property) throw new Error('Rental property not found')
@@ -106,12 +103,9 @@ export function usePropertyGalleries() {
    * The whole answer for a rental (photos, descriptions, contact), from the cache or the shared
    * read. Unlike `load`, a failure rejects: the quick view offers to try again.
    */
-  function loadRentalDetail(
-    source: RentalGallerySource,
-    signal?: AbortSignal
-  ): Promise<RentalPropertyDetailResponse> {
+  function loadRentalDetail(source: RentalGallerySource): Promise<RentalPropertyDetailResponse> {
     if (import.meta.server) return Promise.reject(new Error('Browser only'))
-    return readRentalDetail(source, signal)
+    return readRentalDetail(source)
   }
 
   /** Call from an image's `load`: a portal's "no photo" card leaves every list at once. */

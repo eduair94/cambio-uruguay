@@ -137,7 +137,9 @@ export function rentalQuickView(
   else if (gap)
     compare = {
       icon: 'mdi-swap-horizontal',
-      text: t('gapLine', {
+      // Dice «alquiler»: debajo va la columna de portales, que muestra totales con gastos comunes,
+      // y sin la palabra las dos cifras parecían contradecirse.
+      text: t('quickGapLine', {
         cheap: RENTAL_SOURCE_LABEL[gap.cheapestSource],
         dear: RENTAL_SOURCE_LABEL[gap.runnerUpSource],
         diff: money(gap.diffUyu),
@@ -165,13 +167,17 @@ export function rentalQuickView(
     ],
     [
       t('quickDeclared'),
-      rentalTightList([
+      // Frases, no cifras: se pueden partir en sus espacios. Pegadas («Dueño directo declarado»)
+      // no entraban en media columna y se cortaban a mitad de palabra.
+      [
         offer?.petsAllowed && t('pets'),
         (offer?.parkingSpaces ?? 0) > 0 && t('parking'),
         offer?.furnished && t('furnished'),
         offer?.furnished === false && t('unfurnished'),
         offer?.ownerDirect?.declared && t('owner'),
-      ]),
+      ]
+        .filter((part): part is string => typeof part === 'string' && part.length > 0)
+        .join(SEPARATOR),
     ],
     [
       t('term'),
@@ -181,12 +187,11 @@ export function rentalQuickView(
     ],
     [
       t('quickListed'),
+      // La frase se parte en sus espacios; la cifra queda pegada a su unidad («14 días»).
       listed &&
-        rentalTight(
-          t(listed.basis === 'published' ? 'listedPublished' : 'listedObserved', {
-            days: listed.days,
-          })
-        ),
+        t(listed.basis === 'published' ? 'listedPublished' : 'listedObserved', {
+          days: listed.days,
+        }).replace(/(\d) (?=\p{L})/gu, '$1\u00A0'),
     ],
   ]
 

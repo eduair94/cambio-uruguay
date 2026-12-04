@@ -144,6 +144,19 @@ describe('rentalDisplayTitle', () => {
     expect(rentalDisplayTitle('PEÑAROL, GC INCLUIDOS')).toBe('Peñarol, GC Incluidos')
   })
 
+  it('no arruina monedas, números romanos, letras de torre ni apellidos con apóstrofo', () => {
+    expect(rentalDisplayTitle('APARTAMENTO U$S 900 EN POCITOS')).toBe(
+      'Apartamento U$S 900 en Pocitos'
+    )
+    expect(rentalDisplayTitle('CASA US$ 1200 O $U 48000')).toBe('Casa US$ 1200 o $U 48000')
+    expect(rentalDisplayTitle('TORRES NAUTICAS II, TORRE B')).toBe('Torres Nauticas II, Torre B')
+    expect(rentalDisplayTitle("BLOCK C APTO D SOBRE O'HIGGINS")).toBe(
+      "Block C Apto D Sobre O'Higgins"
+    )
+    // Una letra suelta que no identifica nada sigue bajando.
+    expect(rentalDisplayTitle('APTO C/ GARAJE Y PATIO')).toBe('Apto c/ Garaje y Patio')
+  })
+
   it('la tarjeta lo usa en el título y en el texto alternativo de la foto', () => {
     const card = readFileSync(
       new URL('../../components/rentals/ListingCard.vue', import.meta.url),

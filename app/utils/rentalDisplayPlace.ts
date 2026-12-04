@@ -65,6 +65,22 @@ const ACRONYMS = new Set([
   'ute',
   'uyu',
 ])
+/** Números romanos de un nombre («Torre II», «Etapa IV»): quedan en mayúsculas. */
+const ROMAN = /^(?:ii|iii|iv|vi|vii|viii|ix|xi|xii)$/
+/** Lo que se identifica con una letra: «Torre B», «Block C», «Apto D». La letra queda mayúscula. */
+const LETTERED = new Set([
+  'torre',
+  'block',
+  'bloque',
+  'unidad',
+  'apto',
+  'depto',
+  'dpto',
+  'manzana',
+  'solar',
+  'lote',
+  'local',
+])
 /** En un título, además de las del nombre de un lugar: «Apartamento con garaje a estrenar». */
 const TITLE_JOINERS = new Set([...JOINERS, 'a', 'con', 'sin', 'para', 'por', 'o', 'u', 'e'])
 
@@ -73,8 +89,10 @@ const TITLE_JOINERS = new Set([...JOINERS, 'a', 'con', 'sin', 'para', 'por', 'o'
  * escribió todo en una caja («APARTAMENTO 2 DORMITORIOS EN POCITOS» → «Apartamento 2 Dormitorios en
  * Pocitos»); uno que ya mezcla mayúsculas y minúsculas se respeta tal cual. Las siglas siguen en
  * mayúsculas, la letra pegada a un número es una unidad o abreviatura («m2», «2d») y una letra
- * suelta en medio del título baja («c/ garaje»). Sólo presentación: el título de la página, su
- * descripción y los textos de compartir usan el título que guardó el portal.
+ * suelta en medio del título baja («c/ garaje»). Quedan como se escriben las monedas («U$S»,
+ * «US$»), los números romanos («Torre II»), la letra que identifica una torre o un apartamento
+ * («Block B») y la inicial de un apellido con apóstrofo («O'Higgins»). Sólo presentación: el título
+ * de la página, su descripción y los textos de compartir usan el título que guardó el portal.
  */
 export function rentalDisplayTitle(value: string): string {
   const text = clean(value)
@@ -84,7 +102,16 @@ export function rentalDisplayTitle(value: string): string {
     const lower = word.toLocaleLowerCase('es')
     const after = previous
     previous = lower
-    if (ACRONYMS.has(lower)) return lower.toLocaleUpperCase('es')
+    const before = text.charAt(offset - 1)
+    const next = text.charAt(offset + word.length)
+    const upper = lower.toLocaleUpperCase('es')
+    if (ACRONYMS.has(lower) || ROMAN.test(lower)) return upper
+    // «U$S», «US$», «$U»: una moneda, no palabras.
+    if (lower.length <= 2 && (before === '$' || next === '$')) return upper
+    if (lower.length === 1 && /['’]/.test(next) && /\p{L}/u.test(text.charAt(offset + 2)))
+      return upper
+    // «Apto c/ garaje» es una abreviatura, no el apartamento C.
+    if (lower.length === 1 && LETTERED.has(after) && next !== '/' && next !== '.') return upper
     const touchesDigit = /\d/.test(text.charAt(offset - 1) + text.charAt(offset + word.length))
     if (touchesDigit) return lower
     if (offset > 0 && (lower.length === 1 || TITLE_JOINERS.has(lower))) return lower

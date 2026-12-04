@@ -52,6 +52,15 @@ describe('la vista rápida de alquileres se carga aparte', () => {
     expect(page).not.toMatch(/import [^\n]*rentals\/QuickView\.vue/)
   })
 
+  // Pasó en la revisión del 4/12/2026: guardaba la POSICIÓN del aviso abierto, y un reporte con el
+  // filtro en «ocultar» sacaba la tarjeta de la lista y el popup pasaba a mostrar el aviso
+  // siguiente, con su corazón y su reporte, sin avisar.
+  it('guarda qué aviso está abierto por su clave, y lo cierra si sale de la lista', () => {
+    expect(page).toContain('const quickKey = ref<string | null>(null)')
+    expect(page).not.toMatch(/const quickIndex = ref</)
+    expect(page).toMatch(/!items\.some\(property => property\.key === quickKey\.value\)/)
+  })
+
   // Un módulo que importan la página (de forma estática) y un chunk suyo que se carga después, y
   // nadie más, queda dentro del chunk de la página y le saca su entrada del manifiesto: la página
   // sale sin su CSS (modules/catalogue-prefetch/README.md, «A chunk without a facade»).

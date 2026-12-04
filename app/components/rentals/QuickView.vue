@@ -195,24 +195,19 @@ const { cached, loadRentalDetail, real } = usePropertyGalleries()
 /** Avisos cuya galería ya se pidió, y los que no contestaron. */
 const loaded = reactive(new Set<string>())
 const failed = reactive(new Set<string>())
-let controller: AbortController | null = null
 
+// El pedido es compartido con el carrusel de la tarjeta y queda en caché: no se cancela al pasar
+// de aviso (cancelarlo se lo cortaba también al carrusel, y volver enseguida mostraba un error
+// que no era). Lo que llega tarde sirve cuando se vuelve a ese aviso.
 async function loadGallery(item: RentalListItem) {
-  // Pasar rápido de aviso cancela el pedido del anterior, que ya no se va a ver.
-  controller?.abort()
-  controller = null
   failed.delete(item.key)
   if (loaded.has(item.key) || !rentalQuickViewNeedsGallery(item)) return
-  const own = new AbortController()
-  controller = own
   try {
-    await loadRentalDetail(props.gallerySource(item), own.signal)
+    await loadRentalDetail(props.gallerySource(item))
     loaded.add(item.key)
   } catch {
     // Sin la galería quedan las fotos de la lista: la vista rápida sigue sirviendo.
-    if (!own.signal.aborted) failed.add(item.key)
-  } finally {
-    if (controller === own) controller = null
+    failed.add(item.key)
   }
 }
 // Va después de declarar lo que usa: con `immediate` corre ya durante el setup.
@@ -223,7 +218,6 @@ watch(
   },
   { immediate: true }
 )
-onBeforeUnmount(() => controller?.abort())
 
 const photos = computed(() => {
   const item = property.value

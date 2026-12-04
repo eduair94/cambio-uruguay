@@ -1339,8 +1339,20 @@ const gallerySource = (property: RentalListItem) => ({
 
 // Vista rápida (components/rentals/QuickView.vue): mirar un aviso no debería costar una
 // navegación. La búsqueda, el scroll y los filtros siguen ahí cuando se cierra, y la ficha completa
-// queda a un toque. El aviso abierto es un índice en la lista que se está viendo.
-const quickIndex = ref<number | null>(null)
+// queda a un toque. Se guarda QUÉ aviso está abierto (su clave) y no su posición: la lista cambia
+// con el popup abierto (un reporte con el filtro en «ocultar», la ventana del scroll, una recarga)
+// y la misma posición pasaría a ser otro aviso, con su corazón y su reporte, sin avisar.
+const quickKey = ref<string | null>(null)
+const quickIndex = computed<number | null>({
+  get: () => {
+    if (quickKey.value === null) return null
+    const index = feed.items.findIndex(property => property.key === quickKey.value)
+    return index < 0 ? null : index
+  },
+  set: index => {
+    quickKey.value = index === null ? null : (feed.items[index]?.key ?? null)
+  },
+})
 const quickViewUsed = ref(false)
 /** La foto del carrusel que se tocó: la vista rápida abre ahí, y no en la primera. */
 const quickPhoto = ref(0)
@@ -1348,27 +1360,39 @@ const feedOffset = computed(
   () => ((feed.active ? feed.windowStart : query.value.page) - 1) * (data.value?.perPage || 24)
 )
 function openQuickView(key: string, photo = 0) {
-  const index = feed.items.findIndex(property => property.key === key)
-  if (index < 0) return
+  if (!feed.items.some(property => property.key === key)) return
   quickPhoto.value = photo
   quickViewUsed.value = true
-  quickIndex.value = index
+  quickKey.value = key
   track('quick_view', { feed: 'alquileres' })
 }
 // Pasar a otro aviso con las flechas lo abre en su primera foto.
-watch(quickIndex, (next, previous) => {
+watch(quickKey, (next, previous) => {
   if (next !== null && previous !== null) quickPhoto.value = 0
 })
-// Otra búsqueda es otra lista: el índice ya no apunta al mismo aviso.
+// Otra búsqueda es otra lista.
 watch(feedResetKey, () => {
-  quickIndex.value = null
+  quickKey.value = null
 })
+// El aviso abierto salió de la lista: se cierra, en vez de mostrar el que quedó en su lugar.
+watch(
+  () => feed.items,
+  items => {
+    if (quickKey.value !== null && !items.some(property => property.key === quickKey.value))
+      quickKey.value = null
+  }
+)
 const quickDistance = (property: RentalListItem) =>
   typeof property.distanceKm === 'number' ? distanceLabel(property.distanceKm) : ''
 // Al cerrar, la lista queda parada en el último aviso que se miró y el foco vuelve a su tarjeta.
 function onQuickViewClosed(key: string) {
   const card = findCard(key)
-  if (!card) return
+  if (!card) {
+    // El aviso ya no está en la lista (se reportó con el filtro en «ocultar»): el foco va a los
+    // resultados, sin mover la página, en vez de perderse en el body.
+    document.getElementById('rental-results')?.focus({ preventScroll: true })
+    return
+  }
   card.scrollIntoView({ block: 'nearest' })
   card
     .querySelector<HTMLElement>('[data-testid="rental-card-quick"]')
@@ -1460,7 +1484,10 @@ availability.watchChanges(async () => {
       await closeMapProperty(false)
       focusSearchResults()
     }
-  } else if (query.value.availability !== 'all') focusSearchResults()
+  } else if (query.value.availability !== 'all' && quickKey.value === null) {
+    // Con la vista rápida abierta no se le saca el foco: el reporte se hizo desde adentro.
+    focusSearchResults()
+  }
 })
 onMounted(() => {
   saved.value = readRentalSaved()
@@ -1748,6 +1775,11 @@ watch(
   .rentals-quick {
     -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 32px), transparent);
     mask-image: linear-gradient(to right, #000 calc(100% - 32px), transparent);
+  }
+  /* De derecha a izquierda la fila sigue hacia el otro lado. */
+  [dir='rtl'] .rentals-quick {
+    -webkit-mask-image: linear-gradient(to left, #000 calc(100% - 32px), transparent);
+    mask-image: linear-gradient(to left, #000 calc(100% - 32px), transparent);
   }
   .rentals-quick::after {
     content: '';

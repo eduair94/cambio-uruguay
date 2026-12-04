@@ -17,8 +17,12 @@ describe('gastos comunes read from the advert text', () => {
     expect(rentalPublicPropertyProjection).toHaveProperty(['matchingOffer.commonExpensesSource'], 1)
   })
 
-  it('is labelled next to the amount on the ficha and on the directory card', () => {
-    for (const file of ['pages/alquileres/[key].vue', 'components/rentals/ListingCard.vue']) {
+  it('is labelled next to the amount on the ficha, the directory card and the quick view', () => {
+    for (const file of [
+      'pages/alquileres/[key].vue',
+      'components/rentals/ListingCard.vue',
+      'components/rentals/OfferList.vue',
+    ]) {
       const source = read(file)
       expect(source, file).toContain("commonExpensesSource === 'description'")
       expect(source, file).toContain("t('expensesFromDescription')")

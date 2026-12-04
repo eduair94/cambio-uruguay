@@ -6,6 +6,8 @@
   Las cifras de la derecha quedan en una columna, así se comparan de un vistazo: el total mensual
   cuando el aviso publica los gastos comunes y, si no, el alquiler, con su nombre debajo para que
   no se compare un total contra un alquiler sin saberlo. Todo sale de lo que ya vino con la lista.
+  El enlace no lleva aria-label: su nombre es su contenido, así el lector de pantalla también oye
+  si la cifra es un total o un alquiler y cuál aviso cumple los filtros.
 
   Por ahora lo usa sólo la vista rápida (rentals/QuickView.vue), que se carga aparte. El panel del
   mapa conserva su propio bloque: un componente compartido entre la página y un chunk suyo que se
@@ -21,7 +23,6 @@
         rel="noopener noreferrer nofollow"
         class="rental-offers__row"
         data-cta="rental-quick-offer"
-        :aria-label="row.label"
       >
         <span class="rental-offers__main">
           <span class="rental-offers__source">
@@ -62,6 +63,16 @@ function expensesLabel(offer: RentalOffer): string {
   if (offer.commonExpenses === null || !offer.commonExpensesCurrency) return t('expensesUnknown')
   return `${t('expenses')}: ${money(offer.commonExpenses, offer.commonExpensesCurrency)}`
 }
+/**
+ * Gastos comunes leídos del texto del aviso y no de un campo del portal: se dice, como en la ficha
+ * y la tarjeta. Va después del dato y con espacios comunes, para que la aclaración pueda partirse.
+ */
+function expensesSourceNote(offer: RentalOffer): string {
+  const published = !!offer.commonExpenses && !!offer.commonExpensesCurrency
+  return published && offer.commonExpensesSource === 'description'
+    ? ` (${t('expensesFromDescription')})`
+    : ''
+}
 
 const rows = computed(() => {
   // Sólo los avisos con un enlace que se puede abrir: sin enlace no hay renglón que tocar.
@@ -83,13 +94,13 @@ const rows = computed(() => {
         offer.source === props.matching?.source &&
         offer.listingId === props.matching?.listingId,
       // Con total, el renglón dice de qué está hecho; sin total, por qué no lo hay.
-      breakdown: rentalTightList([
-        total !== null && `${rent} ${t('rent').toLowerCase()}`,
-        expensesLabel(offer),
-      ]),
+      breakdown:
+        rentalTightList([
+          total !== null && `${rent} ${t('rent').toLowerCase()}`,
+          expensesLabel(offer),
+        ]) + expensesSourceNote(offer),
       figure,
       figureLabel: t(total === null ? 'rent' : 'monthlyTotal'),
-      label: `${t('mapOpen', { source })}: ${figure}`,
     }
   })
 })

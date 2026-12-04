@@ -300,8 +300,12 @@ for (const size of sizes) {
       // La tarjeta ya no repite el enlace «Ver ficha, contacto y servicios»: toda ella es el enlace.
       await expect(page.getByTestId('rental-card-detail-link')).toHaveCount(0)
 
-      // La foto: un toque abre la vista rápida, no la ficha ni un visor de fotos solas.
-      await card(page, 0).locator('.photo-carousel__slide').first().click()
+      // La foto: un toque abre la vista rápida, no la ficha ni un visor de fotos solas. Su nombre
+      // lo dice (es el rótulo que se ve encima) y avisa que abre un diálogo.
+      const photo = card(page, 0).locator('.photo-carousel__slide').first()
+      await expect(photo).toHaveAccessibleName(/^Vista rápida: /)
+      await expect(photo).toHaveAttribute('aria-haspopup', 'dialog')
+      await photo.click()
       await expect(quickView(page)).toBeVisible()
       expect(page.url()).toBe(listUrl)
       await expect(title(page)).toHaveText('Apartamento luminoso de prueba 1')
@@ -328,6 +332,9 @@ for (const size of sizes) {
       await expect(offers.nth(0)).toContainText('InfoCasas')
       await expect(offers.nth(0)).toContainText(/\$\s24\.000/)
       await expect(offers.nth(0)).toContainText('Total mensual')
+      // El nombre del enlace es su contenido: quien no ve la pantalla también oye qué es la cifra.
+      await expect(offers.nth(0)).toHaveAccessibleName(/InfoCasas.*Total mensual/)
+      await expect(offers.nth(1)).toHaveAccessibleName(/Mercado Libre.*Alquiler/)
       await expect(offers.nth(1)).toContainText('Mercado Libre')
       await expect(offers.nth(1)).toContainText(/\$\s23\.000/)
       await expect(offers.nth(1)).toContainText('Gastos comunes sin informar')

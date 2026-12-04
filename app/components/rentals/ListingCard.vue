@@ -43,6 +43,7 @@
         :source="gallerySource"
         :title="title"
         :eager="eager"
+        :open-label="t('quickView')"
         @open="$emit('quick-view', $event)"
         @failed="$emit('photo-failed')"
         @click.capture="onPhotoPointer"

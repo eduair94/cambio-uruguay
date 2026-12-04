@@ -38,7 +38,12 @@
         class="photo-carousel__slide"
         :data-cta="cta || undefined"
         :tabindex="position === index ? 0 : -1"
-        :aria-label="t('photoViewer.openPhoto', { n: position + 1, total: count })"
+        :aria-label="
+          openLabel
+            ? `${openLabel}: ${t('photoViewer.photoAlt', { title, n: position + 1 })}`
+            : t('photoViewer.openPhoto', { n: position + 1, total: count })
+        "
+        :aria-haspopup="openLabel ? 'dialog' : undefined"
         @click="emit('open', position)"
       >
         <span v-if="failed.has(photo.url)" class="photo-carousel__missing" aria-hidden="true">
@@ -103,8 +108,13 @@ const props = withDefaults(
     raisedIndicator?: boolean
     /** data-cta of the slide button (track-clicks): each directory names its own, e.g. rental-photo-open. */
     cta?: string | null
+    /**
+     * Qué abre la foto cuando no es el visor (en alquileres, «Vista rápida»): pasa a ser el nombre
+     * de cada foto, igual al rótulo que se ve encima, y se anuncia que abre un diálogo.
+     */
+    openLabel?: string | null
   }>(),
-  { total: null, source: null, eager: false, raisedIndicator: false, cta: null }
+  { total: null, source: null, eager: false, raisedIndicator: false, cta: null, openLabel: null }
 )
 const emit = defineEmits<{ open: [index: number]; failed: [] }>()
 const { t } = useI18n()

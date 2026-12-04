@@ -184,7 +184,7 @@ describe('la comparación de la vista rápida', () => {
     const model = view(listing([cheap, dear]))
     expect(model.compare?.icon).toBe('mdi-swap-horizontal')
     expect(model.compare?.text).toBe(
-      `Más barato en InfoCasas: $${NBSP}3.000 menos que en Mercado Libre (9 %)`
+      `Alquiler más barato en InfoCasas: $${NBSP}3.000 menos que en Mercado Libre (9 %)`
     )
   })
 
@@ -239,10 +239,10 @@ describe('los datos de la vista rápida', () => {
     // «Depósito» se cosecha pero no se publica (utils/rentals.ts, RENTAL_GUARANTEE_PUBLISHED).
     expect(fact(model, 'Garantías que publica')).toBe(`ANDA${NBSP}· Contaduría`)
     expect(fact(model, 'El aviso dice')).toBe(
-      `Admite${NBSP}mascotas${NBSP}· Con${NBSP}garaje${NBSP}· Sin${NBSP}muebles`
+      `Admite mascotas${NBSP}· Con garaje${NBSP}· Sin muebles`
     )
     expect(fact(model, 'Plazo')).toBe('Anual (todo el año)')
-    expect(fact(model, 'Antigüedad del aviso')).toBe(`Publicado${NBSP}hace${NBSP}23${NBSP}días`)
+    expect(fact(model, 'Antigüedad del aviso')).toBe(`Publicado hace 23${NBSP}días`)
   })
 
   it('el precio por m² sigue la regla del orden «menor precio por m²»', () => {
@@ -269,9 +269,7 @@ describe('los datos de la vista rápida', () => {
       })
     )
     expect(fact(model, 'Dormitorios')).toBe('Monoambiente')
-    expect(fact(model, 'Antigüedad del aviso')).toBe(
-      `Lo${NBSP}vemos${NBSP}hace${NBSP}14${NBSP}días`
-    )
+    expect(fact(model, 'Antigüedad del aviso')).toBe(`Lo vemos hace 14${NBSP}días`)
   })
 
   it('el título va con mayúsculas de nombre y el lugar como en la tarjeta', () => {
