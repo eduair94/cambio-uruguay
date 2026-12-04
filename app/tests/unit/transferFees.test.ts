@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest'
 import {
   evaluateRoute,
   feeCliffs,
+  projectMonthlyRoute,
   SCHEDULE_BY_ORIGIN,
   TRANSFER_SCHEDULES,
   TRANSFER_TIPS,
@@ -351,5 +352,59 @@ describe('el dataset', () => {
       expect(tip.source.url).toMatch(/^https:\/\//)
       expect(tip.body.length).toBeGreaterThan(60)
     }
+  })
+})
+
+describe('topes', () => {
+  it('avisa que arriba de U$S 500 la ida Itaú → Prex no es instantánea', () => {
+    const r = evaluateRoute({ amountUsd: 1_000, home: 'itau', via: 'prex', homeBuy: 39.9, viaBuy: 40.99, returnLeg: true })
+    expect(r.warnings.join(' ')).toMatch(/U\$S 500/)
+    expect(r.warnings.join(' ')).toMatch(/siguiente día hábil/)
+  })
+
+  it('no avisa de la instantánea con U$S 500 justos', () => {
+    const r = evaluateRoute({ amountUsd: 500, home: 'itau', via: 'prex', homeBuy: 39.9, viaBuy: 40.99, returnLeg: true })
+    expect(r.warnings.join(' ')).not.toMatch(/instantánea/)
+  })
+
+  it('no duplica el aviso de Scotiabank ni el de OCA Blue', () => {
+    const s = evaluateRoute({ amountUsd: 1_000, home: 'scotiabank', via: 'prex', homeBuy: 39.2, viaBuy: 40.1, returnLeg: true })
+    expect(s.warnings.filter(w => /500/.test(w))).toHaveLength(1)
+    const o = evaluateRoute({ amountUsd: 1_000, home: 'itau', via: 'oca', homeBuy: 39.2, viaBuy: 40.1, returnLeg: true })
+    expect(o.warnings.filter(w => /500/.test(w))).toHaveLength(1)
+  })
+
+  it('Itaú declara la instantánea y el límite acordado con el cliente', () => {
+    const text = SCHEDULE_BY_ORIGIN.itau!.limits!.map(l => l.label + ' ' + l.detail).join(' ')
+    expect(text).toMatch(/22\.000/)
+    expect(text).toMatch(/token físico/)
+  })
+})
+
+describe('projectMonthlyRoute', () => {
+  const base = { home: 'itau', via: 'prex', homeBuy: 39.9, viaBuy: 40.99 }
+
+  it('US$ 2.000 por mes: $ 26.160 al año y el acumulado de Prex en el mes 8', () => {
+    const p = projectMonthlyRoute({ ...base, monthlyUsd: 2_000 })
+    expect(p.months).toHaveLength(12)
+    expect(Math.round(p.yearNetUyu)).toBe(26_160)
+    expect(p.capMonth).toBe(8)
+  })
+
+  it('US$ 500 por mes nunca llega al acumulado en el año', () => {
+    expect(projectMonthlyRoute({ ...base, monthlyUsd: 500 }).capMonth).toBeNull()
+  })
+
+  it('US$ 16.000 por mes lo pasa en el mes 1', () => {
+    expect(projectMonthlyRoute({ ...base, monthlyUsd: 16_000 }).capMonth).toBe(1)
+  })
+
+  it('con Prex por debajo de Itaú la proyección es negativa, no cero', () => {
+    expect(projectMonthlyRoute({ ...base, viaBuy: 39.5, monthlyUsd: 1_000 }).yearNetUyu).toBeLessThan(0)
+  })
+
+  it('sin pizarra de Itaú o con monto 0 no inventa nada', () => {
+    expect(projectMonthlyRoute({ ...base, homeBuy: null, monthlyUsd: 1_000 }).yearNetUyu).toBe(0)
+    expect(projectMonthlyRoute({ ...base, monthlyUsd: 0 }).capMonth).toBeNull()
   })
 })
