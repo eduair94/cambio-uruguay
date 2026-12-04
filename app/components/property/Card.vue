@@ -70,7 +70,8 @@
           :title="mark.note"
           :data-testid="mark.testid"
         >
-          <VIcon v-if="mark.icon" :icon="mark.icon" size="14" aria-hidden="true" />{{ mark.text }}
+          <VIcon v-if="mark.icon" :icon="mark.icon" size="14" aria-hidden="true" />{{ mark.text
+          }}<span v-if="mark.note" class="d-sr-only">: {{ mark.note }}</span>
         </li>
       </ul>
       <p v-if="features" class="property-card__soft">{{ features }}</p>

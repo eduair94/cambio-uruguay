@@ -83,7 +83,7 @@
         :title="t('stayPriceNote')"
       >
         <VIcon size="14" aria-hidden="true">mdi-weather-night</VIcon>
-        {{ t('stayPriceChip') }}
+        {{ t('stayPriceChip') }}<span class="d-sr-only">: {{ t('stayPriceNote') }}</span>
       </p>
     </template>
     <template #notes>
