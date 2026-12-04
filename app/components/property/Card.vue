@@ -494,6 +494,10 @@ const imageAttrs = computed(() => ({
   .property-card__address {
     display: none;
   }
+}
+/* Desde 360 px: a 320×640 la foto a lo ancho dejaba el primer precio fuera de la primera
+   pantalla, así que ahí sigue la fila compacta. */
+@media (min-width: 360px) and (max-width: 959px) {
   /* La foto primero, como cualquier buscador de alojamiento (pedido del dueño, 4/12/2026: «¿está
      bien que sea tan denso todo?»). En la fila compacta la foto medía 100 px al lado de siete
      renglones, con caja, divisor y pie de dos renglones: mucho marco por aviso. Acá la foto lleva
