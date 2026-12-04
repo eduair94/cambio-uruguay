@@ -750,7 +750,12 @@ test.describe('rental directory', () => {
         .getByRole('button', { name: 'Quitar de favoritos', exact: true })
     ).toBeVisible()
     await detail.getByRole('link', { name: 'Volver a mi búsqueda', exact: true }).click()
-    await expect(page).toHaveURL(/\/alquileres-uruguay#rental-results$/)
+    // Viniendo de la búsqueda, «Volver» es el «atrás» del historial (3/12/2026): la misma URL, sin
+    // el `#rental-results` que arrancaba en el primer aviso, y el aviso abierto otra vez a la vista.
+    await expect(page).toHaveURL(/\/alquileres-uruguay$/)
+    await expect(
+      page.locator('.rental-card h3 a').filter({ hasText: 'Prueba: dos avisos' })
+    ).toBeInViewport()
     await expect(page.getByRole('button', { name: 'Mis guardados (1)', exact: true })).toBeVisible()
   })
 
