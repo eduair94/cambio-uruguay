@@ -2,7 +2,7 @@
 version: 1
 slug: "app-pages-alquileres-uruguay-vue"
 primary_target: "app/pages/alquileres-uruguay.vue"
-related_targets: ["app/components/rentals/SearchFilters.vue","app/components/rentals/SavedPanel.vue"]
+related_targets: ["app/components/rentals/SearchFilters.vue","app/components/rentals/SavedPanel.vue","app/components/rentals/QuickView.vue","app/components/rentals/OfferList.vue","app/components/rentals/ListingCard.vue"]
 ---
 
 # Búsqueda de alquileres: decisiones de experiencia
@@ -18,8 +18,15 @@ normalmente desde el celular. La interfaz conserva el sistema visual de Cambio U
 2. Confirmar la búsqueda explícitamente; editar no recarga resultados ni altera la URL. Cambiar departamento puede consultar su lista de barrios.
 3. Afinar mediante grupos desplegables: total mensual y gastos, características, garantías,
    portal y disponibilidad, cercanía a salud. Los grupos con criterios aplicados se abren al entrar.
-4. Comparar costo total conocido y su desglose del mismo aviso. La ficha reúne contacto y servicios
-   cercanos, con sus límites y procedencia. Guardar candidatos y volver al portal original.
+4. Comparar costo total conocido y su desglose del mismo aviso. Guardar candidatos y volver al
+   portal original.
+5. Mirar un aviso sin salir de la lista: la foto o «Vista rápida» abren un popup compacto con las
+   fotos, el precio y su desglose, los datos del aviso, el barrio frente a los demás y un renglón
+   por portal con su precio y su enlace. Anterior y siguiente recorren la misma lista. Atrás, la
+   cruz y Esc lo cierran y dejan la lista en ese aviso, con el foco en su tarjeta.
+6. La ficha reúne lo demás (contacto, servicios cercanos, luz y agua del barrio, descripción,
+   mediana), con sus límites y procedencia. «Ver ficha completa» está siempre a la vista en el
+   pie de la vista rápida; la tarjeta entera también lleva a ella.
 
 La URL representa los filtros confirmados. Atrás/Adelante y las búsquedas guardadas deben restaurar
 la misma selección. Limpiar también vacía un borrador que nunca se envió.
@@ -27,6 +34,16 @@ la misma selección. Limpiar también vacía un borrador que nunca se envió.
 En móvil, el acceso a filtros permanece visible bajo la cabecera al recorrer resultados. El diálogo usa un panel lateral derecho y mantiene Cerrar, Limpiar y Aplicar fuera de su área desplazable. Cancelar descarta el
 borrador y conserva la posición; Aplicar confirma la búsqueda y enfoca los resultados. Respetar
 el viewport visible y las áreas seguras, con objetivos táctiles de 48 px y texto de campos de 16 px.
+
+## Vista rápida — 2026-12-04
+
+Popup, no tarjeta que se despliega (empuja la lista) ni panel con URL propia. En el teléfono es
+pantalla completa con el pie fijo; desde 960 px, un diálogo de dos columnas. El precio es lo
+primero que se lee (el total sólo si el aviso publica gastos comunes); el barrio va apenas después
+de los datos, cerrado en dos renglones que nombran lo mejor y lo peor; los portales, después. Se
+agrupa con aire: la única caja es la de los datos, y la del barrio es el desplegable del sitio.
+Nada se pide salvo las fotos que la lista no mandó. Lo que el aviso no dice no aparece. Las fotos
+son de los portales: llevan su crédito y no se ofrecen para descargar.
 
 ## Veracidad de los resultados
 
