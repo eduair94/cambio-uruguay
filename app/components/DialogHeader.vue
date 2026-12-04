@@ -9,9 +9,13 @@
   Uso:
     <DialogHeader :title="t('x')" :title-id="id" :close-label="t('close')" @close="open = false" />
   `ref` expone `focus()`, para `@after-enter` de VDialog.
+  `compact`: el de un menú anclado (VMenu), más bajo y con el título al tamaño del texto.
 -->
 <template>
-  <header class="cu-dialog-header cu-dialog-tone" :class="{ 'cu-dialog-header--back': backLabel }">
+  <header
+    class="cu-dialog-header cu-dialog-tone"
+    :class="{ 'cu-dialog-header--back': backLabel, 'cu-dialog-header--compact': compact }"
+  >
     <VBtn
       v-if="backLabel"
       icon="mdi-arrow-left"
@@ -46,8 +50,17 @@ withDefaults(
     /** El nombre de la flecha de volver, para un popup de dos pasos. */
     backLabel?: string
     disabled?: boolean
+    /** El encabezado de un menú anclado: 52 px y título de 1rem en lugar de 64 px y 1,25rem. */
+    compact?: boolean
   }>(),
-  { titleId: undefined, icon: '', closeLabel: '', backLabel: '', disabled: false }
+  {
+    titleId: undefined,
+    icon: '',
+    closeLabel: '',
+    backLabel: '',
+    disabled: false,
+    compact: false,
+  }
 )
 const emit = defineEmits<{ close: []; back: [] }>()
 const heading = ref<HTMLElement | null>(null)
