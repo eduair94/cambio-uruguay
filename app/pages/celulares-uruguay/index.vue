@@ -83,9 +83,13 @@ FIRST VIEWPORT: Migas, H1, cuántos modelos y vendedores hay y cuándo se leyó,
       <p class="text-body-2 mb-3">
         {{ visibleCards.length }} de {{ cards.length }} modelos con estos filtros.
       </p>
-      <p v-if="!visibleCards.length" class="text-body-1 mb-6">
-        Ningún modelo entra en ese rango. Subí el precio máximo o probá otra marca.
-      </p>
+      <EmptyResults
+        v-if="!visibleCards.length"
+        title="Ningún modelo entra en ese rango"
+        class="mb-6"
+      >
+        Subí el precio máximo o probá otra marca.
+      </EmptyResults>
       <div v-else class="phone-grid cu-listing mb-10">
         <!-- La unidad intermedia, como fila entera después del cuarto modelo (utils/ads.ts →
              FEED_AD_AFTER) y no arriba de las preguntas, que quedan debajo de ~95 modelos: la

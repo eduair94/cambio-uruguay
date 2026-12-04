@@ -105,7 +105,13 @@
           </div>
         </div>
 
-        <AssistantCta topic="autos" :filters="filterChips.map(chip => chip.label)" class="mb-4" />
+        <!-- Sin resultados, lo primero es qué filtro sacar: la IA pasa abajo, como segunda salida. -->
+        <AssistantCta
+          v-if="!noResults"
+          topic="autos"
+          :filters="filterChips.map(chip => chip.label)"
+          class="mb-4"
+        />
         <VAlert v-if="error" type="warning" variant="outlined" class="mb-4">
           El directorio se está actualizando. Probá de nuevo en unos minutos.
         </VAlert>
@@ -120,9 +126,31 @@
           casos: cotizalo antes de señar.
         </VAlert>
         <VProgressLinear v-if="searching" indeterminate color="primary" class="mb-4" />
-        <p v-else-if="data && !data.items.length" class="text-body-1">
-          No hay avisos con esos filtros. Probá ampliar el año, el precio o los kilómetros.
-        </p>
+        <EmptyResults
+          v-else-if="noResults"
+          art="autos"
+          :title="
+            filterChips.length ? 'Ningún aviso con estos filtros' : 'No hay avisos publicados ahora'
+          "
+          :suggestions="relaxSuggestions"
+          :clearable="filterChips.length > 1"
+          noun="aviso"
+          noun-plural="avisos"
+          class="mb-4"
+          @remove="key => removeChip(key)"
+          @clear="update(normalizeCarsQuery({ sort: query.sort }))"
+        >
+          <template v-if="filterChips.length">
+            Sacá un filtro y mirá cuántos aparecen: el año, el precio y los kilómetros son los que
+            más recortan.
+          </template>
+        </EmptyResults>
+        <AssistantCta
+          v-if="noResults"
+          topic="autos"
+          :filters="filterChips.map(chip => chip.label)"
+          class="mb-4"
+        />
 
         <div
           v-if="data?.items.length"
@@ -413,6 +441,24 @@ const feed = useInfiniteFeed<PublicCarListing>({
 
 /** Los filtros puestos, uno por chip, para poder sacarlos de a uno sin abrir el cajón. */
 const filterChips = computed(() => carsFilterChips(query.value, data.value?.facets))
+/** La búsqueda de ahora no trajo nada (ni es la anterior que se está reemplazando). */
+const noResults = computed(
+  () => !!data.value && !data.value.items.length && !searching.value && !error.value
+)
+/** Sin resultados: cuántos avisos vuelven sacando cada filtro (sólo se cuenta en ese caso). */
+const relaxSuggestions = useRelaxCounts({
+  active: () => noResults.value,
+  chips: () => filterChips.value,
+  count: (keys, signal) =>
+    $fetch<CarsResponse>('/api/cars', {
+      query: carsQueryParams(carsQueryWithout(query.value, keys)),
+      signal,
+    }).then(response => response.total),
+})
+function removeChip(key: string) {
+  const chip = filterChips.value.find(item => item.key === key)
+  if (chip) update(carsQueryWithout(query.value, chip.keys))
+}
 
 /*
  * Búsquedas recientes (utils/recentSearches.ts): cada búsqueda con filtros que llega se recuerda,

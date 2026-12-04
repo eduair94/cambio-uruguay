@@ -152,9 +152,23 @@ idioma, aunque la ruta exista bajo /en/ y /pt/ por `prefix_except_default`.
 
         <!-- Lo de la búsqueda anterior se atenúa mientras llega la nueva (mismo arreglo que autos). -->
         <VProgressLinear v-if="searching" indeterminate color="primary" class="mb-4" />
-        <p v-else-if="!payload.items.length" class="empty">
-          No hay avisos con esos filtros. Probá ampliar el año, el precio o la cilindrada.
-        </p>
+        <EmptyResults
+          v-else-if="!payload.items.length"
+          art="motos"
+          :title="chips.length ? 'Ninguna moto con estos filtros' : 'No hay motos publicadas ahora'"
+          :suggestions="relaxSuggestions"
+          :clearable="chips.length > 1"
+          noun="aviso"
+          noun-plural="avisos"
+          class="mb-4"
+          @remove="removeChip"
+          @clear="update(motoNormalizeQuery({ sort: query.sort }))"
+        >
+          <template v-if="chips.length">
+            Sacá un filtro y mirá cuántas aparecen: el año, el precio y la cilindrada son los que
+            más recortan.
+          </template>
+        </EmptyResults>
 
         <div
           v-if="payload.items.length"
@@ -496,6 +510,20 @@ const readAt = computed(() => motoLongDate(payload.value.coverage?.lastReadAt ||
 const sortItems = [...MOTO_SORT_ITEMS]
 
 const chips = computed(() => motoFilterChips(query.value, payload.value.facets))
+/** Sin resultados: cuántos avisos vuelven sacando cada filtro (sólo se cuenta en ese caso). */
+const relaxSuggestions = useRelaxCounts({
+  active: () => !!data.value && !payload.value.items.length && !searching.value,
+  chips: () => chips.value,
+  count: (keys, signal) =>
+    $fetch<MotoListResponse>('/api/motos', {
+      query: motoQueryParams(motoQueryWithout(query.value, keys)),
+      signal,
+    }).then(response => response.total),
+})
+function removeChip(key: string) {
+  const chip = chips.value.find(item => item.key === key)
+  if (chip) update(motoQueryWithout(query.value, chip.keys))
+}
 
 /* Búsquedas recientes (utils/recentSearches.ts), como en autos. */
 const recent = useRecentSearches('motos')
@@ -787,7 +815,6 @@ useHead(() => ({
 .guide-list li {
   margin-top: 8px;
 }
-.empty,
 .section-note {
   margin: 12px 0 0;
   max-width: 72ch;

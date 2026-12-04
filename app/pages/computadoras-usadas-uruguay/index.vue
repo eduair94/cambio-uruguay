@@ -174,9 +174,27 @@ FAMILY: Sólo español, como autos y motos: el canonical es literal, sin prefijo
           </template>
         </p>
 
-        <p v-if="!payload.items.length" class="empty">
-          No hay avisos con esos filtros. Probá ampliar el precio, la RAM o el tipo.
-        </p>
+        <EmptyResults
+          v-if="!payload.items.length"
+          art="computadoras"
+          :title="
+            chips.length
+              ? 'Ninguna computadora con estos filtros'
+              : 'No hay computadoras publicadas ahora'
+          "
+          :suggestions="relaxSuggestions"
+          :clearable="chips.length > 1"
+          noun="aviso"
+          noun-plural="avisos"
+          class="mb-4"
+          @remove="removeChip"
+          @clear="update(computerNormalizeQuery({ orden: query.orden }))"
+        >
+          <template v-if="chips.length">
+            Sacá un filtro y mirá cuántas aparecen: el precio, la RAM y el tipo son los que más
+            recortan.
+          </template>
+        </EmptyResults>
 
         <div v-else ref="resultsList" class="pc-grid">
           <FeedEdge :feed="feed" edge="top" />
@@ -382,6 +400,20 @@ const feed = useInfiniteFeed<ComputerListResponse['items'][number]>({
 const readAt = computed(() => computerLongDate(payload.value.coverage?.generatedAt || null))
 const sortItems = [...COMPUTER_SORT_ITEMS]
 const chips = computed(() => computerFilterChips(query.value, payload.value.facets))
+/** Sin resultados: cuántos avisos vuelven sacando cada filtro (sólo se cuenta en ese caso). */
+const relaxSuggestions = useRelaxCounts({
+  active: () => !!data.value && !payload.value.items.length,
+  chips: () => chips.value,
+  count: (keys, signal) =>
+    $fetch<ComputerListResponse>('/api/computadoras', {
+      query: computerQueryParams(computerQueryWithout(query.value, keys)),
+      signal,
+    }).then(response => response.total),
+})
+function removeChip(key: string) {
+  const chip = chips.value.find(item => item.key === key)
+  if (chip) update(computerQueryWithout(query.value, chip.keys))
+}
 
 const sourceLine = computed(() => {
   const counts = payload.value.coverage?.counts
@@ -586,11 +618,6 @@ useHead(() => ({
 }
 .guide-list li {
   margin-top: 8px;
-}
-.empty {
-  margin: 12px 0 0;
-  max-width: 72ch;
-  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
 }
 .pc-anchor {
   /* La barra del sitio es fixed (65 px): sin este margen el encabezado de la lista queda tapado

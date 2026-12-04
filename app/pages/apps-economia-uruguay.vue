@@ -162,10 +162,15 @@
       </section>
     </template>
 
-    <VAlert v-else type="info" variant="tonal" class="my-8">
-      No encontramos apps que coincidan con tu búsqueda. Probá con otro término o limpiá los
-      filtros.
-    </VAlert>
+    <EmptyResults
+      v-else
+      title="Ninguna app coincide con tu búsqueda"
+      clearable
+      class="my-8"
+      @clear="clearFilters"
+    >
+      Probá con otro término, más general.
+    </EmptyResults>
 
     <!-- Disclaimer -->
     <VAlert

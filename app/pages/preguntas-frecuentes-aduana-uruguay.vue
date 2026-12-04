@@ -193,13 +193,15 @@
         </section>
       </template>
 
-      <VAlert v-else type="info" variant="tonal" class="my-10">
-        No encontramos una pregunta con esos términos. Probá una palabra más general o
-        <VBtn variant="text" size="small" class="ml-1" @click="clearFilters">
-          limpiar filtros
-        </VBtn>
-        .
-      </VAlert>
+      <EmptyResults
+        v-else
+        title="Ninguna pregunta con esos términos"
+        clearable
+        class="my-10"
+        @clear="clearFilters"
+      >
+        Probá con una palabra más general.
+      </EmptyResults>
 
       <section class="source-index mt-12" aria-labelledby="fuentes-title">
         <div class="source-index__heading">

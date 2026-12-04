@@ -66,9 +66,14 @@
             </VRow>
           </section>
 
-          <p v-if="query && !visibleGroups.length" class="text-body-2 text-medium-emphasis">
-            Ninguna sucursal coincide con «{{ query }}».
-          </p>
+          <EmptyResults
+            v-if="query && !visibleGroups.length"
+            :title="`Ninguna sucursal coincide con «${query}»`"
+            clearable
+            @clear="query = ''"
+          >
+            Probá con el nombre de la casa o del barrio.
+          </EmptyResults>
         </VCol>
       </VRow>
     </VContainer>

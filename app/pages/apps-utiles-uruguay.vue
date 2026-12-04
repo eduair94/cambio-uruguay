@@ -133,12 +133,15 @@ history.replaceState.
           </li>
         </ul>
       </template>
-      <div v-else class="ua-empty">
-        <VIcon size="48" aria-hidden="true">mdi-cellphone-remove</VIcon>
-        <p class="ua-empty__title">Ninguna app coincide con esa búsqueda.</p>
-        <p>Probá con otra palabra (por ejemplo "ómnibus" o "luz") o limpiá los filtros.</p>
-        <VBtn color="primary" variant="tonal" @click="clearFilters">Limpiar filtros</VBtn>
-      </div>
+      <EmptyResults
+        v-else
+        title="Ninguna app coincide con esa búsqueda"
+        clearable
+        class="mt-6"
+        @clear="clearFilters"
+      >
+        Probá con otra palabra, por ejemplo «ómnibus» o «luz».
+      </EmptyResults>
     </section>
 
     <section class="ua-block" aria-labelledby="ua-no-app-title">
@@ -565,19 +568,6 @@ useHead(() => ({
   margin-top: 12px;
   font-size: 0.875rem;
   font-weight: 600;
-}
-.ua-empty {
-  display: grid;
-  gap: 8px;
-  justify-items: center;
-  margin-top: 24px;
-  padding: 32px 16px;
-  border-radius: 12px;
-  background: rgba(var(--v-theme-on-surface), 0.04);
-  text-align: center;
-}
-.ua-empty__title {
-  font-weight: 700;
 }
 .ua-notapp-hits {
   display: grid;
