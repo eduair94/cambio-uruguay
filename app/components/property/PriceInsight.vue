@@ -437,6 +437,12 @@ function diffText(listing: PropertyInsightListing): string {
   white-space: nowrap;
   font-size: 0.8rem;
   font-weight: 700;
+  /* The label sits above the blue marker, on the surface; saying so keeps every contrast check
+     (and a marker drawn over the band) reading ink on surface, not ink on primary (4.2:1). */
+  padding-inline: 2px;
+  border-radius: 4px;
+  color: rgb(var(--v-theme-on-surface));
+  background: rgb(var(--v-theme-surface));
 }
 .property-insight__marker-label--start {
   left: 0;

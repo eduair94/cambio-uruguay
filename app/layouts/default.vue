@@ -283,7 +283,7 @@
 import { useLocalePath } from '#imports'
 import { useLoadingStore } from '~/stores/loading'
 import { normalizeAdPath } from '~/utils/ads'
-import { LOCALE_PREFIX_RE } from '~/utils/locales'
+import { isNavPathActive } from '~/utils/navActive'
 import { authorReference } from '~/utils/authorEntity'
 import { NAV_SECTIONS, type NavEntry, type NavSection } from '~/utils/siteNav'
 import { feedDiscoveryLinks } from '~/utils/publicFeeds'
@@ -354,15 +354,7 @@ watch(
 )
 
 // Methods
-const isActiveRoute = (path: string) => {
-  if (path === '/') {
-    // The home in any locale: `/`, `/es`, `/en`, `/fr`…
-    return (
-      route.path === '/' || route.path === '/es' || route.path.replace(LOCALE_PREFIX_RE, '') === ''
-    )
-  }
-  return route.path.startsWith(path)
-}
+const isActiveRoute = (path: string) => isNavPathActive(route.path, path)
 
 // Every navigation surface below is a projection of NAV_SECTIONS (app/utils/siteNav.ts):
 // the inline bar, the grouped "Más" menu, the mobile drawer and the footer. Add a

@@ -9,6 +9,7 @@ import {
 import {
   publicAdvertiserMetadata,
   publicAdvertiserProjection,
+  publicSellerName,
 } from '../../utils/propertyAdvertiser'
 
 const propertyFields: Array<keyof RentalPublicProperty> = [
@@ -102,7 +103,11 @@ export const rentalExpandedPropertyProjection = {
 
 /** Run after the Mongo projection: source URLs and every nested field are revalidated. */
 export function publicRentalAdvertisers<T extends RentalPublicProperty>(property: T): T {
-  const offer = (row: RentalOffer) => ({ ...row, ...publicAdvertiserMetadata(row) })
+  const offer = (row: RentalOffer) => ({
+    ...row,
+    ...publicAdvertiserMetadata(row),
+    ...('sellerName' in row ? { sellerName: publicSellerName(row) } : {}),
+  })
   return {
     ...property,
     offers: property.offers.map(offer),

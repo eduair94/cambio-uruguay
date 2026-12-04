@@ -1,9 +1,7 @@
 <!-- Existing rental comparison surface: public neighbourhood evidence, optional explicit selection. -->
 <template>
   <VContainer class="rental-zones-page">
-    <header class="page-heading">
-      <h1>{{ t('title') }}</h1>
-    </header>
+    <RentalsFamilyHeader :trail="crumbTrail" :title="t('title')" />
     <ZoneExplorer
       :initial="initial"
       directory
@@ -29,6 +27,9 @@
   </VContainer>
 </template>
 <script setup lang="ts">
+import RentalsFamilyHeader from '~/components/rentals/FamilyHeader.vue'
+import { useRentalFamilyCrumbs } from '~/composables/useRentalFamilyCrumbs'
+import { rentalCrumbsSchema, type RentalCrumb } from '~/utils/rentalFamily'
 import type { RentalZonePreferences } from '~/utils/rentalZoneTypes'
 import type { RentalBarrioSummary } from '~/utils/rentalBarrio'
 import { rentalZoneMessages } from '~/utils/rentalZoneMessages'
@@ -40,6 +41,8 @@ const { t, locale } = useI18n({ useScope: 'local', messages: rentalZoneMessages 
 // alcance local y sólo resuelve `rentalZoneMessages`. Mismo idioma que `alquileres-uruguay.vue`.
 const { t: globalT } = useI18n({ useScope: 'global' })
 const localePath = useLocalePath()
+const crumbTrail = computed<RentalCrumb[]>(() => [{ title: globalT('nav.rentalZones') }])
+const crumbs = useRentalFamilyCrumbs(crumbTrail)
 const initial: RentalZonePreferences = { mode: 'only', include: [], exclude: [] }
 // Enlazado SSR a las páginas de barrio indexables. Lista vacía o caída = la sección no existe.
 // `lazy` igual se resuelve en el servidor (onServerPrefetch); sólo no frena una navegación.
@@ -90,29 +93,7 @@ useHead(() => ({
       type: 'application/ld+json',
       innerHTML: JSON.stringify({
         '@context': 'https://schema.org',
-        '@type': 'BreadcrumbList',
-        itemListElement: [
-          {
-            '@type': 'ListItem',
-            position: 1,
-            name: 'Cambio Uruguay',
-            item: `https://cambio-uruguay.com${localePath('/')}`,
-          },
-          {
-            '@type': 'ListItem',
-            position: 2,
-            // El directorio al que esta página vuelve cuando el visitante cancela, que es el padre
-            // que ya le muestra: no hay ninguno inventado acá.
-            name: globalT('nav.alquileres'),
-            item: `https://cambio-uruguay.com${localePath('/alquileres-uruguay')}`,
-          },
-          {
-            '@type': 'ListItem',
-            position: 3,
-            name: globalT('nav.rentalZones'),
-            item: canonical.value,
-          },
-        ],
+        ...rentalCrumbsSchema(crumbs.value, canonical.value),
       }).replace(/</g, '\\u003c'),
     },
     {
@@ -148,15 +129,6 @@ function apply(zones: RentalZonePreferences) {
 .rental-zones-page {
   max-width: 1240px;
   padding: 20px 16px 32px;
-}
-.page-heading {
-  margin-bottom: 12px;
-}
-.page-heading h1 {
-  margin: 0;
-  font-size: clamp(1.45rem, 4vw, 2.15rem);
-  font-weight: 800;
-  line-height: 1.2;
 }
 .barrio-pages {
   margin-top: 32px;

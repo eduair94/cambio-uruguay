@@ -220,6 +220,7 @@ import {
   rentalTypeMessage,
   rememberRentalSearch,
 } from '~/utils/rentalPresentation'
+import { rentalDisplayTitle } from '~/utils/rentalDisplayPlace'
 import { rentalSavedSafeUrl } from '~/utils/rentalSaved'
 import {
   RENTAL_GUARANTEE_PUBLISHED,
@@ -271,7 +272,7 @@ const detailedAreas = computed(() =>
   ].filter(area => typeof area.value === 'number' && Number.isFinite(area.value) && area.value > 0)
 )
 const amenities = computed(() => (offer.value?.details?.amenities ?? []).slice(0, 8))
-const title = computed(() => offer.value?.title || props.property?.title || '')
+const title = computed(() => rentalDisplayTitle(offer.value?.title || props.property?.title || ''))
 const address = computed(() => {
   const value = props.property?.address?.trim() || ''
   const compare = new Intl.Collator(locale.value, { sensitivity: 'base', ignorePunctuation: true })

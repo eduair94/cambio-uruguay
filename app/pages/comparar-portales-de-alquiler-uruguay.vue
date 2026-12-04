@@ -7,18 +7,20 @@ Las cifras NO se escriben a mano: salen de /api/rentals/portales, que cuenta con
 de vigencia que la búsqueda. Si la lectura falla, el bloque no se muestra — nunca se rellena.
 -->
 <template>
-  <VContainer class="py-4">
-    <h1 class="text-h5 text-sm-h4 mb-2">
-      Dónde buscar alquiler en Uruguay: los portales, comparados
-    </h1>
-    <p class="text-body-2 text-medium-emphasis mb-4" style="max-width: 72ch">
-      En Uruguay los alquileres se publican en varios portales a la vez, y no en todos los mismos.
-      Leemos los cinco grandes —Mercado Libre, InfoCasas, Inmuebles El País, Casasweb y Facebook
-      Marketplace—, además de la red de inmobiliarias de alquileres.uy y los videos que las
-      inmobiliarias publican en TikTok, Instagram y Facebook, y los mostramos en una sola lista con
-      un solo juego de filtros. Esta página compara qué hace cada portal, con las cifras de nuestro
-      propio catálogo y sin esconder en qué te conviene ir directo al portal.
-    </p>
+  <VContainer class="cu-prose py-4">
+    <RentalsFamilyHeader
+      :trail="crumbTrail"
+      title="Dónde buscar alquiler en Uruguay: los portales, comparados"
+    >
+      <p>
+        En Uruguay los alquileres se publican en varios portales a la vez, y no en todos los mismos.
+        Leemos los cinco grandes —Mercado Libre, InfoCasas, Inmuebles El País, Casasweb y Facebook
+        Marketplace—, además de la red de inmobiliarias de alquileres.uy y los videos que las
+        inmobiliarias publican en TikTok, Instagram y Facebook, y los mostramos en una sola lista
+        con un solo juego de filtros. Esta página compara qué hace cada portal, con las cifras de
+        nuestro propio catálogo y sin esconder en qué te conviene ir directo al portal.
+      </p>
+    </RentalsFamilyHeader>
 
     <!-- El bloque en vivo. Es el argumento entero de la página, así que va antes de la tabla. -->
     <VCard v-if="stats" variant="outlined" class="mb-6">
@@ -201,6 +203,9 @@ de vigencia que la búsqueda. Si la lectura falla, el bloque no se muestra — n
 </template>
 
 <script setup lang="ts">
+import RentalsFamilyHeader from '~/components/rentals/FamilyHeader.vue'
+import { useRentalFamilyCrumbs } from '~/composables/useRentalFamilyCrumbs'
+import { rentalCrumbsSchema, type RentalCrumb } from '~/utils/rentalFamily'
 import type { FaqItem } from '~/utils/faqAnswers'
 import { RENTAL_SOURCE_LABEL, type RentalSource } from '~/utils/rentals'
 import type { RentalPortalStats } from '~/server/api/rentals/portales.get'
@@ -440,6 +445,9 @@ useSeoMeta({
   ogUrl: canonicalUrl,
   twitterCard: 'summary_large_image',
 })
+const crumbTrail: RentalCrumb[] = [{ title: 'Portales, comparados' }]
+const crumbs = useRentalFamilyCrumbs(crumbTrail)
+
 useHead(() => ({
   link: [{ rel: 'canonical', href: canonicalUrl }],
   script: [
@@ -457,29 +465,7 @@ useHead(() => ({
             author: { '@type': 'Organization', name: 'Cambio Uruguay' },
             publisher: { '@type': 'Organization', name: 'Cambio Uruguay' },
           },
-          {
-            '@type': 'BreadcrumbList',
-            itemListElement: [
-              {
-                '@type': 'ListItem',
-                position: 1,
-                name: 'Cambio Uruguay',
-                item: 'https://cambio-uruguay.com',
-              },
-              {
-                '@type': 'ListItem',
-                position: 2,
-                name: 'Alquileres',
-                item: 'https://cambio-uruguay.com/alquileres-uruguay',
-              },
-              {
-                '@type': 'ListItem',
-                position: 3,
-                name: 'Comparativa de portales',
-                item: canonicalUrl,
-              },
-            ],
-          },
+          rentalCrumbsSchema(crumbs.value, canonicalUrl),
         ],
       }),
     },
