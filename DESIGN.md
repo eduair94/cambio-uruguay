@@ -172,9 +172,11 @@ phone moments before a decision.
 
 The implementation is Vuetify 4 running a restored Material 2 look: the v3 type ramp, elevation
 scale, and uppercase button/overline casing are pinned back in `app/assets/variables.scss` and
-`app/assets/css/legacy-vuetify.css`. Theme tokens come from a two-theme Vuetify definition
-(`app/plugins/vuetify.ts`); dark is the SSR default and `useThemeMode` swaps to the persisted or
-system preference after hydration.
+`app/assets/css/legacy-vuetify.css`. The site's Vuetify look lives in one blueprint,
+`app/utils/vuetifyBlueprint.ts`: the two themes and their tokens, the component defaults, the v3
+display thresholds and the icon set. `app/plugins/vuetify.ts` passes it as `blueprint` and keeps
+only what depends on the request (locale) or the bundle (registered components). Light is the SSR
+default and `useThemeMode` swaps to the persisted or system preference after hydration.
 
 **Key Characteristics:**
 
