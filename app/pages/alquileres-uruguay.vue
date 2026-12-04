@@ -1710,6 +1710,18 @@ watch(
   .rentals-quick::-webkit-scrollbar {
     display: none;
   }
+  /* Sin barra, nada decía que la fila sigue (937 px en 334 visibles, 4/12/2026). El borde derecho
+     se desvanece con una máscara de opacidad, que no pinta ningún color y vale igual en claro y en
+     oscuro, y el atajo cortado asoma. El hueco del final (24 + el `gap`) deja el último atajo
+     entero fuera del desvanecido cuando la fila llega a su tope. */
+  .rentals-quick {
+    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 32px), transparent);
+    mask-image: linear-gradient(to right, #000 calc(100% - 32px), transparent);
+  }
+  .rentals-quick::after {
+    content: '';
+    flex: 0 0 24px;
+  }
   .rentals-quick .v-chip {
     flex: 0 0 auto;
   }
