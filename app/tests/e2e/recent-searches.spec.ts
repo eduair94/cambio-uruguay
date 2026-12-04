@@ -77,7 +77,7 @@ for (const width of [360, 1280]) {
         )
       )
     ).toEqual([])
-    const remove = section.getByTestId('recent-search-remove')
+    const remove = menu.getByTestId('recent-search-remove')
     for (const box of [await remove.first().boundingBox(), await rows.first().boundingBox()])
       expect(box!.height).toBeGreaterThanOrEqual(44)
 
