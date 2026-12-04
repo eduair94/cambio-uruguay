@@ -21,7 +21,7 @@ const appRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
  * términos. Lo que NO cuenta: el texto adentro de `<EmptyResults>` (es su explicación).
  */
 const LOOSE_EMPTY =
-  /^(?:no hay|no encontramos|ningún|ninguna)\b[^.]{0,120}?(?:\bcon es[ao]s? (?:filtros?|términos|búsqueda)|\bcoincide)/i
+  /^(?:no hay|no encontramos|ningún|ninguna)\b[^.]{1,120}?(?:con es[ao]s? (?:filtros?|términos|búsqueda)|coincide)/i
 
 /**
  * Archivos donde la frase vive DENTRO de otra pieza (una celda de tabla, la tarjeta de una lista)
@@ -47,7 +47,7 @@ type Node = {
 
 /** Las frases de «sin resultados» sueltas de una plantilla, como `línea texto`. */
 function looseEmptyMessages(source: string): string[] {
-  if (!/no hay|no encontramos|ningun|ningún|ninguna/i.test(source)) return []
+  if (!/no hay|no encontramos|ningun|ningún/i.test(source)) return []
   const ast = parse(source).descriptor.template?.ast as Node | undefined
   const found: string[] = []
   const visit = (node: Node) => {

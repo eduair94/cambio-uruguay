@@ -119,7 +119,7 @@ function countText(count: number): string {
   mask: var(--empty-art) center / contain no-repeat;
   opacity: 0.8;
 }
-:global(.v-theme--dark) .empty-results__art {
+.v-theme--dark .empty-results__art {
   opacity: 0.55;
 }
 
