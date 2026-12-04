@@ -1060,8 +1060,13 @@ for (const viewport of [
     const summary = section.locator('summary')
     await expect(section.locator('details')).not.toHaveAttribute('open')
     await reachable(summary)
+    // The list floats under the button: opening it moves nothing (it used to push the page 916 px).
+    const priceTop = (await page.locator('.rental-card__price').first().boundingBox())!.y
     await summary.click()
     await expect(section.locator('.familia-nav__menu a')).toHaveCount(familyLinks)
+    expect(
+      Math.abs((await page.locator('.rental-card__price').first().boundingBox())!.y - priceTop)
+    ).toBeLessThan(1)
     await expect(section.getByRole('link', { name: 'Análisis de alquileres' })).toHaveAttribute(
       'href',
       '/analisis-alquileres-uruguay'

@@ -52,6 +52,17 @@
   .cu-dialog-header--back {
     padding-inline-start: 8px;
   }
+  /* A menu anchored to its button (VMenu) is not a dialog: lower header, title at text size, and
+   * no safe-area padding (it never touches the top of the screen). */
+  .cu-dialog-header--compact {
+    --cu-dialog-gutter: 16px;
+
+    min-height: 52px;
+    padding: 0 4px 0 var(--cu-dialog-gutter);
+  }
+  .cu-dialog-header.cu-dialog-header--compact h2 {
+    font-size: 1rem;
+  }
   .cu-dialog-header h2 {
     flex: 1;
     min-width: 0;
