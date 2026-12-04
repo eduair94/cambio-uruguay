@@ -473,6 +473,18 @@ useHead(() => ({
   flex: 0 1 200px;
   min-width: 140px;
 }
+/* En el celular el campo y los atajos van uno arriba del otro y los cuatro atajos comparten
+   el ancho: si no, el cuarto cae solo a otra línea y el grupo se ve partido. */
+@media (max-width: 599.98px) {
+  .ip-amount-field,
+  .ip-chips {
+    flex: 1 1 100%;
+  }
+  .ip-chips :deep(.v-btn) {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+}
 .ip-months {
   display: flex;
   align-items: flex-end;

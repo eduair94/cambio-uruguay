@@ -16,6 +16,10 @@ for (const theme of ['light', 'dark'] as const) {
       await page.addInitScript(value => localStorage.setItem('cu_theme', value), theme)
       await page.setViewportSize({ width, height: 900 })
       await page.goto(ROUTE, { waitUntil: 'domcontentloaded' })
+      // El tema guardado se aplica al hidratar: sin esta espera la captura «oscura» sale clara.
+      await expect(page.locator('html')).toHaveAttribute('data-theme', theme, { timeout: 90_000 })
+      const rejectCookies = page.getByRole('button', { name: 'Rechazar', exact: true })
+      if (await rejectCookies.isVisible()) await rejectCookies.click()
 
       await expect(page.locator('h1')).toBeVisible()
       await expect(page.getByRole('heading', { name: 'Antes de hacerlo' })).toBeVisible()
