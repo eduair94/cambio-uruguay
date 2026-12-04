@@ -93,7 +93,7 @@ describe('Atrás cierra el popup', () => {
 
   it('quien lo llama abre un diálogo, o dice por qué no hace falta', () => {
     const bare = callers
-      .filter(({ name, text }) => !overlayTags(text).length && !dynamicDialog(text))
+      .filter(({ text }) => !overlayTags(text).length && !dynamicDialog(text))
       .map(({ name }) => name)
       .filter(name => !WITHOUT_VUETIFY_OVERLAY[name])
     expect(bare).toEqual([])

@@ -13,7 +13,14 @@ function overlayHistory(): OverlayHistory {
   const router = useRouter()
   const created = createOverlayHistory({
     history: window.history,
-    listen: handler => window.addEventListener('popstate', handler, { capture: true }),
+    listen: handler => window.addEventListener('popstate', handler),
+    // La llave del propio router (la usa su `go(delta, false)`); no está en el tipo público.
+    pauseRouter: () =>
+      (router.options.history as { pauseListeners?: () => void }).pauseListeners?.(),
+    syncRouter: () => {
+      const { pathname, search, hash } = window.location
+      void router.replace(pathname + search + hash).catch(() => {})
+    },
     userActive: () =>
       (navigator as Navigator & { userActivation?: { isActive: boolean } }).userActivation
         ?.isActive ?? true,

@@ -9,10 +9,22 @@
  *  - ignora el `popstate` que vuelve a una entrada `replaced: true`, y la de aterrizaje lo es.
  *
  * Una pila, una entrada por popup abierto, todas con la MISMA URL y la misma `position` de
- * vue-router que la entrada de la página: el router no las distingue, y su `popstate` se detiene
- * acá (escucha en captura) para que ni el router, ni Vuetify, ni `useInfiniteFeed` lo vean como una
- * navegación. La lógica es pura (sin Vue ni Nuxt) para poder probarla en node:
- * `tests/unit/overlayHistory.test.ts`. El pegamento vive en `composables/useOverlayHistory.ts`.
+ * vue-router que la entrada de la página.
+ *
+ * EL ROUTER NO TIENE QUE VER ESOS TRASLADOS, y no alcanza con escuchar `popstate` «en captura»
+ * para adelantársele: medido en Chrome 158 con el router de producción, los oyentes de `window`
+ * corren en el orden en que se registraron, y el de vue-router se registra primero. El router leía
+ * el cierre de un popup como una navegación a la misma dirección, y esa navegación CANCELABA la que
+ * venía detrás (aplicar filtros, abrir una búsqueda guardada, «Ver ficha»): la búsqueda nueva se
+ * perdía sin error. Por eso, mientras haya popups, el router queda en pausa con su propia llave
+ * (`RouterHistory.pauseListeners`, la que usa su `go(delta, false)`): el próximo `popstate` no es
+ * una navegación para él. La pausa se vuelve a armar después de cada traslado mientras quede algo
+ * abierto, y si se llevó puesto un traslado que sí era del router (un salto del menú del historial
+ * con un popup abierto), se le pide que se ponga al día (`syncRouter`).
+ *
+ * La lógica es pura (sin Vue ni Nuxt) para poder probarla en node con un navegador de mentira que
+ * respeta ese orden: `tests/unit/overlayHistory.test.ts`. El pegamento vive en
+ * `composables/useOverlayHistory.ts`.
  */
 export const OVERLAY_STATE_KEY = 'cuOverlay'
 
@@ -74,8 +86,15 @@ export function overlayPopAction(
 
 export interface OverlayHistoryEnv {
   history: Pick<History, 'state' | 'pushState' | 'replaceState' | 'go' | 'scrollRestoration'>
-  /** `popstate` EN CAPTURA sobre window: corre antes que vue-router, Vuetify y useInfiniteFeed. */
+  /**
+   * `popstate` sobre window. No se asume que corra antes ni después que el del router, y no se le
+   * corta el paso a nadie: el router tiene que recibirlo para gastar su pausa.
+   */
   listen: (handler: (event: PopStateEvent) => void) => void
+  /** El próximo `popstate` no es una navegación para el router (`pauseListeners`). */
+  pauseRouter: () => void
+  /** El router se perdió un traslado que era suyo: que resuelva la dirección actual. */
+  syncRouter: () => void
   /** Chrome saltea con Atrás las entradas que una página agrega sin un gesto de la persona. */
   userActive: () => boolean
   setTimeout: (fn: () => void, ms: number) => unknown
@@ -101,10 +120,16 @@ export function createOverlayHistory(env: OverlayHistoryEnv) {
   const stack: OverlayHandle[] = []
   let base: OverlayBase | null = null
   let here: OverlayBase | null = overlayBaseOf(env.history.state)
+  /** Traslados nuestros (`history.go`) que todavía no llegaron como `popstate`. */
   let expected = 0
+  /** Llegaron, pero quien espera (`idle`) todavía no fue avisado: ver `settle`. */
+  let settling = false
+  let settleTurn = 0
   let idle: Promise<void> = Promise.resolve()
   let settleIdle: (() => void) | null = null
   let timer: unknown = null
+  /** El router está en pausa para el próximo `popstate` y todavía no llegó ninguno. */
+  let armed = false
   /** Lo que tenía la entrada de la página antes de apilar; null si no lo estamos sosteniendo. */
   let heldRestoration: ScrollRestoration | null = null
   let releaseTimer: unknown = null
@@ -112,6 +137,24 @@ export function createOverlayHistory(env: OverlayHistoryEnv) {
   // Recarga, o documento nuevo, sobre una entrada de popup: no hay nada abierto, es de la página.
   if (overlayMarker(env.history.state))
     env.history.replaceState(withoutOverlayMarker(env.history.state as State), '')
+
+  function arm() {
+    armed = true
+    env.pauseRouter()
+  }
+  /**
+   * Queda algo abierto: el traslado siguiente tampoco es del router. Dos veces a propósito. La
+   * pausa se gasta cuando el oyente DEL ROUTER recibe el `popstate`; si un navegador nos entrega
+   * el evento antes que a él, la de ahora se gasta en este mismo evento y vale la del turno
+   * siguiente.
+   */
+  function rearm() {
+    if (!stack.length) return
+    arm()
+    env.setTimeout(() => {
+      if (stack.length) arm()
+    }, 0)
+  }
 
   /*
    * Volver a la entrada de la página es un traslado DEL NAVEGADOR, y con `scrollRestoration`
@@ -151,7 +194,7 @@ export function createOverlayHistory(env: OverlayHistoryEnv) {
   }
 
   function expectPop() {
-    if (!expected) idle = new Promise(resolve => (settleIdle = resolve))
+    if (!expected && !settling) idle = new Promise(resolve => (settleIdle = resolve))
     expected++
     if (timer !== null) env.clearTimeout(timer)
     timer = env.setTimeout(() => settle(true), OVERLAY_POP_TIMEOUT_MS)
@@ -161,15 +204,31 @@ export function createOverlayHistory(env: OverlayHistoryEnv) {
     if (expected) return
     if (timer !== null) env.clearTimeout(timer)
     timer = null
-    settleIdle?.()
-    settleIdle = null
     releaseScroll()
+    /*
+     * Quien espera (una navegación del router, o el popup siguiente) sigue DOS turnos después del
+     * `popstate`, no en el mismo. Cada overlay de Vuetify con `closeOnBack` anota ese `popstate`
+     * y lo olvida un turno después; si el router retomara antes, uno de ellos que estuviera
+     * abierto encima abortaría la navegación creyendo que fue un Atrás.
+     */
+    settling = true
+    const turn = ++settleTurn
+    env.setTimeout(() => {
+      env.setTimeout(() => {
+        // Otro traslado empezó (o terminó) mientras tanto: avisa el último en llegar.
+        if (expected || turn !== settleTurn) return
+        settling = false
+        settleIdle?.()
+        settleIdle = null
+      }, 0)
+    }, 0)
   }
   function closeFrom(index: number, moveHistory: boolean, reason: OverlayCloseReason) {
     const closing = stack.splice(index)
     if (!stack.length) base = null
     if (moveHistory && closing.length) {
       expectPop()
+      arm()
       env.history.go(-closing.length)
     }
     for (const handle of closing.reverse()) handle.close(reason)
@@ -178,27 +237,30 @@ export function createOverlayHistory(env: OverlayHistoryEnv) {
   }
 
   env.listen(event => {
+    const routerPaused = armed
+    armed = false
     if (expected) {
-      // Un traslado nuestro: nadie más lo tiene que ver.
-      event.stopImmediatePropagation()
+      // Un traslado nuestro: el router lo recibió en pausa.
       settle()
+      rearm()
       return
     }
     const action = overlayPopAction(event.state, base, stack.length, here)
-    if (action.kind === 'pass') return
-    if (action.kind === 'strip') {
-      env.history.replaceState(withoutOverlayMarker(event.state as State), '')
+    if (action.kind === 'pass' || action.kind === 'strip' || action.kind === 'release') {
+      if (action.kind === 'strip')
+        env.history.replaceState(withoutOverlayMarker(event.state as State), '')
+      // Las entradas de los popups quedan adelante y el próximo push las pisa.
+      if (action.kind === 'release') closeFrom(0, false, 'navigation')
+      // Era un traslado del router y lo agarró en pausa: sin esto la dirección cambia y la página no.
+      if (routerPaused) env.syncRouter()
       return
     }
-    if (action.kind === 'release') {
-      // El router navega; las entradas de los popups quedan adelante y el próximo push las pisa.
-      closeFrom(0, false, 'navigation')
-      return
-    }
-    event.stopImmediatePropagation()
-    if (action.kind === 'close') closeFrom(action.keep, false, 'back')
-    else {
+    if (action.kind === 'close') {
+      closeFrom(action.keep, false, 'back')
+      rearm()
+    } else {
       expectPop()
+      arm()
       env.history.go(-action.by)
     }
   })
@@ -206,7 +268,7 @@ export function createOverlayHistory(env: OverlayHistoryEnv) {
   return {
     /** Hay popups en la pila o un traslado en curso: una navegación tiene que esperar. */
     get busy() {
-      return stack.length > 0 || expected > 0
+      return stack.length > 0 || expected > 0 || settling
     },
     get depth() {
       return stack.length
@@ -230,6 +292,7 @@ export function createOverlayHistory(env: OverlayHistoryEnv) {
       }
       if (!stack.length) base = own
       stack.push(handle)
+      arm()
       return true
     },
     /** Cerrado a mano (cruz, Esc, fondo, código): consume su entrada y la de lo que tenga encima. */
