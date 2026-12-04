@@ -14,7 +14,7 @@
     :features="features"
     :marks="marks"
     :source="offer ? RENTAL_SOURCE_LABEL[offer.source] : ''"
-    :seller="rentalAdvertiserLine(offer, t)"
+    :seller="sellerLine"
     :seen="t('seenShort', { date: propertyCardDay(seenAt, locale) })"
     :seen-at="seenAt"
     :seen-note="t('seen', { date: rentalReadingDate(seenAt, locale) || t('unknown') })"
@@ -157,6 +157,12 @@ const { t, locale } = useI18n({ useScope: 'local', messages: rentalMessages })
 const availability = useRentalAvailability()
 
 const offer = computed(() => props.property.matchingOffer ?? props.property.offers[0])
+// «Anunciante sin identificar» repetido en casi todas las tarjetas era ruido: la tarjeta sólo
+// nombra al anunciante cuando se sabe algo de él. La ficha lo sigue diciendo.
+const sellerLine = computed(() => {
+  const line = rentalAdvertiserLine(offer.value, t)
+  return line === t('advertiserUnknown') ? '' : line
+})
 /** Sólo se previsualiza lo que la tarjeta ya pudo mostrar: sin portada no hay galería que abrir. */
 const hasPhoto = computed(() => Boolean(offer.value?.image) && !props.photosFailed)
 const seenAt = computed(() => offer.value?.lastSeen || props.property.lastSeen)
@@ -181,7 +187,8 @@ const facts = computed(() => {
     t(rentalTypeMessage(propertyType)),
     bedrooms === 0 ? t('studio') : bedrooms && t('bedroomCount', { n: bedrooms }, bedrooms),
     bathrooms !== null && t('bathroomCount', { n: bathrooms }, bathrooms),
-    area && `${area} m²`,
+    // Separador de miles y espacio que no corta: «1.200 m²», nunca «1200» y «m²» en otro renglón.
+    area && `${rentalNumber(area, locale.value)}\u00A0m²`,
     perM2 !== null && t('pricePerM2', { price: rentalMoney(perM2, 'UYU', locale.value) }),
   ]
     .filter(Boolean)

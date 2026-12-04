@@ -86,11 +86,15 @@
       </NuxtLink>
       <div class="property-card__foot">
         <div class="property-card__source">
+          <!-- Nombres de portales y anunciantes: la traducción automática los desarmaba. -->
           <p>
-            {{ source }}<template v-if="seen"> · </template
+            <span translate="no">{{ source }}</span
+            ><template v-if="seen"> · </template
             ><time v-if="seen" :datetime="seenAt" :title="seenNote">{{ seen }}</time>
           </p>
-          <p v-if="seller" class="property-card__seller" :title="seller">{{ seller }}</p>
+          <p v-if="seller" class="property-card__seller" :title="seller" translate="no">
+            {{ seller }}
+          </p>
         </div>
         <div class="property-card__actions">
           <slot name="actions" />

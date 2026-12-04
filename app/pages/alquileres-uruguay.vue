@@ -47,7 +47,21 @@ MOBILE: Results first; persistent filters open a right-side drawer with fixed ac
         />
       </aside>
       <div class="rentals-content">
-        <div v-if="smAndDown" class="rentals-mobile-bar" data-testid="rental-mobile-toolbar">
+        <!-- La barra se pega bajo la cabecera al bajar: la sombra aparece sólo entonces (este
+             marcador de alto cero dice cuándo). En reposo no lleva línea: separaba la barra del
+             contador como si fueran dos páginas. -->
+        <div
+          v-if="smAndDown"
+          ref="mobileBarSentinel"
+          class="rentals-mobile-bar__sentinel"
+          aria-hidden="true"
+        />
+        <div
+          v-if="smAndDown"
+          class="rentals-mobile-bar"
+          :class="{ 'is-stuck': mobileBarStuck }"
+          data-testid="rental-mobile-toolbar"
+        >
           <VBtn
             color="link"
             variant="tonal"
@@ -67,7 +81,7 @@ MOBILE: Results first; persistent filters open a right-side drawer with fixed ac
             :title="t(view === 'lista' ? 'map' : 'list')"
             @click="changeView(view === 'lista' ? 'mapa' : 'lista')"
           />
-          <RentalAlertButton kind="rental-search" :filters="{ ...query }" compact />
+          <RentalAlertButton kind="rental-search" :filters="{ ...query }" compact variant="text" />
           <VMenu>
             <template #activator="{ props: menuProps }">
               <VBtn
@@ -99,7 +113,12 @@ MOBILE: Results first; persistent filters open a right-side drawer with fixed ac
             </VList>
           </VMenu>
         </div>
-        <div v-if="filterChips.length" class="rentals-chips" :aria-label="t('activeFilters')">
+        <div
+          v-if="filterChips.length"
+          class="rentals-chips"
+          role="group"
+          :aria-label="t('activeFilters')"
+        >
           <VChip
             v-for="chip in filterChips"
             :key="chip.key"
@@ -175,7 +194,7 @@ MOBILE: Results first; persistent filters open a right-side drawer with fixed ac
                 {{ pending ? t('searching') : t('results', { n: numberFormat(total) }) }}
               </h2>
               <p v-if="medianUyu && !pending">
-                {{ t('typical', { price: `$ ${numberFormat(medianUyu)}` }) }}
+                {{ t('typical', { price: rentalMoney(medianUyu, 'UYU', locale) }) }}
               </p>
               <p v-if="query.sort === 'total'">{{ t('totalSortHint') }}</p>
               <p v-if="query.sort === 'distancia'">{{ t('distanceSortHint') }}</p>
@@ -398,6 +417,7 @@ MOBILE: Results first; persistent filters open a right-side drawer with fixed ac
               <FeedAd :index="index" :feed="feed" />
               <RentalsListingCard
                 :class="{ 'rental-card--lead': index === 0 && feed.atStart }"
+                :data-rental-key="property.key"
                 :property="property"
                 :layout="layout"
                 :usd-uyu="usdUyu"
@@ -407,7 +427,7 @@ MOBILE: Results first; persistent filters open a right-side drawer with fixed ac
                 :photos-failed="failedImages.has(property.key)"
                 :distance="referencePoint && !pending ? distanceLabel(property.distanceKm) : ''"
                 :eager="index < 3"
-                @open="rememberRentalSearch(route.fullPath)"
+                @open="openProperty(property.key)"
                 @favorite="toggleFavorite(property)"
                 @photo="openPhotoPreview(property, $event)"
                 @photo-failed="failedImages.add(property.key)"
@@ -526,7 +546,7 @@ MOBILE: Results first; persistent filters open a right-side drawer with fixed ac
           <p>{{ t('coverageCounted', { date: dateLabel(coverage.computedAt) }) }}</p>
         </template>
         <p v-else>{{ t('coverageUnavailable') }}</p>
-        <p v-if="usdUyu">{{ t('rate', { rate: usdUyu.toFixed(2) }) }}</p>
+        <p v-if="usdUyu">{{ t('rate', { rate: rateLabel }) }}</p>
         <h3>{{ t('otherPortals') }}</h3>
         <p>{{ t('externalHint') }}</p>
         <div class="rentals-external">
@@ -536,7 +556,7 @@ MOBILE: Results first; persistent filters open a right-side drawer with fixed ac
             :href="portal.url"
             target="_blank"
             rel="noopener noreferrer"
-            >{{ portal.name }} ↗</a
+            ><span translate="no">{{ portal.name }}</span> <span aria-hidden="true">↗</span></a
           >
         </div>
       </CollapsibleSection>
@@ -574,9 +594,12 @@ import RentalReactionChannels from '~/components/rentals/RentalReactionChannels.
 import { rentalMessages } from '~/utils/rentalMessages'
 import {
   rentalCardPhotoRefs,
+  rentalMoney,
   rentalNumber,
+  rentalNumberLocale,
   rentalPropertyPath,
   rentalReadingDate,
+  rentalReturnPath,
   rentalTypeMessage,
   rememberRentalSearch,
 } from '~/utils/rentalPresentation'
@@ -716,6 +739,13 @@ const meta = computed(() => data.value?.meta ?? null)
 const coverage = computed(() => data.value?.coverage ?? null)
 const medianUyu = computed(() => data.value?.medianUyu ?? 0)
 const usdUyu = computed(() => meta.value?.usdUyu ?? 0)
+/** La cotización con la coma del idioma («40,12»), no el punto de `toFixed`. */
+const rateLabel = computed(() =>
+  new Intl.NumberFormat(rentalNumberLocale(locale.value), {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  }).format(usdUyu.value)
+)
 const pageCount = computed(() => Math.max(1, Math.ceil(total.value / (data.value?.perPage || 24))))
 // "Cargar más al bajar": la grilla recorre `feed.items`, que en modo páginas son los mismos avisos
 // de la página y en modo scroll la ventana cargada (ver composables/useInfiniteFeed.ts).
@@ -747,6 +777,37 @@ const feed = useInfiniteFeed<RentalListItem>({
   enabled: () => view.value === 'lista' && !error.value,
   goToPage: page => void onPageChange(page),
   anchorId: 'rental-results',
+})
+// Volver de una ficha deja el aviso que se abrió a la misma altura de la pantalla, aunque lo de
+// arriba haya cambiado de alto (composables/useListReturnAnchor.ts). La búsqueda se compara
+// normalizada: el «Volver» de la ficha arma la misma URL con los parámetros en otro orden.
+const returnAnchor = useListReturnAnchor({
+  id: 'alquileres',
+  path: () => (rentalReturnPath(route.fullPath) || route.fullPath).split('#')[0]!,
+  find: key =>
+    resultsList.value?.querySelector<HTMLElement>(`[data-rental-key="${CSS.escape(key)}"]`) ?? null,
+})
+function openProperty(key: string) {
+  rememberRentalSearch(route.fullPath)
+  returnAnchor.remember(key)
+}
+const mobileBarSentinel = ref<HTMLElement | null>(null)
+const mobileBarStuck = ref(false)
+let mobileBarObserver: IntersectionObserver | null = null
+watch(mobileBarSentinel, sentinel => {
+  mobileBarObserver?.disconnect()
+  mobileBarObserver = null
+  mobileBarStuck.value = false
+  if (!sentinel || typeof IntersectionObserver === 'undefined') return
+  // Pegada = el marcador pasó por arriba de la cabecera fija (64 px). Abajo de la pantalla
+  // tampoco se intersecta, por eso se mira dónde está y no sólo si se ve.
+  mobileBarObserver = new IntersectionObserver(
+    ([entry]) => {
+      mobileBarStuck.value = Boolean(entry && entry.boundingClientRect.top < 64)
+    },
+    { rootMargin: '-64px 0px 0px 0px', threshold: [0, 1] }
+  )
+  mobileBarObserver.observe(sentinel)
 })
 const externalSourceKeys = computed(
   () =>
@@ -1376,6 +1437,7 @@ onMounted(() => {
 })
 onBeforeUnmount(() => {
   window.removeEventListener('storage', onStorage)
+  mobileBarObserver?.disconnect()
   mapDetailRequest?.abort()
   mapVisibility?.disconnect()
 })
@@ -1537,7 +1599,20 @@ watch(
   /* 4 y no 5: la barra mide 53 con botones de 44 (contrato del e2e: ≤ 72, un renglón). */
   padding: 4px 0;
   background: rgb(var(--v-theme-background));
-  border-bottom: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
+  transition: box-shadow 160ms ease-out;
+}
+/* Pegada sobre la lista: una sombra hacia abajo y no una línea (Quiet Lift de DESIGN.md, con
+   dispersión negativa para que no asome por los costados). */
+.rentals-mobile-bar.is-stuck {
+  box-shadow: 0 6px 16px -10px rgba(0, 0, 0, 0.35);
+}
+@media (prefers-reduced-motion: reduce) {
+  .rentals-mobile-bar {
+    transition: none;
+  }
+}
+.rentals-mobile-bar__sentinel {
+  height: 0;
 }
 .rentals-mobile-bar :deep(.v-btn) {
   min-width: 44px;
@@ -1685,6 +1760,11 @@ watch(
 .rentals--mobile .rentals-results {
   scroll-margin-top: 126px;
 }
+/* Con Tab, el enlace o botón de una tarjeta no puede quedar tapado por la cabecera fija más la
+   barra de filtros pegada (64 + 53). */
+.rentals--mobile .rentals-grid :deep(:is(a, button)) {
+  scroll-margin-top: 128px;
+}
 .rentals-toolbar {
   display: flex;
   flex-wrap: wrap;
@@ -1802,6 +1882,8 @@ watch(
 .rentals-notes {
   margin-top: 56px;
   max-width: 78ch;
+  /* «Fuentes y cobertura» salta acá: que el título no quede bajo la cabecera fija. */
+  scroll-margin-top: 88px;
 }
 .rentals-notes h2 {
   margin: 0 0 16px;
@@ -1912,7 +1994,7 @@ watch(
 }
 @media (max-width: 959px) {
   .rentals-grid {
-    gap: 12px;
+    gap: 16px;
   }
   .rentals-summary {
     flex-basis: 100%;
@@ -1933,8 +2015,9 @@ watch(
 
 @media (max-width: 959px) {
   .rentals-head {
-    /* 12 y no 24: la caja de 44 px del enlace de abajo ya deja aire bajo el texto. */
-    margin: 8px 0 12px;
+    /* 16: la caja de 44 px del enlace de abajo cuelga 12 bajo el texto, así que quedan 16 de aire
+       visible entre «Fuentes y cobertura» y la barra de filtros. */
+    margin: 8px 0 16px;
   }
   .rentals-breadcrumbs {
     display: none;
@@ -1998,7 +2081,9 @@ watch(
     grid-template-columns: minmax(0, 1fr) var(--rentals-sort-width);
     align-items: start;
     gap: 0 8px;
-    margin: 8px 0;
+    /* 16 arriba y abajo: la barra, el contador y el primer aviso son tres cosas distintas, y con 8
+       se leían como un solo bloque apretado (pedido del dueño, 3/12/2026). */
+    margin: 16px 0;
   }
   /* El resumen ocupa el renglón entero y el orden se apoya en su punta derecha; el h2 le deja el
      lugar con su relleno. */

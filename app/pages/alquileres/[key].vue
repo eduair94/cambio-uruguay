@@ -72,6 +72,7 @@ defineI18nRoute({ locales: ['es'] })
 const { t, locale } = useI18n({ useScope: 'local', messages: rentalPageMessages })
 const localePath = useLocalePath()
 const route = useRoute()
+const router = useRouter()
 const propertyKey = computed(() => String(route.params.key || ''))
 const availability = useRentalAvailability()
 const { data, pending, error, refresh } = await useAsyncData<RentalPageResponse>(
@@ -349,6 +350,8 @@ const photos = computed(() => (property.value ? rentalPhotos(property.value) : [
 const saved = ref(emptyRentalSaved())
 const favorite = computed(() => saved.value.favorites.some(item => item.key === propertyKey.value))
 const returnPath = ref('')
+/** La entrada anterior del historial es la búsqueda de alquileres (ver el botón «Volver»). */
+const historyBack = ref(false)
 const notice = ref('')
 const snackbar = ref(false)
 const checked = ref<string[]>([])
@@ -543,6 +546,9 @@ onMounted(() => {
   } catch {
     /* The directory link remains available. */
   }
+  // vue-router guarda en `history.state.back` la ruta de la entrada anterior de ESTA pestaña.
+  const back = (window.history.state as { back?: unknown } | null)?.back
+  historyBack.value = typeof back === 'string' && rentalReturnPath(back) !== null
   window.addEventListener('storage', onStorage)
 })
 onBeforeUnmount(() => {
@@ -689,7 +695,20 @@ useHead(() => ({
     <!-- `rental_breadcrumb`: the crumbs on a wide screen, the back button that replaces them on a
          phone (the crumbs hide under 600px). Same block, same area. -->
     <div class="rental-page__topbar" data-link-area="rental_breadcrumb">
+      <!-- Si la página anterior es la búsqueda, «Volver» es el «atrás» del navegador: así la lista
+           vuelve con su ventana cargada y a la altura del aviso. Un enlace nuevo la arrancaba en el
+           primer resultado (queja del dueño, 3/12/2026). -->
       <VBtn
+        v-if="historyBack"
+        :href="returnPath || localePath('/alquileres-uruguay')"
+        variant="text"
+        prepend-icon="mdi-arrow-left"
+        class="rental-page__back cu-btn-flush"
+        @click.prevent="router.back()"
+        >{{ t('back') }}</VBtn
+      >
+      <VBtn
+        v-else
         :to="returnPath || localePath('/alquileres-uruguay')"
         variant="text"
         prepend-icon="mdi-arrow-left"
