@@ -8,6 +8,9 @@
     Celular: VDialog a pantalla completa con los dos pasos que siguen fijos abajo. Escritorio: un
     diálogo de 960 px, galería a la izquierda. La galería es un VWindow (registrado en el plugin,
     se desliza con el dedo) y no un VCarousel, que sumaría su peso a todas las páginas.
+
+    Atrás (el botón o el gesto del celular) la cierra en vez de salir de la lista
+    (composables/useOverlayHistory.ts), y al cerrarse el foco vuelve a quien la abrió.
   -->
   <VDialog
     :model-value="open"
@@ -15,6 +18,7 @@
     :max-width="compact ? undefined : 960"
     transition="quick-view-transition"
     class="quick-view-dialog"
+    :close-on-back="false"
     :aria-labelledby="titleId"
     data-testid="quick-view"
     @update:model-value="syncOpen"
@@ -65,12 +69,17 @@
 
       <div class="quick-view__scroll">
         <div class="quick-view__media">
-          <div ref="galleryEl" class="quick-view__gallery" :aria-label="t('photos')">
+          <div
+            ref="galleryEl"
+            class="quick-view__gallery"
+            :aria-label="t('photos')"
+            :aria-busy="pendingPictures > 0"
+          >
             <!-- Uno nuevo por aviso: al cambiarle las fotos, VWindow conservaba la selección
                  anterior y un aviso abría en su sexta foto. -->
             <VWindow
               v-if="pictures.length"
-              :key="title + position"
+              :key="listingId"
               v-model="photo"
               :show-arrows="compact || pictures.length < 2 ? false : 'hover'"
               class="quick-view__window"
@@ -92,10 +101,12 @@
               </VWindowItem>
             </VWindow>
             <span v-else class="quick-view__nophoto">
-              <VIcon icon="mdi-car-outline" size="56" />
+              <VIcon :icon="noPhotoIcon" size="56" />
+              <span v-if="noPhotoLabel">{{ noPhotoLabel }}</span>
             </span>
             <div v-if="pictures.length" class="quick-view__tools">
               <VBtn
+                v-if="downloadable"
                 icon="mdi-download"
                 size="small"
                 variant="flat"
@@ -113,11 +124,13 @@
                 @click="viewerOpen = true"
               />
             </div>
-            <span v-if="pictures.length > 1" class="quick-view__counter">
-              {{ photo + 1 }} / {{ pictures.length }}
+            <!-- De qué portal es la foto: las de alquileres son de terceros. -->
+            <span v-if="credits[photo]" class="quick-view__credit">{{ credits[photo] }}</span>
+            <span v-if="pictureCount > 1" class="quick-view__counter">
+              {{ photo + 1 }} / {{ pictureCount }}
             </span>
           </div>
-          <div v-if="pictures.length > 1" class="quick-view__thumbs">
+          <div v-if="showThumbs" class="quick-view__thumbs">
             <VBtn
               v-for="(url, index) in pictures"
               :key="url"
@@ -131,6 +144,16 @@
             >
               <img :src="url" alt="" loading="lazy" referrerpolicy="no-referrer" />
             </VBtn>
+            <!-- Las fotos que todavía no llegaron ya ocupan su lugar: la tira no salta al cargar. -->
+            <span
+              v-for="n in pendingPictures"
+              :key="`pending-${n}`"
+              class="quick-view__thumb-pending"
+              aria-hidden="true"
+            />
+          </div>
+          <div v-if="$slots['media-note']" class="quick-view__media-note">
+            <slot name="media-note" />
           </div>
           <VProgressLinear
             v-if="loading"
@@ -143,7 +166,10 @@
         </div>
 
         <div class="quick-view__body">
-          <h2 :id="titleId" class="quick-view__title">{{ title }}</h2>
+          <div class="quick-view__heading">
+            <h2 :id="titleId" class="quick-view__title">{{ title }}</h2>
+            <p v-if="subtitle" class="quick-view__subtitle">{{ subtitle }}</p>
+          </div>
           <VAlert
             v-for="notice in notices"
             :key="notice.text"
@@ -153,20 +179,21 @@
           >
             {{ notice.text }}
           </VAlert>
-          <p class="quick-view__price">
+          <p class="quick-view__price" data-testid="quick-view-price">
             {{ price }}
+            <span v-if="priceLabel" class="quick-view__price-label">{{ priceLabel }}</span>
             <small v-if="priceNote">{{ priceNote }}</small>
           </p>
           <VAlert
             v-if="compare"
             type="success"
-            icon="mdi-trending-down"
+            :icon="compareIcon"
             density="compact"
             class="quick-view__compare"
           >
             {{ compare }}
           </VAlert>
-          <dl class="quick-view__facts">
+          <dl v-if="facts.length" class="quick-view__facts">
             <div v-for="fact in facts" :key="fact.label" class="quick-view__fact">
               <dt>{{ fact.label }}</dt>
               <dd>{{ fact.value }}</dd>
@@ -177,11 +204,12 @@
       </div>
 
       <footer class="quick-view__actions">
+        <div v-if="$slots.actions" class="quick-view__extra"><slot name="actions" /></div>
         <VBtn
           v-if="externalHref"
           :href="externalHref"
           target="_blank"
-          rel="noopener nofollow"
+          :rel="externalRel"
           variant="outlined"
           append-icon="mdi-open-in-new"
           data-testid="quick-view-external"
@@ -189,7 +217,12 @@
           <!-- En el celular el botón es de medio ancho: «Ver en Facebook Marketplace» ocupaba tres renglones. -->
           {{ compact ? t('original') : externalLabel }}
         </VBtn>
-        <VBtn :to="detailTo" color="primary" data-testid="quick-view-detail">
+        <VBtn
+          :to="detailTo"
+          color="primary"
+          data-testid="quick-view-detail"
+          @click="emit('detail')"
+        >
           {{ compact ? t('detailShort') : t('detail') }}
         </VBtn>
       </footer>
@@ -198,6 +231,8 @@
       v-model:open="viewerOpen"
       v-model:index="photo"
       :pictures="pictures"
+      :credits="credits"
+      :downloadable="downloadable"
       :title="title"
       :download-name="downloadName || slugifyText(title)"
     />
@@ -232,6 +267,31 @@ const props = withDefaults(
     loading?: boolean
     /** El nombre de las fotos descargadas, sin número ni extensión; por defecto, el título. */
     downloadName?: string
+    /** Una línea bajo el título: dónde queda («Pocitos, Montevideo»). */
+    subtitle?: string
+    /** Qué es el precio, a su lado: «Alquiler + gastos comunes». */
+    priceLabel?: string
+    compareIcon?: string
+    /** El ícono (y el texto) del aviso sin fotos: cada directorio pone el suyo. */
+    noPhotoIcon?: string
+    noPhotoLabel?: string
+    /** El crédito de cada foto, en el orden de `pictures`: «Foto: InfoCasas». */
+    credits?: readonly (string | null | undefined)[]
+    /**
+     * Cuántas fotos tiene el aviso cuando `pictures` todavía no las trae todas: el contador dice el
+     * total y la tira de miniaturas reserva el lugar de las que faltan.
+     */
+    pictureTotal?: number | null
+    /**
+     * La foto en la que abre el aviso (la que se tocó en su tarjeta). Sin valor, cada aviso empieza
+     * en la primera y reabrir el mismo lo deja donde estaba.
+     */
+    startPhoto?: number | null
+    /** Apagado cuando las fotos son de terceros. */
+    downloadable?: boolean
+    /** En el celular, la tira de miniaturas bajo la foto; sin ella quedan el dedo y el contador. */
+    compactThumbs?: boolean
+    externalRel?: string
   }>(),
   {
     priceNote: null,
@@ -241,38 +301,89 @@ const props = withDefaults(
     externalLabel: '',
     loading: false,
     downloadName: '',
+    subtitle: '',
+    priceLabel: '',
+    compareIcon: 'mdi-trending-down',
+    noPhotoIcon: 'mdi-car-outline',
+    noPhotoLabel: '',
+    credits: () => [],
+    pictureTotal: null,
+    startPhoto: null,
+    downloadable: true,
+    compactThumbs: true,
+    externalRel: 'noopener nofollow',
   }
 )
-const emit = defineEmits<{ 'update:open': [value: boolean]; prev: []; next: [] }>()
+const emit = defineEmits<{
+  'update:open': [value: boolean]
+  prev: []
+  next: []
+  /** Se tocó «Ver ficha»: la lista recuerda la búsqueda y el aviso antes de navegar. */
+  detail: []
+  /** Ya cerrada y con el foco devuelto: la lista puede llevarlo al aviso que quedó a la vista. */
+  closed: []
+}>()
 
 const { smAndDown } = useDisplay()
 const compact = computed(() => smAndDown.value)
 const titleId = useId()
 const galleryEl = ref<HTMLElement | null>(null)
-const photo = ref(0)
+/** Uno por aviso: al cambiar, la galería se arma de nuevo (ver el VWindow). */
+const listingId = computed(() => props.title + props.position)
+const startAt = () =>
+  Math.min(Math.max(props.startPhoto ?? 0, 0), Math.max(props.pictures.length - 1, 0))
+const photo = ref(startAt())
 const failed = ref(new Set<string>())
-// Otro aviso empieza en su primera foto.
-watch(
-  () => props.title + props.position,
-  () => {
-    photo.value = 0
-  }
-)
+// Otro aviso empieza en su primera foto, o en la que se tocó en su tarjeta.
+watch(listingId, () => {
+  photo.value = startAt()
+})
 watch(
   () => props.pictures.length,
   length => {
     if (photo.value >= length) photo.value = 0
   }
 )
+const pictureCount = computed(() => Math.max(props.pictures.length, props.pictureTotal ?? 0))
+/** Lugares reservados en la tira; con un tope, que una galería de 60 no la llene de cuadros. */
+const pendingPictures = computed(() =>
+  props.pictures.length ? Math.min(pictureCount.value - props.pictures.length, 12) : 0
+)
+const showThumbs = computed(
+  () =>
+    pictureCount.value > 1 && props.pictures.length > 0 && (props.compactThumbs || !compact.value)
+)
 function markFailed(url: string) {
   failed.value = new Set(failed.value).add(url)
 }
 const viewerOpen = ref(false)
-// Cerrar la vista rápida cierra también la pantalla completa.
+
+// Atrás cierra la vista rápida en vez de salir de la lista; el de Vuetify queda apagado arriba.
+useOverlayHistory(() => props.open, { close: () => emit('update:open', false) })
+
+/** Quien tenía el foco al abrir (la foto o el botón de la tarjeta): ahí vuelve al cerrar. */
+let opener: HTMLElement | null = null
+function rememberOpener() {
+  const active = document.activeElement
+  opener = active instanceof HTMLElement && active !== document.body ? active : null
+}
+if (import.meta.client && props.open) rememberOpener()
 watch(
   () => props.open,
-  open => {
-    if (!open) viewerOpen.value = false
+  async (open, was) => {
+    if (open === was) return
+    if (open) {
+      rememberOpener()
+      if (props.startPhoto !== null) photo.value = startAt()
+      return
+    }
+    // Cerrar la vista rápida cierra también la pantalla completa.
+    viewerOpen.value = false
+    const target = opener
+    opener = null
+    await nextTick()
+    if (target?.isConnected) target.focus({ preventScroll: true })
+    emit('closed')
   }
 )
 const { saving, download: downloadPhoto } = usePhotoDownload()
@@ -433,10 +544,17 @@ function onArrow(event: KeyboardEvent, direction: 'prev' | 'next') {
 }
 .quick-view__nophoto {
   display: grid;
-  place-items: center;
+  place-content: center;
+  justify-items: center;
+  gap: 8px;
   height: 100%;
   min-height: 240px;
   color: #5d6780;
+  font-size: 0.875rem;
+}
+/* El texto sobre el fondo oscuro fijo lleva su propia tinta (4,5:1), no la del ícono. */
+.quick-view__nophoto span {
+  color: #aab2c5;
 }
 .quick-view__counter {
   position: absolute;
@@ -449,6 +567,22 @@ function onArrow(event: KeyboardEvent, direction: 'prev' | 'next') {
   font-size: 0.75rem;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+.quick-view__credit {
+  position: absolute;
+  left: 12px;
+  bottom: 12px;
+  max-width: calc(100% - 96px);
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.62);
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   pointer-events: none;
 }
 .quick-view__thumbs {
@@ -490,6 +624,26 @@ function onArrow(event: KeyboardEvent, direction: 'prev' | 'next') {
   outline: 2px solid #fff;
   outline-offset: 2px;
 }
+/* El lugar de una foto que todavía no llegó: la misma caja, sin foto. */
+.quick-view__thumb-pending {
+  flex: 0 0 auto;
+  width: 72px;
+  aspect-ratio: 4 / 3;
+  border-radius: 8px;
+  background: #121a2e;
+}
+/* Una nota sobre la galería (no se pudo traer el resto), en la columna oscura. */
+.quick-view__media-note {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  padding: 0 12px 12px;
+  color: #d5dae6;
+  font-size: 0.8rem;
+  line-height: 1.4;
+}
 .quick-view__loading {
   position: absolute;
   inset: 0 0 auto;
@@ -521,6 +675,12 @@ function onArrow(event: KeyboardEvent, direction: 'prev' | 'next') {
   line-height: 1.3;
   text-wrap: balance;
 }
+.quick-view__subtitle {
+  margin: 4px 0 0;
+  font-size: 0.875rem;
+  line-height: 1.4;
+  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
+}
 .quick-view__price {
   margin: 0;
   font-size: 1.75rem;
@@ -528,6 +688,13 @@ function onArrow(event: KeyboardEvent, direction: 'prev' | 'next') {
   line-height: 1.1;
   letter-spacing: -0.01em;
   font-variant-numeric: tabular-nums;
+}
+.quick-view__price-label {
+  margin-inline-start: 4px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  letter-spacing: 0;
+  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
 }
 .quick-view__price small {
   display: block;
@@ -582,10 +749,17 @@ function onArrow(event: KeyboardEvent, direction: 'prev' | 'next') {
   grid-area: actions;
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   justify-content: flex-end;
   gap: 8px;
   padding: 12px 20px;
   border-top: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
+}
+/* Lo que suma cada directorio (guardar) va al otro extremo de los dos pasos. */
+.quick-view__extra {
+  display: flex;
+  align-items: center;
+  margin-inline-end: auto;
 }
 
 /* Celular: una columna, la barra arriba, los dos pasos fijos abajo, todo lo demás se desliza. */
@@ -624,10 +798,19 @@ function onArrow(event: KeyboardEvent, direction: 'prev' | 'next') {
   aspect-ratio: 4 / 3;
 }
 .quick-view--compact .quick-view__actions {
-  display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: 1fr;
+  flex-wrap: nowrap;
   padding: 12px 16px calc(12px + env(safe-area-inset-bottom, 0px));
+}
+/* Los dos pasos se reparten el ancho por igual, con 44 px para el dedo; lo que suma el directorio
+   mide lo suyo. */
+.quick-view--compact .quick-view__actions > .v-btn {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 44px;
+}
+.quick-view--compact .quick-view__extra {
+  flex: none;
+  margin-inline-end: 0;
 }
 </style>
 

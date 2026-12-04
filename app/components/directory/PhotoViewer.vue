@@ -2,13 +2,16 @@
   <!--
     Las fotos de un aviso a pantalla completa (comp de la vista rápida v2, aprobado el 2026-12-02):
     fondo negro, la foto entera, flechas y deslizamiento entre fotos, doble clic o doble toque para
-    acercar, pellizco en el celular y «Descargar» con un nombre útil. Esc vuelve a la vista rápida.
+    acercar, pellizco en el celular y «Descargar» con un nombre útil. Esc vuelve a la vista rápida,
+    y Atrás también: cierra sólo el visor, que es la entrada de más arriba del historial
+    (composables/useOverlayHistory.ts).
   -->
   <VDialog
     :model-value="open"
     fullscreen
     transition="photo-viewer-transition"
     class="photo-viewer-dialog"
+    :close-on-back="false"
     :aria-label="t('dialog', { title })"
     data-testid="photo-viewer"
     @update:model-value="syncOpen"
@@ -26,6 +29,7 @@
           {{ t('position', { n: current + 1, total: pictures.length }) }}
         </span>
         <VBtn
+          v-if="downloadable"
           icon="mdi-download"
           variant="text"
           :loading="saving"
@@ -33,6 +37,8 @@
           data-testid="photo-viewer-download"
           @click="download"
         />
+        <!-- Sin descarga, un hueco del ancho del botón deja «Foto n de total» centrado. -->
+        <span v-else class="photo-viewer__spacer" aria-hidden="true" />
       </header>
 
       <div class="photo-viewer__stage">
@@ -81,7 +87,10 @@
           <img :src="url" alt="" loading="lazy" referrerpolicy="no-referrer" />
         </VBtn>
       </footer>
-      <p class="photo-viewer__hint">{{ t(compact ? 'hintTouch' : 'hintMouse') }}</p>
+      <p class="photo-viewer__hint">
+        <span v-if="credits[current]" class="photo-viewer__credit">{{ credits[current] }}</span>
+        {{ t(compact ? 'hintTouch' : 'hintMouse') }}
+      </p>
     </div>
   </VDialog>
 </template>
@@ -89,16 +98,26 @@
 <script setup lang="ts">
 import { useDisplay } from 'vuetify'
 
-const props = defineProps<{
-  open: boolean
-  pictures: readonly string[]
-  /** La foto abierta, como índice en `pictures`. */
-  index: number
-  title: string
-  /** El nombre del archivo sin número ni extensión ("toyota-corolla-cross-2021"). */
-  downloadName: string
-}>()
+const props = withDefaults(
+  defineProps<{
+    open: boolean
+    pictures: readonly string[]
+    /** La foto abierta, como índice en `pictures`. */
+    index: number
+    title: string
+    /** El nombre del archivo sin número ni extensión ("toyota-corolla-cross-2021"). */
+    downloadName: string
+    /** El crédito de cada foto, en el orden de `pictures`: «Foto: InfoCasas». */
+    credits?: readonly (string | null | undefined)[]
+    /** Apagado cuando las fotos son de terceros. */
+    downloadable?: boolean
+  }>(),
+  { credits: () => [], downloadable: true }
+)
 const emit = defineEmits<{ 'update:open': [value: boolean]; 'update:index': [value: number] }>()
+
+// Atrás cierra el visor y deja abierta la vista rápida; el de Vuetify queda apagado arriba.
+useOverlayHistory(() => props.open, { close: () => emit('update:open', false) })
 
 const { smAndDown } = useDisplay()
 const compact = computed(() => smAndDown.value)
@@ -260,6 +279,15 @@ const { t } = useI18n({
   text-align: center;
   font-size: 0.875rem;
   font-variant-numeric: tabular-nums;
+}
+.photo-viewer__spacer {
+  width: 48px;
+}
+.photo-viewer__credit {
+  display: block;
+  margin-bottom: 4px;
+  color: #fff;
+  font-weight: 600;
 }
 .photo-viewer__stage {
   min-height: 0;
