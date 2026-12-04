@@ -680,7 +680,8 @@ jobs:
   # create and approve pull requests"), que es otra identidad que la del último push.
   #
   # Compuerta: gitleaks + los tests unitarios de cada paquete tocado, los mismos que bloquean el
-  # deploy de `main`. `E2E` / Playwright NO bloquea, igual que no bloquea el deploy.
+  # deploy de `main`. El e2e sólo frena el merge de un PR con la etiqueta `e2e-gate` (paso «Wait for
+  # the e2e suite»); para el resto corre después del merge sobre `main`. Nunca bloquea el deploy.
   #
   # Sólo PRs del dueño, desde una rama de este mismo repo, contra `main`. Para frenar uno: dejarlo
   # en borrador o ponerle la etiqueta `no-automerge`.
@@ -731,17 +732,30 @@ jobs:
       # ni la corrida nocturna (la suite usa la API pública en vivo; ver e2e.yml): frena el merge
       # automático, que es donde una regresión todavía no llegó a producción. Cada prueba tiene un
       # reintento en CI (playwright.config.ts), así que un corte de red ajeno no frena un PR.
+      #
+      # Se espera la CORRIDA COMPLETA del PR (e2e.yml, evento pull_request, este commit), no «el último
+      # check llamado Playwright»: hasta el 2026-12-03 un dispatch de un solo spec sobre el mismo commit
+      # también publicaba ese check, y un spec en verde podía contar como la suite entera (57ee00ef,
+      # #616). La corrida completa es verde sólo si su job «Playwright» juntó las cuatro particiones y
+      # cubrió todas las pruebas declaradas (app/scripts/e2e-merge-check.mjs).
+      #
+      # Desde el 2026-12-03 esta espera es OPCIONAL: sólo un PR con la etiqueta `e2e-gate` la hace.
+      # El dueño eligió velocidad con un margen de fallo aceptado: un PR común se mergea con gitleaks
+      # y los tests unitarios (~4-5 min en vez de ~38), y la suite completa corre igual DESPUÉS del
+      # merge sobre `main` (paso «Dispatch e2e on main» de abajo). No frena el deploy; si queda en
+      # rojo abre el issue «E2E de main en rojo» (e2e.yml, job nightly-alert) y se corre a mano.
       - name: Wait for the e2e suite (Playwright)
-        if: needs.changes.outputs.app == 'true'
+        if: needs.changes.outputs.app == 'true' && contains(github.event.pull_request.labels.*.name, 'e2e-gate')
         timeout-minutes: 80
         run: |
           set -euo pipefail
-          url="repos/$GITHUB_REPOSITORY/commits/$HEAD_SHA/check-runs?check_name=Playwright&per_page=20"
           for _ in $(seq 1 160); do
-            run="$(gh api "$url" --jq '.check_runs | sort_by(.started_at) | last // empty')"
+            run="$(gh run list --repo "$GITHUB_REPOSITORY" --workflow e2e.yml --event pull_request \
+              --commit "$HEAD_SHA" --limit 10 --json databaseId,status,conclusion,createdAt,url \
+              --jq 'sort_by(.createdAt) | last // empty')"
             if [ -n "$run" ] && [ "$(jq -r .status <<<"$run")" = "completed" ]; then
               conclusion="$(jq -r .conclusion <<<"$run")"
-              link="$(jq -r .html_url <<<"$run")"
+              link="$(jq -r .url <<<"$run")"
               # Cancelada no es un veredicto: «Mark ready» (arriba) dispara otra corrida que cancela la
               # que estaba en curso (concurrencia por rama). Se espera a la siguiente.
               if [ "$conclusion" = "cancelled" ]; then sleep 30; continue; fi
@@ -763,6 +777,12 @@ jobs:
         run: |
           gh pr merge "$PR" --repo "$GITHUB_REPOSITORY" --squash --delete-branch \
             --match-head-commit "$HEAD_SHA"
+      # La suite e2e completa sobre `main`, después del merge (el merge con el GITHUB_TOKEN no dispara
+      # `on: push`). No frena nada: un rojo abre el issue «E2E de main en rojo». Una ráfaga de merges
+      # se junta sola (e2e.yml: en `main` no se cancela la que corre y queda una sola pendiente).
+      - name: Dispatch e2e on main
+        if: needs.changes.outputs.app == 'true'
+        run: gh workflow run e2e.yml --repo "$GITHUB_REPOSITORY" --ref main
       # El merge con el GITHUB_TOKEN no dispara `on: push` ni `workflow_run`, así que skill.yml no
       # se enteraba y el .zip del Agent Skill quedaba viejo hasta el cron diario (1/12/2026).
       # workflow_dispatch es lo único que ese token puede lanzar.

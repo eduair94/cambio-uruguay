@@ -87,6 +87,10 @@ async function shoot(page: Page, route: string, width: number) {
 
 const routes = staticRoutes(HAS_TABLE)
 
+// Cada página se mide por separado y sin estado compartido: en modo paralelo la suite partida
+// (e2e.yml) reparte estas pruebas entre las particiones en vez de dejar el archivo entero en una.
+test.describe.configure({ mode: 'parallel' })
+
 test.setTimeout(120_000)
 
 test('encuentra las páginas que tiene que medir', () => {
