@@ -235,10 +235,29 @@ test('en la tarjeta del teléfono nada se pisa ni se sale del recorte', async ({
   const photo = (await card.locator('.property-card__photo').boundingBox())!
   expect(photo.width).toBeGreaterThanOrEqual((await card.boundingBox())!.width - 1)
   expect((await card.boundingBox())!.height).toBeLessThanOrEqual(520)
-  // El pie: guardar, aviso original y más opciones, de 44 px y adentro de la tarjeta.
+  // Guardar va sobre la foto, arriba a la derecha (4/12/2026, «como Airbnb»): 44 × 44, adentro de
+  // la foto, y tocarlo guarda sin abrir la ficha ni el visor.
+  const save = card
+    .locator('.property-card__photo-action')
+    .getByRole('button', { name: /^Guardar propiedad: / })
+  await expect(save).toHaveCount(1)
+  const heart = (await save.boundingBox())!
+  expect(heart.width).toBeGreaterThanOrEqual(44)
+  expect(heart.height).toBeGreaterThanOrEqual(44)
+  expect(heart.y).toBeGreaterThanOrEqual(photo.y)
+  expect(heart.y + heart.height).toBeLessThanOrEqual(photo.y + photo.height / 2)
+  expect(photo.x + photo.width - (heart.x + heart.width)).toBeLessThanOrEqual(12)
+  expect(photo.x + photo.width - (heart.x + heart.width)).toBeGreaterThanOrEqual(0)
+  const listUrl = page.url()
+  await save.click()
+  await expect(
+    card.locator('.property-card__photo-action').getByRole('button', { pressed: true })
+  ).toHaveCount(1)
+  expect(page.url()).toBe(listUrl)
+  // El pie: aviso original y más opciones, de 44 px y adentro de la tarjeta.
   const edge = (await card.boundingBox())!
   const actions = card.locator('.property-card__actions').locator('a, button')
-  await expect(actions).toHaveCount(3)
+  await expect(actions).toHaveCount(2)
   let end = 0
   for (const action of await actions.all()) {
     const box = (await action.boundingBox())!

@@ -91,7 +91,7 @@
         :summary="availability.shownSummary(property.offers, property.availability)"
       />
     </template>
-    <template #actions>
+    <template #photo-action>
       <VBtn
         :aria-label="`${t(favorite ? 'unfavorite' : 'favorite')}: ${property.title}`"
         :aria-pressed="favorite"

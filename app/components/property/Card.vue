@@ -5,6 +5,7 @@
 
   - El enlace del título cubre la tarjeta: tocarla abre la ficha, y en el HTML del servidor es un
     `<a>` de verdad. La foto conserva lo suyo (el visor) y el pie, sus botones.
+  - `#photo-action` va sobre la foto, arriba a la derecha (guardar, desde el 4/12/2026).
   - La flecha del pie abre el aviso original, con el `rel` y el `data-cta` de cada directorio.
   - Hasta 959 px es una FILA (foto a la izquierda) de ~250 px, salvo con `photo-first`: la foto
     a lo ancho arriba y el texto debajo, sin caja (alquileres desde el 4/12/2026, ver abajo); desde
@@ -47,6 +48,11 @@
       <span v-if="photoCredit && image && !failed" class="property-card__credit">{{
         photoCredit
       }}</span>
+      <!-- Guardar, sobre la foto y arriba a la derecha: donde lo busca quien usó un buscador de
+           alojamiento. Sin foto queda en el mismo lugar, sobre el recuadro de «sin foto». -->
+      <div v-if="$slots['photo-action']" class="property-card__photo-action">
+        <slot name="photo-action" />
+      </div>
     </div>
     <div class="property-card__main">
       <p class="property-card__place">{{ place }}</p>
@@ -335,6 +341,22 @@ const imageAttrs = computed(() => ({
   line-height: 1.3;
   pointer-events: none;
 }
+/* Encima del carrusel y del enlace que cubre la tarjeta: tocarlo guarda, no abre la ficha ni el
+   visor. Un círculo de superficie, macizo y con su filete, se lee igual sobre una foto clara, una
+   oscura o el recuadro sin foto, en los dos temas; el corazón lleva el color del botón. */
+.property-card__photo-action {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  z-index: 2;
+}
+.property-card__photo-action .v-btn {
+  background: rgb(var(--v-theme-surface));
+  box-shadow: 0 0 0 1px var(--property-card-line);
+}
+.property-card__photo-action .v-icon {
+  font-size: 22px;
+}
 .property-card__main {
   display: flex;
   flex-direction: column;
@@ -520,6 +542,10 @@ const imageAttrs = computed(() => ({
   .property-card--photo-first .property-card__main {
     margin-top: 12px;
   }
+  .property-card--photo-first .property-card__photo-action {
+    top: 8px;
+    right: 8px;
+  }
   /* Dónde y qué antes que cuánto: el lugar y el título abren, el precio los sigue. */
   .property-card--photo-first .property-card__place {
     order: -2;
@@ -557,6 +583,10 @@ const imageAttrs = computed(() => ({
   }
   .property-card__zoom-label {
     display: inline;
+  }
+  .property-card__photo-action {
+    top: 8px;
+    right: 8px;
   }
   .property-card__price {
     font-size: 1.5rem;

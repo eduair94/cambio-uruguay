@@ -362,8 +362,8 @@ test('desktop saved comparison, source costs, map point and zone navigation', as
         })
         .reduce((sum, value, index) => sum + value * [0.2126, 0.7152, 0.0722][index]!, 0)
     const foreground = luminance(getComputedStyle(button.querySelector('.v-icon')!).color)
-    // The button is transparent: what is behind it is the card.
-    const background = luminance(getComputedStyle(button.closest('.sale-card')!).backgroundColor)
+    // Sobre la foto el botón es un círculo macizo de superficie: se mide contra su propio fondo.
+    const background = luminance(getComputedStyle(button).backgroundColor)
     return (Math.max(foreground, background) + 0.05) / (Math.min(foreground, background) + 0.05)
   })
   expect(contrast).toBeGreaterThanOrEqual(3)
