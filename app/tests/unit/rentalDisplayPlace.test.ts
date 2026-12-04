@@ -1,8 +1,10 @@
+import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { rentalPlaceKey } from '../../utils/rentalBarrioName'
 import {
   rentalDisplayBarrio,
   rentalDisplayPlace,
+  rentalDisplayTitle,
   rentalDisplayZone,
   rentalPlaceTitleCase,
 } from '../../utils/rentalDisplayPlace'
@@ -115,6 +117,41 @@ describe('rentalPlaceTitleCase', () => {
       'Av. Gral. Oscar Gestido 2500'
     )
     expect(rentalPlaceTitleCase('PEÑAROL')).toBe('Peñarol')
+  })
+})
+
+describe('rentalDisplayTitle', () => {
+  it('normaliza sólo el título que llega todo en una caja, con la regla del lugar', () => {
+    expect(rentalDisplayTitle('APARTAMENTO 2 DORMITORIOS EN POCITOS')).toBe(
+      'Apartamento 2 Dormitorios en Pocitos'
+    )
+    expect(rentalDisplayTitle('casa con patio en la blanqueada')).toBe(
+      'Casa con Patio en La Blanqueada'
+    )
+    expect(rentalDisplayTitle('ALQUILER CERCA DE LA RAMBLA')).toBe('Alquiler Cerca de la Rambla')
+    // Un título que ya mezcla mayúsculas y minúsculas es del portal y se respeta.
+    expect(rentalDisplayTitle('Apto. EN Pocitos, a 2 cuadras de la RAMBLA')).toBe(
+      'Apto. EN Pocitos, a 2 cuadras de la RAMBLA'
+    )
+    expect(rentalDisplayTitle('  Casa   en Malvín ')).toBe('Casa en Malvín')
+  })
+
+  it('deja las siglas, las unidades pegadas a un número y las letras sueltas como se leen', () => {
+    expect(rentalDisplayTitle('APTO 2D 60M2 C/ GARAJE A ESTRENAR, GARANTÍA ANDA Y BHU')).toBe(
+      'Apto 2d 60m2 c/ Garaje a Estrenar, Garantía ANDA y BHU'
+    )
+    expect(rentalDisplayTitle('A ESTRENAR EN CORDON')).toBe('A Estrenar en Cordon')
+    expect(rentalDisplayTitle('PEÑAROL, GC INCLUIDOS')).toBe('Peñarol, GC Incluidos')
+  })
+
+  it('la tarjeta lo usa en el título y en el texto alternativo de la foto', () => {
+    const card = readFileSync(
+      new URL('../../components/rentals/ListingCard.vue', import.meta.url),
+      'utf8'
+    )
+    expect(card).toContain('rentalDisplayTitle(props.property.title)')
+    expect(card).not.toMatch(/:title="property\.title"\n\s+:to=/)
+    expect(card).toMatch(/<PropertyPhotoCarousel[\s\S]*?:title="title"/)
   })
 })
 

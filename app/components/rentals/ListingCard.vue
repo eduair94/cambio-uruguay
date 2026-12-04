@@ -7,7 +7,7 @@
     class="rental-card"
     :layout="layout === 'lista' ? 'rail' : 'tile'"
     photo-first
-    :title="property.title"
+    :title="title"
     :to="rentalPropertyPath(property.key)"
     :place="rentalDisplayZone(property) || t('unknown')"
     :facts="facts"
@@ -40,7 +40,7 @@
         :photos="rentalCardPhotoRefs(property)"
         :total="property.photoCount"
         :source="gallerySource"
-        :title="property.title"
+        :title="title"
         :eager="eager"
         @open="$emit('photo', $event)"
         @failed="$emit('photo-failed')"
@@ -94,7 +94,7 @@
     </template>
     <template #photo-action>
       <VBtn
-        :aria-label="`${t(favorite ? 'unfavorite' : 'favorite')}: ${property.title}`"
+        :aria-label="`${t(favorite ? 'unfavorite' : 'favorite')}: ${title}`"
         :aria-pressed="favorite"
         :icon="favorite ? 'mdi-heart' : 'mdi-heart-outline'"
         size="44"
@@ -117,7 +117,7 @@
 
 <script setup lang="ts">
 import { rentalMessages } from '~/utils/rentalMessages'
-import { rentalDisplayZone } from '~/utils/rentalDisplayPlace'
+import { rentalDisplayTitle, rentalDisplayZone } from '~/utils/rentalDisplayPlace'
 import type { RentalLayout } from '~/utils/rentalLayout'
 import type { PropertyGallerySource } from '~/utils/photoViewer'
 import { propertyCardDay, type PropertyCardMark } from '~/utils/propertyCard'
@@ -161,6 +161,10 @@ const { t, locale } = useI18n({ useScope: 'local', messages: rentalMessages })
 const availability = useRentalAvailability()
 
 const offer = computed(() => props.property.matchingOffer ?? props.property.offers[0])
+// «APARTAMENTO EN POCITOS» se lee como un grito entre tarjetas escritas normal: el título visible y
+// el texto alternativo de la foto van con mayúsculas de nombre si el portal lo escribió todo en una
+// caja. El título y la descripción de la ficha siguen con el del portal.
+const title = computed(() => rentalDisplayTitle(props.property.title))
 // «Anunciante sin identificar» repetido en casi todas las tarjetas era ruido: la tarjeta sólo
 // nombra al anunciante cuando se sabe algo de él. La ficha lo sigue diciendo.
 const sellerLine = computed(() => {

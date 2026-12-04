@@ -49,6 +49,50 @@ export function rentalPlaceTitleCase(value: string): string {
   })
 }
 
+/** Siglas que los avisos escriben en mayúsculas y así se quedan: garantías, organismos, gastos. */
+const ACRONYMS = new Set([
+  'anda',
+  'anv',
+  'bhu',
+  'bps',
+  'cgn',
+  'gc',
+  'mevir',
+  'mvd',
+  'ose',
+  'ph',
+  'usd',
+  'ute',
+  'uyu',
+])
+/** En un título, además de las del nombre de un lugar: «Apartamento con garaje a estrenar». */
+const TITLE_JOINERS = new Set([...JOINERS, 'a', 'con', 'sin', 'para', 'por', 'o', 'u', 'e'])
+
+/**
+ * El título de un aviso como se muestra en la tarjeta: con la regla del lugar, sólo si el portal lo
+ * escribió todo en una caja («APARTAMENTO 2 DORMITORIOS EN POCITOS» → «Apartamento 2 Dormitorios en
+ * Pocitos»); uno que ya mezcla mayúsculas y minúsculas se respeta tal cual. Las siglas siguen en
+ * mayúsculas, la letra pegada a un número es una unidad o abreviatura («m2», «2d») y una letra
+ * suelta en medio del título baja («c/ garaje»). Sólo presentación: el título de la página, su
+ * descripción y los textos de compartir usan el título que guardó el portal.
+ */
+export function rentalDisplayTitle(value: string): string {
+  const text = clean(value)
+  if (/\p{Lu}/u.test(text) && /\p{Ll}/u.test(text)) return text
+  let previous = ''
+  return text.replace(/\p{L}+/gu, (word, offset: number) => {
+    const lower = word.toLocaleLowerCase('es')
+    const after = previous
+    previous = lower
+    if (ACRONYMS.has(lower)) return lower.toLocaleUpperCase('es')
+    const touchesDigit = /\d/.test(text.charAt(offset - 1) + text.charAt(offset + word.length))
+    if (touchesDigit) return lower
+    if (offset > 0 && (lower.length === 1 || TITLE_JOINERS.has(lower))) return lower
+    if (offset > 0 && ARTICLES.has(lower) && after === 'de') return lower
+    return lower.charAt(0).toLocaleUpperCase('es') + lower.slice(1)
+  })
+}
+
 /**
  * The barrio to name, or null when the advert does not give one worth naming.
  *
