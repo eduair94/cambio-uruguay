@@ -4736,6 +4736,14 @@
         "donde cambiar dolares si tengo itau"
       ],
       "hypothesis": "Pagina nueva. El truco Itau -> Prex -> cambiar -> volver vivia en el segundo bloque de /comisiones-de-transferencia-uruguay, cuyo titulo habla de comisiones. Una pagina con la cifra del dia en el titulo y la cuenta del ano deberia aparecer para quien busca el par Itau/Prex sin restarle a la de comisiones, que conserva su titulo y su H1."
+    },
+    {
+      "id": "cortadoras-de-cesped-pagina-nueva",
+      "shippedOn": "2026-12-04",
+      "routes": [
+        "/cortadoras-de-cesped-uruguay"
+      ],
+      "hypothesis": "Pagina nueva: un directorio de tractores cortacesped, cortadoras de cesped y robots, nuevos y usados, de Mercado Libre, Facebook Marketplace y cinco tiendas uruguayas de jardin y herramientas (Sodimac, Elsue, Kroser, Equus, Grupo Dos), con motor, potencia, ancho de corte y extras leidos del aviso, y el precio tipico (mediana y mitad del medio) de cada tipo y motor, nuevo y usado nunca mezclados. El sitio no tenia ninguna pagina de jardin: quien busca cuanto sale una cortadora o un tractor cortacesped en Uruguay salta entre Mercado Libre, la vidriera de Sodimac y Marketplace sin una referencia de precio. Los repuestos que se titulan como la maquina (poleas, cuchillas, tapones) se descartan por lo que nombran y por un piso de precio por tipo. Se mide la porcion de clics del sitio que trae la ruta a 28 dias archivados del deploy, sin el dia del deploy; sin historia previa, el antes es cero."
     }
   ]
 }

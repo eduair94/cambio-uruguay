@@ -325,6 +325,64 @@ export const RETAIL_STORES: RetailStore[] = [
     note:
       "Medido 2026-09-17: 135 productos (Shopify, USD): 13 con product_type 'Bicicleta eléctrica' (12 aceptados; el otro es un cargador mal tipeado, rechazado por 'cargador'), 2 'Bicicleta' llana (bici manual, correctamente afuera), 10 'Accesorio de bicicleta eléctrica', 5 'Accesorio', 89 'Repuesto', 8 'Ropa', 5 'Merchandising'. Sin productTypeInTitle: 0 aceptados. Con productTypeInTitle: 12 bicicletas eléctricas reales (Loop Cruiser, Michael Blast Outsider/Vacay/Soda Bike/Greaser/Outsider 5.0, Loop Enduro Pro X/Ponyboy/Slim/Kids/X350/K1) y 0 monopatines; ningún 'Accesorio'/'Accesorio de bicicleta eléctrica'/'Repuesto' se coló. En MOVILIDAD_STORE_KEYS.",
   },
+  // ---------------------------------------------------------------- jardín
+  // Seis tiendas para classes/cortacesped/ (tractores y cortadoras de césped), medidas el 2026-12-04
+  // abriendo su contrato publicado antes de registrarlas. Ninguna se agregó por nombre: cada una
+  // tiene cortadoras o tractores reales en su catálogo con precio en el contrato.
+  {
+    key: "sodimac",
+    name: "Sodimac",
+    baseUrl: "https://www.sodimac.com.uy",
+    adapter: "sodimac",
+    channel: "local-store",
+    expectCurrency: "USD",
+    enabled: true,
+    note:
+      "Medido 2026-12-04: la página de búsqueda (Next.js) trae los resultados en __NEXT_DATA__; 'cortadora de cesped' 16, 'tractor cortacesped' 19 (tres tractores Forest & Garden titulados 'Tractor 18 hp T18/100'). Precios en USD; los de tipo AB (tarjeta) no se toman.",
+  },
+  {
+    key: "elsue",
+    name: "Elsue",
+    baseUrl: "https://elsue.uy",
+    adapter: "woocommerce",
+    channel: "local-store",
+    expectCurrency: "USD",
+    enabled: true,
+    note: "Medido 2026-12-04: WooCommerce, distribuidor Husqvarna (tractores LTH/TS, cortadoras, robots Automower).",
+  },
+  {
+    key: "kroser",
+    name: "Kroser",
+    baseUrl: "https://www.kroser.com.uy",
+    adapter: "fenicio",
+    channel: "local-store",
+    expectCurrency: "USD",
+    enabled: true,
+    note: "Medido 2026-12-04: Fenicio, sección Jardín y agro > Cortacésped (Equus Loncin y otras).",
+  },
+  {
+    key: "equus",
+    name: "Equus",
+    baseUrl: "https://www.equus.uy",
+    adapter: "sitemap",
+    sitemapUrl: "https://www.equus.uy/sitemap.xml",
+    channel: "local-store",
+    expectCurrency: "USD",
+    enabled: true,
+    note:
+      "Medido 2026-12-04: plataforma propia (Sublime Solutions), sitemap de 1.921 URLs, 24 en /jardineria/tractores-y-cortadoras-de-cesped/, cada ficha con Product en JSON-LD. Su robots.txt permite todo salvo a los bots de entrenamiento.",
+  },
+  {
+    key: "grupodos",
+    name: "Grupo Dos",
+    baseUrl: "https://grupodos.com.uy",
+    adapter: "sitemap",
+    sitemapUrl: "https://grupodos.com.uy/sitemap.xml",
+    channel: "local-store",
+    expectCurrency: "UYU",
+    enabled: true,
+    note: "Medido 2026-12-04: Next.js con sitemap de 3.738 URLs, /productos/<slug> con Product en JSON-LD.",
+  },
 ];
 
 const BY_KEY = new Map(RETAIL_STORES.map((store) => [store.key, store]));

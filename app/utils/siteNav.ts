@@ -5060,6 +5060,25 @@ export const NAV_SECTIONS: readonly NavSection[] = Object.freeze([
         ],
       },
       {
+        // Tractores cortacésped, cortadoras de empuje y robots de Mercado Libre, Facebook
+        // Marketplace y tiendas de jardín (currency-cortacesped, 4/12/2026). Al lado de
+        // computadoras porque comparte la forma de directorio de avisos, no el tema.
+        to: '/cortadoras-de-cesped-uruguay',
+        labelKey: 'nav.cortadorasCesped',
+        icon: 'mdi-mower',
+        priority: 0.7,
+        changefreq: 'daily',
+        fresh: true,
+        keywords: [
+          'cortadora de cesped uruguay',
+          'cortadora de pasto uruguay',
+          'tractor cortacesped uruguay',
+          'tractor corta pasto usado',
+          'cortadora de cesped a nafta precio',
+          'robot cortacesped uruguay',
+        ],
+      },
+      {
         // La tabla contra la que el directorio compara cada aviso, publicada sola: el precio de hoy
         // de cada componente nuevo y usado, y cuánto sale armar unas PCs tipo.
         to: '/precios-componentes-pc-uruguay',

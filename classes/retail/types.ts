@@ -61,7 +61,12 @@ export interface RetailSourceResult {
   note: string;
 }
 
-export type RetailStoreAdapter = "fenicio" | "shopify" | "woocommerce" | "vtex";
+/**
+ * `sitemap` is the Fenicio reader pointed at any store's own sitemap (`RetailStore.sitemapUrl`): it
+ * never needed anything Fenicio-specific beyond the sitemap path, since every PDP is read through its
+ * schema.org data. `sodimac` reads the search results Sodimac's own Next.js page embeds.
+ */
+export type RetailStoreAdapter = "fenicio" | "shopify" | "woocommerce" | "vtex" | "sitemap" | "sodimac";
 
 export interface RetailStore {
   key: string;
@@ -91,6 +96,8 @@ export interface RetailStore {
    * product_type still has to clear `exclude`, same as any other listing.
    */
   productTypeInTitle?: boolean;
+  /** `sitemap` adapter only: the store's product sitemap (or its index). */
+  sitemapUrl?: string;
   enabled: boolean;
   note?: string;
 }
