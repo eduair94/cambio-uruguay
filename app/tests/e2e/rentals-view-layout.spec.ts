@@ -254,6 +254,10 @@ test('en la tarjeta del teléfono nada se pisa ni se sale del recorte', async ({
     card.locator('.property-card__photo-action').getByRole('button', { pressed: true })
   ).toHaveCount(1)
   expect(page.url()).toBe(listUrl)
+  // Ninguna marca sin color: portales, antigüedad y dueño directo van en el renglón suave.
+  await expect(
+    page.locator('.rental-card .property-card__mark:not(.is-good):not(.is-warn)')
+  ).toHaveCount(0)
   // El pie: aviso original y más opciones, de 44 px y adentro de la tarjeta.
   const edge = (await card.boundingBox())!
   const actions = card.locator('.property-card__actions').locator('a, button')

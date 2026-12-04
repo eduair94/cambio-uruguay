@@ -80,7 +80,16 @@
           }}<span v-if="mark.note" class="d-sr-only">: {{ mark.note }}</span>
         </li>
       </ul>
-      <p v-if="features" class="property-card__soft">{{ features }}</p>
+      <!-- Los datos que escribe el portal van en texto suave, uno detrás del otro; los que llevan
+           aclaración la muestran al pasar el mouse y la leen los lectores de pantalla. -->
+      <p v-if="featureLine.length" class="property-card__soft property-card__features">
+        <template v-for="(item, index) in featureLine" :key="item.id">
+          <template v-if="index">{{ FEATURE_SEPARATOR }}</template>
+          <span :title="item.note" :data-testid="item.testid"
+            >{{ item.text }}<span v-if="item.note" class="d-sr-only">: {{ item.note }}</span></span
+          >
+        </template>
+      </p>
       <slot name="notes" />
     </div>
     <div class="property-card__rail">
@@ -147,6 +156,8 @@ const props = withDefaults(
     address?: string
     /** Datos sueltos en un renglón: «Admite mascotas · Garaje · ANDA». */
     features?: string
+    /** Más datos para ese renglón, con su aclaración: «3 portales, desde $ 18.000». */
+    featureNotes?: PropertyCardMark[]
     marks?: PropertyCardMark[]
     marksLabel?: string
     source: string
@@ -176,6 +187,7 @@ const props = withDefaults(
     photoFirst: false,
     address: '',
     features: '',
+    featureNotes: () => [],
     marks: () => [],
     marksLabel: '',
     seller: '',
@@ -203,6 +215,12 @@ watch(
     failed.value = false
   }
 )
+/** Pegado al dato anterior: el renglón se corta después del «·», nunca antes. */
+const FEATURE_SEPARATOR = '\u00A0· '
+const featureLine = computed<PropertyCardMark[]>(() => [
+  ...(props.features ? [{ id: 'features', text: props.features }] : []),
+  ...props.featureNotes,
+])
 const opensViewer = computed(
   () => props.viewer && Boolean(slots.photo || (props.image && !failed.value))
 )
@@ -458,6 +476,7 @@ const imageAttrs = computed(() => ({
 /* Con mouse, la aclaración al pasar por encima vale más que sumar ese renglón al enlace. */
 @media (hover: hover) {
   .property-card__mark[title],
+  .property-card__features [title],
   .property-card__source [title] {
     position: relative;
     z-index: 1;

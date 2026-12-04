@@ -13,6 +13,7 @@
     :facts="facts"
     :address="property.address || ''"
     :features="features"
+    :feature-notes="featureNotes"
     :marks="marks"
     :source="offer ? RENTAL_SOURCE_LABEL[offer.source] : ''"
     :seller="sellerLine"
@@ -199,7 +200,8 @@ const facts = computed(() => {
 })
 const features = computed(() => {
   const advert = offer.value
-  return [
+  // Lo que declara el aviso, dueño directo incluido: texto suave, no una marca con borde.
+  return rentalTightList([
     advert?.petsAllowed && t('pets'),
     (advert?.parkingSpaces ?? 0) > 0 && t('parking'),
     advert?.furnished && t('furnished'),
@@ -207,30 +209,16 @@ const features = computed(() => {
     ...(advert?.guarantees ?? [])
       .filter(guarantee => RENTAL_GUARANTEE_PUBLISHED.includes(guarantee))
       .map(guarantee => t(guarantee)),
-  ]
-    .filter(Boolean)
-    .join(' · ')
+    advert?.ownerDirect?.declared && t('owner'),
+  ])
 })
-const marks = computed<PropertyCardMark[]>(() => {
+// En cuántos portales está y desde cuándo: datos para leer, en el mismo renglón suave. Hasta el
+// 4/12/2026 eran marcas con borde y, junto a las demás, cada tarjeta parecía una sopa de marcas.
+const featureNotes = computed<PropertyCardMark[]>(() => {
   const { property } = props
   const list: PropertyCardMark[] = []
   const portals = rentalPortalsSummary(property)
-  const gap = portalPriceGap(property)
   const listed = rentalListedFor(property, props.now)
-  const drop = property.priceDrop
-  if (drop)
-    list.push({
-      id: 'drop',
-      tone: 'good',
-      icon: 'mdi-arrow-down',
-      testid: 'rental-card-drop',
-      note: t('dropNote'),
-      text: t('dropLine', {
-        pct: rentalNumber(drop.pct, locale.value),
-        from: rentalTight(rentalPriceLabel(drop.from, drop.currency, 0)),
-        date: rentalReadingDate(drop.at, locale.value) || t('unknown'),
-      }),
-    })
   if (portals) {
     const several = portals.portals > 1
     list.push({
@@ -246,7 +234,37 @@ const marks = computed<PropertyCardMark[]>(() => {
         : t(several ? 'portals' : 'adverts', { n: several ? portals.portals : portals.adverts }),
     })
   }
-  // La única línea de la tarjeta que ningún portal puede escribir: se gana el color.
+  if (listed)
+    list.push({
+      id: 'listed',
+      testid: 'rental-card-listed',
+      note: listed.basis === 'observed' ? t('listedObservedNote') : undefined,
+      text: t(listed.basis === 'published' ? 'listedPublished' : 'listedObserved', {
+        days: listed.days,
+      }),
+    })
+  return list
+})
+// Con color sólo lo que ningún portal puede escribir (la baja de precio y la diferencia entre
+// portales) y la advertencia que evita leer mal el precio (alquiler de invierno).
+const marks = computed<PropertyCardMark[]>(() => {
+  const { property } = props
+  const list: PropertyCardMark[] = []
+  const gap = portalPriceGap(property)
+  const drop = property.priceDrop
+  if (drop)
+    list.push({
+      id: 'drop',
+      tone: 'good',
+      icon: 'mdi-arrow-down',
+      testid: 'rental-card-drop',
+      note: t('dropNote'),
+      text: t('dropLine', {
+        pct: rentalNumber(drop.pct, locale.value),
+        from: rentalTight(rentalPriceLabel(drop.from, drop.currency, 0)),
+        date: rentalReadingDate(drop.at, locale.value) || t('unknown'),
+      }),
+    })
   if (gap)
     list.push({
       id: 'gap',
@@ -263,16 +281,6 @@ const marks = computed<PropertyCardMark[]>(() => {
     })
   if (offer.value?.terms?.includes('invernal'))
     list.push({ id: 'winter', tone: 'warn', text: t('winter') })
-  if (offer.value?.ownerDirect?.declared) list.push({ id: 'owner', text: t('owner') })
-  if (listed)
-    list.push({
-      id: 'listed',
-      testid: 'rental-card-listed',
-      note: listed.basis === 'observed' ? t('listedObservedNote') : undefined,
-      text: t(listed.basis === 'published' ? 'listedPublished' : 'listedObserved', {
-        days: listed.days,
-      }),
-    })
   return list
 })
 </script>
