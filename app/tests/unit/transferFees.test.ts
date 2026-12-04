@@ -357,20 +357,48 @@ describe('el dataset', () => {
 
 describe('topes', () => {
   it('avisa que arriba de U$S 500 la ida Itaú → Prex no es instantánea', () => {
-    const r = evaluateRoute({ amountUsd: 1_000, home: 'itau', via: 'prex', homeBuy: 39.9, viaBuy: 40.99, returnLeg: true })
+    const r = evaluateRoute({
+      amountUsd: 1_000,
+      home: 'itau',
+      via: 'prex',
+      homeBuy: 39.9,
+      viaBuy: 40.99,
+      returnLeg: true,
+    })
     expect(r.warnings.join(' ')).toMatch(/U\$S 500/)
     expect(r.warnings.join(' ')).toMatch(/siguiente día hábil/)
   })
 
   it('no avisa de la instantánea con U$S 500 justos', () => {
-    const r = evaluateRoute({ amountUsd: 500, home: 'itau', via: 'prex', homeBuy: 39.9, viaBuy: 40.99, returnLeg: true })
+    const r = evaluateRoute({
+      amountUsd: 500,
+      home: 'itau',
+      via: 'prex',
+      homeBuy: 39.9,
+      viaBuy: 40.99,
+      returnLeg: true,
+    })
     expect(r.warnings.join(' ')).not.toMatch(/instantánea/)
   })
 
   it('no duplica el aviso de Scotiabank ni el de OCA Blue', () => {
-    const s = evaluateRoute({ amountUsd: 1_000, home: 'scotiabank', via: 'prex', homeBuy: 39.2, viaBuy: 40.1, returnLeg: true })
+    const s = evaluateRoute({
+      amountUsd: 1_000,
+      home: 'scotiabank',
+      via: 'prex',
+      homeBuy: 39.2,
+      viaBuy: 40.1,
+      returnLeg: true,
+    })
     expect(s.warnings.filter(w => /500/.test(w))).toHaveLength(1)
-    const o = evaluateRoute({ amountUsd: 1_000, home: 'itau', via: 'oca', homeBuy: 39.2, viaBuy: 40.1, returnLeg: true })
+    const o = evaluateRoute({
+      amountUsd: 1_000,
+      home: 'itau',
+      via: 'oca',
+      homeBuy: 39.2,
+      viaBuy: 40.1,
+      returnLeg: true,
+    })
     expect(o.warnings.filter(w => /500/.test(w))).toHaveLength(1)
   })
 
@@ -400,7 +428,9 @@ describe('projectMonthlyRoute', () => {
   })
 
   it('con Prex por debajo de Itaú la proyección es negativa, no cero', () => {
-    expect(projectMonthlyRoute({ ...base, viaBuy: 39.5, monthlyUsd: 1_000 }).yearNetUyu).toBeLessThan(0)
+    expect(
+      projectMonthlyRoute({ ...base, viaBuy: 39.5, monthlyUsd: 1_000 }).yearNetUyu
+    ).toBeLessThan(0)
   })
 
   it('sin pizarra de Itaú o con monto 0 no inventa nada', () => {
