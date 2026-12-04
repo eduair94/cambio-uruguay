@@ -90,8 +90,12 @@ for (const width of [360, 1280]) {
 
     // «Deshacer» vive fuera del menú: tocarlo lo cierra, como cualquier toque afuera.
     await expect(toggle).toHaveAttribute('aria-expanded', 'false')
-    await toggle.click()
-    await menu.getByTestId('recent-searches-clear').click()
+    // El menú puede estar todavía terminando de cerrarse: se reabre hasta que quede quieto.
+    const clearAll = menu.getByTestId('recent-searches-clear')
+    await expect(async () => {
+      if (!(await clearAll.isVisible())) await toggle.click()
+      await clearAll.click({ timeout: 2000 })
+    }).toPass({ timeout: 15000, intervals: [300, 600] })
     await expect(toggle).toBeHidden()
     expect(await page.evaluate(key => localStorage.getItem(key), KEY)).toBeNull()
     await page.getByTestId('recent-searches-undo').click()

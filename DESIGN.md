@@ -917,6 +917,14 @@ prevents a misreading (inferred currency, possible nightly price, not an apprais
   state that needs an action (blocked permission, unverified e-mail) shows it inside that row only.
 - **One job per view:** a panel that lists, picks and compares does it in steps (`Guardados`): the
   checkboxes appear after «Comparar», and the comparison is its own step with a way back.
+- **Back closes the popup:** the browser's Back button or the phone's back gesture closes the
+  popup on top, never the page (2026-12-04; Baymard). A modal or full-screen popup (filter drawer,
+  saved items, alert, photo viewer, a sheet over the map) calls `useOverlayHistory(open)`
+  (`app/composables/useOverlayHistory.ts`) and sets `:close-on-back="false"`, so Vuetify's own
+  handler does not act twice. Closing it with the cross, Esc or by applying consumes its history
+  entry; a popup inside another one (zones inside filters, «Comparar» inside saved items) is one
+  more Back. Small anchored menus (VMenu, VSelect, ⋮, recent searches) do not use it.
+  `app/tests/unit/overlayHistoryAdoption.test.ts` keeps the list.
 
 ### Step lists
 
