@@ -258,10 +258,11 @@ test('en la tarjeta del teléfono nada se pisa ni se sale del recorte', async ({
   await expect(
     page.locator('.rental-card .property-card__mark:not(.is-good):not(.is-warn)')
   ).toHaveCount(0)
-  // El pie: aviso original y más opciones, de 44 px y adentro de la tarjeta.
+  // El pie: vista rápida, aviso original y más opciones, de 44 px y adentro de la tarjeta.
   const edge = (await card.boundingBox())!
   const actions = card.locator('.property-card__actions').locator('a, button')
-  await expect(actions).toHaveCount(2)
+  await expect(actions).toHaveCount(3)
+  await expect(actions.first()).toHaveText('Vista rápida')
   let end = 0
   for (const action of await actions.all()) {
     const box = (await action.boundingBox())!

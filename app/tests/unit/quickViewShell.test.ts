@@ -1,0 +1,79 @@
+import { readFileSync, readdirSync } from 'node:fs'
+import { join } from 'node:path'
+import { describe, expect, it } from 'vitest'
+
+// La vista rápida (components/directory/QuickView.vue) la comparten autos y alquileres. Lo que
+// alquileres necesitó se sumó como opciones: sin pasarlas, la de autos tiene que seguir igual. Y
+// la de alquileres se carga aparte, lo que le pone una condición a lo que importa.
+
+const APP = join(__dirname, '..', '..')
+const read = (file: string) => readFileSync(join(APP, file), 'utf8')
+const shell = read('components/directory/QuickView.vue')
+const viewer = read('components/directory/PhotoViewer.vue')
+
+describe('la cáscara de la vista rápida', () => {
+  it('sin opciones nuevas es la de autos: ícono, descarga, miniaturas y rel de siempre', () => {
+    for (const fallback of [
+      "noPhotoIcon: 'mdi-car-outline'",
+      'downloadable: true',
+      'compactThumbs: true',
+      'startPhoto: null',
+      'pictureTotal: null',
+      "externalRel: 'noopener nofollow'",
+      "compareIcon: 'mdi-trending-down'",
+    ])
+      expect(shell, fallback).toContain(fallback)
+    expect(viewer).toContain('{ credits: () => [], downloadable: true }')
+  })
+
+  it('Atrás la cierra a ella y al visor de fotos, con el de Vuetify apagado', () => {
+    for (const source of [shell, viewer]) {
+      expect(source).toContain(
+        "useOverlayHistory(() => props.open, { close: () => emit('update:open', false) })"
+      )
+      expect(source).toContain(':close-on-back="false"')
+    }
+  })
+
+  it('avisa a la lista antes de ir a la ficha y después de cerrarse', () => {
+    expect(shell).toContain('@click="emit(\'detail\')"')
+    expect(shell).toContain("emit('closed')")
+  })
+})
+
+describe('la vista rápida de alquileres se carga aparte', () => {
+  const page = read('pages/alquileres-uruguay.vue')
+
+  it('la página la monta como componente Lazy, recién cuando alguien la abre', () => {
+    expect(page).toContain('<LazyRentalsQuickView')
+    expect(page).toMatch(/<LazyRentalsQuickView\s+v-if="quickViewUsed"/)
+    expect(page).not.toMatch(/<RentalsQuickView\b/)
+    expect(page).not.toMatch(/import [^\n]*rentals\/QuickView\.vue/)
+  })
+
+  // Un módulo que importan la página (de forma estática) y un chunk suyo que se carga después, y
+  // nadie más, queda dentro del chunk de la página y le saca su entrada del manifiesto: la página
+  // sale sin su CSS (modules/catalogue-prefetch/README.md, «A chunk without a facade»).
+  it('lo que es sólo suyo no lo importa nada más de la página', () => {
+    const own = /rentalQuickView['"]|<RentalsOfferList\b|rentals\/OfferList/
+    // Lo que la página de la lista puede llegar a importar: sus componentes y los compartidos de
+    // inmuebles, sus composables y sus utilidades.
+    const files = (dir: string, only = /\.(?:vue|ts)$/): string[] =>
+      readdirSync(join(APP, dir), { withFileTypes: true }).flatMap(entry => {
+        const path = `${dir}/${entry.name}`
+        if (entry.isDirectory()) return files(path, only)
+        return only.test(entry.name) ? [path] : []
+      })
+    const candidates = [
+      'pages/alquileres-uruguay.vue',
+      ...files('components/rentals'),
+      ...files('components/property'),
+      ...files('composables'),
+      ...files('utils', /^(?:rental|property|photo|listing)[^/]*\.ts$/),
+    ]
+    expect(candidates.length).toBeGreaterThan(60)
+    expect(candidates.filter(file => own.test(read(file)))).toEqual([
+      'components/rentals/QuickView.vue',
+    ])
+  })
+})

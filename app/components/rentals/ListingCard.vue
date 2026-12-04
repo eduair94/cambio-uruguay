@@ -1,6 +1,8 @@
 <!--
   Un aviso de alquiler en la lista de /alquileres-uruguay, sobre la tarjeta común de inmuebles
-  (`property/Card.vue`). La comparación del barrio y los avisos de cada portal están en la ficha.
+  (`property/Card.vue`). La comparación del barrio y los avisos de cada portal están a un toque,
+  en la vista rápida (`rentals/QuickView.vue`): la abre la foto o el botón del pie, sin salir de la
+  lista. La tarjeta entera sigue siendo el enlace a la ficha.
 -->
 <template>
   <PropertyCard
@@ -26,14 +28,13 @@
     "
     original-rel="noopener noreferrer nofollow"
     original-cta="rental-card-offer"
-    :detail-label="t('detailsAndServices')"
-    detail-testid="rental-card-detail-link"
     :viewer="hasPhoto"
-    :viewer-label="t('viewPhotos')"
+    :viewer-label="t('quickView')"
     :no-photo-label="t('noPhoto')"
     @open="$emit('open')"
   >
-    <!-- Un carrusel: se pasan las fotos sin salir de la búsqueda y tocar una abre el visor en ella. -->
+    <!-- Un carrusel: se pasan las fotos sin salir de la búsqueda y tocar una abre la vista rápida
+         en esa foto. Con Ctrl, Cmd, Shift o el botón del medio, la ficha en otra pestaña. -->
     <template v-if="hasPhoto" #photo>
       <PropertyPhotoCarousel
         cta="rental-photo-open"
@@ -42,8 +43,11 @@
         :source="gallerySource"
         :title="title"
         :eager="eager"
-        @open="$emit('photo', $event)"
+        @open="$emit('quick-view', $event)"
         @failed="$emit('photo-failed')"
+        @click.capture="onPhotoPointer"
+        @auxclick="onPhotoPointer"
+        @mousedown="onPhotoPointer"
       />
     </template>
     <template #price>
@@ -103,6 +107,20 @@
         @click="$emit('favorite')"
       />
     </template>
+    <template #actions>
+      <VBtn
+        variant="text"
+        color="link"
+        size="small"
+        class="text-none rental-card__quick"
+        data-testid="rental-card-quick"
+        data-cta="rental-quick-view"
+        aria-haspopup="dialog"
+        :aria-label="`${t('quickView')}: ${title}`"
+        @click="$emit('quick-view', 0)"
+        >{{ t('quickView') }}</VBtn
+      >
+    </template>
     <template #menu>
       <RentalsAvailabilityReport
         menu
@@ -156,9 +174,37 @@ const props = defineProps<{
   distance?: string
   eager?: boolean
 }>()
-defineEmits<{ open: []; favorite: []; photo: [index: number]; 'photo-failed': [] }>()
+defineEmits<{
+  open: []
+  favorite: []
+  /** La vista rápida, en la foto que se tocó (0 desde el botón del pie). */
+  'quick-view': [photo: number]
+  'photo-failed': []
+}>()
 const { t, locale } = useI18n({ useScope: 'local', messages: rentalMessages })
 const availability = useRentalAvailability()
+const router = useRouter()
+
+/**
+ * La foto es un botón del carrusel, no un enlace: sola no sabría abrir la ficha en otra pestaña.
+ * Un toque común sigue de largo y abre la vista rápida; con Ctrl, Cmd, Shift o el botón del medio
+ * se abre la ficha aparte, como en cualquier enlace (y como la foto de la tarjeta de autos).
+ */
+function onPhotoPointer(event: MouseEvent) {
+  if (!(event.target as Element | null)?.closest?.('.photo-carousel__slide')) return
+  const middle = event.button === 1
+  // El botón del medio, al apretarlo, arranca el desplazamiento automático de Windows.
+  if (event.type === 'mousedown') {
+    if (middle) event.preventDefault()
+    return
+  }
+  const aside =
+    event.type === 'auxclick' ? middle : event.metaKey || event.ctrlKey || event.shiftKey
+  if (!aside) return
+  event.preventDefault()
+  event.stopPropagation()
+  window.open(router.resolve(rentalPropertyPath(props.property.key)).href, '_blank', 'noopener')
+}
 
 const offer = computed(() => props.property.matchingOffer ?? props.property.offers[0])
 // «APARTAMENTO EN POCITOS» se lee como un grito entre tarjetas escritas normal: el título visible y
@@ -299,6 +345,11 @@ const marks = computed<PropertyCardMark[]>(() => {
   flex-wrap: wrap;
   align-items: baseline;
   column-gap: 8px;
+}
+/* El botón de texto del pie: la letra chica de la fuente del aviso y 44 px para el dedo. */
+.rental-card__quick {
+  height: 44px;
+  font-weight: 600;
 }
 /* Una advertencia, no un dato: tinta del texto (contraste) sobre un fondo de alerta. */
 .rental-card__stay {
