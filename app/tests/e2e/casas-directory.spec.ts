@@ -154,6 +154,47 @@ test('per-type pages render their own slice, title and canonical', async ({ page
   }
 })
 
+test('the filters open full screen on a phone and as the end-side drawer on a tablet', async ({
+  page,
+}) => {
+  // Reduced motion: measured mid-transition the sheet would still be below the fold.
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/casas-de-cambio')
+  await expect(page.locator('h1')).toContainText(/casas de cambio/i, { timeout: 90_000 })
+
+  const dialog = page.getByTestId('car-mobile-filters-dialog')
+  const panel = dialog.locator('.car-panel--dialog')
+  const box = async () => {
+    const rect = await panel.boundingBox()
+    return rect && [rect.x, rect.y, rect.width, rect.height].map(value => Math.round(value))
+  }
+  const open = () =>
+    expect(async () => {
+      if (!(await dialog.isVisible())) await page.getByTestId('car-filters-trigger').click()
+      await expect(panel).toBeVisible({ timeout: 2_000 })
+    }).toPass({ timeout: 60_000 })
+
+  await open()
+  await expect(dialog).toHaveClass(/\bcu-filter-drawer\b/)
+  await expect(dialog).toHaveClass(/\bcar-filters-drawer\b/)
+  await expect(dialog).toHaveClass(/\bv-dialog--fullscreen\b/)
+  await expect.poll(box).toEqual([0, 0, 390, 844])
+
+  // Turning the phone past 600 px with the filters open: they become the drawer, still open.
+  await page.setViewportSize({ width: 768, height: 1024 })
+  await expect(dialog).toBeVisible()
+  await expect(dialog).not.toHaveClass(/\bv-dialog--fullscreen\b/)
+  await expect.poll(box).toEqual([768 - 420, 0, 420, 1024])
+  await dialog.getByTestId('car-filters-close').click()
+  await expect(dialog).toBeHidden()
+
+  // Opened at tablet width from the start, the same drawer.
+  await open()
+  await expect(dialog).not.toHaveClass(/\bv-dialog--fullscreen\b/)
+  await expect.poll(box).toEqual([768 - 420, 0, 420, 1024])
+})
+
 test('an unknown type slug 404s instead of rendering an empty table', async ({ page }) => {
   const response = await page.goto('/casas-de-cambio/cripto')
   expect(response?.status()).toBe(404)

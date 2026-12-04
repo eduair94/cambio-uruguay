@@ -10,7 +10,7 @@ Revisión del 6 de septiembre de 2026 a partir de feedback de una primera visita
 - El consentimiento inicial de cookies ocupa espacio en el documento y se desplaza con él. Aceptar y rechazar tienen controles equivalentes. «Configurar cookies», en el pie, abre las preferencias por petición del usuario.
 - Las donaciones forman parte del contenido de la portada; no hay tarjeta flotante.
 - Alquileres, ventas y oportunidades tienen una barra móvil compacta debajo del encabezado. Permite volver a abrir los filtros al recorrer resultados. En alquileres y ventas también mantiene a mano el cambio entre lista y mapa.
-- Los filtros abren un panel lateral. Ubicación y presupuesto quedan a mano; las opciones adicionales se pueden desplegar y se abren cuando contienen criterios activos. Los botones de aplicar y limpiar permanecen en el pie del panel. Los campos usan texto de 16 px y los controles principales tienen un área de al menos 44 px.
+- Los filtros abren un panel lateral; en alquileres, desde el 4/12/2026, en el teléfono (< 600 px) ocupan la pantalla entera y suben desde abajo, y el cajón lateral queda para la tablet (ventas y oportunidades todavía llevan el suyo). Ubicación y presupuesto quedan a mano; las opciones adicionales se pueden desplegar y se abren cuando contienen criterios activos. Los botones de aplicar y limpiar permanecen en el pie del panel. Los campos usan texto de 16 px y los controles principales tienen un área de al menos 44 px.
 - Cerrar el panel cancela el borrador, conserva la búsqueda aplicada y devuelve el foco y el desplazamiento. Aplicar conserva los parámetros restantes de la búsqueda. Se mantiene el ajuste al área visible cuando cambia la altura del navegador.
 
 ## Regresiones que deben comprobarse

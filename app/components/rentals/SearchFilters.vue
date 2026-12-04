@@ -838,37 +838,28 @@ const powerCollecting = computed(() => {
       }
     : null
 })
-const viewportHeight = ref<number | null>(null)
-const viewportTop = ref(0)
+// Pantalla completa que sube desde abajo en el teléfono, cajón de fin de línea en la tablet: la
+// forma, la transición y el arreglo del teclado (ventana visual) son los mismos del panel de los
+// directorios y viven en composables/useFilterDrawer.ts. Acá queda lo propio: ids, Atrás, scroll.
+const { drawerProps } = useFilterDrawer(() => props.mobile && props.open)
 const dialogProps = computed(() =>
   props.mobile
     ? {
+        ...drawerProps.value,
         modelValue: props.open,
         // Vuetify's default 'block' writes scroll variables on <html>, which every element
         // inherits: two to three full-page style recalculations, ~0.6 s per open on a phone.
         // The background is locked with `overflow: hidden` on <body> instead (lockPageScroll),
         // which nothing inherits; the drawer's own list already contains its overscroll.
+        // Sólo acá a propósito: se midió sobre el DOM de esta página (cientos de avisos, el mapa);
+        // el panel de los directorios se queda con el `block` y el velo de Vuetify.
         scrollStrategy: 'none' as const,
         // Atrás lo cierra useOverlayHistory (arriba); el de Vuetify sólo ve las del router.
         closeOnBack: false,
-        transition: 'rental-drawer-transition',
-        class: 'rental-filters-drawer',
+        class: [drawerProps.value.class, 'rental-filters-drawer'],
         id: 'rental-mobile-filters-dialog',
         'data-testid': 'rental-mobile-filters-dialog',
         'aria-labelledby': 'rental-filters-title',
-        contentProps: {
-          style: {
-            width: 'min(420px, calc(100vw - 24px))',
-            maxWidth: 'calc(100vw - 24px)',
-            height: viewportHeight.value ? `${viewportHeight.value}px` : '100dvh',
-            maxHeight: '100%',
-            top: `${viewportTop.value}px`,
-            right: 0,
-            left: 'auto',
-            margin: 0,
-            overflow: 'hidden',
-          },
-        },
       }
     : {}
 )
@@ -896,15 +887,6 @@ function lockPageScroll(lock: boolean) {
     body.style.overflow = lockedOverflow
     lockedOverflow = null
   }
-}
-function syncViewport() {
-  viewportHeight.value = window.visualViewport?.height ?? window.innerHeight
-  viewportTop.value = window.visualViewport?.offsetTop ?? 0
-}
-function stopViewport() {
-  window.visualViewport?.removeEventListener('resize', syncViewport)
-  window.visualViewport?.removeEventListener('scroll', syncViewport)
-  window.removeEventListener('resize', syncViewport)
 }
 function focusDialogHeading() {
   if (dialogHeading.value?.closest('form')?.contains(document.activeElement)) return
@@ -982,7 +964,6 @@ watch(
   () => props.open,
   open => {
     if (!import.meta.client) return
-    stopViewport()
     lockPageScroll(open && props.mobile)
     if (!open) return
     if (props.mobile) buildGroupsAfterPaint()
@@ -990,15 +971,10 @@ watch(
     // Keep the user's open/closed groups. Active criteria remain visible in each group's title.
     institution.value =
       MUTUALISTA_SEDES.find(s => s.osmId === props.query.sedes[0])?.mutualista || ''
-    syncViewport()
-    window.visualViewport?.addEventListener('resize', syncViewport)
-    window.visualViewport?.addEventListener('scroll', syncViewport)
-    window.addEventListener('resize', syncViewport)
   }
 )
 onBeforeUnmount(() => {
   if (!import.meta.client) return
-  stopViewport()
   lockPageScroll(false)
 })
 watch(
@@ -1545,23 +1521,6 @@ legend {
 @media (max-width: 360px) {
   .rental-search--dialog :deep(.v-field-label:not(.v-field-label--floating)) {
     font-size: 14px;
-  }
-}
-</style>
-
-<style>
-/* Keep Vuetify's focus trap, scroll lock and nested select menus in a side drawer. */
-.rental-filters-drawer > .v-overlay__content.rental-drawer-transition-enter-active,
-.rental-filters-drawer > .v-overlay__content.rental-drawer-transition-leave-active {
-  transition: transform 220ms cubic-bezier(0.16, 1, 0.3, 1);
-}
-.rental-filters-drawer > .v-overlay__content.rental-drawer-transition-enter-from,
-.rental-filters-drawer > .v-overlay__content.rental-drawer-transition-leave-to {
-  transform: translateX(100%);
-}
-@media (prefers-reduced-motion: reduce) {
-  .rental-filters-drawer > .v-overlay__content {
-    transition: none !important;
   }
 }
 </style>
