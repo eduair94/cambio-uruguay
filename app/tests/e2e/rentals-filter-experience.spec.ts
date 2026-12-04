@@ -998,7 +998,8 @@ test('mobile advanced filters keep visible summaries, closed groups and cancella
   const initialReads = state.reads.length
   let dialog = await openFilters(page)
   await expect(dialog.locator('.v-expansion-panel--active')).toHaveCount(0)
-  await expect(dialog.getByTestId('rental-costs-toggle')).toContainText('30000')
+  // Con separador de miles desde el 4/12/2026 («30.000», no «30000»).
+  await expect(dialog.getByTestId('rental-costs-toggle')).toContainText('30.000')
   await expect(dialog.getByTestId('rental-costs-toggle')).toContainText('Sin gastos comunes')
   await expect(dialog.getByTestId('rental-advanced-toggle')).toContainText('Admite mascotas')
   await expect(dialog.getByTestId('rental-advanced-toggle')).toContainText('40')

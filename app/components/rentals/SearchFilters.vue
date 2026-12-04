@@ -573,7 +573,7 @@
               </div>
               <VSlider
                 v-model="draft.radioKm"
-                :label="t('radius', { n: draft.radioKm })"
+                :label="t('radius', { n: serviceNumber(draft.radioKm) })"
                 :min="0.3"
                 :max="5"
                 :step="0.1"
@@ -1160,8 +1160,13 @@ const numberField = (key: NumericKey) => ({
   errorMessages: errors.value[key] || [],
 })
 const summary = (values: (string | false)[]) => values.filter(Boolean).join(' · ')
-const amountSummary = (key: NumericKey) =>
-  present(draft.value[key]) && `${t(key)}: ${draft.value[key]}`
+// Con separador de miles en el título del grupo («Total máximo: 25.000», no «25000»).
+const amountSummary = (key: NumericKey) => {
+  const value = draft.value[key]
+  if (!present(value)) return false
+  const amount = Number(value)
+  return `${t(key)}: ${Number.isFinite(amount) ? serviceNumber(amount) : value}`
+}
 const costSummary = computed(() =>
   summary([
     amountSummary('monthlyMax'),

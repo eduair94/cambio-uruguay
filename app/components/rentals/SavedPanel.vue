@@ -4,7 +4,7 @@ import { useDisplay } from 'vuetify'
 import { RENTAL_SOURCE_LABEL, totalMonthlyUyu, type RentalCurrency } from '~/utils/rentals'
 import type { RentalSavedFavorite, RentalSavedOffer, RentalSavedState } from '~/utils/rentalSaved'
 import { rentalSavedMessages } from '~/utils/rentalSavedMessages'
-import { rentalPropertyPath } from '~/utils/rentalPresentation'
+import { rentalMoney, rentalNumber, rentalPropertyPath } from '~/utils/rentalPresentation'
 import {
   rentalSavedChange,
   rentalSavedChangeKeys,
@@ -140,19 +140,19 @@ function factsLine(favorite: RentalSavedFavorite): string {
       : favorite.bedrooms === 0
         ? t('studio')
         : t('bedroomsShort', { n: favorite.bedrooms }),
-    favorite.area === null ? '' : `${favorite.area} m²`,
+    favorite.area === null ? '' : areaLabel(favorite.area),
     favorite.neighborhood || favorite.department,
   ]
     .filter(Boolean)
     .join(' · ')
 }
 
+// El mismo formato que las tarjetas de la búsqueda (utils/rentalPresentation.ts).
 function money(amount: number | null, currency: RentalCurrency = 'UYU'): string {
-  if (amount === null) return t('unknown')
-  const formatted = new Intl.NumberFormat(numberLocale.value, {
-    maximumFractionDigits: 0,
-  }).format(amount)
-  return `${currency === 'USD' ? 'U$S' : '$'} ${formatted}`
+  return amount === null ? t('unknown') : rentalMoney(amount, currency, locale.value)
+}
+function areaLabel(area: number): string {
+  return `${rentalNumber(area, locale.value)}\u00A0m²`
 }
 
 function savedDate(value: string): string {
@@ -212,7 +212,7 @@ const ROWS: readonly RowDefinition[] = [
       favorite.bedrooms === 0 ? t('studio') : (favorite.bedrooms?.toString() ?? null),
   },
   { key: 'bathrooms', cell: favorite => favorite.bathrooms?.toString() ?? null },
-  { key: 'area', cell: favorite => (favorite.area === null ? null : `${favorite.area} m²`) },
+  { key: 'area', cell: favorite => (favorite.area === null ? null : areaLabel(favorite.area)) },
   { key: 'garages', cell: favorite => favorite.parkingSpaces?.toString() ?? null },
   {
     key: 'furnished',

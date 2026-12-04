@@ -1698,11 +1698,7 @@ watch(
     margin-top: 8px;
     gap: 4px;
   }
-  /* Una sola fila que se desliza, y después del primer aviso: a 320×640 el primer precio
-     quedaba a 15 px del borde y la fila mide 26. */
-  .rentals-grid > article.rental-card--lead {
-    order: -2;
-  }
+
   .rentals-quick {
     flex-wrap: nowrap;
     overflow-x: auto;
@@ -1992,10 +1988,19 @@ watch(
     grid-template-columns: repeat(5, minmax(0, 1fr));
   }
 }
-@media (max-width: 959px) {
+@media (min-width: 360px) and (max-width: 959px) {
+  .rentals-grid {
+    /* Las tarjetas van sin caja (foto arriba): el aire entre avisos es lo que las separa. */
+    gap: 32px;
+  }
+}
+/* Abajo de 360 la tarjeta sigue siendo la fila compacta, con caja. */
+@media (max-width: 359px) {
   .rentals-grid {
     gap: 16px;
   }
+}
+@media (max-width: 959px) {
   .rentals-summary {
     flex-basis: 100%;
   }
@@ -2048,6 +2053,21 @@ watch(
   }
   .rentals-grid {
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+/* Teléfono: los atajos van después del primer aviso (una sola fila que se desliza): a 320×640 el
+   primer precio quedaba a 15 px del borde. Desde 600 hay dos columnas y el aviso solo en su fila
+   dejaría un hueco al lado, así que ahí los atajos vuelven arriba, como en la computadora. */
+@media (max-width: 599px) {
+  .rentals-grid > article.rental-card--lead {
+    order: -2;
+  }
+}
+/* Tableta: con la foto a lo ancho, una columna de 900 px daba fotos de 670 px de alto. */
+@media (min-width: 600px) and (max-width: 959px) {
+  .rentals-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 24px;
   }
 }
 /* Desde 360 px el enlace y la fecha entran en un renglón; abajo de eso van en columna, como antes

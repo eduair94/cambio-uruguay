@@ -6,6 +6,7 @@
   <PropertyCard
     class="rental-card"
     :layout="layout === 'lista' ? 'rail' : 'tile'"
+    photo-first
     :title="property.title"
     :to="rentalPropertyPath(property.key)"
     :place="rentalDisplayZone(property) || t('unknown')"
@@ -82,7 +83,7 @@
         :title="t('stayPriceNote')"
       >
         <VIcon size="14" aria-hidden="true">mdi-weather-night</VIcon>
-        {{ t('stayPriceChip') }}
+        {{ t('stayPriceChip') }}<span class="d-sr-only">: {{ t('stayPriceNote') }}</span>
       </p>
     </template>
     <template #notes>

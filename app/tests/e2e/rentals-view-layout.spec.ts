@@ -224,13 +224,17 @@ test('el mosaico es lo que se sirve y la elección de vista sobrevive a la recar
   await expect(grid(page)).toHaveClass(/rentals-grid--mosaico/)
 })
 
-test('en la tarjeta compacta nada se pisa ni se sale del recorte', async ({ page }) => {
+test('en la tarjeta del teléfono nada se pisa ni se sale del recorte', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await setup(page)
 
   const card = page.locator('.rental-card').first()
-  // Casi tres avisos por pantalla: era una tarjeta de 552 px hasta el 3/12/2026.
-  expect((await card.boundingBox())!.height).toBeLessThanOrEqual(300)
+  // Foto primero desde el 4/12/2026: a lo ancho de la tarjeta y el texto debajo. Hasta el 3/12 era
+  // una tarjeta de 552 px; la fila compacta de ese día (≤ 300) dejaba la foto en 100 px al lado de
+  // siete renglones. Con la foto arriba la tarjeta no pasa de 520.
+  const photo = (await card.locator('.property-card__photo').boundingBox())!
+  expect(photo.width).toBeGreaterThanOrEqual((await card.boundingBox())!.width - 1)
+  expect((await card.boundingBox())!.height).toBeLessThanOrEqual(520)
   // El pie: guardar, aviso original y más opciones, de 44 px y adentro de la tarjeta.
   const edge = (await card.boundingBox())!
   const actions = card.locator('.property-card__actions').locator('a, button')
@@ -248,7 +252,7 @@ test('en la tarjeta compacta nada se pisa ni se sale del recorte', async ({ page
   await expect(original).toHaveAttribute('rel', 'noopener noreferrer nofollow')
   await expect(original).toHaveAttribute('target', '_blank')
   // Tocar la tarjeta fuera de los botones y de la foto abre la ficha.
-  await card.click({ position: { x: edge.width - 24, y: 100 } })
+  await card.click({ position: { x: edge.width - 24, y: photo.height + 40 } })
   await expect(page).toHaveURL(/\/alquileres\//)
 })
 
