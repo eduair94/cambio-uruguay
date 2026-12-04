@@ -662,6 +662,14 @@ icon tiles the home had accumulated, all of which this document already banned.
   quill drawing a curve; lazy `<img>` above their labels) and `guilloche.webp`, a banknote guilloche
   rosette used only as a watermark: behind a drawing or cut by a panel's corner, never behind a
   line of text, at 0.1–0.14 opacity.
+- **Empty results** (2026-12-03): five vignettes, one per kind of listing, printed by
+  `components/EmptyResults.vue` (the site's one "nothing matched" state) as a mask at 0.8 light /
+  0.55 dark: `vacio-autos.webp` (an empty parking space on a Ciudad Vieja street, a plane tree and a
+  lamp), `vacio-motos.webp` (a helmet alone on the Rambla's wall), `vacio-computadoras.webp` (a bare
+  desk under a lit lamp), `vacio-casa.webp` (an unfurnished room with light across the floor) and
+  `vacio-busqueda.webp` (a spyglass on a sill looking at an empty river horizon), the default.
+  The drawing says "nothing here"; the component's buttons say what to do about it: one per
+  filter in place, with how many results come back without it (`useRelaxCounts`).
 - **The one engraving that moves** (`app/public/videos/grabado-casas-de-cambio.mp4`, 6.25 s, no
   audio, with its first frame as a lazy `.webp` poster): a street of the Ciudad Vieja with five
   exchange houses, animated from a still made the same way. It is not ink-only, it keeps its paper

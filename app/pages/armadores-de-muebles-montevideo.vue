@@ -258,14 +258,15 @@ el teléfono.
         </p>
       </template>
 
-      <div v-else-if="payload" class="am-empty">
-        <VIcon size="48" aria-hidden="true">mdi-sofa-outline</VIcon>
-        <p class="am-empty__title">Ningún armador coincide con esos filtros.</p>
-        <p>
-          Probá con la zona entera en vez del barrio, sacá «Sólo con precio» o limpiá los filtros.
-        </p>
-        <VBtn color="primary" variant="tonal" @click="clearFilters">Limpiar filtros</VBtn>
-      </div>
+      <EmptyResults
+        v-else-if="payload"
+        art="casa"
+        title="Ningún armador con estos filtros"
+        clearable
+        @clear="clearFilters"
+      >
+        Probá con la zona entera en vez del barrio o sacá «Sólo con precio».
+      </EmptyResults>
       <div v-else class="am-empty">
         <VIcon size="48" aria-hidden="true">mdi-progress-clock</VIcon>
         <p class="am-empty__title">El directorio se está actualizando.</p>

@@ -205,12 +205,15 @@
         </section>
       </template>
 
-      <VAlert v-else type="info" variant="tonal" class="my-10">
-        No encontramos una respuesta con esos términos.
-        <VBtn variant="text" size="small" class="ml-1" @click="clearFilters">
-          Limpiar filtros
-        </VBtn>
-      </VAlert>
+      <EmptyResults
+        v-else
+        title="Ninguna respuesta con esos términos"
+        clearable
+        class="my-10"
+        @clear="clearFilters"
+      >
+        Probá con una palabra más general.
+      </EmptyResults>
 
       <section class="method-note mt-12" aria-labelledby="method-title">
         <div>

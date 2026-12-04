@@ -89,13 +89,30 @@
           </VBtnToggle>
         </div>
 
-        <VAlert v-if="!visible.length" type="info" variant="tonal" class="mb-4">
-          <template v-if="query">Ningún comercio cerca se llama así.</template>
-          <template v-else>
-            Ningún comercio con descuento a {{ radius }} m. Probá con un radio más grande — en un
-            shopping el GPS suele errarle por varios metros.
+        <EmptyResults
+          v-if="!visible.length"
+          :title="
+            query
+              ? 'Ningún comercio cerca se llama así'
+              : `Ningún comercio con descuento a ${radius} m`
+          "
+          class="mb-4"
+        >
+          <template v-if="!query">
+            En un shopping el GPS suele errarle por varios metros: probá con un radio más grande.
           </template>
-        </VAlert>
+          <template v-if="!query && widerRadius" #actions>
+            <VBtn
+              variant="tonal"
+              color="primary"
+              size="small"
+              class="mt-2 text-none"
+              @click="radius = widerRadius"
+            >
+              Buscar a {{ widerRadius }} m
+            </VBtn>
+          </template>
+        </EmptyResults>
 
         <!-- El veredicto por marca. Una tarjeta por comercio, la respuesta arriba de todo y en
              una línea: esto se lee parado en la caja, con una mano. -->
@@ -238,6 +255,8 @@ type State = 'idle' | 'locating' | 'loading' | 'ready' | 'denied'
 const state = ref<State>('idle')
 const errorMessage = ref('')
 const radius = ref<number>(NEARBY_RADII[0])
+/** The next radius up, offered when nothing is this close; none past the widest. */
+const widerRadius = computed(() => NEARBY_RADII.find(r => r > radius.value) ?? 0)
 const query = ref('')
 const brands = ref<NearbyBrand[]>([])
 const found = ref(0)
