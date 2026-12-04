@@ -1,6 +1,6 @@
 // /salario-real-uruguay — tipos y textos de la foto que arma el job `currency-salario-real`
 // (classes/salarioreal/build.ts, espejo de estos tipos). Todo número que imprime la página sale de
-// esa foto, que sale de dos planillas del INE: nada se estima ni se redondea a mano acá.
+// esa foto, que sale de las planillas de IMS, ISR e IPC del INE: nada se estima acá.
 import type { FaqItem } from './faqAnswers'
 
 export interface SalarioRealSource {
@@ -38,7 +38,7 @@ export interface SalarioRealSnapshot {
   publico: SectorNow
   monthChange: number | null
   nominalYoy: number | null
-  impliedInflation: number | null
+  ipcYoy: number | null
   record: { periodo: string; index: number; gapPct: number }
   vs2019: number | null
   vsBase: number
@@ -46,6 +46,18 @@ export interface SalarioRealSnapshot {
   months: SalarioRealMonth[]
   years: SalarioRealYear[]
   sources: SalarioRealSource[]
+}
+
+/** Rechaza la foto anterior, que no traía el IPC oficial. */
+export function isSalarioRealSnapshot(s: SalarioRealSnapshot | null): s is SalarioRealSnapshot {
+  return (
+    !!s &&
+    /^\d{4}-\d{2}$/.test(s.latest) &&
+    Array.isArray(s.months) &&
+    s.months.length > 100 &&
+    Number.isFinite(s.nominalYoy) &&
+    Number.isFinite(s.ipcYoy)
+  )
 }
 
 const MONTHS = [
@@ -102,8 +114,8 @@ export function verdict(s: SalarioRealSnapshot): string {
   if (Math.abs(yoy) < 0.05)
     return `En los doce meses a ${when}, los sueldos subieron lo mismo que los precios.`
   return yoy > 0
-    ? `Sí: en los doce meses a ${when}, los sueldos subieron ${pct(s.nominalYoy)} y los precios ${pct(s.impliedInflation)}, así que el salario real creció ${pct(yoy)}.`
-    : `No: en los doce meses a ${when}, los sueldos subieron ${pct(s.nominalYoy)} y los precios ${pct(s.impliedInflation)}, así que el salario real cayó ${pct(Math.abs(yoy))}.`
+    ? `Sí: en los doce meses a ${when}, los sueldos subieron ${pct(s.nominalYoy)} y los precios ${pct(s.ipcYoy)}, así que el salario real creció ${pct(yoy)}.`
+    : `No: en los doce meses a ${when}, los sueldos subieron ${pct(s.nominalYoy)} y los precios ${pct(s.ipcYoy)}, así que el salario real cayó ${pct(Math.abs(yoy))}.`
 }
 
 /** "el privado subió 1,56 % y el público 0,69 %" — el que más ganó primero. */
@@ -150,7 +162,7 @@ export function buildSalarioRealFaq(s: SalarioRealSnapshot): FaqItem[] {
       id: 'salario-real-que-es',
       question: '¿Qué es el salario real?',
       answer:
-        'Es el sueldo medido por lo que alcanza a comprar y no por los pesos que dice el recibo. Si los sueldos suben 6 % y los precios 5 %, el salario real sube alrededor de 1 %. El INE lo calcula dividiendo el Índice Medio de Salarios nominal por el Índice de Precios del Consumo (IPC).',
+        'Es el sueldo medido por lo que alcanza a comprar y no por los pesos que dice el recibo. Si los sueldos suben 6 % y los precios 5 %, el salario real sube alrededor de 1 %. El INE lo calcula ajustando el Índice Medio de Salarios por el Índice de Precios del Consumo (IPC).',
     },
     {
       id: 'salario-real-ultimo-anio',
@@ -188,7 +200,7 @@ export function buildSalarioRealFaq(s: SalarioRealSnapshot): FaqItem[] {
       id: 'salario-real-mi-sueldo',
       question: '¿Esto dice cuánto aumentó MI sueldo?',
       answer:
-        'No. El índice es un promedio de todos los asalariados del país (público y privado, por rama de actividad). Tu sueldo depende de tu convenio y de tu categoría: para saber cuánto te corresponde, mirá el laudo de tu grupo en los Consejos de Salarios.',
+        'No. El índice mide las remuneraciones de trabajadores dependientes permanentes del sector formal, público y privado. Tu sueldo depende de tu convenio y de tu categoría: para saber cuánto te corresponde, mirá el laudo de tu grupo en los Consejos de Salarios.',
     },
     {
       id: 'salario-real-actualizacion',

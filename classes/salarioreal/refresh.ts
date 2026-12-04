@@ -6,8 +6,10 @@ import { validateSnapshot } from "./validate";
 
 /** Índice de Salario Real · Nivel General, Privado y Público · base julio 2008 = 100. */
 export const TABLE_REAL = 6240295;
-/** Índice Medio de Salarios Nominales · Nivel General, Privado y Público · base julio 2008 = 100. */
-export const TABLE_NOMINAL = 4010626;
+/** IMS general (no el IMSN), base julio 2008 = 100. */
+export const TABLE_NOMINAL = 5834720;
+/** IPC total país, índice general y variaciones, base octubre 2022 = 100. */
+export const TABLE_IPC = 3662142;
 
 // El paquete es ESM y sólo exporta la condición "import": desde el CommonJS de la raíz hay que
 // cargarlo con un import() de verdad (TypeScript convertiría un import() literal en require()).
@@ -39,7 +41,9 @@ interface TableSource {
 function seriesNamed(table: ParsedTable, re: RegExp, what: string): Obs[] {
   const s = table.series.find((x) => re.test(x.nombre));
   if (!s) throw new Error(`la planilla no trae la serie ${what} (hay: ${table.series.map((x) => x.nombre).join(" / ")})`);
-  return s.observaciones.map((o) => ({ periodo: o.periodo, valor: Number(o.valor) }));
+  return s.observaciones
+    .filter((o) => typeof o.valor === "number" || (typeof o.valor === "string" && o.valor.trim() !== ""))
+    .map((o) => ({ periodo: o.periodo, valor: Number(o.valor) }));
 }
 
 export interface RefreshResult {
@@ -59,18 +63,21 @@ export async function readSalarioReal(): Promise<SalarioRealSnapshot> {
   };
   const realT = table(TABLE_REAL);
   const nominalT = table(TABLE_NOMINAL);
-  const [real, nominal] = await Promise.all([source.get(realT), source.get(nominalT)]);
+  const ipcT = table(TABLE_IPC);
+  const [real, nominal, ipc] = await Promise.all([source.get(realT), source.get(nominalT), source.get(ipcT)]);
   const opPage = (t: CatalogTable) => catalog.operations.find((o) => o.Id === t.Operacion)?.Url || t.Pagina;
   return buildSalarioReal(
     {
       general: seriesNamed(real, /general/i, "real general"),
       privado: seriesNamed(real, /privad/i, "real privado"),
       publico: seriesNamed(real, /p[uú]blic/i, "real público"),
-      nominal: seriesNamed(nominal, /general/i, "nominal general"),
+      nominal: seriesNamed(nominal, /general/i, "IMS general"),
+      ipcYoy: seriesNamed(ipc, /^Variaciones - Acum\.\s*12 meses$/i, "IPC interanual"),
     },
     [
       { label: `INE — ${realT.Nombre}`, url: realT.Url, page: opPage(realT) },
       { label: `INE — ${nominalT.Nombre}`, url: nominalT.Url, page: opPage(nominalT) },
+      { label: `INE — ${ipcT.Nombre}`, url: ipcT.Url, page: opPage(ipcT) },
     ]
   );
 }
