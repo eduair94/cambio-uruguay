@@ -23,7 +23,7 @@ import {
   rentalTightList,
   rentalTypeMessage,
 } from './rentalPresentation'
-import { rentalPricePerM2 } from './rentalPricePerM2'
+import { rentalPricePerM2 } from './rentals'
 import { rentalSavedSafeUrl } from './rentalSaved'
 import {
   RENTAL_GUARANTEE_PUBLISHED,

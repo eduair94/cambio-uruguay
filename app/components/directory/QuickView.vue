@@ -193,6 +193,9 @@
           >
             {{ compare }}
           </VAlert>
+          <!-- Lo que este directorio tiene para decir antes de la ficha de datos (en alquileres,
+               el barrio frente a los demás: lo que ningún portal dice va arriba de lo que todos dicen). -->
+          <slot name="lead" />
           <dl v-if="facts.length" class="quick-view__facts">
             <div v-for="fact in facts" :key="fact.label" class="quick-view__fact">
               <dt>{{ fact.label }}</dt>
@@ -205,8 +208,23 @@
 
       <footer class="quick-view__actions">
         <div v-if="$slots.actions" class="quick-view__extra"><slot name="actions" /></div>
+        <!-- Con una acción propia en el pie (el corazón de alquileres) no entran dos botones de
+             texto en el celular: «Aviso original» se partía en dos renglones a 390 px. -->
         <VBtn
-          v-if="externalHref"
+          v-if="externalHref && compact && compactExternal === 'icon'"
+          :href="externalHref"
+          target="_blank"
+          :rel="externalRel"
+          icon="mdi-open-in-new"
+          size="44"
+          variant="text"
+          color="link"
+          :aria-label="externalLabel || t('original')"
+          :title="externalLabel || t('original')"
+          data-testid="quick-view-external"
+        />
+        <VBtn
+          v-else-if="externalHref"
           :href="externalHref"
           target="_blank"
           :rel="externalRel"
@@ -258,6 +276,8 @@ const props = withDefaults(
     detailTo: string
     externalHref?: string | null
     externalLabel?: string
+    /** El enlace al aviso original en el celular: con su texto, o sólo el ícono (44 px). */
+    compactExternal?: 'label' | 'icon'
     /** «Aviso 3 de 214»: la posición en la lista y su total. */
     position: number
     total: number | null
@@ -299,6 +319,7 @@ const props = withDefaults(
     notices: () => [],
     externalHref: null,
     externalLabel: '',
+    compactExternal: 'label',
     loading: false,
     downloadName: '',
     subtitle: '',

@@ -21,6 +21,7 @@ describe('la cáscara de la vista rápida', () => {
       'pictureTotal: null',
       "externalRel: 'noopener nofollow'",
       "compareIcon: 'mdi-trending-down'",
+      "compactExternal: 'label'",
     ])
       expect(shell, fallback).toContain(fallback)
     expect(viewer).toContain('{ credits: () => [], downloadable: true }')
@@ -75,5 +76,26 @@ describe('la vista rápida de alquileres se carga aparte', () => {
     expect(candidates.filter(file => own.test(read(file)))).toEqual([
       'components/rentals/QuickView.vue',
     ])
+  })
+
+  // Pasó el 4/12/2026: la regla del precio por m² vivía en un módulo que sólo importaban la tarjeta
+  // de la lista y la vista rápida, y la página perdió su chunk. La regla está en utils/rentals.ts,
+  // que comparten todas las páginas de alquileres; utils/rentalPricePerM2.ts queda para el servidor.
+  it('lo que corre en el navegador no importa utils/rentalPricePerM2', () => {
+    const files = (dir: string): string[] =>
+      readdirSync(join(APP, dir), { withFileTypes: true }).flatMap(entry => {
+        const path = `${dir}/${entry.name}`
+        if (entry.isDirectory()) return files(path)
+        return /\.(?:vue|ts)$/.test(entry.name) ? [path] : []
+      })
+    const client = [
+      ...files('pages'),
+      ...files('components'),
+      ...files('composables'),
+      'utils/rentalQuickView.ts',
+    ]
+    expect(client.filter(file => /from ['"][^'"]*rentalPricePerM2['"]/.test(read(file)))).toEqual(
+      []
+    )
   })
 })

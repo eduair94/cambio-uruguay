@@ -319,6 +319,8 @@ for (const size of sizes) {
       const zone = page.getByTestId('rental-quick-zone')
       await expect(zone.getByTestId('rental-zone-bars')).toBeVisible()
       await expect(zone).toContainText(/frente a los demás barrios/i)
+      // Es lo que distingue al sitio: se ve sin bajar, también en el teléfono.
+      await expect(zone).toBeInViewport({ ratio: 1 })
 
       // Un renglón por portal, con su precio y el enlace a su aviso.
       const offers = page.getByTestId('rental-offers').locator('a')

@@ -150,7 +150,7 @@ import {
   rentalTightList,
   rentalTypeMessage,
 } from '~/utils/rentalPresentation'
-import { rentalPricePerM2 } from '~/utils/rentalPricePerM2'
+import { rentalPricePerM2 } from '~/utils/rentals'
 import {
   RENTAL_GUARANTEE_PUBLISHED,
   RENTAL_SOURCE_LABEL,

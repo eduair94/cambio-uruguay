@@ -39,6 +39,7 @@
     :external-href="model.external?.href"
     :external-label="model.external?.label"
     external-rel="noopener noreferrer nofollow"
+    compact-external="icon"
     :position="offset + shownIndex + 1"
     :total="total"
     :has-prev="shownIndex > 0"
@@ -61,19 +62,22 @@
       >
     </template>
 
-    <!-- El barrio frente a los demás: lo que ningún portal dice. Mientras llega, su lugar. -->
-    <div class="rental-quick__zone" data-testid="rental-quick-zone">
-      <LoadingState
-        v-if="zoneState === 'loading'"
-        variant="skeleton"
-        type="list-item-two-line"
-        :label="t('quickZoneLoading')"
-      />
-      <p v-else-if="zoneState !== 'ready'" class="rental-quick__soft">
-        {{ t(zoneState === 'error' ? 'quickZoneError' : 'quickNoZone') }}
-      </p>
-      <RentalsZoneBars v-else :place="place" />
-    </div>
+    <!-- El barrio frente a los demás: lo que ningún portal dice, arriba de los datos que la
+         tarjeta ya mostró. A 390 px quedaba debajo del primer pantallazo. Mientras llega, su lugar. -->
+    <template #lead>
+      <div class="rental-quick__zone" data-testid="rental-quick-zone">
+        <LoadingState
+          v-if="zoneState === 'loading'"
+          variant="skeleton"
+          type="list-item-two-line"
+          :label="t('quickZoneLoading')"
+        />
+        <p v-else-if="zoneState !== 'ready'" class="rental-quick__soft">
+          {{ t(zoneState === 'error' ? 'quickZoneError' : 'quickNoZone') }}
+        </p>
+        <RentalsZoneBars v-else :place="place" />
+      </div>
+    </template>
 
     <section class="rental-quick__offers" :aria-labelledby="offersId">
       <h3 :id="offersId" class="rental-quick__heading">{{ t('quickOffers') }}</h3>
@@ -257,7 +261,7 @@ const zoneState = computed(() => {
 
 <style scoped>
 /* Los bloques se separan con aire, sin caja propia: el diálogo ya es la caja. */
-.rental-quick__zone,
+/* El barrio va antes de los datos, al paso del resto del cuerpo; los avisos, un escalón aparte. */
 .rental-quick__offers {
   margin-top: 12px;
 }
