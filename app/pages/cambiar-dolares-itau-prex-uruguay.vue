@@ -65,7 +65,7 @@
             />
           </div>
           <p class="ip-big ip-gain">+ {{ formatUYU(figures.year.yearNetUyu, 0) }}</p>
-          <p class="ip-meta">
+          <p class="ip-meta mt-2">
             en un año, cambiando {{ formatUSD(monthly, 0) }} por mes en Prex en vez de Itaú
           </p>
         </template>
@@ -496,7 +496,6 @@ useHead(() => ({
 .ip-meta {
   font-size: 0.875rem;
   color: var(--ip-muted);
-  margin: 8px 0 0;
 }
 .ip-rows {
   margin: 12px 0 0;

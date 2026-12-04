@@ -1928,6 +1928,11 @@ export const guideHubs: readonly GuideHub[] = [
         to: '/comisiones-de-transferencia-uruguay',
       },
       {
+        label: 'Cambiar dólares de Itaú en Prex',
+        description: 'Cuánto más te dan por tus dólares en Prex, gratis, y los topes de cada paso.',
+        to: '/cambiar-dolares-itau-prex-uruguay',
+      },
+      {
         label: 'Mejores bancos de Uruguay',
         description: 'Comparativa de bancos y fintech.',
         to: '/mejores-bancos-uruguay',

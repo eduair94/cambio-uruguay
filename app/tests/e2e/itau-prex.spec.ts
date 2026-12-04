@@ -23,7 +23,7 @@ for (const theme of ['light', 'dark'] as const) {
         page.getByRole('heading', { name: 'Los topes, antes de mover la plata' })
       ).toBeVisible()
 
-      const body = await page.locator('main, body').first().innerText()
+      const body = (await page.locator('main, body').first().textContent()) ?? ''
       expect(body).not.toMatch(/NaN|undefined/)
 
       const slide = await page.evaluate(
@@ -40,7 +40,7 @@ for (const theme of ['light', 'dark'] as const) {
 
 test('el campo por mes acepta «2.000» y los atajos lo reescriben', async ({ page }) => {
   await page.goto(ROUTE, { waitUntil: 'domcontentloaded' })
-  const field = page.getByLabel('Por mes')
+  const field = page.getByLabel('Por mes', { exact: true })
   await expect(async () => {
     await page.getByRole('button', { name: '5.000', exact: true }).click()
     await expect(field).toHaveValue('5000', { timeout: 1000 })

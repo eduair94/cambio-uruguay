@@ -50,7 +50,7 @@ export function capMonthNotice(capMonth: number | null): string | null {
 export function parseMonthlyUsd(v: unknown): number {
   if (typeof v !== 'number' && typeof v !== 'string') return 0
   const raw =
-    typeof v === 'string' && /^\s*\d{1,3}(\.\d{3})+\s*$/.test(v) ? v.replace(/\./g, '') : v
+    typeof v === 'string' && /^\s*\d{1,3}(?:\.\d{3})+\s*$/.test(v) ? v.replace(/\./g, '') : v
   const n = parseAmount(raw)
   return Number.isFinite(n) && n >= 0 ? n : 0
 }
