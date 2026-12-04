@@ -1,23 +1,16 @@
 <template>
-  <VContainer class="rental-guarantee py-6" style="max-width: 960px">
-    <VBreadcrumbs
-      class="px-0 pb-2"
-      :items="[
-        { title: 'Inicio', to: localePath('/') },
-        { title: 'Garantía de alquiler', disabled: true },
-      ]"
-    />
-
-    <h1 class="text-h5 text-md-h4 font-weight-bold mb-3">
-      Garantía de alquiler en Uruguay: cuánto cuesta cada opción
-    </h1>
-
-    <p class="intro text-body-1 mb-4" style="max-width: 68ch">
-      Hay tres garantías del Estado, las privadas y un régimen para alquilar sin ninguna. Las del
-      Estado son las únicas con precio publicado: una comisión mensual del 3 % del alquiler
-      <strong>a cada parte</strong>. Sus topes están en unidades reajustables, así que acá van
-      convertidos a pesos con la UR de hoy.
-    </p>
+  <VContainer class="cu-prose rental-guarantee py-6" style="max-width: 960px">
+    <RentalsFamilyHeader
+      :trail="crumbTrail"
+      title="Garantía de alquiler en Uruguay: cuánto cuesta cada opción"
+    >
+      <p>
+        Hay tres garantías del Estado, las privadas y un régimen para alquilar sin ninguna. Las del
+        Estado son las únicas con precio publicado: una comisión mensual del 3 % del alquiler
+        <strong>a cada parte</strong>. Sus topes están en unidades reajustables, así que acá van
+        convertidos a pesos con la UR de hoy.
+      </p>
+    </RentalsFamilyHeader>
 
     <!-- Los topes en pesos: el número que ningún organismo publica -->
     <VCard variant="flat" class="benchmark-card pa-5 pa-md-6 mb-6">
@@ -205,6 +198,9 @@
 
 <script setup lang="ts">
 import { computed } from 'vue'
+import RentalsFamilyHeader from '~/components/rentals/FamilyHeader.vue'
+import { useRentalFamilyCrumbs } from '~/composables/useRentalFamilyCrumbs'
+import { rentalCrumbsSchema, type RentalCrumb } from '~/utils/rentalFamily'
 import type { ExchangeRate } from '~/types/api'
 import { currentIndicatorValue, indicatorFromSlug } from '~/utils/indicators'
 import type { FaqItem } from '~/utils/faqAnswers'
@@ -292,6 +288,9 @@ defineOgImageComponent('Cambio', {
   tag: 'Alquileres',
 })
 
+const crumbTrail: RentalCrumb[] = [{ title: 'Garantía de alquiler' }]
+const crumbs = useRentalFamilyCrumbs(crumbTrail)
+
 useSeoMeta({
   title: () => `${title} | Cambio Uruguay`,
   description,
@@ -319,23 +318,7 @@ useHead(() => ({
       innerHTML: JSON.stringify({
         '@context': 'https://schema.org',
         '@graph': [
-          {
-            '@type': 'BreadcrumbList',
-            itemListElement: [
-              {
-                '@type': 'ListItem',
-                position: 1,
-                name: 'Inicio',
-                item: 'https://cambio-uruguay.com/',
-              },
-              {
-                '@type': 'ListItem',
-                position: 2,
-                name: 'Garantía de alquiler',
-                item: canonicalUrl,
-              },
-            ],
-          },
+          rentalCrumbsSchema(crumbs.value, canonicalUrl),
           {
             '@type': 'Article',
             headline: title,
@@ -367,9 +350,6 @@ useHead(() => ({
 <style scoped>
 /* Las tablas no se deslizan de costado: la de opciones llevaba anchos mínimos por celda (190, 220 y
    160 px) que la hacían medir 754 px y deslizarse entre 600 y 960 px (30/11/2026). */
-.intro {
-  margin-top: 0;
-}
 .callout-body {
   margin-top: 4px;
 }

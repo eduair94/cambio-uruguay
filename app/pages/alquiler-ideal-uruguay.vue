@@ -8,15 +8,14 @@ The user delegated design choices. The composition study informs hierarchy, neve
 -->
 <template>
   <VContainer class="rental-fit-page">
-    <header class="page-heading">
-      <h1>{{ t('title') }}</h1>
-      <p>
+    <RentalsFamilyHeader :trail="crumbTrail" :title="t('title')">
+      <p class="fit-lead">
         {{ t('introShort') }}
         <NuxtLink :to="localePath('/alquileres-uruguay')">{{ t('exploreShort') }}</NuxtLink>
         ·
         <NuxtLink :to="localePath('/donde-vivir-uruguay')">{{ t('whereShort') }}</NuxtLink>
       </p>
-    </header>
+    </RentalsFamilyHeader>
     <div class="fit-private" data-clarity-mask="true">
       <template v-if="editing">
         <nav class="fit-toolbar" :aria-label="t('step', { n: step + 1 })">
@@ -476,8 +475,13 @@ import { normalizeRentalFitInput, rentalFitPrefill } from '~/utils/rentalFit'
 import { rentalFitMessages } from '~/utils/rentalFitMessages'
 import { rentalMoney, rentalPropertyPath } from '~/utils/rentalPresentation'
 import ZonesPicker from '~/components/rentals/zones/Picker.vue'
+import RentalsFamilyHeader from '~/components/rentals/FamilyHeader.vue'
+import { useRentalFamilyCrumbs } from '~/composables/useRentalFamilyCrumbs'
+import { rentalCrumbsSchema, type RentalCrumb } from '~/utils/rentalFamily'
 const { t, locale } = useI18n({ useScope: 'local', messages: rentalFitMessages })
 const localePath = useLocalePath()
+const crumbTrail = computed<RentalCrumb[]>(() => [{ title: t('title') }])
+const crumbs = useRentalFamilyCrumbs(crumbTrail)
 useSeoMeta({
   title: () => t('title'),
   description: () => t('seo'),
@@ -516,24 +520,7 @@ useHead(() => ({
               url: 'https://cambio-uruguay.com',
             },
           },
-          {
-            '@type': 'BreadcrumbList',
-            itemListElement: [
-              {
-                '@type': 'ListItem',
-                position: 1,
-                name: 'Cambio Uruguay',
-                item: 'https://cambio-uruguay.com' + localePath('/'),
-              },
-              {
-                '@type': 'ListItem',
-                position: 2,
-                name: t('explore'),
-                item: 'https://cambio-uruguay.com' + localePath('/alquileres-uruguay'),
-              },
-              { '@type': 'ListItem', position: 3, name: t('title'), item: canonical.value },
-            ],
-          },
+          rentalCrumbsSchema(crumbs.value, canonical.value),
         ],
       }).replace(/</g, '\\u003c'),
     },
@@ -891,15 +878,7 @@ h1 {
   line-height: 1.2;
   font-weight: 800;
 }
-.page-heading {
-  margin-bottom: 24px;
-}
-.page-heading p {
-  max-width: 760px;
-  margin-top: 12px;
-  line-height: 1.55;
-}
-.page-heading a {
+.fit-lead a {
   display: inline-block;
   text-underline-offset: 3px;
 }
@@ -1136,16 +1115,6 @@ h3 {
 @media (max-width: 599px) {
   .rental-fit-page {
     padding: 16px 12px 28px;
-  }
-  .page-heading {
-    margin-bottom: 16px;
-  }
-  .page-heading h1 {
-    font-size: 1.6rem;
-  }
-  .page-heading > p {
-    font-size: 0.9rem;
-    margin-top: 8px;
   }
   .fit-toolbar {
     top: 64px;

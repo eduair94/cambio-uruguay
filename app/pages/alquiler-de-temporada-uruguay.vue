@@ -1,33 +1,29 @@
 <template>
-  <div class="temporada-page">
+  <div class="cu-prose temporada-page">
     <VContainer>
       <VRow justify="center">
         <VCol cols="12" md="10" lg="8">
-          <header class="mb-6">
-            <VChip class="mb-3" color="primary" size="small" variant="tonal">
-              <VIcon start size="small">mdi-beach</VIcon>
-              Alquiler
-            </VChip>
-            <h1 class="text-h4 text-md-h3 font-weight-bold mb-3">
+          <RentalsFamilyHeader :trail="crumbTrail">
+            <template #title>
               Alquiler de temporada en Uruguay: los {{ maxDays }} días que lo definen
-            </h1>
-            <p class="text-body-1 temporada-lead">
+            </template>
+            <p>
               No lo convierte en «de temporada» que sea verano ni que lo diga el contrato: lo
               convierten dos cosas, que el inmueble esté en zona turística y que el plazo
               <strong>no pase de {{ maxDays }} días</strong>. Si entra ahí, queda fuera de la Ley de
               Arrendamientos y el desalojo pasa a ser de <strong>{{ evictionDays }} días</strong>.
             </p>
             <ShareButtons
-              class="mt-4"
+              class="mt-2"
               :url="canonicalUrl"
               text="Alquiler de temporada en Uruguay: 120 días, y desalojo en 15"
             />
-            <p class="text-caption text-medium-emphasis mt-3">
+            <p class="text-caption text-medium-emphasis">
               Textos legales cotejados contra impo.com.uy y gub.uy el {{ verifiedDisplay }}. La
               redacción vigente del literal que define el contrato es la que le dio el art. 5 de la
               Ley 20.352, promulgada el 19 de setiembre de 2024.
             </p>
-          </header>
+          </RentalsFamilyHeader>
 
           <VDivider class="mb-6" />
 
@@ -169,6 +165,9 @@
 </template>
 
 <script setup lang="ts">
+import RentalsFamilyHeader from '~/components/rentals/FamilyHeader.vue'
+import { useRentalFamilyCrumbs } from '~/composables/useRentalFamilyCrumbs'
+import { rentalCrumbsSchema, type RentalCrumb } from '~/utils/rentalFamily'
 import {
   SEASONAL_DUTIES,
   SEASONAL_EVICTION_DAYS,
@@ -229,6 +228,9 @@ useSeoMeta({
   twitterDescription: description,
 })
 
+const crumbTrail: RentalCrumb[] = [{ title: 'Alquiler de temporada' }]
+const crumbs = useRentalFamilyCrumbs(crumbTrail)
+
 useHead(() => ({
   link: [{ rel: 'canonical', href: canonicalUrl }],
   meta: [
@@ -244,29 +246,7 @@ useHead(() => ({
       innerHTML: JSON.stringify({
         '@context': 'https://schema.org',
         '@graph': [
-          {
-            '@type': 'BreadcrumbList',
-            itemListElement: [
-              {
-                '@type': 'ListItem',
-                position: 1,
-                name: 'Cambio Uruguay',
-                item: 'https://cambio-uruguay.com',
-              },
-              {
-                '@type': 'ListItem',
-                position: 2,
-                name: 'Alquilar en Uruguay',
-                item: 'https://cambio-uruguay.com/temas/alquiler-y-vivienda-uruguay',
-              },
-              {
-                '@type': 'ListItem',
-                position: 3,
-                name: 'Alquiler de temporada',
-                item: canonicalUrl,
-              },
-            ],
-          },
+          rentalCrumbsSchema(crumbs.value, canonicalUrl),
           {
             '@type': 'FAQPage',
             mainEntity: faqs.map(faq => ({
@@ -304,17 +284,11 @@ useHead(() => ({
 /* Vuetify 4 no anula el margen de los bloques de texto y éste no colapsa dentro de una tarjeta ni
    de un item de flex: cada bloque declara el suyo (DESIGN.md → "The Text Block Owns Its Top
    Margin Rule"). */
-.temporada-lead,
 .temporada-prose,
 .temporada-alert,
 .temporada-faq,
 .temporada-card-title {
   margin-top: 0;
-}
-
-.temporada-lead {
-  font-size: 1.0625rem;
-  line-height: 1.7;
 }
 
 .temporada-prose {

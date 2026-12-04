@@ -7,6 +7,7 @@
 // si la propia vivienda sigue publicada con otra clave. Si la fila ya se podó, queda lo que dice la
 // clave: su barrio indexable o su departamento.
 import { RentalListingModel } from '../models/RentalListing'
+import { publicSellerName } from '../../utils/propertyAdvertiser'
 import {
   RENTAL_COLLATION,
   type RentalPropertyType,
@@ -96,7 +97,7 @@ function goneRow(doc: Record<string, unknown>): GoneRow {
       price: finite(offer.price) ?? 0,
       currency: (offer.currency === 'USD' ? 'USD' : 'UYU') as 'UYU' | 'USD',
       priceUyu: finite(offer.priceUyu) ?? 0,
-      sellerName: string(offer.sellerName),
+      sellerName: publicSellerName(offer),
     }))
   return {
     key: string(doc.key),

@@ -22,6 +22,26 @@ html[data-theme='dark'] body {
   color: #ffffff;
 }
 
+/* Line breaking (site audit, 2026-12-04): a heading breaks into even lines instead of leaving one
+   word on the last, and a paragraph avoids an orphan. `:where()` keeps both at zero specificity,
+   so any page or component rule still wins. */
+:where(h1, h2, h3, h4) {
+  text-wrap: balance;
+}
+:where(p, li, figcaption, dd) {
+  text-wrap: pretty;
+}
+
+/* The reading measure. DESIGN.md (Body) keeps prose within 65–75ch, and 127 templates wrote their
+   own `max-width: 72ch`; the ones that did not ran 110–145 characters a line beside the ad rail.
+   `.cu-prose` on a page or a section caps its text blocks: paragraphs, quotes and plain lists. A
+   list with a class is a layout (chips, a grid of links) and keeps its width, as do tables and
+   cards. */
+.cu-prose :where(p, blockquote, ul:not([class]), ol:not([class])),
+:where(p, ul, ol).cu-prose {
+  max-width: 72ch;
+}
+
 /* Auto ads retain their initial iframe width after a viewport resize. */
 .google-auto-placed {
   overflow-x: clip;

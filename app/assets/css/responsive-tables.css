@@ -72,6 +72,14 @@
     padding-block: 8px;
   }
 
+  /* A visible caption is the table's title and sits inside its frame: with no padding of its own
+     it touched the rule (/alquiler/montevideo/pocitos, site audit 2026-12-04). It starts where the
+     cells' text starts. Screen-reader-only captions keep their own unlayered clip rules. */
+  .v-table > .v-table__wrapper > table > caption {
+    padding: 12px 16px 8px;
+    text-align: start;
+  }
+
   /* A right-aligned figure ends where the next column's text begins: they need a channel. */
   .v-data-table
     .v-table__wrapper

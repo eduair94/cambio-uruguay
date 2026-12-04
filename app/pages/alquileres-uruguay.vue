@@ -512,7 +512,7 @@ MOBILE: Results first; persistent filters open a right-side drawer with fixed ac
     <ClientOnly>
       <RentalReactionChannels />
     </ClientOnly>
-    <section id="rental-coverage" class="rentals-notes">
+    <section id="rental-coverage" class="rentals-notes cu-prose">
       <h2>{{ t('methodology') }}</h2>
       <p>{{ t('methodText') }}</p>
       <p>{{ t('scopeText') }} {{ t('freshnessText') }}</p>
@@ -1501,10 +1501,12 @@ onBeforeUnmount(() => {
   mapDetailRequest?.abort()
   mapVisibility?.disconnect()
 })
+// The family's root (utils/rentalFamily): «Inicio … Alquileres en Uruguay», here with the
+// directories hub between them because this page is the one listed there.
 const breadcrumbs = computed(() => [
-  { title: t('country'), to: localePath('/') },
+  { title: globalT('inicio'), to: localePath('/') },
   { title: globalT('nav.directorios'), to: localePath(DIRECTORIOS_HUB.path) },
-  { title: t('search'), disabled: true },
+  { title: globalT('nav.alquileres'), disabled: true },
 ])
 const externalPortals = [
   { name: 'Gallito', url: 'https://www.gallito.com.uy/inmuebles/alquiler' },
@@ -1581,12 +1583,12 @@ useSchemaOrg([
   }),
   defineBreadcrumb({
     itemListElement: () => [
-      { name: t('country'), item: `https://cambio-uruguay.com${localePath('/')}` },
+      { name: globalT('inicio'), item: `https://cambio-uruguay.com${localePath('/')}` },
       {
         name: globalT('nav.directorios'),
         item: `https://cambio-uruguay.com${localePath(DIRECTORIOS_HUB.path)}`,
       },
-      { name: t('search'), item: canonicalUrl.value },
+      { name: globalT('nav.alquileres'), item: canonicalUrl.value },
     ],
   }),
 ])

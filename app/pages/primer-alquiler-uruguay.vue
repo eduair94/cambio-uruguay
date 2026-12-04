@@ -7,12 +7,10 @@ FORM: Handover checklist with a recurring-bill ledger and an optional budget; gr
 surface seed 98df6264. Read mode, phone at a viewing or signing; respect the user's saved theme.
 -->
 <template>
-  <VContainer class="first-rental py-6 py-md-10">
-    <header class="rental-header">
-      <p class="eyebrow">{{ c.eyebrow }}</p>
-      <h1>{{ c.title }}</h1>
-      <p class="lead">{{ c.intro }}</p>
-    </header>
+  <VContainer class="cu-prose first-rental py-6 py-md-10">
+    <RentalsFamilyHeader :trail="crumbTrail" :eyebrow="c.eyebrow" :title="c.title">
+      <p>{{ c.intro }}</p>
+    </RentalsFamilyHeader>
 
     <nav class="section-nav" :aria-label="c.navLabel">
       <a v-for="item in c.nav" :key="item.id" :href="`#${item.id}`">{{ item.label }}</a>
@@ -304,6 +302,9 @@ surface seed 98df6264. Read mode, phone at a viewing or signing; respect the use
 </template>
 
 <script setup lang="ts">
+import RentalsFamilyHeader from '~/components/rentals/FamilyHeader.vue'
+import { useRentalFamilyCrumbs } from '~/composables/useRentalFamilyCrumbs'
+import { rentalCrumbsSchema, type RentalCrumb } from '~/utils/rentalFamily'
 import {
   BUDGET_FIELDS,
   FIRST_RENTAL_PATH,
@@ -317,11 +318,13 @@ import { firstRentalEs } from '~/utils/firstRentalEs'
 import { firstRentalEn } from '~/utils/firstRentalEn'
 import { firstRentalPt } from '~/utils/firstRentalPt'
 
-const { locale } = useI18n()
+const { locale, t } = useI18n()
 const localePath = useLocalePath()
 const c = computed(() =>
   locale.value === 'en' ? firstRentalEn : locale.value === 'pt' ? firstRentalPt : firstRentalEs
 )
+const crumbTrail = computed<RentalCrumb[]>(() => [{ title: t('nav.primerAlquiler') }])
+const crumbs = useRentalFamilyCrumbs(crumbTrail)
 const quickSources: FirstRentalSource[] = ['cgnFee', 'cgnBills']
 const checked = ref<string[]>([])
 const checklistStatus = computed(() =>
@@ -389,18 +392,7 @@ useHead(() => ({
               acceptedAnswer: { '@type': 'Answer', text: faq.a },
             })),
           },
-          {
-            '@type': 'BreadcrumbList',
-            itemListElement: [
-              {
-                '@type': 'ListItem',
-                position: 1,
-                name: 'Cambio Uruguay',
-                item: `https://cambio-uruguay.com${localePath('/')}`,
-              },
-              { '@type': 'ListItem', position: 2, name: c.value.title, item: canonical.value },
-            ],
-          },
+          rentalCrumbsSchema(crumbs.value, canonical.value),
         ],
       }),
     },
@@ -416,18 +408,10 @@ useHead(() => ({
   margin: 12px 0 0;
   line-height: 1.65;
 }
-.first-rental h1,
 .first-rental h2,
 .first-rental h3 {
   margin: 0;
   text-wrap: balance;
-}
-.first-rental h1 {
-  max-width: 29ch;
-  font-size: clamp(1.55rem, 4.4vw, 2.5rem);
-  font-weight: 800;
-  line-height: 1.14;
-  letter-spacing: -0.02em;
 }
 .first-rental h2 {
   font-size: clamp(1.35rem, 3vw, 1.75rem);
@@ -449,19 +433,6 @@ useHead(() => ({
 .first-rental :is(a, summary):focus-visible {
   outline: 2px solid rgb(var(--v-theme-primary));
   outline-offset: 4px;
-}
-.rental-header {
-  margin-bottom: 24px;
-}
-.first-rental .eyebrow {
-  margin: 0 0 12px;
-  color: rgb(var(--v-theme-link));
-  font-size: 0.8rem;
-  font-weight: 700;
-}
-.lead {
-  max-width: 72ch;
-  font-size: 1.075rem;
 }
 .quick-answer {
   padding: 24px;
