@@ -6,7 +6,9 @@
   - El enlace del título cubre la tarjeta: tocarla abre la ficha, y en el HTML del servidor es un
     `<a>` de verdad. La foto conserva lo suyo (el visor) y el pie, sus botones.
   - La flecha del pie abre el aviso original, con el `rel` y el `data-cta` de cada directorio.
-  - Hasta 959 px es una FILA (foto a la izquierda) de ~250 px; desde 960, `layout` manda: `tile`
+  - Hasta 959 px es una FILA (foto a la izquierda) de ~250 px, salvo con `photo-first`: la foto
+    a lo ancho arriba y el texto debajo, sin caja (alquileres desde el 4/12/2026, ver abajo); desde
+    960, `layout` manda: `tile`
     (foto arriba, para grillas), `row` (foto a la izquierda) o `rail` (`row` que lleva el pie en una
     tercera columna cuando la lista mide 860 px o más).
   - Una sola raíz: la lista virtual (`useInfiniteFeed`) cuenta un elemento por aviso y mide su alto
@@ -15,7 +17,10 @@
   El CSS no es `scoped` para que el contenido de los slots use las mismas clases `property-card__*`.
 -->
 <template>
-  <article class="property-card" :class="`property-card--${layout}`">
+  <article
+    class="property-card"
+    :class="[`property-card--${layout}`, { 'property-card--photo-first': photoFirst }]"
+  >
     <div v-if="$slots.lead" class="property-card__lead"><slot name="lead" /></div>
     <div class="property-card__photo" :class="{ 'is-viewer': opensViewer }">
       <slot name="photo">
@@ -127,6 +132,8 @@ const props = withDefaults(
     /** La ficha. Sin ficha propia, el título lleva al aviso original. */
     to?: string | null
     layout?: 'tile' | 'row' | 'rail'
+    /** Hasta 959 px, la foto a lo ancho arriba en vez de la fila compacta. */
+    photoFirst?: boolean
     place: string
     facts: string
     /** Sólo desde 960 px: en el teléfono está en la ficha. */
@@ -159,6 +166,7 @@ const props = withDefaults(
   {
     to: null,
     layout: 'tile',
+    photoFirst: false,
     address: '',
     features: '',
     marks: () => [],
@@ -484,6 +492,49 @@ const imageAttrs = computed(() => ({
 @media (max-width: 959px) {
   .property-card__address {
     display: none;
+  }
+  /* La foto primero, como cualquier buscador de alojamiento (pedido del dueño, 4/12/2026: «¿está
+     bien que sea tan denso todo?»). En la fila compacta la foto medía 100 px al lado de siete
+     renglones, con caja, divisor y pie de dos renglones: mucho marco por aviso. Acá la foto lleva
+     el ancho, el texto va debajo sin caja y el aire entre avisos lo pone la grilla. */
+  .property-card--photo-first {
+    display: flex;
+    flex-direction: column;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+  }
+  .property-card--photo-first .property-card__photo {
+    flex: none;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 4 / 3;
+    border-radius: 16px;
+  }
+  .property-card--photo-first .property-card__main {
+    margin-top: 12px;
+  }
+  /* Dónde y qué antes que cuánto: el lugar y el título abren, el precio los sigue. */
+  .property-card--photo-first .property-card__place {
+    order: -2;
+  }
+  .property-card--photo-first .property-card__title {
+    order: -1;
+    margin-top: 0;
+    font-size: 1rem;
+  }
+  .property-card--photo-first .property-card__notes {
+    margin-top: 8px;
+  }
+  .property-card--photo-first .property-card__rail {
+    margin-top: 4px;
+  }
+  /* El pie sin divisor ni sangría negativa: la tarjeta ya no tiene caja que cruzar. */
+  .property-card--photo-first .property-card__foot {
+    margin-inline: 0;
+    padding: 0;
+    border-top: 0;
   }
 }
 @media (min-width: 960px) {

@@ -6,6 +6,7 @@
   <PropertyCard
     class="rental-card"
     :layout="layout === 'lista' ? 'rail' : 'tile'"
+    photo-first
     :title="property.title"
     :to="rentalPropertyPath(property.key)"
     :place="rentalDisplayZone(property) || t('unknown')"
