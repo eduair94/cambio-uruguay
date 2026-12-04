@@ -110,10 +110,10 @@ export function rentalDisplayTitle(value: string): string {
     if (lower.length <= 2 && (before === '$' || next === '$')) return upper
     if (lower.length === 1 && /['’]/.test(next) && /\p{L}/u.test(text.charAt(offset + 2)))
       return upper
+    const touchesDigit = /\d/.test(before + next)
+    if (touchesDigit) return lower
     // «Apto c/ garaje» es una abreviatura, no el apartamento C.
     if (lower.length === 1 && LETTERED.has(after) && next !== '/' && next !== '.') return upper
-    const touchesDigit = /\d/.test(text.charAt(offset - 1) + text.charAt(offset + word.length))
-    if (touchesDigit) return lower
     if (offset > 0 && (lower.length === 1 || TITLE_JOINERS.has(lower))) return lower
     if (offset > 0 && ARTICLES.has(lower) && after === 'de') return lower
     return lower.charAt(0).toLocaleUpperCase('es') + lower.slice(1)
