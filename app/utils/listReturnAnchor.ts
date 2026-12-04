@@ -14,6 +14,19 @@ export const LIST_RETURN_ANCHOR_MAX_AGE_MS = 30 * 60 * 1000
 /** Menos que esto es redondeo de subpíxeles: moverlo se vería como un tirón. */
 const TOLERANCE_PX = 4
 
+/** Bajo la cabecera fija y la barra de filtros del teléfono. */
+export const LIST_RETURN_ANCHOR_OFFSCREEN_TOP = 128
+
+/**
+ * La altura que se guarda. Un aviso que no está en pantalla no puede volver «adonde estaba»: pasa
+ * cuando se llega a él con las flechas de la vista rápida, con la lista quieta detrás. Ése vuelve
+ * cerca del borde de arriba, a la vista.
+ */
+export function listReturnAnchorTop(top: number, height: number, viewportHeight: number): number {
+  const onScreen = top + height > 0 && top < viewportHeight
+  return onScreen ? Math.round(top) : LIST_RETURN_ANCHOR_OFFSCREEN_TOP
+}
+
 export function parseListReturnAnchor(raw: string | null): ListReturnAnchor | null {
   if (!raw) return null
   try {

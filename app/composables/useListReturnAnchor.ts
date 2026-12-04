@@ -14,6 +14,7 @@
  */
 import {
   listReturnAnchorDelta,
+  listReturnAnchorTop,
   parseListReturnAnchor,
   type ListReturnAnchor,
 } from '~/utils/listReturnAnchor'
@@ -56,10 +57,11 @@ export function useListReturnAnchor(options: ListReturnAnchorOptions) {
     if (!import.meta.client) return
     const element = options.find(key)
     if (!element) return
+    const box = element.getBoundingClientRect()
     const anchor: ListReturnAnchor = {
       path: options.path(),
       key,
-      top: Math.round(element.getBoundingClientRect().top),
+      top: listReturnAnchorTop(box.top, box.height, window.innerHeight),
       at: Date.now(),
     }
     try {
