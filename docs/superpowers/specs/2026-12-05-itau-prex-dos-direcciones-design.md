@@ -31,8 +31,9 @@ La página tiene que calcular cuántas, de cuánto y cuánto tiempo lleva hacerl
   los USD 10.000 diarios», «El acumulado de cargas no podrá superar los USD 15.000»). La cartilla no dice
   cómo cuenta una carga en pesos.
 - **Prex → Itaú es instantánea por dicho de Prex** (ficha de la App Store: «Mové tu plata al instante y
-  transferí sin costo entre usuarios Prex y de Prex a cuentas Itaú»), sin tope por transferencia ni horario
-  publicados. La cartilla no habla de plazos. El corte de las 16 h de la transferencia común tiene fuente
+  transferí sin costo entre usuarios Prex y de Prex a cuentas Itaú»). **El tope por transferencia es el
+  mismo que el de Itaú: $ 22.000 / US$ 500** (lo confirmó el dueño el 5/12/2026, que usa las dos cuentas;
+  la cartilla no lo publica). La cartilla no habla de plazos. El corte de las 16 h de la transferencia común tiene fuente
   sólo para lo que sale de Itaú (Itaú empresas: «bancos locales hasta las 16 hs»).
 - Instantáneas desde Itaú: 24 horas, todos los días, hasta US$ 500 / $ 22.000 (El Observador, 13/6/2023).
 - **El borde guarda una copia por parámetro**: medido el 5/12, `?direccion=comprar` dio `MISS` y luego
@@ -40,9 +41,9 @@ La página tiene que calcular cuántas, de cuánto y cuánto tiempo lleva hacerl
 
 ## Corrección a lo publicado
 
-El paso 3 de la página (#641) dice «El mismo corte de la instantánea: hasta $ 22.000 llega al momento». Ese
-tope en la vuelta no tiene fuente. Se reemplaza por lo que Prex publica: la vuelta a Itaú es al instante y
-gratis, sin tope publicado.
+El paso 3 de la página (#641) dice «El mismo corte de la instantánea: hasta $ 22.000 llega al momento». El
+tope es correcto (confirmado por el dueño el 5/12); sólo se completa con el de dólares (US$ 500) para que
+valga en las dos direcciones.
 
 ## Objetivos
 
@@ -58,14 +59,12 @@ gratis, sin tope publicado.
 3. **El plan para que llegue al instante**, armado con el monto del campo:
    - Tramos: vender = US$ Itaú→Prex (tope 500) · cambio en Prex · $ Prex→Itaú;
      comprar = $ Itaú→Prex (tope 22.000) · cambio · US$ Prex→Itaú.
-   - **La ida** (lo que sale de Itaú) es la que obliga a partir: `n = ceil(monto / tope)` y **partes
+   - **Los dos tramos se parten** con el mismo tope ($ 22.000 / US$ 500 en Itaú y en Prex): `n = ceil(monto / tope)` y **partes
      iguales**, nunca «tope + resto», así ninguna carga a Prex queda por debajo de US$ 50 / $ 1.500 (con
      n ≥ 2 cada parte es mayor que medio tope). Montos enteros: las partes difieren a lo sumo en una unidad
      y ninguna pasa el tope.
-   - **La vuelta** (Prex→Itaú) también se muestra partida con el mismo tope, porque partida funciona
-     siempre, con una línea al lado: «Prex dice que a Itaú llega al instante y no publica un tope por
-     transferencia: si la app te deja mandar todo junto, es una sola». Partir de más cuesta minutos;
-     prometer una sola y que la app frene cuesta la confianza.
+   - **La vuelta** (Prex→Itaú) se parte igual: Prex tiene el mismo tope por transferencia instantánea
+     (dueño, 5/12/2026). Mismas reglas de partes iguales.
    - **Días, sólo en vender**: si los dólares que entran a Prex superan US$ 10.000, el plan se parte en días
      de hasta US$ 10.000 y lo dice; el cambio de cada día va a la pizarra de ese día y la página avisa que la
      cifra usa la de hoy. **En comprar no se parte por días** (el tope está escrito en dólares y no se sabe
@@ -75,7 +74,8 @@ gratis, sin tope publicado.
      de US$ 15.000: el aviso del mes N sale sólo en vender; en comprar, la misma frase de «no aclara».
    - **Tiempo estimado**: 1 minuto por transferencia, más 1 por el cambio, redondeado hacia arriba y rotulado
      «estimado» con el supuesto a la vista («contando el código por SMS»). La constante vive en `utils/`.
-   - **La otra opción**: la ida en una sola transferencia común (la vuelta ya es al instante). Llega hoy si
+   - **La otra opción**: la ida en una sola transferencia común desde Itaú (el corte de las 16 h tiene fuente
+     sólo para lo que sale de Itaú; para la vuelta desde Prex no hay horario publicado y se queda partida). Llega hoy si
      es día hábil y la hacés antes de las 16 h; si no, el próximo día hábil (con el día escrito: «el lunes
      7/12»). Sólo aparece cuando la ida pasa el tope de la instantánea.
 4. **Pasos y topes** siguen la dirección: los textos de los pasos 1–3 cambian moneda y monto; la tabla de
