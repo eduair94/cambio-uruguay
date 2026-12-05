@@ -73,8 +73,7 @@ MOBILE: Results first; persistent filters open a right-side drawer with fixed ac
             :aria-expanded="mobileFiltersOpen"
             data-testid="rental-mobile-filters-trigger"
             @click="openMobileFilters"
-            >{{ t('mobileFilters')
-            }}<span v-if="filterChips.length">{{ ` (${filterChips.length})` }}</span></VBtn
+            >{{ filtersLabel }}</VBtn
           >
           <VBtn
             variant="text"
@@ -344,7 +343,9 @@ MOBILE: Results first; persistent filters open a right-side drawer with fixed ac
                   :fit-key="mapFitKey"
                   cluster-tone="brand"
                   :cluster-radius="80"
-                  :zoom-position="mapFullscreen ? 'bottomleft' : 'topleft'"
+                  :zoom-position="
+                    mapFullscreen ? (smAndDown ? 'topright' : 'bottomleft') : 'topleft'
+                  "
                   height="100%"
                   :directions-label="t('open')"
                   @marker-click="selectMapProperty"
@@ -713,6 +714,13 @@ const route = useRoute()
 const router = useRouter()
 const { smAndDown } = useDisplay()
 const mobileFiltersOpen = ref(false)
+// Un solo texto: el contenido de un VBtn es una caja flexible y el espacio con que empieza un hijo
+// suyo no se dibuja (decía «Filtros(1)»).
+const filtersLabel = computed(() =>
+  filterChips.value.length
+    ? `${t('mobileFilters')} (${filterChips.value.length})`
+    : t('mobileFilters')
+)
 let filterActivator: HTMLElement | null = null
 let filterReturnScroll = 0
 let filtersApplied = false

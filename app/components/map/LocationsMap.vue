@@ -150,7 +150,7 @@ interface Props {
    */
   clusterRadius?: number
   /** Dónde va el control de zoom: abajo cuando la página pone su barra arriba del mapa. */
-  zoomPosition?: 'topleft' | 'bottomleft' | 'bottomright'
+  zoomPosition?: 'topleft' | 'topright' | 'bottomleft' | 'bottomright'
 }
 
 const props = withDefaults(defineProps<Props>(), {
@@ -920,6 +920,14 @@ watch(
 }
 .locations-map-overlay > :deep(*) {
   pointer-events: auto;
+}
+/* Zoom at the top right in full screen (a phone, where a sheet takes the bottom and a bar the top
+   left): under the exit button and on its axis, not behind it. */
+.locations-map-frame--fullscreen :deep(.leaflet-top.leaflet-right) {
+  top: calc(72px + env(safe-area-inset-top, 0px));
+}
+.locations-map-frame--fullscreen :deep(.leaflet-top.leaflet-right .leaflet-control-zoom) {
+  margin-right: 19px;
 }
 /*
  * The page's layer covers the frame and lets the map through wherever the page drew nothing. No

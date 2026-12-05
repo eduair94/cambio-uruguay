@@ -27,7 +27,7 @@
         :aria-expanded="filtersOpen"
         data-testid="rental-map-filters"
         @click="emit('filters', $event)"
-        >{{ t('mobileFilters') }}<span v-if="chips.length">{{ ` (${chips.length})` }}</span></VBtn
+        >{{ filtersLabel }}</VBtn
       >
       <!-- Cuántos avisos hay en el mapa. Con más de los que se dibujan, lo dice: «3.000 de
            39.334»; la frase entera va en el title y para el lector de pantalla. -->
@@ -108,6 +108,11 @@ const emit = defineEmits<{
   list: []
 }>()
 const { t } = useI18n({ useScope: 'local', messages: rentalMessages })
+// Un solo texto: el contenido de un VBtn es una caja flexible, y el espacio con que empieza un
+// hijo suyo no se dibuja («Filtros(1)»).
+const filtersLabel = computed(() =>
+  props.chips.length ? `${t('mobileFilters')} (${props.chips.length})` : t('mobileFilters')
+)
 /** Se dibujan menos avisos de los que hay con ubicación: la barra dice «3.000 de 39.334». */
 const partial = computed(() => !!props.located && props.located !== props.shown)
 </script>
