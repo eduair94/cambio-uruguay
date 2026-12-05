@@ -10,15 +10,34 @@ import { prepaintScript } from './helpers/prepaintScript'
 // El borde guarda UN HTML por URL, claro, y Vuetify pasa a oscuro recién después de hidratar: quien
 // eligió el tema oscuro veía la página entera destellar en blanco en cada carga (reporte del dueño,
 // 2026-12-05). Un script del <head> marca <html data-theme="dark" data-theme-pending> antes de
-// pintar y un estilo del plugin de Vuetify pinta las clases claras con la paleta oscura hasta que
+// pintar y cambia cada clase `v-theme--light` que inserta el parser por `v-theme--dark` (así valen
+// también las reglas del sitio atadas a la clase, como el fondo de la barra), hasta que
 // `useThemeMode().init()` cambia el tema de verdad.
 
 const SCRIPT = prepaintScript('PREPAINT_THEME_SCRIPT')
 const APP = join(__dirname, '..', '..')
 const read = (path: string): string => readFileSync(join(APP, path), 'utf8')
 
-function run(stored: string | null, osDark = false, storageThrows = false) {
+/** A fake element: just a class list. */
+function element(...classes: string[]) {
+  const set = new Set(classes)
+  return {
+    set,
+    classList: {
+      replace: (from: string, to: string) => set.delete(from) && (set.add(to), true),
+    },
+  }
+}
+
+/**
+ * Runs the script against a fake document. `parse(...)` inserts elements and fires the
+ * MutationObserver callback, the way the HTML parser does before the next paint.
+ */
+function page(stored: string | null, osDark = false, storageThrows = false) {
   const attrs: Record<string, string> = {}
+  const elements: Array<ReturnType<typeof element>> = []
+  let callback: (() => void) | undefined
+  let observing = false
   runInNewContext(SCRIPT, {
     window: {
       localStorage: {
@@ -32,11 +51,55 @@ function run(stored: string | null, osDark = false, storageThrows = false) {
       }),
     },
     document: {
-      documentElement: { setAttribute: (name: string, value: string) => (attrs[name] = value) },
+      documentElement: {
+        setAttribute: (name: string, value: string) => (attrs[name] = value),
+        hasAttribute: (name: string) => name in attrs,
+      },
+      // A live collection, like the real one.
+      getElementsByClassName: (name: string) =>
+        new Proxy([], {
+          get: (_, key) =>
+            Reflect.get(
+              elements.filter(e => e.set.has(name)),
+              key
+            ),
+          has: (_, key) =>
+            Reflect.has(
+              elements.filter(e => e.set.has(name)),
+              key
+            ),
+        }),
+    },
+    MutationObserver: class {
+      constructor(cb: () => void) {
+        callback = cb
+      }
+      observe() {
+        observing = true
+      }
+      disconnect() {
+        observing = false
+      }
     },
   })
-  return attrs
+  return {
+    attrs,
+    get observing() {
+      return observing
+    },
+    parse(...inserted: Array<ReturnType<typeof element>>) {
+      elements.push(...inserted)
+      if (observing) callback?.()
+    },
+    clearMark() {
+      Reflect.deleteProperty(attrs, THEME_PENDING_ATTR)
+      if (observing) callback?.()
+    },
+  }
 }
+
+const run = (stored: string | null, osDark = false, storageThrows = false) =>
+  page(stored, osDark, storageThrows).attrs
 
 describe('PREPAINT_THEME_SCRIPT', () => {
   it('marks a saved dark preference before the first paint', () => {
@@ -56,9 +119,34 @@ describe('PREPAINT_THEME_SCRIPT', () => {
     expect(run('dark', true, true)).toEqual({})
   })
 
+  it('swaps the light classes the parser inserts until init() removes the mark', () => {
+    const p = page('dark')
+    expect(p.observing).toBe(true)
+    const app = element('v-application', 'v-theme--light')
+    const bar = element('v-app-bar', 'v-theme--light')
+    const plain = element('cu-footer')
+    const forcedDark = element('v-toolbar', 'v-theme--dark')
+    p.parse(app, bar, plain, forcedDark)
+    expect([...app.set]).toEqual(['v-application', 'v-theme--dark'])
+    expect([...bar.set]).toEqual(['v-app-bar', 'v-theme--dark'])
+    expect([...plain.set]).toEqual(['cu-footer'])
+    expect([...forcedDark.set]).toEqual(['v-toolbar', 'v-theme--dark'])
+    // useThemeMode().init() removes the mark: Vuetify owns the classes from then on.
+    p.clearMark()
+    expect(p.observing).toBe(false)
+    const later = element('v-card', 'v-theme--light')
+    p.parse(later)
+    expect([...later.set]).toEqual(['v-card', 'v-theme--light'])
+  })
+
+  it('does not observe anything on a light page', () => {
+    expect(page('light').observing).toBe(false)
+    expect(page(null, true).observing).toBe(false)
+  })
+
   it('is small and never breaks the page', () => {
     // Inline in the <head> of EVERY page.
-    expect(SCRIPT.length).toBeLessThan(400)
+    expect(SCRIPT.length).toBeLessThan(700)
     expect(() => runInNewContext(SCRIPT, {})).not.toThrow()
     expect(() => runInNewContext(SCRIPT, { window: {} })).not.toThrow()
   })

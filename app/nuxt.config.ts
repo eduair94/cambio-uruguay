@@ -142,17 +142,28 @@ const PREPAINT_CONSENT_SCRIPT =
 // The saved theme (utils/theme.ts). The edge caches ONE light HTML per URL and Vuetify switches to
 // dark only after hydration, so a reader who chose dark saw the whole page flash white on every
 // load. Before the <body> is painted this reads localStorage `cu_theme` (`system` follows the OS)
-// and, when it resolves to dark, marks <html data-theme="dark" data-theme-pending>: critical.css
-// paints the body dark and the style the Vuetify plugin adds (darkPrepaintCss) paints Vuetify's
-// light classes with the dark palette until `useThemeMode().init()` switches for real and removes
-// the mark. A literal, like the scripts below; tests/unit/themePrepaint.test.ts runs this exact
-// string and checks the key and the attribute against utils/theme.ts.
+// and, when it resolves to dark, marks <html data-theme="dark" data-theme-pending> and swaps every
+// `v-theme--light` class the parser inserts for `v-theme--dark`: a MutationObserver callback runs
+// before the next paint, so the first frame already carries Vuetify's dark classes — and with them
+// the ~300 site rules keyed on `.v-theme--dark` (the app bar paints `#fff !important` under the
+// light class; re-aiming the palette alone left it white, 2026-12-05). Only explicit
+// `theme="dark"` props exist, so no element is meant to stay light. Vue does not patch classes on
+// hydration, and `useThemeMode().init()` switches Vuetify for real and removes the mark, which
+// disconnects the observer. critical.css paints the body dark and the Vuetify plugin's style
+// (darkPrepaintCss) covers `:root`. A literal, like the scripts below;
+// tests/unit/themePrepaint.test.ts runs this exact string and checks the key, the attribute and the
+// class swap against utils/theme.ts.
 const PREPAINT_THEME_SCRIPT =
   '(function(){try{var m=window.localStorage.getItem("cu_theme");' +
-  'if(m==="dark"||(m==="system"&&window.matchMedia&&' +
-  'window.matchMedia("(prefers-color-scheme: dark)").matches)){' +
-  'var e=document.documentElement;e.setAttribute("data-theme","dark");' +
-  'e.setAttribute("data-theme-pending","")}}catch(_){}})()'
+  'if(!(m==="dark"||(m==="system"&&window.matchMedia&&' +
+  'window.matchMedia("(prefers-color-scheme: dark)").matches)))return;' +
+  'var e=document.documentElement,c=document.getElementsByClassName("v-theme--light"),' +
+  'f=function(){for(var a=[].slice.call(c),i=0;i<a.length;i++)' +
+  'a[i].classList.replace("v-theme--light","v-theme--dark")},' +
+  'o=new MutationObserver(function(){if(!e.hasAttribute("data-theme-pending"))return o.disconnect();f()});' +
+  'e.setAttribute("data-theme","dark");e.setAttribute("data-theme-pending","");' +
+  'o.observe(e,{childList:true,subtree:true,attributes:true,' +
+  'attributeFilter:["class","data-theme-pending"]})}catch(_){}})()'
 
 // The A/B arms (utils/abTests.ts, docs/analytics/AB_TESTS.md). Same reason as the consent script:
 // the edge keeps ONE copy of the HTML per URL, so the server cannot split visitors. Before the
