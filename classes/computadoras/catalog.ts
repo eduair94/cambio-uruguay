@@ -5,7 +5,7 @@
 // recibe su valuación y sus comparables. La moneda deducida de Facebook necesita una referencia (lo
 // que valen sus piezas o sus iguales), así que también va después de la tabla.
 import { canonicalDepartment } from "../rentals/normalize";
-import { readCurrency } from "./currency";
+import { readCurrency } from "../facebook/currency";
 import { capBySeller, opportunityOf } from "./opportunity";
 import { cpuLacksGraphics, partIdentityOf, partsOf } from "./parts";
 import { readComputerSpecs, specCount } from "./specs";

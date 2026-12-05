@@ -208,6 +208,14 @@ menciona en la nota de cocina, sin cifra propia.
    de "sin esto la casa no funciona", y listó el calefón como 100 L, 50 L, 80 L. El orden es
    tier → categoría → tiene precio → rango de la variante, que es el tamaño que el registro ya
    declaraba.
+10. **Marketplace dice UYU aunque sea en dólares** (`classes/retail/fbCurrency.ts`, 5/12/2026, también
+    en movilidad). Medido ese día: las quince bicicletas "más baratas" eran tarjetas de Facebook a
+    "$ 150"–"$ 700", dos con "Dólares" en el título, y la banda de usados no las veía porque en una
+    categoría donde casi todo usado es de Marketplace esos precios SON la distribución. Con la regla de
+    computadoras (`classes/facebook/currency.ts`) contra la mediana de MercadoLibre de la misma
+    categoría: si el título dice dólares para ese monto, la tarjeta pasa a USD; si sólo cierra en
+    dólares sin decirlo, no se publica (y su fila guardada pasa a `suspect`, que nunca se sirve).
+    Una categoría con mediana de ML bajo US$ 150 nunca deduce nada: "$ 600" una olla es un precio real.
 
 ## Errores encontrados en producción y cómo se arreglaron (medido 16/9/2026)
 

@@ -45,6 +45,7 @@ import { recordPricewatch } from "./classes/pricewatch/record";
 import { harvestRetail } from "./classes/retail/harvest";
 import { retailStores } from "./classes/retail/stores";
 import { applyUnitGuard } from "./classes/retail/unitGuard";
+import { applyFacebookCurrency } from "./classes/retail/fbCurrency";
 
 /**
  * How much of the shared retail harvester one run may spend.
@@ -143,9 +144,17 @@ export async function main(): Promise<void> {
     if (run) run.note += `, descartada en ${drop.spec} por unidad`;
   }
 
+  // Marketplace says UYU unless the seller picks otherwise: a title that says dollars is dollars, and a
+  // price that only makes sense in dollars with nothing written is left out (classes/retail/fbCurrency.ts).
+  const fbCurrency = applyFacebookCurrency(guarded.listings, usdUyu);
+  if (fbCurrency.converted || fbCurrency.dropped)
+    console.log(
+      `[movilidad] moneda de Marketplace: ${fbCurrency.converted} en dólares por el título, ${fbCurrency.dropped} descartados por dudosos`
+    );
+
   // Same merge as equipar's hourly run: fresh listings always win, a snapshot row older than 36 h is
   // ignored, and MercadoLibre/Marketplace never come from the snapshot.
-  let listings = guarded.listings;
+  let listings = fbCurrency.listings;
   if (fast && storeSnapshot) {
     const merged = mergeStoreSnapshot(listings, storeSnapshot.listings, Date.now());
     console.log(
@@ -209,7 +218,7 @@ export async function main(): Promise<void> {
     } catch (error) {
       console.error("[movilidad] no se pudieron leer las fichas técnicas; las filas se guardan sin ellas", error);
     }
-    const saved = await saveMovilidadListings(rows, today);
+    const saved = await saveMovilidadListings(rows, today, fbCurrency.droppedIds);
     console.log(
       `[movilidad] avisos: ${saved.written} escritos, ${saved.pruned} podados, ${built.rejected} rechazados por la banda, ${built.suspect} sospechosos`
     );

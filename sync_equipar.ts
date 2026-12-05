@@ -39,6 +39,7 @@ import type { EquiparMeta } from "./classes/equipar/types";
 import { harvestRetail } from "./classes/retail/harvest";
 import { retailStores } from "./classes/retail/stores";
 import { applyUnitGuard } from "./classes/retail/unitGuard";
+import { applyFacebookCurrency } from "./classes/retail/fbCurrency";
 import { EQUIPAR_STORE_KEYS, EQUIPAR_STORE_QUERIES } from "./classes/equipar/budget";
 import { mergeStoreSnapshot } from "./classes/equipar/storeSnapshot";
 import { recordPricewatch } from "./classes/pricewatch/record";
@@ -138,11 +139,19 @@ async function main(): Promise<void> {
     if (run) run.note += `, descartada en ${drop.spec} por unidad`;
   }
 
+  // Marketplace says UYU unless the seller picks otherwise: a title that says dollars is dollars, and a
+  // price that only makes sense in dollars with nothing written is left out (classes/retail/fbCurrency.ts).
+  const fbCurrency = applyFacebookCurrency(guarded.listings, usdUyu);
+  if (fbCurrency.converted || fbCurrency.dropped)
+    console.log(
+      `[equipar] moneda de Marketplace: ${fbCurrency.converted} en dólares por el título, ${fbCurrency.dropped} descartados por dudosos`
+    );
+
   // The hourly run skips the Fenicio stores and searches 24 terms instead of 80, and each item is
   // replaced whole on save — so it completes the store side with the daily run's snapshot (fresh
   // listings win, rows older than 36 h are ignored, MercadoLibre and Marketplace never come from it).
   // The snapshot rows already passed the unit guard against the daily run's larger ML sample.
-  let listings = guarded.listings;
+  let listings = fbCurrency.listings;
   if (fast && storeSnapshot) {
     const merged = mergeStoreSnapshot(listings, storeSnapshot.listings, Date.now());
     console.log(
@@ -200,7 +209,7 @@ async function main(): Promise<void> {
       console.error("[equipar] no se pudieron leer las fichas técnicas; las filas se guardan sin ellas", error);
       rows = rows.map(withoutEmptyBrand);
     }
-    const saved = await saveEquiparListings(rows, today);
+    const saved = await saveEquiparListings(rows, today, fbCurrency.droppedIds);
     console.log(
       `[equipar] avisos: ${saved.written} escritos, ${saved.pruned} podados, ${built.rejected} rechazados por la banda, ${built.suspect} sospechosos`
     );
