@@ -37,6 +37,32 @@ los puntos del encuadre) es el paso siguiente: necesita un parámetro nuevo en `
 Pruebas: `tests/e2e/rentals.spec.ts` («full-screen map on a phone…» y «…on a desktop…») y
 `tests/unit/rentalsMap.test.ts`.
 
+### Medido en producción el mismo día: el encuadre y los chips
+
+Con el cambio publicado y datos reales (Montevideo, 2 dormitorios, hasta $ 35.000) aparecieron dos
+defectos que la prueba con dos puntos no podía mostrar:
+
+- **Tres avisos de 2.387 arruinaban el encuadre.** Dicen «Montevideo» y traen el pin en Salto,
+  Durazno y Treinta y Tres (mal puesto en el portal de origen). El mapa encuadraba sobre TODOS
+  los marcadores, así que mostraba el país entero con un solo grupo de 2.384 sobre la capital.
+  Ahora la página le pasa al mapa la caja de donde se busca (`fit-within`, de
+  `utils/uruguayBounds.ts`: el departamento elegido o el país, con ~2 km de aire) y el encuadre sale
+  sólo de los marcadores que caen adentro (`boundsWithin`, `utils/mapFit.ts`). Los de afuera se
+  siguen dibujando: no se esconden ni se corrigen, sólo no deciden la cámara. Si ninguno cae
+  adentro, encuadran todos, como antes. Las cajas son las de los límites administrativos de
+  OpenStreetMap; son cajas y no polígonos, así que sirven para «esto está lejísimos» y no para
+  decidir a qué departamento pertenece un punto.
+- **Un chip largo salía en dos renglones.** La regla global de chips los deja partir el texto;
+  «Presupuesto mensual máximo ($): 35.000» hacía crecer la barra sobre el mapa. El renglón de chips
+  de la barra lleva `text-no-wrap` (la salida que esa regla prevé) y se desliza.
+
+Queda para la cosecha (`classes/rentals`): rechazar una coordenada que cae fuera del departamento
+que el aviso declara, en vez de publicarla. Con eso los tres avisos saldrían del mapa en lugar de
+aparecer a 400 km.
+
+Pruebas: `tests/unit/mapFit.test.ts`, `tests/unit/rentalsMap.test.ts` («el mapa encuadra donde se
+busca») y `tests/e2e/rentals.spec.ts` («frames the map on the searched department…»).
+
 ## Vista rápida — 4 de diciembre de 2026
 
 Pedido del dueño: «replantear popup o desplegable para mostrar datos relevantes del alquiler, como

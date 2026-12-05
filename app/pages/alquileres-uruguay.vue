@@ -341,6 +341,7 @@ MOBILE: Results first; persistent filters open a right-side drawer with fixed ac
                   :radius-km="sedeCentro ? query.radioKm : 0"
                   :fit-to-markers="!referencePoint && !pickingPoint"
                   :fit-key="mapFitKey"
+                  :fit-within="mapFitBox"
                   cluster-tone="brand"
                   :cluster-radius="80"
                   :zoom-position="
@@ -666,6 +667,7 @@ import {
   type RentalFacetValue,
   type RentalsResponse,
 } from '~/utils/rentals'
+import { uruguayFitBox } from '~/utils/uruguayBounds'
 import {
   rentalQuickFilters,
   rentalQuickPatch,
@@ -1172,6 +1174,9 @@ const mapFitKey = computed(() => {
   const { department, neighborhood, neighborhoods, sinBarrios, sedes, radio } = mapParams.value
   return JSON.stringify([department, neighborhood, neighborhoods, sinBarrios, sedes, radio])
 })
+// Y dentro de qué caja: el departamento elegido o el país. Un aviso con el pin a 400 km de donde
+// dice estar se dibuja igual, pero no decide el encuadre.
+const mapFitBox = computed(() => uruguayFitBox(mapParams.value.department))
 const mapSummary = computed(() => {
   const map = mapData.value
   if (!map) return ''

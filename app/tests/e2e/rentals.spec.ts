@@ -1646,6 +1646,59 @@ test.describe('rental directory', () => {
     await expect(page.locator('.rental-search--sidebar')).toBeVisible()
   })
 
+  test('frames the map on the searched department and keeps the bar chips on one line', async ({
+    page,
+  }, info) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.setViewportSize({ width: 390, height: 844 })
+    await startFixtureSearch(page)
+    await mockMapPoints(page, [
+      mapFixturePoint(fixtureProperties[0], -34.9, -56.15),
+      mapFixturePoint(fixtureProperties[1], -34.9, -56.14),
+      // A «Montevideo» advert whose pin is in Salto: 3 of 2,387 in production on 2026-12-05.
+      mapFixturePoint(fixtureProperties[2], -31.39, -57.96),
+    ])
+    // The filters through the app's own router: a client navigation, answered by the fixture.
+    await page.evaluate(() =>
+      (
+        document.querySelector('#__nuxt') as unknown as {
+          __vue_app__: {
+            config: { globalProperties: { $router: { push(to: object): unknown } } }
+          }
+        }
+      ).__vue_app__.config.globalProperties.$router.push({
+        path: '/alquileres-uruguay',
+        query: { department: 'Montevideo', monthlyMax: '35000' },
+      })
+    )
+    await expect(page).toHaveURL(/department=Montevideo/)
+    await page.getByRole('button', { name: 'Mapa', exact: true }).click()
+
+    // Framed on Montevideo, its two adverts are far enough apart to carry their own price. Framed
+    // on every pin (Montevideo to Salto, 400 km) they were a single group over the capital.
+    await expect(page.locator('.casa-pin[title="Cordón"]')).toBeVisible()
+    await expect(page.locator('.casa-pin[title="Malvín"]')).toBeVisible()
+    await expect(page.locator('.marker-cluster')).toHaveCount(0)
+    expect(mapRequests.get(page)!.at(-1)!.searchParams.get('department')).toBe('Montevideo')
+
+    await page.getByRole('button', { name: 'Ver el mapa en pantalla completa' }).click()
+    await expect(page.locator('.locations-map-frame')).toHaveClass(
+      /locations-map-frame--fullscreen/
+    )
+    // A long filter stays on one line and the row slides: wrapped, the bar grew over the map.
+    const bar = page.getByTestId('rental-map-bar')
+    const budget = bar.locator('.v-chip', { hasText: 'Presupuesto mensual máximo' })
+    await expect(budget).toBeVisible()
+    expect((await budget.boundingBox())!.height).toBeLessThan(40)
+    expect(
+      await bar
+        .locator('.rental-map-bar__chips')
+        .evaluate(row => row.scrollWidth > row.clientWidth)
+    ).toBe(true)
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390)
+    await page.screenshot({ path: info.outputPath('mapa-completa-chips-390.png') })
+  })
+
   test('opens the filters full screen on a phone and as the end-side drawer on a tablet', async ({
     page,
   }) => {
