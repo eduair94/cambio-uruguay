@@ -253,6 +253,12 @@ async function expectInsideViewport(locator: Locator, page: Page) {
     .toBe(true)
 }
 
+/** [x, y, width, height] rounded to the pixel, or null while the element has no box. */
+async function roundedBox(locator: Locator) {
+  const box = await locator.boundingBox()
+  return box && [box.x, box.y, box.width, box.height].map(value => Math.round(value))
+}
+
 async function expectSelectedMarkerClear(page: Page, marker: Locator, panel: Locator) {
   await expect(marker).toHaveClass(/casa-pin--selected/)
   await expect
@@ -1341,12 +1347,14 @@ test.describe('rental directory', () => {
       await expect(budget).toBeFocused()
       await expect(dialog).toHaveAttribute('role', 'dialog')
       await expect(dialog).toHaveAttribute('aria-modal', 'true')
+      // Under 600 px the filters take the whole screen (DESIGN.md, Dialogs; 0 of 15 portals use a
+      // side drawer on a phone): no strip of page beside them.
       const drawer = dialog.locator('.rental-search--dialog')
       const drawerBounds = await drawer.boundingBox()
       expect(drawerBounds).not.toBeNull()
-      expect(drawerBounds!.x).toBeGreaterThanOrEqual(23)
-      expect(drawerBounds!.width).toBeLessThan(width)
-      expect(drawerBounds!.x + drawerBounds!.width).toBeCloseTo(width, 0)
+      expect(drawerBounds!.x).toBeCloseTo(0, 0)
+      expect(drawerBounds!.width).toBeCloseTo(width, 0)
+      expect(drawerBounds!.height).toBeCloseTo(740, 0)
       await expect
         .poll(() => dialog.evaluate(element => element.contains(document.activeElement)))
         .toBe(true)
@@ -1484,6 +1492,36 @@ test.describe('rental directory', () => {
     expect(page.url()).toBe(initialUrl)
     await openMobileFilters(page)
     await expect(budget).toHaveValue('')
+    await page.keyboard.press('Escape')
+    await expect(dialog).not.toBeVisible()
+  })
+
+  test('opens the filters full screen on a phone and as the end-side drawer on a tablet', async ({
+    page,
+  }) => {
+    // Reduced motion: measured mid-transition the sheet would still be below the fold.
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.setViewportSize({ width: 390, height: 844 })
+    await startFixtureSearch(page)
+    const dialog = await openMobileFilters(page)
+    const panel = dialog.locator('.rental-search--dialog')
+    await expect(dialog).toHaveClass(/\bcu-filter-drawer\b/)
+    await expect(dialog).toHaveClass(/\brental-filters-drawer\b/)
+    await expect(dialog).toHaveClass(/\bv-dialog--fullscreen\b/)
+    await expect.poll(() => roundedBox(panel)).toEqual([0, 0, 390, 844])
+
+    // Turning the phone past 600 px with the filters open: they become the drawer, still open.
+    await page.setViewportSize({ width: 768, height: 1024 })
+    await expect(dialog).toBeVisible()
+    await expect(dialog).not.toHaveClass(/\bv-dialog--fullscreen\b/)
+    await expect.poll(() => roundedBox(panel)).toEqual([768 - 420, 0, 420, 1024])
+    await page.keyboard.press('Escape')
+    await expect(dialog).not.toBeVisible()
+
+    // Opened at tablet width from the start, the same drawer.
+    await openMobileFilters(page)
+    await expect(dialog).not.toHaveClass(/\bv-dialog--fullscreen\b/)
+    await expect.poll(() => roundedBox(panel)).toEqual([768 - 420, 0, 420, 1024])
     await page.keyboard.press('Escape')
     await expect(dialog).not.toBeVisible()
   })

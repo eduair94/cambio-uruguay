@@ -182,7 +182,6 @@ const advancedPanelsProps = computed(() =>
     : {}
 )
 const advancedPanelProps = computed(() => (props.mobile ? { value: 'advanced', eager: true } : {}))
-const viewport = ref<{ height: number; top: number } | null>(null)
 const field = { variant: 'outlined' as const, density: 'comfortable' as const, hideDetails: true }
 const departmentItems = computed(() =>
   [
@@ -224,41 +223,20 @@ const advancedSummary = computed(() =>
     .filter(Boolean)
     .join(' · ')
 )
+// Pantalla completa en el teléfono, cajón de fin de línea en la tablet: la forma, la transición y
+// el arreglo del teclado son los de todos los directorios (composables/useFilterDrawer.ts).
+const { drawerProps } = useFilterDrawer(() => props.mobile && props.open)
 const dialogProps = computed(() =>
   props.mobile
     ? {
+        ...drawerProps.value,
         modelValue: props.open,
         id: 'opportunity-filter-dialog',
-        class: 'opportunity-filter-drawer',
-        transition: 'opportunity-drawer-transition',
+        class: [drawerProps.value.class, 'opportunity-filter-drawer'],
         'aria-labelledby': 'opportunity-filters-title',
-        contentProps: {
-          style: {
-            width: 'min(420px, calc(100vw - 16px))',
-            maxWidth: 'calc(100vw - 16px)',
-            height: viewport.value ? `${viewport.value.height}px` : '100dvh',
-            maxHeight: '100%',
-            top: `${viewport.value?.top ?? 0}px`,
-            right: 0,
-            left: 'auto',
-            margin: 0,
-            overflow: 'hidden',
-          },
-        },
       }
     : {}
 )
-function syncViewport() {
-  viewport.value = {
-    height: window.visualViewport?.height ?? window.innerHeight,
-    top: window.visualViewport?.offsetTop ?? 0,
-  }
-}
-function stopViewport() {
-  window.visualViewport?.removeEventListener('resize', syncViewport)
-  window.visualViewport?.removeEventListener('scroll', syncViewport)
-  window.removeEventListener('resize', syncViewport)
-}
 watch(
   () => [props.query, props.open],
   () => {
@@ -273,22 +251,6 @@ watch(
   () => draft.value.department,
   value => emit('department', value)
 )
-watch(
-  () => props.open,
-  open => {
-    if (!import.meta.client) return
-    stopViewport()
-    if (open) {
-      syncViewport()
-      window.visualViewport?.addEventListener('resize', syncViewport)
-      window.visualViewport?.addEventListener('scroll', syncViewport)
-      window.addEventListener('resize', syncViewport)
-    }
-  }
-)
-onBeforeUnmount(() => {
-  if (import.meta.client) stopViewport()
-})
 function submit(event?: Event) {
   const form = event?.currentTarget as HTMLFormElement | null
   const amount =
@@ -422,20 +384,5 @@ footer :deep(.v-btn) {
 }
 .opportunity-filters :deep(.v-field-label:not(.v-field-label--floating)) {
   font-size: 14px;
-}
-</style>
-<style>
-.opportunity-filter-drawer > .v-overlay__content.opportunity-drawer-transition-enter-active,
-.opportunity-filter-drawer > .v-overlay__content.opportunity-drawer-transition-leave-active {
-  transition: transform 220ms cubic-bezier(0.16, 1, 0.3, 1);
-}
-.opportunity-filter-drawer > .v-overlay__content.opportunity-drawer-transition-enter-from,
-.opportunity-filter-drawer > .v-overlay__content.opportunity-drawer-transition-leave-to {
-  transform: translateX(100%);
-}
-@media (prefers-reduced-motion: reduce) {
-  .opportunity-filter-drawer > .v-overlay__content {
-    transition: none !important;
-  }
 }
 </style>

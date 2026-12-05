@@ -935,6 +935,18 @@ split (`rentalTight`): «$ 541/m²» breaks only between facts.
   entry; a popup inside another one (zones inside filters, «Comparar» inside saved items) is one
   more Back. Small anchored menus (VMenu, VSelect, ⋮, recent searches) do not use it.
   `app/tests/unit/overlayHistoryAdoption.test.ts` keeps the list.
+- **Filters: a column on desktop, an end-side drawer on a tablet, full screen on a phone.** From
+  960px the filters are the directory's column. From 600 to 959px they open as a 420px drawer
+  from the end of the line (the right; the left in the right-to-left languages). Under 600px they
+  take the whole screen (Vuetify `fullscreen`, height of the visual viewport so the soft keyboard
+  never hides «Aplicar») and rise from the bottom in 240ms on the site's ease-out curve, with no
+  motion under `prefers-reduced-motion`. Measured on 4/12/2026 at 390px: 0 of 15 portals (Airbnb,
+  Booking, Zillow, Redfin, Idealista, ImmoScout24, QuintoAndar, ZonaProp, Argenprop, InfoCasas,
+  Mercado Libre…) use a side drawer on a phone; 13 use full screen or a sheet from the bottom. One
+  implementation: `app/composables/useFilterDrawer.ts` (shape, transition, visual viewport) and
+  `.cu-filter-drawer` in `app/assets/css/dialogs.css`; `app/tests/unit/filterDrawer.test.ts` keeps
+  every filter panel on it (rentals, the shared directory panel, sales, property opportunities and
+  the rental budget), so none can grow its own copy again.
 
 **The Quick View** (`app/components/directory/QuickView.vue`, shared by cars and rentals) shows
 one listing over its list: full screen with a fixed foot on a phone, a 960px two-column dialog

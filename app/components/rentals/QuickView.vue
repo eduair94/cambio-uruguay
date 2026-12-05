@@ -39,7 +39,7 @@
     :external-href="model.external?.href"
     :external-label="model.external?.label"
     external-rel="noopener noreferrer nofollow"
-    compact-external="icon"
+    external-icon="always"
     :position="offset + shownIndex + 1"
     :total="total"
     :has-prev="shownIndex > 0"

@@ -31,7 +31,7 @@ normalmente desde el celular. La interfaz conserva el sistema visual de Cambio U
 La URL representa los filtros confirmados. Atrás/Adelante y las búsquedas guardadas deben restaurar
 la misma selección. Limpiar también vacía un borrador que nunca se envió.
 
-En móvil, el acceso a filtros permanece visible bajo la cabecera al recorrer resultados. El diálogo usa un panel lateral derecho y mantiene Cerrar, Limpiar y Aplicar fuera de su área desplazable. Cancelar descarta el
+En móvil, el acceso a filtros permanece visible bajo la cabecera al recorrer resultados. El diálogo ocupa la pantalla entera y sube desde abajo en el teléfono (< 600 px) y es un cajón de 420 px desde el fin de línea en la tablet (600–959 px; 0 de 15 portales medidos el 4/12/2026 usan cajón lateral en el teléfono), y mantiene Cerrar, Limpiar y Aplicar fuera de su área desplazable. Cancelar descarta el
 borrador y conserva la posición; Aplicar confirma la búsqueda y enfoca los resultados. Respetar
 el viewport visible y las áreas seguras, con objetivos táctiles de 48 px y texto de campos de 16 px.
 

@@ -120,6 +120,17 @@ async function setup(name: 'sales' | 'opportunities' | 'budget', mobile = true) 
     useRouter: () => ({ push }),
     useLocalePath: () => (path: string) => path,
     useAgencySelection: () => vue.ref(''),
+    // La forma del popup (composables/useFilterDrawer.ts) tiene su propia prueba; acá alcanza con
+    // que el panel reciba algo con esa forma.
+    useFilterDrawer: () => ({
+      sheet: vue.ref(mobile),
+      drawerProps: vue.computed(() => ({
+        class: 'cu-filter-drawer',
+        fullscreen: mobile,
+        transition: 'cu-filter-drawer-sheet',
+        contentProps: { style: {} },
+      })),
+    }),
     // El scroll infinito del listado (composables/useInfiniteFeed.ts) no es lo que se prueba acá.
     useInfiniteFeed: () => vue.reactive({ active: false, items: [] }),
     useRentalAvailability: () => ({

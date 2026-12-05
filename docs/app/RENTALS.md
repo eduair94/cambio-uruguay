@@ -1516,7 +1516,9 @@ se muestran hasta veinticuatro por ficha. La descripción pública se limita a 2
 la evidencia privada de identidad conserva hasta 8.000. Los listados y las cohortes de comparación
 siguen usando proyecciones compactas: los detalles se cargan al abrir una ficha o un punto del mapa.
 
-Los filtros móviles abren un panel lateral derecho, con encabezado y acciones fijas, desplazamiento
+Los filtros móviles ocupan la pantalla entera y suben desde abajo en el teléfono (< 600 px) y abren
+un cajón lateral de 420 px desde el fin de línea en la tablet (600–959 px; desde el 4/12/2026, con
+el panel de los directorios: `composables/useFilterDrawer.ts`), con encabezado y acciones fijas, desplazamiento
 interno y cierre que descarta cambios sin aplicar. El acceso permanece disponible desde resultados
 profundos, sin volver al comienzo de la página. Se conserva el panel lateral de escritorio.
 
