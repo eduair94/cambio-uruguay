@@ -142,7 +142,9 @@ describe('components/computadoras: la tarjeta, los filtros y el desglose', () =>
   })
 
   it('la tarjeta resume la valuación por el único camino que no inventa totales', () => {
-    expect(cardSrc).toContain('computerValuationSummary(valuation)')
+    // La misma cuenta la usa la vista rápida (utils/computerQuickView.ts): vive en utils.
+    expect(cardSrc).toContain('computerValuationLines(props.computer)')
+    expect(read('utils/computadoras.ts')).toContain('computerValuationSummary(valuation)')
   })
 
   it('una API vieja sin los campos nuevos no rompe la tarjeta ni el panel', () => {

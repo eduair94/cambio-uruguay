@@ -7,7 +7,7 @@
 <template>
   <li class="listing-row">
     <span v-if="$slots.start" class="listing-row__start"><slot name="start" /></span>
-    <component :is="to ? NuxtLink : 'div'" :to="to" class="listing-row__main" @click="emit('open')">
+    <component :is="tag" v-bind="link" class="listing-row__main" @click="emit('open')">
       <img
         v-if="picture"
         :src="picture"
@@ -36,7 +36,7 @@ import type { RouteLocationRaw } from 'vue-router'
 
 const NuxtLink = resolveComponent('NuxtLink')
 
-withDefaults(
+const props = withDefaults(
   defineProps<{
     title: string
     /** Ya escrito: «US$ 11.990». */
@@ -48,10 +48,21 @@ withDefaults(
     icon?: string
     /** Con destino, la foto y el texto llevan al aviso. */
     to?: RouteLocationRaw
+    /** El aviso original, en otro sitio (un catálogo sin ficha propia): abre en otra pestaña. */
+    href?: string | null
   }>(),
-  { price: '', meta: '', picture: null, icon: 'mdi-image-outline', to: undefined }
+  { price: '', meta: '', picture: null, icon: 'mdi-image-outline', to: undefined, href: null }
 )
 const emit = defineEmits<{ open: [] }>()
+
+const tag = computed(() => (props.href ? 'a' : props.to ? NuxtLink : 'div'))
+const link = computed(() =>
+  props.href
+    ? { href: props.href, target: '_blank', rel: 'nofollow noopener' }
+    : props.to
+      ? { to: props.to }
+      : {}
+)
 </script>
 
 <style scoped>

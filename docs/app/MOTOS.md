@@ -175,6 +175,12 @@ cómo cambió su precio, cómo está contra la misma moto (modelo+año y modelo)
 ficha por MODELO sigue en `/motos-usadas-uruguay/<slug>`. Hay comparador de hasta cuatro avisos en
 `/motos-usadas-uruguay/comparar`.
 
+## Vista rápida y modo repaso (5/12/2026)
+
+Tocar la foto de una tarjeta abre la vista rápida común: galería, precio, lo que el vendedor declara
+arriba y los datos con nombre (`utils/motoQuickView.ts`). Con Ocultar, Guardar y la vista de cartas;
+lo guardado se compara en `/motos-usadas-uruguay/comparar`. Ver `docs/app/MODO_REPASO.md`.
+
 ## Quién lo lee
 
 - `/motos-usadas-uruguay`, la ficha por modelo, la ficha por aviso y el comparador.

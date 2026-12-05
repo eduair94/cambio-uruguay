@@ -483,7 +483,7 @@ MOBILE: Results first; persistent filters open a right-side drawer with fixed ac
             v-model:index="quickIndex"
             :properties="visibleItems"
             :photo="quickPhoto"
-            :offset="feedOffset"
+            :offset="feed.offset"
             :total="quickTotal"
             :usd-uyu="usdUyu"
             :now="listedNow"
@@ -1501,9 +1501,6 @@ const { hidden, visible: visibleItems, total: quickTotal, index: quickIndex } = 
 const quickViewUsed = ref(false)
 /** La foto del carrusel que se tocó: la vista rápida abre ahí, y no en la primera. */
 const quickPhoto = ref(0)
-const feedOffset = computed(
-  () => ((feed.active ? feed.windowStart : query.value.page) - 1) * (data.value?.perPage || 24)
-)
 function openQuickView(key: string, photo = 0) {
   if (!review.isVisible(key)) return
   quickPhoto.value = photo

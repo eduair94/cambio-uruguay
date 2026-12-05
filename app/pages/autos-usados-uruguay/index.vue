@@ -23,16 +23,11 @@
       <div class="cars-header-actions">
         <CarsCompareLink />
         <!-- Los autos guardados desde la vista rápida (modo repaso, docs/app/MODO_REPASO.md). -->
-        <VBtn
-          v-if="carSaved.items.value.length"
-          variant="outlined"
-          size="small"
-          prepend-icon="mdi-heart-outline"
+        <DirectorySavedButton
+          :count="review.savedCount.value"
           class="cars-saved-link"
-          data-testid="cars-saved-open"
-          @click="showSaved = true"
-          >Guardados ({{ carSaved.items.value.length }})</VBtn
-        >
+          @click="review.savedOpen.value = true"
+        />
       </div>
     </header>
 
@@ -167,9 +162,9 @@
 
         <DirectoryHiddenNotice
           v-if="data?.items.length"
-          :items="hidden.items.value"
-          @restore="hidden.remove"
-          @restore-all="hidden.clear"
+          :items="review.hidden.items.value"
+          @restore="review.hidden.remove"
+          @restore-all="review.hidden.clear"
         />
         <div
           v-if="data?.items.length"
@@ -182,14 +177,14 @@
           <!-- Un aviso oculto deja un elemento vacío: la ventana del scroll cuenta uno por aviso. -->
           <template v-for="(car, index) in feed.items" :key="car.key">
             <FeedAd :index="index" :feed="feed" />
-            <div v-if="hidden.has(car.key)" class="d-none" aria-hidden="true" />
+            <div v-if="review.hidden.has(car.key)" class="d-none" aria-hidden="true" />
             <CarsListingCard
               v-else
               :car="car"
               :costs="costs"
               quick-view
               adjust-costs
-              @quick-view="openQuickView(car.key)"
+              @quick-view="review.open(car.key)"
               @use-costs="applyCosts"
             />
           </template>
@@ -213,27 +208,19 @@
 
     <!-- Se descarga recién la primera vez que alguien toca una foto. -->
     <LazyCarsQuickView
-      v-if="quickViewUsed"
-      v-model:index="quickIndex"
-      :cars="visibleItems"
-      :offset="feedOffset"
+      v-if="review.used.value"
+      :review="review"
+      :offset="feed.offset"
       :costs="costs"
-      :total="quickTotal"
-      :is-saved="carSaved.has"
-      :saved-count="carSaved.items.value.length"
-      :last-action="review.lastAction.value"
-      :ended="review.ended.value"
       @use-costs="applyCosts"
-      @save="review.save"
-      @hide="review.hide"
-      @undo="review.undoLast"
-      @show-saved="showSavedFromQuickView"
     />
-    <CarsSavedPanel
-      v-model:open="showSaved"
-      :items="carSaved.items.value"
-      @remove="carSaved.remove"
-      @restore="carSaved.restore"
+    <DirectorySavedPanel
+      v-if="review.marks"
+      v-model:open="review.savedOpen.value"
+      :marks="review.marks"
+      :item-to="carPath"
+      icon="mdi-car-outline"
+      :compare="carCompare"
     />
 
     <CarsDirectoryMarket
@@ -340,11 +327,13 @@ import {
   carsDirectoryLead,
   carsDirectorySummary,
 } from '~/utils/carsDirectorySummary'
+import { CAR_COMPARISON_LIMIT, carComparisonLocation } from '~/utils/carComparison'
 import { CAR_SELL_PATH, CAR_VALUATION_PATH } from '~/utils/carsValuation'
 import {
   CARS_PATH,
   carCostsShapeList,
   carMarketPath,
+  carPath,
   carsCostPreference,
   carsFiltered,
   carsFilterChips,
@@ -362,7 +351,6 @@ import {
 import { carInsuranceFuelClaim, type CarCostPreference } from '~/utils/carOwnership'
 import type { PublicCarListing } from '~/utils/carsPublic'
 import { trackFilterChanges } from '~/utils/directoryFilterTracking'
-import { LISTING_SAVED_LIMITS, LISTING_SAVED_PREFIX } from '~/utils/listingMarks'
 
 // Directorio: filtros + grilla con el ancho del marco (layouts/default.vue, `.container_custom--wide`).
 definePageMeta({ wide: true })
@@ -522,62 +510,24 @@ watch(
  * (docs/app/MODO_REPASO.md) ocultar un aviso achica la lista, y la misma posición pasaría a ser
  * otro aviso sin avisar.
  */
-const carSaved = useListingMarks(LISTING_SAVED_PREFIX + 'autos', LISTING_SAVED_LIMITS)
-const showSaved = ref(false)
-const quickKey = ref<string | null>(null)
-const review = useListingReview<PublicCarListing>({
+const review = useDirectoryReview<PublicCarListing>({
   feed: 'autos',
   all: () => feed.items,
   total: () => data.value?.total,
   keyOf: car => car.key,
-  current: quickKey,
-  snapshot: carSnapshot,
-  isSaved: carSaved.has,
-  setSaved: (car, value) => {
-    if (value) carSaved.add(carSnapshot(car))
-    else carSaved.remove(car.key)
-    return true
-  },
-})
-const { hidden, visible: visibleItems, total: quickTotal, index: quickIndex } = review
-function carSnapshot(car: PublicCarListing) {
-  return {
+  snapshot: car => ({
     key: car.key,
     title: car.title,
     price: formatCarPrice(car),
     picture: car.picture || null,
     meta: [String(car.year), formatCarKm(car.km)].filter(Boolean).join(' · '),
-  }
-}
-const quickViewUsed = ref(false)
-const feedOffset = computed(
-  () => ((feed.active ? feed.windowStart : query.value.page) - 1) * (data.value?.perPage ?? 24)
-)
-function openQuickView(key: string) {
-  if (!review.isVisible(key)) return
-  quickViewUsed.value = true
-  quickKey.value = key
-  track('quick_view', { feed: 'autos' })
-}
-// Al cerrar, la lista queda parada en el último aviso que se miró, no en el primero.
-watch(quickKey, (next, key) => {
-  if (next !== null || !key) return
-  nextTick(() =>
-    document
-      .querySelector(`[data-car-key="${CSS.escape(key)}"]`)
-      ?.scrollIntoView({ block: 'nearest' })
-  )
+  }),
+  cardAttribute: 'data-car-key',
+  // Otra búsqueda es otra lista.
+  resetOn: query,
 })
-// Otra búsqueda es otra lista.
-watch(query, () => {
-  quickKey.value = null
-})
-
-/** Desde la vista rápida: se cierra y se abre la lista de guardados, con su comparación. */
-function showSavedFromQuickView() {
-  quickKey.value = null
-  showSaved.value = true
-}
+/** Los guardados se comparan en /autos-usados-uruguay/comparar, de a tres. */
+const carCompare = { limit: CAR_COMPARISON_LIMIT, location: carComparisonLocation }
 
 const sourceLine = computed(() =>
   (data.value?.coverage.sources ?? [])

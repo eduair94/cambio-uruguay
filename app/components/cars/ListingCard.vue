@@ -1,42 +1,36 @@
 <template>
   <article class="car-card" :class="{ 'car-card--row': row }" :data-car-key="car.key">
-    <!--
-      Con `quickView`, tocar la foto abre la vista rápida (galería y datos, comp aprobado el
-      2026-12-02) y el título sigue llevando a la ficha. El enlace a la ficha queda en el href: un
-      clic con Ctrl o el botón del medio, y los buscadores, van a la ficha como siempre.
-    -->
-    <NuxtLink v-slot="{ href }" :to="localePath(carPath(car.key))" custom>
-      <a
-        :href="href"
-        class="car-card__photo"
-        :aria-label="quickView ? `Fotos y datos de ${car.title}` : car.title"
-        :aria-haspopup="quickView ? 'dialog' : undefined"
-        data-testid="car-card-photo"
-        @click="onPhotoClick($event, href)"
+    <!-- Con `quickView`, tocar la foto abre la vista rápida (comp aprobado el 2026-12-02). -->
+    <DirectoryCardPhoto
+      :to="localePath(carPath(car.key))"
+      :title="car.title"
+      :quick-view="quickView"
+      class="car-card__photo"
+      data-testid="car-card-photo"
+      @quick-view="emit('quick-view')"
+    >
+      <img
+        v-if="car.picture && !failed"
+        class="cu-cover"
+        :src="car.picture"
+        :alt="car.title"
+        loading="lazy"
+        width="360"
+        height="240"
+        referrerpolicy="no-referrer"
+        @error="failed = true"
+      />
+      <span v-else class="car-card__nophoto"><VIcon icon="mdi-car-outline" size="40" /></span>
+      <span
+        v-if="(car.pictureCount ?? 0) > 1"
+        class="car-card__count"
+        :aria-label="`${car.pictureCount} fotos`"
       >
-        <img
-          v-if="car.picture && !failed"
-          class="cu-cover"
-          :src="car.picture"
-          :alt="car.title"
-          loading="lazy"
-          width="360"
-          height="240"
-          referrerpolicy="no-referrer"
-          @error="failed = true"
-        />
-        <span v-else class="car-card__nophoto"><VIcon icon="mdi-car-outline" size="40" /></span>
-        <span
-          v-if="(car.pictureCount ?? 0) > 1"
-          class="car-card__count"
-          :aria-label="`${car.pictureCount} fotos`"
-        >
-          <VIcon icon="mdi-image-multiple-outline" size="14" aria-hidden="true" />{{
-            car.pictureCount
-          }}
-        </span>
-      </a>
-    </NuxtLink>
+        <VIcon icon="mdi-image-multiple-outline" size="14" aria-hidden="true" />{{
+          car.pictureCount
+        }}
+      </span>
+    </DirectoryCardPhoto>
     <div class="car-card__body">
       <!-- `lead`: el dato que manda en esa lista; ocupa el lugar de la etiqueta «N % bajo la mediana». -->
       <slot name="lead" />
@@ -161,16 +155,6 @@ const props = withDefaults(
   { quickView: false, costs: () => CAR_COST_DEFAULT, adjustCosts: false, row: false }
 )
 const emit = defineEmits<{ 'quick-view': []; 'use-costs': [preference: CarCostPreference] }>()
-const router = useRouter()
-
-/** Un toque común abre la vista rápida; Ctrl, Shift, Cmd o el botón del medio, la ficha. */
-function onPhotoClick(event: MouseEvent, href: string) {
-  if (event.defaultPrevented || event.button !== 0) return
-  if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
-  event.preventDefault()
-  if (props.quickView) emit('quick-view')
-  else void router.push(href)
-}
 const listedNote = computed(() => carListedPriceNote(props.car))
 const safetyLine = computed(() => safetyCardLine(props.car.safety))
 // km/L o L/100 km, lo que la persona eligió en la vista rápida o en la ficha.

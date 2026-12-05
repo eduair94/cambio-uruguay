@@ -23,6 +23,12 @@ productos que te cambian la vida): `harvestRetail`, `buildEquiparListings`, `app
 régimen `commodity` y la variante de cada una es el motor (nafta, batería, eléctrica, manual; giro
 cero en tractores), así las bandas del resumen nunca mezclan una cortadora a nafta con una eléctrica.
 
+## Vista rápida y modo repaso (5/12/2026)
+
+Tocar la foto abre la vista rápida común (`utils/cortacespedQuickView.ts`). Como el directorio no
+tiene ficha propia, su botón principal es el aviso original, y cada guardado lleva ahí (`href` de
+la marca, en otra pestaña con `nofollow`). Ver `docs/app/MODO_REPASO.md`.
+
 ## Fuentes
 
 Medido en el dry-run del 4/12/2026 desde el VPS (1.094 publicables de 1.266 leídos, 12 min):

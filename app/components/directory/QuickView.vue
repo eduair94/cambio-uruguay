@@ -383,7 +383,9 @@
              1280 px, 5/12/2026). El ícono es el mismo que lleva la tarjeta de la lista. -->
         <VBtn
           v-if="
-            externalHref && (externalIcon === 'always' || (compact && externalIcon === 'compact'))
+            externalHref &&
+            detailTo &&
+            (externalIcon === 'always' || (compact && externalIcon === 'compact'))
           "
           :href="externalHref"
           target="_blank"
@@ -401,14 +403,18 @@
           :href="externalHref"
           target="_blank"
           :rel="externalRel"
-          variant="outlined"
+          :variant="detailTo ? 'outlined' : 'flat'"
+          :color="detailTo ? undefined : 'primary'"
           append-icon="mdi-open-in-new"
           data-testid="quick-view-external"
         >
           <!-- En el celular el botón es de medio ancho: «Ver en Facebook Marketplace» ocupaba tres renglones. -->
           {{ compact ? t('original') : externalLabel }}
         </VBtn>
+        <!-- Sin ficha propia (un catálogo que sólo enlaza al origen), el aviso original es el
+             botón principal. -->
         <VBtn
+          v-if="detailTo"
           :to="detailTo"
           color="primary"
           data-testid="quick-view-detail"
@@ -447,7 +453,8 @@ const props = withDefaults(
     compare?: string | null
     notices?: readonly QuickViewNotice[]
     facts: readonly QuickViewFact[]
-    detailTo: string
+    /** La ficha propia; null en un catálogo que sólo enlaza al aviso original. */
+    detailTo?: string | null
     externalHref?: string | null
     externalLabel?: string
     /** El enlace al aviso original va sólo como ícono (44 px): nunca, en el celular o siempre. */
@@ -509,6 +516,7 @@ const props = withDefaults(
     priceNote: null,
     compare: null,
     notices: () => [],
+    detailTo: null,
     externalHref: null,
     externalLabel: '',
     externalIcon: 'never',
