@@ -194,7 +194,7 @@
           {{ plan.minutes }} minutos
         </p>
         <p class="ip-fine mb-0">
-          Estimado: un minuto por transferencia, contando el código por SMS.
+          Estimado: un minuto por transferencia, contando el código por SMS, y uno por cada cambio.
           <template v-if="plan.days.length > 1">
             Prex no admite cargar más de US$ 10.000 por día, así que va en
             {{ plan.days.length }} días; el cambio de cada día va a la pizarra de ese día y la cifra
@@ -209,12 +209,18 @@
           class="mt-4"
           :text="plan.pesosLoadNotice"
         />
-        <p v-if="plan.outboundOverCap" class="ip-fine mt-4 mb-0">
-          ¿No querés partirla? Mandá la ida en una sola transferencia común desde Itaú:
-          {{ arrivalText }}. Mientras tanto la pizarra se puede mover.
+        <p v-if="plan.commonOffer" class="ip-fine mt-4 mb-0">
+          ¿No querés partirla? Mandá
+          {{ plan.commonOffer === 'perDay' ? 'la ida de cada día' : 'la ida' }} en una sola
+          transferencia común desde Itaú: {{ arrivalText }}. Mientras tanto la pizarra se puede
+          mover.
         </p>
       </VCard>
     </section>
+    <p v-else-if="planTooLarge" class="ip-fine ip-section">
+      Para más de {{ planMaxLabel }} por mes el plan serían más de diez días de cargas a Prex: no lo
+      armamos. Confirmá tus topes con Itaú y con Prex antes de mover esos montos.
+    </p>
 
     <section class="ip-section">
       <h2 class="ip-h2">Cómo se hace, en 4 pasos</h2>
@@ -376,7 +382,13 @@ import {
   type Direction,
 } from '~/utils/itauPrexCopy'
 import { PREX_CUMULATIVE_CAP_USD, SCHEDULE_BY_ORIGIN } from '~/utils/transferFees'
-import { commonTransferArrival, partsLabel, transferPlan, type Arrival } from '~/utils/transferPlan'
+import {
+  commonTransferArrival,
+  partsLabel,
+  planFor,
+  PLAN_MAX_USD,
+  type Arrival,
+} from '~/utils/transferPlan'
 
 const localePath = useLocalePath()
 const { quoteFor, frozenNoticeFor } = useTransferQuotes()
@@ -395,7 +407,6 @@ const direction = computed<Direction>({
   set: d => {
     router.replace({
       query: { ...route.query, direccion: d === 'comprar' ? 'comprar' : undefined },
-      hash: route.hash,
     })
   },
 })
@@ -484,12 +495,20 @@ const todayRows = computed(() => {
 
 /** Cuántas transferencias, de cuánto y cuánto tiempo, para que todo llegue al instante. */
 const plan = computed(() =>
-  transferPlan(
+  planFor(
     direction.value,
-    monthly.value,
-    direction.value === 'comprar' ? prexSell.value : prexBuy.value
+    {
+      itauBuy: itauBuy.value,
+      itauSell: itauSell.value,
+      prexBuy: prexBuy.value,
+      prexSell: prexSell.value,
+    },
+    monthly.value
   )
 )
+/** Hoy conviene pero el monto pasa lo que el plan sabe armar. */
+const planTooLarge = computed(() => state.value.kind === 'gain' && monthly.value > PLAN_MAX_USD)
+const planMaxLabel = formatUSD(PLAN_MAX_USD, 0)
 
 const exchangeLabel = (to: number): string =>
   direction.value === 'comprar'

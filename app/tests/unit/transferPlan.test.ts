@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest'
-import { commonTransferArrival, partsLabel, splitEqual, transferPlan } from '~/utils/transferPlan'
+import { parseMonthlyUsd } from '~/utils/itauPrexCopy'
+import {
+  commonTransferArrival,
+  partsLabel,
+  planFor,
+  PLAN_MAX_USD,
+  splitEqual,
+  transferPlan,
+} from '~/utils/transferPlan'
 
 describe('splitEqual', () => {
   it('partes iguales, enteras, sin pasar el tope', () => {
@@ -28,7 +36,7 @@ describe('transferPlan', () => {
     expect(p.days[0].back).toEqual({ currency: 'UYU', parts: [20395, 20395, 20395, 20395] })
     expect(p.transfers).toBe(8)
     expect(p.minutes).toBe(9)
-    expect(p.outboundOverCap).toBe(true)
+    expect(p.commonOffer).toBe('single')
     expect(p.pesosLoadNotice).toBeNull()
   })
 
@@ -57,7 +65,7 @@ describe('transferPlan', () => {
   it('un monto bajo el tope va en una transferencia por tramo y no ofrece la común', () => {
     const p = transferPlan('vender', 300, 40.79)!
     expect(p.transfers).toBe(2)
-    expect(p.outboundOverCap).toBe(false)
+    expect(p.commonOffer).toBeNull()
   })
 
   it('sin monto o sin tasa no hay plan', () => {
@@ -111,5 +119,43 @@ describe('partsLabel', () => {
 
   it('una sola parte se dice como una transferencia', () => {
     expect(flat(partsLabel({ currency: 'USD', parts: [300] }))).toBe('una de US$ 300')
+  })
+})
+
+describe('planFor', () => {
+  const R = { itauBuy: 39.9, itauSell: 42.5, prexBuy: 40.79, prexSell: 41.61 }
+
+  it('sólo hay plan si hoy conviene en esa dirección', () => {
+    expect(planFor('vender', R, 2000)).not.toBeNull()
+    expect(planFor('comprar', R, 2000)).not.toBeNull()
+    // Sin la pizarra de Itaú no hay cuenta, y sin cuenta no hay plan.
+    expect(planFor('comprar', { ...R, itauSell: null }, 2000)).toBeNull()
+    // El día que Prex está peor, la página no da instrucciones para hacerlo igual.
+    expect(planFor('vender', { ...R, prexBuy: 39 }, 2000)).toBeNull()
+  })
+
+  it('«1.000,5» escrito en el campo llega al plan en partes enteras', () => {
+    const p = planFor('vender', R, parseMonthlyUsd('1.000,5'))!
+    expect(p.days[0].outbound.parts).toEqual([334, 334, 333])
+  })
+})
+
+describe('la transferencia común y los topes de Prex', () => {
+  it('vender en varios días: la común se ofrece por día, nunca por el total', () => {
+    expect(transferPlan('vender', 25000, 40.79)!.commonOffer).toBe('perDay')
+  })
+
+  it('comprar por encima del tope diario de Prex: no se ofrece mandar todo junto', () => {
+    expect(transferPlan('comprar', 12000, 41.61)!.commonOffer).toBeNull()
+  })
+})
+
+describe('montos fuera de escala', () => {
+  it('por encima del máximo no se arma plan, y un número absurdo no rompe nada', () => {
+    expect(transferPlan('vender', PLAN_MAX_USD, 40.79)).not.toBeNull()
+    expect(transferPlan('vender', PLAN_MAX_USD + 1, 40.79)).toBeNull()
+    expect(transferPlan('comprar', 1e300, 41.61)).toBeNull()
+    expect(splitEqual(1e300, 500)).toEqual([])
+    expect(splitEqual(Number.POSITIVE_INFINITY, 500)).toEqual([])
   })
 })

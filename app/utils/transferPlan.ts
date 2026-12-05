@@ -1,6 +1,6 @@
 import { calendarioDe } from '~/utils/feriadosAnuales'
 import { formatUSD, formatUYU } from '~/utils/format'
-import type { Direction } from '~/utils/itauPrexCopy'
+import { itauPrexState, type Direction, type ItauPrexRates } from '~/utils/itauPrexCopy'
 import { INSTANT_TRANSFER_CAP, PREX_DAILY_LOAD_CAP_USD } from '~/utils/transferFees'
 
 /**
@@ -15,11 +15,18 @@ import { INSTANT_TRANSFER_CAP, PREX_DAILY_LOAD_CAP_USD } from '~/utils/transferF
 export const TRANSFER_MINUTES_ESTIMATE = 1
 /** Y uno por cada cambio dentro de Prex. */
 export const EXCHANGE_MINUTES_ESTIMATE = 1
+/**
+ * Por encima de esto el plan serían más de diez días de cargas a Prex: no se arma (y un número
+ * absurdo escrito en el campo no puede trabar la página armando miles de días).
+ */
+export const PLAN_MAX_USD = 100_000
 
 /** El monto redondeado a entero, en `ceil(monto / tope)` partes que difieren a lo sumo en 1. */
 export function splitEqual(amount: number, cap: number): number[] {
   const total = Math.round(amount)
-  if (!(total > 0) || !(cap > 0)) return []
+  if (!(total > 0) || !(cap > 0) || !Number.isFinite(total)) return []
+  // Un tope de partes para que ningún monto pida un arreglo imposible de armar.
+  if (total / cap > 10_000) return []
   const n = Math.ceil(total / cap)
   const base = Math.floor(total / n)
   const extra = total - base * n
@@ -43,8 +50,13 @@ export interface TransferPlan {
   days: PlanDay[]
   transfers: number
   minutes: number
-  /** La ida del primer día va en más de una transferencia: tiene sentido ofrecer la común. */
-  outboundOverCap: boolean
+  /**
+   * Cuándo ofrecer la ida en una sola transferencia común: `single` si es un día, `perDay` si el
+   * plan va en varios días (una común por día, nunca por el total: Prex no admite cargar más de
+   * US$ 10.000 por día), `null` si la ida ya entra en una instantánea o si comprar pasa el tope
+   * diario de Prex, que no se sabe cómo cuenta una carga en pesos.
+   */
+  commonOffer: 'single' | 'perDay' | null
   /** Comprar más del tope diario de Prex: no se sabe cómo cuenta una carga en pesos. */
   pesosLoadNotice: string | null
 }
@@ -78,7 +90,8 @@ export function transferPlan(
   prexRate: number | null
 ): TransferPlan | null {
   const usd = Math.round(amountUsd)
-  if (!(usd > 0) || typeof prexRate !== 'number' || !(prexRate > 0)) return null
+  if (!(usd > 0) || usd > PLAN_MAX_USD) return null
+  if (typeof prexRate !== 'number' || !(prexRate > 0)) return null
 
   let days: PlanDay[]
   let pesosLoadNotice: string | null = null
@@ -102,9 +115,29 @@ export function transferPlan(
     days,
     transfers,
     minutes: transfers * TRANSFER_MINUTES_ESTIMATE + days.length * EXCHANGE_MINUTES_ESTIMATE,
-    outboundOverCap: (days[0]?.outbound.parts.length ?? 0) > 1,
+    commonOffer:
+      (days[0]?.outbound.parts.length ?? 0) <= 1 || pesosLoadNotice
+        ? null
+        : days.length > 1
+          ? 'perDay'
+          : 'single',
     pesosLoadNotice,
   }
+}
+
+/**
+ * El plan que dibuja la página: sólo si hoy conviene en esa dirección. Sin una de las dos
+ * pizarras no hay cuenta, y el día que Prex está peor la página no da instrucciones para hacerlo
+ * igual.
+ */
+export function planFor(
+  direction: Direction,
+  rates: ItauPrexRates,
+  monthlyUsd: number
+): TransferPlan | null {
+  if (itauPrexState(direction, rates).kind !== 'gain') return null
+  const prexRate = direction === 'comprar' ? rates.prexSell : rates.prexBuy
+  return transferPlan(direction, monthlyUsd, prexRate ?? null)
 }
 
 /** El corte de la transferencia común desde Itaú a otro banco del país, en hora de Montevideo. */
