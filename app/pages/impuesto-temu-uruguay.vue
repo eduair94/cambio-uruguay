@@ -50,7 +50,7 @@
       Calculado sobre una factura emitida fuera de EE.UU., que es el caso de las tres plataformas.
       El valor es el total de la factura, incluido el envío que cobre el propio vendedor.
     </p>
-    <VTable class="cu-table cu-mobile-cards mb-2">
+    <VTable class="cu-mobile-cards mb-2">
       <thead>
         <tr>
           <th>Compra</th>
@@ -291,9 +291,6 @@ useHead(() => ({
 .rule-card {
   border: 1px solid rgba(var(--v-border-color), 0.16);
   border-radius: 12px;
-}
-.cu-link:hover {
-  text-decoration: var(--cu-link-hover, underline);
 }
 .sources {
   padding-left: 1.1rem;

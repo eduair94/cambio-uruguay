@@ -47,7 +47,4 @@ defineProps<{ hechos: readonly HechoAntel[] }>()
     min-width: 200px;
   }
 }
-.cu-link:hover {
-  text-decoration: var(--cu-link-hover, underline);
-}
 </style>

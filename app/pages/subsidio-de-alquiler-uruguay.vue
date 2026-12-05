@@ -509,7 +509,4 @@ useHead(() => ({
   font-weight: 700;
   white-space: nowrap;
 }
-.cu-link:hover {
-  text-decoration: var(--cu-link-hover, underline);
-}
 </style>

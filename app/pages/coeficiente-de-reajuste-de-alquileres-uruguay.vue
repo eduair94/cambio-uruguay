@@ -182,13 +182,9 @@
                   <td data-label="Coeficiente" class="text-end">{{ row.coefficient }}</td>
                   <td data-label="Aumento" class="text-end">{{ row.percent }}</td>
                   <td data-label="Decreto">
-                    <a
-                      :href="row.decreeUrl"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      class="cu-link"
-                      >{{ row.decree }}</a
-                    >
+                    <a :href="row.decreeUrl" target="_blank" rel="noopener noreferrer">{{
+                      row.decree
+                    }}</a>
                   </td>
                 </tr>
               </tbody>
@@ -218,23 +214,20 @@
             <h2 class="text-h5 font-weight-bold mb-3">Fuentes</h2>
             <ul class="cra-list mb-6">
               <li v-for="source in sources" :key="source.url">
-                <a :href="source.url" target="_blank" rel="noopener noreferrer" class="cu-link">{{
+                <a :href="source.url" target="_blank" rel="noopener noreferrer">{{
                   source.label
                 }}</a>
               </li>
             </ul>
             <p class="text-body-2 cra-prose">
               Qué mirar en la cláusula de reajuste antes de firmar está en
-              <NuxtLink
-                :to="localePath('/guias/que-revisar-antes-de-firmar-alquiler')"
-                class="cu-link"
-              >
+              <NuxtLink :to="localePath('/guias/que-revisar-antes-de-firmar-alquiler')">
                 qué revisar antes de firmar </NuxtLink
               >. Cuánto vale hoy la unidad que muchos contratos pactan, en
-              <NuxtLink :to="localePath('/indicadores/unidad-reajustable')" class="cu-link">
+              <NuxtLink :to="localePath('/indicadores/unidad-reajustable')">
                 Unidad Reajustable </NuxtLink
               >. Y las demás páginas del tema, en
-              <NuxtLink :to="localePath('/temas/alquiler-y-vivienda-uruguay')" class="cu-link">
+              <NuxtLink :to="localePath('/temas/alquiler-y-vivienda-uruguay')">
                 Alquilar en Uruguay </NuxtLink
               >.
             </p>

@@ -114,7 +114,7 @@
         La elección del <strong>22 de noviembre de 2026</strong> es la del BPS y tiene reglas
         propias —la Ley 16.241 aplica la sanción de la nacional anterior, hay multas para las
         empresas y el plazo de justificación vence el 21 de enero de 2027—:
-        <NuxtLink :to="localePath('/elecciones-bps-2026')" class="cu-link">
+        <NuxtLink :to="localePath('/elecciones-bps-2026')">
           quién vota y cuánto es la multa de las elecciones del BPS </NuxtLink
         >.
       </p>

@@ -1069,9 +1069,6 @@ useHead(() => ({
 .best-row td {
   background: rgba(var(--v-theme-primary), 0.08);
 }
-.cu-link:hover {
-  text-decoration: var(--cu-link-hover, underline);
-}
 .plain-list {
   padding-left: 1.25rem;
   max-width: 68ch;

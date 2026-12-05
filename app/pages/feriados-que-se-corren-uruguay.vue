@@ -139,7 +139,7 @@
         antemano es <em>qué lunes</em> va a ser feriado, que es justamente lo que resuelve la tabla
         de arriba. Si lo que buscás es el año entero ya resuelto —con Carnaval y Semana de Turismo,
         que esta página no fecha porque la ley no les pone fecha—, está en
-        <NuxtLink :to="localePath('/feriados-2027-uruguay')" class="cu-link">
+        <NuxtLink :to="localePath('/feriados-2027-uruguay')">
           los feriados de 2027 y sus seis fines de semana largos </NuxtLink
         >.
       </p>

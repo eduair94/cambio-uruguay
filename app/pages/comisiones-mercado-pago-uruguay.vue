@@ -401,9 +401,6 @@ useHead(() => ({
 .not-told-list li:last-child {
   margin-bottom: 0;
 }
-.cu-link:hover {
-  text-decoration: var(--cu-link-hover, underline);
-}
 .sources-list {
   margin-top: 0;
   padding-left: 1.1rem;

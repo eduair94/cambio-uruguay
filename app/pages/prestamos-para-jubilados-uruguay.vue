@@ -71,7 +71,7 @@
                 :href="event.source.url"
                 target="_blank"
                 rel="noopener noreferrer"
-                class="cu-link text-caption"
+                class="text-caption"
                 >Fuente: {{ event.source.label }}</a
               >
             </VCard>
@@ -436,7 +436,6 @@
                   :href="lender.source.url"
                   target="_blank"
                   rel="noopener noreferrer"
-                  class="cu-link"
                   >Fuente</a
                 >
               </p>
@@ -636,7 +635,7 @@
             <h2 id="fuentes-title" class="text-h5 font-weight-bold mb-3">Fuentes</h2>
             <ul class="retiree-list mb-4">
               <li v-for="source in sources" :key="source.id">
-                <a :href="source.url" target="_blank" rel="noopener noreferrer" class="cu-link">{{
+                <a :href="source.url" target="_blank" rel="noopener noreferrer">{{
                   source.label
                 }}</a>
                 <template v-if="source.shownAt">

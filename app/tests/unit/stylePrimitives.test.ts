@@ -96,6 +96,48 @@ describe('tokens.css', () => {
   })
 })
 
+describe('the cu- prefix', () => {
+  // A class with the prefix is a promise that a global sheet styles it. Sixteen pages wrote
+  // `class="cu-link"` with no rule anywhere (default links), and the day `.cu-link` became a
+  // primitive it restyled all of them; two pages kept a local `.cu-section-title` that the
+  // primitive of that name then grew (2026-12-05). An unstyled `cu-*` class is a primitive in
+  // waiting, and a local rule with a primitive's name is a collision.
+  it('names only classes a stylesheet defines, and no component reuses a primitive name', async () => {
+    const { glob } = await import('glob')
+    const sheets = await glob('assets/**/*.{css,scss}', { cwd: appRoot })
+    const sfcs = await glob('{components,pages,layouts}/**/*.vue', { cwd: appRoot })
+    const blocks = (source: string) => source.match(/<style[^>]*>[\s\S]*?<\/style>/g) ?? []
+    const scoped = (block: string) => /^<style\s[^>]*\bscoped\b/.test(block)
+    const classesIn = (css: string) => [...css.matchAll(/\.(cu-[a-z0-9-]+)/g)].map(m => m[1])
+
+    // Global: the sheets under assets/ and any SFC `<style>` without `scoped` (layouts/default).
+    const defined = new Set<string>()
+    for (const file of sheets) classesIn(read(file)).forEach(c => defined.add(c))
+    const local = new Map<string, string[]>()
+    for (const file of sfcs) {
+      const all = blocks(read(file))
+      all.filter(b => !scoped(b)).forEach(b => classesIn(b).forEach(c => defined.add(c)))
+      local.set(file, classesIn(all.filter(scoped).join('\n')))
+    }
+
+    const undefinedUses: string[] = []
+    const collisions: string[] = []
+    for (const file of sfcs) {
+      const own = new Set(local.get(file))
+      const template = read(file).replace(/<style[\s\S]*?<\/style>/g, '')
+      for (const m of template.matchAll(/\sclass="([^"]*)"/g)) {
+        for (const c of m[1].split(/\s+/)) {
+          if (/^cu-[a-z0-9-]+$/.test(c) && !defined.has(c) && !own.has(c))
+            undefinedUses.push(`${file}: ${c}`)
+        }
+      }
+      for (const c of own) if (CATALOG.includes(c)) collisions.push(`${file}: .${c}`)
+    }
+    expect([...new Set(undefinedUses)]).toEqual([])
+    expect([...new Set(collisions)]).toEqual([])
+  })
+})
+
 describe('global stylesheet order', () => {
   const config = read('nuxt.config.ts')
   const at = (path: string) => config.indexOf(`'~/assets/${path}'`)

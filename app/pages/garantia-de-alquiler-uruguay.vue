@@ -353,9 +353,6 @@ useHead(() => ({
 .callout-body {
   margin-top: 4px;
 }
-.cu-link:hover {
-  text-decoration: var(--cu-link-hover, underline);
-}
 .sources {
   padding-left: 1.1rem;
   font-size: 0.9rem;

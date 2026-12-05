@@ -67,7 +67,7 @@
             <p class="text-caption text-medium-emphasis constr-note">
               La fecha exacta de cada pago la anuncia el BPS por edición y no está en ninguna norma,
               así que acá va el mes. El
-              <NuxtLink :to="localePath('/cuando-se-cobra-el-aguinaldo-uruguay')" class="cu-link">
+              <NuxtLink :to="localePath('/cuando-se-cobra-el-aguinaldo-uruguay')">
                 aguinaldo del resto del sector privado </NuxtLink
               >tiene otro calendario, fijado por ley y por un decreto cada año.
             </p>
@@ -169,10 +169,10 @@
             <p class="text-caption text-medium-emphasis constr-note">
               Los días que te corresponden salen de tu antigüedad y los tiene el BPS: acá se reparte
               la cantidad que pongas, no se calcula cuántos te tocan. Cómo funciona el
-              <NuxtLink :to="localePath('/salario-vacacional-uruguay')" class="cu-link">
+              <NuxtLink :to="localePath('/salario-vacacional-uruguay')">
                 salario vacacional </NuxtLink
               >y los
-              <NuxtLink :to="localePath('/licencias-especiales-uruguay')" class="cu-link">
+              <NuxtLink :to="localePath('/licencias-especiales-uruguay')">
                 días de licencia por ley </NuxtLink
               >es lo mismo que para cualquier trabajador; lo distinto acá es quién paga y cuándo.
             </p>
@@ -280,7 +280,7 @@
             </VExpansionPanels>
             <p class="text-body-2 constr-prose mt-4">
               Sobre la declaración de IRPF que esto te obliga a hacer, el sitio tiene la
-              <NuxtLink :to="localePath('/declaracion-de-irpf-uruguay')" class="cu-link">
+              <NuxtLink :to="localePath('/declaracion-de-irpf-uruguay')">
                 guía de quién tiene que declarar </NuxtLink
               >y en qué fechas.
             </p>
@@ -335,7 +335,7 @@
             <h2 class="text-h5 font-weight-bold mb-3">Fuentes</h2>
             <ul class="constr-list">
               <li v-for="source in sources" :key="source.url">
-                <a :href="source.url" target="_blank" rel="noopener noreferrer" class="cu-link">
+                <a :href="source.url" target="_blank" rel="noopener noreferrer">
                   {{ source.label }}
                 </a>
               </li>
@@ -349,7 +349,7 @@
             <h2 class="text-h6 font-weight-bold mb-3">Seguir por acá</h2>
             <ul class="constr-list">
               <li v-for="link in relatedLinks" :key="link.to">
-                <NuxtLink :to="localePath(link.to)" class="cu-link">{{ link.label }}</NuxtLink>
+                <NuxtLink :to="localePath(link.to)">{{ link.label }}</NuxtLink>
                 — {{ link.detail }}
               </li>
             </ul>

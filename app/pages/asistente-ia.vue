@@ -211,7 +211,4 @@ useHead(() => ({
 .list li {
   margin-bottom: 6px;
 }
-.cu-link:hover {
-  text-decoration: var(--cu-link-hover, underline);
-}
 </style>
