@@ -57,7 +57,7 @@
         de franquicia: solo lo citan para el 60%.
         <NuxtLink
           :to="localePath('/herramientas/calculadora-impuestos-importacion')"
-          class="couriers-link"
+          class="couriers-link cu-link"
         >
           Estimá los impuestos de tu compra
         </NuxtLink>
@@ -88,7 +88,11 @@
           class="couriers-table"
         >
           <template #item.name="{ item: c }">
-            <NuxtLink v-if="courierLink(c.id)" :to="courierLink(c.id)" class="couriers-link">
+            <NuxtLink
+              v-if="courierLink(c.id)"
+              :to="courierLink(c.id)"
+              class="couriers-link cu-link"
+            >
               {{ c.name }}
             </NuxtLink>
             <template v-else>{{ c.name }}</template>
@@ -106,7 +110,12 @@
             <template v-else>—</template>
           </template>
           <template #item.website="{ item: c }">
-            <a :href="c.source" target="_blank" rel="noopener noreferrer" class="couriers-link">
+            <a
+              :href="c.source"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="couriers-link cu-link"
+            >
               {{ hostOf(c.website) }}
             </a>
           </template>
@@ -125,7 +134,7 @@
             <NuxtLink
               v-if="courierLink(c.id)"
               :to="courierLink(c.id)"
-              class="text-subtitle-1 font-weight-bold couriers-link"
+              class="text-subtitle-1 font-weight-bold couriers-link cu-link"
             >
               {{ c.name }}
             </NuxtLink>
@@ -159,7 +168,7 @@
             :href="c.source"
             target="_blank"
             rel="noopener noreferrer"
-            class="couriers-link text-caption"
+            class="couriers-link cu-link text-caption"
           >
             {{ hostOf(c.website) }}
           </a>
@@ -187,7 +196,7 @@
       <p class="mb-0">
         En la factura cada courier la escribe distinto —{{ surchargeAliases }}—, pero es el mismo
         cargo, no varios.
-        <NuxtLink :to="localePath(POSTAL_SURCHARGE.faqPath)" class="couriers-link">
+        <NuxtLink :to="localePath(POSTAL_SURCHARGE.faqPath)" class="couriers-link cu-link">
           Cómo se calcula y cómo controlarla en la factura </NuxtLink
         >. Fuente: {{ POSTAL_SURCHARGE.source }}.
       </p>
@@ -209,11 +218,14 @@
         Decreto 50/026 regula por igual a los operadores postales públicos y privados, así que el
         tope anual de US$ 800 y el régimen del 60% son los mismos para el Correo y para cualquier
         courier. Cuidado, eso sí:
-        <NuxtLink :to="localePath('/franquicia-aduana-uruguay')" class="couriers-link">
+        <NuxtLink :to="localePath('/franquicia-aduana-uruguay')" class="couriers-link cu-link">
           la página del Correo para declarar todavía publica un tope viejo de US$ 50 por envío no
           exprés </NuxtLink
         >, derogado desde el 1.º de mayo de 2026.
-        <NuxtLink :to="localePath('/declarar-compra-exterior-uruguay')" class="couriers-link ml-1">
+        <NuxtLink
+          :to="localePath('/declarar-compra-exterior-uruguay')"
+          class="couriers-link cu-link ml-1"
+        >
           Ver cómo declarar el paquete paso a paso.
         </NuxtLink>
       </p>
@@ -224,9 +236,13 @@
       <h2 class="text-subtitle-1 font-weight-bold mb-3">Otras opciones</h2>
       <ul class="couriers-other">
         <li v-for="o in otherOptions" :key="o.name">
-          <a :href="o.url" target="_blank" rel="noopener noreferrer" class="couriers-link">{{
-            o.name
-          }}</a>
+          <a
+            :href="o.url"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="couriers-link cu-link"
+            >{{ o.name }}</a
+          >
           — {{ o.note }}
         </li>
       </ul>
@@ -273,7 +289,7 @@
         <VIcon start size="small" color="primary">mdi-link-variant</VIcon>
         Fuentes y referencias
       </h2>
-      <ul class="couriers-sources">
+      <ul class="couriers-sources cu-links">
         <li v-for="(src, i) in sources" :key="'o' + i">
           <a :href="src.url" target="_blank" rel="noopener noreferrer">{{ src.label }}</a>
         </li>
@@ -607,13 +623,6 @@ useHead(() => ({
   font-size: 0.9rem;
   color: rgba(255, 255, 255, 0.78);
   line-height: 1.6;
-}
-
-.couriers-link,
-.couriers-sources a {
-  color: rgb(var(--v-theme-link));
-  font-weight: 600;
-  text-decoration: none;
 }
 
 .couriers-link:hover,

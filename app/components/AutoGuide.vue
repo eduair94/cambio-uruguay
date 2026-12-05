@@ -88,7 +88,7 @@
 
     <section class="mb-4">
       <h2 class="text-h6 font-weight-bold mb-3">Fuentes</h2>
-      <ul class="autoguide-sources">
+      <ul class="autoguide-sources cu-list-reset">
         <li v-for="source in guide.sources" :key="source.url" class="mb-2">
           <a :href="source.url" target="_blank" rel="noopener nofollow">{{ source.title }}</a>
         </li>
@@ -218,9 +218,6 @@ useHead(() => ({
   line-height: 1.75;
 }
 .autoguide-sources {
-  list-style: none;
-  padding: 0;
-  margin: 0;
   font-size: 0.9rem;
 }
 .last-mb-0:last-child {

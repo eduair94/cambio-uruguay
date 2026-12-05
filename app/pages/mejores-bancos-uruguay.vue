@@ -483,7 +483,7 @@
                 >
                   Ver más
                 </VBtn>
-                <ul v-if="it.headlines.length" class="news-links mt-3">
+                <ul v-if="it.headlines.length" class="news-links cu-list-reset">
                   <li v-for="(h, i) in it.headlines" :key="i">
                     <a
                       :href="h.link"
@@ -545,7 +545,7 @@
                   </p>
                   <div v-if="activeNews.headlines.length" class="mt-4">
                     <p class="news-dialog-srclabel">Fuentes</p>
-                    <ul class="news-links">
+                    <ul class="news-links cu-list-reset">
                       <li v-for="(h, i) in activeNews.headlines" :key="i">
                         <a
                           :href="h.link"
@@ -1671,9 +1671,6 @@ useHead(() => ({
   margin-bottom: 6px;
 }
 .news-links {
-  list-style: none;
-  padding: 0;
-  margin: 0;
   display: flex;
   flex-wrap: wrap;
   gap: 6px;

@@ -212,7 +212,7 @@
         Contrastado el {{ verifiedAt }}. Informativo: tu caso concreto depende del régimen y
         conviene verlo con un contador.
       </p>
-      <ul class="sources-list">
+      <ul class="sources-list cu-list cu-sources">
         <li v-for="s in CONTRACTOR_SOURCES" :key="s.url">
           <a :href="s.url" target="_blank" rel="noopener noreferrer">{{ s.label }}</a>
         </li>
@@ -356,11 +356,5 @@ useHead(() => ({
 .rate-l {
   font-size: 0.82rem;
   opacity: 0.75;
-}
-
-.sources-list {
-  padding-left: 1.1rem;
-  font-size: 0.9rem;
-  line-height: 1.8;
 }
 </style>

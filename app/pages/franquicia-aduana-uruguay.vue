@@ -605,7 +605,7 @@
             <VExpansionPanelTitle class="faq-q">{{ f.q }}</VExpansionPanelTitle>
             <VExpansionPanelText>
               <!-- eslint-disable-next-line vue/no-v-html -->
-              <div class="faq-a" v-html="f.a" />
+              <div class="faq-a cu-links" v-html="f.a" />
             </VExpansionPanelText>
           </VExpansionPanel>
         </VExpansionPanels>
@@ -687,7 +687,7 @@
         <VIcon start size="small" color="primary">mdi-link-variant</VIcon>
         Las normas, sin intermediarios
       </h2>
-      <ul class="sources-list">
+      <ul class="sources-list cu-sources-stack">
         <li v-for="(s, i) in sources" :key="i">
           <a :href="s.url" target="_blank" rel="noopener noreferrer">{{ s.label }}</a>
         </li>
@@ -1216,15 +1216,6 @@ useHead(() => ({
   display: inline-flex;
   align-items: center;
 }
-.sources-list {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  font-size: 0.85rem;
-}
 @media (min-width: 601px) {
   .tl-row {
     align-items: center;
@@ -1247,12 +1238,6 @@ useHead(() => ({
 .faq-a {
   font-size: 0.9rem;
   line-height: 1.65;
-}
-.faq-a :deep(a),
-.faq-a a {
-  color: rgb(var(--v-theme-link));
-  font-weight: 600;
-  text-decoration: none;
 }
 .faq-a :deep(a):hover,
 .faq-a a:hover {

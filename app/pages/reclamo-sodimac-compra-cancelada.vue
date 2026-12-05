@@ -463,7 +463,7 @@ puesta en escena directa, sin seed por tratarse de una ruta estrechamente especi
           la ley o al criterio oficial.
         </p>
       </div>
-      <ul class="sources-list">
+      <ul class="sources-list cu-list-reset">
         <li v-for="source in SODIMAC_SOURCES" :key="source.url">
           <span class="source-kind" :class="`source-kind--${source.kind}`">{{ source.kind }}</span>
           <div>
@@ -1205,10 +1205,7 @@ useHead(() => ({
   display: flex;
   flex-direction: column;
   gap: 0;
-  margin: 0;
-  padding: 0;
   border-top: 1px solid rgba(var(--v-border-color), 0.18);
-  list-style: none;
 }
 
 .sources-list li {

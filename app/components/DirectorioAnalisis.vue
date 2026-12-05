@@ -19,7 +19,7 @@
     </h2>
     <p class="directorio-analisis__lead text-caption text-medium-emphasis">{{ lead }}</p>
 
-    <ul class="directorio-analisis__list">
+    <ul class="directorio-analisis__list cu-list-reset">
       <li v-for="link in bloque.links" :key="link.to">
         <a
           :href="localePath(link.to)"
@@ -122,9 +122,6 @@ function trackClick(destination: string) {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
   gap: 10px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
 }
 .directorio-analisis__link {
   display: flex;

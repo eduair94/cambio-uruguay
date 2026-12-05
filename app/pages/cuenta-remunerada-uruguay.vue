@@ -196,14 +196,14 @@
 
         <VRow class="mt-1" density="compact">
           <VCol cols="12" sm="6">
-            <ul class="pros">
+            <ul class="pros cu-list-reset">
               <li v-for="(x, i) in p.pros" :key="i">
                 <VIcon size="14" color="success">mdi-check</VIcon>{{ x }}
               </li>
             </ul>
           </VCol>
           <VCol cols="12" sm="6">
-            <ul class="cons">
+            <ul class="cons cu-list-reset">
               <li v-for="(x, i) in p.cons" :key="i">
                 <VIcon size="14" color="error">mdi-close</VIcon>{{ x }}
               </li>
@@ -563,28 +563,28 @@
           <tbody>
             <tr>
               <td>Rendimiento bruto en {{ fmtPlain(days) }} días</td>
-              <td class="num">$ {{ fmtPesos(result.grossUyu) }}</td>
+              <td class="num cu-num">$ {{ fmtPesos(result.grossUyu) }}</td>
             </tr>
             <tr>
               <td>
                 Comisión del fondo <span class="muted">({{ fmtNum(feePct) }}% anual)</span>
               </td>
-              <td class="num neg">− $ {{ fmtPesos(result.feeUyu) }}</td>
+              <td class="num cu-num neg">− $ {{ fmtPesos(result.feeUyu) }}</td>
             </tr>
             <tr class="subtotal">
               <td>Te queda acreditado</td>
-              <td class="num">$ {{ fmtPesos(result.netUyu) }}</td>
+              <td class="num cu-num">$ {{ fmtPesos(result.netUyu) }}</td>
             </tr>
             <tr>
               <td>
                 Lo que hacía falta solo para empatar
                 <span class="muted">(inflación {{ fmtNum(IPC_INTERANUAL_PCT) }}%)</span>
               </td>
-              <td class="num">$ {{ fmtPesos(result.breakEvenUyu) }}</td>
+              <td class="num cu-num">$ {{ fmtPesos(result.breakEvenUyu) }}</td>
             </tr>
             <tr class="total">
               <td>Poder de compra ganado</td>
-              <td class="num" :class="result.realUyu >= 0 ? 'pos' : 'neg'">
+              <td class="num cu-num" :class="result.realUyu >= 0 ? 'pos' : 'neg'">
                 {{ result.realUyu >= 0 ? '+' : '−' }} $ {{ fmtPesos(Math.abs(result.realUyu)) }}
               </td>
             </tr>
@@ -609,35 +609,35 @@
           <tbody>
             <tr>
               <td>Rendimiento bruto del mes</td>
-              <td class="num">$ {{ fmtPesos(monthResult.grossUyu) }}</td>
+              <td class="num cu-num">$ {{ fmtPesos(monthResult.grossUyu) }}</td>
             </tr>
             <tr>
               <td>
                 Comisión del fondo <span class="muted">({{ fmtNum(feePct) }}% anual)</span>
               </td>
-              <td class="num neg">− $ {{ fmtPesos(monthResult.feeUyu) }}</td>
+              <td class="num cu-num neg">− $ {{ fmtPesos(monthResult.feeUyu) }}</td>
             </tr>
             <tr class="subtotal">
               <td>Te queda acreditado en el mes</td>
-              <td class="num">$ {{ fmtPesos(monthResult.netUyu) }}</td>
+              <td class="num cu-num">$ {{ fmtPesos(monthResult.netUyu) }}</td>
             </tr>
             <tr>
               <td>
                 Lo que hacía falta solo para empatar
                 <span class="muted">(inflación {{ fmtNum(IPC_INTERANUAL_PCT) }}%)</span>
               </td>
-              <td class="num">$ {{ fmtPesos(monthResult.breakEvenUyu) }}</td>
+              <td class="num cu-num">$ {{ fmtPesos(monthResult.breakEvenUyu) }}</td>
             </tr>
             <tr class="total">
               <td>Poder de compra ganado en el mes</td>
-              <td class="num" :class="monthResult.realUyu >= 0 ? 'pos' : 'neg'">
+              <td class="num cu-num" :class="monthResult.realUyu >= 0 ? 'pos' : 'neg'">
                 {{ monthResult.realUyu >= 0 ? '+' : '−' }} $
                 {{ fmtPesos(Math.abs(monthResult.realUyu)) }}
               </td>
             </tr>
             <tr class="year-row">
               <td>Un año entero con el mismo promedio</td>
-              <td class="num">$ {{ fmtPesos(yearResult.netUyu) }}</td>
+              <td class="num cu-num">$ {{ fmtPesos(yearResult.netUyu) }}</td>
             </tr>
           </tbody>
         </VTable>
@@ -750,7 +750,7 @@
     <!-- Fine print -->
     <VCard variant="flat" class="pa-4 pa-sm-5 mb-5">
       <h2 class="text-h6 font-weight-bold mb-3">La letra chica que sí importa</h2>
-      <ul class="tips">
+      <ul class="tips cu-list-reset">
         <li v-for="(t, i) in fineprint" :key="i">
           <VIcon size="18" color="primary" class="mr-2">{{ t.icon }}</VIcon>
           <span
@@ -1274,11 +1274,6 @@ function fmtDate(iso: string): string {
   border: 1px solid rgba(var(--v-border-color), 0.2);
   border-radius: 12px;
 }
-.breakdown .num {
-  text-align: right;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
 .breakdown .subtotal td,
 .breakdown .total td {
   font-weight: 700;
@@ -1391,9 +1386,6 @@ function fmtDate(iso: string): string {
 /* Shared bits */
 .pros,
 .cons {
-  list-style: none;
-  padding: 0;
-  margin: 0;
   font-size: 0.88rem;
   line-height: 1.6;
 }
@@ -1403,11 +1395,6 @@ function fmtDate(iso: string): string {
   align-items: flex-start;
   gap: 0.4rem;
   margin-bottom: 0.2rem;
-}
-.tips {
-  list-style: none;
-  padding: 0;
-  margin: 0;
 }
 .tips li {
   display: flex;

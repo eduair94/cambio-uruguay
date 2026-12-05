@@ -726,7 +726,9 @@ useHead(() => ({
       data-testid="rental-page-unavailable"
     >
       <div class="rental-page__unavailable-text">
-        <h1>{{ t(failureCode === 404 ? 'unavailableTitle' : 'unavailableError') }}</h1>
+        <h1 class="cu-section-title">
+          {{ t(failureCode === 404 ? 'unavailableTitle' : 'unavailableError') }}
+        </h1>
         <p v-if="gone?.gone.lastSeen" class="rental-page__gone-seen">
           {{ t('goneLastSeen', { date: date(gone.gone.lastSeen) }) }}
         </p>
@@ -781,7 +783,7 @@ useHead(() => ({
                  the address instead (critical.css); the ad keeps its slot. -->
             <div class="rental-page__heading-text cu-keep-together">
               <p class="rental-page__zone">{{ typeLabel }} · {{ zone }}</p>
-              <h1>{{ displayTitle }}</h1>
+              <h1 class="cu-section-title">{{ displayTitle }}</h1>
               <p v-if="street" class="rental-page__street">
                 <VIcon icon="mdi-map-marker-outline" size="18" aria-hidden="true" />{{ street }}
               </p>
@@ -1442,8 +1444,6 @@ useHead(() => ({
   }
 }
 .rental-page h1 {
-  font-size: clamp(1.35rem, 3vw, 1.75rem);
-  line-height: 1.2;
   text-wrap: balance;
   margin: 4px 0 8px;
 }

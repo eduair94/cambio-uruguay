@@ -14,7 +14,7 @@
           <th scope="col" class="num">La mitad del medio</th>
           <th scope="col" class="num">Avisos</th>
           <th scope="col" class="nb-table__bar-col">
-            <span class="nb-table__sr">Mediana comparada</span>
+            <span class="d-sr-only">Mediana comparada</span>
           </th>
         </tr>
       </thead>
@@ -102,13 +102,5 @@ const maxMedian = computed(() => Math.max(1, ...props.rows.map(row => row.median
   min-width: 2px;
   border-radius: 8px;
   background: rgb(var(--v-theme-primary));
-}
-.nb-table__sr {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip: rect(0 0 0 0);
-  white-space: nowrap;
 }
 </style>

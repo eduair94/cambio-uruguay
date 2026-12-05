@@ -125,7 +125,7 @@
             <h2 class="text-h5 font-weight-bold mb-3">A favor y en contra</h2>
             <VRow>
               <VCol v-for="side in sides" :key="side.slug" cols="12" md="6">
-                <VCard variant="flat" class="comparativa-card pa-4 h-100">
+                <VCard variant="flat" class="cu-panel pa-4 h-100">
                   <h3 class="text-subtitle-1 font-weight-bold mb-1">{{ side.name }}</h3>
                   <p class="text-caption text-medium-emphasis mb-3">{{ side.subtitle }}</p>
                   <template v-if="side.pros.length">
@@ -157,12 +157,12 @@
           </section>
 
           <!-- Sources -->
-          <VCard v-if="sources.length" variant="flat" class="comparativa-card pa-5 mb-6">
+          <VCard v-if="sources.length" variant="flat" class="cu-panel pa-5 mb-6">
             <h2 class="text-subtitle-1 font-weight-bold mb-3">
               <VIcon start size="small" color="primary">mdi-link-variant</VIcon>
               Fuentes
             </h2>
-            <ul class="comparativa-sources">
+            <ul class="comparativa-sources cu-sources-stack cu-links">
               <li v-for="source in sources" :key="source.url">
                 <a :href="source.url" target="_blank" rel="noopener noreferrer">{{
                   source.label
@@ -175,7 +175,7 @@
           </VCard>
 
           <!-- Other pairs -->
-          <VCard variant="flat" class="comparativa-card pa-5">
+          <VCard variant="flat" class="cu-panel pa-5">
             <h2 class="text-subtitle-1 font-weight-bold mb-3">Otras comparaciones</h2>
             <div class="d-flex flex-wrap ga-2">
               <VChip
@@ -384,12 +384,6 @@ useHead({
   color: rgba(var(--v-theme-on-surface), 0.86);
 }
 
-.comparativa-card {
-  background: rgba(var(--v-theme-on-surface), 0.03);
-  border: 1px solid rgba(var(--v-theme-on-surface), 0.08);
-  border-radius: 12px;
-}
-
 .comparativa-sublabel {
   font-size: 0.72rem;
   text-transform: uppercase;
@@ -408,20 +402,6 @@ useHead({
   margin-bottom: 0.35rem;
 }
 
-.comparativa-sources {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  font-size: 0.85rem;
-}
-.comparativa-sources a {
-  color: rgb(var(--v-theme-link));
-  text-decoration: none;
-  font-weight: 600;
-}
 .comparativa-sources a:hover {
   text-decoration: var(--cu-link-hover, underline);
 }

@@ -31,7 +31,8 @@ const isLight = (rule: Rule) => rule.selector.includes('.v-theme--light')
 const DETECTORS = {
   /** Own `.sr-only` / `.x-sr-only`: Vuetify ships `d-sr-only`. */
   ownSrOnly: (rule: Rule, d: Map<string, string>) =>
-    /(?:^|[\s.-])sr-only\b/.test(rule.selector) && d.has('clip'),
+    (/(?:^|[\s.-])sr-only\b/.test(rule.selector) && d.has('clip')) ||
+    (d.has('clip') && d.get('width') === '1px' && d.get('height') === '1px'),
   /** The quiet panel written out instead of `.cu-panel`. */
   copiedPanel: (_rule: Rule, d: Map<string, string>) =>
     d.get('background') === 'rgba(255, 255, 255, 0.03)' &&
@@ -64,6 +65,61 @@ const DETECTORS = {
    *  showed in light (≈20 guides until 2026-12-05). The accent colour already reads in both. */
   lightHidesAccent: (rule: Rule, d: Map<string, string>) =>
     isLight(rule) && d.size === 1 && d.get('border-color') === 'var(--cu-panel-stroke)',
+  /** The quiet panel written with on-surface instead of `.cu-panel`. */
+  copiedPanelOnSurface: (_rule: Rule, d: Map<string, string>) =>
+    d.get('background') === 'rgba(var(--v-theme-on-surface), 0.03)' &&
+    d.get('border-radius') === '12px' &&
+    /rgba\(var\(--v-theme-on-surface\), 0\.08\)/.test(d.get('border') ?? ''),
+  /** The «Fuentes» list written out instead of `.cu-list.cu-sources`. */
+  copiedSources: (_rule: Rule, d: Map<string, string>) =>
+    d.get('font-size') === '0.9rem' && d.get('line-height') === '1.8',
+  /** The stacked sources written out instead of `.cu-sources-stack`. */
+  copiedSourcesStack: (_rule: Rule, d: Map<string, string>) =>
+    d.get('flex-direction') === 'column' &&
+    d.get('gap') === '6px' &&
+    d.get('font-size') === '0.85rem' &&
+    d.get('list-style') === 'none',
+  /** The table figure written out instead of `.cu-num`. */
+  copiedNum: (_rule: Rule, d: Map<string, string>) =>
+    d.get('font-variant-numeric') === 'tabular-nums' &&
+    d.get('text-align') === 'right' &&
+    d.get('white-space') === 'nowrap',
+  /** The formula term written out instead of `.cu-term`. */
+  copiedTerm: (_rule: Rule, d: Map<string, string>) =>
+    d.get('background') === 'rgba(var(--v-theme-on-surface), 0.06)' &&
+    d.get('border-radius') === '8px' &&
+    d.get('padding') === '4px 10px',
+  /** The stretched link written out instead of `.cu-stretched-link` (exactly its three lines). */
+  copiedStretched: (_rule: Rule, d: Map<string, string>) =>
+    d.size === 3 &&
+    d.get('content') === "''" &&
+    d.get('inset') === '0' &&
+    d.get('position') === 'absolute',
+  /** Quiet links written out instead of `.cu-links`. */
+  copiedLinks: (_rule: Rule, d: Map<string, string>) =>
+    d.get('color') === 'rgb(var(--v-theme-link))' &&
+    d.get('font-weight') === '600' &&
+    d.get('text-decoration') === 'none',
+  /** The layout list written out instead of `.cu-list-reset`. */
+  copiedListReset: (_rule: Rule, d: Map<string, string>) =>
+    d.get('list-style') === 'none' && d.get('margin') === '0' && d.get('padding') === '0',
+  /** The hairline surface card written out instead of `.cu-surface`. */
+  copiedSurface: (_rule: Rule, d: Map<string, string>) =>
+    d.get('background') === 'rgba(var(--v-theme-surface), 1)' &&
+    d.get('border-radius') === '12px' &&
+    d.get('border') === '1px solid rgba(var(--v-border-color), 0.14)',
+  /** The cover picture written out instead of `.cu-cover`. */
+  copiedCover: (_rule: Rule, d: Map<string, string>) =>
+    d.get('display') === 'block' &&
+    d.get('object-fit') === 'cover' &&
+    d.get('width') === '100%' &&
+    d.get('height') === '100%',
+  /** The editorial H1 written out instead of `.cu-page-title`. */
+  copiedPageTitle: (_rule: Rule, d: Map<string, string>) =>
+    d.get('font-size') === 'clamp(1.55rem, 4.4vw, 2.5rem)' && d.get('font-weight') === '800',
+  /** The editorial H2 written out instead of `.cu-section-title`. */
+  copiedSectionTitle: (_rule: Rule, d: Map<string, string>) =>
+    d.get('font-size') === 'clamp(1.35rem, 3vw, 1.75rem)',
 } as const
 
 /** Kinds measured over the whole block rather than one rule at a time. */

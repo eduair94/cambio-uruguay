@@ -94,7 +94,7 @@
         <VRow>
           <VCol cols="12" md="4">
             <h3 class="text-subtitle-1 font-weight-bold mb-2">Combustible</h3>
-            <ul class="report-list">
+            <ul class="report-list cu-list-reset">
               <li v-for="fuel in market.fuels" :key="fuel.fuel">
                 <span>{{ CAR_REPORT_FUEL_LABELS[fuel.fuel] }}</span>
                 <strong>{{ carReportPercent(fuel.adverts / market.adverts, 1) }}</strong>
@@ -103,7 +103,7 @@
           </VCol>
           <VCol cols="12" md="4">
             <h3 class="text-subtitle-1 font-weight-bold mb-2">Caja</h3>
-            <ul class="report-list">
+            <ul class="report-list cu-list-reset">
               <li v-for="box in market.transmissions" :key="box.transmission">
                 <span>{{ CAR_REPORT_TRANSMISSION_LABELS[box.transmission] }}</span>
                 <strong>{{ carReportPercent(box.adverts / market.adverts, 1) }}</strong>
@@ -112,7 +112,7 @@
           </VCol>
           <VCol cols="12" md="4">
             <h3 class="text-subtitle-1 font-weight-bold mb-2">Quién vende</h3>
-            <ul class="report-list">
+            <ul class="report-list cu-list-reset">
               <li v-for="seller in sellers" :key="seller.key">
                 <span>{{ CAR_REPORT_SELLER_LABELS[seller.key] }}</span>
                 <strong>{{ carReportPercent(seller.adverts / market.adverts, 1) }}</strong>
@@ -543,11 +543,6 @@ useHead({
   border-radius: 12px;
   padding: 12px 14px;
   height: 100%;
-}
-.report-list {
-  list-style: none;
-  padding: 0;
-  margin: 0;
 }
 .report-list li {
   display: flex;

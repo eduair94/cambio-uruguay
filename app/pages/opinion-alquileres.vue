@@ -12,7 +12,9 @@
   <VContainer class="opinion">
     <div class="opinion__column">
       <template v-if="sent">
-        <h1 ref="thanksHeading" tabindex="-1" class="opinion__title">Gracias, ya llegó.</h1>
+        <h1 ref="thanksHeading" tabindex="-1" class="opinion__title cu-page-title">
+          Gracias, ya llegó.
+        </h1>
         <p class="opinion__lead cu-lead">
           Leemos cada respuesta. Lo que más se repita es lo próximo que arreglamos en el buscador.
         </p>
@@ -20,7 +22,7 @@
       </template>
 
       <template v-else>
-        <h1 class="opinion__title">Ayudanos a mejorar el buscador de alquileres</h1>
+        <h1 class="opinion__title cu-page-title">Ayudanos a mejorar el buscador de alquileres</h1>
         <p class="opinion__lead cu-lead">
           Cinco preguntas, un minuto. Leemos todas las respuestas y con ellas decidimos qué arreglar
           primero.
@@ -196,13 +198,6 @@ async function submit() {
   .opinion :is(h1, p, fieldset, legend) {
     margin: 0;
   }
-}
-.opinion__title {
-  font-size: clamp(1.55rem, 4.4vw, 2.5rem);
-  font-weight: 800;
-  line-height: 1.1;
-  letter-spacing: -0.02em;
-  text-wrap: balance;
 }
 .opinion__title:focus-visible {
   outline: 2px solid rgb(var(--v-theme-primary));

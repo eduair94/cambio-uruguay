@@ -14,7 +14,7 @@
             loading="lazy"
             decoding="async"
             referrerpolicy="no-referrer"
-            class="brand-about__img"
+            class="cu-cover"
             @error="failed = [...failed, img.url]"
           />
         </div>
@@ -108,11 +108,5 @@ onMounted(() => {
   overflow: hidden;
   border-radius: 8px;
   background: rgba(var(--v-theme-on-surface), 0.06);
-}
-.brand-about__img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
 }
 </style>

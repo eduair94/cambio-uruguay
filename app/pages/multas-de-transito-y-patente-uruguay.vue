@@ -508,7 +508,7 @@
         de los valores 2027 se contrastaron el {{ deudaVerifiedAt }} con sucive.gub.uy. Es
         información de referencia: lo que resuelve la intendencia es lo que vale.
       </p>
-      <ul class="sources-list">
+      <ul class="sources-list cu-list cu-sources">
         <li v-for="s in FINES_SOURCES" :key="s.url">
           <a :href="s.url" target="_blank" rel="noopener noreferrer">{{ s.label }}</a>
         </li>
@@ -695,11 +695,5 @@ useHead(() => ({
   line-height: 1.2;
   color: var(--cu-primary-ink);
   font-variant-numeric: tabular-nums;
-}
-
-.sources-list {
-  padding-left: 1.1rem;
-  font-size: 0.9rem;
-  line-height: 1.8;
 }
 </style>

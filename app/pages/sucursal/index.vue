@@ -20,7 +20,7 @@
               Si lo que buscás es con quién operar donde vivís y no una sucursal en particular:
               <NuxtLink
                 :to="localePath('/casas-de-cambio-en-el-interior-uruguay')"
-                class="branches-link"
+                class="branches-link cu-link"
               >
                 qué casas de cambio y bancos llegan a cada departamento
               </NuxtLink>
@@ -51,13 +51,13 @@
                 {{ group.branches.length }}
               </VChip>
               <VSpacer />
-              <NuxtLink :to="localePath(`/dolar/${group.slug}`)" class="branches-link">
+              <NuxtLink :to="localePath(`/dolar/${group.slug}`)" class="branches-link cu-link">
                 Dólar en {{ group.label }}
               </NuxtLink>
             </div>
             <VRow dense>
               <VCol v-for="item in group.branches" :key="item.slug" cols="12" sm="6" lg="4">
-                <NuxtLink :to="localePath(`/sucursal/${item.slug}`)" class="branch-tile">
+                <NuxtLink :to="localePath(`/sucursal/${item.slug}`)" class="branch-tile cu-panel">
                   <span class="branch-tile-casa">{{ item.casaName }}</span>
                   <span class="branch-tile-address">{{ item.addressLabel }}</span>
                   <span v-if="item.phoneLabel" class="branch-tile-meta">{{ item.phoneLabel }}</span>
@@ -159,9 +159,6 @@ useHead({
 }
 
 .branches-link {
-  color: rgb(var(--v-theme-link));
-  font-weight: 600;
-  text-decoration: none;
   font-size: 0.9rem;
 }
 .branches-link:hover {
@@ -174,9 +171,6 @@ useHead({
   gap: 2px;
   height: 100%;
   padding: 12px 14px;
-  border-radius: 12px;
-  border: 1px solid rgba(var(--v-theme-on-surface), 0.08);
-  background: rgba(var(--v-theme-on-surface), 0.03);
   text-decoration: none;
   color: inherit;
   transition: border-color 0.15s ease;

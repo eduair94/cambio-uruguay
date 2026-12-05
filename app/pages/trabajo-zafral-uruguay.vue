@@ -141,7 +141,7 @@
         Contrastado el {{ verifiedAt }} con el MTSS, el BPS y los textos vigentes de IMPO.
         {{ ZAFRAL_DISCLAIMER }}
       </p>
-      <ul class="sources-list">
+      <ul class="sources-list cu-list cu-sources">
         <li v-for="fuente in ZAFRAL_SOURCES" :key="fuente.url">
           <a :href="fuente.url" target="_blank" rel="noopener noreferrer">{{ fuente.label }}</a>
         </li>
@@ -299,9 +299,6 @@ useHead(() => ({
 }
 
 .sources-list {
-  padding-left: 1.1rem;
-  font-size: 0.9rem;
-  line-height: 1.8;
   margin-top: 0;
 }
 </style>

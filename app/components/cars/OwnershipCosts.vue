@@ -17,7 +17,7 @@
     data-testid="car-ownership-costs"
   >
     <h3 class="text-subtitle-1 font-weight-bold mt-6 mb-2">Lo que se viene</h3>
-    <ul class="car-next">
+    <ul class="car-next cu-list-reset">
       <li v-if="care?.service" data-testid="car-next-service">
         <VIcon icon="mdi-wrench-outline" size="20" aria-hidden="true" />
         <span class="car-next__what">
@@ -160,9 +160,6 @@ const inspection = computed(() => carInspectionDue(props.car.year, new Date().ge
 .car-next {
   display: grid;
   gap: 16px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
 }
 .car-next li {
   display: grid;

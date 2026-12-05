@@ -105,3 +105,55 @@
   inset: 0;
   position: absolute;
 }
+
+/* A quiet link: link ink, semibold, no underline (`.cu-link` on the anchor itself; `.cu-links`
+   on a container, so the links of a list or of injected v-html content get it too). */
+.cu-link,
+.cu-links a {
+  color: rgb(var(--v-theme-link));
+  font-weight: 600;
+  text-decoration: none;
+}
+/* Hover follows the site's link-hover token (critical.css, none today: owner rule). */
+.cu-link:hover,
+.cu-links a:hover {
+  text-decoration: var(--cu-link-hover, underline);
+}
+
+/* A list that is a layout, not prose: no bullets, no indent, no margin. */
+.cu-list-reset {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+/* A card on the surface colour with a hairline: the boxed item of a grid or a ledger. */
+.cu-surface {
+  background: rgba(var(--v-theme-surface), 1);
+  border: 1px solid rgba(var(--v-border-color), 0.14);
+  border-radius: var(--cu-radius-md);
+}
+
+/* A picture that fills its frame (the frame sets the size and the radius). */
+.cu-cover {
+  display: block;
+  height: 100%;
+  object-fit: cover;
+  width: 100%;
+}
+
+/* The page's H1 on the editorial pages: big, tight, balanced over its lines. */
+.cu-page-title {
+  font-size: clamp(1.55rem, 4.4vw, 2.5rem);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  text-wrap: balance;
+}
+
+/* A section's H2 on the same pages. */
+.cu-section-title {
+  font-size: clamp(1.35rem, 3vw, 1.75rem);
+  font-weight: 700;
+  line-height: 1.2;
+}

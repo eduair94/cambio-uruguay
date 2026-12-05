@@ -14,7 +14,7 @@
         (Ley 18.091).
       </p>
 
-      <VCard class="warn-card pa-5 pa-md-6" variant="flat">
+      <VCard class="warn-card cu-surface pa-5 pa-md-6" variant="flat">
         <div class="d-flex align-start">
           <VIcon icon="mdi-scale-balance" color="primary" class="mr-3 mt-1" />
           <div>
@@ -67,7 +67,7 @@
         </tbody>
       </VTable>
 
-      <VCard variant="flat" class="note-card pa-5 mt-6">
+      <VCard variant="flat" class="note-card cu-surface pa-5 mt-6">
         <p class="note-text mb-0">
           <VIcon icon="mdi-information-outline" color="warning" size="18" class="mr-1" />
           «Mes de trabajo» es la <strong>remuneración total</strong>, no el sueldo base pelado: el
@@ -87,13 +87,13 @@
         números, y son <strong>acumulativos</strong>.
       </p>
 
-      <VCard variant="flat" class="formula-card pa-5 pa-md-6">
+      <VCard variant="flat" class="cu-surface pa-5 pa-md-6">
         <div class="formula">
-          <span class="term is-law">más de 10 años de servicios reconocidos</span>
+          <span class="term cu-term is-law">más de 10 años de servicios reconocidos</span>
           <span class="op">y</span>
-          <span class="term is-law">40 años de edad</span>
+          <span class="term cu-term is-law">40 años de edad</span>
           <span class="op">→</span>
-          <span class="term is-result">tope de 3 mensualidades</span>
+          <span class="term cu-term is-result">tope de 3 mensualidades</span>
         </div>
         <p class="formula-note text-body-2 text-medium-emphasis mb-0">
           Se cuentan los servicios «reconocidos o que puedan ser reconocidos por la Caja
@@ -113,13 +113,13 @@
         dudas genera.
       </p>
 
-      <VCard variant="flat" class="formula-card pa-5 pa-md-6 mb-6">
+      <VCard variant="flat" class="cu-surface pa-5 pa-md-6 mb-6">
         <div class="formula">
-          <span class="term">más de 100 jornales en el año</span>
+          <span class="term cu-term">más de 100 jornales en el año</span>
           <span class="op">y</span>
-          <span class="term">menos de 240</span>
+          <span class="term cu-term">menos de 240</span>
           <span class="op">→</span>
-          <span class="term is-result">2 días de salario por cada 25 trabajados</span>
+          <span class="term cu-term is-result">2 días de salario por cada 25 trabajados</span>
         </div>
         <p class="formula-note text-body-2 text-medium-emphasis mb-0">
           El cómputo se hace <strong>año a año, desde el día del despido hacia atrás</strong>, no
@@ -130,7 +130,7 @@
         </p>
       </VCard>
 
-      <VCard variant="flat" class="gap-card pa-5">
+      <VCard variant="flat" class="gap-card cu-surface pa-5">
         <div class="d-flex align-start">
           <VIcon icon="mdi-help-circle-outline" color="primary" class="mr-3 mt-1" />
           <div>
@@ -155,7 +155,7 @@
       </p>
 
       <div class="timeline">
-        <div class="milestone">
+        <div class="milestone cu-surface">
           <div class="milestone__head">
             <span class="milestone__badge">1</span>
             <div>
@@ -173,7 +173,7 @@
           </p>
         </div>
 
-        <div class="milestone">
+        <div class="milestone cu-surface">
           <div class="milestone__head">
             <span class="milestone__badge">2</span>
             <div>
@@ -190,7 +190,7 @@
           </p>
         </div>
 
-        <div class="milestone">
+        <div class="milestone cu-surface">
           <div class="milestone__head">
             <span class="milestone__badge">3</span>
             <div>
@@ -222,7 +222,7 @@
 
       <VRow>
         <VCol v-for="r in DESPIDO_REGLAS" :key="r.key" cols="12" md="6">
-          <VCard variant="flat" class="regla-card pa-5 h-100">
+          <VCard variant="flat" class="cu-surface pa-5 h-100">
             <h3 class="text-subtitle-1 font-weight-bold mb-1">{{ r.label }}</h3>
             <p class="regla-source text-caption text-medium-emphasis mb-2">
               <VIcon icon="mdi-scale-balance" size="14" class="mr-1" />{{ r.source }}
@@ -237,7 +237,7 @@
          y no en «Seguir por acá»: lo que esta sección acaba de graduar no existe para un zafral, y
          el pie está a once mil píxeles (docs/app/INTERCONEXIONES.md). -->
     <section class="mb-12">
-      <VCard variant="flat" class="regla-card pa-5 pa-md-6">
+      <VCard variant="flat" class="cu-surface pa-5 pa-md-6">
         <h2 class="text-h6 font-weight-bold mb-2">
           Los contratos a los que nada de esto se aplica
         </h2>
@@ -440,16 +440,6 @@ useHead(() => ({
   margin-top: 0;
 }
 
-.warn-card,
-.formula-card,
-.note-card,
-.gap-card,
-.regla-card,
-.milestone {
-  border: 1px solid rgba(var(--v-border-color), 0.14);
-  border-radius: 12px;
-  background: rgba(var(--v-theme-surface), 1);
-}
 .warn-card {
   background: rgba(var(--v-theme-primary), 0.06);
 }
@@ -504,11 +494,6 @@ useHead(() => ({
   gap: 8px;
   font-size: 0.95rem;
   margin-bottom: 12px;
-}
-.formula .term {
-  padding: 4px 10px;
-  border-radius: 8px;
-  background: rgba(var(--v-theme-on-surface), 0.06);
 }
 .formula .term.is-law {
   background: rgba(var(--v-theme-primary), 0.16);

@@ -21,7 +21,7 @@
     </p>
 
     <!-- El techo de ingreso en pesos: el número que la ANV publica sólo en UR -->
-    <VCard variant="flat" class="benchmark-card pa-5 pa-md-6 mb-6">
+    <VCard variant="flat" class="cu-surface pa-5 pa-md-6 mb-6">
       <div class="d-flex align-center ga-3 mb-1">
         <VIcon icon="mdi-home-percent-outline" color="primary" size="32" />
         <div class="text-subtitle-1 font-weight-bold">
@@ -414,14 +414,6 @@ useHead(() => ({
 .section-heading {
   margin-top: 0;
 }
-.cu-link {
-  color: rgb(var(--v-theme-link));
-  font-weight: 600;
-  text-decoration: none;
-}
-.cu-link:hover {
-  text-decoration: var(--cu-link-hover, underline);
-}
 .sources {
   padding-left: 1.1rem;
   font-size: 0.9rem;
@@ -436,11 +428,6 @@ useHead(() => ({
 .req-list li {
   font-size: 0.9rem;
   margin-bottom: 4px;
-}
-.benchmark-card {
-  border: 1px solid rgba(var(--v-border-color), 0.14);
-  border-radius: 12px;
-  background: rgba(var(--v-theme-surface), 1);
 }
 .benchmark {
   border: 1px solid rgba(var(--v-border-color), 0.12);

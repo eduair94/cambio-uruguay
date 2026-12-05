@@ -16,6 +16,7 @@
       >
         <img
           v-if="car.picture && !failed"
+          class="cu-cover"
           :src="car.picture"
           :alt="car.title"
           loading="lazy"
@@ -54,8 +55,12 @@
           {{ CAR_FLAG_LABELS[car.flags[0]!] }}
         </span>
       </div>
+      <!-- El enlace del título cubre la fila entera: en mobile el blanco de la tarjeta es el
+           objetivo más grande que hay y tocarlo tiene que llevar al aviso. -->
       <h3 class="car-card__title">
-        <NuxtLink :to="localePath(carPath(car.key))">{{ car.title }}</NuxtLink>
+        <NuxtLink :to="localePath(carPath(car.key))" class="cu-stretched-link">{{
+          car.title
+        }}</NuxtLink>
       </h3>
       <p class="car-card__price">
         {{ formatCarPrice(car) }}
@@ -261,12 +266,6 @@ const place = computed(() =>
   font-variant-numeric: tabular-nums;
   pointer-events: none;
 }
-.car-card__photo img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-}
 .car-card__nophoto {
   display: flex;
   align-items: center;
@@ -340,13 +339,6 @@ const place = computed(() =>
 }
 .car-card__title a:hover {
   text-decoration: var(--cu-link-hover, underline);
-}
-/* El enlace del título cubre la fila entera: en mobile el blanco de la tarjeta es el
-   objetivo más grande que hay y tocarlo tiene que llevar al aviso. */
-.car-card__title a::after {
-  content: '';
-  position: absolute;
-  inset: 0;
 }
 .car-card__price {
   font-size: 1.25rem;

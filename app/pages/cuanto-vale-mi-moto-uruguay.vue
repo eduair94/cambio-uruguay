@@ -209,7 +209,7 @@
               Sin deuda, choque ni problemas de papeles declarados. Al lado de cada precio, lo que
               equivale con tu año y tus kilómetros.
             </p>
-            <ul class="moto-val__list">
+            <ul class="moto-val__list cu-list-reset">
               <li v-for="item in estimate.comparables" :key="item.row.key">
                 <NuxtLink :to="localePath(motoAvisoPath(item.row.key))" class="moto-val__row">
                   <img
@@ -229,7 +229,7 @@
                       {{ rowFacts(item.row) }}
                     </span>
                   </span>
-                  <span class="moto-val__row-price">
+                  <span class="moto-val__row-price cu-num">
                     <strong>{{ motoMoney(item.row.price, item.row.currency) }}</strong>
                     <span class="d-block text-caption text-medium-emphasis">
                       ≈ {{ motoUsd(item.adjustedUsd) }} como la tuya
@@ -724,9 +724,6 @@ useHead({
   border-width: 2px;
 }
 .moto-val__list {
-  list-style: none;
-  padding: 0;
-  margin: 0;
   border: 1px solid rgba(var(--v-border-color), 0.2);
   border-radius: 12px;
   overflow: hidden;
@@ -758,11 +755,6 @@ useHead({
 }
 .moto-val__row-main {
   min-width: 0;
-}
-.moto-val__row-price {
-  text-align: right;
-  white-space: nowrap;
-  font-variant-numeric: tabular-nums;
 }
 @media (max-width: 599px) {
   .moto-val__prices {

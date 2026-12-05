@@ -142,7 +142,7 @@
           :preferred="offer"
           :title="property.title"
         />
-        <ul class="rental-map-detail__offers">
+        <ul class="rental-map-detail__offers cu-list-reset">
           <li v-for="entry in offers" :key="`${entry.source}:${entry.listingId}`">
             <a
               :href="rentalSavedSafeUrl(entry.url)!"
@@ -535,11 +535,6 @@ onMounted(async () => {
 }
 .rental-map-detail__amenities li + li {
   margin-top: 4px;
-}
-.rental-map-detail__offers {
-  list-style: none;
-  padding: 0;
-  margin: 0;
 }
 .rental-map-detail__offers li + li {
   border-top: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));

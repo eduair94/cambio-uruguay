@@ -6,7 +6,11 @@
 -->
 <template>
   <div v-if="chips.length || extras.length" class="spec-strip">
-    <ul v-if="chips.length" class="spec-strip__main" aria-label="Ficha técnica declarada">
+    <ul
+      v-if="chips.length"
+      class="spec-strip__main cu-list-reset"
+      aria-label="Ficha técnica declarada"
+    >
       <li v-for="chip in chips" :key="chip.label" :title="chip.title">
         <VIcon :icon="chip.icon" size="15" aria-hidden="true" />
         <span>{{ chip.label }}</span>
@@ -87,9 +91,6 @@ const extras = computed(() =>
   display: flex;
   flex-wrap: wrap;
   gap: 4px 12px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
   font-size: 0.8rem;
   font-weight: 600;
   font-variant-numeric: tabular-nums;

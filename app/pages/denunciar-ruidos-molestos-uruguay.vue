@@ -60,7 +60,7 @@
           <!-- 1. Según quién hace el ruido -->
           <section id="segun-el-caso" class="mb-8">
             <h2 class="text-h5 font-weight-bold mb-3">Qué hacer según quién hace el ruido</h2>
-            <p class="text-body-1 noise-prose mb-3">
+            <p class="text-body-1 noise-prose cu-links mb-3">
               Los canales de esta tabla son los de Montevideo. Si vivís en otro departamento, mirá
               <a href="#otros-departamentos" class="noise-link">dónde denunciar en cada uno</a>. La
               Ley 17.852 y el 911 rigen en todo el país.
@@ -114,7 +114,8 @@
               niveles nacionales en el ministerio y deja la fiscalización en la autoridad
               departamental, así que el número que aplica un inspector es el de su Intendencia. Si
               vivís en otro departamento, mirá
-              <a href="#otros-departamentos" class="noise-link">la tabla por departamento</a>.
+              <a href="#otros-departamentos" class="noise-link cu-link">la tabla por departamento</a
+              >.
             </p>
           </section>
 
@@ -140,7 +141,7 @@
             <p class="text-body-1 noise-prose mb-4">
               Una denuncia sin registro se cae sola. Estas seis cosas deciden si la tuya prospera.
             </p>
-            <div v-for="tip in tips" :key="tip.title" class="noise-tip mb-3">
+            <div v-for="tip in tips" :key="tip.title" class="noise-tip cu-panel mb-3">
               <h3 class="text-subtitle-1 font-weight-bold mb-1">{{ tip.title }}</h3>
               <p class="text-body-2 noise-prose mb-0">{{ tip.body }}</p>
             </div>
@@ -175,7 +176,7 @@
                       :href="channel.url"
                       target="_blank"
                       rel="noopener noreferrer"
-                      class="noise-link"
+                      class="noise-link cu-link"
                     >
                       {{ channel.authority }}
                     </a>
@@ -230,7 +231,7 @@
                       :href="department.url"
                       target="_blank"
                       rel="noopener noreferrer"
-                      class="noise-link"
+                      class="noise-link cu-link"
                     >
                       {{ department.name }}
                     </a>
@@ -279,7 +280,7 @@
               href="https://www.gub.uy/tramites/denuncias-ambiente"
               target="_blank"
               rel="noopener noreferrer"
-              class="noise-link"
+              class="noise-link cu-link"
             >
               {{ t('anonymousSource') }}
             </a>
@@ -293,7 +294,7 @@
               pasarlo a pesos, mirá
               <NuxtLink
                 :to="localePath('/indicadores/unidad-reajustable')"
-                class="noise-link"
+                class="noise-link cu-link"
                 data-cta="noise_ur_value"
               >
                 el valor de la UR del día</NuxtLink
@@ -327,7 +328,7 @@
               <code>[completar]</code>.
             </p>
 
-            <VCard variant="flat" class="noise-form pa-4 mb-4" data-clarity-mask="true">
+            <VCard variant="flat" class="noise-form cu-panel pa-4 mb-4" data-clarity-mask="true">
               <VRow dense>
                 <VCol cols="12" sm="6">
                   <VTextField
@@ -425,7 +426,7 @@
               </ul>
             </VAlert>
 
-            <VCard variant="flat" class="noise-output pa-4">
+            <VCard variant="flat" class="cu-panel pa-4">
               <pre class="noise-text" data-clarity-mask="true">{{ complaintText }}</pre>
               <div class="d-flex flex-wrap ga-2 mt-4">
                 <VBtn
@@ -452,7 +453,7 @@
               {{ t('nextStep') }}
               <NuxtLink
                 :to="localePath('/a-quien-le-reclamo-uruguay')"
-                class="noise-link"
+                class="noise-link cu-link"
                 data-cta="noise_find_authority"
               >
                 {{ t('findAuthority') }}
@@ -479,12 +480,12 @@
           </section>
 
           <!-- 7. Fuentes -->
-          <VCard variant="flat" class="noise-sources pa-5 mb-6">
+          <VCard variant="flat" class="cu-panel pa-5 mb-6">
             <h2 class="text-subtitle-1 font-weight-bold mb-3">
               <VIcon start size="small" color="primary">mdi-link-variant</VIcon>
               Fuentes
             </h2>
-            <ul class="noise-sources-list">
+            <ul class="noise-sources-list cu-sources-stack cu-links">
               <li v-for="source in sources" :key="source.url">
                 <a :href="source.url" target="_blank" rel="noopener noreferrer">{{
                   source.label
@@ -494,7 +495,7 @@
             </ul>
           </VCard>
 
-          <VCard variant="flat" class="noise-related pa-5">
+          <VCard variant="flat" class="cu-panel pa-5">
             <h2 class="text-subtitle-1 font-weight-bold mb-3">Seguí leyendo</h2>
             <div class="d-flex flex-wrap ga-2">
               <VChip
@@ -743,15 +744,6 @@ useHead(() => ({
   color: rgba(var(--v-theme-on-surface), 0.86);
 }
 
-.noise-tip,
-.noise-form,
-.noise-output,
-.noise-sources,
-.noise-related {
-  background: rgba(var(--v-theme-on-surface), 0.03);
-  border: 1px solid rgba(var(--v-theme-on-surface), 0.08);
-  border-radius: 12px;
-}
 .noise-tip {
   padding: 14px 16px;
 }
@@ -794,25 +786,12 @@ useHead(() => ({
   font-weight: 600;
 }
 
-.noise-link,
-.noise-sources-list a {
-  color: rgb(var(--v-theme-link));
-  text-decoration: none;
-  font-weight: 600;
-}
 .noise-link:hover,
 .noise-sources-list a:hover {
   text-decoration: var(--cu-link-hover, underline);
 }
 
 .noise-sources-list {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  font-size: 0.85rem;
   line-height: 1.5;
 }
 .source-publisher {

@@ -17,7 +17,7 @@
   />
   <header class="rental-family-header cu-keep-together">
     <p v-if="eyebrow" class="rental-family-header__eyebrow">{{ eyebrow }}</p>
-    <h1 class="rental-family-header__title">
+    <h1 class="cu-page-title">
       <slot name="title">{{ title }}</slot>
     </h1>
     <div v-if="$slots.default" class="rental-family-header__lead cu-lead">
@@ -65,13 +65,6 @@ const items = useRentalFamilyCrumbs(() => props.trail)
   text-transform: uppercase;
   /* Small bold blue text takes the link token, not Action Blue (DESIGN.md, Ink Blue). */
   color: rgb(var(--v-theme-link));
-}
-.rental-family-header__title {
-  font-size: clamp(1.55rem, 4.4vw, 2.5rem);
-  font-weight: 800;
-  line-height: 1.1;
-  letter-spacing: -0.02em;
-  text-wrap: balance;
 }
 .rental-family-header__lead {
   display: grid;

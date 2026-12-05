@@ -2,7 +2,7 @@
   <VCard class="dollar-momentum cu-panel pa-4" variant="flat">
     <div class="d-flex align-center justify-space-between mb-2">
       <span class="text-overline text-grey">{{ $t('dolarHoy.today') }}</span>
-      <NuxtLink :to="localePath('/dolar-hoy')" class="see-more text-caption">
+      <NuxtLink :to="localePath('/dolar-hoy')" class="see-more cu-link text-caption">
         {{ $t('dolarHoy.seeMore') }} →
       </NuxtLink>
     </div>
@@ -34,9 +34,6 @@ const localePath = useLocalePath()
 
 <style scoped>
 .see-more {
-  color: rgb(var(--v-theme-link));
-  text-decoration: none;
-  font-weight: 600;
   position: relative;
 }
 /* The link is 20 px tall: a 44x44 hit area centred on it, without changing its box or the row's

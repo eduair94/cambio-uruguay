@@ -11,7 +11,7 @@
     <VCard variant="elevated" class="overflow-hidden mb-5" elevation="8">
       <div class="hero pa-6 pa-md-8">
         <p class="hero-eyebrow">Radar en vivo · Reddit Uruguay</p>
-        <h1 class="hero-title">De qué habla Uruguay sobre plata</h1>
+        <h1 class="hero-title cu-page-title">De qué habla Uruguay sobre plata</h1>
         <p class="hero-lead">
           Lo que la gente realmente pregunta sobre dinero en Reddit —dólar, deudas, alquiler,
           impuestos, inversión, sueldo— ordenado por lo que más se repite. Cada tema enlaza a los
@@ -263,12 +263,7 @@ useHead(() => ({
 }
 .hero-title {
   color: #fff;
-  font-weight: 800;
-  line-height: 1.1;
-  letter-spacing: -0.02em;
-  font-size: clamp(1.55rem, 4.4vw, 2.5rem);
   margin-bottom: 0.75rem;
-  text-wrap: balance;
 }
 .hero-lead {
   color: rgba(255, 255, 255, 0.9);

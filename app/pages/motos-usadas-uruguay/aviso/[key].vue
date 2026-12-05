@@ -55,6 +55,7 @@ ficha técnica, historia de precio, comparación, parecidas).
               @click="activePicture = url"
             >
               <img
+                class="cu-cover"
                 :src="url"
                 alt=""
                 loading="lazy"
@@ -516,12 +517,6 @@ useHead(() => ({
   overflow: hidden;
   cursor: pointer;
   background: rgba(var(--v-theme-on-surface), 0.06);
-}
-.moto-gallery__thumb img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
 }
 .moto-gallery__thumb--active {
   border-color: rgb(var(--v-theme-primary));

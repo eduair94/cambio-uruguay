@@ -195,7 +195,7 @@
         <VIcon start size="small" color="primary">mdi-link-variant</VIcon>
         Las normas, sin intermediarios
       </h2>
-      <ul class="sources-list">
+      <ul class="cu-sources-stack">
         <li v-for="source in CASH_RULE_SOURCES" :key="source.url">
           <a :href="source.url" target="_blank" rel="noopener noreferrer">{{ source.label }}</a>
         </li>
@@ -425,15 +425,6 @@ useHead(() => ({
   border: 1px solid rgba(var(--v-border-color), 0.14);
   border-radius: 12px;
   overflow: hidden;
-}
-.sources-list {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  font-size: 0.85rem;
 }
 /* Dos segmentos de ancho parejo que pueden encoger. Con `flex-grow-1` solo (grow sin
    shrink) los rótulos con ícono suman 336px en una columna de 285 y «Reincidencia»

@@ -15,7 +15,7 @@
         {{ RETENTION_FLOOR_PCT }} % de tu nominal después de impuestos y aportes.
       </p>
 
-      <VCard class="warn-card pa-5 pa-md-6" variant="flat">
+      <VCard class="warn-card cu-surface pa-5 pa-md-6" variant="flat">
         <div class="d-flex align-start">
           <VIcon icon="mdi-scale-balance" color="primary" class="mr-3 mt-1" />
           <div>
@@ -80,19 +80,19 @@
         retenciones hay servicio de garantía de alquileres o actos cooperativos.
       </p>
 
-      <VCard variant="flat" class="formula-card pa-5 pa-md-6 mb-6">
+      <VCard variant="flat" class="formula-card cu-surface pa-5 pa-md-6 mb-6">
         <div class="formula">
-          <span class="term">nominal</span>
+          <span class="cu-term term">nominal</span>
           <span class="op">−</span>
-          <span class="term">IRPF o IASS</span>
+          <span class="cu-term term">IRPF o IASS</span>
           <span class="op">−</span>
-          <span class="term">aportes</span>
+          <span class="cu-term term">aportes</span>
           <span class="op">=</span>
-          <span class="term is-result">base</span>
+          <span class="cu-term term is-result">base</span>
           <span class="op">×</span>
-          <span class="term is-law">{{ RETENTION_FLOOR_PCT }} %</span>
+          <span class="cu-term term is-law">{{ RETENTION_FLOOR_PCT }} %</span>
           <span class="op">=</span>
-          <span class="term is-result">lo que cobrás igual</span>
+          <span class="cu-term term is-result">lo que cobrás igual</span>
         </div>
         <p class="formula-note text-body-2 text-medium-emphasis mb-0">
           Ojo con la base: no es tu líquido de bolsillo. Los descuentos voluntarios no se restan
@@ -100,7 +100,7 @@
         </p>
       </VCard>
 
-      <VCard variant="flat" class="form-card pa-5 pa-md-6">
+      <VCard variant="flat" class="form-card cu-surface pa-5 pa-md-6">
         <div class="text-overline mb-4">Calculá tu piso</div>
         <VRow dense>
           <VCol cols="12" sm="4">
@@ -222,7 +222,7 @@
 
       <VRow dense>
         <VCol v-for="asset in EXEMPT_ASSETS" :key="asset.numeral" cols="12" md="6">
-          <VCard variant="flat" class="asset-card pa-4 h-100">
+          <VCard variant="flat" class="asset-card cu-surface pa-4 h-100">
             <div class="text-overline mb-1">Numeral {{ asset.numeral }}</div>
             <p class="asset-label font-weight-medium mb-2">{{ asset.label }}</p>
             <p class="asset-caveat text-body-2 text-medium-emphasis mb-0">{{ asset.caveat }}</p>
@@ -466,14 +466,6 @@ useHead(() => ({
   margin-top: 8px;
 }
 
-.warn-card,
-.form-card,
-.formula-card,
-.asset-card {
-  border: 1px solid rgba(var(--v-border-color), 0.14);
-  border-radius: 12px;
-  background: rgba(var(--v-theme-surface), 1);
-}
 .warn-card {
   background: rgba(var(--v-theme-primary), 0.06);
 }
@@ -484,11 +476,6 @@ useHead(() => ({
   align-items: center;
   gap: 8px;
   font-size: 0.95rem;
-}
-.formula .term {
-  padding: 4px 10px;
-  border-radius: 8px;
-  background: rgba(var(--v-theme-on-surface), 0.06);
 }
 .formula .term.is-law {
   background: rgba(var(--v-theme-primary), 0.16);

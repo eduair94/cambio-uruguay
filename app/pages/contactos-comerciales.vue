@@ -73,7 +73,7 @@ FORM: Extension of the existing agency directory; no new visual identity or deco
             >{{ t('clear') }}</VBtn
           >
         </div>
-        <ul v-else class="contacts-list">
+        <ul v-else class="cu-list-reset">
           <li v-for="contact in filtered" :key="contact.id" class="contact-row">
             <div class="contact-identity">
               <p class="text-body-2 text-medium-emphasis">{{ t(contact.sector) }}</p>
@@ -263,11 +263,6 @@ onBeforeUnmount(() => {
 .contacts-count {
   margin: 20px 0 8px;
   font-weight: 600;
-}
-.contacts-list {
-  padding: 0;
-  margin: 0;
-  list-style: none;
 }
 .contact-row {
   display: grid;

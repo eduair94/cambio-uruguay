@@ -13,7 +13,7 @@ FAMILY: Sólo español; canonical literal y absoluto.
 
     <!-- Un solo h1 en la plantilla, con el texto adaptado: dos <h1> en ramas excluyentes pasan
          cualquier grep y son una invitación a que el día de mañana se rendericen los dos. -->
-    <h1 class="moto-title">{{ heading }}</h1>
+    <h1 class="moto-title cu-page-title">{{ heading }}</h1>
 
     <template v-if="!model">
       <p class="lead">
@@ -58,7 +58,7 @@ FAMILY: Sólo español; canonical literal y absoluto.
 
       <!-- ── Depreciación ─────────────────────────────────────────────────── -->
       <section class="ficha-section">
-        <h2>Cuánto pierde por año</h2>
+        <h2 class="cu-section-title">Cuánto pierde por año</h2>
         <VAlert
           v-if="model.annualDrop != null"
           type="info"
@@ -81,7 +81,7 @@ FAMILY: Sólo español; canonical literal y absoluto.
 
       <!-- ── Precio por año ───────────────────────────────────────────────── -->
       <section v-if="model.years.length" class="ficha-section">
-        <h2>Precio por año</h2>
+        <h2 class="cu-section-title">Precio por año</h2>
         <p class="section-note">
           p25 y p75 encierran a la mitad central de los avisos de ese año. En dólares, porque es la
           única escala en la que un aviso en pesos y uno en dólares se pueden comparar.
@@ -116,7 +116,7 @@ FAMILY: Sólo español; canonical literal y absoluto.
 
       <!-- ── Precio por cilindrada ────────────────────────────────────────── -->
       <section v-if="model.displacements.length" class="ficha-section">
-        <h2>Precio por cilindrada</h2>
+        <h2 class="cu-section-title">Precio por cilindrada</h2>
         <p class="section-note">
           La dimensión que un directorio de autos no tiene. Un aviso cuyo título no declara la
           cilindrada no entra en ninguna de estas filas: se lee del título y nunca se infiere del
@@ -150,7 +150,7 @@ FAMILY: Sólo español; canonical literal y absoluto.
 
       <!-- ── Avisos ───────────────────────────────────────────────────────── -->
       <section class="ficha-section">
-        <h2>Avisos vigentes</h2>
+        <h2 class="cu-section-title">Avisos vigentes</h2>
         <p v-if="!listings.length" class="abstain">
           No pudimos traer los avisos de este modelo ahora mismo. Las cifras de arriba son de la
           última corrida y siguen valiendo.
@@ -169,7 +169,7 @@ FAMILY: Sólo español; canonical literal y absoluto.
 
       <!-- ── Otros modelos de la marca ────────────────────────────────────── -->
       <section v-if="siblings.length" class="ficha-section">
-        <h2>Otros modelos de {{ model.brand }}</h2>
+        <h2 class="cu-section-title">Otros modelos de {{ model.brand }}</h2>
         <div class="sibling-row">
           <VBtn
             v-for="sibling in siblings"
@@ -187,7 +187,7 @@ FAMILY: Sólo español; canonical literal y absoluto.
 
     <!-- ── Cómo leer esto ─────────────────────────────────────────────────── -->
     <section class="ficha-section">
-      <h2>Cómo leer esta ficha</h2>
+      <h2 class="cu-section-title">Cómo leer esta ficha</h2>
       <ul class="guide-list">
         <li>
           Son precios <strong>pedidos</strong> en avisos vigentes, no precios de venta cerrados. En
@@ -218,7 +218,7 @@ FAMILY: Sólo español; canonical literal y absoluto.
     </section>
 
     <section class="ficha-section">
-      <h2>Seguí con el detalle</h2>
+      <h2 class="cu-section-title">Seguí con el detalle</h2>
       <VRow dense>
         <VCol cols="12" md="6">
           <VCard variant="outlined" :to="localePath(MOTOS_PATH)" class="pa-4 h-100">
@@ -472,11 +472,6 @@ useHead(() => ({
 /* Rol Display de DESIGN.md (el idiom .hero-title). */
 .moto-title {
   margin: 0 0 8px;
-  font-size: clamp(1.55rem, 4.4vw, 2.5rem);
-  font-weight: 800;
-  line-height: 1.1;
-  letter-spacing: -0.02em;
-  text-wrap: balance;
 }
 /* El reset de Vuetify 4 no cero-ea el margen de bloque del texto: todo párrafo cuyo espaciado
    importa declara el suyo (app/AGENTS.md). */
@@ -502,9 +497,6 @@ useHead(() => ({
 }
 .ficha-section h2 {
   margin: 0 0 12px;
-  font-size: clamp(1.35rem, 3vw, 1.75rem);
-  line-height: 1.2;
-  font-weight: 700;
 }
 .section-note,
 .abstain {

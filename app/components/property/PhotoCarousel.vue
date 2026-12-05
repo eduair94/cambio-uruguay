@@ -51,6 +51,7 @@
         </span>
         <img
           v-else-if="started.has(photo.url)"
+          class="cu-cover"
           :src="slideSrc(photo.url)"
           :alt="t('photoViewer.photoAlt', { title, n: position + 1 })"
           :loading="eager && position === 0 ? 'eager' : 'lazy'"
@@ -350,12 +351,6 @@ onBeforeUnmount(() => {
   scroll-snap-align: start;
   scroll-snap-stop: always;
   cursor: zoom-in;
-}
-.photo-carousel__slide img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
 }
 .photo-carousel__slide:focus-visible {
   outline: 2px solid rgb(var(--v-theme-primary));

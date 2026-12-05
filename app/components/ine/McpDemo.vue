@@ -26,7 +26,7 @@
     <p v-if="example" class="ine-demo__question">«{{ example.question }}»</p>
 
     <div class="ine-demo__desk">
-      <ol class="ine-demo__steps">
+      <ol class="ine-demo__steps cu-list-reset">
         <li
           v-for="(step, i) in INE_STEPS"
           :key="step.tool"
@@ -586,9 +586,6 @@ onMounted(() => {
 
 /* ── Steps ── */
 .ine-demo__steps {
-  list-style: none;
-  margin: 0;
-  padding: 0;
   display: grid;
   gap: 8px;
 }

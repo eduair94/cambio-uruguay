@@ -20,7 +20,7 @@
 
     <!-- ── Cuánto sale, por tipo ─────────────────────────────────────────── -->
     <section class="movilidad-section" aria-labelledby="variantes-title">
-      <h2 id="variantes-title">Cuánto sale hoy, por tipo</h2>
+      <h2 id="variantes-title" class="cu-section-title">Cuánto sale hoy, por tipo</h2>
       <p v-if="!variants.length" class="empty-note">
         Todavía no tenemos avisos recientes de monopatines eléctricos. La página se completa sola
         con la próxima lectura de tiendas y Mercado Libre.
@@ -64,7 +64,7 @@
 
     <!-- ── Asesor ────────────────────────────────────────────────────────── -->
     <section class="movilidad-section" aria-labelledby="asesor-title">
-      <h2 id="asesor-title">¿Cuál te conviene?</h2>
+      <h2 id="asesor-title" class="cu-section-title">¿Cuál te conviene?</h2>
       <p class="section-intro">
         Contanos cómo lo vas a usar y elegimos entre los monopatines con ficha técnica leída: el más
         barato que cumple, el que da más kilómetros por tu plata y el más liviano o el más potente.
@@ -77,7 +77,7 @@
     <!-- Desde el 4/11/2026 los avisos del mismo modelo se juntan entre vendedores
          (classes/movilidad/models/); sin ese catálogo, la tabla vieja de abajo. -->
     <section v-if="modelRows.length" class="movilidad-section" aria-labelledby="modelos-title">
-      <h2 id="modelos-title">Modelos y sus mejores ofertas</h2>
+      <h2 id="modelos-title" class="cu-section-title">Modelos y sus mejores ofertas</h2>
       <p class="section-intro">
         Juntamos los avisos del mismo modelo de todos los vendedores: {{ modelRows.length }} modelos
         con dos avisos o más. Cada uno tiene su página con todas las ofertas y la ficha técnica.
@@ -157,7 +157,7 @@
       class="movilidad-section"
       aria-labelledby="modelos-title"
     >
-      <h2 id="modelos-title">Modelos y sus mejores ofertas</h2>
+      <h2 id="modelos-title" class="cu-section-title">Modelos y sus mejores ofertas</h2>
       <p class="section-intro">
         Cada modelo con lo que declara su ficha (autonomía, velocidad, potencia y peso), cuántos
         vendedores lo tienen, el precio más bajo que encontramos y hasta tres ofertas para comparar.
@@ -196,7 +196,7 @@
               {{ movilidadMoney(row.product.bestPriceUyu) }}
             </td>
             <td data-label="Ofertas" class="cu-cell-prose">
-              <ul class="offer-mini">
+              <ul class="offer-mini cu-list-reset">
                 <li v-for="(offer, index) in row.product.offers" :key="`${row.key}:${index}`">
                   <a :href="offer.url" target="_blank" rel="nofollow noopener" class="cat-link">{{
                     sellerLabel(offer)
@@ -234,7 +234,7 @@
       class="movilidad-section"
       aria-labelledby="baratos-title"
     >
-      <h2 id="baratos-title">Las ofertas más baratas</h2>
+      <h2 id="baratos-title" class="cu-section-title">Las ofertas más baratas</h2>
       <p class="section-intro">
         Las ofertas más baratas de la última lectura, con quién la publica y la fecha en que la
         vimos. El precio cambia todos los días: confirmalo en el aviso antes de comprar.
@@ -275,7 +275,9 @@
 
     <!-- ── Directorio con filtros ────────────────────────────────────────── -->
     <section v-if="hasDirectorio" class="movilidad-section" aria-labelledby="directorio-title">
-      <h2 id="directorio-title">Todos los monopatines eléctricos en venta</h2>
+      <h2 id="directorio-title" class="cu-section-title">
+        Todos los monopatines eléctricos en venta
+      </h2>
       <p class="section-intro">
         Todos los avisos vigentes, con foto y filtros por tipo, condición, marca, vendedor, precio y
         ficha técnica: autonomía, velocidad, potencia, peso que soporta, peso del monopatín y
@@ -310,7 +312,7 @@
 
     <!-- ── Qué esperar de cada tipo ──────────────────────────────────────── -->
     <section v-if="specRows.length" class="movilidad-section" aria-labelledby="tipos-title">
-      <h2 id="tipos-title">Qué esperar de cada tipo</h2>
+      <h2 id="tipos-title" class="cu-section-title">Qué esperar de cada tipo</h2>
       <p class="section-intro">
         La mediana de lo que declaran las fichas técnicas de {{ fmt(specStats!.withFicha) }} de los
         {{ fmt(specStats!.total) }} monopatines a la venta. La mitad declara más y la mitad menos:
@@ -364,13 +366,13 @@
 
     <!-- ── Normativa ─────────────────────────────────────────────────────── -->
     <section class="movilidad-section" aria-labelledby="normativa-title">
-      <h2 id="normativa-title">Normativa por departamento</h2>
+      <h2 id="normativa-title" class="cu-section-title">Normativa por departamento</h2>
       <MovilidadNormativaTable />
     </section>
 
     <!-- ── Cómo elegir ───────────────────────────────────────────────────── -->
     <section class="movilidad-section" aria-labelledby="elegir-title">
-      <h2 id="elegir-title">Cómo elegir un monopatín eléctrico</h2>
+      <h2 id="elegir-title" class="cu-section-title">Cómo elegir un monopatín eléctrico</h2>
       <p class="section-intro">
         No recomendamos marcas: esto es lo que diferencia un monopatín de otro, con lo que declara
         hoy el mercado uruguayo al lado. Para cruzarlo con tu caso, usá el asesor de arriba.
@@ -433,7 +435,7 @@
 
     <!-- ── Si se rompe ───────────────────────────────────────────────────── -->
     <section class="movilidad-section" aria-labelledby="garantia-title">
-      <h2 id="garantia-title">Si se rompe</h2>
+      <h2 id="garantia-title" class="cu-section-title">Si se rompe</h2>
       <p class="section-intro">
         Comprado en una tienda o a un vendedor habilitado en Uruguay, un monopatín eléctrico tiene
         la garantía legal de la Ley 17.250 de Defensa del Consumidor: si llega con un defecto de
@@ -453,7 +455,7 @@
 
     <!-- ── Otras páginas ─────────────────────────────────────────────────── -->
     <section class="movilidad-section related" aria-labelledby="related-title">
-      <h2 id="related-title">Seguí leyendo</h2>
+      <h2 id="related-title" class="cu-section-title">Seguí leyendo</h2>
       <ul class="related-list">
         <li>
           <NuxtLink :to="localePath('/bicicletas-electricas-uruguay')" class="cat-link">
@@ -475,7 +477,7 @@
 
     <!-- ── Método ────────────────────────────────────────────────────────── -->
     <section class="movilidad-section" aria-labelledby="metodo-title">
-      <h2 id="metodo-title">De dónde salen estos precios</h2>
+      <h2 id="metodo-title" class="cu-section-title">De dónde salen estos precios</h2>
       <p class="section-intro">
         Relevamos avisos de tiendas online uruguayas y Mercado Libre. Nuevo y usado son dos mercados
         y nunca se promedian: cada uno tiene su propia mediana, y un tipo con pocos avisos dice "sin
@@ -1003,7 +1005,6 @@ function offerMove(offer: { priceHistory?: { changePct: number | null; points: u
 }
 .movilidad-section h2 {
   margin: 0;
-  font-size: clamp(1.35rem, 3vw, 1.75rem);
   line-height: 1.25;
 }
 .movilidad-section h3 {
@@ -1093,9 +1094,6 @@ function offerMove(offer: { priceHistory?: { changePct: number | null; points: u
   opacity: 0.7;
 }
 .offer-mini {
-  margin: 0;
-  padding: 0;
-  list-style: none;
   font-size: 0.8rem;
 }
 .offer-mini li {

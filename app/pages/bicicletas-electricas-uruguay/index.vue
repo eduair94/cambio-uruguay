@@ -22,7 +22,7 @@
 
     <!-- ── Cuánto sale, por tipo ─────────────────────────────────────────── -->
     <section class="movilidad-section" aria-labelledby="variantes-title">
-      <h2 id="variantes-title">Cuánto sale hoy, por tipo</h2>
+      <h2 id="variantes-title" class="cu-section-title">Cuánto sale hoy, por tipo</h2>
       <p v-if="!variants.length" class="empty-note">
         Todavía no tenemos avisos recientes de bicicletas eléctricas. La página se completa sola con
         la próxima lectura de tiendas y Mercado Libre.
@@ -66,7 +66,7 @@
 
     <!-- ── Asesor ────────────────────────────────────────────────────────── -->
     <section class="movilidad-section" aria-labelledby="asesor-title">
-      <h2 id="asesor-title">¿Cuál te conviene?</h2>
+      <h2 id="asesor-title" class="cu-section-title">¿Cuál te conviene?</h2>
       <p class="section-intro">
         Contanos cómo la vas a usar y elegimos entre las bicicletas con ficha técnica leída: la más
         barata que cumple, la que da más kilómetros por tu plata y la más fácil de subir o la más
@@ -79,7 +79,7 @@
     <!-- Desde el 4/11/2026 los avisos del mismo modelo se juntan entre vendedores
          (classes/movilidad/models/, `category: bicicleta-electrica`). Sin catálogo, no hay tabla. -->
     <section v-if="modelRows.length" class="movilidad-section" aria-labelledby="modelos-title">
-      <h2 id="modelos-title">Modelos y sus mejores ofertas</h2>
+      <h2 id="modelos-title" class="cu-section-title">Modelos y sus mejores ofertas</h2>
       <p class="section-intro">
         Juntamos los avisos del mismo modelo de todos los vendedores: {{ modelRows.length }} modelos
         con dos avisos o más. Cada uno tiene su página con todas las ofertas y la ficha técnica.
@@ -161,7 +161,7 @@
       class="movilidad-section"
       aria-labelledby="baratos-title"
     >
-      <h2 id="baratos-title">Las ofertas más baratas</h2>
+      <h2 id="baratos-title" class="cu-section-title">Las ofertas más baratas</h2>
       <p class="section-intro">
         Las ofertas más baratas de la última lectura, con quién la publica y la fecha en que la
         vimos. El precio cambia todos los días: confirmalo en el aviso antes de comprar.
@@ -201,7 +201,9 @@
 
     <!-- ── Directorio con filtros ────────────────────────────────────────── -->
     <section v-if="hasDirectorio" class="movilidad-section" aria-labelledby="directorio-title">
-      <h2 id="directorio-title">Todas las bicicletas eléctricas en venta</h2>
+      <h2 id="directorio-title" class="cu-section-title">
+        Todas las bicicletas eléctricas en venta
+      </h2>
       <p class="section-intro">
         Todos los avisos vigentes, con foto y filtros por tipo, condición, marca, vendedor, precio y
         ficha técnica (rodado, autonomía, potencia, peso, batería removible, acelerador). Es la
@@ -236,7 +238,7 @@
 
     <!-- ── Qué esperar de cada tipo ──────────────────────────────────────── -->
     <section v-if="specRows.length" class="movilidad-section" aria-labelledby="tipos-title">
-      <h2 id="tipos-title">Qué esperar de cada tipo</h2>
+      <h2 id="tipos-title" class="cu-section-title">Qué esperar de cada tipo</h2>
       <p class="section-intro">
         La mediana de lo que declaran las fichas técnicas de {{ fmt(specStats!.withFicha) }} de las
         {{ fmt(specStats!.total) }} bicicletas a la venta. La mitad declara más y la mitad menos: es
@@ -286,13 +288,13 @@
 
     <!-- ── Normativa ─────────────────────────────────────────────────────── -->
     <section class="movilidad-section" aria-labelledby="normativa-title">
-      <h2 id="normativa-title">Normativa por departamento</h2>
+      <h2 id="normativa-title" class="cu-section-title">Normativa por departamento</h2>
       <MovilidadNormativaTable />
     </section>
 
     <!-- ── Cómo elegir ───────────────────────────────────────────────────── -->
     <section class="movilidad-section" aria-labelledby="elegir-title">
-      <h2 id="elegir-title">Cómo elegir una bicicleta eléctrica</h2>
+      <h2 id="elegir-title" class="cu-section-title">Cómo elegir una bicicleta eléctrica</h2>
       <p class="section-intro">
         No recomendamos marcas ni modelos: esto es lo que suele diferenciar una bicicleta eléctrica
         de otra y vale la pena mirar en la ficha del producto antes de comprar.
@@ -337,7 +339,7 @@
 
     <!-- ── Si se rompe ───────────────────────────────────────────────────── -->
     <section class="movilidad-section" aria-labelledby="garantia-title">
-      <h2 id="garantia-title">Si se rompe</h2>
+      <h2 id="garantia-title" class="cu-section-title">Si se rompe</h2>
       <p class="section-intro">
         Comprada en una tienda o a un vendedor habilitado en Uruguay, una bicicleta eléctrica tiene
         la garantía legal de la Ley 17.250 de Defensa del Consumidor: si llega con un defecto de
@@ -357,7 +359,7 @@
 
     <!-- ── Otras páginas ─────────────────────────────────────────────────── -->
     <section class="movilidad-section related" aria-labelledby="related-title">
-      <h2 id="related-title">Seguí leyendo</h2>
+      <h2 id="related-title" class="cu-section-title">Seguí leyendo</h2>
       <ul class="related-list">
         <li>
           <NuxtLink :to="localePath('/monopatines-electricos-uruguay')" class="cat-link">
@@ -379,7 +381,7 @@
 
     <!-- ── Método ────────────────────────────────────────────────────────── -->
     <section class="movilidad-section" aria-labelledby="metodo-title">
-      <h2 id="metodo-title">De dónde salen estos precios</h2>
+      <h2 id="metodo-title" class="cu-section-title">De dónde salen estos precios</h2>
       <p class="section-intro">
         Relevamos avisos de tiendas online uruguayas y Mercado Libre. Nuevo y usado son dos mercados
         y nunca se promedian: cada uno tiene su propia mediana, y un tipo con pocos avisos dice "sin
@@ -806,7 +808,6 @@ useHead(() => ({
 }
 .movilidad-section h2 {
   margin: 0;
-  font-size: clamp(1.35rem, 3vw, 1.75rem);
   line-height: 1.25;
 }
 .movilidad-section h3 {

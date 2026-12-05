@@ -2,7 +2,7 @@
   <VContainer class="cs-page py-6 py-md-10">
     <header class="hero pa-5 pa-md-8 rounded-lg mb-8">
       <p class="eyebrow mb-2">Tarjetas · Seguridad · {{ reviewedLabel }}</p>
-      <h1 class="hero-title mb-3">Cómo clonan una tarjeta en Uruguay</h1>
+      <h1 class="cu-page-title mb-3">Cómo clonan una tarjeta en Uruguay</h1>
       <p class="hero-lead text-body-1 mb-4">
         Y sobre todo: qué defensa existe de verdad. El sitio ya publica
         <NuxtLink :to="localePath('/estafas-uruguay')">quién paga cuando ya pasó</NuxtLink>. Esta
@@ -19,7 +19,7 @@
 
     <!-- La respuesta corta, antes de todo lo demás -->
     <VCard variant="flat" class="answer pa-4 pa-md-6 mb-8">
-      <div class="cu-section-title mb-3">La respuesta corta</div>
+      <div class="clon-block-title mb-3">La respuesta corta</div>
       <ol class="answer-list text-body-1 mb-0">
         <li v-for="(item, i) in shortAnswer" :key="i" class="mb-2">{{ item }}</li>
       </ol>
@@ -27,7 +27,7 @@
 
     <!-- De dónde salió -->
     <VCard variant="tonal" color="primary" class="pa-4 pa-md-6 mb-8">
-      <div class="cu-section-title mb-2">De dónde salió esto</div>
+      <div class="clon-block-title mb-2">De dónde salió esto</div>
       <p class="text-body-2 mb-3">
         Un hilo de r/uruguay de setiembre de 2026: alguien va a pedir su primera tarjeta de crédito,
         lee los casos de clonación del propio sub y pregunta tres cosas concretas. ¿Cómo las clonan?
@@ -596,12 +596,6 @@ useHead(() => ({
 }
 /* Paso `display` de DESIGN.md, tal cual: el resto de las páginas todavía usa una
  * escala propia, pero acá no hay motivo para salirse de la documentada. */
-.hero-title {
-  font-size: clamp(1.55rem, 4.4vw, 2.5rem);
-  font-weight: 800;
-  line-height: 1.1;
-  letter-spacing: -0.02em;
-}
 .hero-lead {
   max-width: 68ch;
   line-height: 1.6;
@@ -610,7 +604,7 @@ useHead(() => ({
   max-width: 72ch;
   line-height: 1.6;
 }
-.cu-section-title {
+.clon-block-title {
   font-weight: 700;
 }
 .cu-hint {

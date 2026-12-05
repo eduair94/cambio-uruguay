@@ -187,7 +187,7 @@
             </p>
           </div>
 
-          <ul class="sin-publicidad__trust" aria-label="Garantías del aporte">
+          <ul class="sin-publicidad__trust cu-list-reset" aria-label="Garantías del aporte">
             <li>
               <VIcon size="16">mdi-lock</VIcon>
               Pagás en la página de {{ PROVIDER_LABEL[provider].name }}: nunca vemos tu tarjeta.
@@ -206,7 +206,7 @@
 
       <section class="sin-publicidad__includes" aria-labelledby="sp-includes">
         <h2 id="sp-includes" class="text-h6 font-weight-bold mb-3">Qué incluye</h2>
-        <ul class="sin-publicidad__list">
+        <ul class="sin-publicidad__list cu-list-reset">
           <li>
             <VIcon color="success" size="20">mdi-check-circle</VIcon>
             <span
@@ -707,9 +707,6 @@ watch(
 }
 
 .sin-publicidad__list {
-  list-style: none;
-  padding: 0;
-  margin: 0;
   display: grid;
   gap: 16px;
 }
@@ -759,9 +756,6 @@ watch(
 }
 
 .sin-publicidad__trust {
-  list-style: none;
-  padding: 0;
-  margin: 0;
   display: grid;
   gap: 8px;
   font-size: 0.875rem;

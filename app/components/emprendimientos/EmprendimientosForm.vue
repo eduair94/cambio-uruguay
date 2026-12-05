@@ -5,7 +5,7 @@ momento). Sin cuenta ni correo: el handle y, al sugerir, una nota opcional.
 -->
 <template>
   <form class="emp-form" :aria-labelledby="`${id}-title`" novalidate @submit.prevent="submit">
-    <h2 :id="`${id}-title`" class="emp-form__title">{{ copy.title }}</h2>
+    <h2 :id="`${id}-title`" class="cu-section-title">{{ copy.title }}</h2>
     <p class="emp-form__intro">{{ copy.intro }}</p>
     <div class="emp-form__row">
       <VTextField
@@ -153,11 +153,6 @@ async function submit() {
   :where(.emp-form) :where(h2, p) {
     margin: 0;
   }
-}
-.emp-form__title {
-  font-size: clamp(1.35rem, 3vw, 1.75rem);
-  font-weight: 700;
-  line-height: 1.2;
 }
 .emp-form__intro {
   color: rgba(var(--v-theme-on-surface), 0.76);

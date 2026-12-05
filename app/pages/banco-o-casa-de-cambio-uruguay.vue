@@ -19,7 +19,7 @@
           <!-- La respuesta, renderizada en el servidor: quién gana hoy y cuánto. Es justo lo que
                una caja de respuesta de Google no puede contestar, porque necesita las pizarras de
                los dos grupos y no la de una institución. -->
-          <VCardText v-if="answer" class="cu-answer pa-5">
+          <VCardText v-if="answer" class="pa-5">
             <p class="answer-lead text-body-1 mb-2">{{ answer }}</p>
             <p class="answer-note text-body-2 text-medium-emphasis mb-0">
               {{ medianLine }}

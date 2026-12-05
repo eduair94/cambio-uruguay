@@ -2,7 +2,7 @@
   <div ref="wrap" class="promo-video" :class="{ 'promo-video--ended': ended }">
     <video
       ref="vid"
-      class="promo-video__el"
+      class="promo-video__el cu-cover"
       :poster="posterSrc"
       muted
       playsinline
@@ -103,13 +103,6 @@ function replay() {
   border: 1px solid color-mix(in srgb, var(--plate-ink) 40%, transparent);
   outline: 1px solid color-mix(in srgb, var(--plate-ink) 20%, transparent);
   outline-offset: 4px;
-}
-
-.promo-video__el {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
 }
 
 .v-theme--dark .promo-video {

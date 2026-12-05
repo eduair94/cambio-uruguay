@@ -326,7 +326,7 @@
         <div v-for="side in moverSides" :key="side.title">
           <p class="text-subtitle-2 mb-1">{{ side.title }}</p>
           <p v-if="!side.rows.length" class="text-body-2 text-medium-emphasis">Ninguno.</p>
-          <ul class="mover-list">
+          <ul class="mover-list cu-list-reset">
             <li v-for="mover in side.rows" :key="mover.key">
               <VBtn
                 variant="text"
@@ -882,11 +882,6 @@ const histMissingText = computed(() =>
 .price-input {
   max-width: 260px;
   flex: 0 1 260px;
-}
-.mover-list {
-  list-style: none;
-  padding: 0;
-  margin: 0;
 }
 .mover-list li {
   display: flex;

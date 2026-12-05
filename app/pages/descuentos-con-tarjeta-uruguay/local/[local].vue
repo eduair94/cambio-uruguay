@@ -384,12 +384,4 @@ useHead(() => ({
 .location-page__prose {
   max-width: 68ch;
 }
-.cu-link {
-  color: rgb(var(--v-theme-link));
-  font-weight: 600;
-  text-decoration: none;
-}
-.cu-link:hover {
-  text-decoration: var(--cu-link-hover, underline);
-}
 </style>

@@ -21,7 +21,7 @@
         {{ METHODOLOGY_FIRST_IMPACT_YEAR }}.
       </p>
 
-      <VCard class="consulta-card pa-5 pa-md-6 mb-6" variant="flat">
+      <VCard class="consulta-card cu-surface pa-5 pa-md-6 mb-6" variant="flat">
         <div class="text-overline mb-3">¿Estás comprendido? Consultalo</div>
         <div class="d-flex flex-wrap ga-3 mb-3 cu-actions">
           <VBtn
@@ -53,7 +53,7 @@
         </p>
       </VCard>
 
-      <VCard class="warn-card pa-5 pa-md-6" variant="flat">
+      <VCard class="warn-card cu-surface pa-5 pa-md-6" variant="flat">
         <div class="d-flex align-start">
           <VIcon icon="mdi-information-outline" color="primary" class="mr-3 mt-1" />
           <div>
@@ -80,7 +80,7 @@
         se devuelve.
       </p>
 
-      <VCard variant="flat" class="formula-card pa-5 pa-md-6">
+      <VCard variant="flat" class="formula-card cu-surface pa-5 pa-md-6">
         <div class="formula">
           <span class="term">CPE mensual</span>
           <span class="op">×</span>
@@ -119,7 +119,7 @@
       </p>
       <VRow>
         <VCol cols="12" md="6">
-          <VCard variant="flat" class="cobro-card pa-5 h-100">
+          <VCard variant="flat" class="cobro-card cu-surface pa-5 h-100">
             <div class="text-overline mb-2">Depósito</div>
             <p v-if="!chooseByPassed" class="mb-2">
               Elegí una de estas opciones antes del <strong>{{ chooseByDate }}</strong
@@ -139,7 +139,7 @@
           </VCard>
         </VCol>
         <VCol cols="12" md="6">
-          <VCard variant="flat" class="cobro-card pa-5 h-100">
+          <VCard variant="flat" class="cobro-card cu-surface pa-5 h-100">
             <div class="text-overline mb-2">Presencial</div>
             <p class="mb-2">Si no elegiste depósito, cobrás con cédula de identidad en:</p>
             <ul class="cobro-list mb-0">
@@ -162,7 +162,7 @@
 
       <VRow>
         <VCol cols="12" md="5">
-          <VCard variant="flat" class="form-card pa-5">
+          <VCard variant="flat" class="form-card cu-surface pa-5">
             <VTextField
               v-model.number="contributions"
               type="number"
@@ -212,7 +212,7 @@
         <VCol cols="12" md="7">
           <VCard
             variant="flat"
-            class="verdict-card pa-5 h-100"
+            class="verdict-card cu-surface pa-5 h-100"
             :class="{ 'is-ok': refund.net > 0 }"
           >
             <div class="text-overline mb-2">Tu tope anual</div>
@@ -276,7 +276,7 @@
         los anuncie —normalmente a comienzos de setiembre, junto con la habilitación de las
         consultas— entran acá. Mientras tanto, esto es lo último confirmado.
       </p>
-      <VCard variant="flat" class="results-card pa-0">
+      <VCard variant="flat" class="results-card cu-surface pa-0">
         <VTable class="cu-mobile-cards" density="comfortable">
           <thead>
             <tr>
@@ -310,7 +310,7 @@
       <h2 class="text-h5 font-weight-bold mb-2">
         El cambio del CPE que se nota recién en {{ METHODOLOGY_FIRST_IMPACT_YEAR }}
       </h2>
-      <VCard variant="flat" class="path-card pa-5 pa-md-6">
+      <VCard variant="flat" class="path-card cu-surface pa-5 pa-md-6">
         <p class="mb-3">
           El Decreto 317/025 hizo dos cosas en el mismo texto. El artículo 18 fijó el CPE en $
           {{ money(CPE_JAN_2026.monthly) }} desde el 1.º de enero de 2026. El artículo 17 sustituyó
@@ -339,7 +339,7 @@
         publicado en el Diario Oficial el 23 de julio). Lo que el Poder Ejecutivo fija es el aumento
         máximo, no el precio: cada mutualista publica su propia cuota dentro de ese tope.
       </p>
-      <VCard variant="flat" class="results-card pa-0 mb-4">
+      <VCard variant="flat" class="results-card cu-surface pa-0 mb-4">
         <VTable class="cu-mobile-cards" density="comfortable">
           <thead>
             <tr>
@@ -393,7 +393,7 @@
           </tbody>
         </VTable>
       </VCard>
-      <VCard variant="flat" class="path-card pa-5 pa-md-6">
+      <VCard variant="flat" class="path-card cu-surface pa-5 pa-md-6">
         <p class="mb-3">
           Cómo verificar en el recibo que tu mutualista aplicó bien el aumento de julio: el artículo
           17 del Decreto 163/026 la obliga a imprimir el texto «{{
@@ -420,7 +420,7 @@
         servicios personales que no están incluidos en el FONASA por otra actividad (dependiente o
         jubilación).
       </p>
-      <VCard variant="flat" class="anticipo-card pa-5 pa-md-6">
+      <VCard variant="flat" class="anticipo-card cu-surface pa-5 pa-md-6">
         <p class="mb-3">
           El mínimo es el {{ FONASA_ANTICIPO.minPctOfCpe }} % del costo promedio equivalente:
           <strong>{{ money(FONASA_ANTICIPO.minMonthly) }}</strong> desde el {{ anticipoSince }},
@@ -651,19 +651,6 @@ useHead(() => ({
 <style scoped>
 .fonasa-page {
   max-width: 1180px;
-}
-.warn-card,
-.form-card,
-.verdict-card,
-.path-card,
-.results-card,
-.formula-card,
-.consulta-card,
-.cobro-card,
-.anticipo-card {
-  border: 1px solid rgba(var(--v-border-color), 0.14);
-  border-radius: 12px;
-  background: rgba(var(--v-theme-surface), 1);
 }
 .warn-card {
   background: rgba(var(--v-theme-primary), 0.06);

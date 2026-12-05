@@ -389,7 +389,7 @@
         <VIcon start size="small" color="primary">mdi-link-variant</VIcon>
         Las normas y fuentes oficiales, sin intermediarios
       </h2>
-      <ul class="sources-list">
+      <ul class="sources-list cu-list-reset">
         <li v-for="(s, i) in CONSUMER_SOURCES" :key="i">
           <a :href="s.url" target="_blank" rel="noopener noreferrer">{{ s.label }}</a>
           <span class="src-pub">— {{ s.publisher }}</span>
@@ -851,9 +851,6 @@ useHead(() => ({
 
 /* Sources */
 .sources-list {
-  list-style: none;
-  padding: 0;
-  margin: 0;
   display: flex;
   flex-direction: column;
   gap: 8px;

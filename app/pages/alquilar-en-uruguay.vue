@@ -32,7 +32,9 @@
 
     <section id="techo-hoy" class="anchor-section mb-10" aria-labelledby="techo-hoy-title">
       <p class="step-kicker">Ruta urgente</p>
-      <h2 id="techo-hoy-title" class="section-heading mb-2">Si podés quedar sin techo hoy</h2>
+      <h2 id="techo-hoy-title" class="section-heading cu-section-title mb-2">
+        Si podés quedar sin techo hoy
+      </h2>
       <p class="text-body-2 text-medium-emphasis mb-5">
         Estos son canales oficiales. Si existe riesgo médico, violencia o peligro inmediato, llamá
         al 911. No publiques documentos, dirección exacta ni datos sensibles en redes.
@@ -87,7 +89,7 @@
 
     <section id="armar-busqueda" class="anchor-section mb-10" aria-labelledby="armar-title">
       <p class="step-kicker">Paso 1</p>
-      <h2 id="armar-title" class="section-heading mb-2">
+      <h2 id="armar-title" class="section-heading cu-section-title mb-2">
         Publicá un pedido que se pueda responder
       </h2>
       <p class="text-body-2 text-medium-emphasis mb-5">
@@ -186,7 +188,7 @@
 
     <section class="mb-10" aria-labelledby="buscar-title">
       <p class="step-kicker">Paso 2</p>
-      <h2 id="buscar-title" class="section-heading mb-2">
+      <h2 id="buscar-title" class="section-heading cu-section-title mb-2">
         Buscá en paralelo, no en un solo portal
       </h2>
       <p class="text-body-2 text-medium-emphasis mb-5">
@@ -238,7 +240,7 @@
 
     <section id="comunidades" class="anchor-section mb-10" aria-labelledby="comunidades-title">
       <p class="step-kicker">Ampliá el alcance</p>
-      <h2 id="comunidades-title" class="section-heading mb-2">
+      <h2 id="comunidades-title" class="section-heading cu-section-title mb-2">
         Grupos y comunidades: dónde publicar tu búsqueda y ver más ofertas
       </h2>
       <p class="text-body-2 text-medium-emphasis mb-4">
@@ -375,7 +377,7 @@
 
     <section id="presupuesto" class="anchor-section mb-10" aria-labelledby="presupuesto-title">
       <p class="step-kicker">Paso 3</p>
-      <h2 id="presupuesto-title" class="section-heading mb-2">
+      <h2 id="presupuesto-title" class="section-heading cu-section-title mb-2">
         Calculá el costo real, no solo el aviso
       </h2>
       <p class="text-body-2 text-medium-emphasis mb-5">
@@ -453,7 +455,7 @@
 
     <section id="garantias" class="anchor-section mb-10" aria-labelledby="garantias-title">
       <p class="step-kicker">Paso 4</p>
-      <h2 id="garantias-title" class="section-heading mb-2">
+      <h2 id="garantias-title" class="section-heading cu-section-title mb-2">
         Conseguí la garantía antes de enamorarte de un aviso
       </h2>
       <p class="text-body-2 text-medium-emphasis mb-5">
@@ -507,7 +509,9 @@
 
     <section class="mb-10" aria-labelledby="entrada-title">
       <p class="step-kicker">Paso 5</p>
-      <h2 id="entrada-title" class="section-heading mb-2">Separá la plata de entrada</h2>
+      <h2 id="entrada-title" class="section-heading cu-section-title mb-2">
+        Separá la plata de entrada
+      </h2>
       <p class="text-body-2 text-medium-emphasis mb-5">
         No existe un único “costo de entrada”. Pedí un desglose por escrito antes de visitar para no
         descubrirlo al firmar.
@@ -554,14 +558,14 @@
 
     <section id="visita" class="anchor-section mb-10" aria-labelledby="visita-title">
       <p class="step-kicker">Paso 6</p>
-      <h2 id="visita-title" class="section-heading mb-2">
+      <h2 id="visita-title" class="section-heading cu-section-title mb-2">
         Visitá como si fueras a discutir el depósito
       </h2>
       <p class="text-body-2 text-medium-emphasis mb-5">
         Todo defecto que no quede documentado puede terminar atribuido a vos. Sacá fotos y video con
         fecha, pero hacé que el inventario escrito también lo refleje.
       </p>
-      <ul class="check-list">
+      <ul class="check-list cu-list-reset">
         <li v-for="item in visitChecklist" :key="item">
           <VIcon color="success" size="20">mdi-check-circle-outline</VIcon>
           <span>{{ item }}</span>
@@ -571,12 +575,12 @@
 
     <section class="mb-10" aria-labelledby="contrato-title">
       <p class="step-kicker">Paso 7</p>
-      <h2 id="contrato-title" class="section-heading mb-2">
+      <h2 id="contrato-title" class="section-heading cu-section-title mb-2">
         No firmes hasta poder explicar cada cláusula
       </h2>
       <VRow class="mt-3">
         <VCol cols="12" md="7">
-          <ul class="check-list compact">
+          <ul class="check-list compact cu-list-reset">
             <li v-for="item in contractChecklist" :key="item">
               <VIcon color="primary" size="20">mdi-file-check-outline</VIcon>
               <span>{{ item }}</span>
@@ -612,7 +616,9 @@
 
     <section id="estafas" class="anchor-section mb-10" aria-labelledby="estafas-title">
       <p class="step-kicker error-kicker">Antes de pagar</p>
-      <h2 id="estafas-title" class="section-heading mb-2">Señales para frenar y verificar</h2>
+      <h2 id="estafas-title" class="section-heading cu-section-title mb-2">
+        Señales para frenar y verificar
+      </h2>
       <div class="red-flags mt-4">
         <div v-for="flag in redFlags" :key="flag">
           <VIcon color="error" size="20">mdi-close-octagon-outline</VIcon>
@@ -630,7 +636,9 @@
          docs/seo/adsense-growth-loop.md, 31/10/2026). Sólo dibuja en densidad normal. -->
     <AdSlot placement="in-article" class="mb-6" />
     <section class="mb-10" aria-labelledby="faq-title">
-      <h2 id="faq-title" class="section-heading mb-2">Preguntas frecuentes al alquilar</h2>
+      <h2 id="faq-title" class="section-heading cu-section-title mb-2">
+        Preguntas frecuentes al alquilar
+      </h2>
       <p class="text-body-2 text-medium-emphasis mb-5">
         Lo que más se pregunta sobre alquilar en Uruguay, ordenado por tema y con la fuente oficial
         de cada respuesta. Nacido de las dudas reales en foros como r/uruguay y r/montevideo.
@@ -671,7 +679,7 @@
         de cada proveedor para garantías; y Reddit solo para detectar preguntas reales, nunca para
         convertir una anécdota en una regla. Enlaces verificados el {{ lastReviewedLabel }}.
       </p>
-      <ul class="sources-list">
+      <ul class="sources-list cu-list-reset">
         <li v-for="source in sources" :key="source.url">
           <a :href="source.url" target="_blank" rel="noopener noreferrer">{{ source.label }}</a>
           <span>{{ source.detail }}</span>
@@ -931,7 +939,6 @@ useHead(() => ({
   max-width: 820px;
 }
 .section-heading {
-  font-size: clamp(1.35rem, 3vw, 1.75rem);
   font-weight: 800;
   line-height: 1.25;
 }
@@ -1086,9 +1093,6 @@ useHead(() => ({
   display: grid;
   gap: 10px;
   grid-template-columns: repeat(2, 1fr);
-  list-style: none;
-  margin: 0;
-  padding: 0;
 }
 .check-list.compact {
   grid-template-columns: 1fr;
@@ -1139,9 +1143,6 @@ useHead(() => ({
   display: flex;
   flex-direction: column;
   gap: 10px;
-  list-style: none;
-  margin: 0;
-  padding: 0;
 }
 .sources-list li {
   display: flex;

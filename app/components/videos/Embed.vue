@@ -42,7 +42,7 @@
       @click="play"
     >
       <img
-        class="yt__thumb"
+        class="yt__thumb cu-cover"
         :src="thumbnail"
         :alt="''"
         width="480"
@@ -108,12 +108,9 @@ function play() {
 }
 
 .yt__thumb {
-  display: block;
-  width: 100%;
-  height: 100%;
-  /* hqdefault is 4:3 with letterbox bars. Cropping to the 16/9 box removes them and is the only
-     thumbnail size YouTube guarantees exists for every video — maxresdefault 404s on plenty. */
-  object-fit: cover;
+  /* hqdefault is 4:3 with letterbox bars. Cropping to the 16/9 box (cu-cover) removes them and is
+     the only thumbnail size YouTube guarantees exists for every video — maxresdefault 404s on
+     plenty. */
   transition: transform 0.25s ease;
 }
 

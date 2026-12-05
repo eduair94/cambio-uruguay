@@ -121,7 +121,7 @@ STORY: Set a budget and a type, watch the count fall, open the chair that fits.
           </template>
         </VAlert>
 
-        <div v-if="pending" class="market-grid">
+        <div v-if="pending" class="market-grid cu-list-reset">
           <VSkeletonLoader
             v-for="index in 6"
             :key="index"
@@ -130,7 +130,7 @@ STORY: Set a budget and a type, watch the count fall, open the chair that fits.
           />
         </div>
 
-        <ul v-else class="market-grid">
+        <ul v-else class="market-grid cu-list-reset">
           <VCard
             v-for="product in paged"
             :key="product.slug"
@@ -224,7 +224,7 @@ STORY: Set a budget and a type, watch the count fall, open the chair that fits.
                 </span>
               </p>
 
-              <ul class="card-platforms">
+              <ul class="card-platforms cu-list-reset">
                 <li v-for="group in platformSummary(product)" :key="group.source">
                   <VIcon :icon="chairSourceIcon(group.source)" size="14" />
                   <!-- Clipped on phones, never removed: the icon carries the platform there and
@@ -675,9 +675,6 @@ const ratingAria = (product: ChairCatalogCard): string =>
      three and two, and a directory that shows one row per screen is a list, not a directory. */
   grid-template-columns: repeat(auto-fill, minmax(212px, 1fr));
   gap: 16px;
-  list-style: none;
-  padding: 0;
-  margin: 0;
 }
 
 .market-card {
@@ -787,9 +784,6 @@ const ratingAria = (product: ChairCatalogCard): string =>
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
-  list-style: none;
-  padding: 0;
-  margin: 0;
   font-size: 0.75rem;
 }
 

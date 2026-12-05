@@ -317,7 +317,7 @@
         cese laboral, urgencias y obligatoriedad se contrastó el {{ coverageVerifiedAt }}. Esta
         página es informativa: lo que resuelve BPS o la JUNASA es lo que vale.
       </p>
-      <ul class="sources-list">
+      <ul class="cu-list cu-sources">
         <li v-for="s in HEALTH_SOURCES" :key="s.url">
           <a :href="s.url" target="_blank" rel="noopener noreferrer">{{ s.label }}</a>
         </li>
@@ -493,11 +493,5 @@ useHead(() => ({
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   line-height: 1.5;
-}
-
-.sources-list {
-  padding-left: 1.1rem;
-  font-size: 0.9rem;
-  line-height: 1.8;
 }
 </style>

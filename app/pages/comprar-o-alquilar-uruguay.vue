@@ -318,10 +318,7 @@
         rendimiento que vos indiques. La escrituración no entra en el costo mensual: se amortiza con
         la ventaja mensual, y de ahí sale en cuántos años se cubre. De esa cifra, la parte que no se
         negocia es el impuesto: el
-        <NuxtLink
-          :to="localePath('/impuesto-a-las-trasmisiones-patrimoniales-uruguay')"
-          class="cu-link"
-        >
+        <NuxtLink :to="localePath('/impuesto-a-las-trasmisiones-patrimoniales-uruguay')">
           ITP del 2 % </NuxtLink
         >que paga el comprador, calculado sobre el valor catastral y no sobre el precio. Modelo
         revisado el {{ verifiedAt }}. Ninguna cifra la pone el sitio: todas las ponés vos.

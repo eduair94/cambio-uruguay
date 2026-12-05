@@ -254,7 +254,7 @@
             <VExpansionPanelTitle>{{ t('listValues', { n: rows.length }) }}</VExpansionPanelTitle>
             <VExpansionPanelText>
               <VTable class="cu-mobile-cards analysis-map__table">
-                <caption class="analysis-map__sr-only">
+                <caption class="d-sr-only">
                   {{
                     metricLabel
                   }}
@@ -870,17 +870,6 @@ onBeforeUnmount(() => {
   min-height: 44px;
   margin-top: 18px;
   font-size: 0.85rem;
-}
-.analysis-map__sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-  border: 0;
 }
 @media (max-width: 959px) {
   .analysis-map__layout.has-detail {

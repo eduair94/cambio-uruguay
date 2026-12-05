@@ -109,7 +109,7 @@
           :href="depositRule('UYU', 'hasta_1a').sourceUrl"
           target="_blank"
           rel="noopener noreferrer"
-          class="imp-link"
+          class="imp-link cu-link"
           >DGI, rendimientos de capital mobiliario</a
         >
       </p>
@@ -718,7 +718,7 @@
         franjas vigentes, con la BPC de hoy ({{ formatUYU(bpc, 0) }}). Si lo que buscás es cuánto te
         descuentan de una pasividad, la cuenta abierta tramo por tramo y el caso de quien cobra de
         varios organismos están en
-        <NuxtLink :to="localePath('/iass-uruguay')" class="imp-link">IASS en Uruguay</NuxtLink>:
+        <NuxtLink :to="localePath('/iass-uruguay')" class="cu-link">IASS en Uruguay</NuxtLink>:
       </p>
       <VTable density="comfortable" class="imp-table cu-mobile-cards mb-3">
         <thead>
@@ -893,7 +893,7 @@
         <VIcon start size="small" color="primary">mdi-link-variant</VIcon>
         Fuentes primarias
       </h2>
-      <ul class="imp-sources mb-3">
+      <ul class="imp-sources cu-links mb-3">
         <li v-for="(src, i) in officialSources" :key="'o' + i">
           <a :href="src.url" target="_blank" rel="noopener noreferrer">{{ src.label }}</a>
         </li>
@@ -1497,13 +1497,6 @@ useHead(() => ({
   margin-bottom: 0.4rem;
   font-size: 0.9rem;
   line-height: 1.6;
-}
-
-.imp-link,
-.imp-sources a {
-  color: rgb(var(--v-theme-link));
-  font-weight: 600;
-  text-decoration: none;
 }
 
 .imp-link:hover,
