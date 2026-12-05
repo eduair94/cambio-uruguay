@@ -11,7 +11,7 @@ MOBILE: Results first; persistent filters open a right-side drawer with fixed ac
     <VBreadcrumbs :items="breadcrumbs" density="compact" class="rentals-breadcrumbs px-0 py-1" />
     <div class="rentals-workspace cu-listing">
       <header class="rentals-head">
-        <h1>{{ t('title') }}</h1>
+        <h1 class="cu-section-title">{{ t('title') }}</h1>
         <p class="rentals-lead">{{ t('subtitle') }}</p>
         <!--
           Sin enlaces propios acá: las otras búsquedas de vivienda y las guías de antes de alquilar
@@ -1846,11 +1846,8 @@ watch(
 }
 .rentals-head h1 {
   margin: 0 0 8px;
-  /* Rol Headline de DESIGN.md. No Display: ese es el idioma `.hero-title` de las landings, y su
-     minimo de 1.55rem parte este titulo en dos lineas a 320px. Medido. */
-  font-size: clamp(1.35rem, 3vw, 1.75rem);
-  font-weight: 700;
-  line-height: 1.2;
+  /* Rol Headline de DESIGN.md (`cu-section-title`). No Display: ese es el idioma `.hero-title` de
+     las landings, y su minimo de 1.55rem parte este titulo en dos lineas a 320px. Medido. */
   letter-spacing: -0.02em;
 }
 .rentals-lead {

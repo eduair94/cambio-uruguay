@@ -71,9 +71,9 @@
                back here through the layout's "Más sobre este tema" block. -->
           <template v-if="terms.length">
             <h2 class="text-h6 font-weight-bold mb-3 mt-2">Términos del tema</h2>
-            <ul class="hub-terms mb-6" data-testid="hub-terms">
+            <ul class="hub-terms cu-list-reset" data-testid="hub-terms">
               <li v-for="term in terms" :key="term.slug">
-                <NuxtLink :to="localePath(`/glosario/${term.slug}`)" class="hub-term">
+                <NuxtLink :to="localePath(`/glosario/${term.slug}`)" class="hub-term cu-link">
                   {{ term.term }}
                 </NuxtLink>
               </li>
@@ -254,9 +254,6 @@ useHead({
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
 }
 .hub-term {
   display: inline-flex;
@@ -265,10 +262,7 @@ useHead({
   padding: 8px 14px;
   border: 1px solid rgba(var(--v-border-color), 0.25);
   border-radius: 12px;
-  color: rgb(var(--v-theme-link));
   font-size: 0.875rem;
-  font-weight: 600;
-  text-decoration: none;
 }
 .hub-term:hover {
   border-color: rgba(var(--v-theme-primary), 0.5);

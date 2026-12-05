@@ -84,7 +84,7 @@
           :aria-pressed="index === current"
           @click="current = index"
         >
-          <img :src="url" alt="" loading="lazy" referrerpolicy="no-referrer" />
+          <img :src="url" alt="" class="cu-cover" loading="lazy" referrerpolicy="no-referrer" />
         </VBtn>
       </footer>
       <p class="photo-viewer__hint">
@@ -344,12 +344,6 @@ const { t } = useI18n({
 .photo-viewer__thumb :deep(.v-btn__content) {
   width: 100%;
   height: 100%;
-}
-.photo-viewer__thumb img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
 }
 .photo-viewer__thumb.photo-viewer__thumb--active {
   border-color: #fff;

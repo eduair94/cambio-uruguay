@@ -298,7 +298,7 @@ planner is client state only and never persists.
       <p v-for="(paragraph, index) in c.method" :key="index" class="method-p">{{ paragraph }}</p>
 
       <CollapsibleSection v-if="runs.length" class="sources" :title="c.sourcesLabel">
-        <ul class="source-list">
+        <ul class="source-list cu-list-reset">
           <li v-for="run in runs" :key="run.key" :class="{ failed: !run.ok }">
             <strong>{{ run.label }}</strong>
             <span>{{ run.listings }} · {{ run.note }}</span>
@@ -1020,9 +1020,6 @@ useHead(() => ({
   margin-top: 18px;
 }
 .source-list {
-  margin: 0;
-  padding: 0;
-  list-style: none;
   font-size: 0.8rem;
 }
 .source-list li {

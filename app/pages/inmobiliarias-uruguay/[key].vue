@@ -61,7 +61,7 @@
       </p>
       <section v-if="data.zones.length" class="agency-zones">
         <h2>{{ t('zones') }}</h2>
-        <ul>
+        <ul class="cu-list-reset">
           <li v-for="zone in data.zones" :key="`${zone.department}:${zone.neighborhood}`">
             <span>{{ zone.neighborhood }} · {{ zone.department }}</span
             ><span>{{ zone.listings.toLocaleString(locale) }}</span>
@@ -233,9 +233,6 @@ defineOgImageComponent('Cambio', {
   border-top: 1px solid rgba(var(--v-theme-on-surface), 0.2);
 }
 .agency-zones ul {
-  list-style: none;
-  padding: 0;
-  margin: 0;
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 4px 24px;

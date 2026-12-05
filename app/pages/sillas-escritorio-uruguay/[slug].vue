@@ -37,7 +37,7 @@ STORY: See what it costs where, why it scores what it scores, then read the peop
             <VIcon icon="mdi-chair-rolling" size="64" />
           </div>
 
-          <ul v-if="product.images.length > 1" class="thumbs">
+          <ul v-if="product.images.length > 1" class="thumbs cu-list-reset">
             <li v-for="(image, index) in product.images.slice(0, 5)" :key="image.url">
               <button
                 type="button"
@@ -310,7 +310,7 @@ STORY: See what it costs where, why it scores what it scores, then read the peop
       >
         <h2 id="signals-title">{{ t('chairDetail.signalsTitle') }}</h2>
         <p class="block-lead">{{ t('chairDetail.signalsLead') }}</p>
-        <ul class="signal-list">
+        <ul class="signal-list cu-list-reset">
           <VCard
             v-for="signal in product.ratingSignals"
             :key="signal.source"
@@ -388,7 +388,7 @@ STORY: See what it costs where, why it scores what it scores, then read the peop
 
       <section v-if="product.reviews.length" class="detail-block" aria-labelledby="reviews-title">
         <h2 id="reviews-title">{{ t('chairDetail.reviewsTitle') }}</h2>
-        <ul class="review-list">
+        <ul class="review-list cu-list-reset">
           <VCard
             v-for="review in product.reviews"
             :key="review.sourceUrl"
@@ -413,7 +413,7 @@ STORY: See what it costs where, why it scores what it scores, then read the peop
       <section v-if="related.length" class="detail-block" aria-labelledby="related-title">
         <h2 id="related-title">{{ t('chairDetail.relatedTitle') }}</h2>
         <p class="block-lead">{{ t('chairDetail.relatedLead') }}</p>
-        <ul class="related-grid">
+        <ul class="related-grid cu-list-reset">
           <li v-for="item in related" :key="item.slug" class="related-card">
             <NuxtLink :to="localePath(`/sillas-escritorio-uruguay/${item.slug}`)">
               <span class="related-card__media" aria-hidden="true">
@@ -765,9 +765,6 @@ useHead(() => ({
 .thumbs {
   display: flex;
   gap: 8px;
-  list-style: none;
-  padding: 0;
-  margin: 0;
 }
 
 .thumbs button {
@@ -1037,9 +1034,6 @@ useHead(() => ({
 }
 
 .signal-list {
-  list-style: none;
-  padding: 0;
-  margin: 0;
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
   gap: 14px;
@@ -1131,9 +1125,6 @@ useHead(() => ({
 }
 
 .review-list {
-  list-style: none;
-  padding: 0;
-  margin: 0;
   display: flex;
   flex-direction: column;
   gap: 14px;
@@ -1155,9 +1146,6 @@ useHead(() => ({
 }
 
 .related-grid {
-  list-style: none;
-  padding: 0;
-  margin: 0;
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
   gap: 14px;

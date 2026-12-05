@@ -8,7 +8,7 @@
       {{ t('porQueDolar.driversHint') }}
     </p>
 
-    <ul class="driver-list">
+    <ul class="cu-list-reset">
       <li
         v-for="entry in ranked"
         :key="entry.key"
@@ -112,12 +112,6 @@ const sparkUp = (vals: number[]) =>
 </script>
 
 <style scoped>
-.driver-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-
 .driver-row {
   padding-block: 14px;
 }

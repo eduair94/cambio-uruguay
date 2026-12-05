@@ -486,7 +486,7 @@
         <time :datetime="IRPF_PROCEDURES_VERIFIED_AT">{{ proceduresVerifiedAt }}</time
         >.
       </p>
-      <ul class="sources-list mt-0 mb-0">
+      <ul class="sources-list cu-list cu-sources mt-0 mb-0">
         <li v-for="key in ['refunds', 'form1102'] as const" :key="key">
           <a :href="IRPF_PROCEDURE_SOURCES[key]" target="_blank" rel="noopener noreferrer">
             {{ pastYears.additionalSources[key] }}
@@ -687,7 +687,7 @@
         Contrastado el {{ verifiedAt }}. Esta página es informativa: lo que resuelve DGI es lo que
         vale.
       </p>
-      <ul class="sources-list">
+      <ul class="sources-list cu-list cu-sources">
         <li v-for="s in DGI_SOURCES" :key="s.url">
           <a :href="s.url" target="_blank" rel="noopener noreferrer">{{ s.label }}</a>
         </li>
@@ -696,7 +696,7 @@
         Las cifras de retención, devoluciones, cuotas, recargos y convenio se leyeron el
         {{ casosVerifiedAt }} en estas publicaciones:
       </p>
-      <ul class="sources-list">
+      <ul class="sources-list cu-list cu-sources">
         <li v-for="s in IRPF_CASOS_SOURCES" :key="s.id">
           <a :href="s.url" target="_blank" rel="noopener noreferrer">{{ s.label }}</a>
           <span class="text-medium-emphasis"> ({{ s.publisher }})</span>
@@ -1011,11 +1011,5 @@ useHead(() => ({
   font-size: 1.05rem;
   font-style: italic;
   line-height: 1.6;
-}
-
-.sources-list {
-  padding-left: 1.1rem;
-  font-size: 0.9rem;
-  line-height: 1.8;
 }
 </style>

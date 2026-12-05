@@ -220,18 +220,18 @@
                 Rinde el gasto común
                 <span class="muted">($ {{ fmtPesos(spendGeneral) }} por mes)</span>
               </td>
-              <td class="num pos">+ $ {{ fmtPesos(general.floatGainUyu) }}</td>
+              <td class="cu-num pos">+ $ {{ fmtPesos(general.floatGainUyu) }}</td>
             </tr>
             <tr>
               <td>IVA que resignás <span class="muted">(2 puntos, sólo débito)</span></td>
-              <td class="num neg">− $ {{ fmtPesos(general.ivaForgoneUyu) }}</td>
+              <td class="cu-num neg">− $ {{ fmtPesos(general.ivaForgoneUyu) }}</td>
             </tr>
             <tr v-if="general.discountForgoneUyu + gastro.discountForgoneUyu > 0">
               <td>
                 Descuentos que perdés
                 <span class="muted">({{ fmtNum(lostDiscountPct) }}% del gasto)</span>
               </td>
-              <td class="num neg">
+              <td class="cu-num neg">
                 − $ {{ fmtPesos(general.discountForgoneUyu + gastro.discountForgoneUyu) }}
               </td>
             </tr>
@@ -240,21 +240,21 @@
                 Rinde gastronomía y turismo
                 <span class="muted">($ {{ fmtPesos(spendGastro) }}, sin resignar IVA)</span>
               </td>
-              <td class="num pos">+ $ {{ fmtPesos(gastro.floatGainUyu) }}</td>
+              <td class="cu-num pos">+ $ {{ fmtPesos(gastro.floatGainUyu) }}</td>
             </tr>
             <tr v-if="routeCostUyu > 0">
               <td>Transferencia para pagar la tarjeta</td>
-              <td class="num neg">− $ {{ fmtPesos(routeCostUyu) }}</td>
+              <td class="cu-num neg">− $ {{ fmtPesos(routeCostUyu) }}</td>
             </tr>
             <tr class="total">
               <td>Te queda por mes</td>
-              <td class="num" :class="monthlyNet >= 0 ? 'pos' : 'neg'">
+              <td class="cu-num" :class="monthlyNet >= 0 ? 'pos' : 'neg'">
                 {{ monthlyNet >= 0 ? '+' : '−' }} $ {{ fmtPesos(Math.abs(monthlyNet)) }}
               </td>
             </tr>
             <tr class="year-row">
               <td>En un año, repitiendo el mismo mes</td>
-              <td class="num" :class="monthlyNet >= 0 ? 'pos' : 'neg'">
+              <td class="cu-num" :class="monthlyNet >= 0 ? 'pos' : 'neg'">
                 {{ monthlyNet >= 0 ? '+' : '−' }} $ {{ fmtPesos(Math.abs(monthlyNet * 12)) }}
               </td>
             </tr>
@@ -423,7 +423,7 @@
         Verificado el {{ fmtDate(FLOAT_STRATEGY_VERIFIED_AT) }}. Los tarifarios cambian con preaviso
         y las prórrogas de IVA vencen: confirmá antes de decidir.
       </p>
-      <ul class="src-list">
+      <ul class="src-list cu-list-reset">
         <li v-for="s in SOURCES" :key="s.url">
           <a :href="s.url" target="_blank" rel="noopener noreferrer" class="src-link">
             <VIcon size="12">mdi-open-in-new</VIcon>{{ s.label }}
@@ -817,11 +817,6 @@ function fmtDate(iso: string): string {
   border: 1px solid rgba(var(--v-border-color), 0.2);
   border-radius: 12px;
 }
-.breakdown .num {
-  text-align: right;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
 .breakdown .total td {
   font-weight: 700;
   border-bottom: none;
@@ -869,11 +864,6 @@ function fmtDate(iso: string): string {
 }
 
 /* Sources */
-.src-list {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-}
 .src-list li {
   margin-bottom: 0.4rem;
 }

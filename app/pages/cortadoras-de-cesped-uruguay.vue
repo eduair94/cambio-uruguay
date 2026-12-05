@@ -20,7 +20,7 @@ FAMILY: Sólo español, como autos, motos y computadoras: el canonical es litera
     />
 
     <header class="mb-6">
-      <h1 class="cc-title">Tractores y cortadoras de césped en Uruguay</h1>
+      <h1 class="cc-title cu-page-title">Tractores y cortadoras de césped en Uruguay</h1>
       <p class="lead">
         Tractores cortacésped, cortadoras de empuje y robots publicados en Mercado Libre, Facebook
         Marketplace y tiendas uruguayas de jardín y herramientas, nuevos y usados, con lo que dice
@@ -210,7 +210,7 @@ FAMILY: Sólo español, como autos, motos y computadoras: el canonical es litera
 
     <!-- ── Cómo elegir ────────────────────────────────────────────────────── -->
     <section class="hub-section">
-      <h2>Cómo elegir: tractor, cortadora o robot</h2>
+      <h2 class="cu-section-title">Cómo elegir: tractor, cortadora o robot</h2>
       <ul class="guide-list">
         <li>
           <strong>Hasta unos 300 m² de pasto</strong> alcanza con una cortadora eléctrica con cable
@@ -242,7 +242,7 @@ FAMILY: Sólo español, como autos, motos y computadoras: el canonical es litera
 
     <!-- ── Cómo leer estos datos ──────────────────────────────────────────── -->
     <section class="hub-section">
-      <h2>Cómo leer estos datos</h2>
+      <h2 class="cu-section-title">Cómo leer estos datos</h2>
       <ul class="guide-list">
         <li>
           Son precios <strong>pedidos</strong> en avisos vigentes, no precios de venta cerrados.
@@ -274,7 +274,7 @@ FAMILY: Sólo español, como autos, motos y computadoras: el canonical es litera
 
     <!-- ── Seguí con el detalle ───────────────────────────────────────────── -->
     <section class="hub-section">
-      <h2>Seguí con el detalle</h2>
+      <h2 class="cu-section-title">Seguí con el detalle</h2>
       <VRow dense>
         <VCol cols="12" md="6">
           <VCard variant="outlined" :to="localePath('/equipar-casa-uruguay')" class="pa-4 h-100">
@@ -605,11 +605,6 @@ useHead(() => ({
 /* Rol Display de DESIGN.md (el idiom .hero-title). */
 .cc-title {
   margin: 0 0 8px;
-  font-size: clamp(1.55rem, 4.4vw, 2.5rem);
-  font-weight: 800;
-  line-height: 1.1;
-  letter-spacing: -0.02em;
-  text-wrap: balance;
 }
 /* El reset de Vuetify 4 no cero-ea el margen de bloque del texto (app/AGENTS.md). */
 .lead {
@@ -702,9 +697,6 @@ useHead(() => ({
 }
 .hub-section h2 {
   margin: 0 0 12px;
-  font-size: clamp(1.35rem, 3vw, 1.75rem);
-  line-height: 1.2;
-  font-weight: 700;
 }
 .guide-list {
   margin: 0;

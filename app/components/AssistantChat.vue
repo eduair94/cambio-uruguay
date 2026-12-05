@@ -52,7 +52,7 @@
                     href="https://aistudio.google.com/apikey"
                     target="_blank"
                     rel="noopener noreferrer"
-                    class="cu-link"
+                    class="chat-link"
                     >Google AI Studio</a
                   >
                   y tocá «Create API key» (gratis, sin tarjeta).
@@ -1051,7 +1051,7 @@ onMounted(async () => {
   padding: 4px 8px;
 }
 .answer :deep(a),
-.cu-link {
+.chat-link {
   color: rgb(var(--v-theme-link));
   font-weight: 600;
 }

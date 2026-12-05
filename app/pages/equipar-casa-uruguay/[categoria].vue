@@ -21,7 +21,7 @@ FAMILY: Spanish only (like comparativas and sucursal): the canonical carries no 
 
     <!-- ── Cuánto sale, por tamaño ────────────────────────────────────────── -->
     <section class="cat-section" aria-labelledby="variantes-title">
-      <h2 id="variantes-title">Cuánto sale hoy, por tamaño o tipo</h2>
+      <h2 id="variantes-title" class="cu-section-title">Cuánto sale hoy, por tamaño o tipo</h2>
       <p v-if="!variants.length" class="empty-note">
         Todavía no tenemos avisos recientes de {{ page.plural }}. La página se completa sola con la
         próxima lectura de tiendas, MercadoLibre y Marketplace.
@@ -58,14 +58,14 @@ FAMILY: Spanish only (like comparativas and sucursal): the canonical carries no 
 
     <!-- ── Asesor de tamaño (heladera, lavarropas, tv, aire) ─────────────── -->
     <section v-if="asesorCategoria" class="cat-section" aria-labelledby="asesor-title">
-      <h2 id="asesor-title">¿Qué tamaño necesitás?</h2>
+      <h2 id="asesor-title" class="cu-section-title">¿Qué tamaño necesitás?</h2>
       <p class="section-intro">{{ asesorIntro }}</p>
       <EquiparTamanoAsesor :categoria="asesorCategoria" :icon="asesorIcon" />
     </section>
 
     <!-- ── Historia ───────────────────────────────────────────────────────── -->
     <section v-if="variants.length" class="cat-section" aria-labelledby="historia-title">
-      <h2 id="historia-title">Cómo se movió la mediana</h2>
+      <h2 id="historia-title" class="cu-section-title">Cómo se movió la mediana</h2>
       <template v-if="chart">
         <p class="section-intro">
           Mediana diaria de los avisos nuevos, una línea por tamaño o tipo.
@@ -90,7 +90,7 @@ FAMILY: Spanish only (like comparativas and sucursal): the canonical carries no 
 
     <!-- ── Modelos ────────────────────────────────────────────────────────── -->
     <section v-if="productRows.length" class="cat-section" aria-labelledby="modelos-title">
-      <h2 id="modelos-title">Modelos y sus mejores ofertas</h2>
+      <h2 id="modelos-title" class="cu-section-title">Modelos y sus mejores ofertas</h2>
       <p class="section-intro">
         Cada modelo con cuántos vendedores lo tienen, el precio más bajo que encontramos y hasta
         tres ofertas para comparar.
@@ -115,7 +115,7 @@ FAMILY: Spanish only (like comparativas and sucursal): the canonical carries no 
               {{ money(row.product.bestPriceUyu) }}
             </td>
             <td data-label="Ofertas" class="cu-cell-prose">
-              <ul class="offer-mini">
+              <ul class="offer-mini cu-list-reset">
                 <li v-for="(offer, index) in row.product.offers" :key="`${row.key}:${index}`">
                   <a :href="offer.url" target="_blank" rel="nofollow noopener" class="cat-link">{{
                     offer.seller
@@ -153,7 +153,7 @@ FAMILY: Spanish only (like comparativas and sucursal): the canonical carries no 
       class="cat-section"
       aria-labelledby="baratos-title"
     >
-      <h2 id="baratos-title">Los más baratos esta semana</h2>
+      <h2 id="baratos-title" class="cu-section-title">Los más baratos esta semana</h2>
       <p class="section-intro">
         Los avisos más baratos de la última lectura, con la fecha en que los vimos. El precio cambia
         todos los días: confirmalo en el aviso antes de ir.
@@ -228,7 +228,9 @@ FAMILY: Spanish only (like comparativas and sucursal): the canonical carries no 
 
     <!-- ── Por qué está en su tier ────────────────────────────────────────── -->
     <section class="cat-section" aria-labelledby="tier-title">
-      <h2 id="tier-title">Por qué está en el tier {{ page.tier }}: {{ tierName }}</h2>
+      <h2 id="tier-title" class="cu-section-title">
+        Por qué está en el tier {{ page.tier }}: {{ tierName }}
+      </h2>
       <p v-if="reason" class="section-intro">{{ reason }}</p>
       <p v-if="page.usedNote" class="section-intro">{{ page.usedNote }}</p>
       <p class="section-intro">
@@ -240,7 +242,7 @@ FAMILY: Spanish only (like comparativas and sucursal): the canonical carries no 
 
     <!-- ── Qué mirar ──────────────────────────────────────────────────────── -->
     <section v-if="page.guide" class="cat-section" aria-labelledby="guia-title">
-      <h2 id="guia-title">Qué mirar al comprar</h2>
+      <h2 id="guia-title" class="cu-section-title">Qué mirar al comprar</h2>
       <ul class="guide-list">
         <li v-for="(line, index) in page.guide" :key="index">{{ line }}</li>
       </ul>
@@ -253,7 +255,7 @@ FAMILY: Spanish only (like comparativas and sucursal): the canonical carries no 
 
     <!-- ── Plan Redondo de UTE ────────────────────────────────────────────── -->
     <section v-if="page.planRedondo" class="cat-section" aria-labelledby="plan-title">
-      <h2 id="plan-title">Plan Redondo de UTE</h2>
+      <h2 id="plan-title" class="cu-section-title">Plan Redondo de UTE</h2>
       <!-- Donde la categoría no entra (microondas, horno de mesa, lavarropas común), la ventana y
       "se acredita" contradirían la frase que dice que no entra. -->
       <p v-if="planRedondoWindow" class="section-intro">
@@ -282,7 +284,7 @@ FAMILY: Spanish only (like comparativas and sucursal): the canonical carries no 
 
     <!-- ── Costo por hora ─────────────────────────────────────────────────── -->
     <section v-if="hourlyCost" class="cat-section" aria-labelledby="consumo-title">
-      <h2 id="consumo-title">Cuánto gasta prendido</h2>
+      <h2 id="consumo-title" class="cu-section-title">Cuánto gasta prendido</h2>
       <p class="section-intro">{{ hourlyCost }}</p>
     </section>
 
@@ -290,7 +292,7 @@ FAMILY: Spanish only (like comparativas and sucursal): the canonical carries no 
 
     <!-- ── Otras categorías ───────────────────────────────────────────────── -->
     <section v-if="siblings.length" class="cat-section" aria-labelledby="otras-title">
-      <h2 id="otras-title">Otras categorías {{ roomName }}</h2>
+      <h2 id="otras-title" class="cu-section-title">Otras categorías {{ roomName }}</h2>
       <ul class="sibling-list">
         <li v-for="other in siblings" :key="other.key">
           <NuxtLink :to="localePath(`/equipar-casa-uruguay/${other.key}`)" class="cat-link">
@@ -302,7 +304,7 @@ FAMILY: Spanish only (like comparativas and sucursal): the canonical carries no 
 
     <!-- ── Método ─────────────────────────────────────────────────────────── -->
     <section class="cat-section" aria-labelledby="metodo-title">
-      <h2 id="metodo-title">De dónde salen estos precios</h2>
+      <h2 id="metodo-title" class="cu-section-title">De dónde salen estos precios</h2>
       <p class="section-intro">
         Nuevo y usado son dos mercados y nunca se promedian: cada uno tiene su propia mediana. Un
         tamaño chico y uno grande tampoco son la misma compra, así que cada mediana es por tamaño o
@@ -769,7 +771,6 @@ function offerMove(offer: { priceHistory?: { changePct: number | null; points: u
 }
 .cat-section h2 {
   margin: 0;
-  font-size: clamp(1.35rem, 3vw, 1.75rem);
   line-height: 1.25;
 }
 .cat-section h3 {
@@ -858,9 +859,6 @@ function offerMove(offer: { priceHistory?: { changePct: number | null; points: u
   opacity: 0.7;
 }
 .offer-mini {
-  margin: 0;
-  padding: 0;
-  list-style: none;
   font-size: 0.8rem;
 }
 .offer-mini li {

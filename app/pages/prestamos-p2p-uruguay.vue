@@ -414,7 +414,7 @@
         cuatro plataformas operando sin regulación específica.
       </p>
 
-      <ol class="timeline">
+      <ol class="timeline cu-list-reset">
         <li v-for="(ev, i) in P2P_TIMELINE" :key="i" class="tl-item" :class="`tone-${ev.tone}`">
           <div class="tl-dot" aria-hidden="true" />
           <div class="tl-body">
@@ -698,7 +698,7 @@
     <section id="fuentes" class="mb-8">
       <h2 class="text-h5 font-weight-bold mb-4">Fuentes</h2>
       <VCard variant="flat" class="cu-panel pa-5">
-        <ul class="src-list">
+        <ul class="src-list cu-list-reset">
           <li v-for="(s, i) in P2P_SOURCES" :key="i">
             <VChip size="x-small" variant="tonal" class="mr-2 src-kind">{{ s.kind }}</VChip>
             <a :href="s.url" target="_blank" rel="noopener">{{ s.label }}</a>
@@ -1032,9 +1032,6 @@ useHead(() => ({
 
 /* Línea de tiempo */
 .timeline {
-  list-style: none;
-  padding: 0;
-  margin: 0;
   position: relative;
 }
 .tl-item {
@@ -1159,11 +1156,6 @@ useHead(() => ({
   color: rgba(var(--v-theme-on-surface), 0.78);
 }
 
-.src-list {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-}
 .src-list li {
   margin-bottom: 0.7rem;
   font-size: 0.875rem;

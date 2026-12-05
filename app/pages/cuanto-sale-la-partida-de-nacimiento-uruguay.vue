@@ -15,7 +15,7 @@
         {{ verificado }}.
       </p>
 
-      <VCard class="answer-card pa-5 pa-md-6" variant="flat">
+      <VCard class="answer-card cu-surface pa-5 pa-md-6" variant="flat">
         <div class="d-flex align-start">
           <VIcon icon="mdi-file-certificate-outline" color="primary" class="mr-3 mt-1" />
           <div>
@@ -72,7 +72,7 @@
         </tbody>
       </VTable>
 
-      <VCard class="note-card pa-5 pa-md-6 mt-5" variant="flat">
+      <VCard class="note-card cu-surface pa-5 pa-md-6 mt-5" variant="flat">
         <div class="d-flex align-start">
           <VIcon icon="mdi-cash-clock" color="warning" class="mr-3 mt-1" />
           <div>
@@ -100,7 +100,7 @@
 
       <VRow>
         <VCol cols="12" md="6">
-          <VCard class="cut-card pa-5 h-100" variant="flat">
+          <VCard class="cut-card cu-surface pa-5 h-100" variant="flat">
             <div class="text-overline mb-2">Hecho ocurrido en Uruguay</div>
             <p class="cut-figure mb-2">Desde el 1/1/2022</p>
             <p class="waiver-text mb-0">
@@ -111,7 +111,7 @@
           </VCard>
         </VCol>
         <VCol cols="12" md="6">
-          <VCard class="cut-card pa-5 h-100" variant="flat">
+          <VCard class="cut-card cu-surface pa-5 h-100" variant="flat">
             <div class="text-overline mb-2">Hecho ocurrido en el extranjero</div>
             <p class="cut-figure mb-2">Inscripto desde {{ PARTIDA_FOREIGN_DIGITAL_SINCE_YEAR }}</p>
             <p class="waiver-text mb-0">
@@ -186,7 +186,7 @@
 
       <VRow>
         <VCol v-for="item in PARTIDA_APOSTILLA" :key="item.key" cols="12" md="6">
-          <VCard class="waiver-card pa-5 h-100" variant="flat">
+          <VCard class="cu-surface pa-5 h-100" variant="flat">
             <div class="d-flex align-center justify-space-between mb-3">
               <div class="font-weight-bold">{{ item.label }}</div>
               <VChip color="warning" variant="tonal" size="small">{{ pesos(item.arancel) }}</VChip>
@@ -206,7 +206,7 @@
 
       <VRow>
         <VCol v-for="fact in PARTIDA_FACTS" :key="fact.key" cols="12" md="6">
-          <VCard class="fact-card pa-5 h-100" variant="flat">
+          <VCard class="cu-surface pa-5 h-100" variant="flat">
             <div class="font-weight-bold mb-2">{{ fact.titulo }}</div>
             <p class="waiver-text text-medium-emphasis mb-0">{{ fact.detalle }}</p>
           </VCard>
@@ -224,7 +224,7 @@
 
       <VRow>
         <VCol v-for="item in PARTIDA_UNPUBLISHED" :key="item.key" cols="12" md="4">
-          <VCard class="unpublished-card pa-5 h-100" variant="flat">
+          <VCard class="cu-surface pa-5 h-100" variant="flat">
             <div class="font-weight-bold mb-2">{{ item.pregunta }}</div>
             <p class="waiver-text text-medium-emphasis mb-0">{{ item.porQue }}</p>
           </VCard>
@@ -444,16 +444,6 @@ useHead(() => ({
   color: var(--cu-primary-ink);
 }
 
-.answer-card,
-.note-card,
-.waiver-card,
-.cut-card,
-.fact-card,
-.unpublished-card {
-  border: 1px solid rgba(var(--v-border-color), 0.14);
-  border-radius: 12px;
-  background: rgba(var(--v-theme-surface), 1);
-}
 .answer-card {
   background: rgba(var(--v-theme-primary), 0.06);
 }

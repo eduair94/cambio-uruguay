@@ -6,7 +6,7 @@ figures are in the HTML; the stage you open is session state and nothing is pers
 -->
 <template>
   <section class="journey" aria-labelledby="journey-title">
-    <h2 id="journey-title" class="journey-title">Mudarte, de punta a punta</h2>
+    <h2 id="journey-title" class="journey-title cu-section-title">Mudarte, de punta a punta</h2>
     <p class="journey-lead">
       Cinco momentos, en el orden en que llegan. Los números de arriba son de hoy y salen del propio
       relevamiento del sitio.
@@ -160,9 +160,6 @@ const money = (value: number): string => `$${Math.round(value).toLocaleString('e
 }
 .journey-title {
   margin: 0;
-  font-size: clamp(1.35rem, 3vw, 1.75rem);
-  font-weight: 700;
-  line-height: 1.2;
 }
 .journey-lead {
   margin: 8px 0 0;

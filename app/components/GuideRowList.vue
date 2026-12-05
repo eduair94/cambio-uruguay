@@ -1,7 +1,7 @@
 <template>
   <!-- Plain anchors, one delegated click handler and the icon font's own class: no component per
        row. See the note in the script. -->
-  <ul class="guide-rows" @click="onRowClick">
+  <ul class="guide-rows cu-list-reset" @click="onRowClick">
     <li v-for="row in rows" :key="row.slug">
       <a :href="localePath(`/guias/${row.slug}`)" class="guide-row" :data-testid="rowTestid">
         <span class="guide-row-main">
@@ -92,9 +92,6 @@ const rowDate = (iso: string): string => {
   --guide-row-muted: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
   --guide-row-line: rgba(var(--v-border-color), var(--v-border-opacity));
 
-  margin: 0;
-  padding: 0;
-  list-style: none;
   border-top: 1px solid var(--guide-row-line);
 }
 

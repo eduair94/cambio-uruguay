@@ -26,7 +26,7 @@
           v-if="current && !failed.has(current)"
           :src="current"
           :alt="t('photoOf', { n: photo + 1, total: pictures.length, title })"
-          class="swipe-deck__photo"
+          class="cu-cover swipe-deck__photo"
           referrerpolicy="no-referrer"
           draggable="false"
           @error="failed = new Set(failed).add(current)"
@@ -333,10 +333,6 @@ defineExpose({ fling })
   }
 }
 .swipe-deck__photo {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
   pointer-events: none;
 }
 .swipe-deck__nophoto {

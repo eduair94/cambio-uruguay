@@ -50,7 +50,7 @@
                   <NuxtLink
                     v-if="item.hasPage"
                     :to="localePath(`/sucursales/${item.origin}`)"
-                    class="interior-link"
+                    class="interior-link cu-link"
                   >
                     {{ item.name }}
                   </NuxtLink>
@@ -85,14 +85,14 @@
                 class="mb-2"
               >
                 <template #item.label="{ item }">
-                  <NuxtLink :to="localePath(`/dolar/${item.slug}`)" class="interior-link">
+                  <NuxtLink :to="localePath(`/dolar/${item.slug}`)" class="interior-link cu-link">
                     {{ item.label }}
                   </NuxtLink>
                 </template>
               </DataTableTools>
             </section>
 
-            <section class="interior-caveats mb-10 pa-4 pa-md-5">
+            <section class="cu-panel mb-10 pa-4 pa-md-5">
               <h2 class="text-h6 font-weight-bold mb-0">Lo que este cuadro no dice</h2>
               <ul class="interior-list">
                 <li>
@@ -100,7 +100,7 @@
                   departamento no quiere decir que ese día tenga billetes de la moneda que buscás,
                   ni que su precio sea el mismo que en Montevideo. El precio del día por
                   departamento está en las páginas de
-                  <NuxtLink :to="localePath('/dolar/montevideo')" class="interior-link">
+                  <NuxtLink :to="localePath('/dolar/montevideo')" class="interior-link cu-link">
                     dólar por departamento </NuxtLink
                   >.
                 </li>
@@ -127,25 +127,28 @@
               <h2 class="text-h6 font-weight-bold mb-0">Seguir desde acá</h2>
               <ul class="interior-list">
                 <li>
-                  <NuxtLink :to="localePath('/sucursal')" class="interior-link">
+                  <NuxtLink :to="localePath('/sucursal')" class="interior-link cu-link">
                     Las {{ totals.counters }} sucursales, con dirección, teléfono y horario
                   </NuxtLink>
                 </li>
                 <li>
-                  <NuxtLink :to="localePath('/casa-de-cambio-cerca-de-mi')" class="interior-link">
+                  <NuxtLink
+                    :to="localePath('/casa-de-cambio-cerca-de-mi')"
+                    class="interior-link cu-link"
+                  >
                     La más cercana a donde estás
                   </NuxtLink>
                 </li>
                 <li>
                   <NuxtLink
                     :to="localePath('/casas-de-cambio-abiertas-fin-de-semana')"
-                    class="interior-link"
+                    class="interior-link cu-link"
                   >
                     Cuáles abren el sábado y el domingo
                   </NuxtLink>
                 </li>
                 <li>
-                  <NuxtLink :to="localePath('/mejor-casa-de-cambio')" class="interior-link">
+                  <NuxtLink :to="localePath('/mejor-casa-de-cambio')" class="interior-link cu-link">
                     Qué casa paga mejor hoy
                   </NuxtLink>
                 </li>
@@ -359,19 +362,8 @@ useHead(() => ({
   line-height: 1.7;
 }
 
-.interior-link {
-  color: rgb(var(--v-theme-link));
-  font-weight: 600;
-  text-decoration: none;
-}
 .interior-link:hover {
   text-decoration: var(--cu-link-hover, underline);
-}
-
-.interior-caveats {
-  background: rgba(var(--v-theme-on-surface), 0.03);
-  border: 1px solid rgba(var(--v-theme-on-surface), 0.08);
-  border-radius: 12px;
 }
 
 .interior-list {

@@ -19,7 +19,7 @@ FAMILY: Sólo español, como el directorio: el canonical es literal.
     />
 
     <header class="mb-6">
-      <h1 class="pc-title">Precios de notebooks usadas en Uruguay</h1>
+      <h1 class="pc-title cu-page-title">Precios de notebooks usadas en Uruguay</h1>
       <p class="lead">
         Cuánto se pide hoy por una notebook usada según la marca, el procesador, su generación, la
         RAM y la placa de video, la escalera de precios de las MacBook por año y por chip, y qué se
@@ -65,7 +65,7 @@ FAMILY: Sólo español, como el directorio: el canonical es literal.
 
     <template v-if="report">
       <section class="pc-section" aria-labelledby="nb-numeros">
-        <h2 id="nb-numeros">Las notebooks usadas en seis números</h2>
+        <h2 id="nb-numeros" class="cu-section-title">Las notebooks usadas en seis números</h2>
         <div class="nb-cards">
           <div v-for="card in headline" :key="card.label" class="nb-card">
             <p class="nb-card__label">{{ card.label }}</p>
@@ -76,14 +76,14 @@ FAMILY: Sólo español, como el directorio: el canonical es literal.
       </section>
 
       <section v-if="findings.length" class="pc-section" aria-labelledby="nb-datos">
-        <h2 id="nb-datos">Lo que dicen los datos</h2>
+        <h2 id="nb-datos" class="cu-section-title">Lo que dicen los datos</h2>
         <ul class="nb-findings">
           <li v-for="finding in findings" :key="finding">{{ finding }}</li>
         </ul>
       </section>
 
       <section v-if="report.priceBands.length" class="pc-section" aria-labelledby="nb-franjas">
-        <h2 id="nb-franjas">Cuántas hay en cada franja de precio</h2>
+        <h2 id="nb-franjas" class="cu-section-title">Cuántas hay en cada franja de precio</h2>
         <div class="pc-frame">
           <VTable class="pc-table cu-mobile-cards">
             <thead>
@@ -115,7 +115,7 @@ FAMILY: Sólo español, como el directorio: el canonical es literal.
       </section>
 
       <section v-if="report.brands.length" class="pc-section" aria-labelledby="nb-marcas">
-        <h2 id="nb-marcas">Por marca</h2>
+        <h2 id="nb-marcas" class="cu-section-title">Por marca</h2>
         <p class="section-note">
           La marca arrastra la línea y el procesador: una Apple y una Lenovo no se comparan por la
           marca sola. Sirve para saber dónde está cada una, no para elegir.
@@ -128,7 +128,7 @@ FAMILY: Sólo español, como el directorio: el canonical es literal.
       </section>
 
       <section v-if="report.families.length" class="pc-section" aria-labelledby="nb-familias">
-        <h2 id="nb-familias">Por familia de procesador</h2>
+        <h2 id="nb-familias" class="cu-section-title">Por familia de procesador</h2>
         <p class="section-note">
           Un Core i5 de 2014 y uno de 2023 comparten nombre y no rendimiento: la tabla de abajo los
           separa por generación.
@@ -141,7 +141,7 @@ FAMILY: Sólo español, como el directorio: el canonical es literal.
       </section>
 
       <section v-if="report.generations.length" class="pc-section" aria-labelledby="nb-generacion">
-        <h2 id="nb-generacion">Core i5 y Core i7 por generación</h2>
+        <h2 id="nb-generacion" class="cu-section-title">Core i5 y Core i7 por generación</h2>
         <p class="section-note">
           La generación sale del modelo exacto del procesador, y el año es el de la serie (cuándo
           salió), no el de la notebook. Con {{ report.ladderSample }} avisos o más por celda.
@@ -154,7 +154,7 @@ FAMILY: Sólo español, como el directorio: el canonical es literal.
       </section>
 
       <section v-if="macLines.length" class="pc-section" aria-labelledby="nb-mac">
-        <h2 id="nb-mac">La escalera de las MacBook</h2>
+        <h2 id="nb-mac" class="cu-section-title">La escalera de las MacBook</h2>
         <p class="section-note">
           Primero las Intel por año (el que dice el título), después los chips de Apple. En una Mac
           el chip dice más que el año: una M1 de 2020 pide más que cualquier Intel.
@@ -170,7 +170,7 @@ FAMILY: Sólo español, como el directorio: el canonical es literal.
       </section>
 
       <section v-if="report.ram.length" class="pc-section" aria-labelledby="nb-ram">
-        <h2 id="nb-ram">Por memoria RAM</h2>
+        <h2 id="nb-ram" class="cu-section-title">Por memoria RAM</h2>
         <ComputadorasReportTable
           :rows="ramRows"
           first-column="RAM"
@@ -179,7 +179,7 @@ FAMILY: Sólo español, como el directorio: el canonical es literal.
       </section>
 
       <section v-if="report.gpus.length" class="pc-section" aria-labelledby="nb-placas">
-        <h2 id="nb-placas">Con placa de video dedicada</h2>
+        <h2 id="nb-placas" class="cu-section-title">Con placa de video dedicada</h2>
         <p class="section-note">
           El {{ computerPercent(report.headline.dedicatedShare) }} de las notebooks declara una
           placa dedicada: son las que se buscan para jugar, diseñar o editar video.
@@ -192,7 +192,7 @@ FAMILY: Sólo español, como el directorio: el canonical es literal.
       </section>
 
       <section v-if="report.models.length" class="pc-section" aria-labelledby="nb-modelos">
-        <h2 id="nb-modelos">Los modelos con más oferta</h2>
+        <h2 id="nb-modelos" class="cu-section-title">Los modelos con más oferta</h2>
         <p class="section-note">
           Son los que más avisos tienen, no los más vendidos. Un modelo con muchos avisos es fácil
           de comparar y de revender.
@@ -206,7 +206,7 @@ FAMILY: Sólo español, como el directorio: el canonical es literal.
 
       <!-- Con una sola fila no es una comparación: es una anécdota con forma de tabla. -->
       <section v-if="report.usedVsNew.length >= 2" class="pc-section" aria-labelledby="nb-nueva">
-        <h2 id="nb-nueva">La usada contra la nueva</h2>
+        <h2 id="nb-nueva" class="cu-section-title">La usada contra la nueva</h2>
         <p class="section-note">
           La misma notebook (mismo procesador) usada y nueva en Mercado Libre. Cuanto más cerca del
           100 %, menos conviene la usada: la nueva trae garantía y batería sin uso.
@@ -240,7 +240,7 @@ FAMILY: Sólo español, como el directorio: el canonical es literal.
       </section>
 
       <section v-if="report.budgets.length" class="pc-section" aria-labelledby="nb-presupuesto">
-        <h2 id="nb-presupuesto">Qué conseguís con cada presupuesto</h2>
+        <h2 id="nb-presupuesto" class="cu-section-title">Qué conseguís con cada presupuesto</h2>
         <div class="nb-budgets">
           <article v-for="budget in report.budgets" :key="budget.id" class="nb-budget">
             <h3>
@@ -270,7 +270,7 @@ FAMILY: Sólo español, como el directorio: el canonical es literal.
       </section>
 
       <section class="pc-section" aria-labelledby="nb-elegir">
-        <h2 id="nb-elegir">Cómo usar esto para elegir</h2>
+        <h2 id="nb-elegir" class="cu-section-title">Cómo usar esto para elegir</h2>
         <StepList>
           <StepListItem :n="1" title="Mirá la generación antes que el «i5» o el «i7».">
             Un i5 nuevo rinde más que un i7 de hace diez años y pide más por eso. Si el aviso no
@@ -297,7 +297,7 @@ FAMILY: Sólo español, como el directorio: el canonical es literal.
       </section>
 
       <section class="pc-section" aria-labelledby="nb-metodo">
-        <h2 id="nb-metodo">Método y límites</h2>
+        <h2 id="nb-metodo" class="cu-section-title">Método y límites</h2>
         <ul class="guide-list">
           <li>
             Son <strong>precios pedidos en avisos</strong>, no precios de venta cerrados ni
@@ -321,7 +321,7 @@ FAMILY: Sólo español, como el directorio: el canonical es literal.
       </section>
 
       <section class="pc-section">
-        <h2>Seguí con el detalle</h2>
+        <h2 class="cu-section-title">Seguí con el detalle</h2>
         <VRow dense>
           <VCol cols="12" md="4">
             <VCard variant="outlined" :to="localePath(computerNotebookLink({}))" class="pa-4 h-100">
@@ -519,11 +519,6 @@ useHead(() => ({
 /* Rol Display de DESIGN.md (el idiom .hero-title). */
 .pc-title {
   margin: 0 0 8px;
-  font-size: clamp(1.55rem, 4.4vw, 2.5rem);
-  font-weight: 800;
-  line-height: 1.1;
-  letter-spacing: -0.02em;
-  text-wrap: balance;
 }
 /* El reset de Vuetify 4 no cero-ea el margen de bloque del texto (app/AGENTS.md). */
 .lead {
@@ -535,9 +530,6 @@ useHead(() => ({
 }
 .pc-section h2 {
   margin: 0 0 12px;
-  font-size: clamp(1.35rem, 3vw, 1.75rem);
-  line-height: 1.2;
-  font-weight: 700;
 }
 .section-note {
   margin: 0 0 12px;

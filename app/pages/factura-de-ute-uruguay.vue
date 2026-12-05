@@ -521,7 +521,7 @@
         {{ faqVerifiedAt }}. Esta página es informativa: la factura que manda UTE u OSE es la que
         vale.
       </p>
-      <ul class="sources-list">
+      <ul class="sources-list cu-list cu-sources">
         <li v-for="s in TARIFF_SOURCES" :key="s.url">
           <a :href="s.url" target="_blank" rel="noopener noreferrer">{{ s.label }}</a>
         </li>
@@ -756,11 +756,5 @@ useHead(() => ({
 .caveat {
   font-size: 0.875rem;
   opacity: 0.8;
-}
-
-.sources-list {
-  padding-left: 1.1rem;
-  font-size: 0.9rem;
-  line-height: 1.8;
 }
 </style>

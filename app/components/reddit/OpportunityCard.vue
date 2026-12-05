@@ -51,7 +51,7 @@
         <p v-if="item.angle" class="ro-angle"><strong>Qué aportar:</strong> {{ item.angle }}</p>
       </section>
 
-      <ul v-if="flags.length" class="ro-flags">
+      <ul v-if="flags.length" class="ro-flags cu-list-reset">
         <li v-for="flag in flags" :key="flag.text" :class="`ro-flag--${flag.tone}`">
           <VIcon :icon="flag.icon" size="16" />
           <span>{{ flag.text }}</span>
@@ -449,9 +449,6 @@ const dateLabel = (iso: string) =>
   margin-top: 4px;
 }
 .ro-flags {
-  list-style: none;
-  padding: 0;
-  margin: 0;
   display: flex;
   flex-direction: column;
   gap: 4px;

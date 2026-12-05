@@ -176,6 +176,7 @@
                 aria-hidden="true"
               >
                 <img
+                  class="cu-cover"
                   :src="snap.src"
                   :srcset="snap.srcset"
                   sizes="(max-width: 600px) 100vw, 16rem"
@@ -750,13 +751,6 @@ useHead({
 
 .about-archive__shot:hover {
   border-color: rgba(var(--v-theme-link), 0.6);
-}
-
-.about-archive__shot img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
 }
 
 .about-archive__caveat {

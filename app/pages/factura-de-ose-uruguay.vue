@@ -225,7 +225,7 @@ depende de vos.
         Cifras contrastadas el {{ verifiedAt }}. Las tarifas se aprueban por decreto todos los años:
         esta página es informativa y el decreto vigente es el que vale.
       </p>
-      <ul class="sources-list">
+      <ul class="cu-list cu-sources">
         <li v-for="s in sources" :key="s.url">
           <a :href="s.url" target="_blank" rel="noopener noreferrer">{{ s.label }}</a>
         </li>
@@ -403,11 +403,5 @@ useHead(() => ({
   margin-top: 0;
   font-size: 0.85rem;
   opacity: 0.7;
-}
-
-.sources-list {
-  padding-left: 1.1rem;
-  font-size: 0.9rem;
-  line-height: 1.8;
 }
 </style>

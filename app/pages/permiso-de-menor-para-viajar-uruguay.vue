@@ -15,7 +15,7 @@
         >.
       </p>
 
-      <VCard class="answer-card pa-5 pa-md-6" variant="flat">
+      <VCard class="answer-card cu-surface pa-5 pa-md-6" variant="flat">
         <div class="d-flex align-start">
           <VIcon icon="mdi-airplane-check" color="primary" class="mr-3 mt-1" />
           <div>
@@ -58,7 +58,7 @@
         </tbody>
       </VTable>
 
-      <VCard class="note-card pa-5 mt-6" variant="flat">
+      <VCard class="note-card cu-surface pa-5 mt-6" variant="flat">
         <p class="note-text mb-0">
           <strong>El pasaporte es la vía más barata sólo a veces.</strong> Si el menor ya lo tiene
           vigente, el permiso desaparece del trámite. Si hay que sacarlo, es otro arancel y otra
@@ -87,7 +87,7 @@
 
       <VRow v-if="arancelHoy" class="mb-2">
         <VCol cols="12" md="5">
-          <VCard class="fee-card pa-5" variant="flat">
+          <VCard class="fee-card cu-surface pa-5" variant="flat">
             <div class="text-overline mb-1">Una salida, un menor</div>
             <div class="fee-figure">{{ arancelHoy }}</div>
             <p class="note-text mb-0 text-medium-emphasis">
@@ -160,7 +160,7 @@
         </tbody>
       </VTable>
 
-      <VCard class="note-card pa-5 mt-6" variant="flat">
+      <VCard class="note-card cu-surface pa-5 mt-6" variant="flat">
         <p class="note-text mb-0">
           <strong>El menor no tiene que ir.</strong> La ficha lo dice con esas palabras: no es
           necesario que acompañe a sus padres en la tramitación. Quienes sí tienen que presentarse
@@ -181,7 +181,7 @@
 
       <VRow>
         <VCol v-for="power in PERMIT_POWERS" :key="power.donde" cols="12" md="6">
-          <VCard class="fact-card pa-5 h-100" variant="flat">
+          <VCard class="cu-surface pa-5 h-100" variant="flat">
             <div class="text-overline mb-1">{{ power.donde }}</div>
             <div class="fee-figure mb-2">{{ power.dias }} días</div>
             <p class="note-text mb-0">{{ power.letraChica }}</p>
@@ -229,7 +229,7 @@
         indica cuántas salidas se autorizan y con qué persona mayor de edad. El arancel sube con
         cada salida pedida, no con el plazo.
       </p>
-      <VCard class="warn-card pa-5" variant="flat">
+      <VCard class="warn-card cu-surface pa-5" variant="flat">
         <div class="d-flex align-start">
           <VIcon icon="mdi-gavel" color="warning" class="mr-3 mt-1" />
           <p class="note-text mb-0">
@@ -268,7 +268,7 @@
       <VCard
         v-for="item in PERMIT_UNPUBLISHED"
         :key="item.dato"
-        class="unpublished-card pa-5 mb-4"
+        class="cu-surface pa-5 mb-4"
         variant="flat"
       >
         <h3 class="text-subtitle-1 font-weight-bold mb-1">{{ item.dato }}</h3>
@@ -526,16 +526,6 @@ useHead(() => ({
   color: var(--cu-primary-ink);
 }
 
-.answer-card,
-.note-card,
-.warn-card,
-.fact-card,
-.fee-card,
-.unpublished-card {
-  border: 1px solid rgba(var(--v-border-color), 0.14);
-  border-radius: 12px;
-  background: rgba(var(--v-theme-surface), 1);
-}
 .answer-card,
 .fee-card {
   background: rgba(var(--v-theme-primary), 0.06);

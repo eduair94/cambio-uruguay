@@ -179,7 +179,7 @@
         Requisitos y costo contrastados el {{ verifiedAt }}. Es información de referencia: lo que
         pide y resuelve la Dirección Nacional de Migración es lo que vale.
       </p>
-      <ul class="sources-list">
+      <ul class="cu-list cu-sources">
         <li v-for="s in RESIDENCY_SOURCES" :key="s.url">
           <a :href="s.url" target="_blank" rel="noopener noreferrer">{{ s.label }}</a>
         </li>
@@ -305,11 +305,5 @@ useHead(() => ({
   text-transform: uppercase;
   letter-spacing: 0.05em;
   opacity: 0.65;
-}
-
-.sources-list {
-  padding-left: 1.1rem;
-  font-size: 0.9rem;
-  line-height: 1.8;
 }
 </style>

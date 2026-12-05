@@ -98,7 +98,7 @@ FORM: página de lectura; sin calculadora ni estado que el visitante edite.
 
       <div v-if="pastEditions.length" class="past-editions">
         <p class="text-subtitle-2 font-weight-bold mb-2">Ediciones anteriores</p>
-        <ul class="past-list">
+        <ul class="past-list cu-list-reset">
           <li v-for="edition in pastEditions" :key="edition.id">
             <span class="past-label">{{ edition.label }}</span>
             <span class="past-dates">{{ priceEventRangeLabel(edition) }}</span>
@@ -391,7 +391,7 @@ FORM: página de lectura; sin calculadora ni estado que el visitante edite.
     <!-- ── Enlaces relacionados ─────────────────────────────────────────── -->
     <section class="page-section" aria-labelledby="relacionados-title">
       <h2 id="relacionados-title" class="section-heading mb-3">Seguí comparando</h2>
-      <ul class="related-list">
+      <ul class="related-list cu-list-reset">
         <li>
           <NuxtLink :to="localePath('/descuentos-con-tarjeta-uruguay')"
             >Descuentos con tarjeta</NuxtLink
@@ -738,9 +738,6 @@ useHead(() => ({
 }
 
 .past-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -805,9 +802,6 @@ useHead(() => ({
 }
 
 .related-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
   gap: 14px;

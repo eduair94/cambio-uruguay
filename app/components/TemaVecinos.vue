@@ -21,9 +21,13 @@
         {{ t('temaVecinos.titulo', { tema: grupo.hub.title }) }}
       </h2>
 
-      <ul v-if="grupo.links.length" class="tema-vecinos__list">
+      <ul v-if="grupo.links.length" class="tema-vecinos__list cu-list-reset">
         <li v-for="link in grupo.links.slice(0, VISIBLE)" :key="link.to">
-          <a :href="localePath(link.to)" class="tema-vecinos__link" @click="trackClick(link.to)">
+          <a
+            :href="localePath(link.to)"
+            class="tema-vecinos__link cu-link"
+            @click="trackClick(link.to)"
+          >
             {{ link.labelKey ? t(link.labelKey) : link.label }}
           </a>
         </li>
@@ -36,9 +40,13 @@
         class="tema-vecinos__more"
         :title="t('temaVecinos.verMas', { n: grupo.links.length - VISIBLE })"
       >
-        <ul class="tema-vecinos__list">
+        <ul class="tema-vecinos__list cu-list-reset">
           <li v-for="link in grupo.links.slice(VISIBLE)" :key="link.to">
-            <a :href="localePath(link.to)" class="tema-vecinos__link" @click="trackClick(link.to)">
+            <a
+              :href="localePath(link.to)"
+              class="tema-vecinos__link cu-link"
+              @click="trackClick(link.to)"
+            >
               {{ link.labelKey ? t(link.labelKey) : link.label }}
             </a>
           </li>
@@ -132,9 +140,6 @@ function trackClick(destination: string) {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
 }
 .tema-vecinos__link {
   display: inline-flex;
@@ -144,11 +149,8 @@ function trackClick(destination: string) {
   border: 1px solid rgba(var(--v-border-color), 0.25);
   border-radius: 12px;
   background: rgb(var(--v-theme-surface));
-  color: rgb(var(--v-theme-link));
   font-size: 0.875rem;
-  font-weight: 600;
   line-height: 1.35;
-  text-decoration: none;
 }
 .tema-vecinos__link:hover {
   border-color: rgba(var(--v-theme-primary), 0.5);

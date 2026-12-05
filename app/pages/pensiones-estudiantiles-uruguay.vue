@@ -16,7 +16,7 @@
     <VCard variant="elevated" class="overflow-hidden mb-5" elevation="8">
       <div class="hero on-dark pa-6 pa-md-8">
         <p class="hero-eyebrow">Vivienda · Estudiantes · Relevado en agosto de 2026</p>
-        <h1 class="hero-title">Pensiones y residencias estudiantiles en Uruguay</h1>
+        <h1 class="hero-title cu-page-title">Pensiones y residencias estudiantiles en Uruguay</h1>
         <p class="hero-lead">
           Cuánto sale de verdad una pieza en Montevideo, qué conseguís con tu presupuesto y —lo que
           casi nadie te dice— las
@@ -664,12 +664,7 @@ useHead(() => ({
 }
 .hero-title {
   color: #fff;
-  font-weight: 800;
-  line-height: 1.1;
-  letter-spacing: -0.02em;
-  font-size: clamp(1.55rem, 4.4vw, 2.5rem);
   margin-bottom: 0.75rem;
-  text-wrap: balance;
 }
 .hero-lead {
   color: rgba(255, 255, 255, 0.9);

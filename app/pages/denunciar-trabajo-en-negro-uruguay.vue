@@ -195,7 +195,7 @@
         Contrastado el {{ verifiedAt }} con el MTSS, el BPS, el INAU y los textos vigentes de IMPO.
         {{ UNDECLARED_DISCLAIMER }}
       </p>
-      <ul class="sources-list">
+      <ul class="cu-list cu-sources">
         <li v-for="s in UNDECLARED_SOURCES" :key="s.url">
           <a :href="s.url" target="_blank" rel="noopener noreferrer">{{ s.label }}</a>
         </li>
@@ -328,11 +328,5 @@ useHead(() => ({
 .norm-tag {
   color: var(--cu-primary-ink);
   font-weight: 600;
-}
-
-.sources-list {
-  padding-left: 1.1rem;
-  font-size: 0.9rem;
-  line-height: 1.8;
 }
 </style>

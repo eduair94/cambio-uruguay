@@ -179,7 +179,7 @@ FORM: Guía operativa con simulador, extensión de la familia /franquicia-aduana
               <p class="text-caption text-medium-emphasis mb-3">
                 {{ money(comparison.simplified.effectivePct) }}% sobre la factura · sin despachante
               </p>
-              <ul class="cost-lines">
+              <ul class="cost-lines cu-list-reset">
                 <li v-for="(l, i) in comparison.simplified.lines" :key="i">
                   <span>{{ l.label }}</span>
                   <strong>US$ {{ money(l.amountUsd) }}</strong>
@@ -200,7 +200,7 @@ FORM: Guía operativa con simulador, extensión de la familia /franquicia-aduana
               <p class="text-caption text-medium-emphasis mb-3">
                 {{ money(comparison.general.effectivePct) }}% sobre la factura · con despachante
               </p>
-              <ul class="cost-lines">
+              <ul class="cost-lines cu-list-reset">
                 <li v-for="(l, i) in comparison.general.lines" :key="i">
                   <span>{{ l.label }}</span>
                   <strong>US$ {{ money(l.amountUsd) }}</strong>
@@ -361,7 +361,7 @@ FORM: Guía operativa con simulador, extensión de la familia /franquicia-aduana
         <VIcon start size="small" color="primary">mdi-link-variant</VIcon>
         Las fuentes, sin intermediarios
       </h2>
-      <ul class="sources-list">
+      <ul class="sources-list cu-list-reset">
         <li v-for="s in sources" :key="s.id">
           <a :href="s.url" target="_blank" rel="noopener noreferrer">{{ s.label }}</a>
           <span class="text-medium-emphasis"> — {{ s.authority }}</span>
@@ -675,9 +675,6 @@ useHead(() => ({
   font-variant-numeric: tabular-nums;
 }
 .cost-lines {
-  list-style: none;
-  padding: 0;
-  margin: 0;
   display: flex;
   flex-direction: column;
   gap: 6px;
@@ -711,9 +708,6 @@ useHead(() => ({
   overflow: hidden;
 }
 .sources-list {
-  list-style: none;
-  padding: 0;
-  margin: 0;
   display: flex;
   flex-direction: column;
   gap: 8px;

@@ -24,7 +24,7 @@
           {{ $t(section.titleKey) }}
         </h2>
 
-        <ul class="sitemap-page__links mb-4">
+        <ul class="sitemap-page__links cu-list-reset">
           <li v-for="entry in section.entries" :key="entry.to">
             <NuxtLink :to="localePath(entry.to as string)" class="sitemap-page__link">
               <VIcon size="small">{{ entry.icon }}</VIcon>
@@ -39,7 +39,7 @@
           <h3 class="text-subtitle-2 font-weight-bold mt-4 mb-2 text-grey-lighten-1">
             {{ group.title }}
           </h3>
-          <ul class="sitemap-page__links sitemap-page__links--dense">
+          <ul class="sitemap-page__links sitemap-page__links--dense cu-list-reset">
             <li v-for="link in group.links" :key="link.to">
               <NuxtLink :to="localePath(link.to)" class="sitemap-page__link">{{
                 link.label
@@ -195,9 +195,6 @@ useHead({
   display: flex;
   flex-wrap: wrap;
   gap: 8px 20px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
 }
 
 .sitemap-page__links--dense {

@@ -357,7 +357,7 @@ async function loadContact() {
         <p v-if="conditions">
           <span class="ar-row__muted">{{ headlineLabel }}:</span> {{ conditions }}
         </p>
-        <ul v-if="otherPrices.length" class="ar-row__prices">
+        <ul v-if="otherPrices.length" class="ar-row__prices cu-list-reset">
           <li v-for="(price, index) in otherPrices" :key="index">
             <span>{{ price.label }}</span>
             <span class="ar-row__amount">{{ armadorPriceText(price) }}</span>
@@ -532,9 +532,6 @@ async function loadContact() {
 .ar-row__prices {
   display: grid;
   gap: 4px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
   font-size: 0.875rem;
 }
 .ar-row__prices li {

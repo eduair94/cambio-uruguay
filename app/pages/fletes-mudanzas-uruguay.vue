@@ -9,7 +9,7 @@ FORM: Extension of the rental journey: searchable directory with progressively d
   <VContainer class="moving-page py-4">
     <NuxtLink :to="localePath('/alquilar-en-uruguay')" class="back-link">{{ c.back }}</NuxtLink>
     <header>
-      <h1>{{ c.title }}</h1>
+      <h1 class="cu-page-title">{{ c.title }}</h1>
       <p class="moving-lead">{{ c.intro }}</p>
       <p class="moving-meta">
         {{ c.reviewed }}: <time :datetime="MOVING_REVIEWED">{{ reviewed }}</time
@@ -22,7 +22,7 @@ FORM: Extension of the rental journey: searchable directory with progressively d
     </header>
     <VAlert v-if="stale" type="info" variant="tonal" class="mb-4">{{ c.stale }}</VAlert>
     <section id="directorio" aria-labelledby="directory-title" class="directory-section">
-      <h2 id="directory-title">{{ c.directory }}</h2>
+      <h2 id="directory-title" class="cu-section-title">{{ c.directory }}</h2>
       <div class="directory-filters">
         <VSelect
           v-model="category"
@@ -134,7 +134,7 @@ FORM: Extension of the rental journey: searchable directory with progressively d
     </section>
 
     <section id="comparar" class="guide-section" aria-labelledby="compare-title">
-      <h2 id="compare-title">{{ c.compareTitle }}</h2>
+      <h2 id="compare-title" class="cu-section-title">{{ c.compareTitle }}</h2>
       <p class="moving-lead">{{ c.compareIntro }}</p>
       <dl class="quote-checklist">
         <div v-for="item in c.checklist" :key="item.title">
@@ -151,7 +151,7 @@ FORM: Extension of the rental journey: searchable directory with progressively d
     </section>
 
     <section id="fuentes" class="guide-section" aria-labelledby="sources-title">
-      <h2 id="sources-title">{{ c.methodTitle }}</h2>
+      <h2 id="sources-title" class="cu-section-title">{{ c.methodTitle }}</h2>
       <p>{{ c.method }}</p>
       <p>{{ c.methodology }}</p>
       <p>{{ c.coverageMethod }}</p>
@@ -465,17 +465,9 @@ useHead(() => ({
 .moving-page h1 {
   margin: 16px 0 0;
   max-width: 30ch;
-  font-size: clamp(1.55rem, 4.4vw, 2.5rem);
-  font-weight: 800;
-  line-height: 1.1;
-  letter-spacing: -0.02em;
-  text-wrap: balance;
 }
 .moving-page h2 {
   margin: 0 0 16px;
-  font-size: clamp(1.35rem, 3vw, 1.75rem);
-  font-weight: 700;
-  line-height: 1.2;
 }
 .moving-page h3 {
   margin: 24px 0 8px;

@@ -6,7 +6,7 @@
         <span class="pz-date" data-testid="pizarra-date">{{ boardDate }}</span>
       </header>
 
-      <h1 class="pz-title">{{ t('pizarra.h1') }}</h1>
+      <h1 class="pz-title cu-section-title">{{ t('pizarra.h1') }}</h1>
 
       <!-- The board. One screen, four currencies, nothing to click through. -->
       <section class="pz-board" :aria-label="t('pizarra.boardLabel')">
@@ -117,7 +117,7 @@
                   data-testid="pizarra-quote"
                 >
                   <td data-label="" class="pz-cell-name">
-                    <NuxtLink :to="localePath(`/casa/${r.origin}`)" class="pz-link">{{
+                    <NuxtLink :to="localePath(`/casa/${r.origin}`)" class="pz-link cu-link">{{
                       r.name
                     }}</NuxtLink>
                   </td>
@@ -149,14 +149,16 @@
       <footer class="pz-foot">
         <p class="pz-legend">{{ t('pizarra.disclaimer') }}</p>
         <nav class="pz-links" :aria-label="t('pizarra.moreLabel')">
-          <NuxtLink :to="localePath('/')" class="pz-link">{{ t('pizarra.linkHome') }}</NuxtLink>
-          <NuxtLink :to="localePath('/casas-de-cambio')" class="pz-link">{{
+          <NuxtLink :to="localePath('/')" class="pz-link cu-link">{{
+            t('pizarra.linkHome')
+          }}</NuxtLink>
+          <NuxtLink :to="localePath('/casas-de-cambio')" class="pz-link cu-link">{{
             t('pizarra.linkCasas')
           }}</NuxtLink>
-          <NuxtLink :to="localePath('/historico')" class="pz-link">{{
+          <NuxtLink :to="localePath('/historico')" class="pz-link cu-link">{{
             t('pizarra.linkHistory')
           }}</NuxtLink>
-          <NuxtLink :to="localePath('/desarrolladores')" class="pz-link">{{
+          <NuxtLink :to="localePath('/desarrolladores')" class="pz-link cu-link">{{
             t('pizarra.linkApi')
           }}</NuxtLink>
         </nav>
@@ -365,10 +367,7 @@ useHead(() => ({
 
 /* Headline step from the DESIGN.md ramp. */
 .pz-title {
-  font-size: clamp(1.35rem, 3vw, 1.75rem);
-  font-weight: 700;
   margin: 8px 0 16px;
-  line-height: 1.2;
   letter-spacing: -0.01em;
 }
 
@@ -527,12 +526,6 @@ useHead(() => ({
 .pz-best {
   color: rgb(var(--v-theme-success));
   font-weight: 700;
-}
-
-.pz-link {
-  color: rgb(var(--v-theme-link));
-  text-decoration: none;
-  font-weight: 600;
 }
 
 .pz-link:hover {

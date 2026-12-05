@@ -144,7 +144,7 @@ URL (`?motos=a,b,c`), así se comparte tal cual.
       >
         Probá con la marca sola o con el modelo sin la cilindrada.
       </EmptyResults>
-      <ul v-else class="comparison-candidates">
+      <ul v-else class="comparison-candidates cu-list-reset">
         <li v-for="moto in candidates" :key="moto.key" class="comparison-candidate">
           <img
             v-if="moto.picture"
@@ -488,9 +488,6 @@ useHead({
   max-width: 640px;
 }
 .comparison-candidates {
-  list-style: none;
-  margin: 0;
-  padding: 0;
   display: grid;
   gap: 8px;
 }

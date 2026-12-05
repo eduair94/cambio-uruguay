@@ -410,7 +410,7 @@
       <!-- Lo que era idéntico en las ocho filas sale de la tabla y se dice una vez. -->
       <VCard variant="flat" class="cu-panel pa-5 pa-md-6 mb-4">
         <div class="text-overline mb-3">Lo mismo en todas las filas</div>
-        <ul class="fijos-list mb-3">
+        <ul class="fijos-list cu-list-reset">
           <li v-for="f in fijosComunes" :key="f.label">
             <span class="fijos-label">{{ f.label }}</span>
             <span class="fijos-value">{{ f.value }}</span>
@@ -439,7 +439,7 @@
         <VCol cols="12" md="6">
           <VCard variant="flat" class="cu-panel pa-5 h-100">
             <div class="text-overline mb-2">La línea del INE, arreglo por arreglo</div>
-            <ul class="linea-list mb-0">
+            <ul class="linea-list cu-list-reset mb-0">
               <li v-for="a in arreglos" :key="a.arreglo.id">
                 <span class="linea-label">{{ a.arreglo.titulo }}</span>
                 <span class="linea-value" :class="a.sobreLaLinea ? 'text-success' : 'money-neg'">
@@ -1644,9 +1644,6 @@ useHead(() => ({
    más larga— quedaba huérfano en una fila para él solo. A 400px la grilla se resuelve en 2×2 en
    desktop y en una sola columna abajo de ~880px. */
 .fijos-list {
-  list-style: none;
-  padding: 0;
-  margin: 0;
   display: grid;
   gap: 0.15rem 2.5rem;
   grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
@@ -1677,11 +1674,6 @@ useHead(() => ({
   line-height: 1.6;
 }
 
-.linea-list {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-}
 .linea-list li {
   display: flex;
   justify-content: space-between;

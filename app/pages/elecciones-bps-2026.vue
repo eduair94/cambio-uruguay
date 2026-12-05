@@ -17,7 +17,7 @@
     </p>
 
     <!-- La cuenta regresiva sólo existe en el cliente: Date.now() en SSR desajustaría la hidratación. -->
-    <VCard variant="flat" class="date-card pa-5 pa-md-6 mb-6">
+    <VCard variant="flat" class="cu-surface pa-5 pa-md-6 mb-6">
       <div class="d-flex align-center flex-wrap ga-4">
         <VIcon icon="mdi-calendar-check" color="primary" size="36" />
         <div>
@@ -43,7 +43,7 @@
     </p>
     <VRow class="mb-2">
       <VCol v-for="v in VOTERS" :key="v.orden" cols="12" md="4">
-        <VCard variant="flat" class="voter-card pa-4 h-100">
+        <VCard variant="flat" class="cu-surface pa-4 h-100">
           <div class="text-subtitle-1 font-weight-bold mb-2">{{ v.orden }}</div>
           <p class="text-body-2 mb-1">{{ v.who }}</p>
           <p class="text-caption text-medium-emphasis mb-3">Padrón al {{ longDate(v.cutoff) }}.</p>
@@ -356,14 +356,6 @@ useHead(() => ({
 .table-wrap {
   overflow-x: auto;
 }
-.cu-link {
-  color: rgb(var(--v-theme-link));
-  font-weight: 600;
-  text-decoration: none;
-}
-.cu-link:hover {
-  text-decoration: var(--cu-link-hover, underline);
-}
 .sources {
   padding-left: 1.1rem;
   font-size: 0.9rem;
@@ -380,11 +372,5 @@ useHead(() => ({
 .causes-list li {
   font-size: 0.85rem;
   margin-bottom: 2px;
-}
-.date-card,
-.voter-card {
-  border: 1px solid rgba(var(--v-border-color), 0.14);
-  border-radius: 12px;
-  background: rgba(var(--v-theme-surface), 1);
 }
 </style>

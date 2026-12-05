@@ -89,7 +89,7 @@
               <thead>
                 <tr>
                   <th>Concepto</th>
-                  <th class="num">Monto</th>
+                  <th class="num cu-num">Monto</th>
                 </tr>
               </thead>
               <tbody>
@@ -102,7 +102,7 @@
                   }"
                 >
                   <td data-label="">{{ row.label }}</td>
-                  <td class="num" data-label="Monto">{{ row.value }}</td>
+                  <td class="num cu-num" data-label="Monto">{{ row.value }}</td>
                 </tr>
               </tbody>
             </VTable>
@@ -132,13 +132,13 @@
                 <thead>
                   <tr>
                     <th>Peso</th>
-                    <th class="num">Total que mostró</th>
+                    <th class="num cu-num">Total que mostró</th>
                   </tr>
                 </thead>
                 <tbody>
                   <tr v-for="reading in page.calculator.readings" :key="reading.kg">
                     <td data-label="">{{ reading.label }}</td>
-                    <td class="num" data-label="Total">{{ reading.value }}</td>
+                    <td class="num cu-num" data-label="Total">{{ reading.value }}</td>
                   </tr>
                 </tbody>
               </VTable>
@@ -210,7 +210,7 @@
             </p>
             <p class="mt-2 mb-0">
               En la factura puede figurar como {{ page.surcharge.aliases }}: es el mismo cargo.
-              <NuxtLink :to="localePath(page.surcharge.faqPath)" class="entity-link">
+              <NuxtLink :to="localePath(page.surcharge.faqPath)" class="entity-link cu-link">
                 Cómo se calcula y cómo controlarla </NuxtLink
               >. Fuente: {{ page.surcharge.source }}.
             </p>
@@ -247,7 +247,11 @@
             </h2>
             <VRow dense>
               <VCol v-for="link in page.siblings" :key="link.to" cols="12" sm="6">
-                <VCard :to="localePath(link.to)" variant="flat" class="entity-card pa-4 h-100">
+                <VCard
+                  :to="localePath(link.to)"
+                  variant="flat"
+                  class="entity-card cu-panel pa-4 h-100"
+                >
                   <p class="text-subtitle-1 font-weight-bold mb-0">{{ link.label }}</p>
                   <p v-if="link.hint" class="text-body-2 text-medium-emphasis mt-1 mb-0">
                     {{ link.hint }}
@@ -264,7 +268,7 @@
             expanded
           />
 
-          <VCard variant="flat" class="entity-card pa-5 mt-8 mb-6">
+          <VCard variant="flat" class="entity-card cu-panel pa-5 mt-8 mb-6">
             <h2 class="text-subtitle-1 font-weight-bold mb-3">Antes de comprar</h2>
             <div class="d-flex flex-wrap ga-2">
               <VChip
@@ -281,12 +285,12 @@
             </div>
           </VCard>
 
-          <VCard variant="flat" class="entity-card pa-5 mb-6">
+          <VCard variant="flat" class="entity-card cu-panel pa-5 mb-6">
             <h2 class="text-subtitle-1 font-weight-bold mb-3">
               <VIcon start size="small" color="primary">mdi-link-variant</VIcon>
               Fuentes
             </h2>
-            <ul class="entity-link-list">
+            <ul class="entity-link-list cu-list-reset cu-links">
               <li v-for="source in page.sources" :key="source.url">
                 <a :href="source.url" target="_blank" rel="noopener noreferrer">
                   {{ source.label }}
@@ -417,12 +421,6 @@ useHead({
   color: rgba(var(--v-theme-on-surface), 0.86);
 }
 
-.entity-card {
-  background: rgba(var(--v-theme-on-surface), 0.03);
-  border: 1px solid rgba(var(--v-theme-on-surface), 0.08);
-  border-radius: 12px;
-}
-
 .entity-facts {
   margin: 0;
 }
@@ -460,11 +458,6 @@ useHead({
 .entity-table td {
   vertical-align: top;
 }
-.entity-table .num {
-  text-align: right;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
 .entity-table .total-row td {
   font-weight: 700;
   border-top: 2px solid rgba(var(--v-border-color), 0.28);
@@ -482,19 +475,10 @@ useHead({
 }
 
 .entity-link-list {
-  list-style: none;
-  padding: 0;
-  margin: 0;
   display: flex;
   flex-direction: column;
   gap: 6px;
   font-size: 0.88rem;
-}
-.entity-link-list a,
-.entity-link {
-  color: rgb(var(--v-theme-link));
-  font-weight: 600;
-  text-decoration: none;
 }
 .entity-link-list a:hover,
 .entity-link:hover {

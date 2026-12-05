@@ -123,7 +123,7 @@
           <!-- 5. Formas de ganar dinero -->
           <section class="mb-8">
             <h2 class="text-h5 font-weight-bold mb-3">Formas legales de ganar dinero</h2>
-            <div v-for="route in routes" :key="route.title" class="teen-route mb-3">
+            <div v-for="route in routes" :key="route.title" class="teen-route cu-panel mb-3">
               <h3 class="text-subtitle-1 font-weight-bold mb-1">{{ route.title }}</h3>
               <p class="text-body-2 teen-prose mb-2">{{ route.body }}</p>
               <p class="text-caption teen-requires mb-0">
@@ -136,7 +136,7 @@
           <!-- 6. Consejos -->
           <section class="mb-8">
             <h2 class="text-h5 font-weight-bold mb-3">Antes de aceptar un trabajo</h2>
-            <div v-for="tip in tips" :key="tip.title" class="teen-tip mb-3">
+            <div v-for="tip in tips" :key="tip.title" class="teen-tip cu-panel mb-3">
               <h3 class="text-subtitle-1 font-weight-bold mb-1">{{ tip.title }}</h3>
               <p class="text-body-2 teen-prose mb-0">{{ tip.body }}</p>
             </div>
@@ -159,12 +159,12 @@
           </section>
 
           <!-- 8. Fuentes -->
-          <VCard variant="flat" class="teen-sources pa-5 mb-6">
+          <VCard variant="flat" class="cu-panel pa-5 mb-6">
             <h2 class="text-subtitle-1 font-weight-bold mb-3">
               <VIcon start size="small" color="primary">mdi-link-variant</VIcon>
               Fuentes
             </h2>
-            <ul class="teen-sources-list">
+            <ul class="teen-sources-list cu-sources-stack cu-links">
               <li v-for="source in sources" :key="source.url">
                 <a :href="source.url" target="_blank" rel="noopener noreferrer">{{
                   source.label
@@ -174,7 +174,7 @@
             </ul>
           </VCard>
 
-          <VCard variant="flat" class="teen-related pa-5">
+          <VCard variant="flat" class="cu-panel pa-5">
             <h2 class="text-subtitle-1 font-weight-bold mb-3">Seguí leyendo</h2>
             <div class="d-flex flex-wrap ga-2">
               <VChip
@@ -344,14 +344,6 @@ useHead({
 }
 
 .teen-route,
-.teen-tip,
-.teen-sources,
-.teen-related {
-  background: rgba(var(--v-theme-on-surface), 0.03);
-  border: 1px solid rgba(var(--v-theme-on-surface), 0.08);
-  border-radius: 12px;
-}
-.teen-route,
 .teen-tip {
   padding: 14px 16px;
 }
@@ -376,19 +368,7 @@ useHead({
 }
 
 .teen-sources-list {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  font-size: 0.85rem;
   line-height: 1.5;
-}
-.teen-sources-list a {
-  color: rgb(var(--v-theme-link));
-  text-decoration: none;
-  font-weight: 600;
 }
 .teen-sources-list a:hover {
   text-decoration: var(--cu-link-hover, underline);

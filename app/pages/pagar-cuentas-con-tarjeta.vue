@@ -159,7 +159,7 @@
             href="https://pagos.totalnet.uy"
             target="_blank"
             rel="noopener noreferrer"
-            class="pagar-link"
+            class="pagar-link cu-link"
             >pagos.totalnet.uy</a
           >
           te permite pagar cuentas y servicios con tarjeta de crédito o débito, de forma manual o
@@ -288,7 +288,7 @@
         <VIcon start size="small" color="primary">mdi-link-variant</VIcon>
         Fuentes
       </h2>
-      <ul class="pagar-sources">
+      <ul class="pagar-sources cu-links">
         <li v-for="(s, i) in sources" :key="i">
           <a :href="s.url" target="_blank" rel="noopener noreferrer">{{ s.label }}</a>
         </li>
@@ -582,12 +582,6 @@ useHead(() => ({
   color: #ef4444;
 }
 
-.pagar-link,
-.pagar-sources a {
-  color: rgb(var(--v-theme-link));
-  font-weight: 600;
-  text-decoration: none;
-}
 .pagar-link:hover,
 .pagar-sources a:hover {
   text-decoration: var(--cu-link-hover, underline);

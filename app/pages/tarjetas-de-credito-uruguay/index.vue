@@ -233,12 +233,12 @@
                          entra con el banco y el tipo ya preseleccionados; la guía es la lista
                          completa por rubro, con el texto de cada tramo de descuento. -->
                     <span v-if="mapaDescuentos(p.id)" class="d-block mt-1">
-                      <NuxtLink :to="mapaDescuentos(p.id)" class="rank-map-link">
+                      <NuxtLink :to="mapaDescuentos(p.id)" class="rank-map-link cu-link">
                         <VIcon size="14" class="mr-1">mdi-map-marker-radius-outline</VIcon>
                         Ver en el mapa
                       </NuxtLink>
                       <span class="mx-2 text-disabled">·</span>
-                      <NuxtLink :to="guiaDescuentos(p.id)" class="rank-map-link">
+                      <NuxtLink :to="guiaDescuentos(p.id)" class="rank-map-link cu-link">
                         <VIcon size="14" class="mr-1">mdi-tag-multiple-outline</VIcon>
                         Todos los comercios con descuento {{ mapaDescuentosLabel(p.id) }}
                       </NuxtLink>
@@ -283,7 +283,7 @@
                 Ideal para: {{ p.bestFor }}
               </p>
               <p v-if="programLink(p.id)" class="text-body-2 mb-0 mt-2">
-                <NuxtLink :to="programLink(p.id)" class="rank-map-link">
+                <NuxtLink :to="programLink(p.id)" class="rank-map-link cu-link">
                   Ver la ficha completa: puntaje eje por eje, preguntas frecuentes y comparativas
                 </NuxtLink>
               </p>
@@ -372,7 +372,7 @@
         publica. Esto es lo que difería de lo que decíamos, con el documento que lo respalda; lo que
         no cambió sigue en cada ficha con su fecha.
       </p>
-      <ul class="tarjetas-changes">
+      <ul class="tarjetas-changes cu-links">
         <li v-for="change in reviewChanges" :key="change.issuer + change.sourceUrl">
           <strong>{{ change.issuer }}:</strong> {{ change.what }}
           <a :href="change.sourceUrl" target="_blank" rel="noopener noreferrer">
@@ -435,7 +435,7 @@
         <VIcon start size="small" color="primary">mdi-link-variant</VIcon>
         Fuentes
       </h2>
-      <ul class="tarjetas-sources">
+      <ul class="tarjetas-sources cu-links">
         <li v-for="(s, i) in sources" :key="i">
           <a :href="s.url" target="_blank" rel="noopener noreferrer">{{ s.label }}</a>
         </li>
@@ -714,11 +714,6 @@ useHead(() => ({
 .tarjetas-changes li:last-child {
   margin-bottom: 0;
 }
-.tarjetas-changes a {
-  color: rgb(var(--v-theme-link));
-  font-weight: 600;
-  text-decoration: none;
-}
 .tarjetas-changes a:hover,
 .tarjetas-changes a:focus-visible {
   text-decoration: var(--cu-link-hover, underline);
@@ -956,11 +951,6 @@ useHead(() => ({
 .rank-name-link:focus-visible {
   color: rgb(var(--v-theme-link));
 }
-.rank-map-link {
-  color: rgb(var(--v-theme-link));
-  font-weight: 600;
-  text-decoration: none;
-}
 .rank-map-link:hover,
 .rank-map-link:focus-visible {
   text-decoration: var(--cu-link-hover, underline);
@@ -1011,11 +1001,6 @@ useHead(() => ({
   margin-bottom: 0.4rem;
   font-size: 0.88rem;
   line-height: 1.5;
-}
-.tarjetas-sources a {
-  color: rgb(var(--v-theme-link));
-  font-weight: 600;
-  text-decoration: none;
 }
 .tarjetas-sources a:hover {
   text-decoration: var(--cu-link-hover, underline);

@@ -86,7 +86,7 @@
         <NuxtLink
           v-if="selectedDeptPath"
           :to="selectedDeptPath"
-          class="casas-link casas-tap"
+          class="casas-link cu-link casas-tap"
           data-testid="casas-dept-link"
         >
           {{ c.deptPageLink.replace('{department}', titleCase(selectedDept!)) }}
@@ -146,7 +146,7 @@
               <td data-label="">
                 <NuxtLink
                   :to="localePath(`/casa/${r.code}`)"
-                  class="casas-link font-weight-medium"
+                  class="casas-link cu-link font-weight-medium"
                   >{{ r.name }}</NuxtLink
                 >
                 <VChip size="x-small" variant="tonal" class="ms-2">
@@ -231,13 +231,19 @@
                   :href="r.website"
                   target="_blank"
                   rel="noopener noreferrer"
-                  class="casas-link text-caption"
+                  class="casas-link cu-link text-caption"
                   >{{ c.websiteLink }}</a
                 >
-                <NuxtLink :to="localePath(`/sucursales/${r.code}`)" class="casas-link text-caption">
+                <NuxtLink
+                  :to="localePath(`/sucursales/${r.code}`)"
+                  class="casas-link cu-link text-caption"
+                >
                   {{ c.branchesLink }}
                 </NuxtLink>
-                <NuxtLink :to="localePath(`/historico/${r.code}`)" class="casas-link text-caption">
+                <NuxtLink
+                  :to="localePath(`/historico/${r.code}`)"
+                  class="casas-link cu-link text-caption"
+                >
                   {{ c.historyLink }}
                 </NuxtLink>
               </td>
@@ -263,7 +269,7 @@
           <div class="d-flex align-center justify-space-between ga-2 mb-1">
             <NuxtLink
               :to="localePath(`/casa/${r.code}`)"
-              class="casas-link text-subtitle-1 font-weight-bold"
+              class="casas-link cu-link text-subtitle-1 font-weight-bold"
               >{{ r.name }}</NuxtLink
             >
             <VChip size="x-small" variant="tonal">
@@ -335,13 +341,16 @@
               :href="r.website"
               target="_blank"
               rel="noopener noreferrer"
-              class="casas-link casas-tap"
+              class="casas-link cu-link casas-tap"
               >{{ c.websiteLink }}</a
             >
-            <NuxtLink :to="localePath(`/sucursales/${r.code}`)" class="casas-link casas-tap">
+            <NuxtLink
+              :to="localePath(`/sucursales/${r.code}`)"
+              class="casas-link cu-link casas-tap"
+            >
               {{ c.branchesLink }}
             </NuxtLink>
-            <NuxtLink :to="localePath(`/historico/${r.code}`)" class="casas-link casas-tap">
+            <NuxtLink :to="localePath(`/historico/${r.code}`)" class="casas-link cu-link casas-tap">
               {{ c.historyLink }}
             </NuxtLink>
           </div>
@@ -403,7 +412,7 @@
           <NuxtLink
             v-if="pick.code"
             :to="localePath(`/casa/${pick.code}`)"
-            class="casas-link text-subtitle-1 font-weight-bold"
+            class="casas-link cu-link text-subtitle-1 font-weight-bold"
           >
             {{ pick.name }}
           </NuxtLink>
@@ -473,9 +482,13 @@
               <span class="text-caption font-weight-bold me-2">{{ c.pressLabel }}:</span>
               <ul class="casas-list">
                 <li v-for="(p, i) in r.press" :key="i">
-                  <a :href="p.url" target="_blank" rel="noopener noreferrer" class="casas-link">{{
-                    p.label
-                  }}</a>
+                  <a
+                    :href="p.url"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="casas-link cu-link"
+                    >{{ p.label }}</a
+                  >
                 </li>
               </ul>
             </div>
@@ -602,7 +615,7 @@
         <VIcon start size="small" color="primary">mdi-link-variant</VIcon>
         {{ c.sourcesTitle }}
       </h2>
-      <ul class="casas-sources">
+      <ul class="casas-sources cu-links">
         <li v-for="(src, i) in allSources" :key="i">
           <a :href="src.url" target="_blank" rel="noopener noreferrer">{{ src.label }}</a>
         </li>
@@ -1453,13 +1466,6 @@ useHead(() => ({
   color: rgba(var(--v-theme-on-surface), 0.82);
   line-height: 1.7;
   font-size: 0.95rem;
-}
-
-.casas-link,
-.casas-sources a {
-  color: rgb(var(--v-theme-link));
-  font-weight: 600;
-  text-decoration: none;
 }
 
 .casas-link:hover,

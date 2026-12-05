@@ -20,7 +20,7 @@
 
     <!-- El caso que originó la página -->
     <VCard variant="tonal" color="primary" class="pa-4 pa-md-6 mb-8">
-      <div class="cu-section-title mb-2">De dónde salió esto</div>
+      <div class="com-block-title mb-2">De dónde salió esto</div>
       <p class="text-body-2 mb-3">
         Un hilo de r/uruguay del 10 de setiembre de 2026 propuso una ruta de cuatro pasos: mandar
         los dólares de Itaú a Prex, cambiarlos ahí, volver los pesos y pagar la tarjeta. El autor
@@ -124,7 +124,7 @@
         <VRow class="mb-2">
           <VCol cols="12" md="7">
             <VCard variant="outlined" class="pa-4 h-100">
-              <div class="cu-section-title mb-3">La cuenta</div>
+              <div class="com-block-title mb-3">La cuenta</div>
               <VTable density="comfortable" class="cu-mobile-cards ledger">
                 <tbody>
                   <tr>
@@ -818,7 +818,7 @@ useHead(() => ({
   max-width: 68ch;
   line-height: 1.6;
 }
-.cu-section-title {
+.com-block-title {
   font-weight: 700;
 }
 .cu-hint {

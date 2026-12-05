@@ -142,7 +142,7 @@
           :href="p.website"
           target="_blank"
           rel="noopener noreferrer"
-          class="proyecto-link text-caption"
+          class="proyecto-link cu-link text-caption"
         >
           {{ hostOf(p.website) }}
           <VIcon size="13">mdi-open-in-new</VIcon>
@@ -174,7 +174,7 @@
         <VIcon start size="small" color="primary">mdi-link-variant</VIcon>
         Fuentes y referencias
       </h2>
-      <ul class="proyectos-sources">
+      <ul class="proyectos-sources cu-links">
         <li v-for="(src, i) in sources" :key="'s' + i">
           <a :href="src.url" target="_blank" rel="noopener noreferrer">{{ src.label }}</a>
         </li>
@@ -523,12 +523,6 @@ useHead(() => ({
   color: rgba(0, 0, 0, 0.78);
 }
 
-.proyecto-link,
-.proyectos-sources a {
-  color: rgb(var(--v-theme-link));
-  font-weight: 600;
-  text-decoration: none;
-}
 .proyecto-link:hover,
 .proyectos-sources a:hover {
   text-decoration: var(--cu-link-hover, underline);

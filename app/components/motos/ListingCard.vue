@@ -14,6 +14,7 @@
         v-if="moto.picture && !failed"
         :src="moto.picture"
         :alt="moto.title"
+        class="cu-cover"
         loading="lazy"
         width="360"
         height="240"
@@ -31,7 +32,9 @@
         <span v-if="moto.specs?.uniqueOwner" class="moto-badge moto-badge--plain">Único dueño</span>
       </div>
       <h3 class="moto-card__title">
-        <NuxtLink :to="localePath(motoAvisoPath(moto.key))">{{ motoName(moto) }}</NuxtLink>
+        <NuxtLink :to="localePath(motoAvisoPath(moto.key))" class="cu-stretched-link">{{
+          motoName(moto)
+        }}</NuxtLink>
       </h3>
       <p v-if="sellerTitle" class="moto-card__seller-title">«{{ sellerTitle }}»</p>
       <p class="moto-card__price">
@@ -125,12 +128,6 @@ const risk = computed(() => {
   border-radius: 8px;
   background: rgba(var(--v-theme-on-surface), 0.06);
 }
-.moto-card__photo img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-}
 .moto-card__nophoto {
   display: flex;
   align-items: center;
@@ -191,11 +188,6 @@ const risk = computed(() => {
 }
 .moto-card__title a:hover {
   text-decoration: var(--cu-link-hover, underline);
-}
-.moto-card__title a::after {
-  content: '';
-  position: absolute;
-  inset: 0;
 }
 .moto-card__price {
   font-size: 1.25rem;

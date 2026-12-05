@@ -343,7 +343,7 @@ FORM: Inline estimator within the rental analysis page, with a responsive compar
           <p class="rent-estimator__small">{{ t('comparableReading') }}</p>
         </div>
         <VTable class="cu-mobile-cards rent-estimator__table">
-          <caption class="rent-estimator__sr-only">
+          <caption class="d-sr-only">
             {{
               t('comparableTitle')
             }}
@@ -1056,17 +1056,6 @@ onBeforeUnmount(() => {
 .rent-estimator__result:focus-visible {
   outline: 2px solid rgb(var(--v-theme-link));
   outline-offset: 8px;
-}
-.rent-estimator__sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-  border: 0;
 }
 @media (max-width: 599px) {
   .rent-estimator__fields {

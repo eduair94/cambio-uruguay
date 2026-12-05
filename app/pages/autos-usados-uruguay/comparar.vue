@@ -234,7 +234,7 @@ FORM: A focused extension of the used-car directory, with a responsive compariso
         >
           {{ searchQuery.q ? t('results', { query: searchQuery.q }) : t('recent') }}
         </h3>
-        <ul class="comparison-results">
+        <ul class="comparison-results cu-list-reset">
           <li v-for="car in searchData.items" :key="car.key">
             <img
               v-if="car.picture"
@@ -543,9 +543,6 @@ defineOgImageComponent('Cambio', {
   max-width: 760px;
 }
 .comparison-results {
-  list-style: none;
-  padding: 0;
-  margin: 0;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   column-gap: 24px;

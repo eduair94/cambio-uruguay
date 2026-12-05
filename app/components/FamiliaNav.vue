@@ -8,11 +8,11 @@
       @click="onSpaClick"
     >
       <!-- Pantalla ancha: todas las hermanas a la vista, en una fila de chips. -->
-      <ul class="familia-nav__list">
+      <ul class="familia-nav__list cu-list-reset">
         <li v-for="item in familia.items" :key="item.to">
           <span
             v-if="item.current"
-            class="familia-nav__item familia-nav__item--current"
+            class="familia-nav__item familia-nav__item--current cu-link"
             aria-current="page"
           >
             <VIcon size="18" aria-hidden="true">{{ item.icon }}</VIcon>
@@ -21,7 +21,7 @@
           <a
             v-else
             :href="localePath(item.to)"
-            class="familia-nav__item"
+            class="familia-nav__item cu-link"
             @click="trackClick(item.to, 'family_nav')"
           >
             <VIcon size="18" aria-hidden="true">{{ item.icon }}</VIcon>
@@ -39,7 +39,10 @@
           <span :id="`familia-grupo-${index}`" class="familia-nav__grupo-titulo">
             {{ t(grupo.labelKey) }}
           </span>
-          <ul class="familia-nav__grupo-list" :aria-labelledby="`familia-grupo-${index}`">
+          <ul
+            class="familia-nav__grupo-list cu-list-reset"
+            :aria-labelledby="`familia-grupo-${index}`"
+          >
             <li v-for="item in grupo.items" :key="item.to">
               <a
                 :href="destinoHref(item)"
@@ -70,7 +73,7 @@
           </VIcon>
         </summary>
         <div class="familia-nav__panel" data-testid="familia-nav-panel">
-          <ul class="familia-nav__menu-list">
+          <ul class="familia-nav__menu-list cu-list-reset">
             <li v-for="item in familia.items" :key="item.to">
               <span
                 v-if="item.current"
@@ -97,7 +100,10 @@
             <p :id="`familia-grupo-menu-${index}`" class="familia-nav__menu-titulo">
               {{ t(grupo.labelKey) }}
             </p>
-            <ul class="familia-nav__menu-list" :aria-labelledby="`familia-grupo-menu-${index}`">
+            <ul
+              class="familia-nav__menu-list cu-list-reset"
+              :aria-labelledby="`familia-grupo-menu-${index}`"
+            >
               <li v-for="item in grupo.items" :key="item.to">
                 <a
                   :href="destinoHref(item)"
@@ -210,9 +216,6 @@ function trackClick(destination: string, placement: string) {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
 }
 .familia-nav__item {
   display: inline-flex;
@@ -223,11 +226,8 @@ function trackClick(destination: string, placement: string) {
   border: 1px solid rgba(var(--v-border-color), 0.25);
   border-radius: 999px;
   background: rgb(var(--v-theme-surface));
-  color: rgb(var(--v-theme-link));
   font-size: 0.875rem;
-  font-weight: 600;
   line-height: 1.3;
-  text-decoration: none;
   white-space: nowrap;
 }
 .familia-nav__item:hover {
@@ -263,9 +263,6 @@ function trackClick(destination: string, placement: string) {
   display: flex;
   flex-wrap: wrap;
   gap: 0 16px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
 }
 .familia-nav__grupo-titulo {
   color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
@@ -371,9 +368,6 @@ function trackClick(destination: string, placement: string) {
   transform: rotate(180deg);
 }
 .familia-nav__menu-list {
-  margin: 0;
-  padding: 0;
-  list-style: none;
   border-top: 1px solid rgba(var(--v-border-color), 0.15);
 }
 .familia-nav__panel > .familia-nav__menu-list:first-child {

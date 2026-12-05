@@ -29,7 +29,7 @@
         <thead>
           <tr>
             <th scope="col" class="widget-table__name">
-              <span class="visually-hidden">{{ tl('currency') }}</span>
+              <span class="d-sr-only">{{ tl('currency') }}</span>
             </th>
             <th scope="col">{{ t('widget.buy') }}</th>
             <th scope="col">{{ t('widget.sell') }}</th>
@@ -431,15 +431,6 @@ useSeoMeta({
   font-size: 0.66rem;
   color: rgba(255, 255, 255, 0.55);
   margin-bottom: 2px;
-}
-
-.visually-hidden {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip: rect(0 0 0 0);
-  white-space: nowrap;
 }
 
 .widget--light .widget-table {

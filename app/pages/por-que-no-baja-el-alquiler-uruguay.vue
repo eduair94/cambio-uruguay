@@ -64,7 +64,7 @@
         el 90,4 % de las viviendas ocupadas. El promedio nacional lo empujan Maldonado (45,2 %) y
         Rocha (42,1 %), donde la vivienda vacía es casa de temporada. Esas casas se alquilan bajo
         otro régimen: el
-        <NuxtLink :to="localePath('/alquiler-de-temporada-uruguay')" class="cu-link">
+        <NuxtLink :to="localePath('/alquiler-de-temporada-uruguay')">
           contrato por temporada </NuxtLink
         >, que la ley define por el lugar y por un plazo máximo de 120 días.
       </VAlert>
@@ -172,7 +172,7 @@
         Datos contrastados el {{ verifiedAt }}. Esta página describe datos públicos y el contenido
         de una norma; no afirma una relación causal entre el régimen y el precio del alquiler.
       </p>
-      <ul class="sources-list">
+      <ul class="cu-list cu-sources">
         <li v-for="s in HOUSING_SOURCES" :key="s.url">
           <a :href="s.url" target="_blank" rel="noopener noreferrer">{{ s.label }}</a>
         </li>
@@ -305,11 +305,5 @@ useHead(() => ({
   font-weight: 700;
   line-height: 1.3;
   margin-bottom: 0.5rem;
-}
-
-.sources-list {
-  padding-left: 1.1rem;
-  font-size: 0.9rem;
-  line-height: 1.8;
 }
 </style>

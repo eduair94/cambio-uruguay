@@ -74,14 +74,14 @@
             >
               <NuxtLink
                 :to="localePath(`/sucursales/${route.params.origin}`)"
-                class="casa-hub-link d-inline-flex align-center ga-1"
+                class="casa-hub-link cu-link d-inline-flex align-center ga-1"
               >
                 <v-icon size="small">mdi-map-marker-multiple</v-icon>
                 {{ $t('historical.branchesLink', { origin: originName }) }}
               </NuxtLink>
               <NuxtLink
                 :to="localePath(`/casa/${route.params.origin}`)"
-                class="casa-hub-link d-inline-flex align-center ga-1"
+                class="casa-hub-link cu-link d-inline-flex align-center ga-1"
               >
                 <v-icon size="small">mdi-bank-outline</v-icon>
                 {{ $t('historical.fichaLink', { origin: originName }) }}
@@ -863,9 +863,6 @@ useHead(() => ({
 }
 .casa-hub-link {
   min-height: 44px;
-  color: rgb(var(--v-theme-link));
-  font-weight: 600;
-  text-decoration: none;
   line-height: 1.4;
 }
 .casa-hub-link:hover {

@@ -32,7 +32,7 @@
                 : t('lead')
             }}
           </p>
-          <ul class="car-saved__list">
+          <ul class="cu-list-reset">
             <DirectoryListingRow
               v-for="item in items"
               :key="item.key"
@@ -179,11 +179,3 @@ function compare() {
   return navigateTo(localePath(carComparisonLocation(selected.value)))
 }
 </script>
-
-<style scoped>
-.car-saved__list {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-</style>

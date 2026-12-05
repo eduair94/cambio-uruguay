@@ -21,7 +21,7 @@
           </header>
 
           <!-- NAP card: the data that makes this page worth its own URL -->
-          <VCard variant="flat" class="branch-card pa-5 mb-6">
+          <VCard variant="flat" class="cu-panel pa-5 mb-6">
             <VRow>
               <VCol cols="12" sm="6">
                 <div class="branch-field">
@@ -30,13 +30,18 @@
                 </div>
                 <div class="branch-field">
                   <span class="branch-label">Departamento</span>
-                  <NuxtLink :to="localePath(`/dolar/${branch.deptSlugValue}`)" class="branch-link">
+                  <NuxtLink
+                    :to="localePath(`/dolar/${branch.deptSlugValue}`)"
+                    class="branch-link cu-link"
+                  >
                     {{ branch.deptLabel }}
                   </NuxtLink>
                 </div>
                 <div v-if="branch.phoneLabel" class="branch-field">
                   <span class="branch-label">Teléfono</span>
-                  <a v-if="telLink" :href="telLink" class="branch-link">{{ branch.phoneLabel }}</a>
+                  <a v-if="telLink" :href="telLink" class="branch-link cu-link">{{
+                    branch.phoneLabel
+                  }}</a>
                   <span v-else class="branch-value">{{ branch.phoneLabel }}</span>
                 </div>
               </VCol>
@@ -47,7 +52,7 @@
                 </div>
                 <div class="branch-field">
                   <span class="branch-label">Casa de cambio</span>
-                  <NuxtLink :to="localePath(`/casa/${branch.origin}`)" class="branch-link">
+                  <NuxtLink :to="localePath(`/casa/${branch.origin}`)" class="branch-link cu-link">
                     {{ branch.casaName }}
                   </NuxtLink>
                 </div>
@@ -57,7 +62,7 @@
                     :href="casa.website"
                     target="_blank"
                     rel="noopener noreferrer nofollow"
-                    class="branch-link"
+                    class="branch-link cu-link"
                     >{{ websiteHost }}</a
                   >
                 </div>
@@ -241,7 +246,7 @@
             </VList>
           </section>
 
-          <VCard variant="flat" class="branch-related pa-5">
+          <VCard variant="flat" class="cu-panel pa-5">
             <h2 class="text-subtitle-1 font-weight-bold mb-3">Seguí leyendo</h2>
             <div class="d-flex flex-wrap ga-2">
               <VChip
@@ -557,13 +562,6 @@ useHead({
   color: rgba(var(--v-theme-on-surface), 0.86);
 }
 
-.branch-card,
-.branch-related {
-  background: rgba(var(--v-theme-on-surface), 0.03);
-  border: 1px solid rgba(var(--v-theme-on-surface), 0.08);
-  border-radius: 12px;
-}
-
 .branch-field {
   display: flex;
   flex-direction: column;
@@ -582,9 +580,6 @@ useHead({
 }
 .branch-link {
   font-size: 0.98rem;
-  font-weight: 600;
-  color: rgb(var(--v-theme-link));
-  text-decoration: none;
 }
 .branch-link:hover {
   text-decoration: var(--cu-link-hover, underline);

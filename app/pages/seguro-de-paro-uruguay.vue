@@ -420,7 +420,7 @@
         Cifras contrastadas el {{ verifiedAt }}. Los topes los actualiza BPS: esta página es
         informativa y la resolución de BPS es la que vale.
       </p>
-      <ul class="sources-list">
+      <ul class="sources-list cu-list cu-sources">
         <li v-for="s in UNEMPLOYMENT_SOURCES" :key="s.url">
           <a :href="s.url" target="_blank" rel="noopener noreferrer">{{ s.label }}</a>
         </li>
@@ -631,11 +631,5 @@ useHead(() => ({
 
 .results-card :deep(tr.is-extension) {
   background: rgba(var(--v-theme-info), 0.07);
-}
-
-.sources-list {
-  padding-left: 1.1rem;
-  font-size: 0.9rem;
-  line-height: 1.8;
 }
 </style>

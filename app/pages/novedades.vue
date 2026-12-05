@@ -2,7 +2,7 @@
   <VContainer class="nov-page py-6 py-md-10">
     <header class="nov-hero mb-8">
       <p class="nov-eyebrow mb-2">Cambio Uruguay · actualizado el {{ lastUpdated }}</p>
-      <h1 class="nov-title mb-3">Novedades del sitio</h1>
+      <h1 class="cu-page-title mb-3">Novedades del sitio</h1>
       <p class="nov-lead text-body-1 mb-5">
         Cada semana mejoramos el sitio y arreglamos lo que nos reportan. Acá queda registrado qué
         cambió y cuándo llegó al sitio, para que veas en qué estamos trabajando.
@@ -43,7 +43,7 @@
 
     <section v-for="group in groups" :key="group.month" class="mb-8">
       <h2 class="nov-month mb-3">{{ formatChangeMonth(group.month) }}</h2>
-      <ol class="nov-list">
+      <ol class="nov-list cu-list-reset">
         <li v-for="change in group.items" :key="change.date + change.title" class="nov-item">
           <article>
             <div class="nov-meta">
@@ -183,14 +183,6 @@ defineOgImageComponent('Cambio', {
   text-transform: uppercase;
   color: var(--cu-primary-ink);
 }
-.nov-title {
-  /* Rol Display de DESIGN.md. */
-  font-size: clamp(1.55rem, 4.4vw, 2.5rem);
-  font-weight: 800;
-  line-height: 1.1;
-  letter-spacing: -0.02em;
-  text-wrap: balance;
-}
 .nov-lead {
   max-width: 65ch;
   line-height: 1.6;
@@ -202,9 +194,6 @@ defineOgImageComponent('Cambio', {
   line-height: 1.6;
 }
 .nov-list {
-  list-style: none;
-  padding: 0;
-  margin: 0;
   border-top: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
 }
 .nov-item {

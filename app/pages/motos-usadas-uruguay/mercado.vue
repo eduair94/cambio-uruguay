@@ -100,7 +100,7 @@
         <VRow>
           <VCol v-for="block in composition" :key="block.title" cols="12" md="4">
             <h3 class="text-subtitle-1 font-weight-bold mb-2">{{ block.title }}</h3>
-            <ul class="report-list">
+            <ul class="report-list cu-list-reset">
               <li v-for="row in block.rows" :key="row.label">
                 <span>{{ row.label }}</span>
                 <strong>{{ motoReportPercent(row.adverts / report.adverts, 0) }}</strong>
@@ -158,7 +158,7 @@
                 }}
                 de la oferta)
               </p>
-              <ul v-if="budget.models.length" class="report-list">
+              <ul v-if="budget.models.length" class="report-list cu-list-reset">
                 <li v-for="model in budget.models.slice(0, 5)" :key="model.slug || model.model">
                   <span>{{ model.brand }} {{ model.model }}</span>
                   <strong>{{ model.adverts.toLocaleString('es-UY') }}</strong>
@@ -426,11 +426,6 @@ useHead(() => ({
   border-radius: 12px;
   padding: 12px 14px;
   height: 100%;
-}
-.report-list {
-  list-style: none;
-  padding: 0;
-  margin: 0;
 }
 .report-list li {
   display: flex;

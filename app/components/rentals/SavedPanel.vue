@@ -352,7 +352,7 @@ const columns = computed(() =>
               >{{ t(picking ? 'cancel' : 'compareCta') }}</VBtn
             >
           </div>
-          <ul class="saved-favorites" :class="{ 'saved-favorites--picking': picking }">
+          <ul class="cu-list-reset" :class="{ 'saved-favorites--picking': picking }">
             <DirectoryListingRow
               v-for="favorite in state.favorites"
               :key="favorite.key"
@@ -400,7 +400,7 @@ const columns = computed(() =>
 
       <div v-else class="saved-body">
         <p v-if="!state.searches.length" class="saved-empty">{{ t('searchEmpty') }}</p>
-        <ul v-else class="saved-searches">
+        <ul v-else class="cu-list-reset">
           <li v-for="search in state.searches" :key="search.id" class="saved-search">
             <VBtn
               variant="text"
@@ -479,12 +479,6 @@ const columns = computed(() =>
   flex: none;
   min-height: 44px;
   margin-inline-end: -16px;
-}
-.saved-favorites,
-.saved-searches {
-  margin: 0;
-  padding: 0;
-  list-style: none;
 }
 /* Las propiedades usan DirectoryListingRow; las búsquedas, la misma línea entre filas. */
 .saved-search {

@@ -64,6 +64,13 @@ apagado en claro hasta el 5/12/2026).
 | `.cu-term`           | un término de una fórmula                                                      |
 | `.cu-honeypot`       | campo trampa para bots (nunca `display: none`)                                 |
 | `.cu-stretched-link` | enlace cuyo clic cubre toda su tarjeta (la tarjeta lleva `position: relative`) |
+| `.cu-link`           | enlace tranquilo: tinta de enlace, semibold, sin subrayado (en el `<a>`)       |
+| `.cu-links`          | lo mismo para todos los `<a>` de un contenedor (listas, HTML inyectado)        |
+| `.cu-list-reset`     | lista de maquetación: sin viñetas, margen ni sangría                           |
+| `.cu-surface`        | tarjeta sobre el color de superficie con borde fino (grillas, libros)          |
+| `.cu-cover`          | imagen que llena su caja recortando (`object-fit: cover`)                      |
+| `.cu-page-title`     | H1 editorial (clamp 1.55–2.5rem, 800, balanceado)                              |
+| `.cu-section-title`  | H2 editorial (clamp 1.35–1.75rem, 700, 1.2)                                    |
 
 Para apartarse, la página agrega su clase y una regla con alcance con SÓLO la diferencia:
 
@@ -93,6 +100,11 @@ Para apartarse, la página agrega su clase y una regla con alcance con SÓLO la 
   entrada; una copia nueva pone la CI en rojo. También cuenta `darkOnlySurface` (blanco con
   transparencia de fondo o borde sin regla del tema claro ni comentario `on-dark`) y
   `lightHidesAccent` (la regla clara que apaga un acento). Las dos están en cero.
+  Desde la ola 3 (5/12/2026) cuenta también las copias de `cu-link(s)`, `cu-list-reset`,
+  `cu-surface`, `cu-cover`, `cu-page-title`, `cu-section-title`, `cu-sources(-stack)`, `cu-num`,
+  `cu-term`, `cu-stretched-link` y el panel escrito con `on-surface`. Lo que queda en la línea base
+  son reglas que no se migraron a propósito (la copia ganaba a otra regla que a la primitiva le
+  ganaría, o la clase no se puede poner desde la plantilla: celdas de `VDataTable`, `:deep(img)`).
 - `tests/unit/scopedStyles.test.ts`, `primaryInkToken.test.ts`, `resetsInLayer.test.ts`,
   `vuetifyDefaults.test.ts`, `nativeControls.test.ts`: las reglas anteriores, que siguen vigentes.
 

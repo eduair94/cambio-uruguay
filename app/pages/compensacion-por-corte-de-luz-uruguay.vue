@@ -129,7 +129,7 @@ FORM: página de derechos, hermana de /a-quien-le-reclamo-uruguay. Sin estado qu
                 ¿Querés saber cuánto estuvo sin luz tu barrio? El sitio integra cada 10 minutos el
                 mapa público de UTE y publica los minutos sin luz por barrio, que es el dato que
                 nadie más guarda:
-                <NuxtLink :to="localePath('/cortes-de-luz-por-barrio-uruguay')" class="cu-link">
+                <NuxtLink :to="localePath('/cortes-de-luz-por-barrio-uruguay')">
                   cortes de luz por barrio </NuxtLink
                 >. Es nuestra medición, no la de URSEA: no sustituye el cómputo oficial del
                 semestre, pero sirve para saber si lo que te pasa es tu casa o tu zona.
@@ -167,7 +167,7 @@ FORM: página de derechos, hermana de /a-quien-le-reclamo-uruguay. Sin estado qu
             <h2 id="fuentes-title" class="text-h5 font-weight-bold mb-3">Fuentes</h2>
             <ul class="outage-list">
               <li v-for="source in sources" :key="source.url">
-                <a :href="source.url" target="_blank" rel="noopener noreferrer" class="cu-link">
+                <a :href="source.url" target="_blank" rel="noopener noreferrer">
                   {{ source.label }}
                 </a>
               </li>
@@ -180,13 +180,13 @@ FORM: página de derechos, hermana de /a-quien-le-reclamo-uruguay. Sin estado qu
             <ul class="outage-list">
               <li>
                 A qué organismo va cada problema y con qué plazo:
-                <NuxtLink :to="localePath('/a-quien-le-reclamo-uruguay')" class="cu-link">
+                <NuxtLink :to="localePath('/a-quien-le-reclamo-uruguay')">
                   ¿a quién le reclamo? </NuxtLink
                 >.
               </li>
               <li>
                 Qué puede hacer por vos y qué no:
-                <NuxtLink :to="localePath('/defensa-al-consumidor-uruguay')" class="cu-link">
+                <NuxtLink :to="localePath('/defensa-al-consumidor-uruguay')">
                   Defensa del Consumidor </NuxtLink
                 >.
               </li>

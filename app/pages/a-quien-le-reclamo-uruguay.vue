@@ -168,7 +168,7 @@
         Competencias y plazos contrastados el {{ verifiedAt }} con cada organismo. Es información de
         referencia: lo que resuelve cada oficina es lo que vale.
       </p>
-      <ul class="sources-list">
+      <ul class="sources-list cu-list cu-sources">
         <li v-for="b in ROUTING_BODIES" :key="b.id">
           <a :href="b.url" target="_blank" rel="noopener noreferrer">{{ b.fullName }}</a>
         </li>
@@ -281,11 +281,5 @@ useHead(() => ({
 }
 .body-card.is-default {
   border-color: rgba(var(--v-theme-primary), 0.45);
-}
-
-.sources-list {
-  padding-left: 1.1rem;
-  font-size: 0.9rem;
-  line-height: 1.8;
 }
 </style>

@@ -19,7 +19,7 @@ el teléfono.
     />
 
     <header class="am-header">
-      <h1 class="am-title">
+      <h1 class="am-title cu-page-title">
         Armadores de muebles en Montevideo: precios y quién trabaja en tu zona
       </h1>
       <p class="am-lead">
@@ -281,7 +281,7 @@ el teléfono.
     </section>
 
     <section id="antes-de-llamar" class="am-block am-prose" aria-labelledby="am-preguntar-title">
-      <h2 id="am-preguntar-title" class="am-section-title">
+      <h2 id="am-preguntar-title" class="am-section-title cu-section-title">
         Antes de llamar: qué preguntar para comparar
       </h2>
       <p>
@@ -650,11 +650,6 @@ useHead(() => ({
 .am-title {
   max-width: 28ch;
   margin-bottom: 12px;
-  font-size: clamp(1.55rem, 4.4vw, 2.5rem);
-  font-weight: 800;
-  line-height: 1.1;
-  letter-spacing: -0.02em;
-  text-wrap: balance;
 }
 .am-lead {
   max-width: 72ch;
@@ -710,9 +705,6 @@ useHead(() => ({
 }
 .am-section-title {
   margin-bottom: 16px;
-  font-size: clamp(1.35rem, 3vw, 1.75rem);
-  font-weight: 700;
-  line-height: 1.2;
 }
 /* `d-md-grid` no existe en las utilidades de Vuetify: la fila del escritorio se muestra acá. */
 .am-filters {

@@ -20,7 +20,9 @@ FAMILY: Sólo español, como el directorio de computadoras: el canonical es lite
     />
 
     <header class="mb-6">
-      <h1 class="pc-title">Precios de componentes de PC en Uruguay, nuevos y usados</h1>
+      <h1 class="pc-title cu-page-title">
+        Precios de componentes de PC en Uruguay, nuevos y usados
+      </h1>
       <p class="lead">
         Lo que sale hoy cada procesador, placa de video, memoria, disco, mother, fuente y gabinete:
         la <strong>mediana de las ofertas nuevas</strong> de Mercado Libre Uruguay y de tiendas de
@@ -56,7 +58,7 @@ FAMILY: Sólo español, como el directorio de computadoras: el canonical es lite
 
     <!-- ── Cuánto sale armar una PC tipo ─────────────────────────────────── -->
     <section v-if="payload.presets.length" class="pc-section" aria-labelledby="pc-armar">
-      <h2 id="pc-armar">Cuánto sale armar hoy una PC</h2>
+      <h2 id="pc-armar" class="cu-section-title">Cuánto sale armar hoy una PC</h2>
       <p class="section-note">
         Con las medianas de hoy de cada pieza nueva. Un total sólo se publica si todas sus piezas
         tienen precio: si a una le falta, decimos cuál, porque sumar las otras daría un número más
@@ -71,7 +73,7 @@ FAMILY: Sólo español, como el directorio de computadoras: el canonical es lite
         >
           <h3>{{ preset.label }}</h3>
           <p class="pc-preset__description">{{ preset.description }}</p>
-          <ul class="pc-preset__parts">
+          <ul class="pc-preset__parts cu-list-reset">
             <li v-for="part in preset.parts" :key="`${preset.id}-${part.role}-${part.slug}`">
               <span class="pc-preset__role">{{ COMPUTER_ROLE_LABEL[part.role] ?? part.role }}</span>
               <NuxtLink :to="`#${computerPartAnchor(part.slug)}`">{{ part.label }}</NuxtLink>
@@ -103,7 +105,7 @@ FAMILY: Sólo español, como el directorio de computadoras: el canonical es lite
       class="pc-section"
       :aria-labelledby="table.id"
     >
-      <h2 :id="table.id" class="pc-anchor">{{ table.title }}</h2>
+      <h2 :id="table.id" class="cu-section-title pc-anchor">{{ table.title }}</h2>
       <div class="pc-frame">
         <VTable class="pc-table cu-mobile-cards">
           <thead>
@@ -184,7 +186,7 @@ FAMILY: Sólo español, como el directorio de computadoras: el canonical es lite
 
     <!-- ── Cómo leemos los precios ────────────────────────────────────────── -->
     <section class="pc-section">
-      <h2>Cómo leemos los precios</h2>
+      <h2 class="cu-section-title">Cómo leemos los precios</h2>
       <ul class="guide-list">
         <li>
           <strong>Nueva</strong> es la mediana de las ofertas nuevas de Mercado Libre Uruguay y de
@@ -216,7 +218,7 @@ FAMILY: Sólo español, como el directorio de computadoras: el canonical es lite
     </section>
 
     <section class="pc-section">
-      <h2>Seguí con el detalle</h2>
+      <h2 class="cu-section-title">Seguí con el detalle</h2>
       <VRow dense>
         <VCol cols="12" md="6">
           <VCard variant="outlined" :to="localePath(COMPUTADORAS_PATH)" class="pa-4 h-100">
@@ -381,11 +383,6 @@ useHead(() => ({
 /* Rol Display de DESIGN.md (el idiom .hero-title). */
 .pc-title {
   margin: 0 0 8px;
-  font-size: clamp(1.55rem, 4.4vw, 2.5rem);
-  font-weight: 800;
-  line-height: 1.1;
-  letter-spacing: -0.02em;
-  text-wrap: balance;
 }
 /* El reset de Vuetify 4 no cero-ea el margen de bloque del texto (app/AGENTS.md). */
 .lead {
@@ -397,9 +394,6 @@ useHead(() => ({
 }
 .pc-section h2 {
   margin: 0 0 12px;
-  font-size: clamp(1.35rem, 3vw, 1.75rem);
-  line-height: 1.2;
-  font-weight: 700;
 }
 .section-note {
   margin: 0 0 16px;
@@ -426,11 +420,6 @@ useHead(() => ({
   margin: 0 0 12px;
   font-size: 0.875rem;
   color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
-}
-.pc-preset__parts {
-  list-style: none;
-  margin: 0;
-  padding: 0;
 }
 .pc-preset__parts li {
   display: grid;

@@ -14,7 +14,9 @@
   <VContainer class="review">
     <div class="review__column">
       <template v-if="sent">
-        <h1 ref="thanksHeading" tabindex="-1" class="review__title">Gracias, ya llegó.</h1>
+        <h1 ref="thanksHeading" tabindex="-1" class="review__title cu-page-title">
+          Gracias, ya llegó.
+        </h1>
         <p class="review__lead cu-lead">
           Leemos cada respuesta y probamos lo que nos contás. Si dejaste tu correo y nos diste
           permiso, puede que te escribamos para preguntarte algo más.
@@ -27,7 +29,7 @@
       </template>
 
       <template v-else>
-        <h1 class="review__title">Contanos en detalle qué cambiarías</h1>
+        <h1 class="review__title cu-page-title">Contanos en detalle qué cambiarías</h1>
         <p class="review__lead cu-lead">
           Cada respuesta concreta se vuelve un cambio que podemos probar: qué filtro sobra, cómo lo
           harías vos, los pasos para repetir una falla o qué parte cuesta leer. Lleva de 3 a 5
@@ -420,13 +422,6 @@ async function submit() {
   .review :is(h1, h2, p, ul) {
     margin: 0;
   }
-}
-.review__title {
-  font-size: clamp(1.55rem, 4.4vw, 2.5rem);
-  font-weight: 800;
-  line-height: 1.1;
-  letter-spacing: -0.02em;
-  text-wrap: balance;
 }
 .review__title:focus-visible {
   outline: 2px solid rgb(var(--v-theme-primary));

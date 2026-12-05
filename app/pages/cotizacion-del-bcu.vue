@@ -14,7 +14,7 @@
         a coincidir: no son el mismo precio.
       </p>
 
-      <VCard class="rule-card pa-5 pa-md-6" variant="flat">
+      <VCard class="rule-card cu-surface pa-5 pa-md-6" variant="flat">
         <div class="d-flex align-start">
           <VIcon icon="mdi-bank-outline" color="primary" class="mr-3 mt-1" />
           <div>
@@ -100,7 +100,7 @@
         </tbody>
       </VTable>
 
-      <VCard variant="flat" class="note-card pa-5 mt-6">
+      <VCard variant="flat" class="note-card cu-surface pa-5 mt-6">
         <p class="note-text mb-0">
           <VIcon icon="mdi-alert-circle-outline" color="warning" size="18" class="mr-1" />
           <strong>El BCU no te vende dólares.</strong> No es una casa de cambio: es la autoridad
@@ -123,7 +123,7 @@
         dice en cuatro frases:
       </p>
 
-      <VCard class="rule-card pa-5 pa-md-6 mb-6" variant="flat">
+      <VCard class="rule-card cu-surface pa-5 pa-md-6 mb-6" variant="flat">
         <ul class="rule-list mb-0">
           <li>«{{ DGI_REGLA.pesos }}»</li>
           <li>«{{ DGI_REGLA.conversion }}»</li>
@@ -160,7 +160,7 @@
         </tbody>
       </VTable>
 
-      <VCard variant="flat" class="note-card pa-5 mt-6">
+      <VCard variant="flat" class="note-card cu-surface pa-5 mt-6">
         <p class="note-text mb-0">
           <VIcon icon="mdi-scale-balance" color="warning" size="18" class="mr-1" />
           <strong>Un feriado se comporta igual que un domingo:</strong> no hay cotización, y hay que
@@ -174,7 +174,7 @@
         </p>
       </VCard>
 
-      <VCard variant="flat" class="limit-card pa-5 pa-md-6 mt-6">
+      <VCard variant="flat" class="limit-card cu-surface pa-5 pa-md-6 mt-6">
         <div class="d-flex align-start">
           <VIcon icon="mdi-help-circle-outline" color="primary" class="mr-3 mt-1" />
           <div>
@@ -400,13 +400,6 @@ useHead(() => ({
   line-height: 1.6;
 }
 
-.rule-card,
-.note-card,
-.limit-card {
-  border: 1px solid rgba(var(--v-border-color), 0.14);
-  border-radius: 12px;
-  background: rgba(var(--v-theme-surface), 1);
-}
 .rule-card {
   background: rgba(var(--v-theme-primary), 0.06);
 }

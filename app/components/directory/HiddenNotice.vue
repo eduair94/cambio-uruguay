@@ -32,7 +32,7 @@
       />
       <VCardText>
         <p class="text-body-2 text-medium-emphasis mb-3">{{ t('lead') }}</p>
-        <ul class="hidden-notice__list">
+        <ul class="cu-list-reset">
           <DirectoryListingRow
             v-for="item in items"
             :key="item.key"
@@ -128,10 +128,5 @@ const { t } = useI18n({
   margin: 0 0 12px;
   font-size: 0.875rem;
   color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
-}
-.hidden-notice__list {
-  margin: 0;
-  padding: 0;
-  list-style: none;
 }
 </style>

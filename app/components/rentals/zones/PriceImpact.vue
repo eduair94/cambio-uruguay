@@ -1,7 +1,7 @@
 <!-- Neighbourhood figures vs asking rent per m². Reads the analysis the zone job stores daily. -->
 <template>
   <section class="price-impact" :aria-labelledby="headingId" data-testid="rental-zone-impact">
-    <h2 :id="headingId">{{ t('title') }}</h2>
+    <h2 :id="headingId" class="cu-section-title">{{ t('title') }}</h2>
     <p v-if="!impact || !current" class="notice">{{ t('unavailable') }}</p>
     <template v-else>
       <p class="intro">
@@ -355,11 +355,6 @@ function sentence(item: RentalZoneImpact['attributes'][number]) {
   :where(.price-impact) :where(h2, p) {
     margin: 0;
   }
-}
-h2 {
-  font-size: clamp(1.35rem, 3vw, 1.75rem);
-  font-weight: 700;
-  line-height: 1.2;
 }
 .intro {
   margin-top: 8px !important;

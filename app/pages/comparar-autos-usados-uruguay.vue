@@ -175,7 +175,9 @@
 
       <div v-if="result" :class="['compare-results', { 'is-refreshing': refreshing }]">
         <section class="compare-section" aria-labelledby="compare-verdict">
-          <h2 id="compare-verdict" class="compare-section__title">Cuál te conviene</h2>
+          <h2 id="compare-verdict" class="compare-section__title cu-section-title">
+            Cuál te conviene
+          </h2>
           <p class="compare-section__lead">
             {{ verdictLead }}
           </p>
@@ -192,7 +194,9 @@
         </section>
 
         <section class="compare-section" aria-labelledby="compare-chart">
-          <h2 id="compare-chart" class="compare-section__title">Lo que se pide por cada año</h2>
+          <h2 id="compare-chart" class="compare-section__title cu-section-title">
+            Lo que se pide por cada año
+          </h2>
           <p class="compare-section__lead">
             <template v-if="result.mode === 'plata'">
               La línea punteada es tu presupuesto: arrastrala o tocá el gráfico para moverla. Donde
@@ -218,7 +222,9 @@
 
         <section class="compare-section" aria-labelledby="compare-table">
           <div class="compare-section__bar">
-            <h2 id="compare-table" class="compare-section__title">Todo lado a lado</h2>
+            <h2 id="compare-table" class="compare-section__title cu-section-title">
+              Todo lado a lado
+            </h2>
             <VSwitch
               v-model="onlyDiff"
               label="Sólo lo que cambia"
@@ -238,7 +244,9 @@
       </div>
 
       <section class="compare-section compare-method" aria-labelledby="compare-method">
-        <h2 id="compare-method" class="compare-section__title">De dónde sale cada número</h2>
+        <h2 id="compare-method" class="compare-section__title cu-section-title">
+          De dónde sale cada número
+        </h2>
         <ul class="compare-method__list">
           <li>
             <strong>Los precios.</strong> La mediana de lo que piden los avisos vigentes del
@@ -278,7 +286,9 @@
       </section>
 
       <section v-if="data.popular.length" class="compare-section" aria-labelledby="compare-popular">
-        <h2 id="compare-popular" class="compare-section__title">Comparaciones frecuentes</h2>
+        <h2 id="compare-popular" class="compare-section__title cu-section-title">
+          Comparaciones frecuentes
+        </h2>
         <p class="compare-section__lead">
           Los modelos con más avisos contra sus rivales: misma carrocería y precio parecido a igual
           año.
@@ -723,9 +733,6 @@ useHead({
   margin-top: 40px;
 }
 .compare-section__title {
-  font-size: clamp(1.35rem, 3vw, 1.75rem);
-  font-weight: 700;
-  line-height: 1.2;
   letter-spacing: -0.01em;
   margin-bottom: 8px;
 }
