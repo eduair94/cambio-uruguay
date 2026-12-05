@@ -176,7 +176,7 @@ mismo `CambioUruguayBot` con el contacto, una página cada 1,5 s, y sólo las ru
 - `AUTOS_PROXY_SOURCES` (default `clasiautos,carone`) decide quién usa proxy; vaciarlo lo apaga.
 - Proxy: `AUTOS_PROXY_LIST` (los alquilados, `host:port` separados por comas, credenciales en
   `AUTOS_PROXY_AUTH=usuario:clave`, ambos en el `.env` del servidor) → `AUTOS_PROXY_URL` (uno fijo) →
-  el pool de proxyscrape que ya usan los scrapers de casas (`PROXY_SCRAPE_API_KEY`).
+  el pool de proxyscrape que ya usan los scrapers de casas (`PROXYSCRAPE_API_TOKEN`).
 - El proxy que funciona se conserva para el resto de la corrida; se rota ante un 403/405/429/503 o un
   error de red, nunca ante un 404 (eso es la respuesta del sitio). En el log va `host:port`, jamás la
   clave.
