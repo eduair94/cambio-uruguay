@@ -1320,8 +1320,13 @@ watch(listingId, () => {
 .quick-view--compact .quick-view__body {
   touch-action: pan-y;
 }
+/* En el celular la ayuda es una franja de borde a borde bajo la barra, no una caja con margen: entre
+   la barra y la foto, la caja dejaba ver el fondo del diálogo alrededor y se leía como dos fondos. */
 .quick-view--compact .quick-view__hint {
-  margin: 8px 12px 0;
+  margin: 0;
+  padding: 4px 4px 4px 16px;
+  border-radius: 0;
+  border-bottom: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
 }
 .quick-view--compact.quick-view--deck,
 .quick-view--compact.quick-view--ended {
