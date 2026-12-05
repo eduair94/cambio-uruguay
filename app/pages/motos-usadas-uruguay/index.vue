@@ -41,6 +41,11 @@ idioma, aunque la ruta exista bajo /en/ y /pt/ por `prefix_except_default`.
 
     <div class="d-flex flex-wrap ga-2 mb-4">
       <MotosCompareLink />
+      <!-- Las motos guardadas desde la vista rápida (modo repaso, docs/app/MODO_REPASO.md). -->
+      <DirectorySavedButton
+        :count="review.savedCount.value"
+        @click="review.savedOpen.value = true"
+      />
     </div>
     <AssistantCta topic="motos" :filters="chips.map(chip => chip.label)" class="mb-6" />
 
@@ -172,6 +177,12 @@ idioma, aunque la ruta exista bajo /en/ y /pt/ por `prefix_except_default`.
           </template>
         </EmptyResults>
 
+        <DirectoryHiddenNotice
+          v-if="payload.items.length"
+          :items="review.hidden.items.value"
+          @restore="review.hidden.remove"
+          @restore-all="review.hidden.clear"
+        />
         <div
           v-if="payload.items.length"
           ref="resultsList"
@@ -180,9 +191,11 @@ idioma, aunque la ruta exista bajo /en/ y /pt/ por `prefix_except_default`.
           :aria-busy="searching"
         >
           <FeedEdge :feed="feed" edge="top" />
+          <!-- Un aviso oculto deja un elemento vacío: la ventana del scroll cuenta uno por aviso. -->
           <template v-for="(item, index) in feed.items" :key="item.key">
             <FeedAd :index="index" :feed="feed" />
-            <MotosListingCard :moto="item" />
+            <div v-if="review.hidden.has(item.key)" class="d-none" aria-hidden="true" />
+            <MotosListingCard v-else :moto="item" quick-view @quick-view="review.open(item.key)" />
           </template>
           <FeedEdge :feed="feed" edge="bottom" />
         </div>
@@ -201,6 +214,14 @@ idioma, aunque la ruta exista bajo /en/ y /pt/ por `prefix_except_default`.
         </FeedControls>
       </template>
     </CarsSidebarLayout>
+    <DirectoryReviewDialogs
+      :review="review"
+      :model="motoModel"
+      :offset="feed.offset"
+      :item-to="motoAvisoPath"
+      icon="mdi-motorbike"
+      :compare="motoCompare"
+    />
 
     <!-- ── El mercado en números (del informe que publica el mismo job) ───── -->
     <section
@@ -412,8 +433,11 @@ import {
   MOTOS_AUTOS_PATH,
   MOTOS_COMPARADOR_PATH,
   MOTOS_PATH,
+  MOTO_COMPARE_MAX,
   MOTO_SORT_ITEMS,
+  motoAvisoPath,
   motoCilindradaAnswer,
+  motoCompareSelection,
   motoEmptyList,
   motoFilterChips,
   motoFiltered,
@@ -430,6 +454,7 @@ import {
   type MotoSort,
 } from '~/utils/motos'
 import { MOTO_REPORT_PATH } from '~/utils/motosReport'
+import { motoListingMark, motoQuickView } from '~/utils/motoQuickView'
 
 // Directorio: filtros + grilla con el ancho del marco, como autos (`.container_custom--wide`).
 definePageMeta({ wide: true })
@@ -506,6 +531,25 @@ const feed = useInfiniteFeed<MotoListResponse['items'][number]>({
   goToPage: changePage,
   anchorId: 'motos-resultados',
 })
+
+/*
+ * Vista rápida con modo repaso (docs/app/MODO_REPASO.md): la foto abre la moto sin salir de la
+ * lista, con anterior y siguiente, Ocultar y Guardar.
+ */
+const review = useDirectoryReview<MotoListResponse['items'][number]>({
+  feed: 'motos',
+  all: () => feed.items,
+  total: () => payload.value.total,
+  keyOf: moto => moto.key,
+  snapshot: motoListingMark,
+  cardAttribute: 'data-moto-key',
+  // Otra búsqueda es otra lista.
+  resetOn: query,
+})
+const motoModel = (moto: MotoListResponse['items'][number]) =>
+  motoQuickView(moto, localePath(motoAvisoPath(moto.key)))
+/** Las guardadas se comparan en /motos-usadas-uruguay/comparar, de a tres. */
+const motoCompare = { limit: MOTO_COMPARE_MAX, location: motoCompareSelection }
 
 const readAt = computed(() => motoLongDate(payload.value.coverage?.lastReadAt || null))
 

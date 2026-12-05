@@ -177,6 +177,13 @@ export const CORTACESPED_KIND_LABEL: Readonly<Record<CortacespedKind, string>> =
   robot: 'Robot cortacésped',
 })
 /** El plural, para el título de la lista y los chips. */
+/** El ícono de cada tipo: botones de tipo, tarjeta sin foto y vista rápida. */
+export const CORTACESPED_KIND_ICON: Readonly<Record<CortacespedKind, string>> = Object.freeze({
+  cortadora: 'mdi-mower',
+  tractor: 'mdi-tractor-variant',
+  robot: 'mdi-robot-mower-outline',
+})
+
 export const CORTACESPED_KIND_PLURAL: Readonly<Record<CortacespedKind, string>> = Object.freeze({
   tractor: 'Tractores cortacésped',
   cortadora: 'Cortadoras de césped',

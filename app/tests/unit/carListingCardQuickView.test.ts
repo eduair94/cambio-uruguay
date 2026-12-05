@@ -10,15 +10,13 @@ import * as carOwnershipUtils from '../../utils/carOwnership'
 import * as carSafety from '../../utils/carSafety'
 import type { PublicCarListing } from '../../utils/carsPublic'
 
-// La foto de la tarjeta de autos abre la vista rápida (comp aprobado el 2026-12-02) y el título
-// sigue yendo a la ficha. El enlace a la ficha se queda en el href de la foto: Ctrl/Cmd/Shift o el
-// botón del medio abren la ficha como siempre, y un buscador ve el mismo enlace de antes.
+// La foto de la tarjeta de autos abre la vista rápida (comp aprobado el 2026-12-02) con la foto
+// común de los catálogos (components/directory/CardPhoto.vue, su comportamiento en
+// directoryCardPhoto.test.ts). Acá: que la tarjeta se la pase bien, y los slots de oportunidades.
 
 const APP = join(__dirname, '..', '..')
 const filename = join(APP, 'components/cars/ListingCard.vue')
 const { descriptor } = parse(readFileSync(filename, 'utf8'), { filename })
-
-const pushed: string[] = []
 
 function loadCard(): vue.Component {
   const { content } = compileScript(descriptor, { id: 'car-card-qv', inlineTemplate: true })
@@ -32,7 +30,6 @@ function loadCard(): vue.Component {
     'ref',
     'computed',
     'useLocalePath',
-    'useRouter',
     'useCarEconomyUnit',
     outputText
   )(
@@ -47,21 +44,35 @@ function loadCard(): vue.Component {
     vue.ref,
     vue.computed,
     () => (path: string) => path,
-    () => ({ push: (path: string) => pushed.push(path) }),
     () => ({ unit: vue.ref('distance'), set: () => {} })
   )
   return exports.default
 }
 
-/** NuxtLink con `custom`: entrega el href al slot, como el de verdad. */
 const nuxtLink = vue.defineComponent({
-  props: { to: { type: String, required: true }, custom: Boolean },
+  props: { to: { type: String, required: true } },
   setup:
     (props, { slots }) =>
     () =>
-      props.custom
-        ? slots.default?.({ href: props.to })
-        : vue.h('a', { href: props.to }, slots.default?.()),
+      vue.h('a', { href: props.to }, slots.default?.()),
+})
+/** La foto común: un enlace con lo que la tarjeta le pasó, y su evento al tocarla. */
+const cardPhoto = vue.defineComponent({
+  props: { to: String, title: String, quickView: Boolean },
+  emits: ['quick-view'],
+  setup:
+    (props, { slots, emit }) =>
+    () =>
+      vue.h(
+        'a',
+        {
+          href: props.to,
+          'data-title': props.title,
+          'data-quick': String(props.quickView),
+          onClick: () => emit('quick-view'),
+        },
+        slots.default?.()
+      ),
 })
 const stub = vue.defineComponent({ setup: () => () => vue.h('span') })
 
@@ -97,7 +108,6 @@ afterEach(() => {
   mounted?.app.unmount()
   mounted?.root.remove()
   mounted = null
-  pushed.length = 0
 })
 
 function mountCard(quickView: boolean) {
@@ -106,6 +116,7 @@ function mountCard(quickView: boolean) {
     render: () => vue.h(loadCard(), { car: CAR, quickView, onQuickView: () => opened.push(1) }),
   })
   app.component('NuxtLink', nuxtLink)
+  app.component('DirectoryCardPhoto', cardPhoto)
   app.component('VIcon', stub)
   app.component('CarsCompareLink', stub)
   app.component('CarsStars', stub)
@@ -129,6 +140,7 @@ async function renderDeal(slots: Record<string, () => vue.VNode>, row: boolean) 
   const car = { ...CAR, opportunity: { tier: 'strict', gap: 0.32, median: 8100, n: 24 } }
   const app = vue.createSSRApp({ render: () => vue.h(loadCard(), { car, row }, slots) })
   app.component('NuxtLink', nuxtLink)
+  app.component('DirectoryCardPhoto', cardPhoto)
   for (const name of ['VIcon', 'CarsCompareLink', 'CarsStars']) app.component(name, stub)
   app.config.warnHandler = () => {}
   return renderToString(app)
@@ -155,31 +167,17 @@ describe('la tarjeta de una oportunidad', () => {
 })
 
 describe('la foto de la tarjeta de autos', () => {
-  it('abre la vista rápida con un toque y no navega', () => {
-    const view = mountCard(true)
-    const event = view.click()
-    expect(view.opened).toHaveLength(1)
-    expect(event.defaultPrevented).toBe(true)
-    expect(pushed).toEqual([])
-    expect(view.photo.getAttribute('aria-haspopup')).toBe('dialog')
-  })
-
-  it('conserva el enlace a la ficha y lo respeta con Ctrl, Cmd, Shift o el botón del medio', () => {
+  it('es la foto común, con la ficha, el título y la vista rápida', () => {
     const view = mountCard(true)
     expect(view.photo.getAttribute('href')).toBe(FICHA)
-    for (const init of [{ ctrlKey: true }, { metaKey: true }, { shiftKey: true }, { button: 1 }]) {
-      const event = view.click(init)
-      expect(event.defaultPrevented).toBe(false)
-    }
-    expect(view.opened).toEqual([])
+    expect(view.photo.dataset.title).toBe(CAR.title)
+    expect(view.photo.dataset.quick).toBe('true')
+    view.click()
+    expect(view.opened).toHaveLength(1)
   })
 
-  it('sin vista rápida (otras listas) sigue llevando a la ficha', () => {
-    const view = mountCard(false)
-    view.click()
-    expect(view.opened).toEqual([])
-    expect(pushed).toEqual([FICHA])
-    expect(view.photo.hasAttribute('aria-haspopup')).toBe(false)
+  it('sin vista rápida (otras listas) se la pide apagada', () => {
+    expect(mountCard(false).photo.dataset.quick).toBe('false')
   })
 
   it('dice cuántas fotos tiene el aviso', () => {

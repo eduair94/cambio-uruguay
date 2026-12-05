@@ -119,6 +119,21 @@ export const COMPUTER_KIND_LABEL: Readonly<Record<ComputerPublicKind, string>> =
   combo: 'Combo mother + procesador',
 })
 
+/** El ícono de cada tipo: el de la tarjeta sin foto y el de la vista rápida. */
+export const COMPUTER_KIND_ICON: Readonly<Record<ComputerPublicKind, string>> = Object.freeze({
+  notebook: 'mdi-laptop',
+  desktop: 'mdi-desktop-tower-monitor',
+  'all-in-one': 'mdi-monitor',
+  'mini-pc': 'mdi-desktop-classic',
+  gpu: 'mdi-expansion-card',
+  cpu: 'mdi-cpu-64-bit',
+  ram: 'mdi-memory',
+  storage: 'mdi-harddisk',
+  motherboard: 'mdi-developer-board',
+  psu: 'mdi-power-plug-outline',
+  combo: 'mdi-developer-board',
+})
+
 /** El plural de cada tipo, para «Otras PCs de escritorio con Core i5». No se arma bajando a
  * minúsculas la etiqueta: «PC» y «RAM» son siglas y «pc de escritorio» se lee como un error. */
 export const COMPUTER_KIND_PLURAL: Readonly<Record<ComputerPublicKind, string>> = Object.freeze({
@@ -1620,6 +1635,32 @@ export function computerVerdictLabel(
     default:
       return null
   }
+}
+
+/**
+ * La valuación en una tarjeta o en la vista rápida. En una PC de escritorio, los dos totales sólo
+ * si existen enteros, y si no, cuántas piezas tienen precio (`computerValuationSummary`: nunca una
+ * suma parcial). En una notebook, una Mac o una pieza, la misma cosa nueva hoy, que es con lo que
+ * se la compara.
+ */
+export function computerValuationLines(
+  listing: Pick<ComputerPublicListing, 'kind' | 'valuation'>
+): Array<{ text: string; note: boolean }> {
+  const valuation = listing.valuation
+  if (!valuation) return []
+  const lines: Array<{ text: string; note: boolean }> = []
+  if (listing.kind === 'desktop') {
+    const summary = computerValuationSummary(valuation)
+    if (summary.newTotal) lines.push({ text: summary.newTotal, note: false })
+    if (summary.usedTotal) lines.push({ text: summary.usedTotal, note: false })
+    if (summary.coverage) lines.push({ text: summary.coverage, note: true })
+  }
+  if (valuation.sameNew && valuation.sameNew.medianUsd > 0)
+    lines.push({
+      text: `La misma nueva hoy: ${computerUsd(valuation.sameNew.medianUsd)}`,
+      note: false,
+    })
+  return lines
 }
 
 export type ComputerVerdictTone = 'below' | 'even' | 'above'

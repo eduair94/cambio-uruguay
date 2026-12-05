@@ -42,6 +42,13 @@ Cada anuncio visible tiene una URL estable. La ficha presenta datos particulares
 
 La misma función decide la indexabilidad de una ficha y su presencia en el sitemap. No se convierte la última lectura en `lastmod`, porque volver a encontrar un anuncio no prueba que su contenido haya cambiado. Las fichas en otros idiomas mantienen el tratamiento de la descripción original; no se inventan traducciones de los datos del vendedor ni se promete que Google indexe una página.
 
+## Vista rápida y modo repaso (5/12/2026)
+
+La foto de la tarjeta ya no abre un visor de fotos sino la vista rápida común
+(`components/property-sales/QuickView.vue`, modelo en `utils/propertySaleQuickView.ts`): la galería
+de la ficha cuando llega, el precio por m² de la superficie elegida, las condiciones arriba y el
+aviso original. Guardar usa los favoritos de siempre. Ver `docs/app/MODO_REPASO.md`.
+
 ## Referencias revisadas
 
 - [Apartamentos en venta de InfoCasas](https://www.infocasas.com.uy/venta/apartamentos) y [casas](https://www.infocasas.com.uy/venta/casas): precio, gastos, fotos y condiciones de compra publicados por cada anunciante.

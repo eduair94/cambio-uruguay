@@ -41,7 +41,7 @@ FAMILY: Sólo español, como autos, motos y computadoras: el canonical es litera
         :variant="query.tipo === kind ? 'flat' : 'outlined'"
         :color="query.tipo === kind ? 'primary' : undefined"
         size="small"
-        :prepend-icon="KIND_ICONS[kind]"
+        :prepend-icon="CORTACESPED_KIND_ICON[kind]"
         :aria-pressed="query.tipo === kind"
         @click="applyShortcut(query.tipo === kind ? {} : { tipo: kind })"
       >
@@ -144,6 +144,12 @@ FAMILY: Sólo español, como autos, motos y computadoras: el canonical es litera
             {{ payload.total === 1 ? 'aviso' : 'avisos' }}
             <span class="results-kind">· {{ cortacespedListLabel(query) }}</span>
           </h2>
+          <!-- Lo guardado desde la vista rápida (modo repaso, docs/app/MODO_REPASO.md). -->
+          <DirectorySavedButton
+            :count="review.savedCount.value"
+            class="ms-auto"
+            @click="review.savedOpen.value = true"
+          />
           <VSelect
             v-if="!smAndDown"
             :model-value="query.orden"
@@ -162,6 +168,12 @@ FAMILY: Sólo español, como autos, motos y computadoras: el canonical es litera
           <template v-if="sortNote">{{ sortNote }}</template>
         </p>
 
+        <DirectoryHiddenNotice
+          v-if="payload.items.length"
+          :items="review.hidden.items.value"
+          @restore="review.hidden.remove"
+          @restore-all="review.hidden.clear"
+        />
         <EmptyResults
           v-if="!payload.items.length"
           art="casa"
@@ -186,9 +198,16 @@ FAMILY: Sólo español, como autos, motos y computadoras: el canonical es litera
 
         <div v-else ref="resultsList" class="cc-grid">
           <FeedEdge :feed="feed" edge="top" />
+          <!-- Un aviso oculto deja un elemento vacío: la ventana del scroll cuenta uno por aviso. -->
           <template v-for="(item, index) in feed.items" :key="item.listingId">
             <FeedAd :index="index" :feed="feed" />
-            <CortacespedListingCard :listing="item" />
+            <div v-if="review.hidden.has(item.listingId)" class="d-none" aria-hidden="true" />
+            <CortacespedListingCard
+              v-else
+              :listing="item"
+              quick-view
+              @quick-view="review.open(item.listingId)"
+            />
           </template>
           <FeedEdge :feed="feed" edge="bottom" />
         </div>
@@ -207,6 +226,12 @@ FAMILY: Sólo español, como autos, motos y computadoras: el canonical es litera
         </FeedControls>
       </template>
     </CarsSidebarLayout>
+    <DirectoryReviewDialogs
+      :review="review"
+      :model="cortacespedQuickView"
+      :offset="feed.offset"
+      icon="mdi-mower"
+    />
 
     <!-- ── Cómo elegir ────────────────────────────────────────────────────── -->
     <section class="hub-section">
@@ -320,6 +345,7 @@ import { DIRECTORIOS_HUB, directoriosHubListItem } from '~/utils/directorios'
 import { trackFilterChanges } from '~/utils/directoryFilterTracking'
 import type { FaqItem } from '~/utils/faqAnswers'
 import {
+  CORTACESPED_KIND_ICON,
   CORTACESPED_KIND_PLURAL,
   CORTACESPED_KINDS,
   CORTACESPED_PATH,
@@ -335,11 +361,11 @@ import {
   cortacespedQueryParams,
   cortacespedQueryWithout,
   cortacespedSourcesLine,
-  type CortacespedKind,
   type CortacespedListResponse,
   type CortacespedQuery,
   type CortacespedSort,
 } from '~/utils/cortacesped'
+import { cortacespedListingMark, cortacespedQuickView } from '~/utils/cortacespedQuickView'
 
 // Directorio: filtros + grilla con el ancho del marco, como autos (`.container_custom--wide`).
 definePageMeta({ wide: true })
@@ -351,12 +377,6 @@ const filtersOpen = ref(false)
 watch(smAndDown, mobile => {
   if (!mobile) filtersOpen.value = false
 })
-
-const KIND_ICONS: Record<CortacespedKind, string> = {
-  cortadora: 'mdi-mower',
-  tractor: 'mdi-tractor-variant',
-  robot: 'mdi-robot-mower-outline',
-}
 
 const query = computed<CortacespedQuery>(() =>
   cortacespedNormalizeQuery(route.query as Record<string, unknown>)
@@ -398,6 +418,21 @@ const feed = useInfiniteFeed<CortacespedListResponse['items'][number]>({
   enabled: () => payload.value.items.length > 0,
   goToPage: changePage,
   anchorId: 'cc-resultados',
+})
+
+/*
+ * Vista rápida con modo repaso (docs/app/MODO_REPASO.md): la foto abre la máquina sin salir de la
+ * lista, con anterior y siguiente, Ocultar y Guardar. No hay ficha propia: los guardados llevan al
+ * aviso original.
+ */
+const review = useDirectoryReview<CortacespedListResponse['items'][number]>({
+  feed: 'cortadoras',
+  all: () => feed.items,
+  total: () => payload.value.total,
+  keyOf: listing => listing.listingId,
+  snapshot: cortacespedListingMark,
+  cardAttribute: 'data-listing-id',
+  resetOn: query,
 })
 
 const readAt = computed(() => cortacespedLongDate(payload.value.coverage?.generatedAt || null))

@@ -18,6 +18,8 @@ export interface ListingMark {
   picture: string | null
   /** Una línea de datos: «2019 · 87.700 km». */
   meta: string
+  /** El aviso original, en un catálogo sin ficha propia (cortadoras): adonde lleva la fila. */
+  href?: string | null
 }
 
 export interface ListingMarkLimits {
@@ -42,8 +44,8 @@ const MAX_STORED_LENGTH = 400_000
 const text = (value: unknown, max = MAX_TEXT) =>
   typeof value === 'string' ? value.trim().slice(0, max) : ''
 
-/** Sólo una foto https: lo guardado se dibuja tal cual en un `<img>`. */
-function picture(value: unknown): string | null {
+/** Sólo https: lo guardado se dibuja tal cual en un `<img>` o un enlace. */
+function httpsUrl(value: unknown): string | null {
   if (typeof value !== 'string' || value.length > 2000) return null
   try {
     return new URL(value).protocol === 'https:' ? value : null
@@ -63,8 +65,9 @@ function normalize(value: unknown): ListingMark | null {
     at,
     title: text(raw.title),
     price: text(raw.price, 60),
-    picture: picture(raw.picture),
+    picture: httpsUrl(raw.picture),
     meta: text(raw.meta, 120),
+    ...(raw.href ? { href: httpsUrl(raw.href) } : {}),
   }
 }
 

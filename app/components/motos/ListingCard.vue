@@ -5,10 +5,12 @@
     cambia es lo que se lee: la cilindrada va con su base (≈ si es estimada) y el tipo de moto.
   -->
   <article class="moto-card" :data-moto-key="moto.key">
-    <NuxtLink
+    <DirectoryCardPhoto
       :to="localePath(motoAvisoPath(moto.key))"
+      :title="moto.title"
+      :quick-view="quickView"
       class="moto-card__photo"
-      :aria-label="moto.title"
+      @quick-view="emit('quick-view')"
     >
       <img
         v-if="moto.picture && !failed"
@@ -22,7 +24,7 @@
         @error="failed = true"
       />
       <span v-else class="moto-card__nophoto"><VIcon icon="mdi-motorbike" size="40" /></span>
-    </NuxtLink>
+    </DirectoryCardPhoto>
     <div class="moto-card__body">
       <div v-if="moto.priceDrop || risk || moto.specs?.uniqueOwner" class="moto-card__badges">
         <span v-if="moto.priceDrop" class="moto-badge moto-badge--drop">
@@ -81,7 +83,15 @@ import {
 } from '~/utils/motos'
 import type { MotoPublicListing } from '~/utils/motosPublic'
 
-const props = defineProps<{ moto: MotoPublicListing }>()
+const props = withDefaults(
+  defineProps<{
+    moto: MotoPublicListing
+    /** La foto abre la vista rápida de la lista (docs/app/MODO_REPASO.md); sin ella, la ficha. */
+    quickView?: boolean
+  }>(),
+  { quickView: false }
+)
+const emit = defineEmits<{ 'quick-view': [] }>()
 const localePath = useLocalePath()
 const failed = ref(false)
 const displacement = computed(() => motoDisplacementText(props.moto))

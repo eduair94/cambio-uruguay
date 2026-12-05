@@ -1,9 +1,22 @@
 # Modo repaso de la vista rápida
 
-Desde el 5/12/2026, la vista rápida de `/alquileres-uruguay` y de `/autos-usados-uruguay`
+Desde el 5/12/2026, la vista rápida de los catálogos con filtros
 (`components/directory/QuickView.vue`, compartida) sirve también para **repasar** una lista: ir aviso
 por aviso, sacar de la lista lo que no interesa y guardar lo que sí, para volver o comparar después.
-Ventas no tiene vista rápida y no lo tiene.
+Tocar la foto de una tarjeta la abre; el título sigue yendo a la ficha.
+
+| catálogo | dónde | ficha propia | guardados |
+|---|---|---|---|
+| alquileres | `pages/alquileres-uruguay.vue` | sí | favoritos de siempre (`utils/rentalSaved.ts`) |
+| autos | `pages/autos-usados-uruguay/index.vue` | sí | `cu_saved_v1:autos`, compara hasta 3 |
+| ventas | `components/property-sales/Directory.vue` | sí | favoritos de siempre, vista «Guardados» de la lista |
+| motos | `pages/motos-usadas-uruguay/index.vue` | sí | `cu_saved_v1:motos`, compara hasta 3 |
+| computadoras | el directorio y `/oportunidades-computadoras-usadas-uruguay` | sí | `cu_saved_v1:computadoras`, compartidos por las dos páginas |
+| cortadoras | `pages/cortadoras-de-cesped-uruguay.vue` | **no** | `cu_saved_v1:cortadoras`, cada fila lleva al aviso original |
+
+Ventas pasó de un visor de fotos a la vista rápida completa (fotos de la galería de la ficha, precio
+por m², condiciones arriba). Sin ficha propia (cortadoras), el botón principal de la vista rápida es
+el aviso original.
 
 Hay dos maneras de verlo y la persona elige (el botón de cartas/ficha en el encabezado de la vista
 rápida, guardado en `localStorage` `cu_review_layout_v1`):
@@ -53,35 +66,53 @@ Lo que salió de mirar a los que ya lo hacen:
 
 | clave de `localStorage` | qué | tope |
 |---|---|---|
-| `cu_hidden_v1:alquileres`, `cu_hidden_v1:autos` | avisos ocultos | 500, se olvidan a los 60 días |
-| `cu_saved_v1:autos` | autos guardados | 60, no vencen |
+| `cu_hidden_v1:<catálogo>` (`alquileres`, `autos`, `ventas`, `motos`, `computadoras`, `cortadoras`) | avisos ocultos | 500, se olvidan a los 60 días |
+| `cu_saved_v1:<catálogo>` (`autos`, `motos`, `computadoras`, `cortadoras`) | avisos guardados | 60, no vencen |
 | `cu_review_layout_v1` | `detail` o `cards` | — |
 | `cu_review_hint_v1` | la ayuda ya se cerró | — |
 
-Alquileres guarda en su lista de favoritos de siempre (`utils/rentalSaved.ts`, panel `SavedPanel`
-con comparación). Autos no tenía favoritos: ahora tiene «Guardados (n)» en el encabezado del
-directorio (`components/cars/SavedPanel.vue`), que compara hasta tres en
-`/autos-usados-uruguay/comparar`.
+Alquileres y ventas guardan en sus favoritos de siempre. Los demás no tenían: ahora tienen
+«Guardados (n)» (`components/directory/SavedButton.vue`) y su panel
+(`components/directory/SavedPanel.vue`), que compara si el catálogo tiene comparador.
 
 Cada marca lleva sólo lo necesario para dibujarla sin volver a pedir el aviso (título, precio ya
-escrito, una foto **https** y una línea de datos), nunca nada de quien la hizo
+escrito, una foto **https**, una línea de datos y, en un catálogo sin ficha, el enlace https al
+aviso original), nunca nada de quien la hizo
 (`utils/listingMarks.ts`). Lo leído se sanea: JSON roto, repetidas y fotos que no son https se
 descartan.
 
 ## Eventos
 
 `review_hide`, `review_save` (`layout`, `saved`), `review_undo` (`kind`), `review_swipe`
-(`direction`) y `review_layout` (`layout`), todos con `feed` = `alquileres` o `autos`.
+(`direction`), `review_layout` (`layout`) y `quick_view` (abrir), todos con `feed` = el catálogo.
 
 ## Piezas
+
+Un catálogo nuevo pone tres cosas: su modelo de vista rápida (una función pura, `utils/<x>QuickView.ts`,
+que devuelve `QuickViewModel` con el ayudante `quickFacts`, y su `…ListingMark` para guardar), la
+foto de la tarjeta con `DirectoryCardPhoto` (`quick-view` + evento `quick-view`) y, en la página,
+`useDirectoryReview` + `DirectoryReviewDialogs` + `DirectoryHiddenNotice` + `DirectorySavedButton`.
+Ejemplo corto: `pages/motos-usadas-uruguay/index.vue`.
+
+- `composables/useDirectoryReview.ts`: sobre `useListingReview`, todo lo que la página cableaba a
+  mano: el aviso abierto, la lista de guardados (o los favoritos que el catálogo ya tenía, en
+  `saved`), volver a la tarjeta al cerrar y cerrar al cambiar de búsqueda.
+- `components/directory/ReviewQuickView.vue`: la vista rápida de un catálogo a partir de su modelo;
+  un bloque propio va en su slot (autos: costo mensual, seguridad, consumo).
+  `components/directory/ReviewDialogs.vue` la junta con el panel de guardados.
+- `components/directory/CardPhoto.vue`: la foto de la tarjeta. Con vista rápida, un toque la abre y
+  Ctrl/Cmd/Shift o el botón del medio siguen abriendo el enlace; sin ella, lleva a la ficha (o al
+  aviso original, en otra pestaña).
+- `useInfiniteFeed().offset`: cuántos avisos hay antes del primero cargado, para «Aviso N de total».
 
 - `composables/useListingReview.ts`: la lista sin ocultos, «Aviso N de total», el índice del aviso
   abierto por CLAVE (y cerrarlo si sale de la lista), ocultar, guardar, avanzar y deshacer. Cada página
   sólo le da su lista, su total y sus guardados. No traduce nada: corre en el setup de la página, que
   ya tiene su `useI18n` local, y un segundo `useI18n` local en el mismo componente se ignora sin error
   (el texto saldría como su clave). Los textos viven en la vista rápida.
-- `components/directory/ListingRow.vue`: la fila de las tres listas cortas (favoritos de alquileres,
-  autos guardados, ocultos), con casilla adelante y acción al final.
+- `components/directory/ListingRow.vue`: la fila de las listas cortas (favoritos de alquileres,
+  guardados, ocultos), con casilla adelante y acción al final. Con `href` abre el aviso original en
+  otra pestaña.
 - `composables/useListingMarks.ts`: la lista en `localStorage`, compartida entre componentes y
   pestañas (evento `storage`).
 - `composables/usePointerSwipe.ts`: el gesto con pointer events (captura sólo cuando el eje es x y

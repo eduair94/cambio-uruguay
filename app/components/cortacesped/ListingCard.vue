@@ -6,13 +6,15 @@
     `nofollow`, como el directorio de equipar la casa.
   -->
   <article class="cc-card" :data-listing-id="listing.listingId">
-    <a
+    <!-- Sin vista rápida, el título ya es el enlace para el teclado: la foto no repite la parada.
+         Con ella, la foto abre otra cosa y tiene su lugar. -->
+    <DirectoryCardPhoto
       :href="listing.url"
-      target="_blank"
-      rel="nofollow noopener"
+      :title="listing.title"
+      :quick-view="quickView"
+      :tabindex="quickView ? undefined : -1"
       class="cc-card__photo"
-      :aria-label="listing.title"
-      tabindex="-1"
+      @quick-view="emit('quick-view')"
     >
       <img
         v-if="listing.image && !failed"
@@ -25,7 +27,7 @@
         @error="failed = true"
       />
       <span v-else class="cc-card__nophoto"><VIcon :icon="icon" size="40" /></span>
-    </a>
+    </DirectoryCardPhoto>
     <div class="cc-card__body">
       <p class="cc-card__kind">{{ kindLine }}</p>
       <h3 class="cc-card__title">
@@ -56,23 +58,26 @@
 
 <script setup lang="ts">
 import {
+  CORTACESPED_KIND_ICON,
   CORTACESPED_KIND_LABEL,
   cortacespedPriceLine,
   cortacespedSourceLine,
   cortacespedSpecChips,
-  type CortacespedKind,
   type CortacespedPublicListing,
 } from '~/utils/cortacesped'
 
-const props = defineProps<{ listing: CortacespedPublicListing }>()
+const props = withDefaults(
+  defineProps<{
+    listing: CortacespedPublicListing
+    /** La foto abre la vista rápida de la lista (docs/app/MODO_REPASO.md); sin ella, el aviso. */
+    quickView?: boolean
+  }>(),
+  { quickView: false }
+)
+const emit = defineEmits<{ 'quick-view': [] }>()
 const failed = ref(false)
 
-const ICONS: Record<CortacespedKind, string> = {
-  tractor: 'mdi-tractor-variant',
-  cortadora: 'mdi-mower',
-  robot: 'mdi-robot-mower-outline',
-}
-const icon = computed(() => ICONS[props.listing.kind] ?? 'mdi-mower')
+const icon = computed(() => CORTACESPED_KIND_ICON[props.listing.kind] ?? 'mdi-mower')
 const kindLine = computed(() =>
   [
     CORTACESPED_KIND_LABEL[props.listing.kind] ?? props.listing.kind,
