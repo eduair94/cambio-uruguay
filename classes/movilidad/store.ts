@@ -159,9 +159,7 @@ const LISTING_BATCH = 500;
  */
 export async function saveMovilidadListings(
   rows: readonly EquiparListingRow[],
-  today: string,
-  /** Ids this run left out as doubtful (classes/retail/fbCurrency.ts): marked `suspect`, never served. */
-  doubtful: readonly string[] = []
+  today: string
 ): Promise<{ written: number; pruned: number }> {
   let written = 0;
   for (let at = 0; at < rows.length; at += LISTING_BATCH) {
@@ -169,8 +167,6 @@ export async function saveMovilidadListings(
     await MovilidadListingModel.bulkWrite(batch as any, { ordered: false });
     written += batch.length;
   }
-  if (doubtful.length)
-    await MovilidadListingModel.updateMany({ listingId: { $in: [...doubtful] } }, { $set: { suspect: true } });
   const pruned = await MovilidadListingModel.deleteMany({ lastSeen: { $lt: equiparListingPruneCutoff(today) } });
   return { written, pruned: pruned.deletedCount ?? 0 };
 }

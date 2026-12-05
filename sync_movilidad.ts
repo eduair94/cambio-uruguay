@@ -45,7 +45,7 @@ import { recordPricewatch } from "./classes/pricewatch/record";
 import { harvestRetail } from "./classes/retail/harvest";
 import { retailStores } from "./classes/retail/stores";
 import { applyUnitGuard } from "./classes/retail/unitGuard";
-import { applyFacebookCurrency } from "./classes/retail/fbCurrency";
+import { applyFacebookCurrency, currencyInferred } from "./classes/retail/fbCurrency";
 
 /**
  * How much of the shared retail harvester one run may spend.
@@ -145,11 +145,12 @@ export async function main(): Promise<void> {
   }
 
   // Marketplace says UYU unless the seller picks otherwise: a title that says dollars is dollars, and a
-  // price that only makes sense in dollars with nothing written is left out (classes/retail/fbCurrency.ts).
+  // price that only makes sense in dollars is read as dollars, marked as deduced, and kept out of every
+  // band (classes/retail/fbCurrency.ts).
   const fbCurrency = applyFacebookCurrency(guarded.listings, usdUyu);
-  if (fbCurrency.converted || fbCurrency.dropped)
+  if (fbCurrency.said || fbCurrency.inferred)
     console.log(
-      `[movilidad] moneda de Marketplace: ${fbCurrency.converted} en dólares por el título, ${fbCurrency.dropped} descartados por dudosos`
+      `[movilidad] moneda de Marketplace: ${fbCurrency.said} en dólares por el título, ${fbCurrency.inferred} por el monto (deducidos, fuera de las bandas)`
     );
 
   // Same merge as equipar's hourly run: fresh listings always win, a snapshot row older than 36 h is
@@ -165,7 +166,7 @@ export async function main(): Promise<void> {
     console.log("[movilidad] sin foto de tiendas de la diaria: se publica sólo lo leído en esta corrida");
   }
 
-  const items = buildEquiparCatalog({ listings, usdUyu, registry: MOVILIDAD_CATEGORIES });
+  const items = buildEquiparCatalog({ listings: listings.filter((listing) => !currencyInferred(listing)), usdUyu, registry: MOVILIDAD_CATEGORIES });
   const priced = items.filter((item) => item.newBand || item.usedBand);
 
   // A run that priced almost nothing against a real stored catalogue is an outage, not a market —
@@ -218,7 +219,7 @@ export async function main(): Promise<void> {
     } catch (error) {
       console.error("[movilidad] no se pudieron leer las fichas técnicas; las filas se guardan sin ellas", error);
     }
-    const saved = await saveMovilidadListings(rows, today, fbCurrency.droppedIds);
+    const saved = await saveMovilidadListings(rows, today);
     console.log(
       `[movilidad] avisos: ${saved.written} escritos, ${saved.pruned} podados, ${built.rejected} rechazados por la banda, ${built.suspect} sospechosos`
     );

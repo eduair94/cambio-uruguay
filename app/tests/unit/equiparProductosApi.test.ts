@@ -96,6 +96,16 @@ describe('equiparProductoPublic', () => {
     expect(photo(live)).toBe(live)
     expect(photo('https://http2.mlstatic.com/D_1.jpg')).toBe('https://http2.mlstatic.com/D_1.jpg')
   })
+
+  it('publishes a deduced currency only when it is true, so the card can say it', () => {
+    expect(
+      equiparProductoPublic({ listingId: 'fb:2', currencyInferred: true }).currencyInferred
+    ).toBe(true)
+    expect(
+      'currencyInferred' in equiparProductoPublic({ listingId: 'fb:3', currencyInferred: false })
+    ).toBe(false)
+    expect(EQUIPAR_PRODUCTOS_PROJECTION.currencyInferred).toBe(1)
+  })
 })
 
 // --- the handler, with the models mocked -------------------------------------------------------

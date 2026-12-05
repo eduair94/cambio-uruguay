@@ -45,6 +45,11 @@
           (≈ {{ equiparMoneyNbsp(producto.priceUyu) }})
         </span>
       </p>
+      <!-- Marketplace dice pesos por defecto: cuando el monto sólo cierra en dólares el backend lo
+           lee en dólares (classes/retail/fbCurrency.ts) y la tarjeta no lo esconde. -->
+      <p v-if="producto.currencyInferred" class="eq-card__currency">
+        {{ EQUIPAR_CURRENCY_INFERRED_NOTE }}
+      </p>
       <!-- La variación del PROPIO aviso: este vendedor contra su propio precio de hace unos días, no
            contra la banda de la categoría (que se mueve cuando entra o sale un vendedor). -->
       <p v-if="priceMove" class="eq-card__move" :class="priceMove.down ? 'is-down' : 'is-up'">
@@ -96,6 +101,7 @@ import { priceChangeLabel } from '~/utils/priceHistory'
 import { movilidadModelPath } from '~/utils/movilidadModelos'
 import { equiparCategoryIcon, equiparSeenDate, equiparSourceLine } from '~/utils/equiparQuickView'
 import {
+  EQUIPAR_CURRENCY_INFERRED_NOTE,
   EQUIPAR_SOURCE_LABELS,
   equiparMoneyNbsp,
   equiparProductoPrecio,
@@ -269,6 +275,12 @@ const modelPath = computed(() =>
 }
 .eq-card__seen {
   white-space: nowrap;
+}
+.eq-card__currency {
+  font-size: 0.8rem;
+  margin: 0;
+  line-height: 1.35;
+  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
 }
 .eq-card__move {
   font-size: 0.8rem;

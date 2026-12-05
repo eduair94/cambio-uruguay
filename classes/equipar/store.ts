@@ -151,9 +151,7 @@ const LISTING_BATCH = 500;
 /** Upserts every row in batches and prunes what has not been seen in {@link EQUIPAR_LISTING_KEEP_DAYS}. */
 export async function saveEquiparListings(
   rows: readonly EquiparListingRow[],
-  today: string,
-  /** Ids this run left out as doubtful (classes/retail/fbCurrency.ts): marked `suspect`, never served. */
-  doubtful: readonly string[] = []
+  today: string
 ): Promise<{ written: number; pruned: number }> {
   let written = 0;
   for (let at = 0; at < rows.length; at += LISTING_BATCH) {
@@ -161,8 +159,6 @@ export async function saveEquiparListings(
     await EquiparListingModel.bulkWrite(batch as any, { ordered: false });
     written += batch.length;
   }
-  if (doubtful.length)
-    await EquiparListingModel.updateMany({ listingId: { $in: [...doubtful] } }, { $set: { suspect: true } });
   const pruned = await EquiparListingModel.deleteMany({ lastSeen: { $lt: equiparListingPruneCutoff(today) } });
   return { written, pruned: pruned.deletedCount ?? 0 };
 }

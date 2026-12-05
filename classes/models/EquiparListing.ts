@@ -41,6 +41,8 @@ const EquiparListingSchema = new Schema(
     location: { type: String, default: null },
     freeShipping: { type: Boolean, default: null },
     suspect: { type: Boolean, default: false },
+    // Moneda deducida del monto (classes/retail/fbCurrency.ts): la tarjeta lo dice.
+    currencyInferred: { type: Boolean, default: false },
     observedAt: { type: String, required: true },
     firstSeen: { type: String, required: true },
     lastSeen: { type: String, required: true },

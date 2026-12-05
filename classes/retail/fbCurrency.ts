@@ -3,36 +3,53 @@
 //
 // Facebook writes every price as UYU unless the seller picks otherwise, and most sellers of an
 // e-bike or a fridge price it in dollars anyway. Measured 2026-12-05 on /bicicletas-electricas-uruguay:
-// the fifteen "cheapest" bikes were all Marketplace cards at "$ 150" to "$ 700" — "Bicicleta
-// eléctrica trinx. Dólares 150", "Bicicleta Eléctrica Star Fat Bike 20\" Precio en Dólares" at
-// "$ 650" — and the used band could not catch them, because in a category where nearly every used
-// listing comes from Marketplace, those misread prices ARE the distribution.
+// 339 Marketplace bikes, nearly all between "$ 150" and "$ 790" — "Bicicleta eléctrica trinx.
+// Dólares 150", "Bicicleta Eléctrica Star Fat Bike 20\" Precio en Dólares" at "$ 650" — and they led
+// "the cheapest". The used band could not catch them: in a category where nearly every used listing
+// comes from Marketplace, those misread prices ARE the distribution.
 //
-// The rule is the one computadoras already uses (classes/facebook/currency.ts), read against what
-// MercadoLibre says the SAME category costs:
-//   - the title SAYS dollars for that amount → the card is in dollars. A fact of the listing.
-//   - it does not, but the price only makes sense in dollars → the card is dropped from the run.
-//     A deduced currency is never published here: the directory has no place to say "we guessed",
-//     and a guessed price is exactly the one that would lead "the cheapest". Precision over recall.
-// Everything else stays as Facebook declared it, and the bands judge it as before.
-import { readCurrency } from "../facebook/currency";
+// Two ways to know, in this order:
+//   1. The title SAYS dollars for that amount (classes/facebook/currency.ts, the reader computadoras
+//      uses). A fact of the listing.
+//   2. Both readings agree, against what MercadoLibre says the SAME category costs (its median, in
+//      dollars, with at least five listings and at least US$ 150 — under that a cheap category's
+//      real peso prices would look absurd): as pesos the price is absurd (under 5 % of the median:
+//      a used e-bike at US$ 15), as dollars it is ordinary (0.1× to 2.5× the median). The rule
+//      rentals already uses (classes/rentals/currency.ts), with the same two-sided check.
+//      computadoras' own deduction asks for at least 0.3× its reference, which is USED parts; here
+//      the reference is mostly NEW, and a used bike at US$ 400 against a new median of US$ 1.500
+//      sits at 0.27 — it let almost every misread bike through.
+// A deduced currency is marked on the listing (`CURRENCY_INFERRED`), never counts toward a price
+// band (the sync builds the catalog without it), and the card says it. When neither reading is
+// plausible the card stays as Facebook declared it: there is nothing to correct it TO, and the
+// bands judge it as before.
+import { textSaysUsd } from "../facebook/currency";
 import { percentile } from "../precios/plausibility";
 import type { RetailListing } from "./types";
 
 /** Below this many MercadoLibre listings a category median is noise: nothing is deduced from it. */
 const MIN_REFERENCE = 5;
+/** Under this median (dollars) a category is cheap enough that a real peso price can look absurd. */
+const MIN_REFERENCE_USD = 150;
+/** As pesos, under this share of the median, the price is not a price for this category. */
+const PESOS_ABSURD = 0.05;
+/** As dollars, the price has to sit inside this range of the median. */
+const DOLLARS_ORDINARY = { low: 0.1, high: 2.5 } as const;
+/** Nobody writes a dollar amount this large for these categories: above it, pesos. */
+const MAX_DOLLAR_AMOUNT = 6_000;
+
+export const CURRENCY_INFERRED = "CURRENCY_INFERRED";
+
+/** The listing's currency was deduced from its amount, not declared: it never counts toward a band. */
+export const currencyInferred = (listing: RetailListing): boolean =>
+  listing.attributes[CURRENCY_INFERRED] === "1";
 
 export interface FbCurrencyResult {
   listings: RetailListing[];
   /** Cards whose title said dollars: now in USD. */
-  converted: number;
-  /** Cards whose price only made sense in dollars, with nothing written to say so: left out. */
-  dropped: number;
-  /**
-   * Their ids. A row an earlier run stored with the misread price would stay served for the
-   * directory's freshness window; the save marks these `suspect` (stored, never served) at once.
-   */
-  droppedIds: string[];
+  said: number;
+  /** Cards whose price only made sense in dollars: now in USD, marked {@link CURRENCY_INFERRED}. */
+  inferred: number;
 }
 
 const toUsd = (listing: RetailListing, usdUyu: number): number =>
@@ -56,30 +73,38 @@ function mlMedianUsdBySpec(listings: readonly RetailListing[], usdUyu: number): 
   return medians;
 }
 
+/** Only dollars make sense: absurd in pesos, ordinary in dollars, against the category median. */
+export function onlyDollarsFit(amount: number, referenceUsd: number | null, usdUyu: number): boolean {
+  if (!referenceUsd || referenceUsd < MIN_REFERENCE_USD || !(usdUyu > 0)) return false;
+  if (amount > MAX_DOLLAR_AMOUNT) return false;
+  const absurdInPesos = amount / usdUyu < referenceUsd * PESOS_ABSURD;
+  const ordinaryInDollars =
+    amount >= referenceUsd * DOLLARS_ORDINARY.low && amount <= referenceUsd * DOLLARS_ORDINARY.high;
+  return absurdInPesos && ordinaryInDollars;
+}
+
 export function applyFacebookCurrency(listings: readonly RetailListing[], usdUyu: number): FbCurrencyResult {
   const reference = mlMedianUsdBySpec(listings, usdUyu);
   const out: RetailListing[] = [];
-  let converted = 0;
-  const droppedIds: string[] = [];
+  let said = 0;
+  let inferred = 0;
   for (const listing of listings) {
     if (listing.source !== "facebook" || listing.currency !== "UYU") {
       out.push(listing);
       continue;
     }
-    const spec = listing.attributes.CATEGORY_SPEC;
-    const read = readCurrency({
-      amount: listing.price,
-      currency: listing.currency,
-      text: listing.title,
-      referenceUsd: (spec && reference.get(spec)) || null,
-      usdUyu,
-    });
-    if (read.currency === "UYU") out.push(listing);
-    else if (read.inferred) droppedIds.push(listing.listingId);
-    else {
-      converted += 1;
+    if (listing.price < 20_000 && textSaysUsd(listing.title, listing.price)) {
+      said += 1;
       out.push({ ...listing, currency: "USD" });
+      continue;
     }
+    const spec = listing.attributes.CATEGORY_SPEC;
+    if (onlyDollarsFit(listing.price, (spec && reference.get(spec)) || null, usdUyu)) {
+      inferred += 1;
+      out.push({ ...listing, currency: "USD", attributes: { ...listing.attributes, [CURRENCY_INFERRED]: "1" } });
+      continue;
+    }
+    out.push(listing);
   }
-  return { listings: out, converted, dropped: droppedIds.length, droppedIds };
+  return { listings: out, said, inferred };
 }

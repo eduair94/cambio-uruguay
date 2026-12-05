@@ -211,10 +211,15 @@ menciona en la nota de cocina, sin cifra propia.
 10. **Marketplace dice UYU aunque sea en dólares** (`classes/retail/fbCurrency.ts`, 5/12/2026, también
     en movilidad). Medido ese día: las quince bicicletas "más baratas" eran tarjetas de Facebook a
     "$ 150"–"$ 700", dos con "Dólares" en el título, y la banda de usados no las veía porque en una
-    categoría donde casi todo usado es de Marketplace esos precios SON la distribución. Con la regla de
-    computadoras (`classes/facebook/currency.ts`) contra la mediana de MercadoLibre de la misma
-    categoría: si el título dice dólares para ese monto, la tarjeta pasa a USD; si sólo cierra en
-    dólares sin decirlo, no se publica (y su fila guardada pasa a `suspect`, que nunca se sirve).
+    categoría donde casi todo usado es de Marketplace esos precios SON la distribución. Si el título
+    dice dólares para ese monto (`classes/facebook/currency.ts`, el lector de computadoras), la tarjeta
+    pasa a USD. Si no lo dice, se deduce con la regla de dos lados de alquileres contra la mediana de
+    MercadoLibre de la misma categoría: absurdo en pesos (< 5 % de la mediana) Y común en dólares
+    (0,1×–2,5×). La tarjeta pasa a USD con `currencyInferred: true`, la página lo dice, y queda FUERA de
+    las bandas (el catálogo se arma sin ella: lo deducido no es evidencia). **La primera versión (#664)
+    no convirtió nada en producción**: usaba el piso de 0,3× de computadoras, cuya referencia son piezas
+    USADAS; acá la referencia es mayormente nueva y una bici usada a US$ 400 contra una mediana nueva
+    de US$ 1.500 queda en 0,27. 65 tarjetas leídas en la horaria de las 19:07, cero cambios.
     Una categoría con mediana de ML bajo US$ 150 nunca deduce nada: "$ 600" una olla es un precio real.
 
 ## Errores encontrados en producción y cómo se arreglaron (medido 16/9/2026)
