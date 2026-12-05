@@ -1188,9 +1188,10 @@ test.describe('rental directory', () => {
     await page.setViewportSize({ width: 390, height: 740 })
     await startFixtureSearch(page)
     await mockMapPoints(page, [
-      // Same latitude, far enough apart to avoid clustering at the map's initial zoom cap.
+      // Same latitude, far enough apart (116px at the map's initial zoom cap) not to be grouped:
+      // a price pill is about 80px wide and so is the grouping radius.
       mapFixturePoint(fixtureProperties[0], -34.9, -56.15),
-      mapFixturePoint(fixtureProperties[1], -34.9, -56.145),
+      mapFixturePoint(fixtureProperties[1], -34.9, -56.14),
     ])
     await page.getByRole('button', { name: 'Mapa', exact: true }).click()
     const zeroMarker = page.locator('.casa-pin[title="Cordón"]')
@@ -1246,7 +1247,7 @@ test.describe('rental directory', () => {
     await startFixtureSearch(page)
     await mockMapPoints(page, [
       // Nearby points stay visible beside the detail after revealing the first selected marker.
-      mapFixturePoint(fixtureProperties[0], -34.9, -56.145),
+      mapFixturePoint(fixtureProperties[0], -34.9, -56.14),
       mapFixturePoint(fixtureProperties[1], -34.9, -56.15),
     ])
     let zeroAttempts = 0
@@ -1507,7 +1508,7 @@ test.describe('rental directory', () => {
     await startFixtureSearch(page)
     await mockMapPoints(page, [
       mapFixturePoint(fixtureProperties[0], -34.9, -56.15),
-      mapFixturePoint(fixtureProperties[1], -34.9, -56.145),
+      mapFixturePoint(fixtureProperties[1], -34.9, -56.14),
     ])
     await page.getByRole('button', { name: 'Mapa', exact: true }).click()
     const marker = page.locator('.casa-pin[title="Cordón"]')
@@ -1599,7 +1600,7 @@ test.describe('rental directory', () => {
     await startFixtureSearch(page)
     await mockMapPoints(page, [
       mapFixturePoint(fixtureProperties[0], -34.9, -56.15),
-      mapFixturePoint(fixtureProperties[1], -34.9, -56.145),
+      mapFixturePoint(fixtureProperties[1], -34.9, -56.14),
     ])
     await page.getByRole('button', { name: 'Mapa', exact: true }).click()
     const marker = page.locator('.casa-pin[title="Cordón"]')

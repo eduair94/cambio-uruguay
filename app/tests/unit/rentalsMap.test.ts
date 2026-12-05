@@ -166,6 +166,10 @@ describe('el mapa a pantalla completa se puede usar', () => {
     expect(componente).toContain("className: 'marker-cluster map-group-anchor'")
   })
 
+  it('la entrada del historial sólo se repone si la navegación se quedó en la página', () => {
+    expect(componente).toContain('if (to.path === from.path) historyPaused.value = false')
+  })
+
   it('Atrás y Esc cierran primero lo que está encima', () => {
     expect(componente).toMatch(
       /useOverlayHistory\(\(\) => fullscreen\.value && !historyPaused\.value/

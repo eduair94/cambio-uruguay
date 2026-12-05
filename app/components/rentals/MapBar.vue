@@ -141,7 +141,8 @@ const { t } = useI18n({ useScope: 'local', messages: rentalMessages })
   flex: 1 1 auto;
   min-width: 0;
   margin: 0;
-  padding-inline: 8px;
+  /* 4 y no 8: a 390 px «3.000 de 39.334» entra entero al lado de «Filtros (2)». */
+  padding-inline: 4px;
   overflow: hidden;
   font-size: 0.8rem;
   line-height: 1.3;

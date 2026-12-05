@@ -144,8 +144,9 @@ interface Props {
    */
   clusterTone?: 'default' | 'brand'
   /**
-   * Radio (px) dentro del que los marcadores se agrupan. Con rótulo conviene algo más que los 50
-   * de los puntos: una píldora es más ancha que un punto. Se lee al crear el mapa.
+   * Radio (px) dentro del que los marcadores se agrupan. Con rótulo tiene que ser el ancho de
+   * una píldora (unos 80 px): con los 50 de los puntos, dos avisos a 60 px se pisaban el precio.
+   * Se lee al crear el mapa.
    */
   clusterRadius?: number
   /** Dónde va el control de zoom: abajo cuando la página pone su barra arriba del mapa. */
@@ -278,7 +279,8 @@ function onKeydown(event: KeyboardEvent) {
  * Una navegación que se queda en esta página (aplicar un filtro desde el mapa, sacar un chip) no
  * tiene que sacar al visitante de la pantalla completa: el historial retira la entrada antes de
  * navegar, como con cualquier popup, y acá se vuelve a apilar cuando la ruta ya cambió. Si la
- * navegación se va a otra página, el componente se desmonta y no queda nada que reponer.
+ * navegación se va a OTRA página no se repone nada: esta página sigue montada mientras la nueva
+ * carga sus datos, y reponerla ahí apilaba una entrada sobre la página de destino.
  */
 const historyPaused = ref(false)
 useOverlayHistory(() => fullscreen.value && !historyPaused.value, {
@@ -287,10 +289,11 @@ useOverlayHistory(() => fullscreen.value && !historyPaused.value, {
     else if (fullscreen.value) void toggleFullscreen()
   },
 })
-// Terminó la navegación (también si se abortó por ir a la misma dirección): se repone la entrada.
+// Terminó una navegación dentro de la misma página (también si se abortó por ir a la misma
+// dirección): se repone la entrada. El idioma va en el path, así que cambiar de idioma es irse.
 const stopAfterEach = import.meta.client
-  ? useRouter().afterEach(() => {
-      historyPaused.value = false
+  ? useRouter().afterEach((to, from) => {
+      if (to.path === from.path) historyPaused.value = false
     })
   : null
 
@@ -344,7 +347,8 @@ function labelIcon(b: Branch, highlighted: boolean) {
   const height = Math.max(28, props.markerHitSize)
   return L.divIcon({
     className: `casa-pin casa-pin--label${state}`,
-    html: `<span class="map-pill"><span class="map-pill__text">${escapeHtml(text)}</span></span>`,
+    // The place first, for whoever cannot see the map: «Pocitos $ 22.000», not a bare price.
+    html: `<span class="map-pill"><span class="d-sr-only">${escapeHtml(b.name)} </span><span class="map-pill__text">${escapeHtml(text)}</span></span>`,
     iconSize: [width, height],
     iconAnchor: [width / 2, height / 2],
   })
@@ -474,6 +478,16 @@ async function init() {
 }
 
 /**
+ * The count of a group, with the country's thousands separator. Plain `es` does not group four
+ * digits (ICU prints «2999») while the rest of the page writes «2.999» with `es-UY`.
+ */
+const groupCount = computed(
+  () =>
+    new Intl.NumberFormat(
+      locale.value.startsWith('en') ? 'en-US' : locale.value.startsWith('pt') ? 'pt-BR' : 'es-UY'
+    )
+)
+/**
  * One tone for every group, sized in three steps by how many it holds; the number is the datum.
  * Sizes start at 44px: the default groups measured 40px, under the touch target.
  */
@@ -485,7 +499,7 @@ function brandClusterIcon(group: { getChildCount: () => number }) {
     // `marker-cluster` is the class every group carries, whatever its tone: page code and tests
     // find a group by it. Without its size class the library's rainbow does not apply.
     className: 'marker-cluster map-group-anchor',
-    html: `<span class="map-group map-group--${step}"><span>${count.toLocaleString(locale.value)}</span></span>`,
+    html: `<span class="map-group map-group--${step}"><span>${groupCount.value.format(count)}</span></span>`,
     iconSize: [size, size],
     iconAnchor: [size / 2, size / 2],
   })

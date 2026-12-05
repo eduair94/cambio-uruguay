@@ -343,7 +343,7 @@ MOBILE: Results first; persistent filters open a right-side drawer with fixed ac
                   :fit-to-markers="!referencePoint && !pickingPoint"
                   :fit-key="mapFitKey"
                   cluster-tone="brand"
-                  :cluster-radius="56"
+                  :cluster-radius="80"
                   :zoom-position="mapFullscreen ? 'bottomleft' : 'topleft'"
                   height="100%"
                   :directions-label="t('open')"
@@ -1391,9 +1391,13 @@ useOverlayHistory(() => selectedMapKey.value !== null, {
 let mapVisibility: IntersectionObserver | null = null
 watch(mapFrame, frame => {
   mapVisibility?.disconnect()
-  // The map went away (an error, the list view): so did its full screen.
-  if (!frame) mapFullscreen.value = false
-  if (!frame) return
+  // The map went away (an error, the list view): so did its full screen, and on a desktop the
+  // filters that were open over it go back to being the column.
+  if (!frame) {
+    mapFullscreen.value = false
+    if (!smAndDown.value) mobileFiltersOpen.value = false
+    return
+  }
   mapVisibility = new IntersectionObserver(([entry]) => {
     // A mobile sheet should not follow the user into coverage, saved items or the footer. In full
     // screen the map is the whole viewport wherever the page's own frame happens to be.
