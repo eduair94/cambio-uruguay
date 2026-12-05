@@ -92,7 +92,7 @@ function page(stored: string | null, osDark = false, storageThrows = false) {
       if (observing) callback?.()
     },
     clearMark() {
-      delete attrs[THEME_PENDING_ATTR]
+      Reflect.deleteProperty(attrs, THEME_PENDING_ATTR)
       if (observing) callback?.()
     },
   }
