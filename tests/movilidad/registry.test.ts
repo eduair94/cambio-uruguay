@@ -341,6 +341,16 @@ describe("bicicleta: los accesorios que nombran la bici a la que van (4/11/2026)
     "CAMBIO POR BICI ELÉCTRICA",
     "Se vende o cambia por bici eléctrica o monopatín q este bueno leer descripción",
     "Vendo o permuto por bici electrica o un monopatín bueno está súper bueno no falla nada",
+    // 5/12/2026: las piezas de MercadoLibre que encabezaban «más baratas» cuando las bicis de
+    // Facebook leídas en pesos dejaron de hacerlo. Abren el título con una pieza que la lista no tenía.
+    "Frenos Disco Hidráulicos Zoom Hb-100 Mtb Ebike 2-pistón",
+    "Rotor Disco Freno Bicicleta Dyisland 180mm Mtb E-bike",
+    "Plato Cadena Fomtor 104 Bcd 44t Mtb/bicicleta Ebike",
+    "Juego Guardabarros Bicicleta Rbrl Mtb E-bike 27.5/29",
+    "Horquilla Trasera Ebike Vainely Compatible Con Tuttio Soleil",
+    "Amortiguador Trasero Jfoyh Exa 291r Ajustable Mtb E-bike",
+    "Protección Guard Cadena Bicicleta Fomtor 2 Piezas Mtb Ebike",
+    "Espejos Bicicleta Briskmore Retrovisores Hd Mtb E-bike",
   ];
   it.each(accesorios)("%s -> rechazado", (title) => {
     expect(classify(title)).toBeNull();
