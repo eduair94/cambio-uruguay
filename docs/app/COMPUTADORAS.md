@@ -237,6 +237,14 @@ espacios («Computadora+para+respuesto+»).
 (pública, una fila por pieza), `computermetas` (`uy-computadoras` la corrida, `uy-computadoras-refs`
 las notebooks nuevas de referencia, `uy-computadoras-refusal` la última negativa).
 
+## Vista rápida y modo repaso (5/12/2026)
+
+En el directorio y en las oportunidades, tocar la foto abre la vista rápida común
+(`utils/computerQuickView.ts`): la valuación por piezas al pie del precio
+(`computerValuationLines`, la misma cuenta de la tarjeta) y la oportunidad o el veredicto como línea
+de comparación. Las dos páginas comparten lo oculto y lo guardado (`composables/useComputerReview.ts`).
+Ver `docs/app/MODO_REPASO.md`.
+
 ## Lo que queda
 
 - Puntajes de rendimiento: PassMark prohíbe copiar; Blender Open Data se declara libre de derechos y

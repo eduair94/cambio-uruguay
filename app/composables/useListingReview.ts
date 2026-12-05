@@ -86,6 +86,8 @@ export function useListingReview<T>(options: ListingReviewOptions<T>) {
     const position = list.findIndex(item => keyOf(item) === key)
     return position < 0 ? null : { list, index: position, item: list[position]! }
   }
+  /** El aviso abierto; null cerrada. */
+  const currentItem = computed(() => find(current.value)?.item ?? null)
 
   /** Después de decidir sobre un aviso: el siguiente, o el final si era el último. */
   function advance(from: { list: readonly T[]; index: number }, removed: boolean) {
@@ -149,10 +151,14 @@ export function useListingReview<T>(options: ListingReviewOptions<T>) {
   }
 
   return {
+    feed: options.feed,
+    keyOf,
+    isSaved: options.isSaved,
     hidden,
     visible,
     total,
     index,
+    currentItem,
     isVisible,
     ended: readonly(ended),
     lastAction,
@@ -161,3 +167,5 @@ export function useListingReview<T>(options: ListingReviewOptions<T>) {
     undoLast,
   }
 }
+
+export type ListingReview<T> = ReturnType<typeof useListingReview<T>>

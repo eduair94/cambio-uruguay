@@ -68,6 +68,11 @@ FAMILY: Sólo español, como autos y motos: el canonical es literal, sin prefijo
       >
         Ver piezas sueltas usadas
       </VBtn>
+      <!-- Lo guardado desde la vista rápida (modo repaso, docs/app/MODO_REPASO.md). -->
+      <DirectorySavedButton
+        :count="review.savedCount.value"
+        @click="review.savedOpen.value = true"
+      />
     </div>
 
     <AssistantCta topic="computadoras" :filters="chips.map(chip => chip.label)" class="mb-6" />
@@ -176,6 +181,12 @@ FAMILY: Sólo español, como autos y motos: el canonical es literal, sin prefijo
           </template>
         </p>
 
+        <DirectoryHiddenNotice
+          v-if="payload.items.length"
+          :items="review.hidden.items.value"
+          @restore="review.hidden.remove"
+          @restore-all="review.hidden.clear"
+        />
         <EmptyResults
           v-if="!payload.items.length"
           art="computadoras"
@@ -200,9 +211,16 @@ FAMILY: Sólo español, como autos y motos: el canonical es literal, sin prefijo
 
         <div v-else ref="resultsList" class="pc-grid">
           <FeedEdge :feed="feed" edge="top" />
+          <!-- Un aviso oculto deja un elemento vacío: la ventana del scroll cuenta uno por aviso. -->
           <template v-for="(item, index) in feed.items" :key="item.slug">
             <FeedAd :index="index" :feed="feed" />
-            <ComputadorasListingCard :computer="item" />
+            <div v-if="review.hidden.has(item.slug)" class="d-none" aria-hidden="true" />
+            <ComputadorasListingCard
+              v-else
+              :computer="item"
+              quick-view
+              @quick-view="review.open(item.slug)"
+            />
           </template>
           <FeedEdge :feed="feed" edge="bottom" />
         </div>
@@ -221,6 +239,13 @@ FAMILY: Sólo español, como autos y motos: el canonical es literal, sin prefijo
         </FeedControls>
       </template>
     </CarsSidebarLayout>
+    <DirectoryReviewDialogs
+      :review="review"
+      :model="model"
+      :offset="feed.offset"
+      :item-to="computerAvisoPath"
+      icon="mdi-laptop"
+    />
 
     <!-- ── Cómo leer estos datos ──────────────────────────────────────────── -->
     <section class="hub-section">
@@ -327,6 +352,7 @@ import {
   COMPUTER_NOTEBOOKS_PATH,
   COMPUTER_OPPORTUNITIES_PATH,
   COMPUTER_SORT_ITEMS,
+  computerAvisoPath,
   computerEmptyList,
   computerFilterChips,
   computerFiltered,
@@ -397,6 +423,16 @@ const feed = useInfiniteFeed<ComputerListResponse['items'][number]>({
   enabled: () => payload.value.items.length > 0,
   goToPage: changePage,
   anchorId: 'pc-resultados',
+})
+
+/*
+ * Vista rápida con modo repaso (docs/app/MODO_REPASO.md): la foto abre el aviso sin salir de la
+ * lista, con anterior y siguiente, Ocultar y Guardar.
+ */
+const { review, model } = useComputerReview({
+  all: () => feed.items,
+  total: () => payload.value.total,
+  resetOn: query,
 })
 
 const readAt = computed(() => computerLongDate(payload.value.coverage?.generatedAt || null))

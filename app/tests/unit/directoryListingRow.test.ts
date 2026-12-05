@@ -1,0 +1,62 @@
+// @vitest-environment jsdom
+import * as vue from 'vue'
+import { afterEach, describe, expect, it } from 'vitest'
+import { compileComponent, evaluateComponent } from './helpers/sfc'
+
+// Una fila de una lista corta de avisos (components/directory/ListingRow.vue): guardados y ocultos.
+// Lleva a la ficha propia del catálogo; un catálogo sin ficha (cortadoras) lleva al aviso original,
+// en otra pestaña y sin pasarle autoridad, como el título de su tarjeta.
+
+const ListingRow = evaluateComponent(
+  compileComponent('components/directory/ListingRow.vue', 'lr'),
+  {}
+)
+
+const nuxtLink = vue.defineComponent({
+  props: { to: { type: String, required: true } },
+  setup:
+    (props, { slots }) =>
+    () =>
+      vue.h('a', { href: props.to, 'data-nuxt-link': '' }, slots.default?.()),
+})
+
+let mounted: { app: vue.App; root: HTMLElement } | null = null
+afterEach(() => {
+  mounted?.app.unmount()
+  mounted?.root.remove()
+  mounted = null
+})
+
+function mountRow(props: Record<string, unknown>) {
+  const app = vue.createApp({
+    render: () => vue.h('ul', [vue.h(ListingRow, { title: 'Cortadora Gamma', ...props })]),
+  })
+  app.component('NuxtLink', nuxtLink)
+  app.component('VIcon', { render: () => vue.h('i') })
+  const root = document.createElement('div')
+  document.body.appendChild(root)
+  app.mount(root)
+  mounted = { app, root }
+  return root.querySelector('.listing-row__main') as HTMLElement
+}
+
+describe('DirectoryListingRow', () => {
+  it('con ficha, enlaza a la ficha por el router', () => {
+    const main = mountRow({ to: '/motos-usadas-uruguay/aviso/ml-1' })
+    expect(main.hasAttribute('data-nuxt-link')).toBe(true)
+    expect(main.getAttribute('href')).toBe('/motos-usadas-uruguay/aviso/ml-1')
+  })
+
+  it('sin ficha, abre el aviso original en otra pestaña y con nofollow', () => {
+    const main = mountRow({ href: 'https://articulo.mercadolibre.com.uy/MLU-9' })
+    expect(main.tagName).toBe('A')
+    expect(main.hasAttribute('data-nuxt-link')).toBe(false)
+    expect(main.getAttribute('href')).toBe('https://articulo.mercadolibre.com.uy/MLU-9')
+    expect(main.getAttribute('target')).toBe('_blank')
+    expect(main.getAttribute('rel')).toBe('nofollow noopener')
+  })
+
+  it('sin destino es texto, no un enlace', () => {
+    expect(mountRow({}).tagName).toBe('DIV')
+  })
+})

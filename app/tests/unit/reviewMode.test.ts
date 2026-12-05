@@ -51,29 +51,77 @@ describe('un gesto por zona', () => {
   })
 })
 
-describe('las dos páginas lo usan igual', () => {
-  const pages = {
-    alquileres: read('pages/alquileres-uruguay.vue'),
-    autos: read('pages/autos-usados-uruguay/index.vue'),
-  }
-  it.each(Object.entries(pages))(
-    '%s: lista sin ocultos, deshacer y ocultos a la vista',
-    (_, page) => {
-      expect(page).toContain('useListingReview')
-      // La lista sin ocultos, el total y el índice por clave son del composable, no de cada página.
-      expect(page).toContain(
-        'visible: visibleItems, total: quickTotal, index: quickIndex } = review'
-      )
-      expect(page).not.toContain('LISTING_HIDDEN_PREFIX')
-      expect(page).toContain(':last-action="review.lastAction.value"')
-      expect(page).toContain('<DirectoryHiddenNotice')
-      // Un aviso oculto deja su elemento: la ventana del scroll cuenta uno por aviso.
-      expect(page).toMatch(/v-if="hidden\.has\([a-z]+\.key\)" class="d-none"/)
-    }
-  )
-  it('cada vista rápida declara su directorio', () => {
+describe('alquileres, con su vista rápida propia', () => {
+  const page = read('pages/alquileres-uruguay.vue')
+  it('lista sin ocultos, deshacer y ocultos a la vista', () => {
+    expect(page).toContain('useListingReview')
+    // La lista sin ocultos, el total y el índice por clave son del composable, no de la página.
+    expect(page).toContain('visible: visibleItems, total: quickTotal, index: quickIndex } = review')
+    expect(page).not.toContain('LISTING_HIDDEN_PREFIX')
+    expect(page).toContain(':last-action="review.lastAction.value"')
+    expect(page).toContain('<DirectoryHiddenNotice')
+    // Un aviso oculto deja su elemento: la ventana del scroll cuenta uno por aviso.
+    expect(page).toMatch(/v-if="hidden\.has\([a-z]+\.key\)" class="d-none"/)
+  })
+  it('su vista rápida declara su directorio', () => {
     expect(read('components/rentals/QuickView.vue')).toContain('review="alquileres"')
-    expect(read('components/cars/QuickView.vue')).toContain('review="autos"')
+  })
+})
+
+describe('los demás catálogos, con las piezas comunes', () => {
+  // Cada catálogo pone su lista, su modelo de vista rápida y su tarjeta; lo demás (el aviso abierto,
+  // ocultar, guardar, volver a la tarjeta, la vista de cartas) es de useDirectoryReview y de
+  // DirectoryReviewQuickView, una sola vez.
+  const catalogs = {
+    autos: {
+      page: 'pages/autos-usados-uruguay/index.vue',
+      card: 'components/cars/ListingCard.vue',
+      quickView: 'components/cars/QuickView.vue',
+    },
+    ventas: {
+      page: 'components/property-sales/Directory.vue',
+      card: 'components/property-sales/ListingCard.vue',
+      quickView: 'components/property-sales/QuickView.vue',
+    },
+    motos: {
+      page: 'pages/motos-usadas-uruguay/index.vue',
+      card: 'components/motos/ListingCard.vue',
+      quickView: 'components/directory/ReviewDialogs.vue',
+    },
+    computadoras: {
+      page: 'pages/computadoras-usadas-uruguay/index.vue',
+      card: 'components/computadoras/ListingCard.vue',
+      quickView: 'components/directory/ReviewDialogs.vue',
+    },
+    'oportunidades de computadoras': {
+      page: 'pages/oportunidades-computadoras-usadas-uruguay.vue',
+      card: 'components/computadoras/ListingCard.vue',
+      quickView: 'components/directory/ReviewDialogs.vue',
+    },
+    cortadoras: {
+      page: 'pages/cortadoras-de-cesped-uruguay.vue',
+      card: 'components/cortacesped/ListingCard.vue',
+      quickView: 'components/directory/ReviewDialogs.vue',
+    },
+  }
+  it.each(Object.entries(catalogs))('%s: ocultos fuera de la lista y a la vista', (_, files) => {
+    const page = read(files.page)
+    expect(page).toMatch(/use(Directory|Computer)Review/)
+    expect(page).not.toContain('LISTING_HIDDEN_PREFIX')
+    expect(page).toContain('<DirectoryHiddenNotice')
+    expect(page).toMatch(/v-if="review\.hidden\.has\([a-zA-Z.]+\)" class="d-none"/)
+    expect(page).toMatch(/@quick-view="review\.open\([a-zA-Z.]+\)"/)
+    // Cuántos avisos hay antes del primero cargado lo sabe el scroll, no cada página.
+    expect(page).not.toContain('feedOffset')
+  })
+  it.each(Object.entries(catalogs))('%s: la foto abre la vista rápida', (_, files) => {
+    expect(read(files.card)).toContain("emit('quick-view')")
+  })
+  it.each(Object.entries(catalogs))('%s: la vista rápida es la común', (_, files) => {
+    expect(read(files.quickView)).toContain('DirectoryReviewQuickView')
+  })
+  it('la vista rápida común declara el directorio de cada catálogo (Ocultar, Guardar, cartas)', () => {
+    expect(read('components/directory/ReviewQuickView.vue')).toContain(':review="review.feed"')
   })
 })
 
@@ -82,7 +130,7 @@ describe('una pieza por cosa', () => {
   // misma fila: un arreglo en una sola parte.
   it.each([
     'components/rentals/SavedPanel.vue',
-    'components/cars/SavedPanel.vue',
+    'components/directory/SavedPanel.vue',
     'components/directory/HiddenNotice.vue',
   ])('%s usa DirectoryListingRow', file => {
     const source = read(file)

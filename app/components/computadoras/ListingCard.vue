@@ -5,11 +5,15 @@
     qué tiene adentro (procesador, placa, RAM, disco) y cuánto suman sus piezas.
   -->
   <article class="pc-card" :data-computer-slug="computer.slug">
-    <NuxtLink
+    <!-- Sin vista rápida, el título ya es el enlace a la ficha para el teclado: la foto no repite
+         la parada. Con ella, la foto abre otra cosa y tiene su lugar. -->
+    <DirectoryCardPhoto
       :to="localePath(computerAvisoPath(computer.slug))"
+      :title="computer.title"
+      :quick-view="quickView"
+      :tabindex="quickView ? undefined : -1"
       class="pc-card__photo"
-      :aria-label="computer.title"
-      tabindex="-1"
+      @quick-view="emit('quick-view')"
     >
       <img
         v-if="computer.image && !failed"
@@ -23,7 +27,7 @@
         @error="failed = true"
       />
       <span v-else class="pc-card__nophoto"><VIcon :icon="icon" size="40" /></span>
-    </NuxtLink>
+    </DirectoryCardPhoto>
     <div class="pc-card__body">
       <!-- Con oportunidad, el veredicto se calla: la línea de la oportunidad dice lo mismo con números. -->
       <div v-if="(verdict && !deal) || faults" class="pc-card__badges">
@@ -77,6 +81,7 @@
 <script setup lang="ts">
 import {
   COMPUTER_CONDITION_LABEL,
+  COMPUTER_KIND_ICON,
   COMPUTER_KIND_LABEL,
   COMPUTER_SOURCE_LABEL,
   computerAvisoPath,
@@ -86,30 +91,24 @@ import {
   computerPlace,
   computerPriceLine,
   computerSpecChips,
-  computerUsd,
-  computerValuationSummary,
+  computerValuationLines,
   computerVerdictLabel,
 } from '~/utils/computadoras'
-import type { ComputerPublicKind, ComputerPublicListing } from '~/utils/computadorasPublic'
+import type { ComputerPublicListing } from '~/utils/computadorasPublic'
 
-const props = defineProps<{ computer: ComputerPublicListing }>()
+const props = withDefaults(
+  defineProps<{
+    computer: ComputerPublicListing
+    /** La foto abre la vista rápida de la lista (docs/app/MODO_REPASO.md); sin ella, la ficha. */
+    quickView?: boolean
+  }>(),
+  { quickView: false }
+)
+const emit = defineEmits<{ 'quick-view': [] }>()
 const localePath = useLocalePath()
 const failed = ref(false)
 
-const ICONS: Record<ComputerPublicKind, string> = {
-  notebook: 'mdi-laptop',
-  desktop: 'mdi-desktop-tower-monitor',
-  'all-in-one': 'mdi-monitor',
-  'mini-pc': 'mdi-desktop-classic',
-  gpu: 'mdi-expansion-card',
-  cpu: 'mdi-cpu-64-bit',
-  ram: 'mdi-memory',
-  storage: 'mdi-harddisk',
-  motherboard: 'mdi-developer-board',
-  psu: 'mdi-power-plug-outline',
-  combo: 'mdi-developer-board',
-}
-const icon = computed(() => ICONS[props.computer.kind] ?? 'mdi-laptop')
+const icon = computed(() => COMPUTER_KIND_ICON[props.computer.kind] ?? 'mdi-laptop')
 const kindLine = computed(() =>
   [
     COMPUTER_KIND_LABEL[props.computer.kind] ?? props.computer.kind,
@@ -131,28 +130,7 @@ const place = computed(() => computerPlace(props.computer))
 const identity = computed(() => computerIdentityLine(props.computer))
 const deal = computed(() => computerOpportunityLine(props.computer.opportunity ?? null))
 
-/**
- * La valuación en la tarjeta. En una PC de escritorio, los dos totales sólo si existen enteros, y
- * si no, cuántas piezas tienen precio (`computerValuationSummary`: nunca una suma parcial). En una
- * notebook, una Mac o una pieza, la misma cosa nueva hoy, que es con lo que se la compara.
- */
-const valuationLines = computed(() => {
-  const valuation = props.computer.valuation
-  if (!valuation) return []
-  const lines: Array<{ text: string; note: boolean }> = []
-  if (props.computer.kind === 'desktop') {
-    const summary = computerValuationSummary(valuation)
-    if (summary.newTotal) lines.push({ text: summary.newTotal, note: false })
-    if (summary.usedTotal) lines.push({ text: summary.usedTotal, note: false })
-    if (summary.coverage) lines.push({ text: summary.coverage, note: true })
-  }
-  if (valuation.sameNew && valuation.sameNew.medianUsd > 0)
-    lines.push({
-      text: `La misma nueva hoy: ${computerUsd(valuation.sameNew.medianUsd)}`,
-      note: false,
-    })
-  return lines
-})
+const valuationLines = computed(() => computerValuationLines(props.computer))
 </script>
 
 <style scoped>
