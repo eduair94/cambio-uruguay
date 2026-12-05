@@ -18,6 +18,7 @@ const equiparRoute = read('server', 'api', 'equipar', 'productos.get.ts')
 const shared = read('server', 'utils', 'retailProductos.ts')
 const composable = read('composables', 'useEquiparProductosDirectorio.ts')
 const listingCard = read('components', 'equipar', 'ListingCard.vue')
+const quickViewModel = read('utils', 'equiparQuickView.ts')
 const directorio = read('components', 'equipar', 'Directorio.vue')
 const monopatinPage = read('pages', 'monopatines-electricos-uruguay', 'index.vue')
 const bicicletaPage = read('pages', 'bicicletas-electricas-uruguay', 'index.vue')
@@ -87,8 +88,10 @@ describe('la grilla compartida sin "mi lista"', () => {
   })
 
   it('un aviso de movilidad sin foto no cae en el ícono de equipar la casa', () => {
-    expect(listingCard).toContain('mdi-scooter-electric')
-    expect(listingCard).toContain('mdi-bicycle-electric')
+    // El ícono sin foto lo elige utils/equiparQuickView.ts, que comparten tarjeta y vista rápida.
+    expect(listingCard).toContain('equiparCategoryIcon(props.producto.category)')
+    expect(quickViewModel).toContain("'mdi-scooter-electric'")
+    expect(quickViewModel).toContain("'mdi-bicycle-electric'")
   })
 })
 

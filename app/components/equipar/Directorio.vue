@@ -55,25 +55,27 @@
               (+{{ data.suspect }} con precio dudoso, fuera de la lista)
             </span>
           </h2>
-          <!-- Lo guardado desde la vista rápida (modo repaso). En equipar es «Mi lista», que ya
-               tiene su página y su barra. -->
-          <DirectorySavedButton
-            v-if="hideList"
-            :count="review.savedCount.value"
-            class="ms-auto"
-            @click="review.setSavedOpen(true)"
-          />
-          <VSelect
-            v-if="!smAndDown"
-            :model-value="query.orden"
-            :items="sortItems"
-            label="Ordenar"
-            density="compact"
-            variant="outlined"
-            hide-details
-            class="eq-sort"
-            @update:model-value="value => emit('update', { ...query, orden: value, page: 1 })"
-          />
+          <!-- Guardados y orden juntos, a la derecha del título (y debajo cuando no entran). -->
+          <div class="d-flex align-center ga-2">
+            <!-- Lo guardado desde la vista rápida (modo repaso). En equipar es «Mi lista», que ya
+                 tiene su página y su barra. -->
+            <DirectorySavedButton
+              v-if="hideList"
+              :count="review.savedCount.value"
+              @click="review.setSavedOpen(true)"
+            />
+            <VSelect
+              v-if="!smAndDown"
+              :model-value="query.orden"
+              :items="sortItems"
+              label="Ordenar"
+              density="compact"
+              variant="outlined"
+              hide-details
+              class="eq-sort"
+              @update:model-value="value => emit('update', { ...query, orden: value, page: 1 })"
+            />
+          </div>
         </div>
 
         <slot name="before-results" />
