@@ -27,10 +27,7 @@ FAMILY: Sólo español, como autos, motos y computadoras: el canonical es litera
         cada aviso: motor, potencia y ancho de corte. Son precios
         <strong>pedidos en avisos</strong>, no precios de venta cerrados.
         <template v-if="payload.status === 'ok' && payload.total > 0">
-          Hoy hay {{ payload.total.toLocaleString('es-UY') }}
-          {{ payload.total === 1 ? 'aviso' : 'avisos' }} con estos filtros{{
-            readAt ? `, última lectura el ${readAt}` : ''
-          }}.
+          {{ leadCount }}
         </template>
       </p>
     </header>
@@ -420,6 +417,15 @@ function removeChip(key: string) {
   if (chip) update(cortacespedQueryWithout(query.value, chip.keys))
 }
 
+/** «Hoy hay N avisos», y «con estos filtros» sólo cuando hay alguno puesto. */
+const leadCount = computed(() => {
+  const total = payload.value.total
+  const noun = total === 1 ? 'aviso' : 'avisos'
+  const filtered = chips.value.length ? ' con estos filtros' : ''
+  const read = readAt.value ? `, última lectura el ${readAt.value}` : ''
+  return `Hoy hay ${total.toLocaleString('es-UY')} ${noun}${filtered}${read}.`
+})
+
 const sourcesLine = computed(() => cortacespedSourcesLine(payload.value.coverage))
 
 const SORT_NOTES: Partial<Record<CortacespedSort, string>> = {
@@ -620,7 +626,8 @@ useHead(() => ({
    precio del sitio. Botones de verdad (filtran la lista), no tarjetas con enlace. */
 .cc-tiles {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
+  /* Dos por fila desde 320 px: una por fila apilaba siete tarjetas antes de la lista. */
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 140px), 1fr));
   gap: 8px;
 }
 /* Un VBtn por tarjeta (filtra la lista): el contenido en columna y alineado a la izquierda, y el
