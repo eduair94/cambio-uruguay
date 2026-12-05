@@ -686,7 +686,7 @@ useHead(() => ({
 }
 /* In the light theme this card keeps the quiet panel border. */
 .v-theme--light .warn-card {
-  border-color: var(--cu-panel-line);
+  border-color: var(--cu-panel-stroke);
 }
 .verdict-card.is-ok {
   border-color: rgba(var(--v-theme-success), 0.55);

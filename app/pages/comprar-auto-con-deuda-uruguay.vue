@@ -645,7 +645,7 @@ useHead(() => ({
 /* In the light theme these cards keep the quiet panel border. */
 .v-theme--light .highlight-card,
 .v-theme--light .warn-card {
-  border-color: var(--cu-panel-line);
+  border-color: var(--cu-panel-stroke);
 }
 
 .cardebt-stage,

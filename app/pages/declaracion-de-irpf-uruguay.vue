@@ -977,7 +977,7 @@ useHead(() => ({
 }
 .v-theme--light .ok-card,
 .v-theme--light .highlight-card {
-  border-color: var(--cu-panel-line);
+  border-color: var(--cu-panel-stroke);
 }
 
 .dates-grid {

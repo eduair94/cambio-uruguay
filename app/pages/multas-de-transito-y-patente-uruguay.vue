@@ -693,7 +693,7 @@ useHead(() => ({
 .v-theme--light .trap-card,
 .v-theme--light .highlight-card,
 .v-theme--light .warn-card {
-  border-color: var(--cu-panel-line);
+  border-color: var(--cu-panel-stroke);
 }
 .presc-n {
   font-size: 1.5rem;

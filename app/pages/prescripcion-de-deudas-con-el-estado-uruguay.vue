@@ -266,7 +266,7 @@ useHead(() => ({
 /* In the light theme these cards keep the quiet panel border. */
 .v-theme--light .warn-card,
 .v-theme--light .trap-card {
-  border-color: var(--cu-panel-line);
+  border-color: var(--cu-panel-stroke);
 }
 
 .regime-h {

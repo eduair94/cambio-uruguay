@@ -343,7 +343,7 @@ useHead(() => ({
 /* In the light theme these two have always shown the plain panel line, not their accent. */
 .v-theme--light .myth-card,
 .v-theme--light .highlight-card {
-  border-color: var(--cu-panel-line);
+  border-color: var(--cu-panel-stroke);
 }
 
 .rates {

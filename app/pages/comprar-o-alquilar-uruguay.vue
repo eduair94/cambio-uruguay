@@ -462,7 +462,7 @@ useHead(() => ({
 }
 /* El tema claro conserva la línea neutra (la regla de tema le ganaba al color). */
 .v-theme--light .verdict-card {
-  border-color: var(--cu-panel-line);
+  border-color: var(--cu-panel-stroke);
 }
 .verdict-card {
   border-color: rgba(var(--v-theme-primary), 0.45);

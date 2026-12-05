@@ -60,6 +60,33 @@ describe('primitives.css', () => {
   })
 })
 
+describe('tokens.css', () => {
+  // A token is unlayered and declared on every theme element, so a page or a global sheet that
+  // reuses its NAME for a local custom property loses silently: `--cu-panel-line` of
+  // collapsibles.css took the panel token's colour on every accordion of the site (2026-12-05).
+  it('owns its names: no other stylesheet declares a token', async () => {
+    const tokens = new Set<string>()
+    postcss.parse(read('assets/css/tokens.css')).walkDecls(decl => {
+      if (decl.prop.startsWith('--')) tokens.add(decl.prop)
+    })
+    expect(tokens.size).toBeGreaterThan(10)
+
+    const { glob } = await import('glob')
+    const files = await glob('{assets,components,pages,layouts}/**/*.{css,scss,vue}', {
+      cwd: appRoot,
+      ignore: ['assets/css/tokens.css'],
+    })
+    const clashes: string[] = []
+    for (const file of files) {
+      const source = read(file)
+      for (const token of tokens) {
+        if (new RegExp(`${token}\\s*:`).test(source)) clashes.push(`${file}: ${token}`)
+      }
+    }
+    expect(clashes).toEqual([])
+  })
+})
+
 describe('global stylesheet order', () => {
   const config = read('nuxt.config.ts')
   const at = (path: string) => config.indexOf(`'~/assets/${path}'`)

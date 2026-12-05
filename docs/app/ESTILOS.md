@@ -28,7 +28,7 @@ Antes de escribir una regla, en este orden:
 | `--cu-font-label/meta/list/secondary/body/lead/title/stat` | .75 / .8 / .875 / .95 / 1 / 1.075 / 1.25 / 1.5 rem | la escala de DESIGN.md                                             |
 | `--cu-measure`                                             | 72ch                                               | ancho de lectura                                                   |
 | `--cu-ink-soft`                                            | blanco .82 / negro .76                             | texto de entrada atenuado                                          |
-| `--cu-panel-bg`, `--cu-panel-line`                         | blanco .03/.08 · negro .02/.08                     | panel tranquilo                                                    |
+| `--cu-panel-fill`, `--cu-panel-stroke`                         | blanco .03/.08 · negro .02/.08                     | panel tranquilo                                                    |
 | `--cu-primary-ink` (en `critical.css`)                     | azul de acción como TEXTO                          | letras azules                                                      |
 
 Los tokens de color cambian solos con el tema: **no se escribe una regla espejo

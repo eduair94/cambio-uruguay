@@ -286,6 +286,6 @@ useHead({
 /* In the light theme the hover accent has never shown: the plain panel line wins. */
 .v-theme--light .hub-resource-card,
 .v-theme--light .hub-guide-card {
-  border-color: var(--cu-panel-line);
+  border-color: var(--cu-panel-stroke);
 }
 </style>

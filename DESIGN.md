@@ -736,7 +736,7 @@ slot machine.
 
 How this system is written down in code lives in `docs/app/ESTILOS.md`: values are tokens in
 `app/assets/css/tokens.css` (`--cu-radius-*`, `--cu-space-*`, `--cu-font-*`, and the theme-aware
-`--cu-ink-soft`, `--cu-panel-bg`, `--cu-panel-line`), and every piece the pages used to copy is one
+`--cu-ink-soft`, `--cu-panel-fill`, `--cu-panel-stroke`), and every piece the pages used to copy is one
 class in `app/assets/css/primitives.css` (`cu-panel`, `cu-lead`, `cu-callout`, `cu-eyebrow`…).
 
 ### Named Rules

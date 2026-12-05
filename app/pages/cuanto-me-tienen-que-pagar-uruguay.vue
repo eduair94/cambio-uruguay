@@ -250,7 +250,7 @@ useHead(() => ({
   border-color: rgba(var(--v-theme-warning), 0.5);
 }
 .v-theme--light .myth-card {
-  border-color: var(--cu-panel-line);
+  border-color: var(--cu-panel-stroke);
 }
 
 .layer-n {

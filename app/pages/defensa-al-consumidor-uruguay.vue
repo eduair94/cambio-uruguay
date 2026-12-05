@@ -405,7 +405,7 @@ useHead(() => ({
 .v-theme--light .lever-card,
 .v-theme--light .warn-card,
 .v-theme--light .highlight-card {
-  border-color: var(--cu-panel-line);
+  border-color: var(--cu-panel-stroke);
 }
 
 .tramite-table :deep(td) {

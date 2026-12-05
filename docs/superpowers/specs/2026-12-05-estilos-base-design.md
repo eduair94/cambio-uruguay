@@ -52,7 +52,7 @@ un solo lugar y no pueda volver a copiar la pieza sin que la CI lo diga.
 - `tokens.css` (primero en `nuxt.config` `css`): `:root` con `--cu-radius-*`, `--cu-space-*`,
   `--cu-font-*` (la escala de DESIGN.md) y `--cu-measure`; y bajo `.v-theme--dark` /
   `.v-theme--light` las tintas y superficies por tema (`--cu-ink-lead`, `--cu-panel-bg`,
-  `--cu-panel-line`…). Un token por rol, nunca por página.
+  `--cu-panel-stroke`…). Un token por rol, nunca por página.
 - `primitives.css`: SIN capa, una clase por selector (especificidad 0,1,0), para que se comporten
   como el CSS con alcance que reemplazan y para que la regla propia de una página (0,2,0) siga
   ganando cuando la página se aparta.

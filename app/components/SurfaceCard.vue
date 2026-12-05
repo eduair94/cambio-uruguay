@@ -54,7 +54,7 @@ withDefaults(
 }
 /* El tema claro conserva la línea neutra (la regla de tema le ganaba al acento). */
 .v-theme--light .surface-card--accent {
-  border-color: var(--cu-panel-line);
+  border-color: var(--cu-panel-stroke);
 }
 .surface-card--accent {
   border-color: rgba(var(--v-theme-primary), 0.45);

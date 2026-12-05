@@ -928,7 +928,7 @@ useHead(() => ({
 }
 /* In the light theme the verdict has always shown the plain panel line, not its accent. */
 .v-theme--light .verdict-card {
-  border-color: var(--cu-panel-line);
+  border-color: var(--cu-panel-stroke);
 }
 
 .big-n {

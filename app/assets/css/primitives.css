@@ -15,8 +15,8 @@
 
 /* A quiet bordered panel: the box behind a form, a result, a group of facts. */
 .cu-panel {
-  background: var(--cu-panel-bg);
-  border: 1px solid var(--cu-panel-line);
+  background: var(--cu-panel-fill);
+  border: 1px solid var(--cu-panel-stroke);
   border-radius: var(--cu-radius-md);
 }
 

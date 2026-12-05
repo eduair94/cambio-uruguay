@@ -35,7 +35,7 @@ const DETECTORS = {
   /** The quiet panel written out instead of `.cu-panel`. */
   copiedPanel: (_rule: Rule, d: Map<string, string>) =>
     d.get('background') === 'rgba(255, 255, 255, 0.03)' && d.get('border-radius') === '12px',
-  /** Its light-theme mirror: `--cu-panel-bg` already changes with the theme. */
+  /** Its light-theme mirror: `--cu-panel-fill` already changes with the theme. */
   mirrorPanel: (rule: Rule, d: Map<string, string>) =>
     isLight(rule) && d.get('background') === 'rgba(0, 0, 0, 0.02)',
   /** The blue box written out instead of `.cu-callout`. */

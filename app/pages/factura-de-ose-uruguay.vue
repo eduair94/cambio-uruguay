@@ -359,7 +359,7 @@ useHead(() => ({
   border-color: rgba(var(--v-theme-warning), 0.45);
 }
 .v-theme--light .warn-card {
-  border-color: var(--cu-panel-line);
+  border-color: var(--cu-panel-stroke);
 }
 
 .floor-grid {
