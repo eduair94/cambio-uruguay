@@ -3,12 +3,14 @@ import { createI18n } from 'vue-i18n'
 import { readerFollowUpMessages } from '../../i18n/locales/readerFollowUp'
 import { engagementAccountMessages } from '../../i18n/locales/engagementAccount'
 import { externalNavigationMessages } from '../../i18n/locales/externalNavigation'
+import { listingReviewMessages } from '../../i18n/locales/listingReview'
 
 describe('engagement translations', () => {
   for (const [section, messages] of Object.entries({
     readerFollowUp: readerFollowUpMessages,
     engagementAccount: engagementAccountMessages,
     externalNavigation: externalNavigationMessages,
+    listingReview: listingReviewMessages,
   })) {
     it(`${section} has matching, renderable keys in Spanish, English and Portuguese`, () => {
       const expectedKeys = Object.keys(messages.es).sort()

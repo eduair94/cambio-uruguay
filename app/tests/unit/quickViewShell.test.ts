@@ -58,7 +58,11 @@ describe('la vista rápida de alquileres se carga aparte', () => {
   it('guarda qué aviso está abierto por su clave, y lo cierra si sale de la lista', () => {
     expect(page).toContain('const quickKey = ref<string | null>(null)')
     expect(page).not.toMatch(/const quickIndex = ref</)
-    expect(page).toMatch(/!items\.some\(property => property\.key === quickKey\.value\)/)
+    // El índice por clave y el cierre viven en el composable del modo repaso, que comparte autos.
+    expect(page).toContain('current: quickKey,')
+    expect(read('composables/useListingReview.ts')).toContain(
+      'if (current.value !== null && !isVisible(current.value)) current.value = null'
+    )
   })
 
   // Un módulo que importan la página (de forma estática) y un chunk suyo que se carga después, y

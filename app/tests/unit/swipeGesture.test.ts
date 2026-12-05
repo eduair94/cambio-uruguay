@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest'
-import { SWIPE_COMMIT_PX, swipeAxis, swipeOutcome } from '../../utils/swipeGesture'
+import {
+  SWIPE_CARD_COMMIT_PX,
+  SWIPE_COMMIT_PX,
+  swipeAxis,
+  swipeOutcome,
+} from '../../utils/swipeGesture'
 
 // Deslizar el texto de la vista rápida pasa de aviso y arrastrar la carta guarda u oculta
 // (docs/app/MODO_REPASO.md). Lo que no puede pasar: que un scroll vertical cambie de aviso.
@@ -31,7 +36,7 @@ describe('cuándo cuenta', () => {
     expect(swipeOutcome(20, 10)).toBe(0)
   })
   it('la carta pide su propia distancia', () => {
-    expect(swipeOutcome(100, 600, 110)).toBe(0)
-    expect(swipeOutcome(115, 600, 110)).toBe(1)
+    expect(swipeOutcome(SWIPE_CARD_COMMIT_PX - 10, 600, SWIPE_CARD_COMMIT_PX)).toBe(0)
+    expect(swipeOutcome(SWIPE_CARD_COMMIT_PX + 5, 600, SWIPE_CARD_COMMIT_PX)).toBe(1)
   })
 })

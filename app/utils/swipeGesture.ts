@@ -12,6 +12,8 @@
 
 export const SWIPE_LOCK_PX = 10
 export const SWIPE_COMMIT_PX = 80
+/** La carta pide más: soltarla guarda u oculta, y un arrastre a medias no tiene que decidir. */
+export const SWIPE_CARD_COMMIT_PX = 110
 export const SWIPE_FLICK_SPEED = 0.6
 export const SWIPE_FLICK_MIN_PX = 30
 

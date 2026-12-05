@@ -30,34 +30,27 @@
         :close-label="t('close')"
         @close="open = false"
       />
-      <VCardText class="hidden-notice__body">
-        <p class="hidden-notice__lead">{{ t('lead') }}</p>
+      <VCardText>
+        <p class="text-body-2 text-medium-emphasis mb-3">{{ t('lead') }}</p>
         <ul class="hidden-notice__list">
-          <li v-for="item in items" :key="item.key" class="hidden-notice__row">
-            <img
-              v-if="item.picture"
-              :src="item.picture"
-              alt=""
-              loading="lazy"
-              referrerpolicy="no-referrer"
-              class="hidden-notice__photo"
-            />
-            <span v-else class="hidden-notice__photo" aria-hidden="true" />
-            <span class="hidden-notice__text">
-              <span class="hidden-notice__title">{{ item.title }}</span>
-              <span class="hidden-notice__meta">{{
-                [item.price, item.meta].filter(Boolean).join(' · ')
-              }}</span>
-            </span>
-            <VBtn
-              variant="text"
-              size="small"
-              color="link"
-              :aria-label="t('showOne', { title: item.title })"
-              @click="emit('restore', item.key)"
-              >{{ t('show') }}</VBtn
-            >
-          </li>
+          <DirectoryListingRow
+            v-for="item in items"
+            :key="item.key"
+            :picture="item.picture"
+            :price="item.price"
+            :meta="item.meta"
+            :title="item.title"
+          >
+            <template #end>
+              <VBtn
+                variant="text"
+                color="link"
+                :aria-label="t('showOne', { title: item.title })"
+                @click="emit('restore', item.key)"
+                >{{ t('show') }}</VBtn
+              >
+            </template>
+          </DirectoryListingRow>
         </ul>
       </VCardText>
       <VCardActions class="cu-actions">
@@ -136,49 +129,9 @@ const { t } = useI18n({
   font-size: 0.875rem;
   color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
 }
-.hidden-notice__lead {
-  margin: 0 0 12px;
-  font-size: 0.875rem;
-  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
-}
 .hidden-notice__list {
   margin: 0;
   padding: 0;
   list-style: none;
-}
-.hidden-notice__row {
-  display: grid;
-  grid-template-columns: 64px minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 12px;
-  padding: 8px 0;
-  border-bottom: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
-}
-.hidden-notice__row:last-child {
-  border-bottom: 0;
-}
-.hidden-notice__photo {
-  width: 64px;
-  height: 48px;
-  border-radius: 4px;
-  object-fit: cover;
-  background: rgba(var(--v-theme-on-surface), 0.08);
-}
-.hidden-notice__text {
-  display: grid;
-  gap: 2px;
-  min-width: 0;
-}
-.hidden-notice__title {
-  font-size: 0.875rem;
-  font-weight: 600;
-  line-height: 1.3;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.hidden-notice__meta {
-  font-size: 0.8125rem;
-  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
 }
 </style>

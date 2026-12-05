@@ -405,6 +405,10 @@ for (const size of sizes) {
       // El siguiente pasa a ser el primero de una lista de cinco.
       await expect(title(page)).toHaveText('Apartamento luminoso de prueba 2')
       await expect(position(page)).toHaveText('Aviso 1 de 5')
+      // El aviso dice qué pasó, traducido (no su clave).
+      await expect(
+        page.getByText('Aviso oculto. No vuelve a aparecer en esta lista.')
+      ).toBeVisible()
       await page.getByTestId('review-undo').click()
       await expect(title(page)).toHaveText('Apartamento luminoso de prueba 1')
       await expect(position(page)).toHaveText('Aviso 1 de 6')

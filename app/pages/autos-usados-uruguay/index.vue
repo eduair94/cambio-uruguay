@@ -363,13 +363,7 @@ import {
 import { carInsuranceFuelClaim, type CarCostPreference } from '~/utils/carOwnership'
 import type { PublicCarListing } from '~/utils/carsPublic'
 import { trackFilterChanges } from '~/utils/directoryFilterTracking'
-import {
-  LISTING_HIDDEN_LIMITS,
-  LISTING_HIDDEN_PREFIX,
-  LISTING_SAVED_LIMITS,
-  LISTING_SAVED_PREFIX,
-  reviewTotal,
-} from '~/utils/listingMarks'
+import { LISTING_SAVED_LIMITS, LISTING_SAVED_PREFIX } from '~/utils/listingMarks'
 
 // Directorio: filtros + grilla con el ancho del marco (layouts/default.vue, `.container_custom--wide`).
 definePageMeta({ wide: true })
@@ -529,40 +523,43 @@ watch(
  * (docs/app/MODO_REPASO.md) ocultar un aviso achica la lista, y la misma posición pasaría a ser
  * otro aviso sin avisar.
  */
-const hidden = useListingMarks(LISTING_HIDDEN_PREFIX + 'autos', LISTING_HIDDEN_LIMITS)
 const carSaved = useListingMarks(LISTING_SAVED_PREFIX + 'autos', LISTING_SAVED_LIMITS)
 const showSaved = ref(false)
-const visibleItems = computed(() => feed.items.filter(car => !hidden.has(car.key)))
-/** «Auto 3 de N» sin los ocultos que ya se cargaron (los de más adelante no se conocen). */
-const quickTotal = computed(() =>
-  reviewTotal(data.value?.total, feed.items.length, visibleItems.value.length)
-)
 const quickKey = ref<string | null>(null)
-const quickIndex = computed<number | null>({
-  get: () => {
-    if (quickKey.value === null) return null
-    const index = visibleItems.value.findIndex(car => car.key === quickKey.value)
-    return index < 0 ? null : index
-  },
-  set: index => {
-    quickKey.value = index === null ? null : (visibleItems.value[index]?.key ?? null)
+const review = useListingReview<PublicCarListing>({
+  feed: 'autos',
+  all: () => feed.items,
+  total: () => data.value?.total,
+  keyOf: car => car.key,
+  current: quickKey,
+  snapshot: carSnapshot,
+  isSaved: carSaved.has,
+  setSaved: (car, value) => {
+    if (value) carSaved.add(carSnapshot(car))
+    else carSaved.remove(car.key)
+    return true
   },
 })
+const { hidden, visible: visibleItems, total: quickTotal, index: quickIndex } = review
+function carSnapshot(car: PublicCarListing) {
+  return {
+    key: car.key,
+    title: car.title,
+    price: formatCarPrice(car),
+    picture: car.picture || null,
+    meta: [String(car.year), formatCarKm(car.km)].filter(Boolean).join(' · '),
+  }
+}
 const quickViewUsed = ref(false)
 const feedOffset = computed(
   () => ((feed.active ? feed.windowStart : query.value.page) - 1) * (data.value?.perPage ?? 24)
 )
 function openQuickView(key: string) {
-  if (!visibleItems.value.some(car => car.key === key)) return
+  if (!review.isVisible(key)) return
   quickViewUsed.value = true
   quickKey.value = key
   track('quick_view', { feed: 'autos' })
 }
-// El aviso abierto salió de la lista: se cierra, en vez de mostrar el que quedó en su lugar.
-watch(visibleItems, items => {
-  if (quickKey.value !== null && !items.some(car => car.key === quickKey.value))
-    quickKey.value = null
-})
 // Al cerrar, la lista queda parada en el último aviso que se miró, no en el primero.
 watch(quickKey, (next, key) => {
   if (next !== null || !key) return
@@ -577,29 +574,6 @@ watch(query, () => {
   quickKey.value = null
 })
 
-const review = useListingReview<PublicCarListing>({
-  feed: 'autos',
-  items: () => visibleItems.value,
-  keyOf: car => car.key,
-  current: quickKey,
-  hidden,
-  snapshot: carSnapshot,
-  isSaved: carSaved.has,
-  setSaved: (car, value) => {
-    if (value) carSaved.add(carSnapshot(car))
-    else carSaved.remove(car.key)
-    return true
-  },
-})
-function carSnapshot(car: PublicCarListing) {
-  return {
-    key: car.key,
-    title: car.title,
-    price: formatCarPrice(car),
-    picture: car.picture || null,
-    meta: [String(car.year), formatCarKm(car.km)].filter(Boolean).join(' · '),
-  }
-}
 /** Desde la vista rápida: se cierra y se abre la lista de guardados, con su comparación. */
 function showSavedFromQuickView() {
   quickKey.value = null

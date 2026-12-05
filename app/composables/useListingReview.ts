@@ -1,23 +1,30 @@
-import type { ListingMark } from '~/utils/listingMarks'
+import {
+  LISTING_HIDDEN_LIMITS,
+  LISTING_HIDDEN_PREFIX,
+  reviewTotal,
+  type ListingMark,
+} from '~/utils/listingMarks'
 
 /**
- * Lo que hace la lista cuando alguien repasa avisos en la vista rápida (docs/app/MODO_REPASO.md):
- * ocultar un aviso, guardarlo desde la vista de cartas, deshacer lo último y saber cuándo se
- * terminó lo cargado. La vista rápida sólo avisa (components/directory/QuickView.vue); cada página
- * pone su lista, sus guardados y su lista de ocultos.
+ * El modo repaso de un directorio (docs/app/MODO_REPASO.md): la lista sin los avisos ocultos, el
+ * aviso abierto en la vista rápida, y lo que se hace con él —ocultarlo, guardarlo desde las
+ * cartas, deshacer lo último—. La vista rápida sólo avisa (components/directory/QuickView.vue);
+ * la página pone su lista y sus guardados.
  *
- * El aviso abierto se sigue por su CLAVE, como ya hacía alquileres: al ocultar uno, la lista se
- * achica y la misma posición pasaría a ser otro aviso sin avisar.
+ * El aviso abierto se sigue por su CLAVE y no por su posición: al ocultar uno la lista se achica,
+ * y lo mismo pasa con un reporte o con la ventana del scroll; la misma posición pasaría a ser
+ * otro aviso sin avisar.
  */
 export interface ListingReviewOptions<T> {
-  /** El directorio, para medir: 'alquileres', 'autos'. */
+  /** El directorio: nombra su lista de ocultos y sus eventos ('alquileres', 'autos'). */
   feed: string
-  /** La lista que se ve, ya sin los ocultos. */
-  items: () => readonly T[]
+  /** Lo cargado, con los ocultos. */
+  all: () => readonly T[]
+  /** El total del servidor, para «Aviso 3 de N». */
+  total: () => number | null | undefined
   keyOf: (item: T) => string
   /** La clave del aviso abierto en la vista rápida; null cerrada. */
   current: Ref<string | null>
-  hidden: ReturnType<typeof useListingMarks>
   snapshot: (item: T) => Omit<ListingMark, 'at'>
   isSaved: (key: string) => boolean
   /** false si no se pudo (el tope de guardados): la página ya le explicó por qué. */
@@ -25,16 +32,36 @@ export interface ListingReviewOptions<T> {
 }
 
 export function useListingReview<T>(options: ListingReviewOptions<T>) {
-  const { current } = options
+  const { current, keyOf } = options
   const track = useTrack()
   const undo = useUndo()
-  const { t } = useI18n({
-    useScope: 'local',
-    messages: {
-      es: { hidden: 'Aviso oculto. No vuelve a aparecer en esta lista.' },
-      en: { hidden: 'Listing hidden. It will not show up in this list again.' },
-      pt: { hidden: 'Anúncio oculto. Não volta a aparecer nesta lista.' },
+  // Global (i18n/locales/listingReview.ts): la página ya tiene su `useI18n` local, y un segundo
+  // en el mismo componente se ignora.
+  const { t } = useI18n({ useScope: 'global' })
+
+  const hidden = useListingMarks(LISTING_HIDDEN_PREFIX + options.feed, LISTING_HIDDEN_LIMITS)
+  /** La lista que se ve y que recorre la vista rápida. */
+  const visible = computed(() => options.all().filter(item => !hidden.has(keyOf(item))))
+  /** Los ocultos de más adelante no se conocen hasta cargarlos: se restan los cargados. */
+  const total = computed(() =>
+    reviewTotal(options.total(), options.all().length, visible.value.length)
+  )
+  /** La posición del aviso abierto, para `v-model:index` de la vista rápida. */
+  const index = computed<number | null>({
+    get: () => {
+      if (current.value === null) return null
+      const found = visible.value.findIndex(item => keyOf(item) === current.value)
+      return found < 0 ? null : found
     },
+    set: value => {
+      const item = value === null ? undefined : visible.value[value]
+      current.value = item ? keyOf(item) : null
+    },
+  })
+  const isVisible = (key: string) => visible.value.some(item => keyOf(item) === key)
+  // El aviso abierto salió de la lista: se cierra, en vez de mostrar el que quedó en su lugar.
+  watch(visible, () => {
+    if (current.value !== null && !isVisible(current.value)) current.value = null
   })
 
   /** Se repasó hasta el último aviso cargado: la vista rápida muestra cómo seguir. */
@@ -48,48 +75,52 @@ export function useListingReview<T>(options: ListingReviewOptions<T>) {
 
   const find = (key: string | null) => {
     if (key === null) return null
-    const list = options.items()
-    const index = list.findIndex(item => options.keyOf(item) === key)
-    return index < 0 ? null : { list, index, item: list[index]! }
+    const list = visible.value
+    const position = list.findIndex(item => keyOf(item) === key)
+    return position < 0 ? null : { list, index: position, item: list[position]! }
   }
 
   /** Después de decidir sobre un aviso: el siguiente, o el final si era el último. */
   function advance(from: { list: readonly T[]; index: number }, removed: boolean) {
     const next = from.list[from.index + 1]
     if (next) {
-      current.value = options.keyOf(next)
+      current.value = keyOf(next)
       return
     }
     const previous = from.list[from.index - 1]
     // El último: queda dibujado el anterior (o el mismo, si sigue en la lista) con el final arriba.
-    if (removed) current.value = previous ? options.keyOf(previous) : null
+    if (removed) current.value = previous ? keyOf(previous) : null
     if (current.value !== null) ended.value = true
+  }
+
+  /** Lo que se hizo sobre `key` se puede deshacer, y deshacerlo vuelve a ese aviso. */
+  function remember(kind: 'hide' | 'save', key: string, undoStep: () => void) {
+    const revert = () => {
+      undoStep()
+      // Con la vista rápida abierta vuelve a ese aviso; cerrada, el aviso sólo vuelve a la lista.
+      if (current.value !== null) current.value = key
+      if (last.value?.revert === revert) last.value = null
+    }
+    last.value = { kind, revert }
+    return revert
   }
 
   function hide() {
     const found = find(current.value)
     if (!found) return
-    const key = options.keyOf(found.item)
-    const before = [...options.hidden.items.value]
-    options.hidden.add(options.snapshot(found.item))
+    const before = [...hidden.items.value]
+    hidden.add(options.snapshot(found.item))
     track('review_hide', { feed: options.feed })
-    const revert = () => {
-      options.hidden.restore(before)
-      // Con la vista rápida abierta vuelve a ese aviso; cerrada, el aviso sólo vuelve a la lista.
-      if (current.value !== null) current.value = key
-      if (last.value?.revert === revert) last.value = null
-    }
-    last.value = { kind: 'hide', revert }
-    undo.offer({ text: t('hidden'), undo: revert })
+    const revert = remember('hide', keyOf(found.item), () => hidden.restore(before))
+    undo.offer({ text: t('listingReview.hidden'), undo: revert })
     advance(found, true)
   }
 
-  /** `advance`: desde la vista de cartas guarda (sin sacar) y pasa al siguiente. */
+  /** `advanceAfter`: desde las cartas guarda (nunca saca) y pasa al siguiente. */
   function save(advanceAfter: boolean) {
     const found = find(current.value)
     if (!found) return
-    const key = options.keyOf(found.item)
-    const was = options.isSaved(key)
+    const was = options.isSaved(keyOf(found.item))
     if (!advanceAfter) {
       if (!options.setSaved(found.item, !was)) return
       track('review_save', { feed: options.feed, layout: 'detail', saved: !was })
@@ -97,13 +128,9 @@ export function useListingReview<T>(options: ListingReviewOptions<T>) {
     }
     if (!was && !options.setSaved(found.item, true)) return
     track('review_save', { feed: options.feed, layout: 'cards', saved: true })
-    const revert = () => {
+    remember('save', keyOf(found.item), () => {
       if (!was) options.setSaved(found.item, false)
-      // Con la vista rápida abierta vuelve a ese aviso; cerrada, el aviso sólo vuelve a la lista.
-      if (current.value !== null) current.value = key
-      if (last.value?.revert === revert) last.value = null
-    }
-    last.value = { kind: 'save', revert }
+    })
     advance(found, false)
   }
 
@@ -117,5 +144,17 @@ export function useListingReview<T>(options: ListingReviewOptions<T>) {
     track('review_undo', { feed: options.feed, kind: step.kind })
   }
 
-  return { ended: readonly(ended), canUndo, hide, save, undoLast, undo }
+  return {
+    hidden,
+    visible,
+    total,
+    index,
+    isVisible,
+    ended: readonly(ended),
+    canUndo,
+    hide,
+    save,
+    undoLast,
+    undo,
+  }
 }

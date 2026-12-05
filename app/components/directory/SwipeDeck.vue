@@ -120,6 +120,8 @@
 
 <script setup lang="ts">
 import type { QuickViewFact } from '~/utils/directoryQuickView'
+import { motionReduced } from '~/utils/motionPresets'
+import { SWIPE_CARD_COMMIT_PX } from '~/utils/swipeGesture'
 
 const props = withDefaults(
   defineProps<{
@@ -228,9 +230,6 @@ const factLine = computed(() =>
 const cardEl = ref<HTMLElement | null>(null)
 const offset = ref(0)
 const settling = ref(false)
-const reduced = () =>
-  import.meta.client && window.matchMedia('(prefers-reduced-motion: reduce)').matches
-const COMMIT_PX = 110
 usePointerSwipe(cardEl, {
   onMove: dx => {
     settling.value = false
@@ -252,10 +251,10 @@ usePointerSwipe(cardEl, {
     else if (x > 2 / 3 && photo.value < props.pictures.length - 1) photo.value++
     else if (x >= 1 / 3 && x <= 2 / 3) emit('details')
   },
-  commitPx: () => COMMIT_PX,
+  commitPx: () => SWIPE_CARD_COMMIT_PX,
 })
 /** -1 a 1: cuánto falta para que soltar cuente; el sello se va encendiendo con eso. */
-const stamp = computed(() => Math.max(-1, Math.min(1, offset.value / COMMIT_PX)))
+const stamp = computed(() => Math.max(-1, Math.min(1, offset.value / SWIPE_CARD_COMMIT_PX)))
 const cardStyle = computed(() =>
   offset.value
     ? { transform: `translateX(${offset.value}px) rotate(${offset.value / 22}deg)` }
@@ -265,7 +264,7 @@ const cardStyle = computed(() =>
 /** La carta sale de pantalla hacia ese lado y recién ahí se avisa (guardar u ocultar). */
 function fling(direction: -1 | 1) {
   const act = () => emit(direction > 0 ? 'save' : 'hide')
-  if (reduced() || !cardEl.value) {
+  if (motionReduced() || !cardEl.value) {
     act()
     return
   }

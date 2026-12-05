@@ -60,7 +60,11 @@ describe('las dos páginas lo usan igual', () => {
     '%s: lista sin ocultos, deshacer y ocultos a la vista',
     (_, page) => {
       expect(page).toContain('useListingReview')
-      expect(page).toContain('const visibleItems = computed(')
+      // La lista sin ocultos, el total y el índice por clave son del composable, no de cada página.
+      expect(page).toContain(
+        'visible: visibleItems, total: quickTotal, index: quickIndex } = review'
+      )
+      expect(page).not.toContain('LISTING_HIDDEN_PREFIX')
       expect(page).toContain('<UndoSnackbar :undo="review.undo"')
       expect(page).toContain('<DirectoryHiddenNotice')
       // Un aviso oculto deja su elemento: la ventana del scroll cuenta uno por aviso.
@@ -70,5 +74,27 @@ describe('las dos páginas lo usan igual', () => {
   it('cada vista rápida declara su directorio', () => {
     expect(read('components/rentals/QuickView.vue')).toContain('review="alquileres"')
     expect(read('components/cars/QuickView.vue')).toContain('review="autos"')
+  })
+})
+
+describe('una pieza por cosa', () => {
+  // Las tres listas cortas de avisos (favoritos de alquileres, autos guardados, ocultos) dibujan la
+  // misma fila: un arreglo en una sola parte.
+  it.each([
+    'components/rentals/SavedPanel.vue',
+    'components/cars/SavedPanel.vue',
+    'components/directory/HiddenNotice.vue',
+  ])('%s usa DirectoryListingRow', file => {
+    const source = read(file)
+    expect(source).toContain('<DirectoryListingRow')
+    expect(source).not.toMatch(/<img/)
+  })
+
+  // Un segundo useI18n local en el componente que llama al composable se ignora sin error: el
+  // texto saldría como su clave.
+  it('useListingReview traduce con el espacio global', () => {
+    const composable = read('composables/useListingReview.ts')
+    expect(composable).toContain("useI18n({ useScope: 'global' })")
+    expect(composable).not.toContain("useScope: 'local'")
   })
 })

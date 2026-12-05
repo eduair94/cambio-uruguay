@@ -72,7 +72,13 @@ descartan.
 
 ## Piezas
 
-- `composables/useListingReview.ts`: ocultar, guardar, avanzar y deshacer, por clave del aviso.
+- `composables/useListingReview.ts`: la lista sin ocultos, «Aviso N de total», el índice del aviso
+  abierto por CLAVE (y cerrarlo si sale de la lista), ocultar, guardar, avanzar y deshacer. Cada página
+  sólo le da su lista, su total y sus guardados. Traduce con el espacio global
+  (`i18n/locales/listingReview.ts`): corre en el setup de la página, que ya tiene su `useI18n` local, y
+  un segundo `useI18n` local en el mismo componente se ignora sin error.
+- `components/directory/ListingRow.vue`: la fila de las tres listas cortas (favoritos de alquileres,
+  autos guardados, ocultos), con casilla adelante y acción al final.
 - `composables/useListingMarks.ts`: la lista en `localStorage`, compartida entre componentes y
   pestañas (evento `storage`).
 - `composables/usePointerSwipe.ts`: el gesto con pointer events (captura sólo cuando el eje es x y

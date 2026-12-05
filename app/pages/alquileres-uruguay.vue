@@ -651,7 +651,6 @@ import RentalAlertButton from '~/components/rentals/RentalAlertButton.vue'
 import RentalAlertDialogHost from '~/components/rentals/RentalAlertDialogHost.vue'
 import RentalReactionChannels from '~/components/rentals/RentalReactionChannels.vue'
 import { rentalMessages } from '~/utils/rentalMessages'
-import { LISTING_HIDDEN_LIMITS, LISTING_HIDDEN_PREFIX, reviewTotal } from '~/utils/listingMarks'
 import {
   rentalCardPhotoRefs,
   rentalMoney,
@@ -1471,23 +1470,35 @@ const gallerySource = (property: RentalListItem) => ({
 // con el popup abierto (un reporte con el filtro en «ocultar», la ventana del scroll, una recarga)
 // y la misma posición pasaría a ser otro aviso, con su corazón y su reporte, sin avisar.
 const quickKey = ref<string | null>(null)
-// Modo repaso (docs/app/MODO_REPASO.md): los avisos que esta persona ocultó salen de la lista.
-const hidden = useListingMarks(LISTING_HIDDEN_PREFIX + 'alquileres', LISTING_HIDDEN_LIMITS)
-const visibleItems = computed(() => feed.items.filter(property => !hidden.has(property.key)))
-/** «Aviso 3 de N» sin los ocultos que ya se cargaron (los de más adelante no se conocen). */
-const quickTotal = computed(() =>
-  reviewTotal(data.value?.total, feed.items.length, visibleItems.value.length)
-)
-const quickIndex = computed<number | null>({
-  get: () => {
-    if (quickKey.value === null) return null
-    const index = visibleItems.value.findIndex(property => property.key === quickKey.value)
-    return index < 0 ? null : index
-  },
-  set: index => {
-    quickKey.value = index === null ? null : (visibleItems.value[index]?.key ?? null)
+// Modo repaso (docs/app/MODO_REPASO.md): los avisos que esta persona ocultó salen de la lista, y
+// desde la vista rápida se ocultan y se guardan (en los favoritos de siempre).
+const review = useListingReview<RentalListItem>({
+  feed: 'alquileres',
+  all: () => feed.items,
+  total: () => data.value?.total,
+  keyOf: property => property.key,
+  current: quickKey,
+  snapshot: property => ({
+    key: property.key,
+    title: property.title,
+    price: rentalMoney(property.price, property.currency, locale.value),
+    picture: rentalCardPhotoRefs(property)[0]?.url ?? null,
+    meta: [
+      property.neighborhood || property.department,
+      property.bedrooms !== null
+        ? t('reviewBedrooms', { n: property.bedrooms }, property.bedrooms)
+        : '',
+    ]
+      .filter(Boolean)
+      .join(' · '),
+  }),
+  isSaved: key => isFavorite(key),
+  setSaved: (property, value) => {
+    if (isFavorite(property.key) !== value) toggleFavorite(property)
+    return isFavorite(property.key) === value
   },
 })
+const { hidden, visible: visibleItems, total: quickTotal, index: quickIndex } = review
 const quickViewUsed = ref(false)
 /** La foto del carrusel que se tocó: la vista rápida abre ahí, y no en la primera. */
 const quickPhoto = ref(0)
@@ -1495,7 +1506,7 @@ const feedOffset = computed(
   () => ((feed.active ? feed.windowStart : query.value.page) - 1) * (data.value?.perPage || 24)
 )
 function openQuickView(key: string, photo = 0) {
-  if (!visibleItems.value.some(property => property.key === key)) return
+  if (!review.isVisible(key)) return
   quickPhoto.value = photo
   quickViewUsed.value = true
   quickKey.value = key
@@ -1509,14 +1520,6 @@ watch(quickKey, (next, previous) => {
 watch(feedResetKey, () => {
   quickKey.value = null
 })
-// El aviso abierto salió de la lista: se cierra, en vez de mostrar el que quedó en su lugar.
-watch(
-  () => visibleItems.value,
-  items => {
-    if (quickKey.value !== null && !items.some(property => property.key === quickKey.value))
-      quickKey.value = null
-  }
-)
 const quickDistance = (property: RentalListItem) =>
   typeof property.distanceKm === 'number' ? distanceLabel(property.distanceKm) : ''
 // Al cerrar, la lista queda parada en el último aviso que se miró y el foco vuelve a su tarjeta.
@@ -1592,32 +1595,6 @@ function toggleFavorite(property: RentalPublicProperty, rate = usdUyu.value) {
 }
 const isFavorite = (key: string) => saved.value.favorites.some(item => item.key === key)
 
-const review = useListingReview<RentalListItem>({
-  feed: 'alquileres',
-  items: () => visibleItems.value,
-  keyOf: property => property.key,
-  current: quickKey,
-  hidden,
-  snapshot: property => ({
-    key: property.key,
-    title: property.title,
-    price: rentalMoney(property.price, property.currency, locale.value),
-    picture: rentalCardPhotoRefs(property)[0]?.url ?? null,
-    meta: [
-      property.neighborhood || property.department,
-      property.bedrooms !== null
-        ? t('reviewBedrooms', { n: property.bedrooms }, property.bedrooms)
-        : '',
-    ]
-      .filter(Boolean)
-      .join(' · '),
-  }),
-  isSaved: isFavorite,
-  setSaved: (property, value) => {
-    if (isFavorite(property.key) !== value) toggleFavorite(property)
-    return isFavorite(property.key) === value
-  },
-})
 /** Los guardados de la vista rápida son los favoritos de siempre, con su comparación. */
 function showSavedFromQuickView() {
   quickKey.value = null

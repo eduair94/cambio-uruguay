@@ -22,10 +22,10 @@
         :close-label="t('close')"
         @close="emit('update:open', false)"
       />
-      <VCardText class="car-saved__body">
-        <p v-if="!items.length" class="car-saved__empty">{{ t('empty') }}</p>
+      <VCardText>
+        <p v-if="!items.length" class="text-body-2 text-medium-emphasis mb-3">{{ t('empty') }}</p>
         <template v-else>
-          <p class="car-saved__lead">
+          <p class="text-body-2 text-medium-emphasis mb-3">
             {{
               items.length > CAR_COMPARISON_LIMIT
                 ? t('pick', { n: CAR_COMPARISON_LIMIT })
@@ -33,46 +33,38 @@
             }}
           </p>
           <ul class="car-saved__list">
-            <li v-for="item in items" :key="item.key" class="car-saved__row">
-              <VCheckboxBtn
-                :model-value="selected.includes(item.key)"
-                :disabled="!selected.includes(item.key) && selected.length >= CAR_COMPARISON_LIMIT"
-                :aria-label="t('compareOne', { title: item.title })"
-                density="comfortable"
-                @update:model-value="toggle(item.key)"
-              />
-              <NuxtLink
-                :to="localePath(carPath(item.key))"
-                class="car-saved__link"
-                @click="emit('update:open', false)"
-              >
-                <img
-                  v-if="item.picture"
-                  :src="item.picture"
-                  alt=""
-                  loading="lazy"
-                  referrerpolicy="no-referrer"
-                  class="car-saved__photo"
+            <DirectoryListingRow
+              v-for="item in items"
+              :key="item.key"
+              :to="localePath(carPath(item.key))"
+              :picture="item.picture"
+              icon="mdi-car-outline"
+              :price="item.price"
+              :meta="item.meta"
+              :title="item.title"
+              @open="emit('update:open', false)"
+            >
+              <template #start>
+                <VCheckboxBtn
+                  :model-value="selected.includes(item.key)"
+                  :disabled="
+                    !selected.includes(item.key) && selected.length >= CAR_COMPARISON_LIMIT
+                  "
+                  :aria-label="t('compareOne', { title: item.title })"
+                  density="comfortable"
+                  @update:model-value="toggle(item.key)"
                 />
-                <span v-else class="car-saved__photo" aria-hidden="true">
-                  <VIcon icon="mdi-car-outline" size="24" />
-                </span>
-                <span class="car-saved__text">
-                  <span class="car-saved__title">{{ item.title }}</span>
-                  <span class="car-saved__meta">{{
-                    [item.price, item.meta].filter(Boolean).join(' · ')
-                  }}</span>
-                </span>
-              </NuxtLink>
-              <VBtn
-                icon="mdi-heart-off-outline"
-                variant="text"
-                size="44"
-                :aria-label="t('remove', { title: item.title })"
-                :title="t('removeShort')"
-                @click="remove(item.key)"
-              />
-            </li>
+              </template>
+              <template #end>
+                <VBtn
+                  icon="mdi-heart-off-outline"
+                  variant="text"
+                  :aria-label="t('remove', { title: item.title })"
+                  :title="t('removeShort')"
+                  @click="remove(item.key)"
+                />
+              </template>
+            </DirectoryListingRow>
           </ul>
         </template>
       </VCardText>
@@ -189,63 +181,9 @@ function compare() {
 </script>
 
 <style scoped>
-.car-saved__empty,
-.car-saved__lead {
-  margin: 0 0 12px;
-  font-size: 0.875rem;
-  line-height: 1.5;
-  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
-}
 .car-saved__list {
   margin: 0;
   padding: 0;
   list-style: none;
-}
-.car-saved__row {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 8px;
-  padding: 8px 0;
-  border-bottom: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
-}
-.car-saved__row:last-child {
-  border-bottom: 0;
-}
-.car-saved__link {
-  display: grid;
-  grid-template-columns: 72px minmax(0, 1fr);
-  align-items: center;
-  gap: 12px;
-  min-height: 44px;
-  color: inherit;
-  text-decoration: none;
-}
-.car-saved__photo {
-  display: grid;
-  place-items: center;
-  width: 72px;
-  height: 54px;
-  border-radius: 4px;
-  object-fit: cover;
-  background: rgba(var(--v-theme-on-surface), 0.08);
-}
-.car-saved__text {
-  display: grid;
-  gap: 2px;
-  min-width: 0;
-}
-.car-saved__title {
-  font-size: 0.875rem;
-  font-weight: 600;
-  line-height: 1.3;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
-.car-saved__meta {
-  font-size: 0.8125rem;
-  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
 }
 </style>

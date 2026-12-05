@@ -353,54 +353,47 @@ const columns = computed(() =>
             >
           </div>
           <ul class="saved-favorites" :class="{ 'saved-favorites--picking': picking }">
-            <li v-for="favorite in state.favorites" :key="favorite.key" class="saved-favorite">
-              <VCheckbox
-                v-if="picking"
-                hide-details
-                density="comfortable"
-                :model-value="selected.includes(favorite.key)"
-                :disabled="selected.length >= COMPARE_LIMIT && !selected.includes(favorite.key)"
-                :aria-label="t('compareProperty', { name: favorite.title })"
-                color="primary"
-                @update:model-value="choose(favorite.key, $event)"
-              />
-              <NuxtLink :to="rentalPropertyPath(favorite.key)" class="saved-favorite__link">
-                <img
-                  v-if="favorite.image"
-                  :src="favorite.image"
-                  alt=""
-                  width="96"
-                  height="80"
-                  loading="lazy"
-                  referrerpolicy="no-referrer"
+            <DirectoryListingRow
+              v-for="favorite in state.favorites"
+              :key="favorite.key"
+              class="saved-favorite"
+              :to="rentalPropertyPath(favorite.key)"
+              :picture="favorite.image"
+              icon="mdi-home-outline"
+              :price="money(favorite.price, favorite.currency)"
+              :meta="factsLine(favorite)"
+              :title="favorite.title"
+            >
+              <template v-if="picking" #start>
+                <VCheckbox
+                  hide-details
+                  density="comfortable"
+                  :model-value="selected.includes(favorite.key)"
+                  :disabled="selected.length >= COMPARE_LIMIT && !selected.includes(favorite.key)"
+                  :aria-label="t('compareProperty', { name: favorite.title })"
+                  color="primary"
+                  @update:model-value="choose(favorite.key, $event)"
                 />
-                <span v-else class="saved-favorite__photo">
-                  <VIcon icon="mdi-home-outline" aria-hidden="true" />
-                </span>
-                <span class="saved-favorite__text">
-                  <strong>{{ money(favorite.price, favorite.currency) }}</strong>
-                  <span>{{ factsLine(favorite) }}</span>
-                  <span class="saved-favorite__title">{{ favorite.title }}</span>
-                  <span
-                    v-if="changeLine(favorite)"
-                    class="saved-favorite__change"
-                    :class="`saved-favorite__change--${change(favorite)?.status}`"
-                    data-testid="rental-saved-change"
-                    >{{ changeLine(favorite) }}</span
-                  >
-                </span>
-              </NuxtLink>
-              <VBtn
-                v-if="!picking"
-                variant="text"
-                icon="mdi-heart"
-                color="link"
-                class="saved-favorite__remove"
-                :aria-label="t('removeFavorite', { name: favorite.title })"
-                :title="t('remove')"
-                @click="removeFavorite(favorite.key)"
-              />
-            </li>
+              </template>
+              <template v-if="changeLine(favorite)" #extra>
+                <span
+                  class="saved-favorite__change"
+                  :class="`saved-favorite__change--${change(favorite)?.status}`"
+                  data-testid="rental-saved-change"
+                  >{{ changeLine(favorite) }}</span
+                >
+              </template>
+              <template v-if="!picking" #end>
+                <VBtn
+                  variant="text"
+                  icon="mdi-heart"
+                  color="link"
+                  :aria-label="t('removeFavorite', { name: favorite.title })"
+                  :title="t('remove')"
+                  @click="removeFavorite(favorite.key)"
+                />
+              </template>
+            </DirectoryListingRow>
           </ul>
         </template>
       </div>
@@ -493,7 +486,7 @@ const columns = computed(() =>
   padding: 0;
   list-style: none;
 }
-.saved-favorite,
+/* Las propiedades usan DirectoryListingRow; las búsquedas, la misma línea entre filas. */
 .saved-search {
   display: flex;
   align-items: center;
@@ -501,50 +494,8 @@ const columns = computed(() =>
   min-width: 0;
   border-top: thin solid rgba(var(--v-border-color), var(--v-border-opacity));
 }
-.saved-favorite:last-child,
 .saved-search:last-child {
   border-bottom: thin solid rgba(var(--v-border-color), var(--v-border-opacity));
-}
-.saved-favorite :deep(.v-checkbox) {
-  flex: none;
-  margin-inline-start: -8px;
-}
-.saved-favorite__link {
-  flex: 1 1 auto;
-  display: grid;
-  grid-template-columns: 96px minmax(0, 1fr);
-  gap: 16px;
-  align-items: center;
-  min-width: 0;
-  padding: 12px 0;
-  color: inherit;
-  text-decoration: none;
-}
-.saved-favorite__link img,
-.saved-favorite__photo {
-  display: grid;
-  place-items: center;
-  width: 96px;
-  height: 80px;
-  object-fit: cover;
-  border-radius: 8px;
-  background: rgba(var(--v-theme-on-surface), 0.08);
-}
-.saved-favorite__text {
-  display: grid;
-  min-width: 0;
-  font-size: 0.875rem;
-  line-height: 1.5;
-}
-.saved-favorite__text strong {
-  font-size: 1.25rem;
-  font-variant-numeric: tabular-nums;
-}
-.saved-favorite__title {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
 }
 .saved-favorite__change {
   font-weight: 600;
@@ -552,7 +503,6 @@ const columns = computed(() =>
 .saved-favorite__change--down {
   color: rgb(var(--v-theme-success));
 }
-.saved-favorite__remove,
 .saved-search__remove {
   flex: none;
   margin-inline-end: -12px;
