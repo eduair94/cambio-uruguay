@@ -14,6 +14,7 @@
 // the SAME merge rule; importing it means a fix there is a fix here too.
 import { MovilidadItemModel } from "../models/MovilidadItem";
 import { MovilidadListingModel } from "../models/MovilidadListing";
+import { repairStoredFacebookCurrency } from "../retail/fbCurrencyStore";
 import { MovilidadMetaModel } from "../models/MovilidadMeta";
 import { MovilidadStoreSnapshotModel } from "../models/MovilidadStoreSnapshot";
 import type { RetailListing } from "../retail/types";
@@ -170,3 +171,13 @@ export async function saveMovilidadListings(
   const pruned = await MovilidadListingModel.deleteMany({ lastSeen: { $lt: equiparListingPruneCutoff(today) } });
   return { written, pruned: pruned.deletedCount ?? 0 };
 }
+
+/**
+ * Stored Marketplace rows that the run did not read again but that are dollars by the same rule
+ * (classes/retail/fbCurrency.ts): rewritten in place, so a misread row does not wait for its window.
+ */
+export const repairMovilidadListingsCurrency = (
+  reference: ReadonlyMap<string, number>,
+  usdUyu: number,
+  today: string
+): Promise<number> => repairStoredFacebookCurrency(MovilidadListingModel, reference, usdUyu, equiparListingPruneCutoff(today));

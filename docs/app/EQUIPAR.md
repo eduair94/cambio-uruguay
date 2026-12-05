@@ -220,6 +220,10 @@ menciona en la nota de cocina, sin cifra propia.
     no convirtió nada en producción**: usaba el piso de 0,3× de computadoras, cuya referencia son piezas
     USADAS; acá la referencia es mayormente nueva y una bici usada a US$ 400 contra una mediana nueva
     de US$ 1.500 queda en 0,27. 65 tarjetas leídas en la horaria de las 19:07, cero cambios.
+    **Y la misma regla corre sobre lo YA guardado** (`classes/retail/fbCurrencyStore.ts`, después de
+    escribir el directorio, en las dos corridas): una corrida sólo reescribe las tarjetas que leyó, y
+    después del arreglo la horaria convirtió 3 mientras 101 bicis guardadas seguían en "$ < 3.000",
+    casi todas vistas días antes y todavía dentro de la ventana del directorio.
     Una categoría con mediana de ML bajo US$ 150 nunca deduce nada: "$ 600" una olla es un precio real.
 
 ## Errores encontrados en producción y cómo se arreglaron (medido 16/9/2026)
