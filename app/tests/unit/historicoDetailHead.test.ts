@@ -21,6 +21,7 @@ import * as brandPage from '../../utils/casaBrandPage'
 import * as howItWorks from '../../utils/casaHowItWorks'
 import * as channels from '../../utils/exchangeChannel'
 import * as detailMessages from '../../utils/historyDetailMessages'
+import * as periodStorage from '../../utils/periodStorage'
 import * as rateSeries from '../../utils/rateSeries'
 import * as stats from '../../utils/rateStats'
 
@@ -138,6 +139,7 @@ function setupHistory(
     '~/utils/rateSeries': rateSeries,
     '~/utils/exchangeChannel': channels,
     '~/utils/historyDetailMessages': detailMessages,
+    '~/utils/periodStorage': periodStorage,
     '~/utils/currencyPages': currencies,
     '~/utils/rateAnswer': answer,
     '~/utils/bcuHistory': bcuHistory,
