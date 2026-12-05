@@ -127,6 +127,8 @@ export const PREX_DAILY_LOAD_CAP_USD = 10_000
 export const PREX_CUMULATIVE_CAP_USD = 15_000
 /** Cartilla de uso Prex: una carga desde banco por debajo de esto se cobra (USD 1,97 + IVA). */
 export const PREX_SMALL_LOAD_USD = 50
+/** Lo mismo en pesos: una carga desde banco por debajo de esto también se cobra. */
+export const PREX_SMALL_LOAD_UYU = 1_500
 
 export const TRANSFER_SCHEDULES: readonly TransferSchedule[] = [
   {
@@ -684,7 +686,7 @@ function routeWarnings(q: RouteQuery): string[] {
       'Una carga a Prex desde el banco menor a U$S 50 cuesta USD 1,97 + IVA: con montos así la comisión se come la diferencia de pizarra.'
     )
   }
-  if (q.returnLeg && q.via === 'prex' && pesos < 1_500) {
+  if (q.returnLeg && q.via === 'prex' && pesos < PREX_SMALL_LOAD_UYU) {
     out.push(
       'Volver menos de $ 1.500 a la cuenta bancaria y recargar de nuevo dispara el costo de carga de Prex (U$S 1,97 + IVA para cargas menores a U$S 50 o $ 1.500).'
     )
