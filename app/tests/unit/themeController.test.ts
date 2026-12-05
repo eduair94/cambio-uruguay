@@ -9,7 +9,12 @@ type ThemeHead = {
   meta: Array<{ name: string; content: string }>
 }
 
-async function controller(stored: string | null, osDark: boolean, blockedStorage = false) {
+async function controller(
+  stored: string | null,
+  osDark: boolean,
+  blockedStorage = false,
+  prepaintDark = false
+) {
   const storage = {
     getItem: vi.fn(() => {
       if (blockedStorage) throw new Error('Storage unavailable')
@@ -25,9 +30,15 @@ async function controller(stored: string | null, osDark: boolean, blockedStorage
     }),
   }
   const setAttribute = vi.fn()
+  // What the pre-paint script (nuxt.config.ts, PREPAINT_THEME_SCRIPT) left on <html>.
+  const pending = { on: prepaintDark }
+  const removeAttribute = vi.fn((name: string) => {
+    if (name === 'data-theme-pending') pending.on = false
+  })
+  const hasAttribute = (name: string) => name === 'data-theme-pending' && pending.on
   const heads: Array<() => ThemeHead> = []
   vi.stubGlobal('window', { localStorage: storage, matchMedia: () => mq })
-  vi.stubGlobal('document', { documentElement: { setAttribute } })
+  vi.stubGlobal('document', { documentElement: { setAttribute, removeAttribute, hasAttribute } })
   vi.stubGlobal('useHead', (head: () => ThemeHead) => heads.push(head))
   const { useThemeMode } = await import('../../composables/useThemeMode')
   const theme = useThemeMode()
@@ -35,6 +46,8 @@ async function controller(stored: string | null, osDark: boolean, blockedStorage
     theme,
     storage,
     setAttribute,
+    removeAttribute,
+    pending,
     head: () => heads[0](),
     useThemeMode,
     mq,
@@ -129,5 +142,33 @@ describe('theme initialization and saved preferences', () => {
     expect(second.mode.value).toBe('system')
     c.changeSystem(false)
     expect(second.applied.value).toBe('light')
+  })
+})
+
+describe('dark first paint (pre-paint mark)', () => {
+  it('keeps the dark mark through hydration and hands it to Vuetify on init', async () => {
+    const c = await controller('dark', false, false, true)
+    // Before init the head must not stamp the light default back over the pre-painted dark.
+    expect(c.head().htmlAttrs['data-theme']).toBe('dark')
+    expect(c.head().meta).toContainEqual({ name: 'theme-color', content: '#0a0e1a' })
+    c.theme.init()
+    expect(change).toHaveBeenLastCalledWith('dark')
+    expect(c.removeAttribute).toHaveBeenCalledWith('data-theme-pending')
+    expect(c.pending.on).toBe(false)
+    expect(c.head().htmlAttrs['data-theme']).toBe('dark')
+  })
+
+  it('follows the real preference after init, even if the mark said dark', async () => {
+    const c = await controller('light', false, false, true)
+    c.theme.init()
+    expect(c.head().htmlAttrs['data-theme']).toBe('light')
+    expect(c.pending.on).toBe(false)
+  })
+
+  it('without the mark, init still clears nothing visible and stays light', async () => {
+    const c = await controller(null, false)
+    expect(c.head().htmlAttrs['data-theme']).toBe('light')
+    c.theme.init()
+    expect(c.head().htmlAttrs['data-theme']).toBe('light')
   })
 })

@@ -1,5 +1,6 @@
 import { createVuetify } from 'vuetify'
 import { VUETIFY_BLUEPRINT } from '~/utils/vuetifyBlueprint'
+import { darkPrepaintCss } from '~/utils/theme'
 import { RTL_LOCALE_CODES } from '~/utils/locales'
 import { VUETIFY_DATE_LOCALES, followRouteLocale, vuetifyLocaleFor } from '~/utils/vuetifyLocale'
 import { en, es, pt } from 'vuetify/locale'
@@ -178,6 +179,13 @@ export default defineNuxtPlugin(nuxtApp => {
   })
 
   nuxtApp.vueApp.use(vuetify)
+  // A reader who chose dark gets a dark first paint (PREPAINT_THEME_SCRIPT in nuxt.config.ts marks
+  // <html data-theme-pending>): Vuetify's own dark palette, aimed at the light classes the SSR
+  // markup carries until `useThemeMode().init()` switches the theme after hydration.
+  if (import.meta.server)
+    useHead({
+      style: [{ key: 'cu-theme-prepaint', innerHTML: darkPrepaintCss(vuetify.theme.styles.value) }],
+    })
   // es ↔ en ↔ pt switch without a reload: the locale read above would stay behind.
   if (import.meta.client) followRouteLocale(useRouter(), vuetify.locale.current)
 })

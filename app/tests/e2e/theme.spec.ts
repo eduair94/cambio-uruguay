@@ -69,6 +69,36 @@ test.describe('theme switcher', () => {
     expect(await page.evaluate(() => localStorage.getItem('cu_theme'))).toBe('system')
   })
 
+  // The edge serves one light HTML and Vuetify switches after hydration: without the pre-paint
+  // script (nuxt.config.ts, PREPAINT_THEME_SCRIPT) every load flashed white for a dark reader.
+  test('paints a saved dark theme before any app script runs', async ({ page }) => {
+    await page.addInitScript(() => localStorage.setItem('cu_theme', 'dark'))
+    let releaseScripts!: () => void
+    const scriptsReady = new Promise<void>(resolve => (releaseScripts = resolve))
+    await page.route('**/_nuxt/**', async route => {
+      if (route.request().resourceType() === 'script') await scriptsReady
+      await route.fallback()
+    })
+    const html = page.locator('html')
+    const app = page.locator('.v-application')
+    try {
+      await page.goto('/acerca', { waitUntil: 'commit' })
+      await expect(app).toBeAttached()
+      await expect(html).toHaveAttribute('data-theme', 'dark')
+      await expect(html).toHaveAttribute('data-theme-pending', '')
+      // Still Vuetify's light class (SSR), painted with the dark palette.
+      await expect(app).toHaveClass(/v-theme--light/)
+      await expect(app).toHaveCSS('background-color', 'rgb(10, 14, 26)')
+      await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(10, 14, 26)')
+    } finally {
+      releaseScripts()
+    }
+    await hydrateWithConsentGesture(page)
+    await expect(app).toHaveClass(/v-theme--dark/)
+    await expect(html).toHaveAttribute('data-theme', 'dark')
+    await expect(html).not.toHaveAttribute('data-theme-pending')
+  })
+
   test('footer links and keyboard skip link fit at 320px with 200% text', async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 844 })
     await page.goto('/acerca')
