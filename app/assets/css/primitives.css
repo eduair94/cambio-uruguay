@@ -114,6 +114,11 @@
   font-weight: 600;
   text-decoration: none;
 }
+/* Hover follows the site's link-hover token (critical.css, none today: owner rule). */
+.cu-link:hover,
+.cu-links a:hover {
+  text-decoration: var(--cu-link-hover, underline);
+}
 
 /* A list that is a layout, not prose: no bullets, no indent, no margin. */
 .cu-list-reset {

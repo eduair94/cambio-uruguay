@@ -62,15 +62,12 @@
                     :href="line.link.to"
                     target="_blank"
                     rel="noopener"
-                    class="inversiones-link cu-link"
+                    class="cu-link"
                     >{{ line.link.label }}</a
                   >
-                  <NuxtLink
-                    v-else
-                    :to="localePath(line.link.to)"
-                    class="inversiones-link cu-link"
-                    >{{ line.link.label }}</NuxtLink
-                  >
+                  <NuxtLink v-else :to="localePath(line.link.to)" class="cu-link">{{
+                    line.link.label
+                  }}</NuxtLink>
                 </template>
               </li>
             </ul>
@@ -110,7 +107,7 @@
                   :href="row.sourceUrl"
                   target="_blank"
                   rel="noopener noreferrer"
-                  class="d-block text-caption inversiones-link cu-link"
+                  class="d-block text-caption cu-link"
                   >Fuente: {{ row.sourceLabel }}</a
                 >
               </td>
@@ -134,10 +131,10 @@
                   :href="row.link.to"
                   target="_blank"
                   rel="noopener"
-                  class="inversiones-link cu-link"
+                  class="cu-link"
                   >{{ row.link.label }}</a
                 >
-                <NuxtLink v-else :to="localePath(row.link.to)" class="inversiones-link cu-link">{{
+                <NuxtLink v-else :to="localePath(row.link.to)" class="cu-link">{{
                   row.link.label
                 }}</NuxtLink>
               </td>
@@ -198,12 +195,7 @@
                   <span class="inversiones-note">{{ i.feesNote }}</span>
                 </td>
                 <td data-label="Sitio">
-                  <a
-                    :href="i.website"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    class="inversiones-link cu-link"
-                  >
+                  <a :href="i.website" target="_blank" rel="noopener noreferrer" class="cu-link">
                     {{ hostOf(i.website) }}
                   </a>
                 </td>
@@ -237,7 +229,7 @@
               :href="i.website"
               target="_blank"
               rel="noopener noreferrer"
-              class="inversiones-link cu-link text-caption"
+              class="cu-link text-caption"
             >
               {{ hostOf(i.website) }}
             </a>
@@ -489,11 +481,8 @@
       <p class="text-body-2 mb-0">
         Los rendimientos de los fondos de las AFAP están exonerados de impuestos. Para el detalle de
         porcentajes de aporte y bandas salariales vigentes, consultá directamente
-        <a
-          href="https://www.bps.gub.uy"
-          target="_blank"
-          rel="noopener noreferrer"
-          class="inversiones-link cu-link"
+        <!-- eslint-disable-next-line vue/max-attributes-per-line -->
+        <a href="https://www.bps.gub.uy" target="_blank" rel="noopener noreferrer" class="cu-link"
           >bps.gub.uy</a
         >
         o el sitio de tu AFAP, ya que las cifras se indexan cada año.
@@ -514,11 +503,8 @@
       </p>
       <p class="text-body-2 mb-3">
         Para mirar precios pedidos está el directorio de
-        <NuxtLink :to="ventaPath" class="inversiones-link cu-link">viviendas en venta</NuxtLink>;
-        las
-        <NuxtLink :to="zonaPath" class="inversiones-link cu-link"
-          >oportunidades inmobiliarias</NuxtLink
-        >
+        <NuxtLink :to="ventaPath" class="cu-link">viviendas en venta</NuxtLink>; las
+        <NuxtLink :to="zonaPath" class="cu-link">oportunidades inmobiliarias</NuxtLink>
         comparan cada aviso con los de su zona. Las dos miran lo que se pide, no calculan
         rentabilidad.
       </p>
@@ -1049,7 +1035,6 @@ useHead(() => ({
   color: rgba(0, 0, 0, 0.78);
 }
 
-.inversiones-link:hover,
 .inversiones-ext-link:hover,
 .inversiones-sources a:hover {
   text-decoration: var(--cu-link-hover, underline);

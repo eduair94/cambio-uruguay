@@ -148,9 +148,7 @@
                     buscá por cercanía
                   </NuxtLink>
                   o mirá el
-                  <NuxtLink :to="localePath('/mapa')" class="weekend-link cu-link"
-                    >mapa completo</NuxtLink
-                  >.
+                  <NuxtLink :to="mapaPath" class="weekend-link cu-link">mapa completo</NuxtLink>.
                 </li>
               </ul>
             </VCard>
@@ -207,6 +205,7 @@ interface WeekendBranch extends BranchPage {
 }
 
 const localePath = useLocalePath()
+const mapaPath = computed(() => localePath('/mapa'))
 
 const { data } = await useAsyncData('branch-directory-weekend', () =>
   $fetch<{ branches: BranchPage[] }>('/api/branches')
@@ -371,9 +370,6 @@ useHead(() => ({
 
 .weekend-link {
   font-size: 0.9rem;
-}
-.weekend-link:hover {
-  text-decoration: var(--cu-link-hover, underline);
 }
 
 .weekend-tile {

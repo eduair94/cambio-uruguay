@@ -49,7 +49,7 @@ describe('primitives.css', () => {
   it('writes one class per selector', () => {
     root.walkRules(rule => {
       for (const selector of rule.selectors) {
-        expect(selector).toMatch(/^\.cu-[a-z-]+(?:::after| a)?$/)
+        expect(selector).toMatch(/^\.cu-[a-z-]+(?:::after| a)?(?::hover)?$/)
       }
     })
   })
@@ -57,7 +57,8 @@ describe('primitives.css', () => {
   it('defines exactly the catalog in docs/app/ESTILOS.md', () => {
     const defined = new Set<string>()
     root.walkRules(rule => {
-      for (const selector of rule.selectors) defined.add(selector.replace(/^\.|::after$| a$/g, ''))
+      for (const selector of rule.selectors)
+        defined.add(selector.replace(/^\.|::after$|:hover$/g, '').replace(/ a$/, ''))
     })
     expect([...defined].sort()).toEqual([...CATALOG].sort())
   })
