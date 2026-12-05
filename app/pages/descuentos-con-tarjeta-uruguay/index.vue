@@ -440,19 +440,12 @@
             @update:model-value="v => !v && (fsSheet = null)"
           >
             <v-card class="fs-sheet">
-              <v-card-item>
-                <v-card-title class="text-subtitle-1 font-weight-medium">
-                  {{ fsSheetTitle }}
-                </v-card-title>
-                <template #append>
-                  <v-btn
-                    icon="mdi-close"
-                    variant="text"
-                    aria-label="Volver al mapa"
-                    @click="fsSheet = null"
-                  />
-                </template>
-              </v-card-item>
+              <!-- El encabezado de todo popup del sitio: nunca con el fondo del cuerpo. -->
+              <DialogHeader
+                :title="fsSheetTitle"
+                close-label="Volver al mapa"
+                @close="fsSheet = null"
+              />
               <v-card-text class="fs-sheet__body">
                 <div v-show="fsSheet === 'cards'" id="fs-sheet-cards" />
                 <div v-show="fsSheet === 'filters'" id="fs-sheet-filters" />

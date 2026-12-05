@@ -360,8 +360,8 @@ MOBILE: Results first; persistent filters open a right-side drawer with fixed ac
                     <RentalsMapBar
                       v-if="fullscreen"
                       :chips="filterChips"
-                      :shown="mapData ? numberFormat(mapData.shown) : null"
-                      :located="mapData ? numberFormat(mapData.located) : ''"
+                      :shown="mapData ? mapData.shown : null"
+                      :located="mapData?.located ?? 0"
                       :summary="mapSummary"
                       :pending="mapPending"
                       :filters-open="mobileFiltersOpen"

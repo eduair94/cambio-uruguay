@@ -37,13 +37,13 @@
         :title="summary"
         data-testid="rental-map-count"
       >
-        <template v-if="shown === null">{{ t('mapBarLoading') }}</template>
-        <template v-else-if="!shown">{{ t('mapBarEmpty') }}</template>
-        <template v-else>
+        <!-- Sin respuesta todavía no hay cifra que decir: la línea de progreso de abajo avisa. -->
+        <template v-if="shown === 0">{{ t('mapBarEmpty') }}</template>
+        <template v-else-if="shown !== null">
           <!-- Los espacios van DENTRO de la interpolación: el compilador se come el espacio con
                que empieza un elemento y salía «2avisos», «3.000de 39.334». -->
-          <strong>{{ shown }}</strong>
-          <span v-if="partial">{{ ' ' + t('mapBarOf', { n: located }) }}</span>
+          <strong>{{ number(shown) }}</strong>
+          <span v-if="partial">{{ ' ' + t('mapBarOf', { n: number(located) }) }}</span>
           <span class="rental-map-bar__noun" :class="{ 'rental-map-bar__noun--spare': partial }">{{
             ' ' + t('mapBarNoun')
           }}</span>
@@ -89,14 +89,15 @@
 
 <script setup lang="ts">
 import { rentalMessages } from '~/utils/rentalMessages'
+import { rentalNumber } from '~/utils/rentalPresentation'
 
 const props = defineProps<{
   /** Los filtros puestos, como los chips de la página. */
   chips: ReadonlyArray<{ key: string; keys: string[]; label: string }>
-  /** Avisos dibujados en el mapa, ya con formato; `null` mientras llega la primera respuesta. */
-  shown: string | null
-  /** Avisos con ubicación de la búsqueda, ya con formato; vacío si no se sabe. */
-  located: string
+  /** Avisos dibujados en el mapa; `null` mientras llega la primera respuesta. */
+  shown: number | null
+  /** Avisos con ubicación de la búsqueda (pueden ser más de los que se dibujan). */
+  located: number
   /** La frase completa de cobertura («39.334 de 54.412 propiedades tienen ubicación…»). */
   summary: string
   pending: boolean
@@ -107,14 +108,15 @@ const emit = defineEmits<{
   remove: [keys: string[]]
   list: []
 }>()
-const { t } = useI18n({ useScope: 'local', messages: rentalMessages })
+const { t, locale } = useI18n({ useScope: 'local', messages: rentalMessages })
+const number = (value: number) => rentalNumber(value, locale.value)
 // Un solo texto: el contenido de un VBtn es una caja flexible, y el espacio con que empieza un
 // hijo suyo no se dibuja («Filtros(1)»).
 const filtersLabel = computed(() =>
   props.chips.length ? `${t('mobileFilters')} (${props.chips.length})` : t('mobileFilters')
 )
 /** Se dibujan menos avisos de los que hay con ubicación: la barra dice «3.000 de 39.334». */
-const partial = computed(() => !!props.located && props.located !== props.shown)
+const partial = computed(() => props.shown !== null && props.located > props.shown)
 </script>
 
 <style scoped>
