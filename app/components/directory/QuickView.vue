@@ -213,9 +213,13 @@
       <footer class="quick-view__actions">
         <div v-if="$slots.actions" class="quick-view__extra"><slot name="actions" /></div>
         <!-- Con una acción propia en el pie (el corazón de alquileres) no entran dos botones de
-             texto en el celular: «Aviso original» se partía en dos renglones a 390 px. -->
+             texto: «Aviso original» se partía en dos renglones a 390 px, y en escritorio «Ver en
+             Mercado Libre» mandaba «Ver ficha completa» a un segundo renglón (medido en producción a
+             1280 px, 5/12/2026). El ícono es el mismo que lleva la tarjeta de la lista. -->
         <VBtn
-          v-if="externalHref && compact && compactExternal === 'icon'"
+          v-if="
+            externalHref && (externalIcon === 'always' || (compact && externalIcon === 'compact'))
+          "
           :href="externalHref"
           target="_blank"
           :rel="externalRel"
@@ -280,8 +284,8 @@ const props = withDefaults(
     detailTo: string
     externalHref?: string | null
     externalLabel?: string
-    /** El enlace al aviso original en el celular: con su texto, o sólo el ícono (44 px). */
-    compactExternal?: 'label' | 'icon'
+    /** El enlace al aviso original va sólo como ícono (44 px): nunca, en el celular o siempre. */
+    externalIcon?: 'never' | 'compact' | 'always'
     /** «Aviso 3 de 214»: la posición en la lista y su total. */
     position: number
     total: number | null
@@ -323,7 +327,7 @@ const props = withDefaults(
     notices: () => [],
     externalHref: null,
     externalLabel: '',
-    compactExternal: 'label',
+    externalIcon: 'never',
     loading: false,
     downloadName: '',
     subtitle: '',

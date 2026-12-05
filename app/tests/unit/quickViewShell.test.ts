@@ -21,7 +21,7 @@ describe('la cáscara de la vista rápida', () => {
       'pictureTotal: null',
       "externalRel: 'noopener nofollow'",
       "compareIcon: 'mdi-trending-down'",
-      "compactExternal: 'label'",
+      "externalIcon: 'never'",
     ])
       expect(shell, fallback).toContain(fallback)
     expect(viewer).toContain('{ credits: () => [], downloadable: true }')
