@@ -423,6 +423,7 @@ export default defineNuxtConfig({
     '~/assets/css/collapsibles.css',
     '~/assets/css/dialogs.css',
     '~/assets/css/records.css',
+    '~/assets/css/listing-cards.css',
     '~/assets/css/responsive-tables.css',
   ],
   // Server Configuration

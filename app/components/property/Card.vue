@@ -466,12 +466,9 @@ const imageAttrs = computed(() => ({
 .property-card__mark.is-good {
   color: rgb(var(--v-theme-success));
 }
+/* La tinta ámbar oscurece el tono en el tema claro, donde el del tema no llega a 4,5:1 a 12 px. */
 .property-card__mark.is-warn {
-  color: rgb(var(--v-theme-warning));
-}
-/* El ámbar del tema claro no llega a 4,5:1 a 12 px; el mismo tono que la tarjeta de autos. */
-.v-theme--light .property-card__mark.is-warn {
-  color: #9a5800;
+  color: var(--cu-warning-ink);
 }
 /* Con mouse, la aclaración al pasar por encima vale más que sumar ese renglón al enlace. */
 @media (hover: hover) {

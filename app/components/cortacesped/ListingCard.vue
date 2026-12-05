@@ -5,7 +5,7 @@
     ORIGINAL (no hay ficha propia: la máquina se compra donde se publicó), en otra pestaña y con
     `nofollow`, como el directorio de equipar la casa.
   -->
-  <article class="cc-card" :data-listing-id="listing.listingId">
+  <article class="cu-listing-card" :data-listing-id="listing.listingId">
     <!-- Sin vista rápida, el título ya es el enlace para el teclado: la foto no repite la parada.
          Con ella, la foto abre otra cosa y tiene su lugar. -->
     <DirectoryCardPhoto
@@ -13,7 +13,7 @@
       :title="listing.title"
       :quick-view="quickView"
       :tabindex="quickView ? undefined : -1"
-      class="cc-card__photo"
+      class="cc-card__photo cu-listing-card__photo"
       @quick-view="emit('quick-view')"
     >
       <img
@@ -26,16 +26,16 @@
         referrerpolicy="no-referrer"
         @error="failed = true"
       />
-      <span v-else class="cc-card__nophoto"><VIcon :icon="icon" size="40" /></span>
+      <span v-else class="cu-listing-card__nophoto"><VIcon :icon="icon" size="40" /></span>
     </DirectoryCardPhoto>
-    <div class="cc-card__body">
+    <div class="cu-listing-card__body">
       <p class="cc-card__kind">{{ kindLine }}</p>
-      <h3 class="cc-card__title">
+      <h3 class="cc-card__title cu-listing-card__title">
         <a :href="listing.url" class="cu-stretched-link" target="_blank" rel="nofollow noopener">{{
           listing.title
         }}</a>
       </h3>
-      <p class="cc-card__price">
+      <p class="cc-card__price cu-listing-card__price">
         {{ price.main }}
         <span v-if="price.usd" class="cc-card__usd">({{ price.usd }})</span>
       </p>
@@ -46,9 +46,9 @@
       <ul v-if="chips.length" class="cc-card__specs" aria-label="Lo que dice el aviso">
         <li v-for="chip in chips" :key="chip">{{ chip }}</li>
       </ul>
-      <p v-if="listing.freeShipping" class="cc-card__place">Envío gratis</p>
-      <p v-if="place" class="cc-card__place">{{ place }}</p>
-      <p class="cc-card__source">
+      <p v-if="listing.freeShipping" class="cu-listing-card__meta">Envío gratis</p>
+      <p v-if="place" class="cu-listing-card__meta">{{ place }}</p>
+      <p class="cu-listing-card__meta cu-listing-card__source">
         {{ source }}
         <VIcon icon="mdi-open-in-new" size="14" class="cc-card__out" aria-hidden="true" />
       </p>
@@ -95,28 +95,6 @@ const source = computed(() => cortacespedSourceLine(props.listing))
 </script>
 
 <style scoped>
-.cc-card {
-  position: relative;
-  display: grid;
-  grid-template-columns: 116px minmax(0, 1fr);
-  gap: 12px;
-  align-items: start;
-  height: 100%;
-  border: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
-  border-radius: 12px;
-  overflow: hidden;
-  background: rgb(var(--v-theme-surface));
-  padding: 12px;
-}
-.cc-card__photo {
-  position: relative;
-  z-index: 1;
-  display: block;
-  aspect-ratio: 4 / 3;
-  overflow: hidden;
-  border-radius: 8px;
-  background: rgba(var(--v-theme-on-surface), 0.06);
-}
 .cc-card__photo img {
   width: 100%;
   height: 100%;
@@ -125,18 +103,6 @@ const source = computed(() => cortacespedSourceLine(props.listing))
   object-fit: contain;
   display: block;
   background: #fff;
-}
-.cc-card__nophoto {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  height: 100%;
-}
-.cc-card__body {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  min-width: 0;
 }
 .cc-card__kind {
   margin: 0;
@@ -150,29 +116,9 @@ const source = computed(() => cortacespedSourceLine(props.listing))
   white-space: nowrap;
 }
 .cc-card__title {
-  font-size: 0.875rem;
-  font-weight: 400;
-  line-height: 1.35;
-  margin: 0;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
   overflow-wrap: anywhere;
 }
-.cc-card__title a {
-  color: inherit;
-  text-decoration: none;
-}
-.cc-card__title a:hover {
-  text-decoration: var(--cu-link-hover, underline);
-}
 .cc-card__price {
-  font-size: 1.25rem;
-  font-weight: 700;
-  line-height: 1.25;
-  margin: 4px 0 0;
   font-variant-numeric: tabular-nums;
 }
 .cc-card__usd {
@@ -206,53 +152,8 @@ const source = computed(() => cortacespedSourceLine(props.listing))
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.cc-card__place,
-.cc-card__source {
-  font-size: 0.8rem;
-  margin: 0;
-  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
 .cc-card__out {
   vertical-align: -2px;
   margin-left: 2px;
-}
-
-@media (min-width: 600px) {
-  .cc-card {
-    display: flex;
-    flex-direction: column;
-    /* Sin esto la foto diferida mide 0 px hasta cargar y la grilla salta (medido en autos). */
-    align-items: stretch;
-    padding: 0;
-    gap: 0;
-  }
-  .cc-card__photo {
-    aspect-ratio: 3 / 2;
-    border-radius: 0;
-  }
-  .cc-card__body {
-    padding: 12px;
-    flex: 1 1 auto;
-  }
-  .cc-card__title {
-    font-size: 1rem;
-    line-height: 1.3;
-  }
-  .cc-card__price {
-    margin: 0;
-  }
-  .cc-card__place,
-  .cc-card__source {
-    font-size: 0.875rem;
-    white-space: normal;
-  }
-  /* La fuente al pie: el aire de la tarjeta más corta queda arriba de una línea que siempre está. */
-  .cc-card__source {
-    margin-top: auto;
-    padding-top: 4px;
-  }
 }
 </style>
