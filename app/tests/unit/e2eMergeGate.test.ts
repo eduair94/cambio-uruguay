@@ -9,7 +9,7 @@ import { collectTests, verdict } from '../../scripts/e2e-merge-check.mjs'
 //   1. el job `automerge` espera la corrida COMPLETA del PR sobre el mismo commit ANTES de aprobar;
 //   2. el e2e corre en todo PR que ese paso espera (o el paso esperaría 80 minutos a nada);
 //   3. cada prueba tiene un reintento en CI, para que un corte de la API pública no frene un PR;
-//   4. desde el 2026-12-03 la suite corre partida en cuatro: hay UN solo job «Playwright», que no
+//   4. desde el 2026-12-03 la suite corre partida en varias máquinas: hay UN solo job «Playwright», que no
 //      corre en el modo de un spec, y sólo da verde si las particiones cubrieron todo lo declarado;
 //   5. desde el 2026-12-03 la espera es OPT-IN (etiqueta `e2e-gate`, decisión del dueño: velocidad
 //      con margen de fallo aceptado) y la suite completa corre igual después de cada merge sobre

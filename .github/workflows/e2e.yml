@@ -94,10 +94,11 @@ jobs:
           path: app/test-results
           retention-days: 7
 
-  # La suite entera: UNA build, cuatro máquinas y un único check «Playwright» que junta todo.
+  # La suite entera: UNA build, seis máquinas y un único check «Playwright» que junta todo.
   # Hasta el 2026-12-03 corría en una sola máquina en serie (`workers: 1`): build ~7 min + suite
-  # 29-30 min, y el merge automático esperaba los ~38 min enteros. Partida en cuatro, el reloj es
-  # build + la partición más lenta + el agregador.
+  # 29-30 min, y el merge automático esperaba los ~38 min enteros. Partida en particiones, el reloj es
+  # build + la partición más lenta + el agregador. Con cuatro (2026-12-05, #626) salieron 4,4 / 9,5 /
+  # 12,3 / 14,5 min: el reparto es por cantidad de pruebas, no por tiempo, así que seis acortan la cola.
   #
   # Against a production build, not `npm run dev` (see playwright.config.ts): the dev server
   # compiles each route on first visit and on this runner that no longer fits vite-node's 10 s
@@ -151,14 +152,14 @@ jobs:
           retention-days: 1
 
   e2e-shard:
-    name: E2E shard (${{ matrix.shard }}/4)
+    name: E2E shard (${{ matrix.shard }}/6)
     needs: e2e-build
     runs-on: ubuntu-latest
     timeout-minutes: 40
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4]
+        shard: [1, 2, 3, 4, 5, 6]
     defaults:
       run:
         working-directory: app
@@ -183,7 +184,7 @@ jobs:
           tar -xzf "$RUNNER_TEMP/e2e-build.tgz"
           node scripts/externals-versions.mjs check .output
       - name: Run shard
-        run: npx playwright test --shard="$SHARD/4" --reporter=blob,list
+        run: npx playwright test --shard="$SHARD/6" --reporter=blob,list
         env:
           E2E_PROD_SERVER: '1'
           SHARD: ${{ matrix.shard }}
