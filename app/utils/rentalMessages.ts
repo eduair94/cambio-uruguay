@@ -137,6 +137,7 @@ export const rentalMessages = {
     saved: 'Mis guardados',
     favorite: 'Guardar propiedad',
     unfavorite: 'Quitar de favoritos',
+    reviewBedrooms: '{n} dormitorio | {n} dormitorios',
     storageError:
       'No pudimos guardar en este navegador. Tus cambios se conservan solo mientras esta página esté abierta.',
     exactBedrooms: 'Cantidad exacta de dormitorios',
@@ -534,6 +535,7 @@ export const rentalMessages = {
     saved: 'My saved items',
     favorite: 'Save property',
     unfavorite: 'Remove favorite',
+    reviewBedrooms: '{n} bedroom | {n} bedrooms',
     storageError:
       'Could not save in this browser. Your changes will last only while this page is open.',
     exactBedrooms: 'Exact number of bedrooms',
@@ -928,6 +930,7 @@ export const rentalMessages = {
     saved: 'Meus salvos',
     favorite: 'Salvar imóvel',
     unfavorite: 'Remover favorito',
+    reviewBedrooms: '{n} quarto | {n} quartos',
     storageError:
       'Não foi possível salvar neste navegador. Suas alterações duram apenas enquanto esta página estiver aberta.',
     exactBedrooms: 'Quantidade exata de quartos',
