@@ -27,15 +27,18 @@
     >
       <template #item.name="{ item }">
         <div class="model-cell">
-          <button
-            type="button"
+          <VBtn
+            variant="text"
+            :ripple="false"
+            height="auto"
+            min-width="0"
             class="model-cell__photo"
             :aria-label="`Vista rápida de ${item.name}`"
             data-testid="model-quick-open"
             @click="openQuick(item.slug)"
           >
             <MovilidadVariantThumb :src="item.image ?? null" :alt="item.name" :icon="view.icon" />
-          </button>
+          </VBtn>
           <span class="model-cell__text">
             <NuxtLink :to="`${view.hub}/${item.slug}`" class="model-cell__link">
               <strong>{{ item.name }}</strong>
@@ -177,17 +180,10 @@ function toggleCompare(model: Pick<MonopatinModelSummary, 'slug' | 'name'>) {
   min-width: 0;
 }
 .model-cell__photo {
-  display: flex;
   flex: 0 0 auto;
   padding: 0;
-  border: 0;
   border-radius: 8px;
-  background: none;
   cursor: zoom-in;
-}
-.model-cell__photo:focus-visible {
-  outline: 2px solid rgb(var(--v-theme-primary));
-  outline-offset: 2px;
 }
 .model-cell__text {
   display: block;
