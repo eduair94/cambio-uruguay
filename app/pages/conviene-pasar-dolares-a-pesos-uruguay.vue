@@ -1054,6 +1054,7 @@ useHead(() => ({
 }
 
 .verdict-ledger > div {
+  /* on-dark */
   display: flex;
   justify-content: space-between;
   gap: 16px;

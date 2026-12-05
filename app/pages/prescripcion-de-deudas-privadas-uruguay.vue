@@ -314,11 +314,6 @@ useHead(() => ({
 .pdp-page {
   max-width: 1180px;
 }
-/* El tema claro conserva la línea neutra en estas dos (la regla de tema le ganaba al color). */
-.v-theme--light .warn-card,
-.v-theme--light .trap-card {
-  border-color: var(--cu-panel-stroke);
-}
 .warn-card {
   border-color: rgba(var(--v-theme-warning), 0.5);
 }

@@ -1349,6 +1349,7 @@ useHead(() => ({
 }
 
 .hero-badge {
+  /* on-dark */
   display: inline-flex;
   align-items: center;
   padding: 5px 11px;

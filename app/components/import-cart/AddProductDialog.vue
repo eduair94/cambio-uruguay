@@ -321,6 +321,6 @@ function submit() {
 
 <style scoped>
 .preview-img {
-  background: rgba(255, 255, 255, 0.04);
+  background: rgba(var(--v-theme-on-surface), 0.04);
 }
 </style>

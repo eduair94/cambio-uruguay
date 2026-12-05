@@ -657,12 +657,6 @@ useSchemaOrg([
   }
 }
 
-/* App bar: a bottom hairline. No backdrop blur: the bar is opaque, so the blur showed nothing and
-   still made the compositor re-blur the page under it on every scrolled frame. */
-.app-bar {
-  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
-}
-
 /* Navigation Button Styles — compact so the full bar fits from the lg
    breakpoint (1280px) without colliding with the account/language cluster. */
 .nav-btn {
@@ -684,7 +678,7 @@ useSchemaOrg([
 }
 
 .nav-btn:hover {
-  background-color: rgba(255, 255, 255, 0.08) !important;
+  background-color: rgba(var(--v-theme-on-surface), 0.08) !important;
   transform: translateY(-1px);
 }
 

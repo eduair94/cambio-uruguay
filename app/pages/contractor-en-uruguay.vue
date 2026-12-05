@@ -340,11 +340,6 @@ useHead(() => ({
 .highlight-card {
   border-color: rgba(var(--v-theme-primary), 0.45);
 }
-/* In the light theme these two have always shown the plain panel line, not their accent. */
-.v-theme--light .myth-card,
-.v-theme--light .highlight-card {
-  border-color: var(--cu-panel-stroke);
-}
 
 .rates {
   display: grid;

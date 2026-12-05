@@ -689,12 +689,6 @@ useHead(() => ({
 .highlight-card {
   border-color: rgba(var(--v-theme-primary), 0.45);
 }
-/* In the light theme these cards keep the quiet panel border. */
-.v-theme--light .trap-card,
-.v-theme--light .highlight-card,
-.v-theme--light .warn-card {
-  border-color: var(--cu-panel-stroke);
-}
 .presc-n {
   font-size: 1.5rem;
   font-weight: 700;

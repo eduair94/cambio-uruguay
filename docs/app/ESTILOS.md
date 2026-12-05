@@ -35,6 +35,18 @@ Los tokens de color cambian solos con el tema: **no se escribe una regla espejo
 `.v-theme--light X`** para un color que tiene token. Un color de relleno, trazo o anillo sigue
 siendo `rgb(var(--v-theme-…))`; uno de texto azul es `var(--cu-primary-ink)`.
 
+**Blanco con transparencia es un valor del tema oscuro.** `rgba(255, 255, 255, .03)` de fondo o
+`.08` de borde es blanco sobre blanco en el tema claro: el recuadro desaparece. Para un recuadro va
+`.cu-panel` o los tokens `--cu-panel-fill` / `--cu-panel-stroke`; para una línea de tabla o un
+borde con otra opacidad, `rgba(var(--v-border-color), a)` (blanco en oscuro, negro en claro, el
+mismo número). La excepción es un bloque oscuro en los dos temas (un héroe, el pie, una foto, lo
+que en la plantilla lleva la clase `.on-dark`): esa regla lo declara con un comentario
+`/* on-dark */` como primera línea.
+
+Un acento de tema (`rgba(var(--v-theme-warning), .5)`) se lee en los dos temas: **no se le pone
+encima una regla `.v-theme--light X { border-color: … }`** que lo apague (veinte guías lo tuvieron
+apagado en claro hasta el 5/12/2026).
+
 ## Primitivas (`app/assets/css/primitives.css`)
 
 | Clase                | Qué es                                                                         |
@@ -78,7 +90,9 @@ Para apartarse, la página agrega su clase y una regla con alcance con SÓLO la 
 
 - `tests/unit/styleDebt.test.ts`: copias de primitivas, espejos de tema y `.sr-only` propios que
   quedan por migrar, archivo por archivo. La cifra sólo baja: al migrar un archivo, se baja su
-  entrada; una copia nueva pone la CI en rojo.
+  entrada; una copia nueva pone la CI en rojo. También cuenta `darkOnlySurface` (blanco con
+  transparencia de fondo o borde sin regla del tema claro ni comentario `on-dark`) y
+  `lightHidesAccent` (la regla clara que apaga un acento). Las dos están en cero.
 - `tests/unit/scopedStyles.test.ts`, `primaryInkToken.test.ts`, `resetsInLayer.test.ts`,
   `vuetifyDefaults.test.ts`, `nativeControls.test.ts`: las reglas anteriores, que siguen vigentes.
 

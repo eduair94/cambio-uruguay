@@ -1355,6 +1355,7 @@ h1 {
 }
 
 .rig-ledger {
+  /* on-dark */
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   margin: 0;
@@ -1366,6 +1367,7 @@ h1 {
 }
 
 .rig-ledger div + div {
+  /* on-dark */
   border-left: 1px solid rgba(255, 255, 255, 0.08);
 }
 

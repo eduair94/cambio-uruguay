@@ -589,10 +589,6 @@ useHead(() => ({
 .warn-card {
   border-color: rgba(var(--v-theme-warning), 0.45);
 }
-/* In the light theme this card keeps the quiet panel border. */
-.v-theme--light .warn-card {
-  border-color: var(--cu-panel-stroke);
-}
 
 .rule-list {
   display: grid;

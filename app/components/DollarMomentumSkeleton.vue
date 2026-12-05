@@ -1,5 +1,5 @@
 <template>
-  <VCard class="dollar-momentum pa-4" variant="flat">
+  <VCard class="dollar-momentum cu-panel pa-4" variant="flat">
     <div class="d-flex align-center justify-space-between mb-2">
       <span class="text-overline text-grey">{{ $t('dolarHoy.today') }}</span>
       <NuxtLink :to="localePath('/dolar-hoy')" class="see-more text-caption">
@@ -33,11 +33,6 @@ const localePath = useLocalePath()
 </script>
 
 <style scoped>
-.dollar-momentum {
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 12px;
-}
 .see-more {
   color: rgb(var(--v-theme-link));
   text-decoration: none;

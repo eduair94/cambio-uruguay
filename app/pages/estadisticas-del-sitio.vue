@@ -754,6 +754,7 @@ useHead(() => ({
   gap: 24px;
 }
 .site-stats__eyebrow {
+  /* on-dark */
   display: inline-flex;
   align-items: center;
   gap: 8px;

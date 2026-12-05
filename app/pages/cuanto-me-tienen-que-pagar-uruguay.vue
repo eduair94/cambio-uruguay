@@ -249,9 +249,6 @@ useHead(() => ({
 .myth-card {
   border-color: rgba(var(--v-theme-warning), 0.5);
 }
-.v-theme--light .myth-card {
-  border-color: var(--cu-panel-stroke);
-}
 
 .layer-n {
   font-size: 1.5rem;

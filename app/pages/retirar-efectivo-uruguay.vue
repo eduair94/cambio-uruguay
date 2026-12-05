@@ -30,7 +30,7 @@
     </VCard>
 
     <!-- TL;DR quick answer -->
-    <VCard class="withdraw-tldr pa-4 pa-sm-5 mb-4" variant="flat">
+    <VCard class="withdraw-tldr cu-panel pa-4 pa-sm-5 mb-4" variant="flat">
       <h2 class="text-subtitle-1 font-weight-bold mb-3">
         <VIcon start size="small" color="primary">mdi-lightning-bolt</VIcon>{{ c.ui.tldrTitle }}
       </h2>
@@ -52,7 +52,7 @@
 
     <!-- Prose sections, with the network table and zone directory interleaved -->
     <template v-for="section in c.sections" :key="section.id">
-      <VCard variant="flat" class="withdraw-section mb-4 pa-5">
+      <VCard variant="flat" class="withdraw-section cu-panel mb-4 pa-5">
         <h2 :id="section.id" class="text-h6 font-weight-bold mb-3">{{ section.heading }}</h2>
         <p
           v-for="(p, i) in section.paragraphs"
@@ -86,7 +86,7 @@
       <VCard
         v-if="section.id === 'redes'"
         variant="elevated"
-        class="withdraw-section mb-4 pa-4 pa-sm-5"
+        class="withdraw-section cu-panel mb-4 pa-4 pa-sm-5"
       >
         <!-- Desktop: table. Sólo se ve desde 960 px (abajo van las tarjetas a mano); lleva igual el
              contrato cu-mobile-cards, así que si alguna vez se muestra angosta se apila sola. -->
@@ -130,12 +130,16 @@
       </VCard>
 
       <!-- Tourist-zone directory (after the DCC section, before casas de cambio) -->
-      <VCard v-if="section.id === 'dcc'" variant="elevated" class="withdraw-section mb-4 pa-5">
+      <VCard
+        v-if="section.id === 'dcc'"
+        variant="elevated"
+        class="withdraw-section cu-panel mb-4 pa-5"
+      >
         <h2 class="text-h6 font-weight-bold mb-2">{{ c.ui.zonesTitle }}</h2>
         <p class="text-caption text-grey-lighten-1 mb-4">{{ c.ui.zonesIntro }}</p>
         <VRow>
           <VCol v-for="zone in c.zones" :key="zone.id" cols="12" md="6">
-            <div class="withdraw-zone">
+            <div class="withdraw-zone cu-panel">
               <div class="d-flex align-center ga-2 mb-1">
                 <VIcon size="20" color="primary">{{ zone.icon }}</VIcon>
                 <h3 class="text-subtitle-1 font-weight-bold">{{ zone.name }}</h3>
@@ -169,7 +173,7 @@
     </template>
 
     <!-- Step by step -->
-    <VCard variant="flat" class="withdraw-section mb-4 pa-5">
+    <VCard variant="flat" class="withdraw-section cu-panel mb-4 pa-5">
       <h2 class="text-h6 font-weight-bold mb-3">{{ c.ui.stepsTitle }}</h2>
       <StepList>
         <StepListItem v-for="(step, i) in c.steps" :key="i" :n="i + 1" :title="step.name">
@@ -179,7 +183,7 @@
     </VCard>
 
     <!-- FAQ -->
-    <VCard variant="flat" class="withdraw-section mb-4 pa-5">
+    <VCard variant="flat" class="withdraw-section cu-panel mb-4 pa-5">
       <h2 class="text-h6 font-weight-bold mb-3">{{ c.ui.faqTitle }}</h2>
       <VExpansionPanels variant="accordion" class="withdraw-faq">
         <VExpansionPanel v-for="(item, i) in c.faq" :key="i">
@@ -207,7 +211,7 @@
     </VCard>
 
     <!-- Related links -->
-    <VCard variant="flat" class="withdraw-section mb-4 pa-5">
+    <VCard variant="flat" class="withdraw-section cu-panel mb-4 pa-5">
       <h2 class="text-subtitle-1 font-weight-bold mb-3">{{ c.ui.relatedTitle }}</h2>
       <div class="d-flex flex-wrap ga-2">
         <VChip
@@ -225,7 +229,7 @@
     </VCard>
 
     <!-- Sources -->
-    <VCard variant="flat" class="withdraw-section pa-5">
+    <VCard variant="flat" class="withdraw-section cu-panel pa-5">
       <h2 class="text-subtitle-2 font-weight-bold mb-2">
         <VIcon start size="small" color="primary">mdi-link-variant</VIcon>{{ c.ui.sourcesTitle }}
       </h2>
@@ -413,13 +417,6 @@ useHead(() => ({
   line-height: 1.8;
 }
 
-.withdraw-section,
-.withdraw-tldr {
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 12px;
-}
-
 .withdraw-tldr {
   background: rgba(22, 199, 132, 0.08);
   border-color: rgba(22, 199, 132, 0.25);
@@ -456,12 +453,12 @@ useHead(() => ({
 
 .withdraw-table :deep(td),
 .withdraw-table :deep(th) {
-  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  border-bottom: 1px solid rgba(var(--v-border-color), 0.06);
 }
 
 .withdraw-net-card {
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(var(--v-theme-on-surface), 0.04);
+  border: 1px solid var(--cu-panel-stroke);
   border-radius: 12px;
   padding: 14px 16px;
 }
@@ -484,9 +481,6 @@ useHead(() => ({
 
 .withdraw-zone {
   height: 100%;
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.07);
-  border-radius: 12px;
   padding: 14px 16px;
 }
 

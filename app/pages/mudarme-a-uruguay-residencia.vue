@@ -286,10 +286,6 @@ useHead(() => ({
 .residency-page {
   max-width: 1180px;
 }
-.v-theme--light .myth-card,
-.v-theme--light .highlight-card {
-  border-color: var(--cu-panel-stroke);
-}
 .myth-card {
   border-color: rgba(var(--v-theme-warning), 0.5);
 }
