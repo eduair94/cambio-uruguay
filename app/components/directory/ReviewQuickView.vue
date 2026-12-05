@@ -21,9 +21,9 @@
     :total="review.total.value"
     :has-prev="position > 0"
     :has-next="position < review.visible.value.length - 1"
-    @update:open="open => !open && (review.current.value = null)"
-    @prev="move(-1)"
-    @next="move(1)"
+    @update:open="open => !open && review.close()"
+    @prev="review.step(-1)"
+    @next="review.step(1)"
     @save="review.save"
     @hide="review.hide"
     @undo="review.undoLast"
@@ -63,11 +63,4 @@ watch(
 )
 const item = computed(() => shown.value)
 const view = computed(() => (item.value === null ? null : props.model(item.value)))
-
-function move(step: number) {
-  const index = props.review.index.value
-  if (index === null) return
-  const next = index + step
-  if (next >= 0 && next < props.review.visible.value.length) props.review.index.value = next
-}
 </script>

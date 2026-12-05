@@ -16,11 +16,12 @@
   />
   <DirectorySavedPanel
     v-if="review.marks"
-    v-model:open="review.savedOpen.value"
+    :open="review.savedOpen.value"
     :marks="review.marks"
     :item-to="itemTo"
     :icon="icon"
     :compare="compare"
+    @update:open="review.setSavedOpen"
   />
 </template>
 

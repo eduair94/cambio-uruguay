@@ -77,6 +77,22 @@ export function useDirectoryReview<T>(options: DirectoryReviewOptions<T>) {
     track('quick_view', { feed: options.feed })
   }
 
+  function close() {
+    current.value = null
+  }
+
+  /** Anterior (-1) o siguiente (+1) en la lista sin ocultos; en un borde no hace nada. */
+  function step(delta: number) {
+    const index = review.index.value
+    if (index === null) return
+    const next = index + delta
+    if (next >= 0 && next < review.visible.value.length) review.index.value = next
+  }
+
+  function setSavedOpen(value: boolean) {
+    savedOpen.value = value
+  }
+
   /** Desde la vista rápida: se cierra y se abre la lista de guardados. */
   function showSaved() {
     current.value = null
@@ -97,7 +113,19 @@ export function useDirectoryReview<T>(options: DirectoryReviewOptions<T>) {
       current.value = null
     })
 
-  return { ...review, current, used, open, marks, savedCount, savedOpen, showSaved }
+  return {
+    ...review,
+    current,
+    used,
+    open,
+    close,
+    step,
+    marks,
+    savedCount,
+    savedOpen,
+    setSavedOpen,
+    showSaved,
+  }
 }
 
 export type DirectoryReview<T> = ReturnType<typeof useDirectoryReview<T>>
