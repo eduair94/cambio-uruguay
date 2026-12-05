@@ -18,7 +18,7 @@
         <strong>siguen hasta el 30 de abril de 2027</strong>.
       </p>
 
-      <VCard class="clock-card pa-5 pa-md-6" variant="flat">
+      <VCard class="clock-card cu-surface pa-5 pa-md-6" variant="flat">
         <div class="d-flex align-start">
           <VIcon icon="mdi-timer-sand" color="primary" class="mr-3 mt-1" />
           <div>
@@ -44,7 +44,12 @@
       </p>
 
       <div class="regimes">
-        <VCard v-for="regime in IVA_REGIMES" :key="regime.id" variant="flat" class="regime pa-5">
+        <VCard
+          v-for="regime in IVA_REGIMES"
+          :key="regime.id"
+          variant="flat"
+          class="regime cu-surface pa-5"
+        >
           <div class="regime__head mb-3">
             <div>
               <p class="regime__title font-weight-bold mb-1">{{ regime.title }}</p>
@@ -82,13 +87,13 @@
         rebajado <em>P</em> × 1,13: la diferencia sobre el total es 9 ÷ 122.
       </p>
 
-      <VCard variant="flat" class="calc-card pa-5 pa-md-6 mb-5">
+      <VCard variant="flat" class="calc-card cu-surface pa-5 pa-md-6 mb-5">
         <div class="formula mb-3">
-          <span class="term is-law">puntos de rebaja</span>
+          <span class="cu-term term is-law">puntos de rebaja</span>
           <span class="op">÷</span>
-          <span class="term">(100 + tasa de IVA)</span>
+          <span class="cu-term term">(100 + tasa de IVA)</span>
           <span class="op">=</span>
-          <span class="term is-result">descuento sobre el total</span>
+          <span class="cu-term term is-result">descuento sobre el total</span>
         </div>
         <p class="formula-note text-body-2 text-medium-emphasis mb-0">
           Aplicada a nueve puntos sobre la tasa básica, la fórmula da
@@ -130,7 +135,11 @@
         ticket en la mano se controla.
       </p>
       <div class="checks">
-        <div v-for="check in IVA_TICKET_CHECKS" :key="check.id" class="check d-flex align-start">
+        <div
+          v-for="check in IVA_TICKET_CHECKS"
+          :key="check.id"
+          class="check cu-surface d-flex align-start"
+        >
           <VIcon
             icon="mdi-receipt-text-check-outline"
             size="18"
@@ -156,7 +165,7 @@
         v-for="item in IVA_NON_RESIDENT"
         :key="item.benefit"
         variant="flat"
-        class="nonres pa-5 mb-3"
+        class="nonres cu-surface pa-5 mb-3"
       >
         <div class="d-flex align-center flex-wrap ga-2 mb-2">
           <VChip size="small" variant="flat" color="success">
@@ -191,12 +200,12 @@
     </section>
 
     <!-- Fuentes -->
-    <VCard variant="flat" class="sources-card pa-5 mb-6">
+    <VCard variant="flat" class="sources-card cu-surface pa-5 mb-6">
       <h2 class="text-subtitle-1 font-weight-bold mb-3">
         <VIcon start size="small" color="primary">mdi-link-variant</VIcon>
         Fuentes
       </h2>
-      <ul class="sources-list">
+      <ul class="sources-list cu-sources-stack cu-links">
         <li v-for="source in IVA_TARJETA_SOURCES" :key="source.url">
           <a :href="source.url" target="_blank" rel="noopener noreferrer">{{ source.label }}</a>
         </li>
@@ -209,7 +218,7 @@
     </VCard>
 
     <!-- Relacionadas -->
-    <VCard variant="flat" class="related pa-5">
+    <VCard variant="flat" class="related cu-surface pa-5">
       <h2 class="text-subtitle-1 font-weight-bold mb-3">Seguir por acá</h2>
       <div class="d-flex flex-wrap ga-2">
         <VChip
@@ -423,17 +432,6 @@ useHead(() => ({
   margin-top: 0;
 }
 
-.clock-card,
-.calc-card,
-.regime,
-.check,
-.nonres,
-.sources-card,
-.related {
-  border: 1px solid rgba(var(--v-border-color), 0.14);
-  border-radius: 12px;
-  background: rgba(var(--v-theme-surface), 1);
-}
 .clock-card {
   background: rgba(var(--v-theme-primary), 0.06);
 }
@@ -515,11 +513,6 @@ useHead(() => ({
   gap: 8px;
   font-size: 0.95rem;
 }
-.formula .term {
-  padding: 4px 10px;
-  border-radius: 8px;
-  background: rgba(var(--v-theme-on-surface), 0.06);
-}
 .formula .term.is-law {
   background: rgba(var(--v-theme-primary), 0.16);
   font-weight: 600;
@@ -556,19 +549,7 @@ useHead(() => ({
 }
 
 .sources-list {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  font-size: 0.85rem;
   line-height: 1.5;
-}
-.sources-list a {
-  color: rgb(var(--v-theme-link));
-  text-decoration: none;
-  font-weight: 600;
 }
 .sources-list a:hover {
   text-decoration: var(--cu-link-hover, underline);

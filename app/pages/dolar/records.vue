@@ -36,11 +36,11 @@
 
         <p class="text-body-2 text-grey-lighten-1 mt-5">
           {{ $t('dolarRecords.seeMoreIntro') }}
-          <NuxtLink :to="localePath('/dolar-hoy')" class="lnk">{{
+          <NuxtLink :to="localePath('/dolar-hoy')" class="lnk cu-link">{{
             $t('dolarRecords.seeToday')
           }}</NuxtLink>
           {{ $t('dolarRecords.seeMoreOr') }}
-          <NuxtLink :to="localePath('/historico')" class="lnk">{{
+          <NuxtLink :to="localePath('/historico')" class="lnk cu-link">{{
             $t('dolarRecords.seeHistory')
           }}</NuxtLink
           >.
@@ -132,10 +132,5 @@ useHead(() => ({
   border: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
   border-radius: 12px;
   padding: 14px 16px;
-}
-.lnk {
-  color: rgb(var(--v-theme-link));
-  font-weight: 600;
-  text-decoration: none;
 }
 </style>

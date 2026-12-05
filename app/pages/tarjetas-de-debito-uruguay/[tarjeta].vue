@@ -86,7 +86,7 @@
               <thead>
                 <tr>
                   <th>Concepto</th>
-                  <th class="num">Monto</th>
+                  <th class="cu-num">Monto</th>
                 </tr>
               </thead>
               <tbody>
@@ -96,13 +96,16 @@
                   :class="{ 'total-row': i === page.example.rows.length - 1 }"
                 >
                   <td data-label="">{{ row.label }}</td>
-                  <td class="num" data-label="Monto">{{ row.value }}</td>
+                  <td class="cu-num" data-label="Monto">{{ row.value }}</td>
                 </tr>
               </tbody>
             </VTable>
             <p class="text-body-2 entity-prose mt-3 mb-0">{{ page.example.position }}</p>
             <p class="text-body-2 mt-2 mb-0">
-              <NuxtLink :to="localePath(`${page.indexPath}#calculadora`)" class="entity-link">
+              <NuxtLink
+                :to="localePath(`${page.indexPath}#calculadora`)"
+                class="entity-link cu-link"
+              >
                 Calculá tu compra con el tipo de cambio incluido
               </NuxtLink>
             </p>
@@ -128,8 +131,8 @@
               <thead>
                 <tr>
                   <th>Eje</th>
-                  <th class="num">Peso</th>
-                  <th class="num">Puntaje</th>
+                  <th class="cu-num">Peso</th>
+                  <th class="cu-num">Puntaje</th>
                 </tr>
               </thead>
               <tbody>
@@ -140,8 +143,8 @@
                       {{ row.what }}
                     </span>
                   </td>
-                  <td class="num" data-label="Peso">{{ row.weight }}%</td>
-                  <td class="num" data-label="Puntaje">{{ row.score }}</td>
+                  <td class="cu-num" data-label="Peso">{{ row.weight }}%</td>
+                  <td class="cu-num" data-label="Puntaje">{{ row.score }}</td>
                 </tr>
               </tbody>
             </VTable>
@@ -154,7 +157,7 @@
               <strong>{{ page.balanceYield.label }}.</strong> {{ page.balanceYield.detail }}
             </p>
             <p v-if="page.yieldLink" class="text-body-2 mt-2 mb-0">
-              <NuxtLink :to="localePath(page.yieldLink)" class="entity-link">
+              <NuxtLink :to="localePath(page.yieldLink)" class="entity-link cu-link">
                 Cómo funciona, qué comisión tiene y cuánto queda tras la inflación
               </NuxtLink>
             </p>
@@ -164,7 +167,7 @@
             <h2 id="tarjeta-pros" class="text-h5 font-weight-bold mb-3">A favor y en contra</h2>
             <VRow>
               <VCol cols="12" md="6">
-                <VCard variant="flat" class="entity-card pa-4 h-100">
+                <VCard variant="flat" class="entity-card cu-panel pa-4 h-100">
                   <p class="entity-sublabel mb-2">A favor</p>
                   <ul class="entity-bullets mb-0">
                     <li v-for="(item, i) in page.pros" :key="`p-${i}`">{{ item }}</li>
@@ -172,7 +175,7 @@
                 </VCard>
               </VCol>
               <VCol cols="12" md="6">
-                <VCard variant="flat" class="entity-card pa-4 h-100">
+                <VCard variant="flat" class="entity-card cu-panel pa-4 h-100">
                   <p class="entity-sublabel mb-2">En contra</p>
                   <ul class="entity-bullets mb-0">
                     <li v-for="(item, i) in page.cons" :key="`c-${i}`">{{ item }}</li>
@@ -185,7 +188,7 @@
             </p>
           </section>
 
-          <VCard v-if="page.discounts" variant="flat" class="entity-card pa-5 mb-8">
+          <VCard v-if="page.discounts" variant="flat" class="entity-card cu-panel pa-5 mb-8">
             <h2 class="text-subtitle-1 font-weight-bold mb-2">
               Dónde tiene descuentos {{ page.discounts.bankName }}
             </h2>
@@ -244,7 +247,11 @@
             </h2>
             <VRow dense>
               <VCol v-for="link in page.siblings" :key="link.to" cols="12" sm="6">
-                <VCard :to="localePath(link.to)" variant="flat" class="entity-card pa-4 h-100">
+                <VCard
+                  :to="localePath(link.to)"
+                  variant="flat"
+                  class="entity-card cu-panel pa-4 h-100"
+                >
                   <p class="text-subtitle-1 font-weight-bold mb-0">{{ link.label }}</p>
                   <p v-if="link.hint" class="text-body-2 text-medium-emphasis mt-1 mb-0">
                     {{ link.hint }}
@@ -261,7 +268,7 @@
             expanded
           />
 
-          <VCard variant="flat" class="entity-card pa-5 mt-8 mb-6">
+          <VCard variant="flat" class="entity-card cu-panel pa-5 mt-8 mb-6">
             <h2 class="text-subtitle-1 font-weight-bold mb-3">Seguí comparando</h2>
             <div class="d-flex flex-wrap ga-2">
               <VChip
@@ -278,7 +285,7 @@
             </div>
           </VCard>
 
-          <VCard variant="flat" class="entity-card pa-5 mb-6">
+          <VCard variant="flat" class="entity-card cu-panel pa-5 mb-6">
             <h2 class="text-subtitle-1 font-weight-bold mb-3">
               <VIcon start size="small" color="primary">mdi-link-variant</VIcon>
               Fuentes
@@ -287,7 +294,7 @@
               Verificado por última vez: {{ page.reviewedLabel }}. Las comisiones y los tipos de
               cambio cambian; confirmá siempre con tu emisor.
             </p>
-            <ul class="entity-link-list">
+            <ul class="entity-link-list cu-list-reset cu-links">
               <li v-for="source in page.sources" :key="source.url">
                 <a :href="source.url" target="_blank" rel="noopener noreferrer">
                   {{ source.label }}
@@ -412,12 +419,6 @@ useHead({
   color: rgba(var(--v-theme-on-surface), 0.86);
 }
 
-.entity-card {
-  background: rgba(var(--v-theme-on-surface), 0.03);
-  border: 1px solid rgba(var(--v-theme-on-surface), 0.08);
-  border-radius: 12px;
-}
-
 .entity-score-head {
   display: flex;
   align-items: center;
@@ -486,30 +487,16 @@ useHead({
 .entity-table td {
   vertical-align: top;
 }
-.entity-table .num {
-  text-align: right;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
 .entity-table .total-row td {
   font-weight: 700;
   border-top: 2px solid rgba(var(--v-border-color), 0.28);
 }
 
 .entity-link-list {
-  list-style: none;
-  padding: 0;
-  margin: 0;
   display: flex;
   flex-direction: column;
   gap: 6px;
   font-size: 0.88rem;
-}
-.entity-link-list a,
-.entity-link {
-  color: rgb(var(--v-theme-link));
-  font-weight: 600;
-  text-decoration: none;
 }
 .entity-link-list a:hover,
 .entity-link:hover {

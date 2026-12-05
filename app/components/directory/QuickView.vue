@@ -146,7 +146,7 @@
               :aria-pressed="index === photo"
               @click="photo = index"
             >
-              <img :src="url" alt="" loading="lazy" referrerpolicy="no-referrer" />
+              <img class="cu-cover" :src="url" alt="" loading="lazy" referrerpolicy="no-referrer" />
             </VBtn>
             <!-- Las fotos que todavía no llegaron ya ocupan su lugar: la tira no salta al cargar. -->
             <span
@@ -657,12 +657,6 @@ function onArrow(event: KeyboardEvent, direction: 'prev' | 'next') {
 .quick-view__thumb :deep(.v-btn__content) {
   width: 100%;
   height: 100%;
-}
-.quick-view__thumb img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
 }
 .quick-view__thumb.quick-view__thumb--active {
   border-color: rgb(var(--v-theme-primary));

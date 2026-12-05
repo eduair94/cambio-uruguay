@@ -1,7 +1,7 @@
 <template>
   <ul
     v-if="links.length"
-    class="search-directory-links"
+    class="search-directory-links cu-list-reset"
     :class="`search-directory-links--${variant}`"
   >
     <li v-for="link in links" :key="link.id">
@@ -89,9 +89,6 @@ function label(link: DirectoryLink): string {
   flex-direction: column;
   gap: 4px;
   width: 100%;
-  margin: 0;
-  padding: 0;
-  list-style: none;
 }
 
 .search-directory-links__link {

@@ -1,5 +1,5 @@
 <template>
-  <ol class="ine-steps" aria-label="Los cinco pasos del MCP del INE">
+  <ol class="ine-steps cu-list-reset" aria-label="Los cinco pasos del MCP del INE">
     <li v-for="(step, i) in INE_STEPS" :key="step.tool" class="ine-steps__item">
       <img
         class="ine-steps__art"
@@ -34,9 +34,6 @@ const toolParts = INE_STEPS.map(s => s.tool.split(/(?<=_)/))
 /* Five engraved vignettes in sequence: a row on wide screens, a numbered column on phones. The
    thread between the numbers is a 1px hairline, the only connector the sequence needs. */
 .ine-steps {
-  list-style: none;
-  margin: 0;
-  padding: 0;
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 24px;

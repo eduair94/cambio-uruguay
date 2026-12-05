@@ -222,7 +222,7 @@
           </VBtn>
         </div>
 
-        <ul v-if="purchases.length" class="purchase-list mb-4">
+        <ul v-if="purchases.length" class="purchase-list cu-list-reset">
           <li v-for="(p, i) in purchases" :key="i">
             <span>Compra {{ i + 1 }} — US$ {{ p.valueUsd }}</span>
             <VBtn
@@ -537,7 +537,7 @@
             Todos los datos citados en esta guía ({{ facts.length }})
           </VExpansionPanelTitle>
           <VExpansionPanelText>
-            <ul class="facts-list">
+            <ul class="facts-list cu-list-reset">
               <li v-for="f in facts" :key="f.id" class="fact-row">
                 <div class="fact-main">
                   <span class="fact-label">{{ f.label }}</span>
@@ -1251,9 +1251,6 @@ useHead(() => ({
   max-width: 220px;
 }
 .purchase-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
   display: flex;
   flex-direction: column;
   gap: 6px;
@@ -1381,9 +1378,6 @@ useHead(() => ({
   overflow: hidden;
 }
 .facts-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
   display: flex;
   flex-direction: column;
   gap: 10px;

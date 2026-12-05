@@ -79,7 +79,7 @@
     </p>
     <VRow class="mb-6">
       <VCol cols="12" md="5">
-        <VCard variant="flat" class="calc-card pa-5">
+        <VCard variant="flat" class="cu-surface pa-5">
           <VTextField
             v-model="cedula"
             label="Tu cédula"
@@ -95,7 +95,7 @@
         </VCard>
       </VCol>
       <VCol cols="12" md="7">
-        <VCard variant="flat" class="result-card pa-5 h-100">
+        <VCard variant="flat" class="cu-surface pa-5 h-100">
           <div class="text-overline mb-2">Mandá este mensaje al 1997</div>
           <p class="text-h5 font-weight-bold mb-2">
             <template v-if="smsText">{{ smsText }}</template>
@@ -159,7 +159,7 @@
     <h2 class="text-h6 font-weight-bold mb-2">Tres reglas que no cambian</h2>
     <VRow class="mb-6">
       <VCol v-for="rule in RULES" :key="rule.title" cols="12" md="4">
-        <VCard variant="flat" class="step-card pa-4 h-100">
+        <VCard variant="flat" class="cu-surface pa-4 h-100">
           <div class="text-subtitle-1 font-weight-bold mb-1">{{ rule.title }}</div>
           <p class="text-body-2 text-medium-emphasis mb-0">{{ rule.detail }}</p>
         </VCard>
@@ -386,11 +386,6 @@ useHead(() => ({
 .table-wrap {
   overflow-x: auto;
 }
-.cu-link {
-  color: rgb(var(--v-theme-link));
-  font-weight: 600;
-  text-decoration: none;
-}
 .cu-link:hover {
   text-decoration: var(--cu-link-hover, underline);
 }
@@ -407,12 +402,5 @@ useHead(() => ({
 }
 .plain-list li {
   margin-bottom: 6px;
-}
-.calc-card,
-.result-card,
-.step-card {
-  border: 1px solid rgba(var(--v-border-color), 0.14);
-  border-radius: 12px;
-  background: rgba(var(--v-theme-surface), 1);
 }
 </style>

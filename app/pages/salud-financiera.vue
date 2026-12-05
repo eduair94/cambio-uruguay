@@ -114,7 +114,10 @@
                 <p v-if="pillar.id === 'ahorro'" class="text-caption text-grey-lighten-1 mt-1 mb-0">
                   Lo que rinde tu ahorro también paga IRPF: hasta 0,5% en un plazo fijo largo en
                   pesos, 12% en la mayoría de las rentas de capital. Mirá cuánto te toca en la
-                  <NuxtLink :to="localePath('/impuestos-inversiones-uruguay')" class="salud-link">
+                  <NuxtLink
+                    :to="localePath('/impuestos-inversiones-uruguay')"
+                    class="salud-link cu-link"
+                  >
                     guía de impuestos sobre inversiones
                   </NuxtLink>
                   .
@@ -235,7 +238,9 @@
         </div>
         <p class="text-caption text-grey-lighten-1 mb-0 mt-3">
           Se actualizan solos a diario con datos oficiales. Para la UI, la UR y más, mirá
-          <NuxtLink :to="localePath('/indicadores')" class="salud-link">Indicadores</NuxtLink>.
+          <NuxtLink :to="localePath('/indicadores')" class="salud-link cu-link"
+            >Indicadores</NuxtLink
+          >.
         </p>
       </VCard>
 
@@ -252,7 +257,7 @@
               :href="f.sourceUrl"
               target="_blank"
               rel="noopener noreferrer"
-              class="salud-link text-caption"
+              class="salud-link cu-link text-caption"
             >
               {{ f.sourceLabel }}
               <VIcon size="12">mdi-open-in-new</VIcon>
@@ -680,17 +685,13 @@ useHead(() => ({
   border-bottom-color: rgba(0, 0, 0, 0.06);
 }
 
-.salud-link,
-.calc-card p {
-  color: rgb(var(--v-theme-link));
-  font-weight: 600;
-  text-decoration: none;
-}
 .salud-link:hover {
   text-decoration: var(--cu-link-hover, underline);
 }
 .calc-card p {
   color: inherit;
+  font-weight: 600;
+  text-decoration: none;
 }
 
 .cross-link {

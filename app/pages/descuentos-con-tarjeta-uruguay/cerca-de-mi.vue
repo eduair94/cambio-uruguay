@@ -364,11 +364,6 @@ const dayLabel = (days: number[] | null) => dayRestrictionLabel(days)
   margin-right: 6px;
   vertical-align: middle;
 }
-.cu-link {
-  color: rgb(var(--v-theme-link));
-  font-weight: 600;
-  text-decoration: none;
-}
 .cu-link:hover {
   text-decoration: var(--cu-link-hover, underline);
 }

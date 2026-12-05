@@ -34,7 +34,7 @@
               El responsable del sitio es el equipo de Cambio Uruguay. Para cualquier consulta sobre
               privacidad, o para ejercer los derechos de la sección 6, escribinos por correo:
               <!-- eslint-disable-next-line vue/max-attributes-per-line -->
-              <a class="legal-link" href="mailto:admin@cambio-uruguay.com"
+              <a class="legal-link cu-link" href="mailto:admin@cambio-uruguay.com"
                 >admin@cambio-uruguay.com</a
               >.
             </p>
@@ -302,7 +302,7 @@
             <p class="legal-prose text-body-1 text-grey-lighten-1 mt-3">
               Más información sobre cómo Google usa los datos:
               <a
-                class="legal-link"
+                class="legal-link cu-link"
                 href="https://policies.google.com/technologies/partner-sites"
                 target="_blank"
                 rel="noopener noreferrer"
@@ -310,7 +310,7 @@
                 policies.google.com/technologies/partner-sites </a
               >. Podés gestionar la personalización de anuncios en
               <a
-                class="legal-link"
+                class="legal-link cu-link"
                 href="https://www.google.com/settings/ads"
                 target="_blank"
                 rel="noopener noreferrer"
@@ -371,7 +371,7 @@
                 <strong>Quién responde por esos datos:</strong> Microsoft los trata como
                 responsable, según su
                 <a
-                  class="legal-link"
+                  class="legal-link cu-link"
                   href="https://www.microsoft.com/privacy/privacystatement"
                   target="_blank"
                   rel="noopener noreferrer"
@@ -440,7 +440,7 @@
                 los borremos (incluida tu cuenta entera). Si el pedido es sobre tu cuenta,
                 escribinos desde el correo con el que entrás, así comprobamos que es tuya:
                 <!-- eslint-disable-next-line vue/max-attributes-per-line -->
-                <a class="legal-link" href="mailto:admin@cambio-uruguay.com"
+                <a class="legal-link cu-link" href="mailto:admin@cambio-uruguay.com"
                   >admin@cambio-uruguay.com</a
                 >. Te respondemos dentro de los cinco días hábiles que fija la Ley 18.331.
               </li>
@@ -600,9 +600,6 @@ useHead(() => ({
   margin: 0.5rem 0;
 }
 .legal-link {
-  color: rgb(var(--v-theme-link));
-  text-decoration: none;
-  font-weight: 600;
   /* Algunos enlaces muestran la dirección entera (policies.google.com/technologies/partner-sites):
      sin un punto de corte, a 360 px esa palabra única ensanchaba la página 14 px. */
   overflow-wrap: anywhere;

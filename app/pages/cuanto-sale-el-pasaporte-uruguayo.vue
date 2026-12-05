@@ -11,7 +11,7 @@
         desde el {{ desde }} y valen igual para las tres vías de ciudadanía.
       </p>
 
-      <VCard class="answer-card pa-5 pa-md-6" variant="flat">
+      <VCard class="answer-card cu-surface pa-5 pa-md-6" variant="flat">
         <div class="d-flex align-start">
           <VIcon icon="mdi-passport" color="primary" class="mr-3 mt-1" />
           <div>
@@ -63,7 +63,7 @@
         </tbody>
       </VTable>
 
-      <VCard class="note-card pa-5 pa-md-6 mt-5" variant="flat">
+      <VCard class="note-card cu-surface pa-5 pa-md-6 mt-5" variant="flat">
         <div class="d-flex align-start">
           <VIcon icon="mdi-clock-fast" color="warning" class="mr-3 mt-1" />
           <div>
@@ -91,7 +91,7 @@
 
       <VRow>
         <VCol v-for="applicant in PASSPORT_APPLICANTS" :key="applicant.key" cols="12" md="4">
-          <VCard class="applicant-card pa-5 h-100" variant="flat">
+          <VCard class="applicant-card cu-surface pa-5 h-100" variant="flat">
             <div class="font-weight-bold mb-2">{{ applicant.label }}</div>
             <p class="applicant-text text-medium-emphasis mb-3">{{ applicant.quien }}</p>
             <a
@@ -146,7 +146,7 @@
         </tbody>
       </VTable>
 
-      <VCard class="warn-card pa-5 pa-md-6 mt-5" variant="flat">
+      <VCard class="warn-card cu-surface pa-5 pa-md-6 mt-5" variant="flat">
         <div class="d-flex align-start">
           <VIcon icon="mdi-fire" color="error" class="mr-3 mt-1" />
           <div>
@@ -176,7 +176,7 @@
 
       <VRow>
         <VCol v-for="item in PASSPORT_UNPUBLISHED" :key="item.key" cols="12" md="6">
-          <VCard class="unpublished-card pa-5 h-100" variant="flat">
+          <VCard class="unpublished-card cu-surface pa-5 h-100" variant="flat">
             <div class="font-weight-bold mb-2">{{ item.pregunta }}</div>
             <p class="applicant-text text-medium-emphasis mb-0">{{ item.porQue }}</p>
           </VCard>
@@ -388,15 +388,6 @@ useHead(() => ({
   line-height: 1.6;
 }
 
-.answer-card,
-.note-card,
-.warn-card,
-.applicant-card,
-.unpublished-card {
-  border: 1px solid rgba(var(--v-border-color), 0.14);
-  border-radius: 12px;
-  background: rgba(var(--v-theme-surface), 1);
-}
 .answer-card {
   background: rgba(var(--v-theme-primary), 0.06);
 }

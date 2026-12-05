@@ -112,7 +112,7 @@
       <template v-if="insight.picks.length">
         <h3>{{ t('picksTitle') }}</h3>
         <p class="property-insight__note">{{ t('picksNote') }}</p>
-        <ul class="property-insight__picks">
+        <ul class="property-insight__picks cu-list-reset">
           <li v-for="item in insight.picks" :key="item.listing.key">
             <p class="property-insight__pick-label">{{ t(PICK_KEYS[item.kind]) }}</p>
             <NuxtLink :to="localePath(item.listing.path)" class="property-insight__card">
@@ -466,9 +466,6 @@ function diffText(listing: PropertyInsightListing): string {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
   gap: 16px;
-  list-style: none;
-  margin: 0;
-  padding: 0;
 }
 /* Cada tarjeta ocupa dos filas compartidas con sus vecinas (subgrid): si una etiqueta envuelve a dos
    líneas, todas las tarjetas de esa fila bajan juntas y arrancan a la misma altura. */

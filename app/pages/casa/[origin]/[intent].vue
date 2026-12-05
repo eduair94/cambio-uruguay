@@ -49,9 +49,13 @@
                 durante la Semana de Turismo suelen recortarse, así que para un trámite que no
                 admite volver otro día conviene confirmar por teléfono.
               </p>
-              <div v-for="branch in hoursBranches" :key="branch.slug" class="casa-branch mb-5">
+              <div
+                v-for="branch in hoursBranches"
+                :key="branch.slug"
+                class="casa-branch cu-panel mb-5"
+              >
                 <h2 class="text-h6 font-weight-bold mb-1">
-                  <NuxtLink :to="localePath(`/sucursal/${branch.slug}`)" class="casa-link">
+                  <NuxtLink :to="localePath(`/sucursal/${branch.slug}`)" class="casa-link cu-link">
                     {{ branch.addressLabel }}
                   </NuxtLink>
                 </h2>
@@ -104,12 +108,15 @@
                 <tbody>
                   <tr v-for="branch in phoneBranches" :key="branch.slug">
                     <td>
-                      <NuxtLink :to="localePath(`/sucursal/${branch.slug}`)" class="casa-link">
+                      <NuxtLink
+                        :to="localePath(`/sucursal/${branch.slug}`)"
+                        class="casa-link cu-link"
+                      >
                         {{ branch.addressLabel }}
                       </NuxtLink>
                     </td>
                     <td data-label="Teléfono">
-                      <a v-if="telFor(branch)" :href="telFor(branch)!" class="casa-link">
+                      <a v-if="telFor(branch)" :href="telFor(branch)!" class="casa-link cu-link">
                         {{ branch.phoneLabel }}
                       </a>
                       <span v-else>{{ branch.phoneLabel }}</span>
@@ -417,7 +424,7 @@
             </section>
           </template>
 
-          <VCard variant="flat" class="casa-related pa-5">
+          <VCard variant="flat" class="cu-panel pa-5">
             <h2 class="text-subtitle-1 font-weight-bold mb-3">Seguí leyendo</h2>
             <div class="d-flex flex-wrap ga-2">
               <VChip :to="localePath(brandPath)" color="primary" variant="tonal" size="small" link>
@@ -869,26 +876,12 @@ useHead({
 
 .casa-branch {
   padding: 14px 16px;
-  border-radius: 12px;
-  border: 1px solid rgba(var(--v-theme-on-surface), 0.08);
-  background: rgba(var(--v-theme-on-surface), 0.03);
 }
 
 .casa-list {
   background: transparent;
 }
 
-.casa-related {
-  background: rgba(var(--v-theme-on-surface), 0.03);
-  border: 1px solid rgba(var(--v-theme-on-surface), 0.08);
-  border-radius: 12px;
-}
-
-.casa-link {
-  color: rgb(var(--v-theme-link));
-  font-weight: 600;
-  text-decoration: none;
-}
 .casa-link:hover {
   text-decoration: var(--cu-link-hover, underline);
 }

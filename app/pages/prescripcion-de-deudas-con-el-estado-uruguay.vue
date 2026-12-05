@@ -144,7 +144,7 @@
         Contrastado el {{ verifiedAt }}. Esta página es informativa y no sustituye asesoramiento
         profesional: antes de reconocer o pagar una deuda vieja, consultá.
       </p>
-      <ul class="sources-list">
+      <ul class="sources-list cu-list cu-sources">
         <li v-for="s in DGI_SOURCES" :key="s.url">
           <a :href="s.url" target="_blank" rel="noopener noreferrer">{{ s.label }}</a>
         </li>
@@ -289,11 +289,5 @@ useHead(() => ({
   letter-spacing: 0.05em;
   opacity: 0.65;
   margin-bottom: 0.6rem;
-}
-
-.sources-list {
-  padding-left: 1.1rem;
-  font-size: 0.9rem;
-  line-height: 1.8;
 }
 </style>

@@ -14,7 +14,7 @@
       <p class="barrio-pages-intro">{{ t('barrioPagesIntro') }}</p>
       <div v-for="group in barrioGroups" :key="group.department" class="barrio-pages-group">
         <h3>{{ group.department }}</h3>
-        <ul>
+        <ul class="cu-list-reset">
           <li v-for="item in group.barrios" :key="item.path">
             <!-- Ruta cruda, sin localePath: las páginas de barrio existen sólo en español. -->
             <NuxtLink :to="item.path">{{ item.neighborhood }}</NuxtLink>
@@ -151,9 +151,6 @@ function apply(zones: RentalZonePreferences) {
   font-weight: 700;
 }
 .barrio-pages ul {
-  margin: 0;
-  padding: 0;
-  list-style: none;
   columns: 4 200px;
   column-gap: 24px;
 }

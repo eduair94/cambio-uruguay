@@ -17,7 +17,7 @@ más (EMPRENDIMIENTOS_RUBRO_MIN_INDEX) y sin filtros; el sitemap aplica la misma
     />
 
     <header class="emp-header">
-      <h1 class="emp-title">{{ rubroInfo.title }} por Instagram en Uruguay</h1>
+      <h1 class="emp-title cu-page-title">{{ rubroInfo.title }} por Instagram en Uruguay</h1>
       <p class="cu-lead emp-lead">{{ lead }}</p>
     </header>
 
@@ -33,7 +33,7 @@ más (EMPRENDIMIENTOS_RUBRO_MIN_INDEX) y sin filtros; el sitemap aplica la misma
     </section>
 
     <section class="emp-section" aria-labelledby="emp-cuidarse">
-      <h2 id="emp-cuidarse" class="emp-section__title">Antes de pagar</h2>
+      <h2 id="emp-cuidarse" class="emp-section__title cu-section-title">Antes de pagar</h2>
       <p class="emp-section__intro">
         Estar en esta lista no es una recomendación. Antes de transferir, pedí nombre y cédula o
         RUT, preferí pagar al retirar o contra entrega, y desconfiá de un precio muy por debajo del
@@ -180,11 +180,6 @@ useHead({
 }
 .emp-title {
   max-width: 28ch;
-  font-size: clamp(1.55rem, 4.4vw, 2.5rem);
-  font-weight: 800;
-  letter-spacing: -0.02em;
-  line-height: 1.1;
-  text-wrap: balance;
 }
 .emp-lead {
   color: rgba(var(--v-theme-on-surface), 0.76);
@@ -194,11 +189,6 @@ useHead({
   gap: 10px;
   padding-top: 24px;
   border-top: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
-}
-.emp-section__title {
-  font-size: clamp(1.35rem, 3vw, 1.75rem);
-  font-weight: 700;
-  line-height: 1.2;
 }
 .emp-section__intro {
   max-width: 72ch;

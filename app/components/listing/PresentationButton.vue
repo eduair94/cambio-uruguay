@@ -32,6 +32,7 @@ const { smAndDown } = useDisplay()
       <span class="presentation-launch__thumb" aria-hidden="true">
         <img
           v-if="!coverFailed"
+          class="cu-cover"
           :src="cover"
           alt=""
           width="96"
@@ -102,12 +103,6 @@ const { smAndDown } = useDisplay()
   overflow: hidden;
   border-radius: 8px;
   background: #0d1a2d;
-}
-.presentation-launch__thumb img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
 }
 .presentation-launch__play {
   position: absolute;

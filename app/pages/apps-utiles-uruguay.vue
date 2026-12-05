@@ -21,7 +21,9 @@ history.replaceState.
 
     <header class="ua-header">
       <p class="ua-eyebrow">Directorio</p>
-      <h1 class="ua-title">Apps útiles en Uruguay: las del Estado y las del día a día</h1>
+      <h1 class="ua-title cu-page-title">
+        Apps útiles en Uruguay: las del Estado y las del día a día
+      </h1>
       <p class="cu-lead ua-lead">
         {{ USEFUL_APPS.length }} apps que sirven para vivir en Uruguay —{{ publicCount }} son
         públicas: del Estado, de una intendencia, de una empresa pública o de un organismo como la
@@ -49,7 +51,9 @@ history.replaceState.
     />
 
     <section id="explorar" class="ua-block ua-explorer" aria-labelledby="ua-explorar-title">
-      <h2 id="ua-explorar-title" class="ua-section-title">Todas las apps, por categoría</h2>
+      <h2 id="ua-explorar-title" class="ua-section-title cu-section-title">
+        Todas las apps, por categoría
+      </h2>
       <UsefulAppsCategoryNav :tabs="tabLinks" :current="state.tab" @select="selectTab" />
       <UsefulAppsFilters
         :state="filterState"
@@ -145,7 +149,9 @@ history.replaceState.
     </section>
 
     <section class="ua-block" aria-labelledby="ua-no-app-title">
-      <h2 id="ua-no-app-title" class="ua-section-title">Lo que buscás y no es una app</h2>
+      <h2 id="ua-no-app-title" class="ua-section-title cu-section-title">
+        Lo que buscás y no es una app
+      </h2>
       <p class="ua-section-intro">
         Estos servicios no tienen app oficial: lo que aparece en las tiendas con su nombre no es de
         ellos. Esto es lo que sí existe.
@@ -175,7 +181,9 @@ history.replaceState.
     </section>
 
     <section id="oficial" class="ua-block" aria-labelledby="ua-oficial-title">
-      <h2 id="ua-oficial-title" class="ua-section-title">Cómo reconocer la app oficial</h2>
+      <h2 id="ua-oficial-title" class="ua-section-title cu-section-title">
+        Cómo reconocer la app oficial
+      </h2>
       <ol class="ua-steps">
         <li v-for="tip in USEFUL_APPS_SAFETY" :key="tip">{{ tip }}</li>
       </ol>
@@ -187,7 +195,7 @@ history.replaceState.
     </section>
 
     <section class="ua-block" aria-labelledby="ua-criterios-title">
-      <h2 id="ua-criterios-title" class="ua-section-title">Cómo elegimos</h2>
+      <h2 id="ua-criterios-title" class="ua-section-title cu-section-title">Cómo elegimos</h2>
       <ul class="ua-steps ua-steps--bullets">
         <li v-for="line in USEFUL_APPS_CRITERIA" :key="line">{{ line }}</li>
       </ul>
@@ -477,11 +485,6 @@ useHead(() => ({
 }
 .ua-title {
   margin-bottom: 16px;
-  font-size: clamp(1.55rem, 4.4vw, 2.5rem);
-  font-weight: 800;
-  line-height: 1.1;
-  letter-spacing: -0.02em;
-  text-wrap: balance;
 }
 .ua-lead {
   margin-bottom: 24px;
@@ -500,9 +503,6 @@ useHead(() => ({
 }
 .ua-section-title {
   margin-bottom: 8px;
-  font-size: clamp(1.35rem, 3vw, 1.75rem);
-  font-weight: 700;
-  line-height: 1.2;
 }
 .ua-section-intro {
   max-width: 72ch;

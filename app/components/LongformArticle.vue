@@ -69,12 +69,12 @@
     </section>
 
     <!-- Sources: primary references for any legal or numeric claim above -->
-    <VCard v-if="doc.sources?.length" variant="flat" class="longform-sources mt-8 pa-5">
+    <VCard v-if="doc.sources?.length" variant="flat" class="cu-panel mt-8 pa-5">
       <h2 class="text-subtitle-1 font-weight-bold mb-3">
         <VIcon start size="small" color="primary">mdi-link-variant</VIcon>
         Fuentes
       </h2>
-      <ul class="longform-sources-list">
+      <ul class="longform-sources-list cu-sources-stack cu-links">
         <li v-for="(source, i) in doc.sources" :key="i">
           <a :href="source.url" target="_blank" rel="noopener noreferrer">{{ source.label }}</a>
           <span v-if="source.publisher" class="source-publisher"> — {{ source.publisher }}</span>
@@ -83,7 +83,7 @@
     </VCard>
 
     <!-- Related links: family defaults are passed in by the page -->
-    <VCard v-if="allRelated.length" variant="flat" class="longform-related mt-6 pa-5">
+    <VCard v-if="allRelated.length" variant="flat" class="cu-panel mt-6 pa-5">
       <h2 class="text-subtitle-1 font-weight-bold mb-3">Seguí leyendo</h2>
       <div class="d-flex flex-wrap ga-2">
         <VChip
@@ -165,26 +165,8 @@ const allRelated = computed<LongformLink[]>(() => {
   font-weight: 600;
 }
 
-.longform-sources,
-.longform-related {
-  background: rgba(var(--v-theme-on-surface), 0.03);
-  border: 1px solid rgba(var(--v-theme-on-surface), 0.08);
-  border-radius: 12px;
-}
 .longform-sources-list {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  font-size: 0.85rem;
   line-height: 1.5;
-}
-.longform-sources-list a {
-  color: rgb(var(--v-theme-link));
-  text-decoration: none;
-  font-weight: 600;
 }
 .longform-sources-list a:hover {
   text-decoration: var(--cu-link-hover, underline);

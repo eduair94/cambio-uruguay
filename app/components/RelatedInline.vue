@@ -6,11 +6,11 @@
     data-link-area="related_inline"
   >
     <p class="related-inline-label text-overline mb-1">{{ t('related.title') }}</p>
-    <ul class="related-inline-list">
+    <ul class="related-inline-list cu-list-reset">
       <li v-for="item in items" :key="item.to">
         <NuxtLink
           :to="localePath(item.query ? { path: item.to, query: item.query } : item.to)"
-          class="related-inline-link"
+          class="related-inline-link cu-link"
         >
           <VIcon size="18" color="primary" aria-hidden="true">{{ item.icon }}</VIcon>
           <span>{{ t(item.labelKey) }}</span>
@@ -56,12 +56,6 @@ const items = computed(() => relatedInlineItems(route.path, route.query))
   color: rgba(var(--v-theme-on-surface), 0.72);
 }
 
-.related-inline-list {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
 /* Un renglón entero es el enlace: ícono, título y flecha. No lleva subrayado (el dueño, 30/11/2026:
    la línea que se entintaba bajo cada título «se ve horrible»); lo marcan el color del enlace y la
    flecha, y bajo el puntero el renglón se tiñe y la flecha avanza. El margen negativo deja el texto
@@ -74,10 +68,7 @@ const items = computed(() => relatedInlineItems(route.path, route.query))
   margin-inline: -8px;
   padding: 8px;
   border-radius: 8px;
-  color: rgb(var(--v-theme-link));
-  font-weight: 600;
   line-height: 1.4;
-  text-decoration: none;
   overflow-wrap: anywhere;
   transition: background-color 0.16s cubic-bezier(0.2, 0, 0, 1);
 }

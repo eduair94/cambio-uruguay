@@ -2,7 +2,7 @@
   <VCard variant="elevated" class="moves-timeline pa-5" elevation="4">
     <h2 class="text-h6 font-weight-bold mb-4">{{ t('porQueDolar.timelineTitle') }}</h2>
 
-    <ul class="timeline-list">
+    <ul class="cu-list-reset">
       <li
         v-for="move in ordered"
         :key="move.date"
@@ -112,12 +112,6 @@ const pctClass = (direction: 'up' | 'down' | 'flat') =>
 /* A true chronological rail: order is real information here (this is a
    timeline of dated events), unlike the plain bordered rows used for the
    ranked driver list elsewhere on this page. */
-.timeline-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-
 .timeline-item {
   display: flex;
   gap: 14px;

@@ -30,7 +30,7 @@ const prestadores = (n: number): string => (n === 1 ? '1 prestador' : `${n} pres
       </p>
     </div>
 
-    <ul v-if="reference.items.length" class="am-ladder__rows">
+    <ul v-if="reference.items.length" class="am-ladder__rows cu-list-reset">
       <li v-for="row in reference.items" :key="row.item">
         <button
           type="button"
@@ -101,9 +101,6 @@ const prestadores = (n: number): string => (n === 1 ? '1 prestador' : `${n} pres
 .am-ladder__rows {
   display: grid;
   gap: 4px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
 }
 .am-ladder__row {
   display: grid;

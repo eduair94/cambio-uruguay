@@ -3,7 +3,7 @@
     <VContainer>
       <!-- Head: the title, how many there are, and the search as the first action. -->
       <header class="cu-page-head gi-head text-center pt-0">
-        <h1 class="gi-title">{{ t('guias.h1') }}</h1>
+        <h1 class="gi-title cu-page-title">{{ t('guias.h1') }}</h1>
         <p class="gi-lead">
           {{ t('guias.lead', { n: rows.length }) }}
           <span class="gi-lead-more">{{ t('guias.leadMore') }}</span>
@@ -60,7 +60,7 @@
         <h2 id="guias-nuevas" class="text-h6 font-weight-bold gi-h2">
           {{ t('guias.newTitle') }}
         </h2>
-        <ul class="gi-new-list" data-testid="guides-new">
+        <ul class="gi-new-list cu-list-reset" data-testid="guides-new">
           <li v-for="row in newest" :key="row.slug">
             <NuxtLink :to="localePath(`/guias/${row.slug}`)" :prefetch="false" class="gi-new-item">
               <span class="gi-new-date">{{ longDate(row.updatedAt) }}</span>
@@ -79,7 +79,7 @@
               <NuxtLink
                 v-if="activeTheme && !query"
                 :to="localePath(`/temas/${activeTheme.slug}`)"
-                class="gi-topic-link"
+                class="gi-topic-link cu-link"
               >
                 {{ t('guias.themePage') }}
                 <VIcon size="16" aria-hidden="true">mdi-arrow-right</VIcon>
@@ -393,11 +393,6 @@ useHead({
 
 .gi-title {
   margin: 0 0 12px;
-  font-size: clamp(1.55rem, 4.4vw, 2.5rem);
-  font-weight: 800;
-  line-height: 1.1;
-  letter-spacing: -0.02em;
-  text-wrap: balance;
 }
 
 .gi-lead {
@@ -455,9 +450,6 @@ useHead({
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 16px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
 }
 
 .gi-new-item {
@@ -536,9 +528,6 @@ useHead({
   align-items: center;
   gap: 4px;
   font-size: 0.875rem;
-  font-weight: 600;
-  color: rgb(var(--v-theme-link));
-  text-decoration: none;
   white-space: nowrap;
 }
 

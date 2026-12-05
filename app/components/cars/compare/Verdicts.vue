@@ -50,7 +50,7 @@
             {{ caveat(index) }}
           </VAlert>
           <h4 class="verdict__label">Por qué elegirlo</h4>
-          <ul v-if="verdicts[index]?.wins.length" class="verdict__list">
+          <ul v-if="verdicts[index]?.wins.length" class="verdict__list cu-list-reset">
             <li v-for="reason in verdicts[index]!.wins" :key="reason.key" class="verdict__item">
               <VIcon icon="mdi-check" size="18" class="verdict__icon verdict__icon--win" />
               <span>
@@ -66,7 +66,7 @@
 
           <template v-if="verdicts[index]?.losses.length">
             <h4 class="verdict__label verdict__label--minor">Lo que resignás</h4>
-            <ul class="verdict__list">
+            <ul class="verdict__list cu-list-reset">
               <li v-for="reason in verdicts[index]!.losses" :key="reason.key" class="verdict__item">
                 <VIcon icon="mdi-minus" size="18" class="verdict__icon" />
                 <span>
@@ -248,9 +248,6 @@ const listingsQuery = (index: number) =>
   display: flex;
   flex-direction: column;
   gap: 8px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
 }
 .verdict__item {
   display: grid;

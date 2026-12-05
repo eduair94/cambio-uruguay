@@ -16,7 +16,7 @@
     <VCard variant="elevated" class="overflow-hidden mb-5" elevation="8">
       <div class="hero pa-6 pa-md-8">
         <p class="hero-eyebrow">Vivienda · Clearing · Verificado en {{ reviewedMonthLabel }}</p>
-        <h1 class="hero-title">{{ t('clearing.title') }}</h1>
+        <h1 class="hero-title cu-page-title">{{ t('clearing.title') }}</h1>
         <p class="hero-lead">
           “Nunca alquilé y estoy en el clearing por una deuda con la telefónica.” Se puede: lo que
           cambia es <strong>por qué puerta entrás</strong>. El seguro de alquiler es donde llega el
@@ -432,7 +432,7 @@
         Adelantarte y ser claro pesa más que esconder la situación (que igual van a ver si corren un
         informe). La idea: reconocer el clearing y llegar con una propuesta de respaldo.
       </p>
-      <ul class="script-list">
+      <ul class="script-list cu-list-reset">
         <li v-for="line in script" :key="line">
           <VIcon color="success" size="20">mdi-check-circle-outline</VIcon>
           <span>{{ line }}</span>
@@ -474,7 +474,7 @@
         <VIcon start size="small" color="primary">mdi-link-variant</VIcon>
         Fuentes ({{ lastReviewedLabel }})
       </h2>
-      <ul class="sources-list">
+      <ul class="sources-list cu-list-reset">
         <li v-for="s in sources" :key="s.url">
           <a :href="s.url" target="_blank" rel="noopener noreferrer">{{ s.label }}</a>
           <span>{{ s.detail }}</span>
@@ -846,12 +846,7 @@ useHead(() => ({
 }
 .hero-title {
   color: #fff;
-  font-weight: 800;
-  line-height: 1.1;
-  letter-spacing: -0.02em;
-  font-size: clamp(1.55rem, 4.4vw, 2.5rem);
   margin-bottom: 0.75rem;
-  text-wrap: balance;
 }
 .hero-lead {
   color: rgba(255, 255, 255, 0.9);
@@ -1052,9 +1047,6 @@ useHead(() => ({
 }
 
 .script-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
   display: grid;
   gap: 10px;
 }
@@ -1080,9 +1072,6 @@ useHead(() => ({
   display: flex;
   flex-direction: column;
   gap: 10px;
-  list-style: none;
-  margin: 0;
-  padding: 0;
 }
 .sources-list li {
   display: flex;

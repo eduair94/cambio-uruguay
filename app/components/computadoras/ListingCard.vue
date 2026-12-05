@@ -13,6 +13,7 @@
     >
       <img
         v-if="computer.image && !failed"
+        class="cu-cover"
         :src="computer.image"
         :alt="computer.title"
         loading="lazy"
@@ -36,7 +37,9 @@
       </p>
       <p v-if="identity" class="pc-card__identity" data-testid="pc-identity">{{ identity }}</p>
       <h3 class="pc-card__title">
-        <NuxtLink :to="localePath(computerAvisoPath(computer.slug))">{{ computer.title }}</NuxtLink>
+        <NuxtLink :to="localePath(computerAvisoPath(computer.slug))" class="cu-stretched-link">{{
+          computer.title
+        }}</NuxtLink>
       </h3>
       <p class="pc-card__price">
         {{ price.main }}
@@ -175,12 +178,6 @@ const valuationLines = computed(() => {
   border-radius: 8px;
   background: rgba(var(--v-theme-on-surface), 0.06);
 }
-.pc-card__photo img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-}
 .pc-card__nophoto {
   display: flex;
   align-items: center;
@@ -260,11 +257,6 @@ const valuationLines = computed(() => {
 }
 .pc-card__title a:hover {
   text-decoration: var(--cu-link-hover, underline);
-}
-.pc-card__title a::after {
-  content: '';
-  position: absolute;
-  inset: 0;
 }
 .pc-card__price {
   font-size: 1.25rem;

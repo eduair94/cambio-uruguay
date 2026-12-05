@@ -20,7 +20,9 @@ FAMILY: Sólo español, como autos y motos: el canonical es literal, sin prefijo
     />
 
     <header class="mb-6">
-      <h1 class="pc-title">Computadoras usadas en Uruguay, y cuánto valen sus piezas</h1>
+      <h1 class="pc-title cu-page-title">
+        Computadoras usadas en Uruguay, y cuánto valen sus piezas
+      </h1>
       <p class="lead">
         Notebooks, PCs de escritorio, all-in-one y piezas sueltas publicadas en Facebook Marketplace
         y Mercado Libre, con lo que dice cada aviso (procesador, placa de video, RAM, disco) y, en
@@ -222,7 +224,7 @@ FAMILY: Sólo español, como autos y motos: el canonical es literal, sin prefijo
 
     <!-- ── Cómo leer estos datos ──────────────────────────────────────────── -->
     <section class="hub-section">
-      <h2>Cómo leer estos datos</h2>
+      <h2 class="cu-section-title">Cómo leer estos datos</h2>
       <ul class="guide-list">
         <li>
           Son precios <strong>pedidos</strong> en avisos vigentes, no precios de venta cerrados.
@@ -274,7 +276,7 @@ FAMILY: Sólo español, como autos y motos: el canonical es literal, sin prefijo
 
     <!-- ── Seguí con el detalle ───────────────────────────────────────────── -->
     <section class="hub-section">
-      <h2>Seguí con el detalle</h2>
+      <h2 class="cu-section-title">Seguí con el detalle</h2>
       <VRow dense>
         <VCol cols="12" md="6">
           <VCard variant="outlined" :to="localePath(COMPUTER_COMPONENTS_PATH)" class="pa-4 h-100">
@@ -570,11 +572,6 @@ useHead(() => ({
    cinco líneas a 390 px de ancho. */
 .pc-title {
   margin: 0 0 8px;
-  font-size: clamp(1.55rem, 4.4vw, 2.5rem);
-  font-weight: 800;
-  line-height: 1.1;
-  letter-spacing: -0.02em;
-  text-wrap: balance;
 }
 /* El reset de Vuetify 4 no cero-ea el margen de bloque del texto: todo párrafo cuyo espaciado
    importa declara el suyo (app/AGENTS.md). */
@@ -607,9 +604,6 @@ useHead(() => ({
 }
 .hub-section h2 {
   margin: 0 0 12px;
-  font-size: clamp(1.35rem, 3vw, 1.75rem);
-  line-height: 1.2;
-  font-weight: 700;
 }
 .guide-list {
   margin: 0;

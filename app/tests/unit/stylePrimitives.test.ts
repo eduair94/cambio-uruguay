@@ -6,7 +6,8 @@ import { describe, expect, it } from 'vitest'
 
 // The primitives sheet (docs/app/ESTILOS.md) only works if it stays flat: outside any
 // @layer (so it behaves like the scoped page rules it replaced) and one class per selector
-// (so a page's own scoped rule, 0,2,0, still wins when the page sets itself apart).
+// (so a page's own scoped rule, 0,2,0, still wins when the page sets itself apart). The one
+// descendant form is `.cu-links a` (0,1,1): the container carries it so v-html links get it.
 
 const appRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
 const read = (path: string) => readFileSync(resolve(appRoot, path), 'utf8')
@@ -25,6 +26,13 @@ const CATALOG = [
   'cu-term',
   'cu-honeypot',
   'cu-stretched-link',
+  'cu-link',
+  'cu-links',
+  'cu-list-reset',
+  'cu-surface',
+  'cu-cover',
+  'cu-page-title',
+  'cu-section-title',
 ]
 
 describe('primitives.css', () => {
@@ -41,7 +49,7 @@ describe('primitives.css', () => {
   it('writes one class per selector', () => {
     root.walkRules(rule => {
       for (const selector of rule.selectors) {
-        expect(selector).toMatch(/^\.cu-[a-z-]+(?:::after)?$/)
+        expect(selector).toMatch(/^\.cu-[a-z-]+(?:::after| a)?$/)
       }
     })
   })
@@ -49,7 +57,7 @@ describe('primitives.css', () => {
   it('defines exactly the catalog in docs/app/ESTILOS.md', () => {
     const defined = new Set<string>()
     root.walkRules(rule => {
-      for (const selector of rule.selectors) defined.add(selector.replace(/^\.|::after$/g, ''))
+      for (const selector of rule.selectors) defined.add(selector.replace(/^\.|::after$| a$/g, ''))
     })
     expect([...defined].sort()).toEqual([...CATALOG].sort())
   })

@@ -62,12 +62,15 @@
                     :href="line.link.to"
                     target="_blank"
                     rel="noopener"
-                    class="inversiones-link"
+                    class="inversiones-link cu-link"
                     >{{ line.link.label }}</a
                   >
-                  <NuxtLink v-else :to="localePath(line.link.to)" class="inversiones-link">{{
-                    line.link.label
-                  }}</NuxtLink>
+                  <NuxtLink
+                    v-else
+                    :to="localePath(line.link.to)"
+                    class="inversiones-link cu-link"
+                    >{{ line.link.label }}</NuxtLink
+                  >
                 </template>
               </li>
             </ul>
@@ -107,7 +110,7 @@
                   :href="row.sourceUrl"
                   target="_blank"
                   rel="noopener noreferrer"
-                  class="d-block text-caption inversiones-link"
+                  class="d-block text-caption inversiones-link cu-link"
                   >Fuente: {{ row.sourceLabel }}</a
                 >
               </td>
@@ -131,10 +134,10 @@
                   :href="row.link.to"
                   target="_blank"
                   rel="noopener"
-                  class="inversiones-link"
+                  class="inversiones-link cu-link"
                   >{{ row.link.label }}</a
                 >
-                <NuxtLink v-else :to="localePath(row.link.to)" class="inversiones-link">{{
+                <NuxtLink v-else :to="localePath(row.link.to)" class="inversiones-link cu-link">{{
                   row.link.label
                 }}</NuxtLink>
               </td>
@@ -199,7 +202,7 @@
                     :href="i.website"
                     target="_blank"
                     rel="noopener noreferrer"
-                    class="inversiones-link"
+                    class="inversiones-link cu-link"
                   >
                     {{ hostOf(i.website) }}
                   </a>
@@ -234,7 +237,7 @@
               :href="i.website"
               target="_blank"
               rel="noopener noreferrer"
-              class="inversiones-link text-caption"
+              class="inversiones-link cu-link text-caption"
             >
               {{ hostOf(i.website) }}
             </a>
@@ -345,7 +348,7 @@
       <StepList class="mb-4" :steps="GLETIR_SAFETY_ANALYSIS.checklist" />
 
       <CollapsibleSection class="gletir-sources" title="Ver fuentes primarias de este análisis">
-        <ul class="inversiones-sources">
+        <ul class="inversiones-sources cu-links">
           <li v-for="source in GLETIR_SAFETY_ANALYSIS.sources" :key="source.url">
             <a :href="source.url" target="_blank" rel="noopener noreferrer">{{ source.label }}</a>
           </li>
@@ -449,7 +452,7 @@
       </ol>
 
       <CollapsibleSection class="gletir-sources" title="Ver fuentes primarias de esta sección">
-        <ul class="inversiones-sources">
+        <ul class="inversiones-sources cu-links">
           <li v-for="source in CUSTODY_INSOLVENCY.sources" :key="source.url">
             <a :href="source.url" target="_blank" rel="noopener noreferrer">{{ source.label }}</a>
           </li>
@@ -490,7 +493,7 @@
           href="https://www.bps.gub.uy"
           target="_blank"
           rel="noopener noreferrer"
-          class="inversiones-link"
+          class="inversiones-link cu-link"
           >bps.gub.uy</a
         >
         o el sitio de tu AFAP, ya que las cifras se indexan cada año.
@@ -511,8 +514,11 @@
       </p>
       <p class="text-body-2 mb-3">
         Para mirar precios pedidos está el directorio de
-        <NuxtLink :to="ventaPath" class="inversiones-link">viviendas en venta</NuxtLink>; las
-        <NuxtLink :to="zonaPath" class="inversiones-link">oportunidades inmobiliarias</NuxtLink>
+        <NuxtLink :to="ventaPath" class="inversiones-link cu-link">viviendas en venta</NuxtLink>;
+        las
+        <NuxtLink :to="zonaPath" class="inversiones-link cu-link"
+          >oportunidades inmobiliarias</NuxtLink
+        >
         comparan cada aviso con los de su zona. Las dos miran lo que se pide, no calculan
         rentabilidad.
       </p>
@@ -645,7 +651,7 @@
         <VIcon start size="small" color="primary">mdi-link-variant</VIcon>
         Fuentes y referencias
       </h2>
-      <ul class="inversiones-sources">
+      <ul class="inversiones-sources cu-links">
         <li v-for="(src, i) in officialSources" :key="'o' + i">
           <a :href="src.url" target="_blank" rel="noopener noreferrer">{{ src.label }}</a>
         </li>
@@ -717,7 +723,7 @@
           href="https://foroagora.org"
           target="_blank"
           rel="noopener noreferrer"
-          class="inversiones-ext-link"
+          class="inversiones-ext-link cu-link"
           >Foro Ágora</a
         >, una iniciativa sin fines de lucro de educación financiera para jóvenes, con la premisa de
         <em>“educación antes que especulación”</em>.
@@ -1041,14 +1047,6 @@ useHead(() => ({
 }
 .v-theme--light .inversiones-sources li {
   color: rgba(0, 0, 0, 0.78);
-}
-
-.inversiones-link,
-.inversiones-ext-link,
-.inversiones-sources a {
-  color: rgb(var(--v-theme-link));
-  font-weight: 600;
-  text-decoration: none;
 }
 
 .inversiones-link:hover,

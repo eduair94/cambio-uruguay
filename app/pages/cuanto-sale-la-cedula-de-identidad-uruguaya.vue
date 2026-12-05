@@ -15,7 +15,7 @@
         por una el {{ verificado }}.
       </p>
 
-      <VCard class="answer-card pa-5 pa-md-6" variant="flat">
+      <VCard class="answer-card cu-surface pa-5 pa-md-6" variant="flat">
         <div class="d-flex align-start">
           <VIcon icon="mdi-card-account-details-outline" color="primary" class="mr-3 mt-1" />
           <div>
@@ -70,7 +70,7 @@
         </tbody>
       </VTable>
 
-      <VCard class="note-card pa-5 pa-md-6 mt-5" variant="flat">
+      <VCard class="note-card cu-surface pa-5 pa-md-6 mt-5" variant="flat">
         <div class="d-flex align-start">
           <VIcon icon="mdi-swap-vertical" color="warning" class="mr-3 mt-1" />
           <div>
@@ -123,7 +123,7 @@
 
       <VRow>
         <VCol v-for="waiver in ID_CARD_WAIVERS" :key="waiver.key" cols="12" md="6">
-          <VCard class="waiver-card pa-5 h-100" variant="flat">
+          <VCard class="waiver-card cu-surface pa-5 h-100" variant="flat">
             <div class="d-flex align-start mb-3">
               <VIcon icon="mdi-cash-remove" color="success" class="mr-2 mt-1" size="small" />
               <div class="font-weight-bold">{{ waiver.quien }}</div>
@@ -185,7 +185,7 @@
           cols="12"
           md="6"
         >
-          <VCard class="warn-card pa-5 h-100" variant="flat">
+          <VCard class="warn-card cu-surface pa-5 h-100" variant="flat">
             <div class="font-weight-bold mb-2">{{ discrepancia.ficha }}</div>
             <p class="waiver-text mb-2">Dice: {{ discrepancia.dice }}</p>
             <p class="waiver-text text-medium-emphasis mb-3">{{ discrepancia.lectura }}</p>
@@ -211,7 +211,7 @@
 
       <VRow>
         <VCol v-for="item in ID_CARD_UNPUBLISHED" :key="item.key" cols="12" md="4">
-          <VCard class="unpublished-card pa-5 h-100" variant="flat">
+          <VCard class="unpublished-card cu-surface pa-5 h-100" variant="flat">
             <div class="font-weight-bold mb-2">{{ item.pregunta }}</div>
             <p class="waiver-text text-medium-emphasis mb-0">{{ item.porQue }}</p>
           </VCard>
@@ -428,15 +428,6 @@ useHead(() => ({
   line-height: 1.6;
 }
 
-.answer-card,
-.note-card,
-.warn-card,
-.waiver-card,
-.unpublished-card {
-  border: 1px solid rgba(var(--v-border-color), 0.14);
-  border-radius: 12px;
-  background: rgba(var(--v-theme-surface), 1);
-}
 .answer-card {
   background: rgba(var(--v-theme-primary), 0.06);
 }

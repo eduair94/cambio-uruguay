@@ -20,7 +20,7 @@
             <p class="mb-0 text-body-2">
               Y a ese juez podés ir vos: hasta 100 UR, un reclamo de consumo tramita ante el Juzgado
               de Paz sin asistencia letrada obligatoria (Ley 18.507). Está en
-              <NuxtLink :to="localePath('/reclamar-sin-abogado-uruguay')" class="def-link">
+              <NuxtLink :to="localePath('/reclamar-sin-abogado-uruguay')" class="def-link cu-link">
                 reclamar sin abogado: hasta cuánto y por qué vía </NuxtLink
               >, con el tope en pesos de hoy, el timbre del 1 % y los plazos de la audiencia.
             </p>
@@ -256,7 +256,7 @@
         y con las publicaciones del Ministerio de Economía y Finanzas. Es información de referencia,
         no asesoramiento legal.
       </p>
-      <ul class="sources-list">
+      <ul class="sources-list cu-list cu-sources">
         <li v-for="s in DEFENSE_SOURCES" :key="s.url">
           <a :href="s.url" target="_blank" rel="noopener noreferrer">{{ s.label }}</a>
         </li>
@@ -374,11 +374,6 @@ useHead(() => ({
 </script>
 
 <style scoped>
-.def-link {
-  color: rgb(var(--v-theme-link));
-  font-weight: 600;
-  text-decoration: none;
-}
 .def-link:hover {
   text-decoration: var(--cu-link-hover, underline);
 }
@@ -407,11 +402,5 @@ useHead(() => ({
 .tramite-table :deep(td:first-child) {
   color: rgba(var(--v-theme-on-surface), 0.7);
   width: 40%;
-}
-
-.sources-list {
-  padding-left: 1.1rem;
-  font-size: 0.9rem;
-  line-height: 1.8;
 }
 </style>

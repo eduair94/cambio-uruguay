@@ -2,7 +2,7 @@
   <VContainer class="cs-page py-6 py-md-10">
     <header class="hero pa-5 pa-md-8 rounded-lg mb-8">
       <p class="eyebrow mb-2">Tarjetas · Seguridad · {{ reviewedLabel }}</p>
-      <h1 class="hero-title mb-3">Cómo clonan una tarjeta en Uruguay</h1>
+      <h1 class="cu-page-title mb-3">Cómo clonan una tarjeta en Uruguay</h1>
       <p class="hero-lead text-body-1 mb-4">
         Y sobre todo: qué defensa existe de verdad. El sitio ya publica
         <NuxtLink :to="localePath('/estafas-uruguay')">quién paga cuando ya pasó</NuxtLink>. Esta
@@ -596,12 +596,6 @@ useHead(() => ({
 }
 /* Paso `display` de DESIGN.md, tal cual: el resto de las páginas todavía usa una
  * escala propia, pero acá no hay motivo para salirse de la documentada. */
-.hero-title {
-  font-size: clamp(1.55rem, 4.4vw, 2.5rem);
-  font-weight: 800;
-  line-height: 1.1;
-  letter-spacing: -0.02em;
-}
 .hero-lead {
   max-width: 68ch;
   line-height: 1.6;

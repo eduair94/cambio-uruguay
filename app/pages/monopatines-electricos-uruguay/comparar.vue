@@ -10,7 +10,7 @@ FIRST VIEWPORT: el H1, el selector y la tabla con los modelos de la URL.
     <VBreadcrumbs :items="crumbs" class="px-0 mb-2" />
 
     <header>
-      <h1 class="comparar-title">Comparar monopatines eléctricos</h1>
+      <h1 class="comparar-title cu-page-title">Comparar monopatines eléctricos</h1>
       <p class="lead">
         Hasta {{ MONOPATIN_COMPARE_MAX }} modelos lado a lado, con lo que declaran sus fichas y el
         precio más bajo de hoy en Uruguay. Marcamos el mejor de cada fila sólo donde más (o menos)
@@ -149,11 +149,6 @@ useHead({
 }
 .comparar-title {
   margin: 0;
-  font-size: clamp(1.55rem, 4.4vw, 2.5rem);
-  font-weight: 800;
-  line-height: 1.1;
-  letter-spacing: -0.02em;
-  text-wrap: balance;
 }
 .lead {
   max-width: 72ch;

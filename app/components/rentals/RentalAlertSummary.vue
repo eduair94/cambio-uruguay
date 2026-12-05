@@ -1,5 +1,5 @@
 <template>
-  <ul class="rental-alert-summary__chips">
+  <ul class="rental-alert-summary__chips cu-list-reset">
     <li v-for="label in shown" :key="label">{{ label }}</li>
     <li v-if="shown.length < labels.length" class="rental-alert-summary__more">
       <VBtn variant="text" size="small" color="link" @click="expanded = true">{{
@@ -161,9 +161,6 @@ const shown = computed(() =>
 
 <style scoped>
 .rental-alert-summary__chips {
-  margin: 0;
-  padding: 0;
-  list-style: none;
   display: flex;
   flex-wrap: wrap;
   gap: 8px;

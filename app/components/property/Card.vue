@@ -33,9 +33,14 @@
           :aria-label="`${viewerLabel}: ${title}`"
           @click="$emit('photo')"
         >
-          <img v-bind="imageAttrs" @error="failed = true" />
+          <img class="cu-cover" v-bind="imageAttrs" @error="failed = true" />
         </button>
-        <img v-else-if="image && !failed" v-bind="imageAttrs" @error="failed = true" />
+        <img
+          v-else-if="image && !failed"
+          class="cu-cover"
+          v-bind="imageAttrs"
+          @error="failed = true"
+        />
         <span v-else class="property-card__nophoto">
           <VIcon icon="mdi-home-outline" size="32" aria-hidden="true" />
           {{ noPhotoLabel }}
@@ -295,12 +300,6 @@ const imageAttrs = computed(() => ({
 .property-card__open:focus-visible {
   outline: 2px solid rgb(var(--v-theme-primary));
   outline-offset: -4px;
-}
-.property-card__photo img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
 }
 .property-card__nophoto {
   display: grid;

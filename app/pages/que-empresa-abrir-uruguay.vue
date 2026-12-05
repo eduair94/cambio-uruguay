@@ -612,7 +612,7 @@
         </div>
 
         <!-- Razones legales, cada una con su norma. -->
-        <ul v-if="r.reasons.length" class="reasons">
+        <ul v-if="r.reasons.length" class="reasons cu-list-reset">
           <li v-for="(reason, i) in r.reasons" :key="i">
             <VIcon
               size="14"
@@ -2354,11 +2354,6 @@ useHead(() => ({
 /* ── Descartes ── */
 .ruled-card--excluido {
   opacity: 0.92;
-}
-.reasons {
-  list-style: none;
-  padding: 0;
-  margin: 0;
 }
 .reasons li {
   font-size: 0.86rem;

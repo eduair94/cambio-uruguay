@@ -334,11 +334,6 @@ useHead(() => ({
 .table-wrap {
   overflow-x: auto;
 }
-.cu-link {
-  color: rgb(var(--v-theme-link));
-  font-weight: 600;
-  text-decoration: none;
-}
 .cu-link:hover {
   text-decoration: var(--cu-link-hover, underline);
 }

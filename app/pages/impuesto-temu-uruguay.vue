@@ -292,11 +292,6 @@ useHead(() => ({
   border: 1px solid rgba(var(--v-border-color), 0.16);
   border-radius: 12px;
 }
-.cu-link {
-  color: rgb(var(--v-theme-link));
-  font-weight: 600;
-  text-decoration: none;
-}
 .cu-link:hover {
   text-decoration: var(--cu-link-hover, underline);
 }

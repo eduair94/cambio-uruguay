@@ -27,7 +27,7 @@
     </p>
     <VRow class="mb-2">
       <VCol cols="12" md="5">
-        <VCard variant="flat" class="calc-card pa-5">
+        <VCard variant="flat" class="calc-card cu-surface pa-5">
           <VTextField
             v-model.number="pension"
             type="number"
@@ -67,7 +67,7 @@
         </VCard>
       </VCol>
       <VCol cols="12" md="7">
-        <VCard variant="flat" class="result-card pa-5 h-100">
+        <VCard variant="flat" class="result-card cu-surface pa-5 h-100">
           <div class="text-overline mb-2">Suplemento estimado</div>
           <p class="text-h5 font-weight-bold mb-2">
             <template v-if="result === null">Completá los datos con números válidos.</template>
@@ -315,11 +315,6 @@ useHead(() => ({
 .table-wrap {
   overflow-x: auto;
 }
-.cu-link {
-  color: rgb(var(--v-theme-link));
-  font-weight: 600;
-  text-decoration: none;
-}
 .cu-link:hover {
   text-decoration: var(--cu-link-hover, underline);
 }
@@ -336,11 +331,5 @@ useHead(() => ({
 }
 .plain-list li {
   margin-bottom: 6px;
-}
-.calc-card,
-.result-card {
-  border: 1px solid rgba(var(--v-border-color), 0.14);
-  border-radius: 12px;
-  background: rgba(var(--v-theme-surface), 1);
 }
 </style>

@@ -1,5 +1,5 @@
 <template>
-  <ul v-if="shown.length" class="reddit-quotes">
+  <ul v-if="shown.length" class="reddit-quotes cu-list-reset">
     <li v-for="(q, i) in shown" :key="i">
       <a
         :href="q.permalink"
@@ -45,9 +45,6 @@ const shown = computed(() => (props.quotes ?? []).slice(0, Math.max(0, props.max
 
 <style scoped>
 .reddit-quotes {
-  list-style: none;
-  padding: 0;
-  margin: 0;
   display: flex;
   flex-direction: column;
   gap: 6px;

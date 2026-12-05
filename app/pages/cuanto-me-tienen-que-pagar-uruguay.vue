@@ -142,7 +142,7 @@
         Contrastado el {{ verifiedAt }}. Los laudos y sus importes los publica el MTSS y cambian en
         cada ronda: esta página explica cómo llegar al tuyo, no lo reemplaza.
       </p>
-      <ul class="sources-list">
+      <ul class="cu-list cu-sources">
         <li v-for="s in WAGE_SOURCES" :key="s.url">
           <a :href="s.url" target="_blank" rel="noopener noreferrer">{{ s.label }}</a>
         </li>
@@ -261,11 +261,5 @@ useHead(() => ({
   font-variant-numeric: tabular-nums;
   opacity: 0.6;
   width: 1%;
-}
-
-.sources-list {
-  padding-left: 1.1rem;
-  font-size: 0.9rem;
-  line-height: 1.8;
 }
 </style>

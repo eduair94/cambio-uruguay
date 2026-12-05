@@ -15,7 +15,7 @@
   (modules/catalogue-prefetch/README.md, «A chunk without a facade»).
 -->
 <template>
-  <ul class="rental-offers" data-testid="rental-offers">
+  <ul class="rental-offers cu-list-reset" data-testid="rental-offers">
     <li v-for="row in rows" :key="row.id">
       <a
         :href="row.href"
@@ -107,11 +107,6 @@ const rows = computed(() => {
 </script>
 
 <style scoped>
-.rental-offers {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
 .rental-offers li + li {
   border-top: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
 }

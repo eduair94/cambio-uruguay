@@ -57,7 +57,10 @@
         <template v-if="auth.user && capabilities?.accountEligible">
           <section>
             <h3 :id="`${headingId}-where`">{{ t('where') }}</h3>
-            <ul class="rental-alert-dialog__rows" :aria-labelledby="`${headingId}-where`">
+            <ul
+              class="rental-alert-dialog__rows cu-list-reset"
+              :aria-labelledby="`${headingId}-where`"
+            >
               <li>
                 <VIcon icon="mdi-email-outline" aria-hidden="true" />
                 <div>
@@ -120,7 +123,10 @@
               <VBtn value="daily">{{ t('everyDay') }}</VBtn>
             </VBtnToggle>
           </section>
-          <ul v-if="kindSupportsPriceDrops(draft.kind)" class="rental-alert-dialog__rows">
+          <ul
+            v-if="kindSupportsPriceDrops(draft.kind)"
+            class="rental-alert-dialog__rows cu-list-reset"
+          >
             <li>
               <VIcon icon="mdi-trending-down" aria-hidden="true" />
               <div>
@@ -437,9 +443,6 @@ onMounted(() => {
   font-weight: 700;
 }
 .rental-alert-dialog__rows {
-  margin: 0;
-  padding: 0;
-  list-style: none;
   border-bottom: thin solid rgba(var(--v-border-color), var(--v-border-opacity));
 }
 .rental-alert-dialog__rows > li {

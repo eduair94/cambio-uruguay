@@ -233,7 +233,7 @@
       <h2 class="text-subtitle-2 font-weight-bold mb-2">
         <VIcon start size="small" color="primary">mdi-link-variant</VIcon>{{ c.ui.sourcesTitle }}
       </h2>
-      <ul class="withdraw-sources">
+      <ul class="withdraw-sources cu-links">
         <li v-for="(src, i) in sources" :key="i">
           <a :href="src.to" target="_blank" rel="noopener noreferrer">{{ src.label }}</a>
         </li>
@@ -482,12 +482,6 @@ useHead(() => ({
 .withdraw-zone {
   height: 100%;
   padding: 14px 16px;
-}
-
-.withdraw-sources a {
-  color: rgb(var(--v-theme-link));
-  font-weight: 600;
-  text-decoration: none;
 }
 
 .withdraw-sources a:hover {

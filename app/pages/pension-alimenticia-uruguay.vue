@@ -17,7 +17,7 @@
         cuando el tribunal no tiene información sobre los ingresos del obligado.
       </p>
 
-      <VCard class="warn-card pa-5 pa-md-6" variant="flat">
+      <VCard class="warn-card cu-surface pa-5 pa-md-6" variant="flat">
         <div class="d-flex align-start">
           <VIcon icon="mdi-scale-balance" color="primary" class="mr-3 mt-1" />
           <div>
@@ -46,7 +46,7 @@
         alimenticia universal mínima.
       </p>
 
-      <VCard variant="flat" class="floor-card pa-5 pa-md-6">
+      <VCard variant="flat" class="cu-surface pa-5 pa-md-6">
         <div class="floor-figure">
           <span class="floor-value">{{ money(floorUyu) }}</span>
           <span class="floor-unit">= {{ UNIVERSAL_FLOOR_BPC }} BPC por núcleo familiar</span>
@@ -75,7 +75,7 @@
 
       <VRow dense>
         <VCol v-for="item in SUPPORT_COVERS" :key="item.key" cols="12" sm="6" md="4">
-          <VCard variant="flat" class="item-card pa-4 h-100">
+          <VCard variant="flat" class="cu-surface pa-4 h-100">
             <p class="item-label font-weight-medium mb-2">{{ item.label }}</p>
             <p class="item-detail text-body-2 text-medium-emphasis mb-0">{{ item.detail }}</p>
           </VCard>
@@ -105,7 +105,7 @@
         </li>
       </ul>
 
-      <VCard variant="flat" class="age-card pa-5 mt-6">
+      <VCard variant="flat" class="cu-surface pa-5 mt-6">
         <div class="text-overline mb-2">Hasta cuándo se debe</div>
         <p class="age-text mb-0">
           Son acreedores los niños y adolescentes, y también los
@@ -157,7 +157,7 @@
 
       <VRow dense>
         <VCol v-for="lever in NON_PAYMENT_LEVERS" :key="lever.key" cols="12" md="4">
-          <VCard variant="flat" class="lever-card pa-5 h-100 d-flex flex-column">
+          <VCard variant="flat" class="cu-surface pa-5 h-100 d-flex flex-column">
             <div class="text-overline mb-2">{{ lever.norm }}</div>
             <p class="lever-label font-weight-medium mb-2">{{ lever.label }}</p>
             <p class="lever-detail text-body-2 text-medium-emphasis mb-4">{{ lever.detail }}</p>
@@ -204,7 +204,7 @@
         </tbody>
       </VTable>
 
-      <VCard variant="flat" class="warn-card pa-5 pa-md-6 mt-6">
+      <VCard variant="flat" class="warn-card cu-surface pa-5 pa-md-6 mt-6">
         <div class="d-flex align-start">
           <VIcon icon="mdi-alert-outline" color="primary" class="mr-3 mt-1" />
           <div>
@@ -433,15 +433,6 @@ useHead(() => ({
   margin-top: 8px;
 }
 
-.warn-card,
-.item-card,
-.lever-card,
-.floor-card,
-.age-card {
-  border: 1px solid rgba(var(--v-border-color), 0.14);
-  border-radius: 12px;
-  background: rgba(var(--v-theme-surface), 1);
-}
 .warn-card {
   background: rgba(var(--v-theme-primary), 0.06);
 }

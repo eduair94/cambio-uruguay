@@ -485,7 +485,7 @@
         Contrastado el {{ verifiedAt }}. Esta página es informativa: lo que resuelve BPS es lo que
         vale, y el asesoramiento oficial es obligatorio antes de decidir.
       </p>
-      <ul class="sources-list">
+      <ul class="cu-list cu-sources">
         <li v-for="s in AFAP_SOURCES" :key="s.url">
           <a :href="s.url" target="_blank" rel="noopener noreferrer">{{ s.label }}</a>
         </li>
@@ -686,12 +686,6 @@ useHead(() => ({
 }
 .verdict-card.is-ok {
   border-color: rgba(var(--v-theme-success), 0.55);
-}
-
-.sources-list {
-  padding-left: 1.1rem;
-  font-size: 0.9rem;
-  line-height: 1.8;
 }
 
 .table-scroll {

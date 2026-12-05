@@ -1069,11 +1069,6 @@ useHead(() => ({
 .best-row td {
   background: rgba(var(--v-theme-primary), 0.08);
 }
-.cu-link {
-  color: rgb(var(--v-theme-link));
-  font-weight: 600;
-  text-decoration: none;
-}
 .cu-link:hover {
   text-decoration: var(--cu-link-hover, underline);
 }

@@ -111,7 +111,7 @@
               <div v-for="(column, ci) in megaMenuColumns" :key="ci" class="mega-menu__col">
                 <div v-for="section in column" :key="section.id" class="mega-menu__section">
                   <p class="mega-menu__heading">{{ $t(section.titleKey) }}</p>
-                  <ul class="mega-menu__list">
+                  <ul class="cu-list-reset">
                     <li v-for="entry in section.entries" :key="entry.to ?? entry.href">
                       <NuxtLink
                         v-if="entry.to"
@@ -732,12 +732,6 @@ useSchemaOrg([
   letter-spacing: 0.07em;
   text-transform: uppercase;
   opacity: 0.55;
-}
-
-.mega-menu__list {
-  margin: 0;
-  padding: 0;
-  list-style: none;
 }
 
 .mega-menu__link {

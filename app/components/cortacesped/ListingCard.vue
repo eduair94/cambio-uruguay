@@ -29,7 +29,9 @@
     <div class="cc-card__body">
       <p class="cc-card__kind">{{ kindLine }}</p>
       <h3 class="cc-card__title">
-        <a :href="listing.url" target="_blank" rel="nofollow noopener">{{ listing.title }}</a>
+        <a :href="listing.url" class="cu-stretched-link" target="_blank" rel="nofollow noopener">{{
+          listing.title
+        }}</a>
       </h3>
       <p class="cc-card__price">
         {{ price.main }}
@@ -160,11 +162,6 @@ const source = computed(() => cortacespedSourceLine(props.listing))
 }
 .cc-card__title a:hover {
   text-decoration: var(--cu-link-hover, underline);
-}
-.cc-card__title a::after {
-  content: '';
-  position: absolute;
-  inset: 0;
 }
 .cc-card__price {
   font-size: 1.25rem;

@@ -13,7 +13,7 @@
         contrario en todos lados.
       </p>
 
-      <VCard class="warn-card pa-5 pa-md-6" variant="flat">
+      <VCard class="warn-card cu-surface pa-5 pa-md-6" variant="flat">
         <div class="d-flex align-start">
           <VIcon icon="mdi-scale-balance" color="primary" class="mr-3 mt-1" />
           <div>
@@ -74,7 +74,7 @@
         </VTable>
       </div>
 
-      <VCard variant="flat" class="note-card pa-5">
+      <VCard variant="flat" class="note-card cu-surface pa-5">
         <p class="note-text mb-0">
           <VIcon icon="mdi-alert-circle-outline" color="warning" size="18" class="mr-1" />
           <strong>El 18 de mayo no es inamovible.</strong> Se repite mucho porque existe la Ley
@@ -117,7 +117,7 @@
         </tbody>
       </VTable>
 
-      <VCard variant="flat" class="pay-card pa-5 pa-md-6 mt-6">
+      <VCard variant="flat" class="pay-card cu-surface pa-5 pa-md-6 mt-6">
         <div class="text-overline mb-2">Qué quiere decir «feriado pago»</div>
         <p class="callout-text mb-0">
           En los cinco feriados pagos —1.º de enero, 1.º de mayo, 18 de julio, 25 de agosto y 25 de
@@ -347,13 +347,6 @@ useHead(() => ({
   line-height: 1.6;
 }
 
-.warn-card,
-.note-card,
-.pay-card {
-  border: 1px solid rgba(var(--v-border-color), 0.14);
-  border-radius: 12px;
-  background: rgba(var(--v-theme-surface), 1);
-}
 .warn-card {
   background: rgba(var(--v-theme-primary), 0.06);
 }

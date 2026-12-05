@@ -404,7 +404,10 @@
             </VExpansionPanelTitle>
             <VExpansionPanelText>
               <p class="rental-search__hint rental-search__hint--lead">{{ t('servicesHint') }}</p>
-              <ul class="rental-search__services" data-testid="rental-filter-services">
+              <ul
+                class="rental-search__services cu-list-reset"
+                data-testid="rental-filter-services"
+              >
                 <li
                   v-for="option in serviceOptions"
                   :key="option.attribute"
@@ -1303,9 +1306,6 @@ function clearNeighborhoods() {
   margin: 0 0 8px;
 }
 .rental-search__services {
-  list-style: none;
-  margin: 0;
-  padding: 0;
   display: grid;
   gap: 4px;
 }
