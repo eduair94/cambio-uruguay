@@ -48,10 +48,19 @@
   /* A quiet bordered panel on the canvas (`.cu-panel`). */
   --cu-panel-fill: rgba(0, 0, 0, 0.02);
   --cu-panel-stroke: rgba(0, 0, 0, 0.08);
+  /* Amber, teal and green as small TEXT (labels, badges at 12 px): the theme colours do not reach
+     4.5:1 on white, so the light theme takes a darker tone (measured in the autos card). Fills and
+     strokes keep `rgb(var(--v-theme-warning))`. */
+  --cu-warning-ink: #9a5800;
+  --cu-info-ink: #00695c;
+  --cu-success-ink: #1b5e20;
 }
 
 .v-theme--dark {
   --cu-ink-soft: rgba(255, 255, 255, 0.82);
   --cu-panel-fill: rgba(255, 255, 255, 0.03);
   --cu-panel-stroke: rgba(255, 255, 255, 0.08);
+  --cu-warning-ink: rgb(var(--v-theme-warning));
+  --cu-info-ink: rgb(var(--v-theme-info));
+  --cu-success-ink: rgb(var(--v-theme-success));
 }

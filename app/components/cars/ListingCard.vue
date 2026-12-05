@@ -1,11 +1,15 @@
 <template>
-  <article class="car-card" :class="{ 'car-card--row': row }" :data-car-key="car.key">
+  <article
+    class="car-card cu-listing-card"
+    :class="{ 'car-card--row': row }"
+    :data-car-key="car.key"
+  >
     <!-- Con `quickView`, tocar la foto abre la vista rápida (comp aprobado el 2026-12-02). -->
     <DirectoryCardPhoto
       :to="localePath(carPath(car.key))"
       :title="car.title"
       :quick-view="quickView"
-      class="car-card__photo"
+      class="car-card__photo cu-listing-card__photo"
       data-testid="car-card-photo"
       @quick-view="emit('quick-view')"
     >
@@ -20,7 +24,9 @@
         referrerpolicy="no-referrer"
         @error="failed = true"
       />
-      <span v-else class="car-card__nophoto"><VIcon icon="mdi-car-outline" size="40" /></span>
+      <span v-else class="cu-listing-card__nophoto">
+        <VIcon icon="mdi-car-outline" size="40" />
+      </span>
       <span
         v-if="(car.pictureCount ?? 0) > 1"
         class="car-card__count"
@@ -31,32 +37,41 @@
         }}
       </span>
     </DirectoryCardPhoto>
-    <div class="car-card__body">
+    <div class="car-card__body cu-listing-card__body">
       <!-- `lead`: el dato que manda en esa lista; ocupa el lugar de la etiqueta «N % bajo la mediana». -->
       <slot name="lead" />
       <div
         v-if="(car.opportunity && !$slots.lead) || car.priceDrop || car.flags.length"
-        class="car-card__badges"
+        class="cu-listing-card__badges"
       >
-        <span v-if="car.opportunity && !$slots.lead" class="car-badge car-badge--deal">
+        <span
+          v-if="car.opportunity && !$slots.lead"
+          class="car-badge cu-listing-card__tag car-badge--deal"
+        >
           {{ carPercent(car.opportunity.gap) }} bajo la mediana
         </span>
-        <span v-if="car.priceDrop" class="car-badge car-badge--drop">
+        <span
+          v-if="car.priceDrop"
+          class="car-badge cu-listing-card__tag cu-listing-card__tag--drop"
+        >
           Bajó
           {{ formatCarPrice({ price: car.priceDrop.from - car.price, currency: car.currency }) }}
         </span>
-        <span v-if="car.flags.length" class="car-badge car-badge--flag">
+        <span
+          v-if="car.flags.length"
+          class="car-badge cu-listing-card__tag cu-listing-card__tag--flag"
+        >
           {{ CAR_FLAG_LABELS[car.flags[0]!] }}
         </span>
       </div>
       <!-- El enlace del título cubre la fila entera: en mobile el blanco de la tarjeta es el
            objetivo más grande que hay y tocarlo tiene que llevar al aviso. -->
-      <h3 class="car-card__title">
+      <h3 class="car-card__title cu-listing-card__title">
         <NuxtLink :to="localePath(carPath(car.key))" class="cu-stretched-link">{{
           car.title
         }}</NuxtLink>
       </h3>
-      <p class="car-card__price">
+      <p class="cu-listing-card__price">
         {{ formatCarPrice(car) }}
         <span v-if="car.priceConverted" class="text-caption text-medium-emphasis">
           (≈ {{ formatCarUsd(car.priceUsd) }})
@@ -68,7 +83,7 @@
       <p v-if="listedNote" class="car-card__listed" data-testid="car-listed-price">
         {{ listedNote }}
       </p>
-      <p class="car-card__facts">{{ facts }}</p>
+      <p class="cu-listing-card__meta">{{ facts }}</p>
       <p
         v-if="fuelEconomy"
         class="car-card__kml"
@@ -100,8 +115,8 @@
           <VIcon size="13" class="car-card__safety-star">mdi-star</VIcon>
         </span>
       </p>
-      <p v-if="place" class="car-card__place">{{ place }}</p>
-      <p class="car-card__source">
+      <p v-if="place" class="cu-listing-card__meta">{{ place }}</p>
+      <p class="car-card__source cu-listing-card__meta cu-listing-card__source">
         {{ car.sourceName }}<template v-if="car.hasContact"> · con teléfono</template>
       </p>
       <CarsCompareLink :car-key="car.key" />
@@ -188,28 +203,6 @@ const place = computed(() =>
 </script>
 
 <style scoped>
-/*
- * Dos formas para la misma ficha. En mobile es una FILA (foto a la izquierda, datos a la
- * derecha): la tarjeta con foto 3:2 a todo el ancho medía 396 px y entraban dos avisos por
- * pantalla, o sea doce pantallas para ver una página de 24. La fila mide ~128 px y entran
- * cinco, que es la densidad con la que la gente ya compara autos en Mercado Libre.
- * De 600 px para arriba vuelve la tarjeta: ahí la grilla tiene varias columnas y la foto
- * grande sí ayuda a elegir. El orden de lectura no cambia entre las dos (qué auto es, cuánto
- * sale, de qué año), así que no hay `order`: es el orden del HTML.
- */
-.car-card {
-  position: relative;
-  display: grid;
-  grid-template-columns: 116px minmax(0, 1fr);
-  gap: 12px;
-  align-items: start;
-  height: 100%;
-  border: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
-  border-radius: 12px;
-  overflow: hidden;
-  background: rgb(var(--v-theme-surface));
-  padding: 12px;
-}
 /* En la fila de mobile ocupa las dos columnas: son dos renglones cortos que no entran al lado de la foto. */
 .car-card__cost {
   grid-column: 1 / -1;
@@ -220,17 +213,6 @@ const place = computed(() =>
   z-index: 1;
   grid-column: 1 / -1;
   min-width: 0;
-}
-.car-card__photo {
-  position: relative;
-  /* Encima del enlace que cubre la fila, para que la foto conserve el suyo. */
-  z-index: 1;
-  display: block;
-  aspect-ratio: 4 / 3;
-  /* Sin esto una foto vertical (las webs mandan retratos) estira la celda. */
-  overflow: hidden;
-  border-radius: 8px;
-  background: rgba(var(--v-theme-on-surface), 0.06);
 }
 /* Cuántas fotos tiene el aviso: dice que tocar la foto muestra más de una. */
 .car-card__count {
@@ -250,85 +232,8 @@ const place = computed(() =>
   font-variant-numeric: tabular-nums;
   pointer-events: none;
 }
-.car-card__nophoto {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  height: 100%;
-}
-.car-card__body {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  min-width: 0;
-  padding: 0;
-}
-.car-card__badges {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
-  margin-bottom: 4px;
-}
-/*
- * No es una píldora a propósito. Con border-radius 999px el radio es la mitad del alto de la caja,
- * y la bandera de financiación ("El precio publicado puede ser una entrega, no el precio del
- * auto") envuelve en tres líneas en la fila angosta de mobile: la curva se comía el texto en las
- * cuatro esquinas. Un radio fijo, menor que el alto de una línea, más aire a los costados,
- * aguanta una línea o tres. carsListingCardBadge.test.ts lo vigila.
- */
-.car-badge {
-  font-size: 0.75rem;
-  font-weight: 600;
-  line-height: 1.3;
-  border-radius: 8px;
-  padding: 3px 10px;
-  border: 1px solid currentColor;
-}
 .car-badge--deal {
   color: rgb(var(--v-theme-success));
-}
-.car-badge--drop {
-  color: rgb(var(--v-theme-info));
-}
-.car-badge--flag {
-  color: rgb(var(--v-theme-warning));
-}
-/*
- * En el tema claro los tokens del tema no llegan a 4,5:1 a 12 px sobre blanco: warning (#ff8f00)
- * da 2,28:1 —y es la bandera que avisa de choque o deuda— e info (#00897b) da 4,31:1 (axe en
- * producción, 2026-11-20). Un tono más oscuro del mismo color; el tema oscuro ya contrasta.
- * polishTargets.test.ts mide el contraste.
- */
-.v-theme--light .car-badge--flag {
-  color: #9a5800;
-}
-.v-theme--light .car-badge--drop {
-  color: #00695c;
-}
-.car-card__title {
-  font-size: 0.875rem;
-  font-weight: 400;
-  line-height: 1.35;
-  margin: 0;
-  /* Dos renglones y corta: un título largo de Mercado Libre empujaba el precio fuera de la fila. */
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
-.car-card__title a {
-  color: inherit;
-  text-decoration: none;
-}
-.car-card__title a:hover {
-  text-decoration: var(--cu-link-hover, underline);
-}
-.car-card__price {
-  font-size: 1.25rem;
-  font-weight: 700;
-  line-height: 1.25;
-  margin: 4px 0 0;
 }
 .car-card__kml {
   display: flex;
@@ -401,54 +306,11 @@ const place = computed(() =>
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
-.car-card__facts,
-.car-card__place,
-.car-card__source {
-  font-size: 0.8rem;
-  margin: 0;
-  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
-}
-.car-card__facts,
-.car-card__place,
-.car-card__source {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
 
 @media (min-width: 600px) {
-  .car-card {
-    display: flex;
-    flex-direction: column;
-    /* Sin esto hereda `align-items: start` de la fila: la foto mide su contenido, y una foto
-       diferida que todavía no cargó mide 0 px. La tarjeta crecía ~150 px al cargar cada foto y
-       una página de 24 avisos pasaba de 2.200 a 3.400 px después de pintada. */
-    align-items: stretch;
-    padding: 0;
-    gap: 0;
-  }
-  .car-card__photo {
-    aspect-ratio: 3 / 2;
-    border-radius: 0;
-  }
-  .car-card__body {
-    padding: 12px;
-    gap: 4px;
-  }
   .car-card__title {
     display: block;
     overflow: visible;
-    font-size: 1rem;
-    line-height: 1.3;
-  }
-  .car-card__price {
-    margin: 0;
-  }
-  .car-card__facts,
-  .car-card__place,
-  .car-card__source {
-    font-size: 0.875rem;
-    white-space: normal;
   }
   /*
    * La linea de consumo queda igual de ancha que en mobile y en UN renglon. La palabra
@@ -463,18 +325,6 @@ const place = computed(() =>
   .car-card__kml-value {
     white-space: nowrap;
     overflow: visible;
-  }
-  /*
-   * Las tarjetas de una fila miden todas lo mismo (grilla), asi que la que tiene menos
-   * texto dejaba un hueco suelto abajo. Anclando la fuente al pie, ese aire queda ARRIBA
-   * de una linea que siempre esta, y la fila lee pareja en vez de rota.
-   */
-  .car-card__source {
-    margin-top: auto;
-    padding-top: 4px;
-  }
-  .car-card__body {
-    flex: 1 1 auto;
   }
   .car-card__cost {
     margin: 0 12px 12px;

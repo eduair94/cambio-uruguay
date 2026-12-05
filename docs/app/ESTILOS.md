@@ -30,10 +30,13 @@ Antes de escribir una regla, en este orden:
 | `--cu-ink-soft`                                            | blanco .82 / negro .76                             | texto de entrada atenuado                                          |
 | `--cu-panel-fill`, `--cu-panel-stroke`                     | blanco .03/.08 · negro .02/.08                     | panel tranquilo                                                    |
 | `--cu-primary-ink` (en `critical.css`)                     | azul de acción como TEXTO                          | letras azules                                                      |
+| `--cu-warning-ink`, `--cu-info-ink`, `--cu-success-ink`    | ámbar/teal/verde oscurecidos en claro (≥ 4,5:1)    | etiquetas y avisos en TEXTO de 12–13 px                            |
 
 Los tokens de color cambian solos con el tema: **no se escribe una regla espejo
 `.v-theme--light X`** para un color que tiene token. Un color de relleno, trazo o anillo sigue
-siendo `rgb(var(--v-theme-…))`; uno de texto azul es `var(--cu-primary-ink)`.
+siendo `rgb(var(--v-theme-…))`; uno de texto azul es `var(--cu-primary-ink)`, y uno de texto
+ámbar, teal o verde, `var(--cu-warning-ink)` / `--cu-info-ink` / `--cu-success-ink` (los del tema
+no llegan a 4,5:1 sobre blanco a 12 px).
 
 **Blanco con transparencia es un valor del tema oscuro.** `rgba(255, 255, 255, .03)` de fondo o
 `.08` de borde es blanco sobre blanco en el tema claro: el recuadro desaparece. Para un recuadro va
@@ -92,6 +95,27 @@ Para apartarse, la página agrega su clase y una regla con alcance con SÓLO la 
 - Una primitiva nueva entra sólo cuando la misma pieza ya está copiada en tres o más archivos, y en
   el mismo commit se migran esas copias. `tests/unit/stylePrimitives.test.ts` exige que esté en
   esta tabla.
+
+## Tarjeta de aviso (`app/assets/css/listing-cards.css`)
+
+La tarjeta de los directorios de clasificados (autos, motos, computadoras, cortadoras): una FILA en
+el teléfono (foto a la izquierda) y una TARJETA con la foto arriba desde 600 px. Hasta el 5/12/2026
+cada directorio tenía una copia idéntica y las copias derivaban (la de motos había perdido el
+`flex-grow` del cuerpo y su fuente no llegaba al pie).
+
+| Clase                                         | Pieza                                              |
+| --------------------------------------------- | -------------------------------------------------- |
+| `.cu-listing-card`                            | el marco (en el `<article>`)                       |
+| `__photo`, `__nophoto`                        | la foto 4:3 / 3:2 y el ícono sin foto              |
+| `__body`                                      | la columna de datos                                |
+| `__badges`, `__tag`, `__tag--drop/flag/plain` | etiquetas de radio fijo (teal, ámbar, atenuada)    |
+| `__title`, `__price`                          | título a dos renglones y precio                    |
+| `__meta`                                      | una línea de datos atenuada (lugar, km, fuente)    |
+| `__source`                                    | con `__meta`: la línea que va al pie de la tarjeta |
+
+Lo que distingue a una tarjeta va en su propia clase y su estilo con alcance, con SÓLO la
+diferencia (`car-card--row`, `pc-card__price` tabular, el título de autos sin cortar en
+escritorio). Ninguna otra hoja escribe `.cu-listing-card…`: `tests/unit/listingCards.test.ts`.
 
 ## Lo que la CI vigila
 

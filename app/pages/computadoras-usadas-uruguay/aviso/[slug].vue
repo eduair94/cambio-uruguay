@@ -534,10 +534,7 @@ useHead(() => ({
   border-radius: 8px;
   padding: 3px 10px;
   border: 1px solid currentColor;
-  color: rgb(var(--v-theme-warning));
-}
-.v-theme--light .pc-flag {
-  color: #9a5800;
+  color: var(--cu-warning-ink);
 }
 .pc-facts {
   display: grid;

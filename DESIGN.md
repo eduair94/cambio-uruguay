@@ -222,7 +222,7 @@ reusing the dark one, because the same swatch cannot clear 4.5:1 on both `#0a0e1
 - **Sentiment Positive / Neutral / Negative** (`#35d07f`, `#7d8aa3`, `#ff655d`): the three-way
   opinion split on Reddit-mined pages. These are **fill** colors for distribution bars and dots. As
   text they must be mixed toward the surface ink — `color-mix(in srgb, var(--tone) 45%,
-  rgb(var(--v-theme-on-surface)))` — because the raw hues measure 2.0–2.9:1 on white.
+rgb(var(--v-theme-on-surface)))` — because the raw hues measure 2.0–2.9:1 on white.
 
 ### Neutral
 
@@ -274,6 +274,13 @@ each theme element (`--cu-ink-primary`, `critical.css`). `.text-primary` uses th
 `app/tests/unit/primaryInkToken.test.ts` keeps a new one out. `.text-disabled` is quiet text here, not a
 disabled control, and sits at 60 % of the ink.
 
+**The Status Ink Rule.** Amber, teal and green as small TEXT (a badge, a verdict, a warning line
+at 12–13px) are `var(--cu-warning-ink)`, `var(--cu-info-ink)` and `var(--cu-success-ink)`
+(`app/assets/css/tokens.css`): the theme hue in dark, a darker tone in light, where `#ff8f00`
+measured 2.28:1 and `#00897b` 4.31:1 on white. The token switches with the theme, so a page never
+writes a `.v-theme--light X { color: #9a5800 }` mirror again; five did until 2026-12-05. Fills,
+strokes and dots keep `rgb(var(--v-theme-warning))`.
+
 **The Map Ramp Is Data Rule.** The map shades, Map No Data and Map Ink are the only literals allowed
 outside the theme tokens, and only inside a map layer: they answer to the tile background, not to
 the light/dark surfaces. They never become text, chips, borders or panel fills, and a map that uses
@@ -300,14 +307,14 @@ font switching.
   thesis. This is the `.hero-title` idiom shared by the landing heroes; the tracking tightens as the
   size grows.
 - **Content Title** (300, `clamp(1.5rem, 3vw, 2.125rem)`, 1.14, -0.02em, `text-wrap: balance`): a
-  heading whose text is *content* rather than a written label — a product name, a full sentence, a
+  heading whose text is _content_ rather than a written label — a product name, a full sentence, a
   question. It is capped below Display because its length is not ours to control: the same rule at
   Display size turned a 62-character section heading into four lines and a quarter of the viewport.
   Pair it with a measure of 24–28ch so it breaks at two lines, never four.
 - **Headline** (700, `clamp(1.35rem, 3vw, 1.75rem)`, 1.2): major section openings inside a page.
 - **Title** (500, 1.25rem, 1.6): card, tool, and dialog titles. Matches Vuetify `text-h6`.
 - **Lead** (400, 1.075rem, 1.65, measure 72ch): the paragraph that answers the page's question
-  before any section does — the `.lead` under an `h1`. It is a *documented role, not drift*: the
+  before any section does — the `.lead` under an `h1`. It is a _documented role, not drift_: the
   same declaration appears verbatim on 18 pages, and it is deliberately the smallest step that
   still separates the opening paragraph from body copy. Flattening it to Body would erase that
   separation on all 18 at once, which is why the ramp records it instead. One per page.
@@ -337,7 +344,7 @@ needs a size to breathe at, and because 14 files had already converged on it.
 
 **A Glyph Is Not Type.** A single decorative glyph — an emoji, a medal, a tier letter — is sized
 like an icon, not off the ramp; `2rem` on `.cv-emoji`, `.podium-medal` and `.tier-letter` is
-deliberate and stays. The distinction is whether the character is *read as text*: a number in a
+deliberate and stays. The distinction is whether the character is _read as text_: a number in a
 card is, a 🥇 is not. Anything that is read as text uses a documented step.
 
 **The One Eyebrow Rule.** A kicker marks a section that earns one. An eyebrow above every block is
@@ -402,7 +409,7 @@ zeroed and the next block's `margin-top` zeroed, with or without the family bar.
 day across the 47 pages that open with one, the crumb-to-title gap was 20, 24, 31, 32 or 40px:
 `VBreadcrumbs` renders a `<ul>` that keeps its 16px `margin-bottom` (The Text Block Owns Its Top
 Margin Rule), a direct `<h1>` adds 22.8 that collapse with it, and two headers brought 16–20 of
-their own. The one thing the rule cannot reach is a margin that collapses *through* the next
+their own. The one thing the rule cannot reach is a margin that collapses _through_ the next
 block — equipar's eyebrow carried 12px from `.equipar p` and surfaced above its `<header>` — and
 that is the page's to zero.
 The rule lives in `app/layouts/default.vue` next to `.container_custom` and is the sibling of the one
@@ -532,7 +539,7 @@ supposed to.
 `<h1>`–`<h6>`, lists, `<blockquote>` or `<pre>`, so every text block still carries the browser's
 `margin-block: 1em`. Between stacked siblings it collapses and looks deliberate; inside a padded box
 or a flex/grid item it cannot collapse, and against a smaller declared gap it simply wins. Both
-failures read as *our* spacing, which is why they survived on 20 pages: a callout title rendered
+failures read as _our_ spacing, which is why they survived on 20 pages: a callout title rendered
 16px below the icon it belongs beside, and an intro asking for 2px rendered at 14px.
 `critical.css` neutralises the `:first-child` case with a zero-specificity `:where()` rule, so any
 authored margin — including an `mt-*` utility — still wins. Everything else is on the author: a text
@@ -644,8 +651,7 @@ The site's one illustrative register: fine-line intaglio drawings of Montevideo 
 itself, in the manner of the vignette on a banknote. They replace the aurora glows, glass panels and
 icon tiles the home had accumulated, all of which this document already banned.
 
-- **The set** (`app/public/img/grabados/`): `rambla.webp` (the Rambla with the Palacio Salvo, 1534 ×
-  400) and `rambla-800.webp` for phones; four step vignettes `paso-monedas`, `paso-monto`,
+- **The set** (`app/public/img/grabados/`): `rambla.webp` (the Rambla with the Palacio Salvo, 1534 × 400) and `rambla-800.webp` for phones; four step vignettes `paso-monedas`, `paso-monto`,
   `paso-pizarra`, `paso-casa`; `plano-ciudad-vieja.webp` (the peninsula's grid with a compass rose);
   `farol.webp` (a lamp of the Ciudad Vieja and a lost coin, on the error page); `balanza.webp` (a
   balance scale on an exchange counter, coins in both pans, beside the home's "¿Cuánto ahorrás
@@ -747,6 +753,50 @@ mirror with more specificity than the page's own accent rule hid the warning and
 a dozen guides in the light theme, and panels with no mirror at all drew white on white.
 
 ## Components
+
+### Find it before you write it
+
+**The Find It First Rule.** A recurring element is built once. Before writing CSS for a piece of a
+page, look it up in this index; if it is there, use it and add only the difference, under the page's
+own class, in its scoped style (one (0,2,0) rule beats the shared (0,1,0) one). If it is not there,
+follow the order in `docs/app/ESTILOS.md`: a Vuetify prop, a Vuetify utility, a `cu-*` primitive, a
+component, and only then scoped CSS. The same piece in a third file becomes shared in the same
+commit (a primitive in `app/assets/css/primitives.css` or a component), its copies migrate with it,
+and it gets a line here. Copies drift: on 2026-12-05 four directories carried the same listing card
+and one had already lost the rule that kept its source line at the foot.
+
+| The page needs                                   | Use                                                                         | Kept by                       |
+| ------------------------------------------------ | --------------------------------------------------------------------------- | ----------------------------- |
+| An editorial H1 / H2                             | `.cu-page-title` / `.cu-section-title`                                      | `stylePrimitives.test.ts`     |
+| A kicker over a title                            | `.cu-eyebrow`                                                               | `stylePrimitives.test.ts`     |
+| An opening paragraph                             | `.cu-lead` (with `.cu-ink-soft` in guides)                                  | `stylePrimitives.test.ts`     |
+| A quiet bordered box                             | `.cu-panel`                                                                 | `styleDebt.test.ts`           |
+| A tonal authored card                            | `<SurfaceCard>`; a plain card on the surface, `.cu-surface`                 | `styleDebt.test.ts`           |
+| A pointer to a related tool or page              | `.cu-callout`                                                               | `stylePrimitives.test.ts`     |
+| A large figure with its label and note           | `<StatTile>`                                                                | —                             |
+| Numbers in a table or breakdown                  | `.cu-num`                                                                   | `styleDebt.test.ts`           |
+| Sources at the foot                              | `.cu-sources` + `.cu-list`; chips that name the origin, `<SourceChips>`     | `styleDebt.test.ts`           |
+| Steps the reader follows                         | `<StepList>` / `<StepListItem>`                                             | `stepListVuetify.test.ts`     |
+| Something that folds (FAQ, method notes)         | `<CollapsibleSection>` / one `VExpansionPanels`                             | `collapsiblesVuetify.test.ts` |
+| A table of records                               | `<DataTableTools>`; a short one, `VTable`                                   | `nativeControls.test.ts`      |
+| Two to four things side by side                  | `<CompareTable>`                                                            | —                             |
+| Three or more links in a row                     | `<RowList>` + `<RowItem>`                                                   | `rowLists.test.ts`            |
+| A record the reader owns; an on/off state        | `<RecordCard>`; `<StateSwitch>`                                             | `rowLists.test.ts`            |
+| Removing something                               | `<RemoveBtn>`, `useUndo()` + `<UndoSnackbar>`, `<ConfirmRemoveDialog>`      | `rowLists.test.ts`            |
+| Several buttons together; a choice of options    | `cu-actions`; `VBtnToggle` + `cu-btn-grid`                                  | —                             |
+| A popup, drawer or sheet                         | `<DialogHeader>`, and `useOverlayHistory(open)` when modal                  | `dialogHeader.test.ts`        |
+| A directory's filters                            | `directory/FilterPanel` on `useFilterDrawer`                                | `filterDrawer.test.ts`        |
+| A classified listing (autos, motos, PCs…)        | `.cu-listing-card` (The Listing Card)                                       | `listingCards.test.ts`        |
+| A property listing                               | `property/Card` (The Property Card)                                         | —                             |
+| One listing over its list                        | `directory/QuickView`                                                       | —                             |
+| No results; still loading                        | `<EmptyResults>`; `<LoadingState>`                                          | —                             |
+| A calculator or tool page                        | `<ToolShell>`                                                               | —                             |
+| Closing share row                                | `<ShareButtons>`                                                            | —                             |
+| A link with no line; a link that covers its card | `.cu-link` / `.cu-links`; `.cu-stretched-link`                              | `stylePrimitives.test.ts`     |
+| Small coloured text                              | `--cu-primary-ink`, `--cu-warning-ink`, `--cu-info-ink`, `--cu-success-ink` | `polishTargets.test.ts`       |
+
+Paths: components under `app/components/`, primitives in `app/assets/css/primitives.css`, tokens in
+`app/assets/css/tokens.css`, tests under `app/tests/unit/`.
 
 ### Buttons
 
@@ -899,6 +949,19 @@ folded. Colored marks are only what no portal can write (a price drop, the gap b
 what the advert declares, how many portals carry it and how long it has been listed are soft text
 on the features line (`featureNotes`). Card text is set with no-break spaces where a line must not
 split (`rentalTight`): «$ 541/m²» breaks only between facts.
+
+**The Listing Card** (`app/assets/css/listing-cards.css`, 2026-12-05) is the card of the classified
+directories: autos, motos, used computers and lawn mowers. Below 600px it is a row (a 116px photo at
+4:3 on the left, the facts on the right, about five per screen); from 600px a card with the photo
+on top at 3:2 and the body growing to the card's height, so the source line (`__source`) sits at
+the foot of every card in a grid row. Pieces: `__photo`, `__nophoto`, `__body`, `__badges`, `__tag`
+(fixed 8px radius, not a pill: a long flag wraps onto three lines) with `--drop` (teal ink),
+`--flag` (amber ink) and `--plain`, `__title` (two lines), `__price` (1.25rem, 700) and `__meta`
+(one muted line, wrapping in the card). A directory adds only what sets it apart under its own
+class: autos' `car-card--row`, the computer's tabular price, an unclamped title on desktop. No
+other stylesheet writes a `.cu-listing-card` rule (`app/tests/unit/listingCards.test.ts`). The
+equipar and movilidad directories still draw their own card; joining them changes how they look
+and waits for the owner's comp.
 
 ### Inputs / Fields
 
@@ -1055,3 +1118,6 @@ the closing call to action rather than floating over the content.
 - **Don't** invent a sixth radius step or a fifth micro type size for one surface.
 - **Don't** author a spacing value off the 4px grid (no 6px, 10px, 14px), and don't let two
   neighbouring elements each declare the gap between them.
+- **Don't** copy a shared piece's CSS into a page or component, or restyle it from a scoped rule
+  with its own `cu-*` name. Add a class of your own with only the difference (The Find It First
+  Rule).
