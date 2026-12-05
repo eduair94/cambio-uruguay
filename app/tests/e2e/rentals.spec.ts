@@ -1691,9 +1691,7 @@ test.describe('rental directory', () => {
     await expect(budget).toBeVisible()
     expect((await budget.boundingBox())!.height).toBeLessThan(40)
     expect(
-      await bar
-        .locator('.rental-map-bar__chips')
-        .evaluate(row => row.scrollWidth > row.clientWidth)
+      await bar.locator('.rental-map-bar__chips').evaluate(row => row.scrollWidth > row.clientWidth)
     ).toBe(true)
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390)
     await page.screenshot({ path: info.outputPath('mapa-completa-chips-390.png') })
