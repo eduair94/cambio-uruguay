@@ -66,7 +66,7 @@
     </VAlert>
 
     <!-- Comparison -->
-    <VCard variant="elevated" class="couriers-card pa-4 pa-sm-6">
+    <VCard variant="elevated" class="couriers-card cu-panel pa-4 pa-sm-6">
       <h2 class="text-h6 font-weight-bold mb-1">Comparativa de couriers (puerta a puerta)</h2>
       <p class="text-caption text-grey-lighten-1 mb-4">
         Los couriers cobran por escalas de peso; el valor por kg es la escala de paquete chico.
@@ -194,7 +194,7 @@
     </VAlert>
 
     <!-- Correo Uruguayo: the postal channel most guides forget -->
-    <VCard variant="flat" class="couriers-section mt-6 pa-5">
+    <VCard variant="flat" class="couriers-section cu-panel mt-6 pa-5">
       <h2 class="text-subtitle-1 font-weight-bold mb-2">¿Y si llega por el Correo Uruguayo?</h2>
       <p class="text-body-2 text-grey-lighten-1 mb-3">
         No todo llega por un courier privado. El envío estándar o gratis de AliExpress, Shein, Temu
@@ -220,7 +220,7 @@
     </VCard>
 
     <!-- Other options -->
-    <VCard variant="flat" class="couriers-section mt-6 pa-5">
+    <VCard variant="flat" class="couriers-section cu-panel mt-6 pa-5">
       <h2 class="text-subtitle-1 font-weight-bold mb-3">Otras opciones</h2>
       <ul class="couriers-other">
         <li v-for="o in otherOptions" :key="o.name">
@@ -233,7 +233,7 @@
     </VCard>
 
     <!-- Seguí leyendo: this page used to dead-end into just the calculator -->
-    <VCard variant="flat" class="couriers-section mt-6 pa-5">
+    <VCard variant="flat" class="couriers-section cu-panel mt-6 pa-5">
       <h2 class="text-subtitle-1 font-weight-bold mb-3">Seguí leyendo</h2>
       <div class="d-flex flex-wrap ga-2">
         <VChip
@@ -268,7 +268,7 @@
     </VAlert>
 
     <!-- Sources -->
-    <VCard variant="flat" class="couriers-section mt-4 pa-5">
+    <VCard variant="flat" class="couriers-section cu-panel mt-4 pa-5">
       <h2 class="text-subtitle-2 font-weight-bold mb-2">
         <VIcon start size="small" color="primary">mdi-link-variant</VIcon>
         Fuentes y referencias
@@ -593,13 +593,6 @@ useHead(() => ({
   padding-block: 8px;
 }
 
-.couriers-card,
-.couriers-section {
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 12px;
-}
-
 .couriers-notes,
 .couriers-other,
 .couriers-sources {
@@ -630,8 +623,8 @@ useHead(() => ({
 
 /* Mobile card layout for the courier comparison (replaces the table < md). */
 .courier-card {
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(var(--v-theme-on-surface), 0.04);
+  border: 1px solid var(--cu-panel-stroke);
   border-radius: 12px;
   padding: 14px 16px;
 }

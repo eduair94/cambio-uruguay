@@ -89,7 +89,7 @@
           </article>
 
           <!-- Related amounts -->
-          <VCard v-if="related.length" variant="flat" class="related-box pa-5 mb-5">
+          <VCard v-if="related.length" variant="flat" class="related-box cu-panel pa-5 mb-5">
             <h2 class="text-subtitle-1 font-weight-bold mb-3">Otros montos</h2>
             <div class="d-flex flex-wrap ga-2">
               <VChip
@@ -306,17 +306,11 @@ useHead({
 </script>
 
 <style scoped>
-.related-box {
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 12px;
-}
-
 .bg-gradient-convert {
   background: linear-gradient(135deg, #16c784 0%, #2f81f7 100%);
 }
 .convert-table :deep(td) {
-  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  border-bottom: 1px solid rgba(var(--v-border-color), 0.06);
 }
 .convert-prose {
   line-height: 1.8;

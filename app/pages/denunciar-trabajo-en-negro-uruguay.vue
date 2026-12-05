@@ -301,11 +301,6 @@ useHead(() => ({
 .undeclared-page {
   max-width: 1180px;
 }
-/* El tema claro conserva la línea neutra en estas dos (la regla de tema le ganaba al color). */
-.v-theme--light .idea-card,
-.v-theme--light .door-card {
-  border-color: var(--cu-panel-stroke);
-}
 .idea-card {
   border-color: rgba(var(--v-theme-primary), 0.5);
 }

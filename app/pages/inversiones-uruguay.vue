@@ -87,7 +87,7 @@
       <h2 class="text-h6 font-weight-bold mb-3 inversiones-group-title">
         Cuánto paga hoy lo de bajo riesgo
       </h2>
-      <VCard variant="elevated" class="inversiones-card pa-4 pa-sm-6">
+      <VCard variant="elevated" class="inversiones-card cu-panel pa-4 pa-sm-6">
         <VTable density="comfortable" class="inversiones-table cu-mobile-cards cu-roomy">
           <thead>
             <tr>
@@ -169,7 +169,7 @@
         {{ group.label }}
       </h2>
 
-      <VCard variant="elevated" class="inversiones-card pa-4 pa-sm-6">
+      <VCard variant="elevated" class="inversiones-card cu-panel pa-4 pa-sm-6">
         <!-- Desktop: table -->
         <div class="d-none d-md-block">
           <VTable density="comfortable" class="inversiones-table cu-mobile-cards">
@@ -247,7 +247,7 @@
     <VCard
       id="gletir"
       variant="flat"
-      class="inversiones-section gletir-assessment mb-6 pa-5 pa-sm-6"
+      class="inversiones-section cu-panel gletir-assessment mb-6 pa-5 pa-sm-6"
     >
       <div class="d-flex align-start justify-space-between flex-wrap ga-3 mb-3">
         <div>
@@ -357,7 +357,7 @@
     <VCard
       id="custodia"
       variant="flat"
-      class="inversiones-section custodia-section mb-6 pa-5 pa-sm-6"
+      class="inversiones-section cu-panel custodia-section mb-6 pa-5 pa-sm-6"
     >
       <div class="d-flex align-start justify-space-between flex-wrap ga-3 mb-3">
         <div>
@@ -461,7 +461,7 @@
     <!-- La unidad intermedia, en un corte de sección a mitad de página (ver
          docs/seo/adsense-growth-loop.md, decimotercera iteración). Sólo dibuja en densidad normal. -->
     <AdSlot placement="in-article" class="mb-6" />
-    <VCard variant="flat" class="inversiones-section mb-6 pa-5 pa-sm-6">
+    <VCard variant="flat" class="inversiones-section cu-panel mb-6 pa-5 pa-sm-6">
       <h2 class="text-h6 font-weight-bold mb-3 inversiones-group-title">
         <VIcon start size="small" color="primary">mdi-piggy-bank-outline</VIcon>
         AFAP: el ahorro previsional obligatorio
@@ -498,7 +498,7 @@
     </VCard>
 
     <!-- Inmobiliario editorial section -->
-    <VCard variant="flat" class="inversiones-section mb-6 pa-5 pa-sm-6">
+    <VCard variant="flat" class="inversiones-section cu-panel mb-6 pa-5 pa-sm-6">
       <h2 class="text-h6 font-weight-bold mb-3 inversiones-group-title">
         <VIcon start size="small" color="primary">mdi-home-city-outline</VIcon>
         Inmobiliario
@@ -525,7 +525,7 @@
     </VCard>
 
     <!-- Impuestos editorial section -->
-    <VCard variant="flat" class="inversiones-section mb-6 pa-5 pa-sm-6">
+    <VCard variant="flat" class="inversiones-section cu-panel mb-6 pa-5 pa-sm-6">
       <h2 class="text-h6 font-weight-bold mb-3 inversiones-group-title">
         <VIcon start size="small" color="primary">mdi-file-percent-outline</VIcon>
         Impuestos sobre las inversiones
@@ -640,7 +640,7 @@
     </VAlert>
 
     <!-- Sources -->
-    <VCard variant="flat" class="inversiones-section mt-4 pa-5">
+    <VCard variant="flat" class="inversiones-section cu-panel mt-4 pa-5">
       <h2 class="text-subtitle-2 font-weight-bold mb-2">
         <VIcon start size="small" color="primary">mdi-link-variant</VIcon>
         Fuentes y referencias
@@ -687,7 +687,7 @@
     </VRow>
 
     <!-- Learn-to-invest guides + external educational resources -->
-    <VCard variant="flat" class="inversiones-section mt-4 pa-5 pa-sm-6">
+    <VCard variant="flat" class="inversiones-section cu-panel mt-4 pa-5 pa-sm-6">
       <h2 class="text-subtitle-1 font-weight-bold mb-2">
         <VIcon start size="small" color="primary">mdi-school-outline</VIcon>
         Aprender a invertir: guías y recursos
@@ -1014,16 +1014,9 @@ useHead(() => ({
   padding-block: 8px;
 }
 
-.inversiones-card,
-.inversiones-section {
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 12px;
-}
-
 .inversiones-table :deep(td),
 .inversiones-table :deep(th) {
-  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  border-bottom: 1px solid rgba(var(--v-border-color), 0.06);
 }
 
 .inversiones-note {
@@ -1125,8 +1118,8 @@ useHead(() => ({
   padding: 14px 16px;
 }
 .investment-card {
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(var(--v-theme-on-surface), 0.04);
+  border: 1px solid var(--cu-panel-stroke);
   border-radius: 12px;
 }
 

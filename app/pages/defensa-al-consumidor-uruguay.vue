@@ -400,13 +400,6 @@ useHead(() => ({
 .lever-card {
   border-color: rgba(var(--v-theme-primary), 0.3);
 }
-/* In the light theme these cards keep the quiet panel border. */
-.v-theme--light .thesis-card,
-.v-theme--light .lever-card,
-.v-theme--light .warn-card,
-.v-theme--light .highlight-card {
-  border-color: var(--cu-panel-stroke);
-}
 
 .tramite-table :deep(td) {
   font-size: 0.875rem;

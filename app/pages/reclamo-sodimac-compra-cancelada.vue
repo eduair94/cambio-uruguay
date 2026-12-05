@@ -802,6 +802,7 @@ useHead(() => ({
 }
 
 .case-hero {
+  /* on-dark */
   display: grid;
   grid-template-columns: minmax(0, 1.25fr) minmax(320px, 0.75fr);
   gap: 40px;
@@ -874,6 +875,7 @@ useHead(() => ({
 }
 
 .decisive-question {
+  /* on-dark */
   align-self: center;
   padding: 24px;
   border: 1px solid rgba(255, 255, 255, 0.13);
@@ -895,6 +897,7 @@ useHead(() => ({
 }
 
 .signal {
+  /* on-dark */
   display: grid;
   grid-template-columns: 24px minmax(0, 1fr);
   gap: 10px;

@@ -48,7 +48,7 @@
 
       <!-- Explanatory content / how-it-works -->
       <VCol v-if="hasContent" cols="12" md="5" lg="4">
-        <VCard variant="flat" class="tool-aside pa-5 h-100">
+        <VCard variant="flat" class="tool-aside cu-panel pa-5 h-100">
           <slot name="content" />
         </VCard>
       </VCol>
@@ -61,7 +61,7 @@
           <slot />
         </VCol>
         <VCol cols="12" md="4">
-          <VCard variant="flat" class="tool-aside tool-tips pa-5">
+          <VCard variant="flat" class="tool-aside cu-panel tool-tips pa-5">
             <slot name="tips" />
           </VCard>
         </VCol>
@@ -79,7 +79,11 @@
       </ClientOnly>
 
       <!-- Long, article-length explainer: full width beneath, two editorial columns. -->
-      <VCard v-if="hasContent" variant="flat" class="tool-section tool-article mt-6 pa-5 pa-md-8">
+      <VCard
+        v-if="hasContent"
+        variant="flat"
+        class="tool-section cu-panel tool-article mt-6 pa-5 pa-md-8"
+      >
         <slot name="content" />
       </VCard>
     </template>
@@ -102,7 +106,7 @@
     </VAlert>
 
     <!-- Sources / fuentes -->
-    <VCard v-if="sources && sources.length" variant="flat" class="tool-section mt-4 pa-5">
+    <VCard v-if="sources && sources.length" variant="flat" class="tool-section cu-panel mt-4 pa-5">
       <h2 class="text-subtitle-2 font-weight-bold mb-2">
         <VIcon start size="small" color="primary">mdi-link-variant</VIcon>
         Fuentes y referencias
@@ -115,7 +119,7 @@
     </VCard>
 
     <!-- FAQ -->
-    <VCard v-if="faq && faq.length" variant="flat" class="tool-section mt-6 pa-5">
+    <VCard v-if="faq && faq.length" variant="flat" class="tool-section cu-panel mt-6 pa-5">
       <h2 class="text-h6 font-weight-bold mb-4">Preguntas frecuentes</h2>
       <VExpansionPanels variant="accordion">
         <VExpansionPanel v-for="(item, i) in faq" :key="i" :title="item.q">
@@ -127,7 +131,7 @@
     </VCard>
 
     <!-- Related tools -->
-    <VCard variant="flat" class="tool-section mt-6 pa-5">
+    <VCard variant="flat" class="tool-section cu-panel mt-6 pa-5">
       <h2 class="text-subtitle-1 font-weight-bold mb-3">Más herramientas</h2>
       <div class="d-flex flex-wrap ga-2">
         <VChip
@@ -317,13 +321,6 @@ useHead(() => ({
 .tool-intro {
   max-width: 760px;
   line-height: 1.6;
-}
-
-.tool-aside,
-.tool-section {
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 12px;
 }
 
 .tool-aside :deep(h2) {
@@ -520,8 +517,8 @@ useHead(() => ({
   gap: 16px;
 }
 .tool-page .result-box {
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(var(--v-theme-on-surface), 0.04);
+  border: 1px solid var(--cu-panel-stroke);
   border-radius: 12px;
   padding: 18px 18px;
 }
@@ -533,8 +530,8 @@ useHead(() => ({
   border-radius: 12px;
 }
 .tool-page .tool-info-row {
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(var(--v-theme-on-surface), 0.04);
+  border: 1px solid var(--cu-panel-stroke);
   border-radius: 12px;
 }
 
@@ -542,13 +539,13 @@ useHead(() => ({
    don't feel cramped. */
 .tool-page .breakdown-table td,
 .tool-page .breakdown-table th {
-  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  border-bottom: 1px solid rgba(var(--v-border-color), 0.06);
   padding-top: 10px;
   padding-bottom: 10px;
   line-height: 1.45;
 }
 .tool-page .breakdown-table .total-row td {
-  border-top: 2px solid rgba(255, 255, 255, 0.15);
+  border-top: 2px solid rgba(var(--v-border-color), 0.15);
 }
 
 /* Inline text links inside the calculator card */

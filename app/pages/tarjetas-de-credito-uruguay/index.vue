@@ -759,11 +759,8 @@ useHead(() => ({
 }
 .podium-card {
   border-radius: 16px;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  background: rgba(255, 255, 255, 0.03);
-}
-.v-theme--light .podium-card {
-  background: rgba(0, 0, 0, 0.02);
+  border: 1px solid rgba(var(--v-border-color), 0.1);
+  background: var(--cu-panel-fill);
 }
 .podium-1 {
   border-color: rgba(245, 158, 11, 0.55);

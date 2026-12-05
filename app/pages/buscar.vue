@@ -233,7 +233,7 @@ useHead({
 }
 
 .search-page__empty {
-  border: 1px dashed rgba(255, 255, 255, 0.16);
+  border: 1px dashed rgba(var(--v-border-color), 0.16);
 }
 
 .search-page__ask-ai a {
@@ -246,21 +246,6 @@ useHead({
 
   &:hover {
     text-decoration: var(--cu-link-hover, underline);
-  }
-}
-
-.v-theme--light {
-  .search-page__form {
-    border-color: rgba(0, 0, 0, 0.16);
-    background: rgba(0, 0, 0, 0.02);
-  }
-
-  .search-page__input::placeholder {
-    color: rgba(0, 0, 0, 0.55);
-  }
-
-  .search-page__empty {
-    border-color: rgba(0, 0, 0, 0.16);
   }
 }
 </style>

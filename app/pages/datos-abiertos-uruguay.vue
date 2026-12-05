@@ -520,6 +520,7 @@ useHead(() => ({
   color: rgba(244, 248, 255, 0.88);
 }
 .eyebrow {
+  /* on-dark */
   display: inline-flex;
   align-items: center;
   margin-top: 0;

@@ -975,10 +975,6 @@ useHead(() => ({
 .highlight-card {
   border-color: rgba(var(--v-theme-primary), 0.45);
 }
-.v-theme--light .ok-card,
-.v-theme--light .highlight-card {
-  border-color: var(--cu-panel-stroke);
-}
 
 .dates-grid {
   display: grid;

@@ -75,7 +75,7 @@
         {{ group.label }}
       </h2>
 
-      <VCard variant="elevated" class="prestamos-card pa-4 pa-sm-6">
+      <VCard variant="elevated" class="prestamos-card cu-panel pa-4 pa-sm-6">
         <!-- Desktop: table. Sólo se ve desde 960 px (abajo van las tarjetas a mano); lleva igual el
              contrato cu-mobile-cards, así que si alguna vez se muestra angosta se apila sola. -->
         <div class="d-none d-md-block">
@@ -194,7 +194,7 @@
         ¿Los sindicatos dan préstamos? El fondo solidario o la cooperativa de tu gremio
       </h2>
 
-      <VCard variant="elevated" class="prestamos-card pa-4 pa-sm-6">
+      <VCard variant="elevated" class="prestamos-card cu-panel pa-4 pa-sm-6">
         <p class="text-body-2 gremial-intro mb-3">
           Sí, pero conviene separar dos cosas. Muchos gremios tienen un
           <strong>fondo solidario</strong> —se financia con la cuota sindical— que asiste al
@@ -331,7 +331,7 @@
     </VAlert>
 
     <!-- Sources -->
-    <VCard variant="flat" class="prestamos-section mt-4 pa-5">
+    <VCard variant="flat" class="prestamos-section cu-panel mt-4 pa-5">
       <h2 class="text-subtitle-2 font-weight-bold mb-2">
         <VIcon start size="small" color="primary">mdi-link-variant</VIcon>
         Fuentes y referencias
@@ -718,13 +718,6 @@ useHead(() => ({
 </script>
 
 <style scoped>
-.prestamos-card,
-.prestamos-section {
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 12px;
-}
-
 .bg-gradient-prestamos {
   background: linear-gradient(135deg, #7c3aed 0%, #2563eb 100%);
 }
@@ -753,7 +746,7 @@ useHead(() => ({
 
 .prestamos-table :deep(td),
 .prestamos-table :deep(th) {
-  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  border-bottom: 1px solid rgba(var(--v-border-color), 0.06);
 }
 
 .prestamos-sources {
@@ -809,8 +802,8 @@ useHead(() => ({
 
 /* Mobile card layout for the lender comparison (replaces the table < md). */
 .lender-card {
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(var(--v-theme-on-surface), 0.04);
+  border: 1px solid var(--cu-panel-stroke);
   border-radius: 12px;
   padding: 14px 16px;
 }

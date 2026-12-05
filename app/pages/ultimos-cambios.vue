@@ -425,6 +425,7 @@ defineOgImageComponent('Cambio', {
 }
 
 .changes-hero__icon {
+  /* on-dark */
   border: 1px solid rgba(255, 255, 255, 0.28);
   background: rgba(6, 26, 42, 0.38);
 }

@@ -192,7 +192,11 @@
           </section>
 
           <!-- Sources: primary references for any legal figure stated above -->
-          <VCard v-if="guide.sources?.length" variant="flat" class="guide-sources mt-8 pa-5">
+          <VCard
+            v-if="guide.sources?.length"
+            variant="flat"
+            class="guide-sources cu-panel mt-8 pa-5"
+          >
             <h2
               id="fuentes"
               class="guide-anchor text-subtitle-1 font-weight-bold mb-3"
@@ -520,11 +524,6 @@ useHead({
   text-decoration: var(--cu-link-hover, underline);
 }
 
-.guide-sources {
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 12px;
-}
 .guide-sources-list {
   list-style: none;
   padding: 0;

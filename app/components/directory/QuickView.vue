@@ -585,6 +585,7 @@ function onArrow(event: KeyboardEvent, direction: 'prev' | 'next') {
   z-index: 1;
 }
 .quick-view__tools .v-btn {
+  /* on-dark */
   background: rgba(255, 255, 255, 0.92);
   color: #141a2b;
 }
