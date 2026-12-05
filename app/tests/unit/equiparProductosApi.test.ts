@@ -85,6 +85,17 @@ describe('equiparProductoPublic', () => {
     expect(row.brand).toBe('')
     expect(row.rank).toBe(999)
   })
+
+  it('drops a signed Marketplace photo once its signature expired, keeps a live or unsigned one', () => {
+    const now = Date.parse('2026-12-05T12:00:00Z')
+    const oe = (at: string) => Math.floor(Date.parse(at) / 1000).toString(16)
+    const photo = (image: string) => equiparProductoPublic({ listingId: 'fb:1', image }, now).image
+    const expired = `https://scontent.xx.fbcdn.net/v/t45/a.jpg?_nc_ht=x&oh=00_A&oe=${oe('2026-12-04T00:00:00Z')}`
+    const live = `https://scontent.xx.fbcdn.net/v/t45/a.jpg?_nc_ht=x&oh=00_A&oe=${oe('2026-12-08T00:00:00Z')}`
+    expect(photo(expired)).toBeNull()
+    expect(photo(live)).toBe(live)
+    expect(photo('https://http2.mlstatic.com/D_1.jpg')).toBe('https://http2.mlstatic.com/D_1.jpg')
+  })
 })
 
 // --- the handler, with the models mocked -------------------------------------------------------
