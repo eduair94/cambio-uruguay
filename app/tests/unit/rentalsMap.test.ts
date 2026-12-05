@@ -213,6 +213,36 @@ describe('el mapa encuadra donde se busca', () => {
     expect(rule.slice(0, rule.indexOf('}'))).not.toContain('max-width')
     expect(barra).toMatch(/\.rental-map-bar__chips \{[^}]*overflow-x: auto/)
   })
+
+  it('al cambiar de tamaño vuelve a encuadrar, salvo que alguien haya movido el mapa', () => {
+    // El encuadre recuerda su caja y dónde dejó la cámara.
+    expect(componente).toMatch(/hasFitted = true\s+frameOn\(bounds\)/)
+    expect(componente).toContain('framed = { bounds, center: map.unproject(middle, zoom), zoom }')
+    // La pregunta va antes de medir el lienzo nuevo, y el encuadre nuevo no se anima.
+    expect(componente).toMatch(
+      /const reframe = cameraUnmoved\(\)\s+map\.invalidateSize\(\)\s+if \(reframe && framed\) frameOn\(framed\.bounds, false\)/
+    )
+    // Mismo zoom y el centro a pocos píxeles: si no, la vista es de quien la eligió.
+    expect(componente).toContain('map.getZoom() !== framed.zoom) return false')
+    // Elegir un punto a mano tampoco se pisa.
+    expect(componente).toMatch(
+      /hasFitted = true\s+framed = null\s+map\.setView\(\[point\.lat, point\.lng\], 16/
+    )
+  })
+
+  it('en escritorio la barra se ensancha sin meterse debajo del panel del aviso', () => {
+    expect(barra).toMatch(
+      /@media \(min-width: 1280px\) \{\s+\.rental-map-bar \{\s+max-width: 720px;/
+    )
+    // 12 de margen + 720 de barra tiene que terminar antes de donde empieza el panel a 1.280 px.
+    const detalle = readFileSync(
+      join(APP, 'components', 'rentals', 'MapPropertyDetail.vue'),
+      'utf8'
+    )
+    const ancho = Number(/width: min\((\d+)px, calc\(100% - 72px\)\)/.exec(detalle)?.[1])
+    expect(ancho).toBeGreaterThan(0)
+    expect(12 + 720).toBeLessThan(1280 - 12 - ancho)
+  })
 })
 
 describe('lo que el mapa no puede mostrar, lo dice', () => {

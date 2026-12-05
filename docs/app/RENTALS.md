@@ -63,6 +63,31 @@ aparecer a 400 km.
 Pruebas: `tests/unit/mapFit.test.ts`, `tests/unit/rentalsMap.test.ts` («el mapa encuadra donde se
 busca») y `tests/e2e/rentals.spec.ts` («frames the map on the searched department…»).
 
+### Y al verificar ese ajuste: el encuadre no seguía al tamaño del mapa
+
+En escritorio el mapa de la página mide unos 300 px de ancho (entre la columna de filtros y los
+anuncios) y a pantalla completa 1.280. El encuadre se hacía una sola vez, con el mapa chico, y
+entrar a pantalla completa conservaba ese zoom: Montevideo quedaba como una mancha en el medio de
+la pantalla, con un grupo de 2.357 avisos y ningún precio a la vista.
+
+`LocationsMap` ahora recuerda sobre qué caja encuadró y dónde dejó la cámara (`framed`). Al entrar
+o salir de pantalla completa, si la cámara sigue ahí (mismo zoom y el centro a menos de 12 px),
+vuelve a encuadrar la misma caja en el lienzo nuevo, sin animación. **Si alguien ya movió el mapa
+(arrastró, hizo zoom, tocó un grupo, eligió un punto), esa vista es suya y cambiar de tamaño la
+conserva.** Vale para todos los mapas del sitio que encuadran sobre sus marcadores.
+
+Lo que no se hizo, a propósito: re-encuadrar con cada cambio de tamaño del contenedor (el
+`ResizeObserver` sigue llamando sólo a `invalidateSize`). Una columna que se acomoda mientras
+carga la página movería la cámara sin que nadie lo pidiera; entrar y salir de pantalla completa es
+un gesto de la persona, y es el único cambio de tamaño que justifica mover la cámara.
+
+De paso, desde 1.280 px la barra del mapa llega a 720 px (antes 560): con tres filtros el tercero
+quedaba cortado por 30 px habiendo media pantalla libre. Más angosto no: a menos de ~1.120 px una
+barra de 720 se mete debajo del panel del aviso.
+
+Pruebas: `tests/unit/rentalsMap.test.ts` («al cambiar de tamaño vuelve a encuadrar…») y
+`tests/e2e/rentals.spec.ts` («reframes the map when it changes size…»), que mide el zoom real.
+
 ## Vista rápida — 4 de diciembre de 2026
 
 Pedido del dueño: «replantear popup o desplegable para mostrar datos relevantes del alquiler, como

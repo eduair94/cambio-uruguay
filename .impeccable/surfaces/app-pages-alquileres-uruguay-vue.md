@@ -46,7 +46,7 @@ tono. Esc y Atrás cierran primero lo que está encima.
 
 El mapa abre encuadrado en donde se busca (el departamento elegido o el país): un aviso con el pin
 a cientos de kilómetros de donde dice estar se dibuja, pero no aleja la cámara. Los chips de la
-barra van en un solo renglón que se desliza; un filtro largo no parte en dos.
+barra van en un solo renglón que se desliza; un filtro largo no parte en dos. Al entrar o salir de pantalla completa el mapa vuelve a encuadrar lo mismo en el tamaño nuevo, salvo que la persona ya haya movido la cámara: esa vista es suya y se conserva.
 
 ## Vista rápida — 2026-12-04
 
