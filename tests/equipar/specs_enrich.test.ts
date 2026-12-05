@@ -33,6 +33,7 @@ const row = (over: Partial<EquiparListingRow> = {}): EquiparListingRow => ({
   location: null,
   freeShipping: null,
   suspect: false,
+  currencyInferred: false,
   observedAt: "2026-11-04T10:00:00Z",
   lastSeen: "2026-11-04",
   ...over,

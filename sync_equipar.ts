@@ -39,7 +39,7 @@ import type { EquiparMeta } from "./classes/equipar/types";
 import { harvestRetail } from "./classes/retail/harvest";
 import { retailStores } from "./classes/retail/stores";
 import { applyUnitGuard } from "./classes/retail/unitGuard";
-import { applyFacebookCurrency } from "./classes/retail/fbCurrency";
+import { applyFacebookCurrency, currencyInferred } from "./classes/retail/fbCurrency";
 import { EQUIPAR_STORE_KEYS, EQUIPAR_STORE_QUERIES } from "./classes/equipar/budget";
 import { mergeStoreSnapshot } from "./classes/equipar/storeSnapshot";
 import { recordPricewatch } from "./classes/pricewatch/record";
@@ -140,11 +140,12 @@ async function main(): Promise<void> {
   }
 
   // Marketplace says UYU unless the seller picks otherwise: a title that says dollars is dollars, and a
-  // price that only makes sense in dollars with nothing written is left out (classes/retail/fbCurrency.ts).
+  // price that only makes sense in dollars is read as dollars, marked as deduced, and kept out of every
+  // band (classes/retail/fbCurrency.ts).
   const fbCurrency = applyFacebookCurrency(guarded.listings, usdUyu);
-  if (fbCurrency.converted || fbCurrency.dropped)
+  if (fbCurrency.said || fbCurrency.inferred)
     console.log(
-      `[equipar] moneda de Marketplace: ${fbCurrency.converted} en dólares por el título, ${fbCurrency.dropped} descartados por dudosos`
+      `[equipar] moneda de Marketplace: ${fbCurrency.said} en dólares por el título, ${fbCurrency.inferred} por el monto (deducidos, fuera de las bandas)`
     );
 
   // The hourly run skips the Fenicio stores and searches 24 terms instead of 80, and each item is
@@ -162,7 +163,7 @@ async function main(): Promise<void> {
     console.log("[equipar] sin foto de tiendas de la diaria: se publica sólo lo leído en esta corrida");
   }
 
-  const items = buildEquiparCatalog({ listings, usdUyu });
+  const items = buildEquiparCatalog({ listings: listings.filter((listing) => !currencyInferred(listing)), usdUyu });
   const priced = items.filter((item) => item.newBand || item.usedBand);
 
   // A run that priced almost nothing is an outage, not a market. Publishing it would blank a page
@@ -209,7 +210,7 @@ async function main(): Promise<void> {
       console.error("[equipar] no se pudieron leer las fichas técnicas; las filas se guardan sin ellas", error);
       rows = rows.map(withoutEmptyBrand);
     }
-    const saved = await saveEquiparListings(rows, today, fbCurrency.droppedIds);
+    const saved = await saveEquiparListings(rows, today);
     console.log(
       `[equipar] avisos: ${saved.written} escritos, ${saved.pruned} podados, ${built.rejected} rechazados por la banda, ${built.suspect} sospechosos`
     );

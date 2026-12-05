@@ -14,6 +14,7 @@ import { screen } from "./bands";
 import { conditionOf, NOT_A_BRAND, toOffer } from "./catalog";
 import { categoryFor, itemKey, norm, variantFor } from "./classify";
 import { EQUIPAR_CATEGORIES } from "./registry";
+import { currencyInferred } from "../retail/fbCurrency";
 import type { RetailListing } from "../retail/types";
 import type { MonopatinSpecs } from "../movilidad/specs/types";
 import type { EquiparFicha } from "./specs/fields";
@@ -58,6 +59,11 @@ export interface EquiparListingRow {
    * the directory: a list sorted by "menor precio" would lead with exactly the row the band doubts.
    */
   suspect: boolean;
+  /**
+   * Marketplace said pesos and the amount only makes sense in dollars (classes/retail/fbCurrency.ts):
+   * the price is in USD by deduction, and the card says so. Never counted toward a band.
+   */
+  currencyInferred: boolean;
   observedAt: string;
   /** `observedAt` as a date: the freshness window and the prune both read this. */
   lastSeen: string;
@@ -188,6 +194,7 @@ export function buildEquiparListings(input: BuildListingsInput): BuildListingsRe
         location: listing.location ?? null,
         freeShipping: typeof listing.freeShipping === "boolean" ? listing.freeShipping : null,
         suspect: verdict === "suspect",
+        currencyInferred: currencyInferred(listing),
         observedAt: listing.observedAt,
         lastSeen: listing.observedAt.slice(0, 10),
       });

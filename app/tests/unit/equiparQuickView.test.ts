@@ -86,6 +86,12 @@ describe('equiparQuickView', () => {
     expect(view.priceNote).toContain('Antes US$ 1.000')
   })
 
+  it('una moneda deducida del monto lo dice junto al precio, y sólo entonces', () => {
+    expect(equiparQuickView(producto()).priceNote).not.toContain('Facebook')
+    const view = equiparQuickView(producto({ currencyInferred: true }))
+    expect(view.priceNote).toContain('Facebook lo publica en pesos; por el monto, son dólares')
+  })
+
   it('la ficha de una bici entra en los datos, con el rodado primero', () => {
     const view = equiparQuickView(producto({ specs: specs() }))
     const labels = view.facts.map(fact => fact.label)

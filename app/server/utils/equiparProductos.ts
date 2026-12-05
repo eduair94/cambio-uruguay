@@ -111,6 +111,7 @@ export const EQUIPAR_PRODUCTOS_PROJECTION = {
   uyuPerKm: 1,
   modelSlug: 1,
   ficha: 1,
+  currencyInferred: 1,
 } as const
 
 export function equiparProductoPublic(
@@ -125,7 +126,11 @@ export function equiparProductoPublic(
   const specs = monopatinSpecsPublic(row.specs)
   const uyuPerKm =
     typeof row.uyuPerKm === 'number' && row.uyuPerKm > 0 ? Math.round(row.uyuPerKm) : null
-  const extra: Pick<EquiparProductoPublic, 'specs' | 'uyuPerKm' | 'modelSlug' | 'ficha'> = {}
+  const extra: Pick<
+    EquiparProductoPublic,
+    'specs' | 'uyuPerKm' | 'modelSlug' | 'ficha' | 'currencyInferred'
+  > = {}
+  if (row.currencyInferred === true) extra.currencyInferred = true
   const ficha = equiparFichaPublic(row.ficha, String(row.category ?? ''))
   if (ficha) extra.ficha = ficha
   if (specs) extra.specs = specs
