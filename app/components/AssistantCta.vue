@@ -94,6 +94,7 @@ function onClick() {
   line-height: 1.4;
 }
 .assistant-cta__text {
+  max-width: 72ch;
   margin: 2px 0 0;
   font-size: 0.875rem;
   line-height: 1.5;

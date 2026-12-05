@@ -112,7 +112,7 @@
               Porque no podemos sostenerlas con una fuente oficial vigente, y una cifra sin fuente
               en una decisión de este tamaño es peor que ninguna.
             </p>
-            <ul class="temporada-list">
+            <ul class="temporada-list cu-prose">
               <li v-for="item in unpublished" :key="item.id">
                 <strong>{{ item.label }}</strong> — {{ item.why }}
               </li>
@@ -137,7 +137,7 @@
           <!-- 5. Fuentes y vecinos -->
           <section class="mb-4">
             <h2 class="text-h5 font-weight-bold mb-3">Fuentes</h2>
-            <ul class="temporada-list mb-6">
+            <ul class="temporada-list cu-prose mb-6">
               <li v-for="source in sources" :key="source.id">
                 <a :href="source.url" target="_blank" rel="noopener noreferrer" class="cu-link">{{
                   source.label

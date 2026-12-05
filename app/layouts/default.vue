@@ -1124,6 +1124,12 @@ useSchemaOrg([
 .container_custom.container_custom--wide > .v-container > :not(.cu-listing) > p {
   max-width: 56rem;
 }
+/* A block the page marks `cu-prose` (critical.css) reads at the site's measure, 72ch, not at
+   those 56rem (~100 characters): the rule above out-specifies the utility. */
+.container_custom.container_custom--wide > .v-container > .cu-prose:not(.cu-listing) > p,
+.container_custom.container_custom--wide > .v-container.cu-prose > :not(.cu-listing) > p {
+  max-width: 72ch;
+}
 
 /* Reading column: the page uses the column the layout gives it (reported 2026-12-01 on
    /tarjetas-de-debito-uruguay/oca-blue, «quedó súper chico»).

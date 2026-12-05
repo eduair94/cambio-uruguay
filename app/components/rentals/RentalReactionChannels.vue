@@ -191,6 +191,7 @@ onMounted(async () => {
   margin: 8px 0 4px;
 }
 .rental-reaction-channels__videos {
+  max-width: 72ch;
   padding: 0;
   margin: 12px 0 0;
   list-style: none;
