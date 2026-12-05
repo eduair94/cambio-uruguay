@@ -19,6 +19,11 @@ describe("decide: un PR propio termina mergeado o cerrado, nunca esperando a una
     expect(decide(pr({ isDraft: true, mergeable: "CONFLICTING", statusCheckRollup: [] }), NOW)).toEqual({ action: "fix", reason: "conflicto con main" }));
   it("manda a arreglar un check en rojo y lo nombra", () =>
     expect(decide(pr({ statusCheckRollup: [{ name: "Lint", conclusion: "FAILURE" }] }), NOW).reason).toContain("Lint"));
+  it("tampoco al rojo de una partición del e2e: lo junta «Playwright»", () => {
+    for (const name of ["E2E build", "E2E shard (3/4)", "E2E (un spec)"])
+      expect(decide(pr({ statusCheckRollup: [{ name, conclusion: "FAILURE" }] }), NOW).action).toBe("wait");
+  });
+
   it("no reacciona al rojo de Playwright: si frena el merge, lo dice «Auto-approve + merge»", () => {
     expect(decide(pr({ statusCheckRollup: [{ name: "Playwright", conclusion: "FAILURE" }] }), NOW).action).toBe("wait");
     expect(decide(pr({ statusCheckRollup: [{ name: "Auto-approve + merge", conclusion: "FAILURE" }] }), NOW).action).toBe("fix");
