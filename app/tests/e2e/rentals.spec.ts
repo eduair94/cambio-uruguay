@@ -1501,7 +1501,7 @@ test.describe('rental directory', () => {
 
   test('full-screen map on a phone: filters, the count, the point panel, Esc and Back', async ({
     page,
-  }) => {
+  }, info) => {
     await page.emulateMedia({ reducedMotion: 'reduce' })
     await page.setViewportSize({ width: 390, height: 844 })
     await startFixtureSearch(page)
@@ -1526,6 +1526,7 @@ test.describe('rental directory', () => {
     const exit = page.getByRole('button', { name: 'Salir de pantalla completa' })
     const [barBox, exitBox] = await Promise.all([bar.boundingBox(), exit.boundingBox()])
     expect(barBox!.x + barBox!.width).toBeLessThanOrEqual(exitBox!.x)
+    await page.screenshot({ path: info.outputPath('mapa-completa-390.png') })
 
     // A point's panel shows INSIDE the full screen (it used to stay under it), fully in view.
     await marker.click()
@@ -1544,6 +1545,7 @@ test.describe('rental directory', () => {
         })
       )
       .toBe(true)
+    await page.screenshot({ path: info.outputPath('mapa-completa-aviso-390.png') })
     // Esc closes the panel first; the map stays full screen.
     await page.keyboard.press('Escape')
     await expect(panel).not.toBeVisible()
@@ -1574,6 +1576,7 @@ test.describe('rental directory', () => {
     const chips = bar.locator('.rental-map-bar__chips .v-chip')
     await expect(chips).toHaveCount(1)
     await expect(page.getByTestId('rental-map-filters')).toContainText('(1)')
+    await page.screenshot({ path: info.outputPath('mapa-completa-filtro-390.png') })
 
     // Taking the chip off from the bar: still on the map, the filter gone from the address.
     await chips.first().getByRole('button').click()
@@ -1590,7 +1593,7 @@ test.describe('rental directory', () => {
 
   test('full-screen map on a desktop: the filters open as a drawer and the list is one click away', async ({
     page,
-  }) => {
+  }, info) => {
     await page.emulateMedia({ reducedMotion: 'reduce' })
     await page.setViewportSize({ width: 1280, height: 900 })
     await startFixtureSearch(page)
@@ -1614,6 +1617,7 @@ test.describe('rental directory', () => {
     await expect
       .poll(() => roundedBox(dialog.locator('.rental-search--dialog')))
       .toEqual([1280 - 420, 0, 420, 900])
+    await page.screenshot({ path: info.outputPath('mapa-completa-filtros-1280.png') })
     // Esc closes the drawer, not the full screen under it.
     await page.keyboard.press('Escape')
     await expect(dialog).not.toBeVisible()
@@ -1629,6 +1633,7 @@ test.describe('rental directory', () => {
     const exit = page.getByRole('button', { name: 'Salir de pantalla completa' })
     const [panelBox, exitBox] = await Promise.all([panel.boundingBox(), exit.boundingBox()])
     expect(panelBox!.y).toBeGreaterThanOrEqual(exitBox!.y + exitBox!.height)
+    await page.screenshot({ path: info.outputPath('mapa-completa-aviso-1280.png') })
     await panel.getByTestId('rental-map-detail-close').click()
 
     // «Ver la lista» leaves the full screen and the map view together.
