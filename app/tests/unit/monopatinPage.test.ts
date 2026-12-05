@@ -110,6 +110,8 @@ describe('la tabla de modelos agrupados (4/11/2026)', () => {
     expect(modelTable).toContain('<MovilidadModelQuickView')
     expect(modelTable).toContain(':models="visible"')
     expect(quickView).toContain('<DirectoryQuickView')
+    // Recorre modelos, no avisos: «Modelo 3 de 45».
+    expect(quickView).toContain('noun="model"')
     expect(quickView).toContain('`/api/movilidad/modelos/${slug}`')
   })
 
