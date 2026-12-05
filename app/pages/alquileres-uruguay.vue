@@ -33,9 +33,11 @@ MOBILE: Results first; persistent filters open a right-side drawer with fixed ac
         }}</VAlert>
       </header>
       <aside class="rentals-sidebar" :aria-label="t('mobileFilters')">
+        <!-- Con el mapa a pantalla completa la columna de filtros queda debajo: ahí los filtros
+             son el mismo popup del celular, también en escritorio, y se abren encima del mapa. -->
         <SearchFilters
           v-model:open="mobileFiltersOpen"
-          :mobile="smAndDown"
+          :mobile="smAndDown || mapFullscreen"
           :query="query"
           :departments="data?.facets.departments ?? []"
           :neighborhoods="neighborhoodFacets"
@@ -71,8 +73,7 @@ MOBILE: Results first; persistent filters open a right-side drawer with fixed ac
             :aria-expanded="mobileFiltersOpen"
             data-testid="rental-mobile-filters-trigger"
             @click="openMobileFilters"
-            >{{ t('mobileFilters')
-            }}<span v-if="filterChips.length"> ({{ filterChips.length }})</span></VBtn
+            >{{ filtersLabel }}</VBtn
           >
           <VBtn
             variant="text"
@@ -311,8 +312,13 @@ MOBILE: Results first; persistent filters open a right-side drawer with fixed ac
               }}</span>
             </p>
             <ClientOnly>
+              <!-- A pantalla completa el mapa se queda aunque un filtro lo deje sin puntos: la
+                   barra lo dice y deja sacar el filtro ahí mismo. -->
               <div
-                v-if="(mapMarkers.length || pickingPoint || referencePoint) && !mapError"
+                v-if="
+                  (mapMarkers.length || pickingPoint || referencePoint || mapFullscreen) &&
+                  !mapError
+                "
                 ref="mapFrame"
                 class="rentals-map__frame"
                 tabindex="-1"
@@ -334,30 +340,55 @@ MOBILE: Results first; persistent filters open a right-side drawer with fixed ac
                   :zoom="referencePoint ? 14 : 7"
                   :radius-km="sedeCentro ? query.radioKm : 0"
                   :fit-to-markers="!referencePoint && !pickingPoint"
+                  :fit-key="mapFitKey"
+                  cluster-tone="brand"
+                  :cluster-radius="80"
+                  :zoom-position="
+                    mapFullscreen ? (smAndDown ? 'topright' : 'bottomleft') : 'topleft'
+                  "
                   height="100%"
                   :directions-label="t('open')"
                   @marker-click="selectMapProperty"
                   @map-click="closeMapProperty(false)"
                   @map-point="selectReferencePoint"
                   @ready="onReferenceMapReady"
-                />
+                  @fullscreen-change="onMapFullscreen"
+                >
+                  <!-- Lo que flota sobre el mapa va DENTRO de su marco: así sigue ahí a pantalla
+                       completa (el panel del aviso quedaba debajo y no se veía). -->
+                  <template #overlay="{ fullscreen, exit }">
+                    <RentalsMapBar
+                      v-if="fullscreen"
+                      :chips="filterChips"
+                      :shown="mapData ? mapData.shown : null"
+                      :located="mapData?.located ?? 0"
+                      :summary="mapSummary"
+                      :pending="mapPending"
+                      :filters-open="mobileFiltersOpen"
+                      @filters="openMobileFilters"
+                      @remove="removeFilter"
+                      @list="leaveMapForList(exit)"
+                    />
+                    <MapPropertyDetail
+                      v-if="selectedMapKey"
+                      :key="selectedMapKey"
+                      :property="mapDetail?.property ?? null"
+                      :point="selectedMapPoint"
+                      :usd-uyu="mapDetail?.usdUyu ?? usdUyu"
+                      :pending="mapDetailPending"
+                      :error="mapDetailError"
+                      :favorite="isFavorite(selectedMapKey)"
+                      :distance-label="
+                        referencePoint ? distanceLabel(selectedMapPoint?.distanceKm) : ''
+                      "
+                      :fullscreen="fullscreen"
+                      @close="closeMapProperty()"
+                      @retry="selectMapProperty({ id: selectedMapKey! })"
+                      @favorite="property => toggleFavorite(property, mapDetail?.usdUyu ?? usdUyu)"
+                    />
+                  </template>
+                </LocationsMap>
                 <span v-if="pickingPoint" class="rentals-map__crosshair" aria-hidden="true">+</span>
-                <MapPropertyDetail
-                  v-if="selectedMapKey"
-                  :key="selectedMapKey"
-                  :property="mapDetail?.property ?? null"
-                  :point="selectedMapPoint"
-                  :usd-uyu="mapDetail?.usdUyu ?? usdUyu"
-                  :pending="mapDetailPending"
-                  :error="mapDetailError"
-                  :favorite="isFavorite(selectedMapKey)"
-                  :distance-label="
-                    referencePoint ? distanceLabel(selectedMapPoint?.distanceKm) : ''
-                  "
-                  @close="closeMapProperty()"
-                  @retry="selectMapProperty({ id: selectedMapKey! })"
-                  @favorite="property => toggleFavorite(property, mapDetail?.usdUyu ?? usdUyu)"
-                />
               </div>
               <VAlert v-else-if="!mapPending && !mapError" type="info" variant="tonal">
                 {{ t('noMap') }}
@@ -597,6 +628,7 @@ import SavedPanel from '~/components/rentals/SavedPanel.vue'
 // pierde: la página salía sin su CSS y todo su código se anunciaba como prefetch en TODO el sitio.
 // Ver app/modules/catalogue-prefetch/README.md, "A chunk without a facade".
 import MapPropertyDetail from '~/components/rentals/MapPropertyDetail.vue'
+import RentalsMapBar from '~/components/rentals/MapBar.vue'
 import RentalAlertButton from '~/components/rentals/RentalAlertButton.vue'
 import RentalAlertDialogHost from '~/components/rentals/RentalAlertDialogHost.vue'
 import RentalReactionChannels from '~/components/rentals/RentalReactionChannels.vue'
@@ -608,6 +640,7 @@ import {
   rentalRate,
   rentalReadingDate,
   rentalReturnPath,
+  rentalTight,
   rentalTypeMessage,
   rememberRentalSearch,
 } from '~/utils/rentalPresentation'
@@ -681,6 +714,13 @@ const route = useRoute()
 const router = useRouter()
 const { smAndDown } = useDisplay()
 const mobileFiltersOpen = ref(false)
+// Un solo texto: el contenido de un VBtn es una caja flexible y el espacio con que empieza un hijo
+// suyo no se dibuja (decía «Filtros(1)»).
+const filtersLabel = computed(() =>
+  filterChips.value.length
+    ? `${t('mobileFilters')} (${filterChips.value.length})`
+    : t('mobileFilters')
+)
 let filterActivator: HTMLElement | null = null
 let filterReturnScroll = 0
 let filtersApplied = false
@@ -851,6 +891,13 @@ function navigate(params: Record<string, string>, nextView: string = view.value)
   )
 }
 function focusSearchResults() {
+  // A pantalla completa los resultados SON el mapa: el foco vuelve a su barra y nada se mueve.
+  if (mapFullscreen.value) {
+    document
+      .querySelector<HTMLElement>('[data-testid="rental-map-filters"]')
+      ?.focus({ preventScroll: true })
+    return
+  }
   const results = document.getElementById('rental-results')
   results?.focus({ preventScroll: true })
   results?.scrollIntoView({ block: 'start', behavior: 'instant' })
@@ -1103,6 +1150,9 @@ const mapMarkers = computed(() =>
   (mapData.value?.points ?? []).map(point => ({
     origin: 'alquiler',
     id: point.key,
+    // El precio va escrito en el punto: es lo que se compara en un mapa de alquileres, y con
+    // puntos mudos había que tocar cada uno para leerlo.
+    label: rentalTight(rentalMoney(point.price, point.currency, locale.value)),
     name: point.neighborhood || t('rent'),
     dept: point.neighborhood || '',
     locality: '',
@@ -1116,7 +1166,37 @@ const mapMarkers = computed(() =>
     source: 'alquileres',
   }))
 )
+// Dónde busca la búsqueda: si cambia, el mapa vuelve a encuadrar; si cambia otra cosa (el precio,
+// los dormitorios), la cámara se queda donde el visitante la dejó.
+const mapFitKey = computed(() => {
+  const { department, neighborhood, neighborhoods, sinBarrios, sedes, radio } = mapParams.value
+  return JSON.stringify([department, neighborhood, neighborhoods, sinBarrios, sedes, radio])
+})
+const mapSummary = computed(() => {
+  const map = mapData.value
+  if (!map) return ''
+  const coverage = t('mapCoverage', {
+    located: numberFormat(map.located),
+    total: numberFormat(map.total),
+  })
+  return map.shown < map.located
+    ? `${coverage} ${t('mapLimit', { n: numberFormat(map.shown) })}`
+    : coverage
+})
+// Mapa a pantalla completa: los filtros pasan a ser popup en cualquier ancho (ver SearchFilters
+// arriba) y el foco y el scroll de la página dejan de moverse.
+const mapFullscreen = ref(false)
+function onMapFullscreen(value: boolean) {
+  mapFullscreen.value = value
+  // En escritorio, al salir, los filtros vuelven a ser la columna: no queda un popup a medio abrir.
+  if (!value && !smAndDown.value) mobileFiltersOpen.value = false
+}
+function leaveMapForList(exit: () => void) {
+  exit()
+  changeView('lista')
+}
 const rentalMap = ref<{
+  frameElement: () => HTMLElement | null
   getCenter: () => { lat: number; lng: number } | null
   focusPoint: (point: { lat: number; lng: number }) => void
   focusMarker: (id: string) => boolean
@@ -1237,10 +1317,12 @@ async function selectMapProperty(marker: { id: string }) {
   if (mapPending.value || !mapData.value?.points.some(point => point.key === marker.id)) return
   if (selectedMapKey.value === marker.id && (mapDetailPending.value || mapDetail.value)) return
   // Keep map context visible above the mobile sheet, and desktop actions inside the viewport.
-  mapFrame.value?.scrollIntoView({
-    block: smAndDown.value ? 'start' : 'nearest',
-    behavior: 'instant',
-  })
+  // Full screen already is the whole viewport, and the page under it must not move.
+  if (!mapFullscreen.value)
+    mapFrame.value?.scrollIntoView({
+      block: smAndDown.value ? 'start' : 'nearest',
+      behavior: 'instant',
+    })
   mapDetailRequest?.abort()
   const request = new AbortController()
   mapDetailRequest = request
@@ -1268,22 +1350,27 @@ async function selectMapProperty(marker: { id: string }) {
   }
 }
 function revealSelectedMapProperty() {
-  const frame = mapFrame.value?.getBoundingClientRect()
-  const panel = mapFrame.value?.querySelector('.rental-map-detail')?.getBoundingClientRect()
+  // The map's own frame: the page's frame while embedded, the full-screen layer otherwise.
+  const frameElement = rentalMap.value?.frameElement() ?? mapFrame.value
+  const frame = frameElement?.getBoundingClientRect()
+  const panel = frameElement?.querySelector('.rental-map-detail')?.getBoundingClientRect()
   if (!frame || !panel || !selectedMapKey.value) return
-  // Reserve room for the whole 44px target, not only the centre of its dot.
+  // In full screen the bar covers the top of the map: the point has to clear it too.
+  const bar = frameElement?.querySelector('.rental-map-bar')?.getBoundingClientRect()
+  const top = bar ? bar.bottom - frame.top + 28 : 28
+  // Reserve room for the whole marker, not only its centre: a price pill is about 80px wide.
   if (smAndDown.value) {
-    if (panel.top - frame.top < 80) return
+    if (panel.top - frame.top < top + 52) return
     rentalMap.value?.revealMarker(selectedMapKey.value, {
-      top: 28,
-      right: 28,
+      top,
+      right: 48,
       bottom: Math.max(28, frame.bottom - panel.top + 28),
       left: 66,
     })
   } else {
     rentalMap.value?.revealMarker(selectedMapKey.value, {
-      top: 28,
-      right: Math.max(28, frame.right - panel.left + 28),
+      top,
+      right: Math.max(48, frame.right - panel.left + 48),
       bottom: 28,
       left: 66,
     })
@@ -1312,16 +1399,33 @@ useOverlayHistory(() => selectedMapKey.value !== null, {
 let mapVisibility: IntersectionObserver | null = null
 watch(mapFrame, frame => {
   mapVisibility?.disconnect()
-  if (!frame) return
+  // The map went away (an error, the list view): so did its full screen, and on a desktop the
+  // filters that were open over it go back to being the column.
+  if (!frame) {
+    mapFullscreen.value = false
+    if (!smAndDown.value) mobileFiltersOpen.value = false
+    return
+  }
   mapVisibility = new IntersectionObserver(([entry]) => {
-    // A mobile sheet should not follow the user into coverage, saved items or the footer.
-    if (!entry?.isIntersecting) void closeMapProperty(false)
+    // A mobile sheet should not follow the user into coverage, saved items or the footer. In full
+    // screen the map is the whole viewport wherever the page's own frame happens to be.
+    if (!entry?.isIntersecting && !mapFullscreen.value) void closeMapProperty(false)
   })
   mapVisibility.observe(frame)
 })
 watch(mapError, error => {
   if (error) void closeMapProperty(false)
 })
+// Esc a pantalla completa: primero cierra el panel del aviso, y recién el siguiente sale de la
+// pantalla completa. A pantalla completa el mapa vive en <body>, así que la tecla no pasa por el
+// marco de la página (que es quien cierra el panel con el mapa embebido). Va en captura: el mapa
+// escucha la misma tecla en window y mira `defaultPrevented`.
+function onMapEscape(event: KeyboardEvent) {
+  if (event.key !== 'Escape' || !mapFullscreen.value || !selectedMapKey.value) return
+  if (document.querySelector('.v-dialog.v-overlay--active, .v-menu.v-overlay--active')) return
+  event.preventDefault()
+  void closeMapProperty()
+}
 const numberFormat = (value: number) => rentalNumber(value, locale.value)
 const dateLabel = (value: string) => rentalReadingDate(value, locale.value) ?? t('unknown')
 const sourceLabel = (source: string) =>
@@ -1493,10 +1597,12 @@ onMounted(() => {
   saved.value = readRentalSaved()
   layout.value = readRentalLayout()
   window.addEventListener('storage', onStorage)
+  window.addEventListener('keydown', onMapEscape, true)
   if (view.value === 'mapa') void loadMap()
 })
 onBeforeUnmount(() => {
   window.removeEventListener('storage', onStorage)
+  window.removeEventListener('keydown', onMapEscape, true)
   mobileBarObserver?.disconnect()
   mapDetailRequest?.abort()
   mapVisibility?.disconnect()

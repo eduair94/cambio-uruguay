@@ -1,5 +1,42 @@
 # Directorio de alquileres (`/alquileres-uruguay`)
 
+## El mapa a pantalla completa con filtros — 5 de diciembre de 2026
+
+Pedido del dueño: «en el mapa pantalla completa permitir selección de filtros». Medido antes en
+producción a 390 px: a pantalla completa había mapa, zoom y «Salir», nada más. Para cambiar un
+filtro había que salir, tocar Filtros, aplicar y volver a entrar; y tocar un punto no mostraba
+nada, porque el panel del aviso vivía al lado del mapa y quedaba debajo de la capa de pantalla
+completa (`z-index` 1003 contra 1900).
+
+**Qué cambió.**
+
+- **Una barra sobre el mapa** (`components/rentals/MapBar.vue`), sólo a pantalla completa: Filtros
+  (con la cantidad puesta), cuántos avisos se dibujan («3.000 de 39.334»; la frase completa de
+  cobertura va en el `title` y para el lector de pantalla), los filtros puestos como chips que se
+  sacan ahí mismo, y «Ver la lista». Con el mapa embebido la página ya tiene todo eso arriba y la
+  barra no aparece.
+- **Los filtros son el panel de siempre** (`SearchFilters`), abierto encima del mapa: pantalla
+  completa en el teléfono, cajón en la tablet y también en escritorio (ahí la columna de filtros
+  queda debajo del mapa, así que `mobile` pasa a ser `smAndDown || mapFullscreen`).
+- **Aplicar no saca de la pantalla completa.** El mapa recarga sus puntos en el lugar. Vuelve a
+  encuadrar sólo si cambió DÓNDE se busca (departamento, barrios, sedes: `fit-key`); si cambió el
+  precio o los dormitorios, la cámara queda donde estaba. Si el filtro deja el mapa sin puntos, el
+  mapa se queda y la barra lo dice.
+- **El panel del aviso va dentro del marco del mapa** (slot `overlay` de `LocationsMap`), así se ve
+  también a pantalla completa: abajo en el teléfono, a la derecha en escritorio.
+- **El precio va escrito en cada punto** (`label`), y los grupos van en un solo tono con su número.
+  Un punto ya abierto queda atenuado, para ver cuáles faltan mirar.
+- **Atrás y Esc cierran primero lo de arriba:** los filtros, después el panel del aviso, después la
+  pantalla completa (`useOverlayHistory` dentro de `LocationsMap`, para todas las páginas con
+  mapa). Una navegación que se queda en la página retira la entrada del historial y la repone al
+  terminar, así el visitante sigue a pantalla completa y Atrás sigue saliendo de ella.
+
+**Qué no cambió.** El tope de 3.000 puntos por búsqueda y su aviso. «Buscar en esta zona» (pedir
+los puntos del encuadre) es el paso siguiente: necesita un parámetro nuevo en `/api/rentals/mapa`.
+
+Pruebas: `tests/e2e/rentals.spec.ts` («full-screen map on a phone…» y «…on a desktop…») y
+`tests/unit/rentalsMap.test.ts`.
+
 ## Vista rápida — 4 de diciembre de 2026
 
 Pedido del dueño: «replantear popup o desplegable para mostrar datos relevantes del alquiler, como

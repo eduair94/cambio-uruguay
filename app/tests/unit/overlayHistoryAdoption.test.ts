@@ -25,12 +25,16 @@ const ADOPTION: readonly string[] = Object.freeze([
   'components/rentals/AvailabilityReport.vue',
   'components/media/PhotoViewer.vue',
   'pages/alquileres-uruguay.vue',
+  // El mapa a pantalla completa de todas las páginas que lo usan (alquileres, ventas, descuentos…).
+  'components/map/LocationsMap.vue',
 ])
 
 /** Lo usan sin ser un overlay de Vuetify: no hay `closeOnBack` que apagar. */
 const WITHOUT_VUETIFY_OVERLAY: Readonly<Record<string, string>> = Object.freeze({
   'pages/alquileres-uruguay.vue':
     'El detalle del mapa es un <aside> (MapPropertyDetail): en el celular se ve como una hoja.',
+  'components/map/LocationsMap.vue':
+    'La pantalla completa es el propio marco del mapa llevado a <body> con CSS, no un diálogo.',
 })
 
 function vueFiles(dir: string): string[] {
