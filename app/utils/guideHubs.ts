@@ -678,6 +678,12 @@ export const guideHubs: readonly GuideHub[] = [
         to: '/cuanto-gastar-en-un-sommier-uruguay',
       },
       {
+        label: 'Cortadoras de césped y tractores',
+        description:
+          'Tractores, cortadoras y robots nuevos y usados, con el precio típico de cada tipo.',
+        to: '/cortadoras-de-cesped-uruguay',
+      },
+      {
         label: 'Productos que te cambian la vida',
         description: 'Lo que nombró r/uruguay, con lo que piden hoy en Mercado Libre.',
         to: '/productos-que-te-cambian-la-vida-uruguay',

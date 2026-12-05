@@ -370,6 +370,17 @@ module.exports = {
       log_date_format: "YYYY-MM-DD HH:mm Z",
     },
     {
+      // /cortadoras-de-cesped-uruguay: tractores cortacésped, cortadoras y robots de Mercado Libre,
+      // Facebook Marketplace y cinco tiendas de jardín (Sodimac por FlareSolverr). Una vez por día:
+      // ~12 min, a una hora sin otra diaria del puente de ML ni del Chrome de Facebook.
+      name: "currency-cortacesped",
+      autorestart: false,
+      exec_mode: "fork",
+      script: "dist/sync_cortacesped.js",
+      cron_restart: "31 19 * * *",
+      log_date_format: "YYYY-MM-DD HH:mm Z",
+    },
+    {
       // Medidor de uso de la API (claves de empresas, classes/apikeys/): copia el hash de Redis de
       // ayer y de hoy a Mongo `api_usage_days` y anota el último uso de cada clave. Fuera de la API
       // porque currency-server es cluster ×2 y nada programado puede vivir adentro.

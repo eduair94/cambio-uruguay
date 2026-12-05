@@ -1,0 +1,172 @@
+// Daily harvest for /cortadoras-de-cesped-uruguay: tractores cortacésped, cortadoras de césped and
+// robots, from MercadoLibre, Facebook Marketplace and five Uruguayan storefronts (Sodimac, Elsue,
+// Kroser, Equus, Grupo Dos). Hyundai Herramientas was measured and left out: it hides prices from visitors.
+//
+// The fourth consumer of the equipar catalog machinery through an injected registry
+// (classes/cortacesped/registry.ts): same shared harvester, same unit guard, same per-item band
+// (`buildEquiparListings`), so a row this job publishes is a row the band accepted. What is its own:
+// the ficha read from each advert's text (classes/cortacesped/specs.ts), the department, the price in
+// dollars for the filter, and the typical price per kind in the meta.
+//
+// Same two properties as movilidad: a source that fails degrades the run instead of failing it, and
+// a run that published almost nothing never overwrites a directory that was right yesterday.
+//
+// `--dry-run` never connects; `--json=<file>` writes `{ meta, items }` for a dev preview.
+import "./sentry_job";
+import dotenv from "dotenv";
+import "dotenv/config";
+dotenv.config({ path: "app/.env", quiet: true });
+
+import { writeFileSync } from "node:fs";
+import { appConnection, appDbConfigured } from "./classes/appdb";
+import { fetchUsdUyuRate } from "./classes/chairs/catalog";
+import { buildEquiparCatalog, uncoveredCategories } from "./classes/equipar/catalog";
+import { buildEquiparListings } from "./classes/equipar/listings";
+import { specsFor } from "./classes/equipar/classify";
+import { CORTACESPED_CATEGORIES, CORTACESPED_STORE_KEYS } from "./classes/cortacesped/registry";
+import { descriptionsById, enrichCortacespedRow, summaryOf } from "./classes/cortacesped/build";
+import {
+  CORTACESPED_FRESH_DAYS,
+  countFreshListings,
+  saveCortacespedListings,
+  saveCortacespedMeta,
+} from "./classes/cortacesped/store";
+import type { CortacespedListingRow, CortacespedMeta } from "./classes/cortacesped/types";
+import { recordPricewatch } from "./classes/pricewatch/record";
+import { harvestRetail } from "./classes/retail/harvest";
+import { retailStores } from "./classes/retail/stores";
+import { applyUnitGuard } from "./classes/retail/unitGuard";
+
+/**
+ * Budgets for the shared bridges. 26 MercadoLibre scans (up to 4 pages each) cover the three ML
+ * categories plus the brand/condition searches that page past a category's 200-result ceiling;
+ * 10 Marketplace lists (each wording, plus price bands: the whole plan) at the depth movilidad measured.
+ */
+const ML_MAX_SCANS = 26;
+const FB_MAX_QUERIES = 10;
+const FB_DEPTH = { maxScrolls: 30, minutes: 15 } as const;
+const STORE_MAX_QUERIES = 6;
+
+/** A run that published fewer than this fraction of what is fresh in the directory is an outage. */
+const THIN_RUN_FLOOR = 0.4;
+
+const argValue = (name: string): string | null => {
+  const hit = process.argv.find((arg) => arg.startsWith(`${name}=`));
+  return hit ? hit.slice(name.length + 1) : null;
+};
+
+export async function main(): Promise<void> {
+  if (!process.env.APP_MONGO_URI && process.env.MONGO_URI) {
+    process.env.APP_MONGO_URI = process.env.MONGO_URI;
+  }
+  const dryRun = process.argv.includes("--dry-run");
+  const jsonOut = argValue("--json");
+  const noFacebook = process.argv.includes("--no-facebook");
+
+  if (!dryRun && !appDbConfigured()) {
+    throw new Error("[cortacesped] APP_MONGO_URI/MONGO_URI is missing — refusing to write the wrong database");
+  }
+  if (dryRun) console.log("[cortacesped] --dry-run: no se toca ninguna base");
+
+  const startedAt = Date.now();
+  const today = new Date().toISOString().slice(0, 10);
+  const specs = specsFor(CORTACESPED_CATEGORIES).map((spec) => (noFacebook ? { ...spec, fbQueries: [] } : spec));
+
+  const [harvest, usdUyu, freshCount] = await Promise.all([
+    harvestRetail({
+      stores: retailStores(CORTACESPED_STORE_KEYS),
+      specs,
+      fast: false,
+      maxMlScans: ML_MAX_SCANS,
+      maxFbQueries: FB_MAX_QUERIES,
+      fbRotation: 0,
+      fbDepth: FB_DEPTH,
+      maxStoreQueries: STORE_MAX_QUERIES,
+    }),
+    fetchUsdUyuRate(),
+    dryRun ? Promise.resolve(0) : countFreshListings(today),
+  ]);
+
+  for (const run of harvest.runs) {
+    console.log(`[cortacesped] ${run.ok ? "ok " : "FAIL"} ${run.key.padEnd(20)} ${run.listings} avisos :: ${run.note}`);
+  }
+  if (!usdUyu) {
+    throw new Error("[cortacesped] no USD reference rate — refusing to publish prices that cannot be compared");
+  }
+
+  const guarded = applyUnitGuard(harvest.listings, usdUyu);
+  for (const drop of guarded.dropped) {
+    console.log(
+      `[cortacesped] unidad: ${drop.sellerKey} en ${drop.spec} mediana $${drop.storeMedianUyu} contra $${drop.mlMedianUyu} de ML — descartada`
+    );
+  }
+  const listings = guarded.listings;
+
+  const items = buildEquiparCatalog({ listings, usdUyu, registry: CORTACESPED_CATEGORIES });
+  const built = buildEquiparListings({ listings, usdUyu, registry: CORTACESPED_CATEGORIES });
+  const descriptions = descriptionsById(listings);
+  const rows = built.rows
+    .map((row) => enrichCortacespedRow(row, usdUyu, descriptions.get(row.listingId)))
+    .filter((row): row is CortacespedListingRow => Boolean(row));
+  const published = rows.filter((row) => !row.suspect);
+
+  const meta: CortacespedMeta = {
+    generatedAt: new Date().toISOString(),
+    usdUyu,
+    listings: published.length,
+    counts: {
+      store: published.filter((row) => row.source === "store").length,
+      mercadolibre: published.filter((row) => row.source === "mercadolibre").length,
+      facebook: published.filter((row) => row.source === "facebook").length,
+      new: published.filter((row) => row.condition === "new").length,
+      used: published.filter((row) => row.condition === "used").length,
+    },
+    runs: harvest.runs,
+    summary: summaryOf(published),
+    uncovered: uncoveredCategories(items, CORTACESPED_CATEGORIES),
+    freshDays: CORTACESPED_FRESH_DAYS,
+  };
+
+  console.log(
+    `[cortacesped] ${published.length} avisos publicables (${built.rejected} rechazados por la banda, ${built.rows.length - rows.length} bajo el piso de precio, ${built.suspect} sospechosos) de ${listings.length} leídos, ${((Date.now() - startedAt) / 1000).toFixed(1)}s`
+  );
+
+  if (jsonOut) {
+    writeFileSync(jsonOut, JSON.stringify({ meta, items: rows }, null, 1));
+    console.log(`[cortacesped] escrito ${jsonOut}`);
+  }
+  if (dryRun) return;
+
+  // A first run has nothing fresh stored, so it can never trip this.
+  if (freshCount > 0 && published.length < freshCount * THIN_RUN_FLOOR) {
+    throw new Error(
+      `[cortacesped] sólo ${published.length} avisos contra ${freshCount} vigentes — se conserva el directorio anterior`
+    );
+  }
+
+  const saved = await saveCortacespedListings(rows, today);
+  console.log(`[cortacesped] avisos: ${saved.written} escritos, ${saved.pruned} podados`);
+  await saveCortacespedMeta(meta);
+
+  // Own try/catch: a failure recording price history must never cost the directory just saved.
+  try {
+    const pw = await recordPricewatch(listings, "cortacesped");
+    console.log(`[cortacesped] pricewatch ${pw.written} ofertas, ${pw.pruned} vencidas borradas`);
+  } catch (error) {
+    console.error("[cortacesped] no se pudo registrar el historial de precios", error);
+  }
+}
+
+if (require.main === module) {
+  const dryRun = process.argv.includes("--dry-run");
+  main()
+    .then(async () => {
+      if (!dryRun && appDbConfigured()) await appConnection().close().catch(() => undefined);
+      process.exit(0);
+    })
+    .catch(async (error) => {
+      console.error("[cortacesped] fallo", error);
+      if (!dryRun && appDbConfigured()) await appConnection().close().catch(() => undefined);
+      process.exit(1);
+    });
+}

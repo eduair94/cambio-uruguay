@@ -147,6 +147,11 @@ export const equiparEs: EquiparCopy = {
       hint: 'El mismo relevamiento, en detalle',
     },
     {
+      to: '/cortadoras-de-cesped-uruguay',
+      label: 'Cortadoras de césped',
+      hint: 'Tractores y cortadoras para el fondo',
+    },
+    {
       to: '/precios-de-supermercado-uruguay',
       label: 'Precios de supermercado',
       hint: 'Lo que sale llenar la heladera',

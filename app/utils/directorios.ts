@@ -260,6 +260,18 @@ export const DIRECTORIOS: readonly DirectorioEntry[] = Object.freeze([
     analisis: Object.freeze(['/precios-notebooks-usadas-uruguay']),
   },
   {
+    id: 'cortacesped',
+    to: '/cortadoras-de-cesped-uruguay',
+    familia: 'compras',
+    titulo: 'Cortadoras de césped y tractores',
+    queCompara:
+      'Tractores cortacésped, cortadoras y robots nuevos y usados, con motor, ancho de corte y el precio típico de cada tipo.',
+    icon: 'mdi-mower',
+    // La página imprime "{{ payload.total }} avisos" de la vista sin filtros.
+    unidad: 'avisos',
+    fuente: 'relevado',
+  },
+  {
     id: 'emprendimientos',
     to: '/emprendimientos-de-instagram-uruguay',
     familia: 'compras',
