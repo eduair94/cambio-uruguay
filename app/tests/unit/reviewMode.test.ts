@@ -87,7 +87,7 @@ describe('una pieza por cosa', () => {
   ])('%s usa DirectoryListingRow', file => {
     const source = read(file)
     expect(source).toContain('<DirectoryListingRow')
-    expect(source).not.toMatch(/<img/)
+    expect(source).not.toMatch(/<img\b/)
   })
 
   // Un segundo useI18n local en el componente que llama al composable se ignora sin error: el
