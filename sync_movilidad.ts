@@ -33,6 +33,7 @@ import {
   loadStoreSnapshot,
   saveMovilidadCatalog,
   saveMovilidadListings,
+  repairMovilidadListingsCurrency,
   loadFichaByListingId,
   saveStoreSnapshot,
   withHistory,
@@ -45,7 +46,7 @@ import { recordPricewatch } from "./classes/pricewatch/record";
 import { harvestRetail } from "./classes/retail/harvest";
 import { retailStores } from "./classes/retail/stores";
 import { applyUnitGuard } from "./classes/retail/unitGuard";
-import { applyFacebookCurrency, currencyInferred } from "./classes/retail/fbCurrency";
+import { applyFacebookCurrency, currencyInferred, facebookCurrencyReference } from "./classes/retail/fbCurrency";
 
 /**
  * How much of the shared retail harvester one run may spend.
@@ -225,6 +226,15 @@ export async function main(): Promise<void> {
     );
   } catch (error) {
     console.error("[movilidad] no se pudo guardar el directorio de avisos", error);
+  }
+
+  // Lo guardado que esta corrida no volvió a leer: la misma regla de moneda, aplicada en el lugar
+  // (classes/retail/fbCurrency.ts). Try propio: no puede costar el directorio recién escrito.
+  try {
+    const repaired = await repairMovilidadListingsCurrency(facebookCurrencyReference(guarded.listings, usdUyu), usdUyu, today);
+    if (repaired) console.log(`[movilidad] moneda de Marketplace: ${repaired} avisos guardados pasados a dólares`);
+  } catch (error) {
+    console.error("[movilidad] no se pudo revisar la moneda de los avisos guardados", error);
   }
 
   // Own try/catch: a failure recording history must never cost the catalogue that was just saved.

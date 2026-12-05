@@ -23,6 +23,12 @@
 // band (the sync builds the catalog without it), and the card says it. When neither reading is
 // plausible the card stays as Facebook declared it: there is nothing to correct it TO, and the
 // bands judge it as before.
+//
+// The same verdict also runs over the rows ALREADY stored (`reviewStoredFacebookRows`, applied by
+// classes/retail/fbCurrencyStore.ts): a run only rewrites the cards it read, and the hourly reads a
+// handful of Marketplace searches, so without it a misread row stays up until it leaves the
+// directory's window. Measured right after the fix shipped (2026-12-05 20:08): 3 cards converted,
+// 101 stored bikes still at "$ < 3.000", most last seen days before.
 import { textSaysUsd } from "../facebook/currency";
 import { percentile } from "../precios/plausibility";
 import type { RetailListing } from "./types";
@@ -55,8 +61,11 @@ export interface FbCurrencyResult {
 const toUsd = (listing: RetailListing, usdUyu: number): number =>
   listing.currency === "USD" ? listing.price : listing.price / usdUyu;
 
-/** MercadoLibre's median per category, in dollars, with at least {@link MIN_REFERENCE} listings. */
-function mlMedianUsdBySpec(listings: readonly RetailListing[], usdUyu: number): Map<string, number> {
+/**
+ * MercadoLibre's median per category (the `CATEGORY_SPEC` tag, which IS the category key), in
+ * dollars, with at least {@link MIN_REFERENCE} listings.
+ */
+export function facebookCurrencyReference(listings: readonly RetailListing[], usdUyu: number): Map<string, number> {
   const bySpec = new Map<string, number[]>();
   for (const listing of listings) {
     const spec = listing.attributes.CATEGORY_SPEC;
@@ -83,8 +92,22 @@ export function onlyDollarsFit(amount: number, referenceUsd: number | null, usdU
   return absurdInPesos && ordinaryInDollars;
 }
 
+/**
+ * What a Marketplace price declared in pesos really is: `said` (the title says dollars), `inferred`
+ * (only dollars make sense) or `null` (leave it as Facebook declared it).
+ */
+export function facebookCurrencyVerdict(
+  price: number,
+  title: string,
+  referenceUsd: number | null,
+  usdUyu: number
+): "said" | "inferred" | null {
+  if (price < 20_000 && textSaysUsd(title, price)) return "said";
+  return onlyDollarsFit(price, referenceUsd, usdUyu) ? "inferred" : null;
+}
+
 export function applyFacebookCurrency(listings: readonly RetailListing[], usdUyu: number): FbCurrencyResult {
-  const reference = mlMedianUsdBySpec(listings, usdUyu);
+  const reference = facebookCurrencyReference(listings, usdUyu);
   const out: RetailListing[] = [];
   let said = 0;
   let inferred = 0;
@@ -93,18 +116,48 @@ export function applyFacebookCurrency(listings: readonly RetailListing[], usdUyu
       out.push(listing);
       continue;
     }
-    if (listing.price < 20_000 && textSaysUsd(listing.title, listing.price)) {
+    const spec = listing.attributes.CATEGORY_SPEC;
+    const verdict = facebookCurrencyVerdict(listing.price, listing.title, (spec && reference.get(spec)) || null, usdUyu);
+    if (verdict === "said") {
       said += 1;
       out.push({ ...listing, currency: "USD" });
-      continue;
-    }
-    const spec = listing.attributes.CATEGORY_SPEC;
-    if (onlyDollarsFit(listing.price, (spec && reference.get(spec)) || null, usdUyu)) {
+    } else if (verdict === "inferred") {
       inferred += 1;
       out.push({ ...listing, currency: "USD", attributes: { ...listing.attributes, [CURRENCY_INFERRED]: "1" } });
-      continue;
-    }
-    out.push(listing);
+    } else out.push(listing);
   }
   return { listings: out, said, inferred };
+}
+
+/** A stored directory row of Marketplace, still in the pesos Facebook declared. */
+export interface StoredFacebookRow {
+  listingId: string;
+  title: string;
+  price: number;
+  category: string;
+}
+
+export interface StoredFacebookFix {
+  listingId: string;
+  priceUyu: number;
+  currencyInferred: boolean;
+}
+
+/** The stored rows the same verdict reads as dollars, with the fields to rewrite. */
+export function reviewStoredFacebookRows(
+  rows: readonly StoredFacebookRow[],
+  reference: ReadonlyMap<string, number>,
+  usdUyu: number
+): StoredFacebookFix[] {
+  const fixes: StoredFacebookFix[] = [];
+  for (const row of rows) {
+    const verdict = facebookCurrencyVerdict(row.price, row.title, reference.get(row.category) ?? null, usdUyu);
+    if (verdict)
+      fixes.push({
+        listingId: row.listingId,
+        priceUyu: Math.round(row.price * usdUyu),
+        currencyInferred: verdict === "inferred",
+      });
+  }
+  return fixes;
 }

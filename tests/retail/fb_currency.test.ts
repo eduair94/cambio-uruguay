@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { applyFacebookCurrency, currencyInferred, onlyDollarsFit } from "../../classes/retail/fbCurrency";
+import {
+  applyFacebookCurrency,
+  currencyInferred,
+  facebookCurrencyReference,
+  onlyDollarsFit,
+  reviewStoredFacebookRows,
+} from "../../classes/retail/fbCurrency";
 import type { RetailListing } from "../../classes/retail/types";
 
 const USD_UYU = 40;
@@ -79,5 +85,23 @@ describe("moneda de Marketplace en equipar y movilidad", () => {
     const result = applyFacebookCurrency([...ml, store, usd], USD_UYU);
     expect(result.listings).toHaveLength(ml.length + 2);
     expect(result.said + result.inferred).toBe(0);
+  });
+
+  it("lo guardado que la corrida no volvió a leer pasa por la misma regla", () => {
+    const reference = facebookCurrencyReference(ml, USD_UYU);
+    const fixes = reviewStoredFacebookRows(
+      [
+        { listingId: "dice", title: "Bicicleta eléctrica trinx. Dólares 150", price: 150, category: "bicicleta-electrica" },
+        { listingId: "monto", title: "Bicicleta electrica", price: 400, category: "bicicleta-electrica" },
+        { listingId: "pesos", title: "Bicicleta eléctrica", price: 25_000, category: "bicicleta-electrica" },
+        { listingId: "sin-referencia", title: "Juego de ollas", price: 400, category: "ollas" },
+      ],
+      reference,
+      USD_UYU
+    );
+    expect(fixes).toEqual([
+      { listingId: "dice", priceUyu: 6_000, currencyInferred: false },
+      { listingId: "monto", priceUyu: 16_000, currencyInferred: true },
+    ]);
   });
 });
