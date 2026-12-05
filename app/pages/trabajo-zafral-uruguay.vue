@@ -275,10 +275,6 @@ useHead(() => ({
   max-width: 72ch;
 }
 
-/* El tema claro conserva la línea neutra (la regla de tema le ganaba al color). */
-.v-theme--light .idea-card {
-  border-color: var(--cu-panel-stroke);
-}
 .idea-card {
   border-color: rgba(var(--v-theme-primary), 0.5);
 }

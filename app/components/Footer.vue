@@ -577,6 +577,7 @@ $teal: #4dd0e1;
   gap: 10px 20px;
   margin-top: 32px;
   padding-top: 18px;
+  /* on-dark */
   border-top: 1px solid $line;
   font-size: 0.75rem;
 }
@@ -671,6 +672,7 @@ $teal: #4dd0e1;
   }
 
   .cu-footer__col {
+    /* on-dark */
     border-bottom: 1px solid $line;
   }
 

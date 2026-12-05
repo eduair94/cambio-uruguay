@@ -283,9 +283,4 @@ useHead({
 .hub-resource-card:hover {
   border-color: rgba(33, 150, 243, 0.4);
 }
-/* In the light theme the hover accent has never shown: the plain panel line wins. */
-.v-theme--light .hub-resource-card,
-.v-theme--light .hub-guide-card {
-  border-color: var(--cu-panel-stroke);
-}
 </style>

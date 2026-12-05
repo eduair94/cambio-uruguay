@@ -62,7 +62,7 @@
           </article>
 
           <!-- Related terms -->
-          <VCard v-if="related.length" variant="flat" class="related-box pa-5 mt-6">
+          <VCard v-if="related.length" variant="flat" class="related-box cu-panel pa-5 mt-6">
             <h2 class="text-subtitle-1 font-weight-bold mb-3">Términos relacionados</h2>
             <div class="d-flex flex-wrap ga-2">
               <VChip
@@ -252,10 +252,5 @@ useHead({
   flex: 1 1 260px;
   margin-top: 0;
   line-height: 1.6;
-}
-.related-box {
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 12px;
 }
 </style>

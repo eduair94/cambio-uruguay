@@ -723,6 +723,7 @@ function fmtDate(iso: string): string {
   gap: 0.6rem;
 }
 .hero-spoiler {
+  /* on-dark */
   display: inline-flex;
   align-items: flex-start;
   padding: 0.5rem 0.8rem;

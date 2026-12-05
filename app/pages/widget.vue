@@ -334,6 +334,11 @@ useSeoMeta({
   color: rgba(0, 0, 0, 0.5);
 }
 
+/* The idle dot, in the badge's own grey (white at .3 vanished on the light card). */
+.widget--light .widget-dot:not(.widget-dot--live) {
+  background: rgba(0, 0, 0, 0.25);
+}
+
 .widget--light .widget-body {
   background: rgba(0, 0, 0, 0.03);
 }

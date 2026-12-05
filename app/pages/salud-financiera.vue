@@ -583,12 +583,9 @@ useHead(() => ({
 .score-card {
   position: sticky;
   top: 84px;
-  background: rgba(255, 255, 255, 0.03);
-  border: 2px solid rgba(255, 255, 255, 0.12);
+  background: var(--cu-panel-fill);
+  border: 2px solid rgba(var(--v-border-color), 0.12);
   border-radius: 16px;
-}
-.v-theme--light .score-card {
-  background: rgba(0, 0, 0, 0.02);
 }
 .score-number {
   font-size: 2.2rem;

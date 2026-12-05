@@ -1,5 +1,5 @@
 <template>
-  <VCard class="panel pa-4" variant="flat">
+  <VCard class="panel cu-panel pa-4" variant="flat">
     <div class="text-subtitle-1 font-weight-bold mb-3">{{ $t('panel.title') }}</div>
     <VTable density="comfortable" class="panel-table cu-mobile-cards">
       <thead>
@@ -40,14 +40,9 @@ const fmt = (n: number | null) => (n !== null ? formatNumber(n) : '-')
 </script>
 
 <style scoped>
-.panel {
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 12px;
-}
 .panel-table :deep(td),
 .panel-table :deep(th) {
-  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  border-bottom: 1px solid rgba(var(--v-border-color), 0.06);
 }
 .trend-col {
   width: 120px;

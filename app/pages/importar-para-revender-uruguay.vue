@@ -623,6 +623,7 @@ useHead(() => ({
   color: #fff;
 }
 .answer-mark {
+  /* on-dark */
   display: grid;
   place-items: center;
   width: 42px;

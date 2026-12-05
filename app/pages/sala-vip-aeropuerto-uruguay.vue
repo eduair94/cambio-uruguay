@@ -719,6 +719,7 @@ useHead(() => ({
   gap: 0.5rem;
 }
 .hero-spoiler {
+  /* on-dark */
   display: inline-flex;
   align-items: center;
   color: rgba(255, 255, 255, 0.92);

@@ -2029,6 +2029,7 @@ watch(
   cursor: crosshair;
 }
 .rentals-map__crosshair {
+  /* on-dark */
   position: absolute;
   top: 50%;
   left: 50%;

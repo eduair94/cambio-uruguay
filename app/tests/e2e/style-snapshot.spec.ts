@@ -76,7 +76,7 @@ const PROPS = [
 ]
 
 function fileName(route: string, width: number, theme: string): string {
-  return `${route.slice(1).split('/').join('__') || 'home'}__${width}__${theme}.json`
+  return `${route.slice(1).replace(/[?=&]/g, '_').split('/').join('__') || 'home'}__${width}__${theme}.json`
 }
 
 test.describe('style snapshot', () => {

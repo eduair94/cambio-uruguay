@@ -943,8 +943,8 @@ useHead(() => ({
 }
 .src-chip {
   font-size: 12px;
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: var(--cu-panel-fill);
+  border: 1px solid rgba(var(--v-border-color), 0.1);
   border-radius: 8px;
   padding: 5px 10px;
   color: rgba(var(--v-theme-on-surface), 0.7);
@@ -953,10 +953,6 @@ useHead(() => ({
 .src-chip:hover {
   border-color: rgb(var(--v-theme-link));
   color: rgb(var(--v-theme-on-surface));
-}
-.v-theme--light .src-chip {
-  background: rgba(0, 0, 0, 0.02);
-  border-color: rgba(0, 0, 0, 0.1);
 }
 
 /* topic grid */

@@ -638,6 +638,7 @@ useHead(() => ({
   color: #d8ffe9;
 }
 .eyebrow {
+  /* on-dark */
   display: inline-flex;
   align-items: center;
   margin-top: 0;

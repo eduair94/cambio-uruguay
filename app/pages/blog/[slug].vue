@@ -27,7 +27,7 @@
           <article class="post-body" v-html="bodyHtml" />
 
           <!-- Sources -->
-          <VCard v-if="post.headlines.length" variant="flat" class="sources-box pa-5 mt-6">
+          <VCard v-if="post.headlines.length" variant="flat" class="sources-box cu-panel pa-5 mt-6">
             <h2 class="text-subtitle-1 font-weight-bold mb-3">
               <VIcon start size="small" color="primary">mdi-link-variant</VIcon>
               Titulares en los que se basa
@@ -48,7 +48,7 @@
           </p>
 
           <!-- Related posts -->
-          <VCard v-if="related.length" variant="flat" class="related-box pa-5 mt-6">
+          <VCard v-if="related.length" variant="flat" class="related-box cu-panel pa-5 mt-6">
             <h2 class="text-subtitle-1 font-weight-bold mb-3">Más análisis</h2>
             <div class="d-flex flex-column ga-2">
               <NuxtLink
@@ -230,13 +230,6 @@ useHead({
 </script>
 
 <style scoped>
-.sources-box,
-.related-box {
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 12px;
-}
-
 .post-lead {
   line-height: 1.7;
   font-size: 1.05rem;
