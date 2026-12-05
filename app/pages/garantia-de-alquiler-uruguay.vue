@@ -169,7 +169,7 @@
       {{ verifiedAt }}. Lo que el emisor no publica queda como un guion: ninguna garantía privada
       publica su precio y acá no hay ninguno estimado.
     </p>
-    <ul class="sources mb-6">
+    <ul class="sources cu-prose mb-6">
       <li v-for="src in RENTAL_GUARANTEE_SOURCES" :key="src.url">
         <a :href="src.url" target="_blank" rel="noopener" class="cu-link">{{ src.label }}</a>
       </li>

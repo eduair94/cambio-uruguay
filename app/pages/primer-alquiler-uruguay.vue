@@ -42,7 +42,7 @@ surface seed 98df6264. Read mode, phone at a viewing or signing; respect the use
         </div>
         <span class="check-count" role="status">{{ checklistStatus }}</span>
       </div>
-      <ul class="handover-list">
+      <ul class="handover-list cu-prose">
         <li
           v-for="item in c.checklist"
           :key="item.id"
@@ -440,7 +440,7 @@ useHead(() => ({
   border-radius: 12px;
 }
 .quick-answer > p {
-  max-width: 80ch;
+  max-width: 72ch;
 }
 .first-rental .scope-note {
   margin-top: 16px;
@@ -515,7 +515,7 @@ useHead(() => ({
 .check-detail {
   display: block;
   margin-top: 8px;
-  max-width: 80ch;
+  max-width: 72ch;
   font-size: 0.95rem;
   line-height: 1.65;
 }
@@ -561,10 +561,10 @@ useHead(() => ({
 }
 .procedure {
   margin-top: 24px;
-  max-width: 80ch;
+  max-width: 72ch;
 }
 .reading-block {
-  max-width: 80ch;
+  max-width: 72ch;
 }
 .budget-section {
   padding: 24px;

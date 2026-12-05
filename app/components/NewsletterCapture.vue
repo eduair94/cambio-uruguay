@@ -214,6 +214,9 @@ onBeforeUnmount(() => stopObserving?.())
 .nl-capture-text {
   padding-right: 24px;
 }
+.nl-capture-text p {
+  max-width: 72ch;
+}
 .nl-capture-text h2 {
   margin-top: 0;
 }
