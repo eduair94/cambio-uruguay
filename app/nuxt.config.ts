@@ -139,6 +139,21 @@ const PREPAINT_CONSENT_SCRIPT =
   'v=m&&decodeURIComponent(m[1]).match(/^("?)(granted|denied)\\1$/);' +
   "if(v)document.documentElement.setAttribute('data-cu-consent',v[2])}catch(e){}})()"
 
+// The saved theme (utils/theme.ts). The edge caches ONE light HTML per URL and Vuetify switches to
+// dark only after hydration, so a reader who chose dark saw the whole page flash white on every
+// load. Before the <body> is painted this reads localStorage `cu_theme` (`system` follows the OS)
+// and, when it resolves to dark, marks <html data-theme="dark" data-theme-pending>: critical.css
+// paints the body dark and the style the Vuetify plugin adds (darkPrepaintCss) paints Vuetify's
+// light classes with the dark palette until `useThemeMode().init()` switches for real and removes
+// the mark. A literal, like the scripts below; tests/unit/themePrepaint.test.ts runs this exact
+// string and checks the key and the attribute against utils/theme.ts.
+const PREPAINT_THEME_SCRIPT =
+  '(function(){try{var m=window.localStorage.getItem("cu_theme");' +
+  'if(m==="dark"||(m==="system"&&window.matchMedia&&' +
+  'window.matchMedia("(prefers-color-scheme: dark)").matches)){' +
+  'var e=document.documentElement;e.setAttribute("data-theme","dark");' +
+  'e.setAttribute("data-theme-pending","")}}catch(_){}})()'
+
 // The A/B arms (utils/abTests.ts, docs/analytics/AB_TESTS.md). Same reason as the consent script:
 // the edge keeps ONE copy of the HTML per URL, so the server cannot split visitors. Before the
 // <body> is painted this reads (or creates) a random browser id in localStorage `cu_ab` and marks
@@ -365,6 +380,9 @@ export default defineNuxtConfig({
       // las cookies, lo único que el HTML compartido del borde no puede saber; critical.css no
       // pinta el aviso ya decidido. Ver PREPAINT_CONSENT_SCRIPT, arriba.
       script: [
+        // Pinta oscuro desde el primer cuadro a quien eligió el tema oscuro. Ver
+        // PREPAINT_THEME_SCRIPT, arriba.
+        { innerHTML: PREPAINT_THEME_SCRIPT, tagPosition: 'head' },
         { innerHTML: PREPAINT_CONSENT_SCRIPT, tagPosition: 'head' },
         // Reparte los brazos de los experimentos A/B antes del primer pintado. Ver
         // PREPAINT_AB_SCRIPT, arriba.

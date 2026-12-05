@@ -2,9 +2,9 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { runInNewContext } from 'node:vm'
 import { destr } from 'destr'
-import ts from 'typescript'
 import { describe, expect, it } from 'vitest'
 import { CONSENT_COOKIE_NAME, parseConsent } from '../../utils/consent'
+import { prepaintScript } from './helpers/prepaintScript'
 
 // El borde guarda UNA variante del HTML por URL: la de la primera visita, con el aviso de cookies
 // adentro. Quien ya decidió veía el aviso hasta que hidrataba y la columna entera subía 123 px
@@ -17,32 +17,7 @@ const APP = join(__dirname, '..', '..')
 const read = (path: string): string => readFileSync(join(APP, path), 'utf8')
 const CONFIG = read('nuxt.config.ts')
 
-/** El valor de `PREPAINT_CONSENT_SCRIPT` tal como lo declara nuxt.config.ts (sólo literales). */
-function prepaintScript(): string {
-  const file = ts.createSourceFile('nuxt.config.ts', CONFIG, ts.ScriptTarget.ES2022, true)
-  let init: ts.Expression | undefined
-  file.forEachChild(node => {
-    if (!ts.isVariableStatement(node)) return
-    for (const decl of node.declarationList.declarations)
-      if (ts.isIdentifier(decl.name) && decl.name.text === 'PREPAINT_CONSENT_SCRIPT')
-        init = decl.initializer
-  })
-  if (!init) throw new Error('PREPAINT_CONSENT_SCRIPT no está en nuxt.config.ts')
-  // Sólo literales concatenados: nada que dependa de un import (los tests que evalúan la config
-  // con un conjunto cerrado de imports no lo conocerían).
-  const onlyLiterals = (e: ts.Expression): boolean =>
-    ts.isStringLiteral(e) ||
-    ts.isNoSubstitutionTemplateLiteral(e) ||
-    (ts.isBinaryExpression(e) &&
-      e.operatorToken.kind === ts.SyntaxKind.PlusToken &&
-      onlyLiterals(e.left) &&
-      onlyLiterals(e.right)) ||
-    (ts.isParenthesizedExpression(e) && onlyLiterals(e.expression))
-  if (!onlyLiterals(init)) throw new Error('PREPAINT_CONSENT_SCRIPT tiene que ser sólo literales')
-  return new Function(`return ${init.getText(file)}`)() as string
-}
-
-const SCRIPT = prepaintScript()
+const SCRIPT = prepaintScript('PREPAINT_CONSENT_SCRIPT')
 
 function run(cookie?: string): Record<string, string> {
   const attrs: Record<string, string> = {}
@@ -101,7 +76,7 @@ describe('prepaint: el aviso de cookies ya decidido no se pinta', () => {
     expect(() => runInNewContext(SCRIPT, { document: {} })).not.toThrow()
     expect(() => runInNewContext(SCRIPT, {})).not.toThrow()
     expect(CONFIG).toMatch(
-      /script:\s*\[\s*\{\s*innerHTML:\s*PREPAINT_CONSENT_SCRIPT,\s*tagPosition:\s*'head'\s*\}\s*,/
+      /\{\s*innerHTML:\s*PREPAINT_CONSENT_SCRIPT,\s*tagPosition:\s*'head'\s*\}\s*,/
     )
     // Sin import nuevo: gtagEnvironment y workerEntryConfig evalúan la config con un conjunto
     // cerrado de imports.
