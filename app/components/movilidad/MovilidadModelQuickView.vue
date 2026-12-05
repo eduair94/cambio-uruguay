@@ -11,6 +11,7 @@
   <DirectoryQuickView
     v-if="model"
     :open="index !== null"
+    noun="model"
     :title="model.name"
     :subtitle="subtitle"
     :pictures="pictures"

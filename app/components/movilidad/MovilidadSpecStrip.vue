@@ -27,8 +27,8 @@
 <script setup lang="ts">
 import { equiparMoneyNbsp } from '~/utils/equiparProductos'
 import {
-  BICICLETA_CATEGORIA,
   monopatinSpecExtras,
+  movilidadSpecChips,
   type MonopatinSpecsPublic,
 } from '~/utils/monopatinFicha'
 
@@ -44,39 +44,7 @@ const props = withDefaults(
   { uyuPerKm: null, compact: false, categoria: null }
 )
 
-const bici = computed(() => props.categoria === BICICLETA_CATEGORIA)
-
-const n = (value: number) => value.toLocaleString('es-UY', { maximumFractionDigits: 1 })
-
-const chips = computed(() => {
-  const s = props.specs
-  const out: Array<{ icon: string; label: string; title: string }> = []
-  if (bici.value && s.wheelInches !== null)
-    out.push({ icon: 'mdi-bicycle', label: `R${n(s.wheelInches)}`, title: 'Rodado' })
-  if (s.rangeKm !== null)
-    out.push({
-      icon: 'mdi-map-marker-distance',
-      label: `${n(s.rangeKm)} km`,
-      title: 'Autonomía declarada',
-    })
-  if (s.maxSpeedKmh !== null)
-    out.push({
-      icon: 'mdi-speedometer',
-      label: `${n(s.maxSpeedKmh)} km/h`,
-      title: 'Velocidad máxima',
-    })
-  if (s.motorW !== null)
-    out.push({ icon: 'mdi-flash', label: `${n(s.motorW)} W`, title: 'Potencia del motor' })
-  else if (s.motorPeakW !== null)
-    out.push({ icon: 'mdi-flash', label: `${n(s.motorPeakW)} W máx.`, title: 'Potencia máxima' })
-  if (s.weightKg !== null)
-    out.push({
-      icon: 'mdi-weight-kilogram',
-      label: `${n(s.weightKg)} kg`,
-      title: bici.value ? 'Peso de la bici' : 'Peso del monopatín',
-    })
-  return out
-})
+const chips = computed(() => movilidadSpecChips(props.specs, props.categoria))
 
 const extras = computed(() =>
   props.compact ? [] : monopatinSpecExtras(props.specs, props.categoria)

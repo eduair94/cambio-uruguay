@@ -55,17 +55,27 @@
               (+{{ data.suspect }} con precio dudoso, fuera de la lista)
             </span>
           </h2>
-          <VSelect
-            v-if="!smAndDown"
-            :model-value="query.orden"
-            :items="sortItems"
-            label="Ordenar"
-            density="compact"
-            variant="outlined"
-            hide-details
-            class="eq-sort"
-            @update:model-value="value => emit('update', { ...query, orden: value, page: 1 })"
-          />
+          <!-- Guardados y orden juntos, a la derecha del título (y debajo cuando no entran). -->
+          <div class="d-flex align-center ga-2">
+            <!-- Lo guardado desde la vista rápida (modo repaso). En equipar es «Mi lista», que ya
+                 tiene su página y su barra. -->
+            <DirectorySavedButton
+              v-if="hideList"
+              :count="review.savedCount.value"
+              @click="review.setSavedOpen(true)"
+            />
+            <VSelect
+              v-if="!smAndDown"
+              :model-value="query.orden"
+              :items="sortItems"
+              label="Ordenar"
+              density="compact"
+              variant="outlined"
+              hide-details
+              class="eq-sort"
+              @update:model-value="value => emit('update', { ...query, orden: value, page: 1 })"
+            />
+          </div>
         </div>
 
         <slot name="before-results" />
@@ -93,16 +103,27 @@
           </template>
         </EmptyResults>
 
+        <DirectoryHiddenNotice
+          v-if="data?.items.length"
+          :items="review.hidden.items.value"
+          @restore="review.hidden.remove"
+          @restore-all="review.hidden.clear"
+        />
         <div v-if="data?.items.length" ref="resultsList" class="eq-grid">
           <FeedEdge :feed="feed" edge="top" />
           <template v-for="(producto, index) in feed.items" :key="producto.listingId">
             <FeedAd :index="index" :feed="feed" />
+            <!-- Un aviso oculto deja un elemento vacío: la ventana del scroll cuenta uno por aviso. -->
+            <div v-if="review.hidden.has(producto.listingId)" class="d-none" aria-hidden="true" />
             <EquiparListingCard
+              v-else
               :producto="producto"
               :in-list="!hideList && lista.has(producto.listingId)"
               :hide-category="Boolean(fixedCategoria) || hideCategory"
               :hide-list="hideList"
+              quick-view
               @toggle="toggle"
+              @quick-view="review.open(producto.listingId)"
             />
           </template>
           <FeedEdge :feed="feed" edge="bottom" />
@@ -129,14 +150,22 @@
         </FeedControls>
       </template>
     </CarsSidebarLayout>
+    <DirectoryReviewDialogs
+      :review="review"
+      :model="equiparQuickView"
+      :offset="feed.offset"
+      :icon="reviewIcon"
+    />
   </div>
 </template>
 
 <script setup lang="ts">
 import { VPagination } from 'vuetify/components'
 import { useDisplay } from 'vuetify'
+import { equiparListingMark, equiparQuickView } from '~/utils/equiparQuickView'
 import {
   EQUIPAR_LISTA_MAX,
+  EQUIPAR_LISTA_PATH,
   EQUIPAR_PRODUCTOS_SORT_ITEMS,
   MOVILIDAD_PRODUCTOS_SORT_ITEMS,
   equiparListaFromProducto,
@@ -257,6 +286,52 @@ const feed = useInfiniteFeed<EquiparProductoPublic>({
   enabled: () => !props.error,
   goToPage: changePage,
   anchorId: props.anchorId,
+})
+
+/*
+ * Vista rápida con modo repaso (docs/app/MODO_REPASO.md): la foto abre el aviso sin salir de la
+ * lista, con anterior y siguiente, Ocultar y Guardar. No hay ficha propia: el botón principal es el
+ * aviso original. En equipar, Guardar es «Agregar a mi lista»; monopatines y bicicletas, que no
+ * tienen lista, guardan en una propia por página.
+ */
+const reviewFeed =
+  props.vertical !== 'movilidad'
+    ? 'equipar'
+    : props.fixedCategoria === 'bicicleta-electrica'
+      ? 'bicicletas'
+      : props.fixedCategoria === 'monopatin-electrico'
+        ? 'monopatines'
+        : 'movilidad'
+const reviewIcon =
+  reviewFeed === 'bicicletas'
+    ? 'mdi-bicycle-electric'
+    : reviewFeed === 'equipar'
+      ? 'mdi-sofa-outline'
+      : 'mdi-scooter-electric'
+const localePath = useLocalePath()
+const review = useDirectoryReview<EquiparProductoPublic>({
+  feed: reviewFeed,
+  all: () => feed.items,
+  total: () => props.data?.total,
+  keyOf: producto => producto.listingId,
+  snapshot: equiparListingMark,
+  cardAttribute: 'data-listing-id',
+  resetOn: () => JSON.stringify(equiparProductosParams({ ...props.query, page: 1 })),
+  saved: props.hideList
+    ? undefined
+    : {
+        isSaved: key => lista.has(key),
+        setSaved: (producto, value) => {
+          if (!value) {
+            lista.remove(producto.listingId)
+            return true
+          }
+          lista.add(equiparListaFromProducto(producto))
+          return lista.has(producto.listingId)
+        },
+        count: () => lista.lines.value.length,
+        show: () => void navigateTo(localePath(EQUIPAR_LISTA_PATH)),
+      },
 })
 </script>
 

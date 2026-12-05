@@ -1,11 +1,13 @@
 <template>
   <article class="eq-card" :data-listing-id="producto.listingId">
-    <a
+    <!-- Con vista rápida, un toque en la foto abre el aviso sin salir de la lista
+         (docs/app/MODO_REPASO.md); con una tecla o el botón del medio sigue siendo el aviso. -->
+    <DirectoryCardPhoto
       :href="producto.url"
-      target="_blank"
-      rel="nofollow noopener"
+      :title="quickView ? producto.title : `${producto.title} (abre el aviso en ${sourceLabel})`"
+      :quick-view="quickView"
       class="eq-card__photo"
-      :aria-label="`${producto.title} (abre el aviso en ${sourceLabel})`"
+      @quick-view="emit('quick-view')"
     >
       <img
         v-if="producto.image && !failed"
@@ -19,7 +21,7 @@
         @error="failed = true"
       />
       <span v-else class="eq-card__nophoto"><VIcon :icon="roomIcon" size="36" /></span>
-    </a>
+    </DirectoryCardPhoto>
     <div class="eq-card__body">
       <div class="eq-card__badges">
         <span
@@ -69,7 +71,7 @@
       </NuxtLink>
       <p class="eq-card__facts">{{ facts }}</p>
       <p class="eq-card__source">
-        {{ producto.sellerName }}<template v-if="showSource"> · {{ sourceLabel }}</template>
+        {{ sourceLine }}
         <span class="eq-card__seen"> · visto el {{ seen }}</span>
       </p>
       <VBtn
@@ -92,6 +94,7 @@
 <script setup lang="ts">
 import { priceChangeLabel } from '~/utils/priceHistory'
 import { movilidadModelPath } from '~/utils/movilidadModelos'
+import { equiparCategoryIcon, equiparSeenDate, equiparSourceLine } from '~/utils/equiparQuickView'
 import {
   EQUIPAR_SOURCE_LABELS,
   equiparMoneyNbsp,
@@ -109,21 +112,19 @@ const props = defineProps<{
    * directorio de movilidad dibuja la misma tarjeta sin el botón en vez de tener su propia copia.
    */
   hideList?: boolean
+  /** La foto abre la vista rápida de la lista (docs/app/MODO_REPASO.md); sin ella, el aviso. */
+  quickView?: boolean
 }>()
-const emit = defineEmits<{ toggle: [producto: EquiparProductoPublic] }>()
+const emit = defineEmits<{ toggle: [producto: EquiparProductoPublic]; 'quick-view': [] }>()
 
 const failed = ref(false)
 const sourceLabel = computed(() => EQUIPAR_SOURCE_LABELS[props.producto.source])
-/** Facebook no da el vendedor: su nombre ya ES «Facebook Marketplace», no se repite al lado. */
-const showSource = computed(
-  () => props.producto.source !== 'store' && props.producto.sellerName !== sourceLabel.value
-)
+const sourceLine = computed(() => equiparSourceLine(props.producto))
 const facts = computed(() =>
   [props.producto.variantLabel, props.producto.brand, props.producto.location]
     .filter(Boolean)
     .join(' · ')
 )
-/** `YYYY-MM-DD` read as midday UTC so midnight never rolls it back a day in Montevideo. */
 /**
  * "bajó 12 % desde el 17/9": la variación del aviso contra su PRIMERA lectura nuestra, con la fecha
  * a la vista. Sin dos lecturas no se dice nada — una sola no es una variación.
@@ -137,33 +138,8 @@ const priceMove = computed(() => {
   return { text: `${label} desde el ${since}`, down: (series.changePct ?? 0) < 0 }
 })
 
-const seen = computed(() => {
-  const time = Date.parse(`${props.producto.lastSeen}T12:00:00Z`)
-  if (Number.isNaN(time)) return props.producto.lastSeen
-  return new Date(time).toLocaleDateString('es-UY', {
-    day: 'numeric',
-    month: 'numeric',
-    timeZone: 'America/Montevideo',
-  })
-})
-const roomIcon = computed(() => {
-  const category = props.producto.category
-  if (
-    /heladera|cocina|microondas|olla|sarten|cuchillo|cubiertos|vajilla|vasos|tabla|escurridor|pava|mixer|tostadora|cafetera|horno/.test(
-      category
-    )
-  )
-    return 'mdi-silverware-fork-knife'
-  if (/colchon|sommier|sabanas|almohada|acolchado|ropero/.test(category)) return 'mdi-bed-outline'
-  if (/calefon|toallas|cortina/.test(category)) return 'mdi-shower'
-  if (/lavarropas|secarropas|limpieza|tacho|plancha|aspiradora/.test(category))
-    return 'mdi-washing-machine'
-  // Las dos categorías de /monopatines-electricos-uruguay y /bicicletas-electricas-uruguay, que
-  // comparten esta tarjeta: sin esto un aviso sin foto caía en el sillón de equipar la casa.
-  if (/monopatin/.test(category)) return 'mdi-scooter-electric'
-  if (/bicicleta/.test(category)) return 'mdi-bicycle-electric'
-  return 'mdi-sofa-outline'
-})
+const seen = computed(() => equiparSeenDate(props.producto.lastSeen))
+const roomIcon = computed(() => equiparCategoryIcon(props.producto.category))
 
 /** La página del modelo, en el hub de su categoría (monopatines o bicicletas). */
 const modelPath = computed(() =>

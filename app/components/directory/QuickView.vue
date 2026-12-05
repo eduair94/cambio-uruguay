@@ -87,7 +87,7 @@
           icon="mdi-chevron-left"
           variant="text"
           :disabled="!hasPrev"
-          :aria-label="t('prev')"
+          :aria-label="t(nounKey('prev'))"
           data-testid="quick-view-prev"
           @click="emit('prev')"
         />
@@ -96,7 +96,7 @@
           icon="mdi-chevron-right"
           variant="text"
           :disabled="!hasNext"
-          :aria-label="t('next')"
+          :aria-label="t(nounKey('next'))"
           data-testid="quick-view-next"
           @click="emit('next')"
         />
@@ -461,6 +461,8 @@ const props = withDefaults(
     externalIcon?: 'never' | 'compact' | 'always'
     /** «Aviso 3 de 214»: la posición en la lista y su total. */
     position: number
+    /** Qué se recorre: avisos, o modelos (la tabla de modelos de bicis y monopatines). */
+    noun?: 'listing' | 'model'
     total: number | null
     hasPrev: boolean
     hasNext: boolean
@@ -508,6 +510,7 @@ const props = withDefaults(
     ended?: boolean
   }>(),
   {
+    noun: 'listing',
     review: null,
     saved: false,
     savedCount: 0,
@@ -633,6 +636,10 @@ const { t, locale } = useI18n({
       next: 'Aviso siguiente',
       position: 'Aviso {n} de {total}',
       positionAlone: 'Aviso {n}',
+      modelPrev: 'Modelo anterior',
+      modelNext: 'Modelo siguiente',
+      modelPosition: 'Modelo {n} de {total}',
+      modelPositionAlone: 'Modelo {n}',
       photos: 'Fotos del aviso',
       photoN: 'Foto {n} de {total}',
       photoOf: 'Foto {n} de {total}: {title}',
@@ -669,6 +676,10 @@ const { t, locale } = useI18n({
       next: 'Next listing',
       position: 'Listing {n} of {total}',
       positionAlone: 'Listing {n}',
+      modelPrev: 'Previous model',
+      modelNext: 'Next model',
+      modelPosition: 'Model {n} of {total}',
+      modelPositionAlone: 'Model {n}',
       photos: 'Listing photos',
       photoN: 'Photo {n} of {total}',
       photoOf: 'Photo {n} of {total}: {title}',
@@ -705,6 +716,10 @@ const { t, locale } = useI18n({
       next: 'Próximo anúncio',
       position: 'Anúncio {n} de {total}',
       positionAlone: 'Anúncio {n}',
+      modelPrev: 'Modelo anterior',
+      modelNext: 'Próximo modelo',
+      modelPosition: 'Modelo {n} de {total}',
+      modelPositionAlone: 'Modelo {n}',
       photos: 'Fotos do anúncio',
       photoN: 'Foto {n} de {total}',
       photoOf: 'Foto {n} de {total}: {title}',
@@ -737,11 +752,15 @@ const { t, locale } = useI18n({
     },
   },
 })
+/** La clave del texto que nombra lo que se recorre: «Aviso anterior» o «Modelo anterior». */
+function nounKey(key: 'prev' | 'next' | 'position' | 'positionAlone'): string {
+  return props.noun === 'model' ? `model${key[0]!.toUpperCase()}${key.slice(1)}` : key
+}
 const positionLabel = computed(() => {
   const n = props.position.toLocaleString(locale.value)
   return props.total
-    ? t('position', { n, total: props.total.toLocaleString(locale.value) })
-    : t('positionAlone', { n })
+    ? t(nounKey('position'), { n, total: props.total.toLocaleString(locale.value) })
+    : t(nounKey('positionAlone'), { n })
 })
 
 /** VDialog reemite su modelo al montar: sólo se propaga un cambio real (ver directory/FilterPanel). */
