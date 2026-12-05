@@ -97,9 +97,11 @@ test.describe('style snapshot', () => {
 
         for (const route of ROUTES) {
           try {
-            await page.goto(route, { waitUntil: 'networkidle', timeout: 45_000 })
+            await page.goto(route, { waitUntil: 'load', timeout: 30_000 })
+            // Pages with live rates poll forever: settle briefly, never wait for silence.
+            await page.waitForLoadState('networkidle', { timeout: 5_000 }).catch(() => {})
           } catch {
-            // Una ruta que no llega a quedar quieta se mide igual con lo que dibujó.
+            // Una ruta que no carga se mide igual con lo que dibujó.
           }
           await page.waitForTimeout(400)
           const elements = await page.evaluate(props => {
