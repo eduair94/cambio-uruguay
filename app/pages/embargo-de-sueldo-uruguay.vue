@@ -5,7 +5,7 @@
       <h1 class="text-h4 text-md-h3 font-weight-bold mb-4">
         Embargo de sueldo en Uruguay: cuánto te pueden descontar
       </h1>
-      <p class="lead mb-6">
+      <p class="cu-lead mt-0 mb-6">
         El sueldo es, por regla, <strong>inembargable</strong>. El artículo 381 del Código General
         del Proceso lo dice en su primera línea y recién después abre dos excepciones tasadas:
         deudas por tributos y
@@ -448,12 +448,6 @@ useHead(() => ({
 
 /* Vuetify 4 no cero los márgenes de los bloques de texto, y un <p> que sigue a un hermano se come
    cualquier separación menor a 1em: por eso cada uno declara el suyo. Ver app/AGENTS.md. */
-.lead {
-  font-size: 1.075rem;
-  line-height: 1.65;
-  max-width: 72ch;
-  margin-top: 0;
-}
 .section-intro,
 .formula-note,
 .sources-note {

@@ -13,7 +13,7 @@
   <VContainer class="transporte-page py-6 py-md-10">
     <header class="tp-header">
       <h1>¿Conviene comprar un auto, una moto o seguir en ómnibus?</h1>
-      <p class="lead">
+      <p class="cu-lead lead mt-0">
         La cuenta completa de moverte todos los días en Montevideo: ómnibus, a pie, monopatín
         eléctrico, bicicleta eléctrica, moto y auto usado. Precio de compra, seguro, patente,
         energía, mantenimiento, lluvia y robo, contra lo que sale el boleto — y el tiempo puerta a
@@ -1428,11 +1428,7 @@ useHead(() => ({
 }
 
 .lead {
-  margin-top: 0;
   margin-bottom: 8px;
-  font-size: 1.075rem;
-  line-height: 1.65;
-  max-width: 72ch;
   color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
 }
 

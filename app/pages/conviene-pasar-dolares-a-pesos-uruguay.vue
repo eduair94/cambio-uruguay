@@ -14,7 +14,7 @@
 
     <header class="carry-head">
       <h1 class="carry-title">¿Te conviene pasar tus dólares a pesos para que rindan?</h1>
-      <p class="carry-lead">
+      <p class="carry-lead cu-lead">
         Calculá cuánto ganás —o perdés— dejando la plata en Prex Inversión Violeta o en Mercado
         Pago, contando lo que cuesta cambiar dos veces: vendés los dólares al precio de compra y los
         recomprás al de venta.
@@ -751,9 +751,6 @@ useHead(() => ({
 }
 
 .carry-lead {
-  font-size: 1.075rem;
-  line-height: 1.65;
-  max-width: 72ch;
   margin: 0;
   color: rgba(var(--v-theme-on-surface), 0.76);
 }

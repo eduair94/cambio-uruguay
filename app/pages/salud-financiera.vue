@@ -144,7 +144,7 @@
         </h3>
         <VRow>
           <VCol v-for="idea in group.items" :key="idea.id" cols="12" md="6">
-            <VCard class="idea-card pa-4 h-100" variant="flat">
+            <VCard class="cu-panel pa-4 h-100" variant="flat">
               <div class="d-flex align-start justify-space-between ga-2 mb-2">
                 <span class="text-subtitle-2 font-weight-bold">{{ idea.name }}</span>
                 <VChip
@@ -204,7 +204,7 @@
       </p>
 
       <!-- Live key figures (refreshed daily via Gemini; static baseline fallback) -->
-      <VCard variant="flat" class="salud-section pa-4 pa-sm-5 mb-3">
+      <VCard variant="flat" class="cu-panel pa-4 pa-sm-5 mb-3">
         <div class="d-flex align-center justify-space-between flex-wrap ga-2 mb-3">
           <span class="text-subtitle-2 font-weight-bold">
             <VIcon size="18" color="primary" class="mr-1">mdi-chart-timeline-variant</VIcon>
@@ -239,7 +239,7 @@
         </p>
       </VCard>
 
-      <VCard variant="flat" class="salud-section pa-4 pa-sm-5">
+      <VCard variant="flat" class="cu-panel pa-4 pa-sm-5">
         <div v-for="(f, i) in facts" :key="i" class="salud-fact">
           <p class="text-body-2 mb-1">{{ f.fact }}</p>
           <div class="d-flex align-center ga-2 flex-wrap">
@@ -272,7 +272,7 @@
         <VCol v-for="tool in calcTools" :key="tool.to" cols="6" md="3">
           <VCard
             :to="localePath(tool.to)"
-            class="calc-card pa-3 text-center h-100"
+            class="calc-card cu-panel pa-3 text-center h-100"
             hover
             variant="flat"
           >
@@ -302,7 +302,7 @@
       <VCol cols="12" md="4">
         <VCard
           :to="localePath('/inversiones-uruguay')"
-          class="cross-link pa-4 h-100"
+          class="cross-link cu-panel pa-4 h-100"
           hover
           variant="flat"
         >
@@ -317,7 +317,7 @@
       <VCol cols="12" md="4">
         <VCard
           :to="localePath('/economia-uruguay')"
-          class="cross-link pa-4 h-100"
+          class="cross-link cu-panel pa-4 h-100"
           hover
           variant="flat"
         >
@@ -331,7 +331,7 @@
       <VCol cols="12" md="4">
         <VCard
           :to="localePath('/saldar-deudas-uruguay')"
-          class="cross-link pa-4 h-100"
+          class="cross-link cu-panel pa-4 h-100"
           hover
           variant="flat"
         >
@@ -619,19 +619,6 @@ useHead(() => ({
 }
 
 /* Income idea cards */
-.idea-card,
-.salud-section,
-.calc-card {
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 12px;
-}
-.v-theme--light .idea-card,
-.v-theme--light .salud-section,
-.v-theme--light .calc-card {
-  background: rgba(0, 0, 0, 0.02);
-  border-color: rgba(0, 0, 0, 0.08);
-}
 .calc-card {
   text-decoration: none;
   transition: transform 0.2s ease;
@@ -710,17 +697,10 @@ useHead(() => ({
 }
 
 .cross-link {
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 12px;
   text-decoration: none;
   transition: transform 0.2s ease;
 }
 .cross-link:hover {
   transform: translateY(-2px);
-}
-.v-theme--light .cross-link {
-  background: rgba(0, 0, 0, 0.02);
-  border-color: rgba(0, 0, 0, 0.08);
 }
 </style>

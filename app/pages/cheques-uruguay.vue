@@ -5,7 +5,7 @@
       <h1 class="text-h4 text-md-h3 font-weight-bold mb-4">
         Cheques en Uruguay: plazos para cobrarlos y qué pasa si rebotan
       </h1>
-      <p class="lead mb-6">
+      <p class="cu-lead mt-0 mb-6">
         El cheque uruguayo lo rige un decreto-ley de 1975 que sigue vigente, y casi todo lo que se
         cree sobre él está ahí escrito al revés. Lo primero:
         <strong>ponerle fecha futura a un cheque común no lo frena</strong>. El artículo 28 dice que
@@ -399,12 +399,6 @@ useHead(() => ({
 
 /* Vuetify 4 no cero los márgenes de los bloques de texto, y un <p> que sigue a un hermano se come
    cualquier separación menor a 1em: por eso cada uno declara el suyo. Ver app/AGENTS.md. */
-.lead {
-  font-size: 1.075rem;
-  line-height: 1.65;
-  max-width: 72ch;
-  margin-top: 0;
-}
 .section-intro,
 .sources-note {
   max-width: 72ch;

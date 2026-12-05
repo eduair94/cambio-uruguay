@@ -5,7 +5,7 @@
       <h1 class="text-h4 text-md-h3 font-weight-bold mb-4">
         Devolución de FONASA: quién cobra, cuánto y cuándo
       </h1>
-      <p class="lead mb-6">
+      <p class="cu-lead mt-0 mb-6">
         Una vez por año el BPS compara lo que aportaste al FONASA con un tope, y si lo pasaste te
         devuelve la diferencia. Por el ejercicio {{ latest.year }}
         <template v-if="paidFromPassed">
@@ -651,12 +651,6 @@ useHead(() => ({
 <style scoped>
 .fonasa-page {
   max-width: 1180px;
-}
-.lead {
-  font-size: 1.075rem;
-  line-height: 1.65;
-  max-width: 72ch;
-  margin-top: 0;
 }
 .warn-card,
 .form-card,

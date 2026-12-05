@@ -6,7 +6,7 @@
 -->
 <template>
   <VCard v-if="copy || fxLine" variant="outlined" class="market-trend pa-4">
-    <p class="market-trend__eyebrow">{{ eyebrow }}</p>
+    <p class="cu-eyebrow mt-0">{{ eyebrow }}</p>
     <p v-if="copy" class="market-trend__title text-subtitle-1 font-weight-bold">
       <VIcon :icon="ICON[copy.tone]" size="22" color="primary" class="market-trend__icon" />
       <span>{{ copy.title }}</span>
@@ -63,14 +63,6 @@ const sameOfferLine = computed(() => (copy.value ? sameOfferCopy(props.sameOffer
 <style scoped>
 .market-trend {
   border-color: rgba(var(--v-theme-primary), 0.35);
-}
-.market-trend__eyebrow {
-  font-size: 0.75rem;
-  font-weight: 800;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--cu-primary-ink);
-  margin: 0 0 4px;
 }
 .market-trend__title {
   display: flex;

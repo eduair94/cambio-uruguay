@@ -18,7 +18,7 @@ más (EMPRENDIMIENTOS_RUBRO_MIN_INDEX) y sin filtros; el sitemap aplica la misma
 
     <header class="emp-header">
       <h1 class="emp-title">{{ rubroInfo.title }} por Instagram en Uruguay</h1>
-      <p class="emp-lead">{{ lead }}</p>
+      <p class="cu-lead emp-lead">{{ lead }}</p>
     </header>
 
     <EmprendimientosDirectory
@@ -187,10 +187,7 @@ useHead({
   text-wrap: balance;
 }
 .emp-lead {
-  max-width: 72ch;
   color: rgba(var(--v-theme-on-surface), 0.76);
-  font-size: 1.075rem;
-  line-height: 1.65;
 }
 .emp-section {
   display: grid;

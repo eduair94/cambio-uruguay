@@ -610,7 +610,7 @@
     </VCard>
 
     <!-- CTA -->
-    <VCard class="cta-casas mt-6 pa-6 text-center" variant="flat">
+    <VCard class="cu-callout mt-6 pa-6 text-center" variant="flat">
       <h2 class="text-h6 font-weight-bold mb-2 text-white">{{ c.ctaTitle }}</h2>
       <p class="text-body-2 text-grey-lighten-1 mb-4">{{ c.ctaBody }}</p>
       <div class="d-flex justify-center flex-wrap ga-2 cu-actions">
@@ -1481,12 +1481,6 @@ useHead(() => ({
 /* Bright brand green fails AA on light surfaces; darken like the couriers page. */
 .v-theme--light .best-cell {
   color: #0b7a4a;
-}
-
-.cta-casas {
-  background: rgba(33, 150, 243, 0.1);
-  border: 1px solid rgba(33, 150, 243, 0.28);
-  border-radius: 12px;
 }
 
 .cta-btn {

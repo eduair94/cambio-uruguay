@@ -20,7 +20,7 @@
     <h1 class="rental-family-header__title">
       <slot name="title">{{ title }}</slot>
     </h1>
-    <div v-if="$slots.default" class="rental-family-header__lead">
+    <div v-if="$slots.default" class="rental-family-header__lead cu-lead">
       <slot />
     </div>
   </header>
@@ -76,9 +76,6 @@ const items = useRentalFamilyCrumbs(() => props.trail)
 .rental-family-header__lead {
   display: grid;
   gap: 8px;
-  max-width: 72ch;
-  font-size: 1.075rem;
-  line-height: 1.65;
   color: rgba(var(--v-theme-on-surface), var(--v-high-emphasis-opacity));
 }
 .rental-family-header__lead :deep(p) {

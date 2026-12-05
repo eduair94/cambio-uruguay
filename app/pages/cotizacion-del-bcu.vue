@@ -5,7 +5,7 @@
       <h1 class="text-h4 text-md-h3 font-weight-bold mb-4">
         Cotización del BCU: qué publica y por qué no es la del cambio
       </h1>
-      <p class="lead mb-6">
+      <p class="cu-lead mt-0 mb-6">
         El Banco Central publica <strong>una sola cotización</strong> por moneda, no dos. Es el
         precio del mercado <strong>mayorista entre instituciones</strong>: el dólar fondo de cierre
         es el <strong>promedio ponderado de las operaciones efectivamente realizadas</strong> en el
@@ -388,12 +388,6 @@ useHead(() => ({
 
 /* Vuetify 4 no cero los márgenes de los bloques de texto, y un <p> que sigue a un hermano se come
    cualquier separación menor a 1em: por eso cada uno declara el suyo. Ver app/AGENTS.md. */
-.lead {
-  font-size: 1.075rem;
-  line-height: 1.65;
-  max-width: 72ch;
-  margin-top: 0;
-}
 .section-intro,
 .sources-note {
   max-width: 72ch;

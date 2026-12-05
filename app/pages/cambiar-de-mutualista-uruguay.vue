@@ -5,7 +5,7 @@
       <h1 class="text-h4 text-md-h3 font-weight-bold mb-4">
         Cambiar de mutualista: cuándo te toca y la devolución de FONASA
       </h1>
-      <p class="lead mb-6">
+      <p class="cu-lead cu-ink-soft mb-6">
         Para pasarte a otra mutualista no se puede cambiar cuando uno quiere: hay un mes fijo por
         año según el <strong>último dígito de tu cédula</strong>, y hay que llevar
         <strong>{{ MIN_PERMANENCE_MONTHS }} meses</strong> en el prestador actual. Pero si a donde
@@ -31,7 +31,7 @@
 
       <VRow>
         <VCol cols="12" md="5">
-          <VCard variant="flat" class="form-card pa-5">
+          <VCard variant="flat" class="cu-panel pa-5">
             <VSelect
               v-model.number="digit"
               :items="digitItems"
@@ -56,7 +56,7 @@
         <VCol cols="12" md="7">
           <VCard
             variant="flat"
-            class="verdict-card pa-5 h-100 d-flex flex-column justify-center"
+            class="cu-panel verdict-card pa-5 h-100 d-flex flex-column justify-center"
             :class="{ 'is-ok': answer.canChange }"
           >
             <div class="text-overline mb-2">Tu situación</div>
@@ -71,7 +71,7 @@
         <p class="mb-0">{{ POST_CHANGE_LOCK_RULE }}</p>
       </VAlert>
 
-      <VCard variant="flat" class="results-card pa-0 mt-5">
+      <VCard variant="flat" class="cu-panel results-card pa-0 mt-5">
         <div class="pa-4 pb-0 text-overline">Calendario completo</div>
         <VTable class="cu-mobile-cards" density="comfortable">
           <thead>
@@ -106,7 +106,7 @@
       <h2 class="text-h5 font-weight-bold mb-4">Qué te va a pedir BPS</h2>
       <VRow>
         <VCol v-for="r in MOBILITY_REQUIREMENTS" :key="r.label" cols="12" md="6">
-          <VCard variant="flat" class="req-card pa-5 h-100">
+          <VCard variant="flat" class="cu-panel pa-5 h-100">
             <h3 class="text-subtitle-1 font-weight-bold mb-2">{{ r.label }}</h3>
             <p class="mb-0 text-medium-emphasis">{{ r.detail }}</p>
           </VCard>
@@ -122,7 +122,7 @@
       </p>
       <VRow>
         <VCol v-for="e in MOBILITY_EXCEPTIONS" :key="e.title" cols="12" md="6">
-          <VCard variant="flat" class="exception-card pa-5 h-100">
+          <VCard variant="flat" class="cu-panel pa-5 h-100">
             <div class="d-flex align-start mb-2">
               <VIcon :icon="e.icon" color="primary" class="mr-3 mt-1" />
               <div>
@@ -146,7 +146,7 @@
       </p>
       <VRow class="mb-4">
         <VCol v-for="f in REFUND_FACTS" :key="f.title" cols="12" md="6">
-          <VCard variant="flat" class="req-card pa-5 h-100">
+          <VCard variant="flat" class="cu-panel pa-5 h-100">
             <div class="d-flex align-start">
               <VIcon :icon="f.icon" color="primary" class="mr-3 mt-1" />
               <div>
@@ -157,7 +157,7 @@
           </VCard>
         </VCol>
       </VRow>
-      <VCard variant="flat" class="req-card pa-5 mb-4">
+      <VCard variant="flat" class="cu-panel pa-5 mb-4">
         <h3 class="text-subtitle-1 font-weight-bold mb-2">Cómo sale el tope</h3>
         <p class="mb-3">
           El <strong>Costo Promedio Equivalente</strong> es lo que el sistema considera que cuesta
@@ -215,7 +215,7 @@
       </p>
       <VRow>
         <VCol v-for="f in COVERAGE_FALLBACKS" :key="f.title" cols="12" md="6">
-          <VCard variant="flat" class="req-card pa-5 h-100">
+          <VCard variant="flat" class="cu-panel pa-5 h-100">
             <div class="d-flex align-start">
               <VIcon :icon="f.icon" color="primary" class="mr-3 mt-1" />
               <div>
@@ -256,7 +256,7 @@
       </p>
       <VRow>
         <VCol v-for="r in URGENCY_RULES" :key="r.title" cols="12" md="6">
-          <VCard variant="flat" class="req-card pa-5 h-100">
+          <VCard variant="flat" class="cu-panel pa-5 h-100">
             <div class="d-flex align-start">
               <VIcon :icon="r.icon" color="primary" class="mr-3 mt-1" />
               <div>
@@ -281,7 +281,7 @@
       </p>
       <VRow>
         <VCol v-for="p in SNIS_PROVIDER_KINDS" :key="p.label" cols="12" md="4">
-          <VCard variant="flat" class="req-card pa-5 h-100">
+          <VCard variant="flat" class="cu-panel pa-5 h-100">
             <VIcon :icon="p.icon" color="primary" class="mb-2" />
             <h3 class="text-subtitle-1 font-weight-bold mb-1">{{ p.label }}</h3>
             <p class="mb-0 text-medium-emphasis">{{ p.detail }}</p>
@@ -479,33 +479,6 @@ useHead(() => ({
 <style scoped>
 .health-page {
   max-width: 1180px;
-}
-.lead {
-  font-size: 1.075rem;
-  line-height: 1.65;
-  max-width: 72ch;
-  color: rgba(255, 255, 255, 0.82);
-}
-.v-theme--light .lead {
-  color: rgba(0, 0, 0, 0.76);
-}
-
-.form-card,
-.verdict-card,
-.results-card,
-.req-card,
-.exception-card {
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.09);
-  border-radius: 12px;
-}
-.v-theme--light .form-card,
-.v-theme--light .verdict-card,
-.v-theme--light .results-card,
-.v-theme--light .req-card,
-.v-theme--light .exception-card {
-  background: rgba(0, 0, 0, 0.02);
-  border-color: rgba(0, 0, 0, 0.1);
 }
 .verdict-card.is-ok {
   border-color: rgba(var(--v-theme-success), 0.55);

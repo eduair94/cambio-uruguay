@@ -29,7 +29,7 @@
           :title="`Ver ${u.a} en Ghostddit (sin login)`"
         >
           <VIcon icon="mdi-ghost-outline" size="15" />
-          <span class="sr-only">Ver el perfil en Ghostddit</span>
+          <span class="d-sr-only">Ver el perfil en Ghostddit</span>
         </a>
         <small class="themes">{{ themeLine(u) }}</small>
       </span>
@@ -253,14 +253,6 @@ a.user:hover {
   font-size: 0.8rem;
   opacity: 0.7;
   font-variant-numeric: tabular-nums;
-}
-.sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip: rect(0 0 0 0);
-  white-space: nowrap;
 }
 /* La tabla se adapta a SU CONTENEDOR, no al viewport: dos de estas van lado a lado dentro de una
    misma página, así que a 1360 px de pantalla una de ellas puede tener 500 px y la columna de

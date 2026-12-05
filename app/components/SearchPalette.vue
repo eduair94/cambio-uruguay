@@ -158,7 +158,7 @@
         </div>
       </VCardText>
 
-      <p class="sr-only" role="status" aria-live="polite">{{ liveMessage }}</p>
+      <p class="d-sr-only" role="status" aria-live="polite">{{ liveMessage }}</p>
     </VCard>
   </VDialog>
 </template>
@@ -648,15 +648,6 @@ onUnmounted(() => clearTimeout(noResultTimer))
   .search-palette__skeleton-row {
     animation: none;
   }
-}
-
-.sr-only {
-  position: absolute;
-  overflow: hidden;
-  width: 1px;
-  height: 1px;
-  clip: rect(0 0 0 0);
-  white-space: nowrap;
 }
 
 // SSR paints the dark theme; light mode is the override.

@@ -60,7 +60,7 @@ fichas finas no suman. Se comparte y se navega; el directorio y los rubros son l
     </div>
 
     <section class="emp-about" aria-label="Qué vende">
-      <p v-if="listing.summary" class="emp-lead">{{ listing.summary }}</p>
+      <p v-if="listing.summary" class="emp-lead cu-lead">{{ listing.summary }}</p>
       <ul v-if="listing.tags.length || listing.raro" class="emp-tags" aria-label="Productos">
         <li v-if="listing.raro" class="emp-tag emp-tag--raro">
           <VIcon size="14" aria-hidden="true">mdi-star-four-points-outline</VIcon>
@@ -389,10 +389,7 @@ useHead({
   gap: 10px;
 }
 .emp-lead {
-  max-width: 72ch;
   color: rgba(var(--v-theme-on-surface), 0.82);
-  font-size: 1.075rem;
-  line-height: 1.65;
 }
 .emp-tags {
   display: flex;

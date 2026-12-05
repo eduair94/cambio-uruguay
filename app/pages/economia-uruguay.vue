@@ -96,7 +96,12 @@
       <!-- Cross-links: dollar news, investing, financial health -->
       <VRow class="my-6">
         <VCol cols="12" md="4">
-          <VCard :to="localePath('/noticias')" class="cross-link pa-4 h-100" hover variant="flat">
+          <VCard
+            :to="localePath('/noticias')"
+            class="cross-link cu-panel pa-4 h-100"
+            hover
+            variant="flat"
+          >
             <VIcon color="primary" class="mb-2">mdi-newspaper-variant-outline</VIcon>
             <h3 class="text-subtitle-1 font-weight-bold mb-1">{{ t('economia.crossNews') }}</h3>
             <p class="text-body-2 text-grey-lighten-1 mb-0">{{ t('economia.crossNewsText') }}</p>
@@ -105,7 +110,7 @@
         <VCol cols="12" md="4">
           <VCard
             :to="localePath('/inversiones-uruguay')"
-            class="cross-link pa-4 h-100"
+            class="cross-link cu-panel pa-4 h-100"
             hover
             variant="flat"
           >
@@ -117,7 +122,7 @@
         <VCol cols="12" md="4">
           <VCard
             :to="localePath('/salud-financiera')"
-            class="cross-link pa-4 h-100"
+            class="cross-link cu-panel pa-4 h-100"
             hover
             variant="flat"
           >
@@ -129,7 +134,7 @@
       </VRow>
 
       <!-- CTA back to comparator -->
-      <VCard class="cta-economia my-8 pa-6 text-center" variant="flat">
+      <VCard class="cu-callout my-8 pa-6 text-center" variant="flat">
         <h2 class="text-h6 font-weight-bold mb-2 text-white">{{ t('economia.ctaTitle') }}</h2>
         <p class="text-body-2 text-grey-lighten-1 mb-4">{{ t('economia.ctaText') }}</p>
         <VBtn :to="localePath('/')" color="primary" variant="elevated">
@@ -349,16 +354,7 @@ useHead(() => ({
   scroll-margin-top: 90px;
 }
 
-.cta-economia {
-  background: rgba(33, 150, 243, 0.1);
-  border: 1px solid rgba(33, 150, 243, 0.28);
-  border-radius: 12px;
-}
-
 .cross-link {
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 12px;
   text-decoration: none;
   transition:
     transform 0.2s ease,
@@ -366,10 +362,6 @@ useHead(() => ({
 }
 .cross-link:hover {
   transform: translateY(-2px);
-}
-.v-theme--light .cross-link {
-  background: rgba(0, 0, 0, 0.02);
-  border-color: rgba(0, 0, 0, 0.08);
 }
 
 .ai-briefing {

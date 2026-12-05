@@ -93,7 +93,7 @@
     </VCard>
 
     <!-- CTA -->
-    <VCard class="cta-coins mb-4 pa-6 text-center" variant="flat">
+    <VCard class="cu-callout mb-4 pa-6 text-center" variant="flat">
       <h2 class="text-h6 font-weight-bold mb-2 text-white">{{ c.ui.ctaTitle }}</h2>
       <p class="text-body-2 text-grey-lighten-1 mb-4">{{ c.ui.ctaText }}</p>
       <VBtn :to="localePath('/mapa')" color="primary" variant="elevated" class="cta-btn">
@@ -263,6 +263,13 @@ useHead(() => ({
 </script>
 
 <style scoped>
+.coins-section,
+.coins-tldr {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 12px;
+}
+
 .coins-page {
   overflow-x: hidden;
 }
@@ -278,13 +285,6 @@ useHead(() => ({
 
 .coins-prose {
   line-height: 1.8;
-}
-
-.coins-section,
-.coins-tldr {
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 12px;
 }
 
 .coins-tldr {
@@ -325,12 +325,6 @@ useHead(() => ({
 
 .coins-sources a:hover {
   text-decoration: var(--cu-link-hover, underline);
-}
-
-.cta-coins {
-  background: rgba(33, 150, 243, 0.1);
-  border: 1px solid rgba(33, 150, 243, 0.28);
-  border-radius: 12px;
 }
 
 .cta-btn {

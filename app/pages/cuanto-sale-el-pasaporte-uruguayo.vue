@@ -3,7 +3,7 @@
     <header class="mb-10">
       <VChip color="primary" variant="flat" size="small" class="mb-4">PASAPORTE</VChip>
       <h1 class="text-h4 text-md-h3 font-weight-bold mb-4">¿Cuánto sale el pasaporte uruguayo?</h1>
-      <p class="lead mb-6">
+      <p class="cu-lead mt-0 mb-6">
         Renovarlo son <strong>{{ pesos(totalPasaporte(pares.renovacion.comun)) }}</strong> y sacarlo
         por primera vez, <strong>{{ pesos(totalPasaporte(pares.primera.comun)) }}</strong
         >, en los dos casos contando el Certificado de Antecedentes Judiciales que se paga junto con
@@ -376,12 +376,6 @@ useHead(() => ({
 
 /* Vuetify 4 no cero los márgenes de los bloques de texto, y un <p> que sigue a un hermano se come
    cualquier separación menor a 1em: por eso cada uno declara el suyo. Ver app/AGENTS.md. */
-.lead {
-  font-size: 1.075rem;
-  line-height: 1.65;
-  max-width: 72ch;
-  margin-top: 0;
-}
 .section-intro,
 .sources-note {
   max-width: 72ch;

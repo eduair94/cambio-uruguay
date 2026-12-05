@@ -19,7 +19,7 @@ paginada. Al final: sumar una cuenta, cómo cuidarse antes de pagar y cómo se a
 
     <header class="emp-header">
       <h1 class="emp-title">Emprendimientos uruguayos que venden por Instagram</h1>
-      <p class="emp-lead">{{ lead }}</p>
+      <p class="emp-lead cu-lead">{{ lead }}</p>
       <p v-if="asof" class="emp-asof">{{ asof }}</p>
     </header>
 
@@ -237,10 +237,7 @@ useSchemaOrg([
   text-wrap: balance;
 }
 .emp-lead {
-  max-width: 72ch;
   color: rgba(var(--v-theme-on-surface), 0.76);
-  font-size: 1.075rem;
-  line-height: 1.65;
 }
 .emp-asof {
   color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));

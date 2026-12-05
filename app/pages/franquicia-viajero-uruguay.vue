@@ -2,7 +2,7 @@
   <VContainer class="page py-6 py-md-10">
     <!-- Hero -->
     <header class="hero mb-6">
-      <p class="eyebrow">Equipaje de viajero · Julio 2026</p>
+      <p class="cu-eyebrow">Equipaje de viajero · Julio 2026</p>
       <h1 class="text-h4 text-md-h3 font-weight-bold mb-2">
         ¿Tu equipaje paga impuesto al entrar a Uruguay?
       </h1>
@@ -390,14 +390,6 @@ useHead(() => ({
 </script>
 
 <style scoped>
-.eyebrow {
-  font-size: 0.75rem;
-  font-weight: 800;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--cu-primary-ink);
-  margin-bottom: 4px;
-}
 .section-heading {
   font-size: 1.25rem;
   font-weight: 800;

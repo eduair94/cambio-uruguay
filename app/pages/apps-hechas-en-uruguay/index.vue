@@ -22,7 +22,7 @@ de sugerencias que el sitio ya tiene.
     <header class="ah-header">
       <p class="ah-eyebrow">Lista revisada a mano</p>
       <h1 class="ah-title">Apps hechas en Uruguay por desarrolladores independientes</h1>
-      <p class="ah-lead">
+      <p class="cu-lead ah-lead">
         {{ items.length }} apps, webs y herramientas que hacen desarrolladores uruguayos por su
         cuenta, en {{ groups.length }} categorías: entre ellas, un buscador de ropa en más de 400
         tiendas de acá, una app con el dólar y la nafta del día y la caja de un almacén. La lista
@@ -399,10 +399,7 @@ useHead(() => ({
   text-wrap: balance;
 }
 .ah-lead {
-  max-width: 72ch;
   margin-bottom: 24px;
-  font-size: 1.075rem;
-  line-height: 1.65;
 }
 .ah-lead a,
 .ah-section-intro a,

@@ -3,14 +3,14 @@
     <header class="mb-10">
       <VChip color="primary" variant="flat" size="small" class="mb-4">JUBILACIÓN</VChip>
       <h1 class="text-h4 text-md-h3 font-weight-bold mb-4">¿Cómo me desvinculo de una AFAP?</h1>
-      <p class="lead mb-6">
+      <p class="cu-lead cu-ink-soft mb-6">
         La respuesta corta es que depende de qué querés deshacer, porque
         <strong>son dos trámites distintos</strong> y casi todo el mundo los mezcla. Acá están las
         condiciones exactas, los pasos y el plazo de {{ AFAP_DECISION_DAYS }} días que hace que
         mucha gente pierda la instancia sin enterarse.
       </p>
 
-      <VCard class="warn-card pa-5 pa-md-6" variant="flat">
+      <VCard class="cu-panel warn-card pa-5 pa-md-6" variant="flat">
         <div class="d-flex align-start">
           <VIcon icon="mdi-alert-outline" color="warning" class="mr-3 mt-1" />
           <div>
@@ -26,7 +26,7 @@
       <h2 class="text-h5 font-weight-bold mb-4">Las dos cosas que no son la misma</h2>
       <VRow>
         <VCol v-for="p in AFAP_PATHS" :key="p.id" cols="12" md="6">
-          <VCard variant="flat" class="path-card pa-5 h-100">
+          <VCard variant="flat" class="cu-panel pa-5 h-100">
             <div class="d-flex align-start mb-2">
               <VIcon :icon="p.icon" color="primary" class="mr-3 mt-1" />
               <h3 class="text-subtitle-1 font-weight-bold mb-0">{{ p.label }}</h3>
@@ -51,7 +51,7 @@
 
       <VRow>
         <VCol cols="12" md="5">
-          <VCard variant="flat" class="form-card pa-5">
+          <VCard variant="flat" class="cu-panel pa-5">
             <VTextField
               v-model.number="age"
               type="number"
@@ -75,7 +75,7 @@
         <VCol cols="12" md="7">
           <VCard
             variant="flat"
-            class="verdict-card pa-5 h-100"
+            class="cu-panel verdict-card pa-5 h-100"
             :class="{ 'is-ok': result.possible }"
           >
             <div class="text-overline mb-2">Con lo que se puede medir</div>
@@ -94,7 +94,7 @@
         </VCol>
       </VRow>
 
-      <VCard variant="flat" class="results-card pa-0 mt-5">
+      <VCard variant="flat" class="cu-panel pa-0 mt-5">
         <div class="pa-4 pb-0 text-overline">Las seis condiciones, completas</div>
         <VTable class="cu-mobile-cards" density="comfortable">
           <tbody>
@@ -127,7 +127,7 @@
 
       <VRow>
         <VCol cols="12" md="5">
-          <VCard variant="flat" class="form-card pa-5">
+          <VCard variant="flat" class="cu-panel pa-5">
             <div class="text-overline mb-2">Tu caso</div>
             <VBtnToggle
               v-model="cohort"
@@ -169,7 +169,7 @@
         <VCol cols="12" md="7">
           <VCard
             variant="flat"
-            class="verdict-card pa-5 h-100"
+            class="cu-panel verdict-card pa-5 h-100"
             :class="{ 'is-ok': split.aAfap > 0 }"
           >
             <div class="text-overline mb-2">
@@ -216,7 +216,7 @@
         </VCol>
       </VRow>
 
-      <VCard variant="flat" class="results-card pa-0 mt-5">
+      <VCard variant="flat" class="cu-panel pa-0 mt-5">
         <div class="pa-4 pb-0 text-overline">Los cortes, según el BPS ({{ topesMonth }})</div>
         <VTable class="cu-mobile-cards" density="comfortable">
           <thead>
@@ -282,7 +282,7 @@
       </h2>
       <p class="text-medium-emphasis mb-5" style="max-width: 72ch">{{ AFAP_WHY_NOT_ABROAD }}</p>
 
-      <VCard variant="flat" class="results-card pa-0 mb-5">
+      <VCard variant="flat" class="cu-panel pa-0 mb-5">
         <div class="pa-4 pb-0 text-overline">
           Las seis categorías de la ley y su máximo por subfondo (%)
         </div>
@@ -345,7 +345,7 @@
         <p class="mb-0 text-body-2">{{ AFAP_D_FUND_NOTE }}</p>
       </VAlert>
 
-      <VCard variant="flat" class="results-card pa-0">
+      <VCard variant="flat" class="cu-panel pa-0">
         <div class="pa-4 pb-0 text-overline">
           Dónde estaba la plata al {{ portfolioDate }} (% del activo total)
         </div>
@@ -373,13 +373,13 @@
       <h2 class="text-h5 font-weight-bold mb-2">¿Sobre qué te cobra la AFAP?</h2>
       <p class="text-medium-emphasis mb-4" style="max-width: 72ch">{{ AFAP_FEE_MYTH }}</p>
 
-      <VCard class="warn-card pa-5 pa-md-6 mb-5" variant="flat">
+      <VCard class="cu-panel warn-card pa-5 pa-md-6 mb-5" variant="flat">
         <div class="text-overline mb-2">La ley, textual</div>
         <p class="mb-2">«{{ AFAP_FEE_BASE_RULE }}»</p>
         <p class="mb-0">«{{ AFAP_FEE_BASE_RULE_2 }}»</p>
       </VCard>
 
-      <VCard variant="flat" class="results-card pa-0 mb-5">
+      <VCard variant="flat" class="cu-panel pa-0 mb-5">
         <div class="pa-4 pb-0 text-overline">Comisión y prima por AFAP, {{ feesMonth }}</div>
         <div class="table-scroll">
           <VTable class="cu-mobile-cards" density="comfortable">
@@ -425,7 +425,7 @@
 
       <VRow>
         <VCol cols="12" md="6">
-          <VCard variant="flat" class="path-card pa-5 h-100">
+          <VCard variant="flat" class="cu-panel pa-5 h-100">
             <h3 class="text-subtitle-1 font-weight-bold mb-2">Qué es la prima del seguro</h3>
             <p class="mb-3">{{ AFAP_INSURANCE_PREMIUM }}</p>
             <div class="text-overline mb-1">Aseguradoras habilitadas</div>
@@ -433,7 +433,7 @@
           </VCard>
         </VCol>
         <VCol cols="12" md="6">
-          <VCard variant="flat" class="path-card pa-5 h-100">
+          <VCard variant="flat" class="cu-panel pa-5 h-100">
             <h3 class="text-subtitle-1 font-weight-bold mb-2">Por qué tres AFAP cobran lo mismo</h3>
             <p class="mb-4">{{ AFAP_FEE_CAP }}</p>
             <h3 class="text-subtitle-1 font-weight-bold mb-2">Si empezaste a trabajar hace poco</h3>
@@ -681,35 +681,12 @@ useHead(() => ({
 .afap-page {
   max-width: 1180px;
 }
-.lead {
-  font-size: 1.075rem;
-  line-height: 1.65;
-  max-width: 72ch;
-  color: rgba(255, 255, 255, 0.82);
-}
-.v-theme--light .lead {
-  color: rgba(0, 0, 0, 0.76);
-}
-
-.warn-card,
-.path-card,
-.form-card,
-.verdict-card,
-.results-card {
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.09);
-  border-radius: 12px;
-}
-.v-theme--light .warn-card,
-.v-theme--light .path-card,
-.v-theme--light .form-card,
-.v-theme--light .verdict-card,
-.v-theme--light .results-card {
-  background: rgba(0, 0, 0, 0.02);
-  border-color: rgba(0, 0, 0, 0.1);
-}
 .warn-card {
   border-color: rgba(var(--v-theme-warning), 0.5);
+}
+/* In the light theme this card keeps the quiet panel border. */
+.v-theme--light .warn-card {
+  border-color: var(--cu-panel-stroke);
 }
 .verdict-card.is-ok {
   border-color: rgba(var(--v-theme-success), 0.55);

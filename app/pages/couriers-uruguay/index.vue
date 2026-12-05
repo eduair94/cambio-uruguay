@@ -284,7 +284,7 @@
     </VCard>
 
     <!-- CTA -->
-    <VCard class="cta-couriers mt-6 pa-6 text-center" variant="flat">
+    <VCard class="cu-callout mt-6 pa-6 text-center" variant="flat">
       <h2 class="text-h6 font-weight-bold mb-2 text-white">¿Cuánto vas a pagar de impuestos?</h2>
       <p class="text-body-2 text-grey-lighten-1 mb-4">
         Usá la calculadora de impuestos de importación: franquicia anual de US$ 800, el IVA con su
@@ -626,12 +626,6 @@ useHead(() => ({
 .couriers-link:hover,
 .couriers-sources a:hover {
   text-decoration: var(--cu-link-hover, underline);
-}
-
-.cta-couriers {
-  background: rgba(33, 150, 243, 0.1);
-  border: 1px solid rgba(33, 150, 243, 0.28);
-  border-radius: 12px;
 }
 
 /* Mobile card layout for the courier comparison (replaces the table < md). */

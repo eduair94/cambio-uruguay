@@ -160,7 +160,7 @@
       </section>
 
       <!-- CTA back to comparator -->
-      <VCard class="cta-guides my-8 pa-6 text-center" variant="flat">
+      <VCard class="cu-callout my-8 pa-6 text-center" variant="flat">
         <h2 class="text-h6 font-weight-bold mb-2 text-white">{{ t('guias.ctaTitle') }}</h2>
         <p class="text-body-2 text-grey-lighten-1 mb-4">{{ t('guias.ctaText') }}</p>
         <VBtn :to="localePath('/')" color="primary" variant="elevated">
@@ -601,12 +601,6 @@ useHead({
   flex-wrap: wrap;
   justify-content: center;
   gap: 8px 12px;
-}
-
-/* Readable CTA on dark theme (avoid Vuetify outlined color tinting the text) */
-.cta-guides {
-  background: rgba(33, 150, 243, 0.1);
-  border: 1px solid rgba(33, 150, 243, 0.28);
 }
 
 /* Phone: the newest as one bordered list, the order on its own line. */

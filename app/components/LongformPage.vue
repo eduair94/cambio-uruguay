@@ -44,7 +44,7 @@
             </template>
           </LongformArticle>
 
-          <VCard class="longform-cta my-8 pa-6 text-center" variant="flat">
+          <VCard class="cu-callout my-8 pa-6 text-center" variant="flat">
             <h2 class="text-h6 font-weight-bold mb-2">{{ ctaTitle ?? t('guias.ctaTitle') }}</h2>
             <p class="text-body-2 text-medium-emphasis mb-4">{{ ctaText ?? t('guias.ctaText') }}</p>
             <VBtn :to="localePath(ctaTo ?? '/')" color="primary" variant="elevated">
@@ -95,11 +95,5 @@ const localePath = useLocalePath()
 }
 .longform-author:hover {
   text-decoration: var(--cu-link-hover, underline);
-}
-
-.longform-cta {
-  background: rgba(33, 150, 243, 0.1);
-  border: 1px solid rgba(33, 150, 243, 0.28);
-  border-radius: 12px;
 }
 </style>

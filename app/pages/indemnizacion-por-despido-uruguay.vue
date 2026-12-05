@@ -5,7 +5,7 @@
       <h1 class="text-h4 text-md-h3 font-weight-bold mb-4">
         Indemnización por despido en Uruguay: cuánto es y hasta cuándo se reclama
       </h1>
-      <p class="lead mb-6">
+      <p class="cu-lead mt-0 mb-6">
         La indemnización por despido es
         <strong>un mes de remuneración total por cada año o fracción</strong> de actividad (Ley
         10.489, art. 4). No se exige antigüedad mínima: la fracción cuenta como año entero. El tope
@@ -425,12 +425,6 @@ useHead(() => ({
 
 /* Vuetify 4 no cero los márgenes de los bloques de texto, y un <p> que sigue a un hermano se come
    cualquier separación menor a 1em: por eso cada uno declara el suyo. Ver app/AGENTS.md. */
-.lead {
-  font-size: 1.075rem;
-  line-height: 1.65;
-  max-width: 72ch;
-  margin-top: 0;
-}
 .section-intro,
 .formula-note,
 .sources-note {

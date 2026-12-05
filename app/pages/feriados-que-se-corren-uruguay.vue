@@ -5,7 +5,7 @@
       <h1 class="text-h4 text-md-h3 font-weight-bold mb-4">
         ¿Qué feriados se corren al lunes en Uruguay?
       </h1>
-      <p class="lead mb-6">
+      <p class="cu-lead mt-0 mb-6">
         Sólo <strong>tres</strong>: el <strong>19 de abril</strong>, el
         <strong>18 de mayo</strong> y el <strong>12 de octubre</strong>. Todos los demás —las ocho
         fechas del artículo 2 de la <strong>Ley 16.805</strong>, más Carnaval y Semana de Turismo—
@@ -336,12 +336,6 @@ useHead(() => ({
 
 /* Vuetify 4 no cero los márgenes de los bloques de texto, y un <p> que sigue a un hermano se come
    cualquier separación menor a 1em: por eso cada uno declara el suyo. Ver app/AGENTS.md. */
-.lead {
-  font-size: 1.075rem;
-  line-height: 1.65;
-  max-width: 72ch;
-  margin-top: 0;
-}
 .section-intro,
 .sources-note {
   max-width: 72ch;

@@ -15,7 +15,7 @@
           {{ t('download') }}
         </VBtn>
         <p>{{ t('downloadHint') }}</p>
-        <span class="sr-only" role="status">{{ downloaded ? t('downloaded') : '' }}</span>
+        <span class="d-sr-only" role="status">{{ downloaded ? t('downloaded') : '' }}</span>
       </div>
     </header>
 
@@ -29,7 +29,7 @@
       </p>
       <p v-if="details.priceStats.count < 8" class="market-details__note">{{ t('smallSample') }}</p>
       <VTable class="market-details__table cu-mobile-cards">
-        <caption class="sr-only">
+        <caption class="d-sr-only">
           {{
             t('statistics')
           }}
@@ -141,7 +141,7 @@
           :title="t('viewPoints', { n: points.length })"
         >
           <VTable class="market-details__table market-details__point-values">
-            <caption class="sr-only">
+            <caption class="d-sr-only">
               {{
                 t('scatterTitle')
               }}
@@ -203,7 +203,7 @@
       <h3 id="market-characteristics-title">{{ t('characteristics') }}</h3>
       <p>{{ t('characteristicsHint') }}</p>
       <VTable v-if="featureRows.length" class="market-details__table cu-mobile-cards">
-        <caption class="sr-only">
+        <caption class="d-sr-only">
           {{
             t('characteristics')
           }}
@@ -623,7 +623,7 @@ function downloadCsv() {
 .market-details__table tbody th small {
   margin: 0 0 3px;
 }
-.market-details__table caption:not(.sr-only) {
+.market-details__table caption:not(.d-sr-only) {
   caption-side: bottom;
   padding-top: 12px;
   text-align: left;
@@ -757,17 +757,6 @@ function downloadCsv() {
 }
 .market-details__sources span {
   font-variant-numeric: tabular-nums;
-}
-.sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-  border: 0;
 }
 @media (max-width: 800px) {
   .market-details__heading {

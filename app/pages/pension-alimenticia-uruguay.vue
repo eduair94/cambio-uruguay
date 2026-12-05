@@ -5,7 +5,7 @@
       <h1 class="text-h4 text-md-h3 font-weight-bold mb-4">
         Pensión alimenticia en Uruguay: cuánto es y cómo se fija
       </h1>
-      <p class="lead mb-6">
+      <p class="cu-lead mt-0 mb-6">
         No hay porcentaje. El artículo 46 del Código de la Niñez y la Adolescencia manda que la
         prestación sea
         <strong
@@ -414,12 +414,6 @@ useHead(() => ({
 
 /* Vuetify 4 no cero los márgenes de los bloques de texto, y un <p> que sigue a un hermano se come
    cualquier separación menor a 1em: por eso cada uno declara el suyo. Ver app/AGENTS.md. */
-.lead {
-  font-size: 1.075rem;
-  line-height: 1.65;
-  max-width: 72ch;
-  margin-top: 0;
-}
 .section-intro,
 .sources-note {
   max-width: 72ch;

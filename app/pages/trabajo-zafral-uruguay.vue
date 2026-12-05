@@ -5,14 +5,14 @@
       <h1 class="text-h4 text-md-h3 font-weight-bold mb-4">
         Trabajo zafral o de temporada: qué te corresponde
       </h1>
-      <p class="lead mb-6">
+      <p class="cu-lead cu-ink-soft mb-6">
         Entrás a un balneario para el verano, a un comercio por las fiestas o a una zafra: el
         contrato tiene fecha de fin, y eso cambia
         <strong>una sola</strong> de las cinco partidas que se liquidan al terminar. Las otras
         cuatro se cobran como en cualquier trabajo, en la proporción que corresponda.
       </p>
 
-      <VCard class="idea-card pa-5 pa-md-6" variant="flat">
+      <VCard class="cu-panel idea-card pa-5 pa-md-6" variant="flat">
         <div class="text-overline mb-2">Lo que cambia, y lo que no</div>
         <p class="mb-0">{{ ZAFRAL_CORE_IDEA }}</p>
       </VCard>
@@ -30,7 +30,7 @@
 
       <VRow>
         <VCol v-for="partida in ZAFRAL_PARTIDAS" :key="partida.id" cols="12">
-          <VCard :id="partida.id" variant="flat" class="partida-card pa-5 pa-md-6">
+          <VCard :id="partida.id" variant="flat" class="cu-panel pa-5 pa-md-6">
             <div class="d-flex align-start ga-4 mb-3 flex-wrap">
               <VIcon :color="colorDe(partida.corresponde)" size="28">
                 {{ iconoDe(partida.corresponde) }}
@@ -63,7 +63,7 @@
 
       <VRow>
         <VCol v-for="chequeo in ZAFRAL_CHEQUEOS" :key="chequeo.id" cols="12" md="6">
-          <VCard variant="flat" class="chequeo-card pa-5 h-100">
+          <VCard variant="flat" class="cu-panel pa-5 h-100">
             <h3 class="text-subtitle-1 font-weight-bold mb-2">{{ chequeo.titulo }}</h3>
             <p class="mb-0">{{ chequeo.detalle }}</p>
           </VCard>
@@ -74,7 +74,7 @@
     <!-- Lo que se liquida -->
     <section id="liquidacion" class="mb-12">
       <h2 class="text-h5 font-weight-bold mb-2">Lo que se liquida el último día</h2>
-      <VCard variant="flat" class="liquida-card pa-5 pa-md-6">
+      <VCard variant="flat" class="cu-panel pa-5 pa-md-6">
         <ul class="tight-list mb-4">
           <li v-for="nombre in ZAFRAL_SE_LIQUIDA" :key="nombre">{{ nombre }}</li>
         </ul>
@@ -270,34 +270,14 @@ useHead(() => ({
 .zafral-page {
   max-width: 1180px;
 }
-.lead {
-  font-size: 1.075rem;
-  line-height: 1.65;
-  max-width: 72ch;
-  color: rgba(255, 255, 255, 0.82);
-}
-.v-theme--light .lead {
-  color: rgba(0, 0, 0, 0.76);
-}
 
 .section-intro {
   max-width: 72ch;
 }
 
-.idea-card,
-.partida-card,
-.chequeo-card,
-.liquida-card {
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.09);
-  border-radius: 12px;
-}
-.v-theme--light .idea-card,
-.v-theme--light .partida-card,
-.v-theme--light .chequeo-card,
-.v-theme--light .liquida-card {
-  background: rgba(0, 0, 0, 0.02);
-  border-color: rgba(0, 0, 0, 0.1);
+/* El tema claro conserva la línea neutra (la regla de tema le ganaba al color). */
+.v-theme--light .idea-card {
+  border-color: var(--cu-panel-stroke);
 }
 .idea-card {
   border-color: rgba(var(--v-theme-primary), 0.5);

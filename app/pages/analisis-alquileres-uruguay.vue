@@ -242,7 +242,7 @@ not decorative charts. On phones the chart rows recompose and the form stays in 
               <h3 id="bedroom-title">{{ t('bedroomTitle') }}</h3>
               <p>{{ t('bedroomHint') }}</p>
               <VTable class="rental-analysis__bedrooms cu-mobile-cards">
-                <caption class="sr-only">
+                <caption class="d-sr-only">
                   {{
                     t('bedroomTitle')
                   }}
@@ -1079,16 +1079,6 @@ useHead(() => ({
 }
 .rental-analysis__next > p {
   margin-top: 12px;
-}
-.sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-  border: 0;
 }
 @media (max-width: 959px) {
   .rental-analysis__filters {

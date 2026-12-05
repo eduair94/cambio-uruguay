@@ -8,7 +8,7 @@ FORM: página de lectura con un explorador; el estado vive en la URL.
 <template>
   <VContainer class="page py-6 py-md-10">
     <header class="hero mb-6">
-      <p class="eyebrow">Autos usados · Uruguay</p>
+      <p class="cu-eyebrow">Autos usados · Uruguay</p>
       <h1 class="text-h4 text-md-h3 font-weight-bold mb-2">
         Cuánto se mueve el precio de los autos usados en Uruguay
       </h1>
@@ -156,14 +156,6 @@ useHead(() => ({
 </script>
 
 <style scoped>
-.eyebrow {
-  font-size: 0.75rem;
-  font-weight: 800;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--cu-primary-ink);
-  margin-bottom: 4px;
-}
 .section-heading {
   font-size: 1.25rem;
   font-weight: 800;

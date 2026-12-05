@@ -12,7 +12,7 @@
       Comisiones de Mercado Pago para cobrar en Uruguay
     </h1>
 
-    <p class="lead mb-8">
+    <p class="cu-lead mt-0 mb-8">
       Mercado Pago cobra entre 1,15 % y 11,99 % + IVA por cada venta, según el medio de cobro
       (código QR, link de pago, checkout, suscripción o el lector Point), cómo paga el cliente y el
       plazo que elegís para tener el dinero disponible. Acá está la tabla oficial de Mercado Pago,
@@ -388,12 +388,6 @@ useHead(() => ({
 <style scoped>
 .mp-fees-page {
   max-width: 1180px;
-}
-.lead {
-  font-size: 1.075rem;
-  line-height: 1.65;
-  max-width: 72ch;
-  margin-top: 0;
 }
 .table-wrap {
   overflow-x: auto;

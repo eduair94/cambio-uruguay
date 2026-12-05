@@ -33,7 +33,7 @@
             <VCol v-for="guide in guides" :key="guide.slug" cols="12" sm="6">
               <VCard
                 :to="localePath(`/guias/${guide.slug}`)"
-                class="hub-guide-card pa-4 h-100"
+                class="cu-panel hub-guide-card pa-4 h-100"
                 hover
                 variant="flat"
               >
@@ -53,7 +53,7 @@
               <VCol v-for="res in hub.resources" :key="res.to" cols="12" sm="6">
                 <VCard
                   :to="localePath(res.to)"
-                  class="hub-resource-card pa-4 h-100 d-flex align-center ga-3"
+                  class="cu-panel hub-resource-card pa-4 h-100 d-flex align-center ga-3"
                   hover
                   variant="flat"
                 >
@@ -81,13 +81,13 @@
           </template>
 
           <!-- Other hubs -->
-          <VCard v-if="relatedHubs.length" variant="flat" class="hub-related pa-5 mb-4">
+          <VCard v-if="relatedHubs.length" variant="flat" class="cu-panel pa-5 mb-4">
             <h2 class="text-subtitle-1 font-weight-bold mb-3">Otros temas para explorar</h2>
             <VRow>
               <VCol v-for="other in relatedHubs" :key="other.slug" cols="12" sm="6">
                 <VCard
                   :to="localePath(`/temas/${other.slug}`)"
-                  class="hub-guide-card pa-4 h-100"
+                  class="cu-panel hub-guide-card pa-4 h-100"
                   hover
                   variant="flat"
                 >
@@ -100,7 +100,7 @@
           </VCard>
 
           <!-- CTA -->
-          <VCard class="cta-hub my-8 pa-6 text-center" variant="flat">
+          <VCard class="cu-callout my-8 pa-6 text-center" variant="flat">
             <h2 class="text-h6 font-weight-bold mb-2 text-white">
               Educá tus finanzas, paso a paso
             </h2>
@@ -245,9 +245,6 @@ useHead({
   line-height: 1.8;
 }
 .hub-guide-card {
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 12px;
   transition: border-color 0.2s ease;
 }
 .hub-guide-card:hover {
@@ -281,34 +278,14 @@ useHead({
   outline-offset: 2px;
 }
 .hub-resource-card {
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 12px;
   transition: border-color 0.2s ease;
 }
 .hub-resource-card:hover {
   border-color: rgba(33, 150, 243, 0.4);
 }
-.v-theme--light .hub-resource-card {
-  background: rgba(0, 0, 0, 0.02);
-  border-color: rgba(0, 0, 0, 0.08);
-}
+/* In the light theme the hover accent has never shown: the plain panel line wins. */
+.v-theme--light .hub-resource-card,
 .v-theme--light .hub-guide-card {
-  background: rgba(0, 0, 0, 0.02);
-  border-color: rgba(0, 0, 0, 0.08);
-}
-.hub-related {
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 12px;
-}
-.v-theme--light .hub-related {
-  background: rgba(0, 0, 0, 0.02);
-  border-color: rgba(0, 0, 0, 0.08);
-}
-.cta-hub {
-  background: rgba(33, 150, 243, 0.1);
-  border: 1px solid rgba(33, 150, 243, 0.28);
-  border-radius: 12px;
+  border-color: var(--cu-panel-stroke);
 }
 </style>

@@ -2,7 +2,9 @@
   <VContainer class="page py-6 py-md-10">
     <!-- Hero -->
     <header class="hero mb-6">
-      <p class="eyebrow">Compras y envíos del exterior · Verificado el 15 de agosto de 2026</p>
+      <p class="cu-eyebrow eyebrow">
+        Compras y envíos del exterior · Verificado el 15 de agosto de 2026
+      </p>
       <h1 class="page-title mb-3">Recibir regalos del exterior en Uruguay (y una carta adentro)</h1>
       <p class="lede text-medium-emphasis mb-4">
         Tu pareja, un amigo o un familiar te quiere mandar un regalo desde afuera —accesorios,
@@ -895,11 +897,6 @@ useHead(() => ({
   }
 }
 .eyebrow {
-  font-size: var(--t-label);
-  font-weight: 800;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--cu-primary-ink);
   margin-bottom: 10px;
 }
 .page-title {

@@ -6,14 +6,14 @@
       <h1 class="text-h4 text-md-h3 font-weight-bold mb-4">
         ¿Conviene comprar en 24 cuotas e invertir el efectivo?
       </h1>
-      <p class="lead mb-6">
+      <p class="cu-lead cu-ink-soft mb-6">
         Es una discusión vieja y la respuesta no es sí ni no: depende de un solo número que los
         comercios casi nunca te dicen. Acá lo calculamos, y de paso mostramos por qué la jugada gana
         mucho menos de lo que casi todos creen — incluso cuando las cuotas son
         <em>de verdad</em> sin recargo.
       </p>
 
-      <VCard class="verdict-card pa-5 pa-md-6" variant="flat">
+      <VCard class="cu-panel pa-5 pa-md-6" variant="flat">
         <div class="text-overline mb-3">El veredicto, en tres casos</div>
         <div class="verdict-grid">
           <div class="verdict-item is-bad">
@@ -377,7 +377,7 @@
     <section class="mb-12">
       <h2 class="text-h5 font-weight-bold mb-5">Tres cosas que casi todos calculan mal</h2>
 
-      <div class="myth mb-5">
+      <div class="cu-panel myth mb-5">
         <div class="myth-h">
           <VIcon icon="mdi-close-circle-outline" color="error" class="mr-2" />
           "La compra se licúa con la inflación <em>y</em> el fondo crece"
@@ -396,7 +396,7 @@
         </p>
       </div>
 
-      <div class="myth mb-5">
+      <div class="cu-panel myth mb-5">
         <div class="myth-h">
           <VIcon icon="mdi-close-circle-outline" color="error" class="mr-2" />
           "El celular va a estar más caro si espero"
@@ -410,7 +410,7 @@
         </p>
       </div>
 
-      <div class="myth">
+      <div class="cu-panel myth">
         <div class="myth-h">
           <VIcon icon="mdi-close-circle-outline" color="error" class="mr-2" />
           "¿Y si el dólar se dispara?"
@@ -536,7 +536,7 @@
         entre cinco y veinte veces más, y nadie las discute.
       </p>
 
-      <VCard variant="flat" class="matters-card pa-5 mb-5">
+      <VCard variant="flat" class="cu-panel pa-5 mb-5">
         <div class="matters-h">1. El descuento del comercio</div>
         <p class="mb-2">
           El 20% de OCA en Claro vale <strong>$13.200</strong> sobre un celular de $66.000. Eso es
@@ -550,7 +550,7 @@
         </p>
       </VCard>
 
-      <VCard variant="flat" class="matters-card pa-5">
+      <VCard variant="flat" class="cu-panel pa-5">
         <div class="matters-h">2. El plan de Antel es un subsidio, no un descuento</div>
         <p class="mb-4">
           Cuanto más caro el plan, más "barato" el celular. Pero el celular más barato viene con el
@@ -1022,26 +1022,7 @@ useHead(() => ({
 .cuotas-page {
   max-width: 1180px;
 }
-.lead {
-  font-size: 1.075rem;
-  line-height: 1.65;
-  max-width: 72ch;
-  color: rgba(255, 255, 255, 0.82);
-}
-.v-theme--light .lead {
-  color: rgba(0, 0, 0, 0.76);
-}
-
 /* Verdict */
-.verdict-card {
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.09);
-  border-radius: 12px;
-}
-.v-theme--light .verdict-card {
-  background: rgba(0, 0, 0, 0.02);
-  border-color: rgba(0, 0, 0, 0.1);
-}
 .verdict-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
@@ -1169,13 +1150,6 @@ useHead(() => ({
 /* Myths */
 .myth {
   padding: 1.25rem 1.4rem;
-  background: rgba(255, 255, 255, 0.03);
-  border-radius: 12px;
-  border: 1px solid rgba(255, 255, 255, 0.07);
-}
-.v-theme--light .myth {
-  background: rgba(0, 0, 0, 0.02);
-  border-color: rgba(0, 0, 0, 0.09);
 }
 .myth-h {
   display: flex;
@@ -1268,15 +1242,6 @@ useHead(() => ({
   color: rgb(var(--v-theme-error));
 }
 
-.matters-card {
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 12px;
-}
-.v-theme--light .matters-card {
-  background: rgba(0, 0, 0, 0.02);
-  border-color: rgba(0, 0, 0, 0.1);
-}
 .matters-h {
   font-weight: 700;
   font-size: 1.08rem;

@@ -5,7 +5,7 @@
       <h1 class="text-h4 text-md-h3 font-weight-bold mb-4">
         Límite de efectivo en Uruguay: hasta cuánto podés pagar en billetes
       </h1>
-      <p class="lead mb-6">
+      <p class="cu-lead mt-0 mb-6">
         La Ley de Inclusión Financiera le pone un techo al efectivo en
         <strong>cualquier</strong> operación, no sólo en las grandes: podés pagar en efectivo hasta
         <strong>200.000 UI</strong>, o hasta el
@@ -427,12 +427,6 @@ useHead(() => ({
 
 /* Vuetify 4 no cero los márgenes de los bloques de texto, y un <p> que sigue a un hermano se come
    cualquier separación menor a 1em: por eso cada uno declara el suyo. Ver app/AGENTS.md. */
-.lead {
-  font-size: 1.075rem;
-  line-height: 1.65;
-  max-width: 72ch;
-  margin-top: 0;
-}
 .section-intro,
 .formula-note,
 .sources-note,

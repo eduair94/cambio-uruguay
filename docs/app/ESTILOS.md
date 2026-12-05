@@ -1,0 +1,91 @@
+# Cómo escribir estilos en el app
+
+Guía corta para quien escribe o cambia una página (persona o agente). El porqué del aspecto está en
+`DESIGN.md`; acá está el CÓMO. Leela antes de escribir un `<style>`.
+
+## El orden de búsqueda
+
+Antes de escribir una regla, en este orden:
+
+1. **Una prop de Vuetify.** El aspecto por defecto ya está en `app/utils/vuetifyDefaults.ts`
+   (campos con borde, tarjeta plana, aviso tonal…). No se repite: una página escribe sólo lo que la
+   aparta.
+2. **Una utilidad de Vuetify.** Espacio (`mt-0`, `mb-4`, `ga-2`), tipo (`text-body-2`,
+   `font-weight-bold`, `text-none`), flex (`d-flex`, `flex-wrap`, `align-center`), oculto para
+   lectores de pantalla (`d-sr-only`). Nunca un `.sr-only` propio.
+3. **Una primitiva `cu-*`** (`app/assets/css/primitives.css`, catálogo abajo).
+4. **Un componente** que ya existe (`DataTableTools`, `CollapsibleSection`, `RecordCard`,
+   `RowList`, `StepList`, `DialogHeader`, `FamiliaNav`…). Ver DESIGN.md, «Components».
+5. **Recién entonces, CSS con alcance** en el componente, y sólo para lo que es de ESE componente
+   (su grilla, su foto, su estado). Los valores salen de los tokens.
+
+## Tokens (`app/assets/css/tokens.css`)
+
+| Token                                                      | Valor                                              | Para                                                               |
+| ---------------------------------------------------------- | -------------------------------------------------- | ------------------------------------------------------------------ |
+| `--cu-radius-xs/sm/md/lg/pill`                             | 4 / 8 / 12 / 16 / 999 px                           | controles / compactos / tarjetas y paneles / destacados / píldoras |
+| `--cu-space-1…6`                                           | 4 / 8 / 12 / 16 / 24 / 40 px                       | gaps y rellenos                                                    |
+| `--cu-font-label/meta/list/secondary/body/lead/title/stat` | .75 / .8 / .875 / .95 / 1 / 1.075 / 1.25 / 1.5 rem | la escala de DESIGN.md                                             |
+| `--cu-measure`                                             | 72ch                                               | ancho de lectura                                                   |
+| `--cu-ink-soft`                                            | blanco .82 / negro .76                             | texto de entrada atenuado                                          |
+| `--cu-panel-fill`, `--cu-panel-stroke`                     | blanco .03/.08 · negro .02/.08                     | panel tranquilo                                                    |
+| `--cu-primary-ink` (en `critical.css`)                     | azul de acción como TEXTO                          | letras azules                                                      |
+
+Los tokens de color cambian solos con el tema: **no se escribe una regla espejo
+`.v-theme--light X`** para un color que tiene token. Un color de relleno, trazo o anillo sigue
+siendo `rgb(var(--v-theme-…))`; uno de texto azul es `var(--cu-primary-ink)`.
+
+## Primitivas (`app/assets/css/primitives.css`)
+
+| Clase                | Qué es                                                                         |
+| -------------------- | ------------------------------------------------------------------------------ |
+| `.cu-panel`          | recuadro tranquilo: fondo, borde de 1 px, radio 12                             |
+| `.cu-callout`        | caja azul que manda a una herramienta o página relacionada                     |
+| `.cu-lead`           | párrafo de entrada (1.075rem, 1.65, 72ch)                                      |
+| `.cu-ink-soft`       | tinta atenuada en los dos temas (con `.cu-lead` en las guías)                  |
+| `.cu-measure`        | sólo el ancho de lectura                                                       |
+| `.cu-eyebrow`        | kicker azul en mayúsculas sobre un título                                      |
+| `.cu-list`           | sangría de una lista dentro del texto                                          |
+| `.cu-sources`        | lista «Fuentes» al pie (con `.cu-list`)                                        |
+| `.cu-sources-stack`  | fuentes como columna de enlaces sin viñetas                                    |
+| `.cu-num`            | cifra en tabla o desglose: tabular, a la derecha, sin cortar                   |
+| `.cu-term`           | un término de una fórmula                                                      |
+| `.cu-honeypot`       | campo trampa para bots (nunca `display: none`)                                 |
+| `.cu-stretched-link` | enlace cuyo clic cubre toda su tarjeta (la tarjeta lleva `position: relative`) |
+
+Para apartarse, la página agrega su clase y una regla con alcance con SÓLO la diferencia:
+
+```vue
+<div class="cu-panel warn-card">…</div>
+<style scoped>
+.warn-card {
+  border-color: rgba(var(--v-theme-warning), 0.5);
+}
+</style>
+```
+
+### Reglas de la hoja de primitivas
+
+- Sin `@layer` y una clase por selector: se comportan como el CSS con alcance que reemplazaron
+  (ganan a Vuetify y a sus utilidades; la regla propia de la página, 0,2,0, les gana a ellas).
+- Sin márgenes salvo que la pieza los tenga siempre. Un `<p>` conserva el `1em` del navegador (el
+  sitio no lo resetea): si una página lo quiere en cero escribe `mt-0` en la plantilla.
+- Una primitiva nueva entra sólo cuando la misma pieza ya está copiada en tres o más archivos, y en
+  el mismo commit se migran esas copias. `tests/unit/stylePrimitives.test.ts` exige que esté en
+  esta tabla.
+
+## Lo que la CI vigila
+
+- `tests/unit/styleDebt.test.ts`: copias de primitivas, espejos de tema y `.sr-only` propios que
+  quedan por migrar, archivo por archivo. La cifra sólo baja: al migrar un archivo, se baja su
+  entrada; una copia nueva pone la CI en rojo.
+- `tests/unit/scopedStyles.test.ts`, `primaryInkToken.test.ts`, `resetsInLayer.test.ts`,
+  `vuetifyDefaults.test.ts`, `nativeControls.test.ts`: las reglas anteriores, que siguen vigentes.
+
+## Cómo probar que un refactor no cambió nada
+
+`app/tests/e2e/style-snapshot.spec.ts` guarda el estilo computado de cada elemento visible de las
+rutas de `style-snapshot.routes.json` a 360 y 1280 px en los dos temas. Se corre en el CI sobre la
+base y sobre la rama (`gh workflow run e2e.yml --ref <rama> -f spec=tests/e2e/style-snapshot.spec.ts`)
+y se comparan los artefactos. En `nuxt dev` el orden de las capas no es el de producción: el aspecto
+fino se mide con el build de producción.

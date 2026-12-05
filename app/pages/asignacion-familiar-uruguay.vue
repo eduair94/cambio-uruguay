@@ -5,7 +5,7 @@
       <h1 class="text-h4 text-md-h3 font-weight-bold mb-4">
         Asignación familiar en Uruguay: cuánto es y quién la cobra
       </h1>
-      <p class="lead mb-6">
+      <p class="cu-lead mt-0 mb-6">
         Hay <strong>dos prestaciones distintas con el mismo nombre</strong>. La contributiva
         (Decreto Ley 15.084) paga <strong>$ 1.347</strong> o <strong>$ 674</strong> por mes por hijo
         según los ingresos del hogar, y se deposita cada dos meses. La del
@@ -381,12 +381,6 @@ useHead(() => ({
 
 /* Vuetify 4 no cero los márgenes de los bloques de texto, y un <p> que sigue a un hermano se come
    cualquier separación menor a 1em: por eso cada uno declara el suyo. Ver app/AGENTS.md. */
-.lead {
-  font-size: 1.075rem;
-  line-height: 1.65;
-  max-width: 72ch;
-  margin-top: 0;
-}
 .section-intro,
 .formula-note,
 .sources-note {

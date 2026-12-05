@@ -39,7 +39,7 @@
         </VRow>
       </section>
 
-      <VCard class="cta-glossary my-8 pa-6 text-center" variant="flat">
+      <VCard class="cu-callout my-8 pa-6 text-center" variant="flat">
         <h2 class="text-h6 font-weight-bold mb-2 text-white">Pasá de la teoría a la práctica</h2>
         <p class="text-body-2 text-grey-lighten-1 mb-4">
           Compará la cotización del dólar o usá nuestras calculadoras financieras.
@@ -138,10 +138,5 @@ useHead({
 }
 .term-desc {
   line-height: 1.55;
-}
-.cta-glossary {
-  background: rgba(33, 150, 243, 0.1);
-  border: 1px solid rgba(33, 150, 243, 0.28);
-  border-radius: 12px;
 }
 </style>

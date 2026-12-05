@@ -63,7 +63,7 @@
           </VCard>
 
           <!-- CTA -->
-          <VCard class="cta-post my-8 pa-6 text-center" variant="flat">
+          <VCard class="cu-callout my-8 pa-6 text-center" variant="flat">
             <h2 class="text-h6 font-weight-bold mb-2 text-white">Cotización del dólar en vivo</h2>
             <p class="text-body-2 text-grey-lighten-1 mb-4">
               Compará compra y venta en más de 40 casas de cambio de Uruguay.
@@ -230,6 +230,13 @@ useHead({
 </script>
 
 <style scoped>
+.sources-box,
+.related-box {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 12px;
+}
+
 .post-lead {
   line-height: 1.7;
   font-size: 1.05rem;
@@ -268,12 +275,6 @@ useHead({
 .post-body :deep(a:hover) {
   text-decoration: var(--cu-link-hover, underline);
 }
-.sources-box,
-.related-box {
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 12px;
-}
 .sources-list {
   margin: 0;
   padding-left: 1.1rem;
@@ -296,10 +297,5 @@ useHead({
 }
 .related-link:hover {
   text-decoration: var(--cu-link-hover, underline);
-}
-.cta-post {
-  background: rgba(33, 150, 243, 0.1);
-  border: 1px solid rgba(33, 150, 243, 0.28);
-  border-radius: 12px;
 }
 </style>

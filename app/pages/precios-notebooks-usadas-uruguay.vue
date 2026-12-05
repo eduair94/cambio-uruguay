@@ -91,7 +91,7 @@ FAMILY: Sólo español, como el directorio: el canonical es literal.
                 <th scope="col">Franja</th>
                 <th scope="col" class="num">Avisos</th>
                 <th scope="col" class="num">Parte</th>
-                <th scope="col" class="nb-bar-col"><span class="sr-only">Proporción</span></th>
+                <th scope="col" class="nb-bar-col"><span class="d-sr-only">Proporción</span></th>
               </tr>
             </thead>
             <tbody>
@@ -631,14 +631,6 @@ useHead(() => ({
   min-width: 2px;
   border-radius: 8px;
   background: rgb(var(--v-theme-primary));
-}
-.sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip: rect(0 0 0 0);
-  white-space: nowrap;
 }
 .nb-budgets {
   display: grid;

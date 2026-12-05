@@ -28,7 +28,7 @@
               </VChip>
             </div>
             <h1 class="guide-title mb-3">{{ page.heading }}</h1>
-            <p class="guide-lead mb-0">{{ guide.summary }}</p>
+            <p class="guide-lead cu-lead mt-0 mb-0">{{ guide.summary }}</p>
           </header>
 
           <!-- b. Dónde se pide: el formulario en línea primero -->
@@ -386,10 +386,6 @@ useHead({
   text-wrap: balance;
 }
 .guide-lead {
-  margin-top: 0;
-  max-width: 72ch;
-  font-size: 1.075rem;
-  line-height: 1.65;
   color: rgba(var(--v-theme-on-surface), 0.86);
 }
 .guide-prose {
