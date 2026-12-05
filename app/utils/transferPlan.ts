@@ -1,5 +1,5 @@
 import { calendarioDe } from '~/utils/feriadosAnuales'
-import { formatUYU } from '~/utils/format'
+import { formatUSD, formatUYU } from '~/utils/format'
 import type { Direction } from '~/utils/itauPrexCopy'
 import { INSTANT_TRANSFER_CAP, PREX_DAILY_LOAD_CAP_USD } from '~/utils/transferFees'
 
@@ -57,6 +57,15 @@ const uyuLeg = (amount: number): PlanLeg => ({
   currency: 'UYU',
   parts: splitEqual(amount, INSTANT_TRANSFER_CAP.UYU),
 })
+
+/** «4 × US$ 500», «2 × US$ 334 y 1 × US$ 333», o «una de US$ 300» si es una sola. */
+export function partsLabel(leg: PlanLeg): string {
+  const money = (n: number) => (leg.currency === 'USD' ? formatUSD(n, 0) : formatUYU(n, 0))
+  if (leg.parts.length === 1) return `una de ${money(leg.parts[0]!)}`
+  const groups = new Map<number, number>()
+  for (const p of leg.parts) groups.set(p, (groups.get(p) ?? 0) + 1)
+  return [...groups].map(([value, count]) => `${count} × ${money(value)}`).join(' y ')
+}
 
 /**
  * `prexRate`: la compra de Prex al vender, su venta al comprar. Vender se parte en días de hasta
@@ -136,8 +145,9 @@ export function commonTransferArrival(now: Date): Arrival {
     return { kind: 'today' }
   }
   const day = new Date(Date.UTC(local.getUTCFullYear(), local.getUTCMonth(), local.getUTCDate()))
-  do day.setUTCDate(day.getUTCDate() + 1)
-  while (!isBusinessDay(day, holidays))
+  do {
+    day.setUTCDate(day.getUTCDate() + 1)
+  } while (!isBusinessDay(day, holidays))
   return {
     kind: 'next',
     iso: isoOf(day),

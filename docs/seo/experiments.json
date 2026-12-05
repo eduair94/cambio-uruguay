@@ -4733,7 +4733,9 @@
         "pasar dolares de itau a prex",
         "cambiar dolares prex itau",
         "prex itau transferencia gratis",
-        "donde cambiar dolares si tengo itau"
+        "donde cambiar dolares si tengo itau",
+        "comprar dolares prex",
+        "comprar dolares itau prex"
       ],
       "hypothesis": "Pagina nueva. El truco Itau -> Prex -> cambiar -> volver vivia en el segundo bloque de /comisiones-de-transferencia-uruguay, cuyo titulo habla de comisiones. Una pagina con la cifra del dia en el titulo y la cuenta del ano deberia aparecer para quien busca el par Itau/Prex sin restarle a la de comisiones, que conserva su titulo y su H1."
     },

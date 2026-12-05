@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { commonTransferArrival, splitEqual, transferPlan } from '~/utils/transferPlan'
+import { commonTransferArrival, partsLabel, splitEqual, transferPlan } from '~/utils/transferPlan'
 
 describe('splitEqual', () => {
   it('partes iguales, enteras, sin pasar el tope', () => {
@@ -96,5 +96,20 @@ describe('commonTransferArrival', () => {
     expect(commonTransferArrival(new Date('2026-12-05T02:00:00Z'))).toMatchObject({
       iso: '2026-12-07',
     })
+  })
+})
+
+describe('partsLabel', () => {
+  const flat = (s: string) => s.replace(/\s/g, ' ')
+  it('agrupa las partes iguales', () => {
+    expect(flat(partsLabel({ currency: 'USD', parts: [500, 500, 500, 500] }))).toBe('4 × US$ 500')
+    expect(flat(partsLabel({ currency: 'USD', parts: [334, 334, 333] }))).toBe(
+      '2 × US$ 334 y 1 × US$ 333'
+    )
+    expect(flat(partsLabel({ currency: 'UYU', parts: [20395, 20395] }))).toBe('2 × $ 20.395')
+  })
+
+  it('una sola parte se dice como una transferencia', () => {
+    expect(flat(partsLabel({ currency: 'USD', parts: [300] }))).toBe('una de US$ 300')
   })
 })
