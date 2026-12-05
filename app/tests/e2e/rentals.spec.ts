@@ -1697,6 +1697,54 @@ test.describe('rental directory', () => {
     await page.screenshot({ path: info.outputPath('mapa-completa-chips-390.png') })
   })
 
+  test('reframes the map when it changes size, unless the visitor already moved it', async ({
+    page,
+  }, info) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.setViewportSize({ width: 1280, height: 900 })
+    await startFixtureSearch(page)
+    // Two adverts 0.197 degrees apart on the same latitude: 1,148 px at zoom 13. That fits a
+    // 1,280 px screen with its 24 px margins and no narrower map, so the page's column frames
+    // them at zoom 12 or less and the full screen at exactly 13.
+    await mockMapPoints(page, [
+      mapFixturePoint(fixtureProperties[0], -34.88, -56.3),
+      mapFixturePoint(fixtureProperties[1], -34.88, -56.103),
+    ])
+    await page.getByRole('button', { name: 'Mapa', exact: true }).click()
+    await expect(page.locator('.casa-pin[title="Cordón"]')).toBeVisible()
+    // Leaflet keeps the scale of the current zoom on its animation proxy: scale = 2^(zoom - 1).
+    const frame = page.locator('.locations-map-frame')
+    const zoom = () =>
+      frame.locator('.leaflet-proxy').evaluate(proxy => {
+        const scale = Number(/scale\(([\d.]+)\)/.exec((proxy as HTMLElement).style.transform)?.[1])
+        return Math.round(Math.log2(scale)) + 1
+      })
+    const enter = page.getByRole('button', { name: 'Ver el mapa en pantalla completa' })
+    await expect.poll(zoom).toBeLessThan(13)
+    const embedded = await zoom()
+
+    // Nobody moved it: the bigger canvas frames the same adverts closer, and leaving it puts the
+    // page's framing back.
+    await enter.click()
+    await expect(frame).toHaveClass(/locations-map-frame--fullscreen/)
+    await expect.poll(zoom).toBe(13)
+    await expect(page.locator('.casa-pin[title="Cordón"]')).toBeVisible()
+    await expect(page.locator('.casa-pin[title="Malvín"]')).toBeVisible()
+    await page.screenshot({ path: info.outputPath('mapa-completa-reencuadre-1280.png') })
+    await page.keyboard.press('Escape')
+    await expect(frame).not.toHaveClass(/locations-map-frame--fullscreen/)
+    await expect.poll(zoom).toBe(embedded)
+
+    // The visitor zooms in: that view is theirs, and changing size keeps it.
+    await enter.click()
+    await expect.poll(zoom).toBe(13)
+    await page.getByRole('button', { name: 'Zoom in' }).click()
+    await expect.poll(zoom).toBe(14)
+    await page.keyboard.press('Escape')
+    await expect(frame).not.toHaveClass(/locations-map-frame--fullscreen/)
+    await expect.poll(zoom).toBe(14)
+  })
+
   test('opens the filters full screen on a phone and as the end-side drawer on a tablet', async ({
     page,
   }) => {

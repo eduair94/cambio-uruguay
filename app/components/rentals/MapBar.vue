@@ -207,4 +207,11 @@ const partial = computed(() => props.shown !== null && props.located > props.sho
     max-width: min(560px, calc(100% - 80px));
   }
 }
+/* En escritorio hay lugar para tres o cuatro filtros sin deslizar. Recién desde 1.280 px: más
+   angosto, una barra de 720 se mete debajo del panel del aviso (360 px contra el borde derecho). */
+@media (min-width: 1280px) {
+  .rental-map-bar {
+    max-width: 720px;
+  }
+}
 </style>

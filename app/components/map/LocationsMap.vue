@@ -211,6 +211,18 @@ let initStarted = false
 let lifecycle = 0
 /** Ya se encuadró sobre los datos: sólo se hace en el primer render con marcadores. */
 let hasFitted = false
+/** Margen (px) y tope de zoom del encuadre automático. */
+const FIT_PADDING = 24
+const FIT_MAX_ZOOM = 14
+/** Cuánto puede correrse el centro sin que cuente como «alguien movió el mapa»: cada
+ *  `invalidateSize` lo corre hasta medio píxel por redondeo. */
+const FRAME_DRIFT_PX = 12
+/**
+ * Sobre qué caja encuadró la cámara el último encuadre automático y dónde la dejó. Mientras siga
+ * ahí nadie movió el mapa, y al entrar o salir de pantalla completa se encuadra la misma caja en
+ * el lienzo nuevo: el zoom que entra en una columna de 300 px desperdicia una pantalla de 1.280.
+ */
+let framed: { bounds: any; center: any; zoom: number } | null = null
 // --- Cooperative gestures and full screen --------------------------------------------------------
 const MAP_TEXT = {
   es: {
@@ -318,7 +330,12 @@ async function toggleFullscreen() {
     else map.dragging.disable()
   }
   await nextTick()
-  map?.invalidateSize()
+  if (!map) return
+  // Se pregunta ANTES de medir el lienzo nuevo: importa si la cámara seguía donde la dejó el
+  // encuadre. Quien ya eligió qué mirar conserva su vista al cambiar de tamaño.
+  const reframe = cameraUnmoved()
+  map.invalidateSize()
+  if (reframe && framed) frameOn(framed.bounds, false)
 }
 
 const markersById = new Map<string, any>()
@@ -541,6 +558,7 @@ function focusPoint(point: { lat: number; lng: number }) {
   if (!map) return
   // A late marker response must not replace the point the user explicitly chose.
   hasFitted = true
+  framed = null
   map.setView([point.lat, point.lng], 16, { animate: false })
 }
 
@@ -675,7 +693,34 @@ function fitOnce() {
   }
   if (!bounds || !bounds.isValid()) return
   hasFitted = true
-  map.fitBounds(bounds, { padding: [24, 24], maxZoom: 14 })
+  frameOn(bounds)
+}
+
+/**
+ * Encuadra una caja y recuerda dónde queda la cámara. El destino se calcula como lo hace
+ * `fitBounds` por dentro (el zoom que entra con el margen y el centro de la caja a ese zoom): hay
+ * que conocerlo ANTES de que termine la animación, para saber después si alguien movió el mapa.
+ */
+function frameOn(bounds: any, animate = true) {
+  const room = L.point(FIT_PADDING * 2, FIT_PADDING * 2)
+  const zoom = Math.min(FIT_MAX_ZOOM, map.getBoundsZoom(bounds, false, room))
+  const middle = map
+    .project(bounds.getSouthWest(), zoom)
+    .add(map.project(bounds.getNorthEast(), zoom))
+    .divideBy(2)
+  framed = { bounds, center: map.unproject(middle, zoom), zoom }
+  map.fitBounds(bounds, {
+    padding: [FIT_PADDING, FIT_PADDING],
+    maxZoom: FIT_MAX_ZOOM,
+    ...(animate ? {} : { animate: false }),
+  })
+}
+
+/** La cámara sigue donde la dejó el encuadre automático: mismo zoom, el centro a pocos píxeles. */
+function cameraUnmoved(): boolean {
+  if (!map || !framed || map.getZoom() !== framed.zoom) return false
+  const middle = map.getSize().divideBy(2)
+  return map.latLngToContainerPoint(framed.center).distanceTo(middle) <= FRAME_DRIFT_PX
 }
 
 // Swap only the affected marker icons when the highlight changes. A full
@@ -842,6 +887,7 @@ onBeforeUnmount(() => {
   radiusCircle = null
   initStarted = false
   hasFitted = false
+  framed = null
   markersById.clear()
   branchById.clear()
   currentHighlightId = null
