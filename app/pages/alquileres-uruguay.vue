@@ -415,6 +415,12 @@ MOBILE: Results first; persistent filters open a right-side drawer with fixed ac
               <VBtn variant="text" @click="clearFilters">{{ t('reset') }}</VBtn>
             </div>
           </div>
+          <DirectoryHiddenNotice
+            v-if="view === 'lista' && !error"
+            :items="hidden.items.value"
+            @restore="hidden.remove"
+            @restore-all="hidden.clear"
+          />
           <div
             v-if="view === 'lista' && !error"
             ref="resultsList"
@@ -445,9 +451,13 @@ MOBILE: Results first; persistent filters open a right-side drawer with fixed ac
             <FeedEdge :feed="feed" edge="top" />
             <!-- `--lead` y no `:first-of-type`: con "cargar más al bajar", el primer aviso del DOM
                  cambia cada vez que una página sale de la ventana y la fila de atajos saltaría. -->
+            <!-- Un aviso oculto (modo repaso) deja un elemento vacío en su lugar: la ventana de
+                 «cargar más al bajar» cuenta un elemento por aviso (composables/useInfiniteFeed.ts). -->
             <template v-for="(property, index) in feed.items" :key="property.key">
               <FeedAd :index="index" :feed="feed" />
+              <div v-if="hidden.has(property.key)" class="d-none" aria-hidden="true" />
               <RentalsListingCard
+                v-else
                 :class="{ 'rental-card--lead': index === 0 && feed.atStart }"
                 :data-rental-key="property.key"
                 :property="property"
@@ -471,16 +481,22 @@ MOBILE: Results first; persistent filters open a right-side drawer with fixed ac
           <LazyRentalsQuickView
             v-if="quickViewUsed"
             v-model:index="quickIndex"
-            :properties="feed.items"
+            :properties="visibleItems"
             :photo="quickPhoto"
             :offset="feedOffset"
-            :total="data?.total ?? null"
+            :total="quickTotal"
             :usd-uyu="usdUyu"
             :now="listedNow"
             :is-favorite="isFavorite"
             :gallery-source="gallerySource"
             :distance="referencePoint && !pending ? quickDistance : undefined"
-            @favorite="toggleFavorite"
+            :saved-count="saved.favorites.length"
+            :last-action="review.lastAction.value"
+            :ended="review.ended.value"
+            @save="review.save"
+            @hide="review.hide"
+            @undo="review.undoLast"
+            @show-saved="showSavedFromQuickView"
             @detail="openProperty"
             @closed="onQuickViewClosed"
           />
@@ -635,6 +651,7 @@ import RentalAlertDialogHost from '~/components/rentals/RentalAlertDialogHost.vu
 import RentalReactionChannels from '~/components/rentals/RentalReactionChannels.vue'
 import { rentalMessages } from '~/utils/rentalMessages'
 import {
+  rentalCardPhotoRefs,
   rentalMoney,
   rentalNumber,
   rentalPropertyPath,
@@ -1452,16 +1469,35 @@ const gallerySource = (property: RentalListItem) => ({
 // con el popup abierto (un reporte con el filtro en «ocultar», la ventana del scroll, una recarga)
 // y la misma posición pasaría a ser otro aviso, con su corazón y su reporte, sin avisar.
 const quickKey = ref<string | null>(null)
-const quickIndex = computed<number | null>({
-  get: () => {
-    if (quickKey.value === null) return null
-    const index = feed.items.findIndex(property => property.key === quickKey.value)
-    return index < 0 ? null : index
-  },
-  set: index => {
-    quickKey.value = index === null ? null : (feed.items[index]?.key ?? null)
+// Modo repaso (docs/app/MODO_REPASO.md): los avisos que esta persona ocultó salen de la lista, y
+// desde la vista rápida se ocultan y se guardan (en los favoritos de siempre).
+const review = useListingReview<RentalListItem>({
+  feed: 'alquileres',
+  all: () => feed.items,
+  total: () => data.value?.total,
+  keyOf: property => property.key,
+  current: quickKey,
+  snapshot: property => ({
+    key: property.key,
+    title: property.title,
+    price: rentalMoney(property.price, property.currency, locale.value),
+    picture: rentalCardPhotoRefs(property)[0]?.url ?? null,
+    meta: [
+      property.neighborhood || property.department,
+      property.bedrooms !== null
+        ? t('reviewBedrooms', { n: property.bedrooms }, property.bedrooms)
+        : '',
+    ]
+      .filter(Boolean)
+      .join(' · '),
+  }),
+  isSaved: key => isFavorite(key),
+  setSaved: (property, value) => {
+    if (isFavorite(property.key) !== value) toggleFavorite(property)
+    return isFavorite(property.key) === value
   },
 })
+const { hidden, visible: visibleItems, total: quickTotal, index: quickIndex } = review
 const quickViewUsed = ref(false)
 /** La foto del carrusel que se tocó: la vista rápida abre ahí, y no en la primera. */
 const quickPhoto = ref(0)
@@ -1469,7 +1505,7 @@ const feedOffset = computed(
   () => ((feed.active ? feed.windowStart : query.value.page) - 1) * (data.value?.perPage || 24)
 )
 function openQuickView(key: string, photo = 0) {
-  if (!feed.items.some(property => property.key === key)) return
+  if (!review.isVisible(key)) return
   quickPhoto.value = photo
   quickViewUsed.value = true
   quickKey.value = key
@@ -1483,14 +1519,6 @@ watch(quickKey, (next, previous) => {
 watch(feedResetKey, () => {
   quickKey.value = null
 })
-// El aviso abierto salió de la lista: se cierra, en vez de mostrar el que quedó en su lugar.
-watch(
-  () => feed.items,
-  items => {
-    if (quickKey.value !== null && !items.some(property => property.key === quickKey.value))
-      quickKey.value = null
-  }
-)
 const quickDistance = (property: RentalListItem) =>
   typeof property.distanceKm === 'number' ? distanceLabel(property.distanceKm) : ''
 // Al cerrar, la lista queda parada en el último aviso que se miró y el foco vuelve a su tarjeta.
@@ -1565,6 +1593,13 @@ function toggleFavorite(property: RentalPublicProperty, rate = usdUyu.value) {
   persist()
 }
 const isFavorite = (key: string) => saved.value.favorites.some(item => item.key === key)
+
+/** Los guardados de la vista rápida son los favoritos de siempre, con su comparación. */
+function showSavedFromQuickView() {
+  quickKey.value = null
+  savedTab.value = 'favorites'
+  showSaved.value = true
+}
 function openSavedSearch(params: Record<string, string>) {
   void navigate(rentalQueryToParams(normalizeRentalQuery(params)))
 }

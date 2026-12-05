@@ -380,7 +380,7 @@ for (const size of sizes) {
     }) => {
       await setup(page)
       await openFromButton(page, 0)
-      const save = page.getByTestId('rental-quick-favorite')
+      const save = page.getByTestId('quick-view-save')
       await expect(save).toHaveAttribute('aria-pressed', 'false')
       const box = (await save.boundingBox())!
       expect(box.width).toBeGreaterThanOrEqual(44)
@@ -391,6 +391,85 @@ for (const size of sizes) {
       await expect(
         card(page, 0).locator('.property-card__photo-action').getByRole('button', { pressed: true })
       ).toHaveCount(1)
+    })
+
+    // Modo repaso (docs/app/MODO_REPASO.md): ocultar saca el aviso de esta lista, se deshace y se
+    // devuelve desde «Ver ocultos».
+    test('ocultar pasa al siguiente, se deshace, y los ocultos se devuelven', async ({ page }) => {
+      await setup(page)
+      await openFromButton(page, 0)
+      await expect(position(page)).toHaveText('Aviso 1 de 6')
+      const hide = page.getByTestId('quick-view-hide')
+      await expect(hide).toHaveText('Ocultar')
+      await hide.click()
+      // El siguiente pasa a ser el primero de una lista de cinco.
+      await expect(title(page)).toHaveText('Apartamento luminoso de prueba 2')
+      await expect(position(page)).toHaveText('Aviso 1 de 5')
+      // Dice qué pasó y se deshace ahí mismo, sin tapar el pie: Ocultar se vuelve a tocar enseguida.
+      const undoNotice = page.getByTestId('quick-view-undo-notice')
+      await expect(undoNotice).toContainText('Aviso oculto. No vuelve a aparecer en esta lista.')
+      await hide.click({ trial: true })
+      await page.getByTestId('quick-view-undo').click()
+      await expect(title(page)).toHaveText('Apartamento luminoso de prueba 1')
+      await expect(position(page)).toHaveText('Aviso 1 de 6')
+      await expect(undoNotice).toHaveCount(0)
+
+      // Ocultar de nuevo y cerrar: la tarjeta sale de la grilla y queda el aviso para devolverla.
+      await hide.click()
+      await expect(title(page)).toHaveText('Apartamento luminoso de prueba 2')
+      await page.getByTestId('quick-view-close').click()
+      await expect(quickView(page)).toBeHidden()
+      await expect(card(page, 0)).toBeHidden()
+      await expect(page.locator('.rental-card:visible')).toHaveCount(5)
+      const notice = page.getByTestId('hidden-notice')
+      await expect(notice).toContainText('Ocultaste 1 aviso.')
+      await page.getByTestId('hidden-notice-open').click()
+      await page.getByTestId('hidden-notice-all').click()
+      await expect(card(page, 0)).toBeVisible()
+      await expect(notice).toHaveCount(0)
+    })
+
+    test('las cartas guardan, ocultan y la elección queda para la próxima vez', async ({
+      page,
+    }) => {
+      await setup(page)
+      await openFromButton(page, 0)
+      // La ayuda de la primera vez ofrece las cartas; la ficha es la vista por defecto.
+      await expect(page.getByTestId('quick-view-hint')).toBeVisible()
+      await expect(page.getByTestId('swipe-deck-card')).toHaveCount(0)
+      await page.getByTestId('quick-view-layout').click()
+      const deckCard = page.getByTestId('swipe-deck-card')
+      await expect(deckCard).toBeVisible()
+      await expect(deckCard).toContainText('Apartamento luminoso de prueba 1')
+
+      // Cada gesto tiene su botón, con 44 px o más para el dedo.
+      for (const id of ['swipe-deck-hide', 'swipe-deck-save', 'swipe-deck-details']) {
+        const box = (await page.getByTestId(id).boundingBox())!
+        expect(box.width, id).toBeGreaterThanOrEqual(44)
+        expect(box.height, id).toBeGreaterThanOrEqual(44)
+      }
+
+      // Guardar pasa a la siguiente carta y suma al contador de guardados.
+      await page.getByTestId('swipe-deck-save').click()
+      await expect(deckCard).toContainText('Apartamento luminoso de prueba 2')
+      await expect(page.getByTestId('quick-view-saved')).toContainText('1')
+      // Ocultar también pasa, y el botón de deshacer de la carta la devuelve.
+      await page.getByTestId('swipe-deck-hide').click()
+      await expect(deckCard).toContainText('Apartamento luminoso de prueba 3')
+      await page.getByTestId('swipe-deck-undo').click()
+      await expect(deckCard).toContainText('Apartamento luminoso de prueba 2')
+
+      // La elección queda: al volver a abrir, cartas.
+      await page.getByTestId('quick-view-close').click()
+      await expect(quickView(page)).toBeHidden()
+      await openFromButton(page, 3)
+      await expect(page.getByTestId('swipe-deck-card')).toContainText(
+        'Apartamento luminoso de prueba 4'
+      )
+      // «Ver ficha» vuelve a la ficha corta del mismo aviso.
+      await page.getByTestId('quick-view-layout').click()
+      await expect(page.getByTestId('swipe-deck-card')).toHaveCount(0)
+      await expect(title(page)).toHaveText('Apartamento luminoso de prueba 4')
     })
 
     test('Atrás la cierra y no saca de la lista; con el visor abierto, cierra sólo el visor', async ({

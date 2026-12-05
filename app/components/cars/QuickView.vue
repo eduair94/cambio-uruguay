@@ -18,9 +18,18 @@
     :has-next="(index ?? 0) < cars.length - 1"
     :loading="loading"
     :download-name="downloadName"
+    review="autos"
+    :saved="isSaved(car.key)"
+    :saved-count="savedCount"
+    :last-action="lastAction"
+    :ended="ended"
     @update:open="open => !open && emit('update:index', null)"
     @prev="move(-1)"
     @next="move(1)"
+    @save="emit('save', $event)"
+    @hide="emit('hide')"
+    @undo="emit('undo')"
+    @show-saved="emit('show-saved')"
   >
     <CarsMonthlyCost
       :key="car.key"
@@ -77,10 +86,19 @@ const props = defineProps<{
   offset: number
   total: number | null
   costs?: CarCostPreference
+  /** Modo repaso (docs/app/MODO_REPASO.md): los guardados y el estado del repaso, de la página. */
+  isSaved: (key: string) => boolean
+  savedCount: number
+  lastAction: 'hide' | 'save' | null
+  ended: boolean
 }>()
 const emit = defineEmits<{
   'update:index': [value: number | null]
   'use-costs': [preference: CarCostPreference]
+  save: [advance: boolean]
+  hide: []
+  undo: []
+  'show-saved': []
 }>()
 const localePath = useLocalePath()
 

@@ -40,6 +40,11 @@
     :external-label="model.external?.label"
     external-rel="noopener noreferrer nofollow"
     external-icon="always"
+    review="alquileres"
+    :saved="favorite"
+    :saved-count="savedCount"
+    :last-action="lastAction"
+    :ended="ended"
     :position="offset + shownIndex + 1"
     :total="total"
     :has-prev="shownIndex > 0"
@@ -49,6 +54,10 @@
     @next="move(1)"
     @detail="emit('detail', property.key)"
     @closed="emit('closed', property.key)"
+    @save="emit('save', $event)"
+    @hide="emit('hide')"
+    @undo="emit('undo')"
+    @show-saved="emit('show-saved')"
   >
     <template v-if="galleryFailed" #media-note>
       <span role="alert">{{ t('quickPhotosError') }}</span>
@@ -89,19 +98,6 @@
         :title="property.title"
       />
     </section>
-
-    <template #actions>
-      <VBtn
-        :icon="favorite ? 'mdi-heart' : 'mdi-heart-outline'"
-        size="44"
-        variant="text"
-        color="link"
-        :aria-label="`${t(favorite ? 'unfavorite' : 'favorite')}: ${model.title}`"
-        :aria-pressed="favorite"
-        data-testid="rental-quick-favorite"
-        @click="emit('favorite', property)"
-      />
-    </template>
   </DirectoryQuickView>
 </template>
 
@@ -138,12 +134,20 @@ const props = withDefaults(
     gallerySource: (property: RentalListItem) => RentalGallerySource
     /** La distancia al punto de referencia, ya escrita; vacío sin punto. */
     distance?: (property: RentalListItem) => string
+    /** Modo repaso (docs/app/MODO_REPASO.md): cuántos guardó y el estado del repaso, de la página. */
+    savedCount?: number
+    lastAction?: 'hide' | 'save' | null
+    ended?: boolean
   }>(),
-  { photo: 0, distance: undefined }
+  { photo: 0, distance: undefined, savedCount: 0, lastAction: null, ended: false }
 )
 const emit = defineEmits<{
   'update:index': [value: number | null]
-  favorite: [property: RentalListItem]
+  /** Guardar o quitar de guardados (modo repaso; `advance` desde la vista de cartas). */
+  save: [advance: boolean]
+  hide: []
+  undo: []
+  'show-saved': []
   /** «Ver ficha completa»: la página recuerda la búsqueda y el aviso antes de navegar. */
   detail: [key: string]
   /** Cerrada: la página deja a la vista, y con el foco, la tarjeta del último aviso mirado. */

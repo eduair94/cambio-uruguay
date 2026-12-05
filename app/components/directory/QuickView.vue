@@ -11,11 +11,16 @@
 
     Atrás (el botón o el gesto del celular) la cierra en vez de salir de la lista
     (composables/useOverlayHistory.ts), y al cerrarse el foco vuelve a quien la abrió.
+
+    Con `review` es además el modo repaso (docs/app/MODO_REPASO.md, comp
+    https://claude.ai/artifact/WJVqjNucp92BPHRjWFHDtz): Ocultar, Guardar y Ver ficha fijos abajo,
+    deslizar el TEXTO pasa de aviso (la foto sigue pasando fotos: un gesto por zona), y quien lo
+    prefiere puede ver los avisos de a una carta (components/directory/SwipeDeck.vue).
   -->
   <VDialog
     :model-value="open"
     :fullscreen="compact"
-    :max-width="compact ? undefined : 960"
+    :max-width="compact ? undefined : deckMode ? 520 : 960"
     transition="quick-view-transition"
     class="quick-view-dialog"
     :close-on-back="false"
@@ -25,9 +30,14 @@
   >
     <div
       class="quick-view"
-      :class="{ 'quick-view--compact': compact }"
+      :class="{
+        'quick-view--compact': compact,
+        'quick-view--deck': deckMode && !ended,
+        'quick-view--ended': ended,
+      }"
       @keydown.left="onArrow($event, 'prev')"
       @keydown.right="onArrow($event, 'next')"
+      @keydown="onReviewKey"
     >
       <header class="quick-view__bar cu-dialog-tone">
         <VBtn
@@ -43,6 +53,35 @@
         </span>
         <!-- Al pasar de aviso se anuncia también cuál es, no sólo su número. -->
         <span class="d-sr-only" aria-live="polite">{{ title }}</span>
+        <template v-if="review">
+          <!-- Los guardados, con cuántos van: el lugar donde se compara lo que se juntó. -->
+          <VBtn
+            variant="text"
+            icon
+            :aria-label="t('savedList', { n: savedCount })"
+            :title="t('savedList', { n: savedCount })"
+            data-testid="quick-view-saved"
+            @click="emit('show-saved')"
+          >
+            <VBadge
+              :model-value="savedCount > 0"
+              :content="savedCount"
+              color="primary"
+              floating
+              max="99"
+            >
+              <VIcon icon="mdi-heart-outline" />
+            </VBadge>
+          </VBtn>
+          <VBtn
+            :icon="deckMode ? 'mdi-text-box-outline' : 'mdi-cards-outline'"
+            variant="text"
+            :aria-label="t(deckMode ? 'showDetail' : 'showCards')"
+            :title="t(deckMode ? 'showDetail' : 'showCards')"
+            data-testid="quick-view-layout"
+            @click="toggleLayout"
+          />
+        </template>
         <VBtn
           ref="prevBtn"
           icon="mdi-chevron-left"
@@ -71,7 +110,104 @@
         />
       </header>
 
-      <div class="quick-view__scroll">
+      <!-- Lo que se acaba de ocultar, con su deshacer, en la vista misma: un aviso flotante tapaba
+           los botones del pie (Ocultar y Guardar se tocan uno tras otro) o el encabezado. Las cartas
+           ya tienen su botón de deshacer. -->
+      <p
+        v-if="lastAction === 'hide' && !deckMode"
+        class="quick-view__hint"
+        role="status"
+        data-testid="quick-view-undo-notice"
+      >
+        <VIcon icon="mdi-eye-off-outline" size="20" aria-hidden="true" />
+        <span class="quick-view__hint-text">{{ t('hiddenNotice') }}</span>
+        <VBtn
+          variant="text"
+          size="small"
+          color="link"
+          data-testid="quick-view-undo"
+          @click="emit('undo')"
+          >{{ t('undo') }}</VBtn
+        >
+      </p>
+      <!-- La ayuda del gesto, una sola vez por navegador: lo que el gesto hace en esta vista. -->
+      <p v-else-if="showHint" class="quick-view__hint" role="note" data-testid="quick-view-hint">
+        <VIcon
+          :icon="deckMode ? 'mdi-gesture-swipe' : 'mdi-gesture-swipe-horizontal'"
+          size="20"
+          aria-hidden="true"
+        />
+        <span class="quick-view__hint-text">{{ hintText }}</span>
+        <VBtn
+          v-if="!deckMode && compact"
+          variant="text"
+          size="small"
+          color="link"
+          data-testid="quick-view-hint-cards"
+          @click="toggleLayout"
+          >{{ t('tryCards') }}</VBtn
+        >
+        <VBtn
+          icon="mdi-close"
+          variant="text"
+          size="32"
+          :aria-label="t('hintClose')"
+          @click="dismissHint"
+        />
+      </p>
+
+      <!-- El final de lo cargado: qué se juntó y cómo seguir. -->
+      <div v-if="ended" class="quick-view__end" data-testid="quick-view-end">
+        <VIcon icon="mdi-check-circle-outline" size="48" color="primary" aria-hidden="true" />
+        <p class="quick-view__end-title">{{ t('endTitle') }}</p>
+        <p class="quick-view__end-text">
+          {{ savedCount ? t('endSaved', { n: savedCount }) : t('endNone') }}
+        </p>
+        <div class="quick-view__end-actions">
+          <VBtn
+            v-if="savedCount"
+            color="primary"
+            prepend-icon="mdi-heart"
+            data-testid="quick-view-end-saved"
+            @click="emit('show-saved')"
+            >{{ t('savedList', { n: savedCount }) }}</VBtn
+          >
+          <VBtn variant="outlined" @click="emit('update:open', false)">{{ t('backToList') }}</VBtn>
+        </div>
+      </div>
+
+      <DirectorySwipeDeck
+        v-else-if="deckMode"
+        class="quick-view__deck"
+        :card-key="listingId"
+        :title="title"
+        :subtitle="subtitle"
+        :price="price"
+        :price-label="priceLabel"
+        :pictures="pictures"
+        :credits="credits"
+        :facts="facts"
+        :saved="saved"
+        :can-undo="lastAction !== null"
+        :compact="compact"
+        :no-photo-icon="noPhotoIcon"
+        @save="onDeckDecision('save')"
+        @hide="onDeckDecision('hide')"
+        @undo="emit('undo')"
+        @details="toggleLayout"
+      />
+
+      <div
+        v-else
+        ref="scrollEl"
+        class="quick-view__scroll"
+        :class="{
+          'quick-view__scroll--settling': swipeSettling,
+          [`quick-view__scroll--from-${enterFrom}`]: enterFrom,
+        }"
+        :style="swipeStyle"
+        @animationend="enterFrom = null"
+      >
         <div class="quick-view__media">
           <div
             ref="galleryEl"
@@ -169,7 +305,7 @@
           />
         </div>
 
-        <div class="quick-view__body">
+        <div ref="bodyEl" class="quick-view__body">
           <div class="quick-view__heading">
             <h2 :id="titleId" class="quick-view__title">{{ title }}</h2>
             <p v-if="subtitle" class="quick-view__subtitle">{{ subtitle }}</p>
@@ -210,9 +346,38 @@
         </div>
       </div>
 
-      <footer class="quick-view__actions">
+      <footer
+        v-if="!deckMode && !ended"
+        class="quick-view__actions"
+        :class="{ 'quick-view__actions--review': review }"
+      >
+        <!-- Modo repaso: ocultar y guardar, cada uno con su palabra (un ícono solo no se entiende). -->
+        <template v-if="review">
+          <VBtn
+            :stacked="compact"
+            variant="text"
+            prepend-icon="mdi-eye-off-outline"
+            class="quick-view__review-btn"
+            :title="compact ? undefined : t('hideKey')"
+            data-testid="quick-view-hide"
+            @click="emit('hide')"
+            >{{ t('hide') }}</VBtn
+          >
+          <VBtn
+            :stacked="compact"
+            variant="text"
+            color="link"
+            :prepend-icon="saved ? 'mdi-heart' : 'mdi-heart-outline'"
+            class="quick-view__review-btn"
+            :aria-pressed="saved"
+            :title="compact ? undefined : t('saveKey')"
+            data-testid="quick-view-save"
+            @click="emit('save', false)"
+            >{{ t(saved ? 'saved' : 'save') }}</VBtn
+          >
+        </template>
         <div v-if="$slots.actions" class="quick-view__extra"><slot name="actions" /></div>
-        <!-- Con una acción propia en el pie (el corazón de alquileres) no entran dos botones de
+        <!-- Con acciones propias en el pie (Ocultar y Guardar del repaso) no entran dos botones de
              texto: «Aviso original» se partía en dos renglones a 390 px, y en escritorio «Ver en
              Mercado Libre» mandaba «Ver ficha completa» a un segundo renglón (medido en producción a
              1280 px, 5/12/2026). El ícono es el mismo que lleva la tarjeta de la lista. -->
@@ -269,6 +434,7 @@
 import { useDisplay } from 'vuetify'
 import type { QuickViewFact, QuickViewNotice } from '~/utils/directoryQuickView'
 import { slugifyText } from '~/utils/longform'
+import { startsInHorizontalScroller } from '~/utils/swipeGesture'
 
 const props = withDefaults(
   defineProps<{
@@ -320,8 +486,26 @@ const props = withDefaults(
     /** En el celular, la tira de miniaturas bajo la foto; sin ella quedan el dedo y el contador. */
     compactThumbs?: boolean
     externalRel?: string
+    /**
+     * El modo repaso (docs/app/MODO_REPASO.md), con el nombre del directorio para medirlo
+     * ('alquileres', 'autos'); null = la vista rápida de siempre.
+     */
+    review?: string | null
+    /** El aviso abierto ya está guardado. */
+    saved?: boolean
+    /** Cuántos avisos guardó en este directorio. */
+    savedCount?: number
+    /** Lo último que se puede deshacer: ocultar, o guardar desde las cartas; null = nada. */
+    lastAction?: 'hide' | 'save' | null
+    /** Se repasaron todos los avisos cargados: en vez del aviso, cómo seguir. */
+    ended?: boolean
   }>(),
   {
+    review: null,
+    saved: false,
+    savedCount: 0,
+    lastAction: null,
+    ended: false,
     priceNote: null,
     compare: null,
     notices: () => [],
@@ -351,6 +535,15 @@ const emit = defineEmits<{
   detail: []
   /** Ya cerrada y con el foco devuelto: la lista puede llevarlo al aviso que quedó a la vista. */
   closed: []
+  /**
+   * Guardar. `advance`: desde la vista de cartas, que guarda (nunca saca de guardados) y pasa al
+   * siguiente; desde la ficha corta alterna y se queda en el aviso.
+   */
+  save: [advance: boolean]
+  /** Ocultar este aviso de la lista y pasar al siguiente (la lista ofrece deshacer). */
+  hide: []
+  undo: []
+  'show-saved': []
 }>()
 
 const { smAndDown } = useDisplay()
@@ -441,6 +634,26 @@ const { t, locale } = useI18n({
       original: 'Aviso original',
       download: 'Descargar la foto',
       fullscreen: 'Ver las fotos a pantalla completa',
+      hide: 'Ocultar',
+      hideKey: 'Ocultar este aviso de la lista (tecla O)',
+      save: 'Guardar',
+      saved: 'Guardado',
+      saveKey: 'Guardar para ver después o comparar (tecla G)',
+      savedList: 'Tus guardados ({n})',
+      showCards: 'Ver los avisos de a una carta',
+      showDetail: 'Ver la ficha corta del aviso',
+      tryCards: 'Probar cartas',
+      hintClose: 'Cerrar la ayuda',
+      hiddenNotice: 'Aviso oculto. No vuelve a aparecer en esta lista.',
+      undo: 'Deshacer',
+      hintSwipe: 'Deslizá el texto para pasar de aviso. La foto sigue pasando fotos.',
+      hintKeys: 'Con el teclado: ← y → pasan de aviso, G guarda y O oculta.',
+      hintCards:
+        'Arrastrá la carta: a la derecha la guardás, a la izquierda la ocultás. Tocá el centro para ver el detalle.',
+      endTitle: 'Repasaste todos los avisos cargados',
+      endSaved: 'Guardaste {n}. Desde tus guardados los podés comparar.',
+      endNone: 'Volvé a la lista para cargar más o cambiar la búsqueda.',
+      backToList: 'Volver a la lista',
     },
     en: {
       close: 'Close',
@@ -457,6 +670,26 @@ const { t, locale } = useI18n({
       original: 'Original listing',
       download: 'Download the photo',
       fullscreen: 'See the photos full screen',
+      hide: 'Hide',
+      hideKey: 'Hide this listing from the list (O key)',
+      save: 'Save',
+      saved: 'Saved',
+      saveKey: 'Save to see later or compare (G key)',
+      savedList: 'Your saved listings ({n})',
+      showCards: 'See the listings one card at a time',
+      showDetail: 'See the listing summary',
+      tryCards: 'Try cards',
+      hintClose: 'Close the tip',
+      hiddenNotice: 'Listing hidden. It will not show up in this list again.',
+      undo: 'Undo',
+      hintSwipe: 'Swipe the text to move between listings. The photo still swipes photos.',
+      hintKeys: 'With the keyboard: ← and → move between listings, G saves and O hides.',
+      hintCards:
+        'Drag the card: right to save it, left to hide it. Tap the middle to see the details.',
+      endTitle: 'You went through all the loaded listings',
+      endSaved: 'You saved {n}. You can compare them from your saved listings.',
+      endNone: 'Go back to the list to load more or change the search.',
+      backToList: 'Back to the list',
     },
     pt: {
       close: 'Fechar',
@@ -473,6 +706,26 @@ const { t, locale } = useI18n({
       original: 'Anúncio original',
       download: 'Baixar a foto',
       fullscreen: 'Ver as fotos em tela cheia',
+      hide: 'Ocultar',
+      hideKey: 'Ocultar este anúncio da lista (tecla O)',
+      save: 'Salvar',
+      saved: 'Salvo',
+      saveKey: 'Salvar para ver depois ou comparar (tecla G)',
+      savedList: 'Seus salvos ({n})',
+      showCards: 'Ver os anúncios um cartão por vez',
+      showDetail: 'Ver o resumo do anúncio',
+      tryCards: 'Testar cartões',
+      hintClose: 'Fechar a dica',
+      hiddenNotice: 'Anúncio oculto. Não volta a aparecer nesta lista.',
+      undo: 'Desfazer',
+      hintSwipe: 'Deslize o texto para passar de anúncio. A foto continua passando fotos.',
+      hintKeys: 'Com o teclado: ← e → passam de anúncio, G salva e O oculta.',
+      hintCards:
+        'Arraste o cartão: para a direita salva, para a esquerda oculta. Toque no meio para ver os detalhes.',
+      endTitle: 'Você viu todos os anúncios carregados',
+      endSaved: 'Você salvou {n}. Pode compará-los nos seus salvos.',
+      endNone: 'Volte para a lista para carregar mais ou mudar a busca.',
+      backToList: 'Voltar para a lista',
     },
   },
 })
@@ -517,6 +770,89 @@ function onArrow(event: KeyboardEvent, direction: 'prev' | 'next') {
   event.preventDefault()
   emit(direction)
 }
+
+// --- Modo repaso (docs/app/MODO_REPASO.md). -------------------------------------------------
+const track = useTrack()
+const preferences = useReviewPreferences()
+const deckMode = computed(() => !!props.review && preferences.layout.value === 'cards')
+const showHint = computed(
+  () => !!props.review && props.open && !props.ended && !preferences.hintSeen.value
+)
+const hintText = computed(() => {
+  if (deckMode.value) return t('hintCards')
+  return compact.value ? t('hintSwipe') : t('hintKeys')
+})
+const dismissHint = () => preferences.dismissHint()
+
+function toggleLayout() {
+  const next = deckMode.value ? 'detail' : 'cards'
+  preferences.setLayout(next)
+  track('review_layout', { feed: props.review, layout: next })
+}
+
+/** La carta salió de pantalla: guardar (sin sacar de guardados) u ocultar, y pasar al siguiente. */
+function onDeckDecision(decision: 'save' | 'hide') {
+  dismissHint()
+  if (decision === 'save') emit('save', true)
+  else emit('hide')
+}
+
+/** G guarda y O oculta, con la misma regla que las flechas: no dentro de un campo. */
+function onReviewKey(event: KeyboardEvent) {
+  if (!props.review || props.ended || event.ctrlKey || event.metaKey || event.altKey) return
+  const target = event.target as HTMLElement | null
+  if (target?.closest('input, textarea, select, [contenteditable="true"]')) return
+  const key = event.key.toLowerCase()
+  if (key === 'g') {
+    event.preventDefault()
+    emit('save', deckMode.value)
+  } else if (key === 'o') {
+    event.preventDefault()
+    emit('hide')
+  }
+}
+
+// Deslizar el texto pasa de aviso, sólo en el celular. El gesto empieza en el texto, nunca en la
+// foto (allí pasa fotos) ni en algo que se desliza de costado por su cuenta.
+const scrollEl = ref<HTMLElement | null>(null)
+const bodyEl = ref<HTMLElement | null>(null)
+const swipeOffset = ref(0)
+const swipeSettling = ref(false)
+/** Desde qué lado entra el aviso nuevo después de un deslizamiento. */
+const enterFrom = ref<'left' | 'right' | null>(null)
+usePointerSwipe(scrollEl, {
+  enabled: () => !!props.review && compact.value && !deckMode.value,
+  canStart: event => {
+    const target = event.target as Element | null
+    if (!target || !bodyEl.value?.contains(target)) return false
+    return !startsInHorizontalScroller(target, bodyEl.value)
+  },
+  onMove: dx => {
+    swipeSettling.value = false
+    // Del lado donde no hay más avisos, el texto apenas cede: se entiende que ahí se termina.
+    const blocked = dx < 0 ? !props.hasNext : !props.hasPrev
+    swipeOffset.value = blocked ? dx / 4 : dx
+  },
+  onEnd: outcome => {
+    swipeSettling.value = true
+    swipeOffset.value = 0
+    if (outcome === 0) return
+    const direction = outcome < 0 ? 'next' : 'prev'
+    if (direction === 'next' ? !props.hasNext : !props.hasPrev) return
+    swipeSettling.value = false
+    enterFrom.value = direction === 'next' ? 'right' : 'left'
+    dismissHint()
+    track('review_swipe', { feed: props.review, direction })
+    emit(direction)
+  },
+})
+const swipeStyle = computed(() =>
+  swipeOffset.value ? { transform: `translateX(${swipeOffset.value}px)` } : undefined
+)
+// El aviso nuevo empieza arriba, no en el scroll del anterior.
+watch(listingId, () => {
+  scrollEl.value?.scrollTo({ top: 0 })
+})
 </script>
 
 <style scoped>
@@ -524,9 +860,10 @@ function onArrow(event: KeyboardEvent, direction: 'prev' | 'next') {
   display: grid;
   /* Mitad y mitad: con la galería más ancha los dos botones del pie no entraban en un renglón. */
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
   grid-template-areas:
     'media bar'
+    'media hint'
     'media body'
     'media actions';
   max-height: min(640px, calc(100dvh - 48px));
@@ -803,12 +1140,116 @@ function onArrow(event: KeyboardEvent, direction: 'prev' | 'next') {
   margin-inline-end: auto;
 }
 
+/* --- Modo repaso (docs/app/MODO_REPASO.md). --- */
+.quick-view__hint {
+  grid-area: hint;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 8px 16px 0 20px;
+  padding: 4px 4px 4px 12px;
+  border-radius: 8px;
+  background: rgba(var(--v-theme-primary), 0.08);
+  font-size: 0.8125rem;
+  line-height: 1.4;
+}
+.quick-view__hint-text {
+  flex: 1;
+  min-width: 0;
+}
+/* En escritorio, ocultar y guardar a la izquierda; los pasos hacia afuera a la derecha. Se tocan
+   uno tras otro al repasar: 44 px como cualquier blanco táctil, también con el mouse. */
+.quick-view__review-btn {
+  min-height: 44px;
+}
+.quick-view__actions--review .quick-view__review-btn + .quick-view__review-btn {
+  margin-inline-end: auto;
+}
+.quick-view__end {
+  grid-area: body;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 8px;
+  padding: 32px 24px;
+  text-align: center;
+}
+.quick-view__end p {
+  margin: 0;
+}
+.quick-view__end-title {
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+.quick-view__end-text {
+  max-width: 36ch;
+  font-size: 0.875rem;
+  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
+}
+.quick-view__end-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+.quick-view__end-actions .v-btn {
+  min-height: 44px;
+}
+/* La vista de cartas y el final ocupan el diálogo entero: sin galería al costado. */
+.quick-view--deck,
+.quick-view--ended {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto auto minmax(0, 1fr);
+  grid-template-areas:
+    'bar'
+    'hint'
+    'body';
+}
+.quick-view--deck {
+  height: min(720px, calc(100dvh - 48px));
+}
+.quick-view__deck {
+  grid-area: body;
+}
+/* El aviso que entra después de deslizar llega desde el lado hacia donde se deslizó. */
+.quick-view__scroll--settling {
+  transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.quick-view__scroll--from-right {
+  animation: quick-view-from-right 200ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.quick-view__scroll--from-left {
+  animation: quick-view-from-left 200ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+@keyframes quick-view-from-right {
+  from {
+    opacity: 0.4;
+    transform: translateX(48px);
+  }
+}
+@keyframes quick-view-from-left {
+  from {
+    opacity: 0.4;
+    transform: translateX(-48px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .quick-view__scroll--settling,
+  .quick-view__scroll--from-right,
+  .quick-view__scroll--from-left {
+    transition: none;
+    animation: none;
+  }
+}
+
 /* Celular: una columna, la barra arriba, los dos pasos fijos abajo, todo lo demás se desliza. */
 .quick-view--compact {
   grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
   grid-template-areas:
     'bar'
+    'hint'
     'scroll'
     'actions';
   height: 100%;
@@ -852,6 +1293,36 @@ function onArrow(event: KeyboardEvent, direction: 'prev' | 'next') {
 .quick-view--compact .quick-view__extra {
   flex: none;
   margin-inline-end: 0;
+}
+/* Ocultar y Guardar miden su palabra con el ícono arriba; «Ver ficha» se queda con el resto. */
+.quick-view--compact .quick-view__actions > .quick-view__review-btn {
+  flex: 0 0 auto;
+  min-width: 64px;
+  min-height: 52px;
+  margin: 0;
+  padding: 0 6px;
+  font-size: 0.75rem;
+  letter-spacing: 0;
+}
+.quick-view--compact .quick-view__actions--review {
+  gap: 4px;
+  padding-inline: 8px 12px;
+}
+/* El texto se desliza de costado; el navegador conserva el scroll vertical. */
+.quick-view--compact .quick-view__body {
+  touch-action: pan-y;
+}
+.quick-view--compact .quick-view__hint {
+  margin: 8px 12px 0;
+}
+.quick-view--compact.quick-view--deck,
+.quick-view--compact.quick-view--ended {
+  grid-template-rows: auto auto minmax(0, 1fr);
+  grid-template-areas:
+    'bar'
+    'hint'
+    'body';
+  height: 100%;
 }
 </style>
 
