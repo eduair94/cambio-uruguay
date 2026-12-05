@@ -61,7 +61,7 @@
     </div>
     <div
       v-if="chips.length"
-      class="rental-map-bar__chips"
+      class="rental-map-bar__chips text-no-wrap"
       role="group"
       :aria-label="t('activeFilters')"
     >
@@ -168,7 +168,10 @@ const partial = computed(() => props.shown !== null && props.located > props.sho
   font-size: 0.95rem;
   font-weight: 700;
 }
-/* Los chips en un renglón que se desliza: en el teléfono dos renglones de chips tapaban el mapa. */
+/* Los chips en un renglón que se desliza: en el teléfono dos renglones de chips tapaban el mapa.
+   `text-no-wrap` en el contenedor es la salida que da la regla global de chips (que por defecto los
+   deja partir el texto): sin ella «Presupuesto mensual máximo ($): 35.000» salía en dos renglones
+   y la barra crecía. Un chip largo no se corta: el renglón se desliza. */
 .rental-map-bar__chips {
   display: flex;
   gap: 8px;
@@ -183,7 +186,6 @@ const partial = computed(() => props.shown !== null && props.located > props.sho
 }
 .rental-map-bar__chips > .v-chip {
   flex: 0 0 auto;
-  max-width: min(240px, 70vw);
   margin-top: 4px;
 }
 .rental-map-bar__progress {

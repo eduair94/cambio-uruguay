@@ -63,6 +63,7 @@ import { computed, nextTick, onMounted, onBeforeUnmount, ref, watch } from 'vue'
 import type { BranchFieldSources } from '~/utils/branchCorrections'
 import { MAP_TILE_REFERRER_POLICY, MAP_TILE_URL_FALLBACK } from '~/utils/mapTiles'
 import { mapContainerAvailable } from '~/utils/mapContainer'
+import { boundsWithin, type GeoBox } from '~/utils/mapFit'
 
 interface Branch {
   origin: string
@@ -139,6 +140,12 @@ interface Props {
   /** Al cambiar, el próximo render con marcadores vuelve a encuadrar (cambió DÓNDE se busca). */
   fitKey?: string
   /**
+   * Dónde se busca (sur, oeste, norte, este). Con ella el encuadre sale sólo de los marcadores que
+   * caen adentro: uno con la coordenada mal puesta a 400 km se sigue dibujando, pero ya no aleja
+   * la cámara hasta mostrar el país. Si ninguno cae adentro, encuadran todos.
+   */
+  fitWithin?: GeoBox | null
+  /**
    * `brand`: los grupos van en un solo tono, con el número. El arcoíris verde/amarillo/naranja de
    * markercluster pinta el tamaño del grupo con un color que nadie explica.
    */
@@ -171,6 +178,7 @@ const props = withDefaults(defineProps<Props>(), {
   zones: () => [],
   fitToMarkers: false,
   fitKey: '',
+  fitWithin: null,
   clusterTone: 'default',
   clusterRadius: 50,
   zoomPosition: 'topleft',
@@ -647,14 +655,24 @@ function renderZones() {
  *     "Bounds are not valid".
  *  3. La ubicación del visitante manda. Si ya se centró en dónde está parado, encuadrar sobre todo
  *     el país le saca de la pantalla lo único que le importaba.
+ *
+ * Y con `fitWithin`, encuadran sólo los marcadores de donde se busca (ver la prop).
  */
 function fitOnce() {
   if (!props.fitToMarkers || hasFitted || !map || !cluster) return
   if (props.userLocation || props.referencePoint) return
   if (!props.branches.length && !props.zones.length) return
-  const bounds = cluster.getBounds()
-  for (const zone of props.zones)
-    if (Number.isFinite(zone.lat) && Number.isFinite(zone.lng)) bounds.extend([zone.lat, zone.lng])
+  const zones = props.zones.filter(zone => Number.isFinite(zone.lat) && Number.isFinite(zone.lng))
+  const within = props.fitWithin
+    ? boundsWithin([...props.branches, ...zones], props.fitWithin)
+    : null
+  let bounds: any
+  if (within) {
+    bounds = L.latLngBounds([within[0], within[1]], [within[2], within[3]])
+  } else {
+    bounds = cluster.getBounds()
+    for (const zone of zones) bounds.extend([zone.lat, zone.lng])
+  }
   if (!bounds || !bounds.isValid()) return
   hasFitted = true
   map.fitBounds(bounds, { padding: [24, 24], maxZoom: 14 })

@@ -181,6 +181,40 @@ describe('el mapa a pantalla completa se puede usar', () => {
   })
 })
 
+/**
+ * Dos defectos que sólo se vieron con datos reales, a pantalla completa (5/12/2026):
+ *
+ *  - De 2.387 avisos de «Montevideo», tres traían el pin en Salto, Durazno y Treinta y Tres, y el
+ *    encuadre sobre TODOS los marcadores mostraba el país con un solo grupo de 2.384. El mapa
+ *    encuadra dentro de la caja de donde se busca (`utils/mapFit.ts`, `utils/uruguayBounds.ts`).
+ *  - «Presupuesto mensual máximo ($): 35.000» salía en dos renglones dentro de la barra, porque
+ *    la regla global deja partir el texto de un chip. El renglón de chips se desliza: no parte.
+ */
+describe('el mapa encuadra donde se busca', () => {
+  const componente = readFileSync(join(APP, 'components', 'map', 'LocationsMap.vue'), 'utf8')
+  const barra = readFileSync(join(APP, 'components', 'rentals', 'MapBar.vue'), 'utf8')
+
+  it('la página le dice al mapa la caja del departamento elegido', () => {
+    expect(pagina).toContain(':fit-within="mapFitBox"')
+    expect(pagina).toContain('uruguayFitBox(mapParams.value.department)')
+    // Cambiar de departamento vuelve a encuadrar: la caja sola no mueve la cámara.
+    expect(pagina).toMatch(/const mapFitKey = computed\(\(\) => \{\s+const \{ department,/)
+  })
+
+  it('el mapa encuadra con los de adentro y, si no hay ninguno, con todos', () => {
+    expect(componente).toContain('boundsWithin([...props.branches, ...zones], props.fitWithin)')
+    expect(componente).toMatch(/if \(within\) \{\s+bounds = L\.latLngBounds\(/)
+    expect(componente).toMatch(/\} else \{\s+bounds = cluster\.getBounds\(\)/)
+  })
+
+  it('los chips de la barra van en un renglón que se desliza', () => {
+    expect(barra).toContain('class="rental-map-bar__chips text-no-wrap"')
+    const rule = barra.slice(barra.indexOf('.rental-map-bar__chips > .v-chip {'))
+    expect(rule.slice(0, rule.indexOf('}'))).not.toContain('max-width')
+    expect(barra).toMatch(/\.rental-map-bar__chips \{[^}]*overflow-x: auto/)
+  })
+})
+
 describe('lo que el mapa no puede mostrar, lo dice', () => {
   it('la respuesta separa el total de las que tienen coordenada', () => {
     expect(mapa).toContain('located: locatedCount')

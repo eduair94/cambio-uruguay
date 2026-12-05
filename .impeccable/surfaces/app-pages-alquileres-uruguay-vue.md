@@ -44,6 +44,10 @@ ancho; aplicar deja al visitante en el mapa. El panel del aviso se ve dentro del
 teléfono, a la derecha en escritorio). Cada punto lleva su precio y los grupos van en un solo
 tono. Esc y Atrás cierran primero lo que está encima.
 
+El mapa abre encuadrado en donde se busca (el departamento elegido o el país): un aviso con el pin
+a cientos de kilómetros de donde dice estar se dibuja, pero no aleja la cámara. Los chips de la
+barra van en un solo renglón que se desliza; un filtro largo no parte en dos.
+
 ## Vista rápida — 2026-12-04
 
 Popup, no tarjeta que se despliega (empuja la lista) ni panel con URL propia. En el teléfono es
