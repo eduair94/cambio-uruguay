@@ -21,15 +21,15 @@ Antes de escribir una regla, en este orden:
 
 ## Tokens (`app/assets/css/tokens.css`)
 
-| Token | Valor | Para |
-|---|---|---|
-| `--cu-radius-xs/sm/md/lg/pill` | 4 / 8 / 12 / 16 / 999 px | controles / compactos / tarjetas y paneles / destacados / píldoras |
-| `--cu-space-1…6` | 4 / 8 / 12 / 16 / 24 / 40 px | gaps y rellenos |
-| `--cu-font-label/meta/list/secondary/body/lead/title/stat` | .75 / .8 / .875 / .95 / 1 / 1.075 / 1.25 / 1.5 rem | la escala de DESIGN.md |
-| `--cu-measure` | 72ch | ancho de lectura |
-| `--cu-ink-soft` | blanco .82 / negro .76 | texto de entrada atenuado |
-| `--cu-panel-bg`, `--cu-panel-line` | blanco .03/.08 · negro .02/.08 | panel tranquilo |
-| `--cu-primary-ink` (en `critical.css`) | azul de acción como TEXTO | letras azules |
+| Token                                                      | Valor                                              | Para                                                               |
+| ---------------------------------------------------------- | -------------------------------------------------- | ------------------------------------------------------------------ |
+| `--cu-radius-xs/sm/md/lg/pill`                             | 4 / 8 / 12 / 16 / 999 px                           | controles / compactos / tarjetas y paneles / destacados / píldoras |
+| `--cu-space-1…6`                                           | 4 / 8 / 12 / 16 / 24 / 40 px                       | gaps y rellenos                                                    |
+| `--cu-font-label/meta/list/secondary/body/lead/title/stat` | .75 / .8 / .875 / .95 / 1 / 1.075 / 1.25 / 1.5 rem | la escala de DESIGN.md                                             |
+| `--cu-measure`                                             | 72ch                                               | ancho de lectura                                                   |
+| `--cu-ink-soft`                                            | blanco .82 / negro .76                             | texto de entrada atenuado                                          |
+| `--cu-panel-bg`, `--cu-panel-line`                         | blanco .03/.08 · negro .02/.08                     | panel tranquilo                                                    |
+| `--cu-primary-ink` (en `critical.css`)                     | azul de acción como TEXTO                          | letras azules                                                      |
 
 Los tokens de color cambian solos con el tema: **no se escribe una regla espejo
 `.v-theme--light X`** para un color que tiene token. Un color de relleno, trazo o anillo sigue
@@ -37,20 +37,20 @@ siendo `rgb(var(--v-theme-…))`; uno de texto azul es `var(--cu-primary-ink)`.
 
 ## Primitivas (`app/assets/css/primitives.css`)
 
-| Clase | Qué es |
-|---|---|
-| `.cu-panel` | recuadro tranquilo: fondo, borde de 1 px, radio 12 |
-| `.cu-callout` | caja azul que manda a una herramienta o página relacionada |
-| `.cu-lead` | párrafo de entrada (1.075rem, 1.65, 72ch) |
-| `.cu-ink-soft` | tinta atenuada en los dos temas (con `.cu-lead` en las guías) |
-| `.cu-measure` | sólo el ancho de lectura |
-| `.cu-eyebrow` | kicker azul en mayúsculas sobre un título |
-| `.cu-list` | sangría de una lista dentro del texto |
-| `.cu-sources` | lista «Fuentes» al pie (con `.cu-list`) |
-| `.cu-sources-stack` | fuentes como columna de enlaces sin viñetas |
-| `.cu-num` | cifra en tabla o desglose: tabular, a la derecha, sin cortar |
-| `.cu-term` | un término de una fórmula |
-| `.cu-honeypot` | campo trampa para bots (nunca `display: none`) |
+| Clase                | Qué es                                                                         |
+| -------------------- | ------------------------------------------------------------------------------ |
+| `.cu-panel`          | recuadro tranquilo: fondo, borde de 1 px, radio 12                             |
+| `.cu-callout`        | caja azul que manda a una herramienta o página relacionada                     |
+| `.cu-lead`           | párrafo de entrada (1.075rem, 1.65, 72ch)                                      |
+| `.cu-ink-soft`       | tinta atenuada en los dos temas (con `.cu-lead` en las guías)                  |
+| `.cu-measure`        | sólo el ancho de lectura                                                       |
+| `.cu-eyebrow`        | kicker azul en mayúsculas sobre un título                                      |
+| `.cu-list`           | sangría de una lista dentro del texto                                          |
+| `.cu-sources`        | lista «Fuentes» al pie (con `.cu-list`)                                        |
+| `.cu-sources-stack`  | fuentes como columna de enlaces sin viñetas                                    |
+| `.cu-num`            | cifra en tabla o desglose: tabular, a la derecha, sin cortar                   |
+| `.cu-term`           | un término de una fórmula                                                      |
+| `.cu-honeypot`       | campo trampa para bots (nunca `display: none`)                                 |
 | `.cu-stretched-link` | enlace cuyo clic cubre toda su tarjeta (la tarjeta lleva `position: relative`) |
 
 Para apartarse, la página agrega su clase y una regla con alcance con SÓLO la diferencia:
@@ -58,7 +58,9 @@ Para apartarse, la página agrega su clase y una regla con alcance con SÓLO la 
 ```vue
 <div class="cu-panel warn-card">…</div>
 <style scoped>
-.warn-card { border-color: rgba(var(--v-theme-warning), 0.5); }
+.warn-card {
+  border-color: rgba(var(--v-theme-warning), 0.5);
+}
 </style>
 ```
 

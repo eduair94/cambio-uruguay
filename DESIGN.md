@@ -732,6 +732,20 @@ feedback) and four durations (0.14 s feedback, 0.24 s state, 0.56 s arrival, 0.9
 the figure the page exists to answer. A second board on the same screen turns a signature into a
 slot machine.
 
+## Writing Styles
+
+How this system is written down in code lives in `docs/app/ESTILOS.md`: values are tokens in
+`app/assets/css/tokens.css` (`--cu-radius-*`, `--cu-space-*`, `--cu-font-*`, and the theme-aware
+`--cu-ink-soft`, `--cu-panel-bg`, `--cu-panel-line`), and every piece the pages used to copy is one
+class in `app/assets/css/primitives.css` (`cu-panel`, `cu-lead`, `cu-callout`, `cu-eyebrow`…).
+
+### Named Rules
+
+**The Token Changes With The Theme Rule.** A colour that has a token is written once; a page never
+adds a `.v-theme--light X` mirror for it. The mirrors were where the two themes drifted apart: a light
+mirror with more specificity than the page's own accent rule hid the warning and highlight borders of
+a dozen guides in the light theme, and panels with no mirror at all drew white on white.
+
 ## Components
 
 ### Buttons
