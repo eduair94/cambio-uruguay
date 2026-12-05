@@ -4,6 +4,7 @@ import { TRANSFER_SCHEDULES, type TransferSchedule } from '~/utils/transferFees'
 
 export interface TransferQuote {
   buy: number | null
+  sell: number | null
   type: string
 }
 
@@ -24,7 +25,11 @@ export function pickTransferQuote(
   const plain = list.find(r => !(r.type ?? ''))
   const chosen = account ?? plain ?? null
   if (!chosen) return null
-  return { buy: typeof chosen.buy === 'number' ? chosen.buy : null, type: chosen.type ?? '' }
+  return {
+    buy: typeof chosen.buy === 'number' ? chosen.buy : null,
+    sell: typeof chosen.sell === 'number' ? chosen.sell : null,
+    type: chosen.type ?? '',
+  }
 }
 
 /**
@@ -41,7 +46,7 @@ export function useTransferQuotes() {
 
   const withQuote = computed(() =>
     TRANSFER_SCHEDULES.map(s => ({ schedule: s, quote: quoteFor(s.origin) })).filter(
-      (x): x is { schedule: TransferSchedule; quote: { buy: number; type: string } } =>
+      (x): x is { schedule: TransferSchedule; quote: TransferQuote & { buy: number } } =>
         x.quote !== null && x.quote.buy !== null
     )
   )
