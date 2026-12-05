@@ -2,7 +2,7 @@
 // particiones y decide el único check que mira la compuerta del merge automático (deploy.yml).
 //
 // Verde sólo si:
-//   1. la build y las cuatro particiones terminaron en `success` (BUILD_RESULT / SHARDS_RESULT);
+//   1. la build y todas las particiones terminaron en `success` (BUILD_RESULT / SHARDS_RESULT);
 //   2. ninguna prueba terminó «unexpected» en el reporte juntado;
 //   3. el reporte juntado cubre EXACTAMENTE las pruebas que la suite declara (`playwright test
 //      --list`): una partición mal configurada, un archivo que no se cargó o un `--shard` mal
