@@ -14,7 +14,7 @@ FORM: página de lectura; sin calculadora ni estado que el visitante edite.
 <template>
   <VContainer class="page py-6 py-md-10">
     <header class="hero mb-6">
-      <p class="eyebrow">CyberLunes y Black Friday · Uruguay</p>
+      <p class="cu-eyebrow">CyberLunes y Black Friday · Uruguay</p>
       <h1 class="text-h4 text-md-h3 font-weight-bold mb-2">
         CyberLunes y Black Friday 2026 en Uruguay: ¿el descuento es real?
       </h1>
@@ -680,14 +680,6 @@ useHead(() => ({
 </script>
 
 <style scoped>
-.eyebrow {
-  font-size: 0.75rem;
-  font-weight: 800;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--cu-primary-ink);
-  margin-bottom: 4px;
-}
 .section-heading {
   font-size: 1.25rem;
   font-weight: 800;

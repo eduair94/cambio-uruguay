@@ -5,7 +5,7 @@
       <h1 class="text-h4 text-md-h3 font-weight-bold mb-4">
         Renuncié en Uruguay: qué me tienen que pagar y en qué plazo
       </h1>
-      <p class="lead mb-6">
+      <p class="cu-lead mt-0 mb-6">
         Renunciar no es irse con las manos vacías. El MTSS dice qué debe abonar la empresa cuando el
         vínculo termina por decisión del trabajador:
         <strong>la licencia no gozada, el salario vacacional y el aguinaldo generado</strong>. Lo
@@ -433,12 +433,6 @@ useHead(() => ({
 
 /* Vuetify 4 no cero los márgenes de los bloques de texto, y un <p> que sigue a un hermano se come
    cualquier separación menor a 1em: por eso cada uno declara el suyo. Ver app/AGENTS.md. */
-.lead {
-  font-size: 1.075rem;
-  line-height: 1.65;
-  max-width: 72ch;
-  margin-top: 0;
-}
 
 .section-intro {
   max-width: 74ch;

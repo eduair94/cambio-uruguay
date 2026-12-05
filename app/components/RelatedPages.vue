@@ -20,7 +20,7 @@
       <VCol v-for="item in items" :key="item.to" cols="12" sm="6" md="4">
         <VCard
           :to="localePath(item.query ? { path: item.to, query: item.query } : item.to)"
-          class="related-card pa-4 h-100 d-flex flex-column"
+          class="related-card cu-panel pa-4 h-100 d-flex flex-column"
           variant="flat"
           hover
           @click="trackRelatedClick(item.to)"
@@ -111,15 +111,8 @@ function trackRelatedClick(destination: string) {
 }
 
 .related-card {
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 12px;
   text-decoration: none;
   transition: transform 0.2s ease;
-}
-.v-theme--light .related-card {
-  background: rgba(0, 0, 0, 0.02);
-  border-color: rgba(0, 0, 0, 0.08);
 }
 .related-card:hover {
   transform: translateY(-2px);

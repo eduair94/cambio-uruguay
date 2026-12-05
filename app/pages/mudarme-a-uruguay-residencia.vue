@@ -5,14 +5,14 @@
       <h1 class="text-h4 text-md-h3 font-weight-bold mb-4">
         Mudarme a Uruguay: la residencia, sin los números inventados
       </h1>
-      <p class="lead mb-6">
+      <p class="cu-lead cu-ink-soft mb-6">
         Las dos preguntas que se repiten son «¿cuánto ingreso me piden?» y «¿me alcanza para
         vivir?». La primera tiene una respuesta que desarma la expectativa:
         <strong>no hay un monto mínimo publicado</strong>. La segunda depende de tus números y se
         calcula.
       </p>
 
-      <VCard class="myth-card pa-5 pa-md-6" variant="flat">
+      <VCard class="myth-card cu-panel pa-5 pa-md-6" variant="flat">
         <div class="text-overline mb-2">Antes que nada: no son la misma residencia</div>
         <p class="mb-0">{{ RESIDENCY_NOT_THE_SAME }}</p>
       </VCard>
@@ -23,7 +23,7 @@
       <h2 class="text-h5 font-weight-bold mb-4">Legal y fiscal: dos organismos, dos efectos</h2>
       <VRow>
         <VCol v-for="k in RESIDENCY_KINDS" :key="k.id" cols="12" md="6">
-          <VCard variant="flat" class="kind-card pa-5 h-100 d-flex flex-column">
+          <VCard variant="flat" class="cu-panel pa-5 h-100 d-flex flex-column">
             <div class="d-flex align-start mb-2">
               <VIcon :icon="k.icon" color="primary" class="mr-3 mt-1" />
               <div>
@@ -50,7 +50,7 @@
     <!-- Means of living -->
     <section class="mb-12">
       <h2 class="text-h5 font-weight-bold mb-2">«¿Cuánto ingreso me piden?»</h2>
-      <VCard variant="flat" class="highlight-card pa-5 pa-md-6">
+      <VCard variant="flat" class="highlight-card cu-panel pa-5 pa-md-6">
         <p class="text-h6 font-weight-bold mb-2">No hay una cifra.</p>
         <p class="mb-0">{{ MEANS_OF_LIVING_RULE }}</p>
       </VCard>
@@ -69,7 +69,7 @@
       </p>
       <VRow>
         <VCol v-for="p in RESIDENCY_PATHS" :key="p.id" cols="12" md="4">
-          <VCard variant="flat" class="path-card pa-5 h-100 d-flex flex-column">
+          <VCard variant="flat" class="cu-panel pa-5 h-100 d-flex flex-column">
             <h3 class="text-subtitle-1 font-weight-bold mb-1">{{ p.label }}</h3>
             <p class="text-caption text-medium-emphasis mb-2">{{ p.who }}</p>
             <VChip v-if="p.duration" size="x-small" variant="tonal" color="info" class="mb-3">
@@ -102,7 +102,7 @@
         >.
       </p>
 
-      <VCard variant="flat" class="countries-card pa-5 mt-5">
+      <VCard variant="flat" class="cu-panel pa-5 mt-5">
         <div class="text-overline mb-2">Países de la vía MERCOSUR y asociados</div>
         <div class="d-flex flex-wrap ga-2">
           <VChip v-for="c in MERCOSUR_COUNTRIES" :key="c" size="small" variant="tonal">
@@ -117,7 +117,7 @@
       <h2 class="text-h5 font-weight-bold mb-4">Cuánto sale y dónde se hace</h2>
       <VRow>
         <VCol cols="12" md="5">
-          <VCard variant="flat" class="fee-card pa-5 h-100">
+          <VCard variant="flat" class="cu-panel pa-5 h-100">
             <div class="fee-n">{{ RESIDENCY_FEE_UI }} UI</div>
             <div class="fee-l mb-3">Residencia permanente</div>
             <p class="mb-0 text-medium-emphasis">
@@ -127,7 +127,7 @@
           </VCard>
         </VCol>
         <VCol cols="12" md="7">
-          <VCard variant="flat" class="where-card pa-5 h-100 d-flex flex-column justify-center">
+          <VCard variant="flat" class="cu-panel pa-5 h-100 d-flex flex-column justify-center">
             <div class="text-overline mb-2">Dónde</div>
             <p class="mb-0">{{ RESIDENCY_WHERE }}</p>
           </VCard>
@@ -286,36 +286,9 @@ useHead(() => ({
 .residency-page {
   max-width: 1180px;
 }
-.lead {
-  font-size: 1.075rem;
-  line-height: 1.65;
-  max-width: 72ch;
-  color: rgba(255, 255, 255, 0.82);
-}
-.v-theme--light .lead {
-  color: rgba(0, 0, 0, 0.76);
-}
-
-.myth-card,
-.kind-card,
-.path-card,
-.highlight-card,
-.fee-card,
-.where-card,
-.countries-card {
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.09);
-  border-radius: 12px;
-}
 .v-theme--light .myth-card,
-.v-theme--light .kind-card,
-.v-theme--light .path-card,
-.v-theme--light .highlight-card,
-.v-theme--light .fee-card,
-.v-theme--light .where-card,
-.v-theme--light .countries-card {
-  background: rgba(0, 0, 0, 0.02);
-  border-color: rgba(0, 0, 0, 0.1);
+.v-theme--light .highlight-card {
+  border-color: var(--cu-panel-line);
 }
 .myth-card {
   border-color: rgba(var(--v-theme-warning), 0.5);

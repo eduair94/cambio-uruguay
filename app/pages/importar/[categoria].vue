@@ -223,7 +223,7 @@
           </section>
 
           <!-- Calculadora, precargada con esta categoría -->
-          <VCard class="cta-calc my-8 pa-6" variant="flat">
+          <VCard class="cu-callout my-8 pa-6" variant="flat">
             <h2 class="text-h6 font-weight-bold mb-2">Calculá tu envío</h2>
             <p class="text-body-2 text-grey-lighten-1 mb-4 cta-text">
               La calculadora aplica el tratamiento de esta categoría y compara los dos regímenes
@@ -592,12 +592,6 @@ useHead({
 .source-note {
   color: rgba(var(--v-theme-on-surface), 0.6);
   font-weight: 400;
-}
-
-.cta-calc {
-  background: rgba(33, 150, 243, 0.1);
-  border: 1px solid rgba(33, 150, 243, 0.28);
-  border-radius: 12px;
 }
 
 /* El título de la pregunta se apretaba en varias líneas (line-height de Vuetify). */

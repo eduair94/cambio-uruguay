@@ -9,7 +9,7 @@
       <h1 class="text-h4 text-md-h3 font-weight-bold mb-4">
         Comprar un auto con deuda de patente o multas en Uruguay
       </h1>
-      <p class="lead mb-4">
+      <p class="cu-lead cu-ink-soft mb-4">
         El auto barato de Marketplace suele ser barato por una razón que no está en la foto. La
         deuda no pasa a ser tuya como obligación personal, pero hace algo peor: mientras exista, el
         vehículo no se puede transferir. Comprás un auto que vas a manejar con los papeles de otra
@@ -31,7 +31,7 @@
       <h2 class="text-h5 font-weight-bold mb-4">La respuesta corta</h2>
       <VRow>
         <VCol v-for="v in CAR_DEBT_VERDICTS" :key="v.claim" cols="12" md="6">
-          <VCard variant="flat" class="plain-card pa-5 h-100">
+          <VCard variant="flat" class="cu-panel pa-5 h-100">
             <h3 class="text-subtitle-1 font-weight-bold mb-2">{{ v.claim }}</h3>
             <p class="mb-3 text-medium-emphasis">{{ v.answer }}</p>
             <VChip size="x-small" variant="tonal" color="info">{{ v.norm }}</VChip>
@@ -102,7 +102,7 @@
         bastante más de lo que la gente supone que existe.
       </p>
 
-      <VCard variant="flat" class="highlight-card pa-5 pa-md-6 mb-5">
+      <VCard variant="flat" class="cu-panel highlight-card pa-5 pa-md-6 mb-5">
         <div class="text-overline mb-3">Qué cubre</div>
         <ul class="cardebt-covers mb-0">
           <li v-for="(item, i) in CERTIFICADO_COVERS" :key="i">{{ item }}</li>
@@ -111,7 +111,7 @@
 
       <VRow>
         <VCol v-for="f in CERTIFICADO_FACTS" :key="f.label" cols="12" md="6">
-          <VCard variant="flat" class="plain-card pa-5 h-100">
+          <VCard variant="flat" class="cu-panel pa-5 h-100">
             <h3 class="text-subtitle-1 font-weight-bold mb-1">{{ f.label }}</h3>
             <p class="mb-0 text-medium-emphasis">{{ f.detail }}</p>
           </VCard>
@@ -128,7 +128,7 @@
         patente vencida, que es la parte que nadie proyecta.
       </p>
 
-      <VCard variant="flat" class="calc-card pa-5 pa-md-6 mb-5">
+      <VCard variant="flat" class="cu-panel pa-5 pa-md-6 mb-5">
         <VRow dense>
           <VCol cols="12" sm="6" md="4">
             <VTextField
@@ -204,7 +204,7 @@
 
       <VRow class="mb-2">
         <VCol cols="12" md="7">
-          <VCard variant="flat" class="plain-card pa-0">
+          <VCard variant="flat" class="cu-panel pa-0">
             <VTable class="cu-mobile-cards" density="comfortable">
               <thead>
                 <tr>
@@ -267,7 +267,7 @@
         </VCol>
 
         <VCol cols="12" md="5">
-          <VCard variant="flat" class="highlight-card pa-5 pa-md-6 h-100">
+          <VCard variant="flat" class="cu-panel highlight-card pa-5 pa-md-6 h-100">
             <div class="text-overline mb-1">Costo real del auto</div>
             <p class="cardebt-big mb-2">{{ money(result.costoReal) }}</p>
             <p class="mb-4 text-medium-emphasis">
@@ -337,7 +337,11 @@
         No hay un único castigo: hay una escalera, y cada escalón se activa solo. El salto que casi
         nadie ve venir es el tercero.
       </p>
-      <div v-for="(stage, i) in CAR_DEBT_STAGES" :key="stage.title" class="cardebt-stage mb-3">
+      <div
+        v-for="(stage, i) in CAR_DEBT_STAGES"
+        :key="stage.title"
+        class="cu-panel cardebt-stage mb-3"
+      >
         <div class="d-flex align-start">
           <div class="cardebt-stage-num">{{ i + 1 }}</div>
           <div class="flex-grow-1">
@@ -351,7 +355,7 @@
         </div>
       </div>
 
-      <VCard variant="flat" class="warn-card pa-5 pa-md-6 mt-5">
+      <VCard variant="flat" class="cu-panel warn-card pa-5 pa-md-6 mt-5">
         <div class="d-flex align-start">
           <VIcon icon="mdi-alert-outline" color="warning" class="mr-3 mt-1" />
           <div>
@@ -396,7 +400,7 @@
         Seis creencias que circulan en cada hilo sobre esto, con la norma que las confirma o las
         desarma.
       </p>
-      <div v-for="m in CAR_DEBT_MYTHS" :key="m.myth" class="cardebt-myth mb-3">
+      <div v-for="m in CAR_DEBT_MYTHS" :key="m.myth" class="cu-panel cardebt-myth mb-3">
         <div class="d-flex align-start flex-wrap ga-2 mb-2">
           <VChip size="x-small" variant="flat" :color="verdictColor(m.verdict)">
             {{ verdictLabel(m.verdict) }}
@@ -411,7 +415,7 @@
     <!-- 8. Por qué se paga -->
     <section class="mb-12">
       <h2 class="text-h5 font-weight-bold mb-3">Y de paso: por qué se paga patente</h2>
-      <VCard variant="flat" class="plain-card pa-5 pa-md-6">
+      <VCard variant="flat" class="cu-panel pa-5 pa-md-6">
         <p class="mb-0 cardebt-prose">{{ PATENTE_WHY }}</p>
       </VCard>
     </section>
@@ -627,39 +631,9 @@ useHead(() => ({
   max-width: 1180px;
 }
 
-.lead {
-  font-size: 1.075rem;
-  line-height: 1.65;
-  max-width: 72ch;
-  color: rgba(255, 255, 255, 0.82);
-}
-.v-theme--light .lead {
-  color: rgba(0, 0, 0, 0.76);
-}
-
 .cardebt-prose {
   max-width: 74ch;
   line-height: 1.65;
-}
-
-.plain-card,
-.highlight-card,
-.warn-card,
-.calc-card,
-.cardebt-stage,
-.cardebt-myth {
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.09);
-  border-radius: 12px;
-}
-.v-theme--light .plain-card,
-.v-theme--light .highlight-card,
-.v-theme--light .warn-card,
-.v-theme--light .calc-card,
-.v-theme--light .cardebt-stage,
-.v-theme--light .cardebt-myth {
-  background: rgba(0, 0, 0, 0.02);
-  border-color: rgba(0, 0, 0, 0.1);
 }
 
 .highlight-card {
@@ -667,6 +641,11 @@ useHead(() => ({
 }
 .warn-card {
   border-color: rgba(var(--v-theme-warning), 0.5);
+}
+/* In the light theme these cards keep the quiet panel border. */
+.v-theme--light .highlight-card,
+.v-theme--light .warn-card {
+  border-color: var(--cu-panel-line);
 }
 
 .cardebt-stage,

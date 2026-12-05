@@ -71,7 +71,7 @@
       <p class="text-caption text-grey-darken-1 text-center mt-6">{{ t('noticias.disclaimer') }}</p>
 
       <!-- CTA back to comparator (internal link for SEO + conversion) -->
-      <VCard class="cta-news my-8 pa-6 text-center" variant="flat">
+      <VCard class="cu-callout my-8 pa-6 text-center" variant="flat">
         <h2 class="text-h6 font-weight-bold mb-2 text-white">{{ t('noticias.ctaTitle') }}</h2>
         <p class="text-body-2 text-grey-lighten-1 mb-4">{{ t('noticias.ctaText') }}</p>
         <VBtn :to="localePath('/')" color="primary" variant="elevated">
@@ -248,13 +248,6 @@ useHead(() => ({
 .news-intro {
   max-width: 720px;
   line-height: 1.7;
-}
-
-/* Readable CTA on dark theme (avoid Vuetify outlined `color` tinting the text) */
-.cta-news {
-  background: rgba(33, 150, 243, 0.1);
-  border: 1px solid rgba(33, 150, 243, 0.28);
-  border-radius: 12px;
 }
 
 .ai-pulse {

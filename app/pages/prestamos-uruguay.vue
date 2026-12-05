@@ -718,6 +718,13 @@ useHead(() => ({
 </script>
 
 <style scoped>
+.prestamos-card,
+.prestamos-section {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 12px;
+}
+
 .bg-gradient-prestamos {
   background: linear-gradient(135deg, #7c3aed 0%, #2563eb 100%);
 }
@@ -742,13 +749,6 @@ useHead(() => ({
 .cta-btn :deep(.v-btn__content) {
   white-space: normal;
   padding-block: 8px;
-}
-
-.prestamos-card,
-.prestamos-section {
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 12px;
 }
 
 .prestamos-table :deep(td),

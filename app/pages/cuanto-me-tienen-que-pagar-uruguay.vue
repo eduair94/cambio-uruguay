@@ -5,13 +5,13 @@
       <h1 class="text-h4 text-md-h3 font-weight-bold mb-4">
         ¿Cuánto me tienen que pagar como mínimo?
       </h1>
-      <p class="lead mb-6">
+      <p class="cu-lead cu-ink-soft mb-6">
         «¿Cuánto se gana?» no tiene respuesta oficial: los números de los hilos de salarios son
         autorreportes, útiles como referencia pero sin valor legal. La que sí tiene respuesta es
         <strong>cuánto te tienen que pagar como mínimo</strong>, y no es el Salario Mínimo Nacional.
       </p>
 
-      <VCard class="myth-card pa-5 pa-md-6" variant="flat">
+      <VCard class="myth-card cu-panel pa-5 pa-md-6" variant="flat">
         <div class="text-overline mb-2">La confusión que sale cara</div>
         <p class="mb-0">{{ WAGE_SMN_IS_NOT_YOUR_MINIMUM }}</p>
       </VCard>
@@ -26,7 +26,7 @@
       </p>
       <VRow>
         <VCol v-for="l in WAGE_LAYERS" :key="l.n" cols="12" md="4">
-          <VCard variant="flat" class="layer-card pa-5 h-100">
+          <VCard variant="flat" class="cu-panel pa-5 h-100">
             <div class="layer-n">{{ l.n }}</div>
             <h3 class="text-subtitle-1 font-weight-bold mb-1">{{ l.label }}</h3>
             <p class="mb-0 text-medium-emphasis">{{ l.detail }}</p>
@@ -70,7 +70,7 @@
         servicios profesionales están del 11 en adelante. No son todos los Consejos de Salarios del
         país: hay otros ámbitos —rural, doméstico, sector público— con su propia negociación.
       </p>
-      <VCard variant="flat" class="results-card pa-0">
+      <VCard variant="flat" class="cu-panel pa-0">
         <VTable class="cu-mobile-cards" density="comfortable">
           <tbody>
             <tr v-for="g in WAGE_INDUSTRY_GROUPS" :key="g.n">
@@ -89,7 +89,7 @@
         Es habitual que alguien cobre el mínimo correcto y no esté cobrando una prima que su
         convenio le da.
       </p>
-      <VCard variant="flat" class="beyond-card pa-5">
+      <VCard variant="flat" class="cu-panel pa-5">
         <ul class="mb-0 pl-4">
           <li v-for="(b, i) in WAGE_BEYOND_MINIMUM" :key="i" class="mb-2">{{ b }}</li>
         </ul>
@@ -246,33 +246,11 @@ useHead(() => ({
 .wage-page {
   max-width: 1180px;
 }
-.lead {
-  font-size: 1.075rem;
-  line-height: 1.65;
-  max-width: 72ch;
-  color: rgba(255, 255, 255, 0.82);
-}
-.v-theme--light .lead {
-  color: rgba(0, 0, 0, 0.76);
-}
-
-.myth-card,
-.layer-card,
-.results-card,
-.beyond-card {
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.09);
-  border-radius: 12px;
-}
-.v-theme--light .myth-card,
-.v-theme--light .layer-card,
-.v-theme--light .results-card,
-.v-theme--light .beyond-card {
-  background: rgba(0, 0, 0, 0.02);
-  border-color: rgba(0, 0, 0, 0.1);
-}
 .myth-card {
   border-color: rgba(var(--v-theme-warning), 0.5);
+}
+.v-theme--light .myth-card {
+  border-color: var(--cu-panel-line);
 }
 
 .layer-n {

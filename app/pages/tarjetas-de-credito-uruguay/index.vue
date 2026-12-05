@@ -323,7 +323,7 @@
     </RedditSentimentSection>
 
     <!-- Transversal benefits -->
-    <VCard variant="flat" class="tarjetas-section mt-6 pa-5 pa-sm-6">
+    <VCard variant="flat" class="cu-panel mt-6 pa-5 pa-sm-6">
       <h2 class="text-h6 font-weight-bold mb-3 tarjetas-section-title">
         <VIcon start size="small" color="primary">mdi-shield-star-outline</VIcon>
         Beneficios que no dependen de la tarjeta
@@ -362,7 +362,7 @@
 
     <!-- What the 22/9/2026 re-verification changed, issuer by issuer, each with the document
          that says so. Answers "¿esto está actualizado?" without opening 23 fichas. -->
-    <VCard variant="flat" class="tarjetas-section mt-4 pa-5 pa-sm-6">
+    <VCard variant="flat" class="cu-panel mt-4 pa-5 pa-sm-6">
       <h2 class="text-subtitle-1 font-weight-bold mb-2 tarjetas-section-title">
         <VIcon start size="small" color="primary">mdi-update</VIcon>
         Qué cambió en la reverificación del {{ reviewedLabel }}
@@ -386,7 +386,7 @@
     </VCard>
 
     <!-- Dated macro facts that cut across every card, so no single ficha owns them -->
-    <VCard variant="flat" class="tarjetas-section mt-4 pa-5 pa-sm-6">
+    <VCard variant="flat" class="cu-panel mt-4 pa-5 pa-sm-6">
       <h2 class="text-subtitle-1 font-weight-bold mb-3 tarjetas-section-title">
         <VIcon start size="small" color="primary">mdi-calendar-alert</VIcon>
         Beneficios que no dependen del emisor
@@ -430,7 +430,7 @@
     />
 
     <!-- Sources -->
-    <VCard variant="flat" class="tarjetas-section mt-4 pa-5">
+    <VCard variant="flat" class="cu-panel mt-4 pa-5">
       <h2 class="text-subtitle-2 font-weight-bold mb-2">
         <VIcon start size="small" color="primary">mdi-link-variant</VIcon>
         Fuentes
@@ -447,7 +447,7 @@
       <VCol cols="12" md="4">
         <VCard
           :to="localePath('/descuentos-con-tarjeta-uruguay')"
-          class="cross-link pa-4 h-100"
+          class="cu-panel cross-link pa-4 h-100"
           hover
           variant="flat"
         >
@@ -461,7 +461,7 @@
       <VCol cols="12" md="4">
         <VCard
           :to="localePath('/pagar-cuentas-con-tarjeta')"
-          class="cross-link pa-4 h-100"
+          class="cu-panel cross-link pa-4 h-100"
           hover
           variant="flat"
         >
@@ -475,7 +475,7 @@
       <VCol cols="12" md="4">
         <VCard
           :to="localePath('/salud-financiera')"
-          class="cross-link pa-4 h-100"
+          class="cu-panel cross-link pa-4 h-100"
           hover
           variant="flat"
         >
@@ -998,17 +998,6 @@ useHead(() => ({
   color: #ef4444;
 }
 
-.tarjetas-section,
-.cross-link {
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 12px;
-}
-.v-theme--light .tarjetas-section,
-.v-theme--light .cross-link {
-  background: rgba(0, 0, 0, 0.02);
-  border-color: rgba(0, 0, 0, 0.08);
-}
 .cross-link {
   text-decoration: none;
   transition: transform 0.2s ease;

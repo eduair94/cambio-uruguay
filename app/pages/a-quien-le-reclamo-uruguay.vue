@@ -3,13 +3,13 @@
     <header class="mb-10">
       <VChip color="primary" variant="flat" size="small" class="mb-4">RECLAMOS</VChip>
       <h1 class="text-h4 text-md-h3 font-weight-bold mb-4">¿A quién le reclamo?</h1>
-      <p class="lead mb-6">
+      <p class="cu-lead cu-ink-soft mb-6">
         Defensa del Consumidor no es competente para todo. Si tu problema es con la luz, el agua, el
         celular, un banco o el trabajo, hay un organismo específico — y presentarlo en el lugar
         equivocado no te redirige: te hace perder meses.
       </p>
 
-      <VCard class="warn-card pa-5 pa-md-6" variant="flat">
+      <VCard class="cu-panel warn-card pa-5 pa-md-6" variant="flat">
         <div class="d-flex align-start">
           <VIcon icon="mdi-numeric-1-circle-outline" color="warning" class="mr-3 mt-1" />
           <div>
@@ -30,7 +30,7 @@
         <VCol v-for="b in ROUTING_BODIES" :key="b.id" cols="12" md="6">
           <VCard
             variant="flat"
-            class="body-card pa-5 h-100 d-flex flex-column"
+            class="cu-panel body-card pa-5 h-100 d-flex flex-column"
             :class="{ 'is-default': b.id === 'dnc' }"
           >
             <div class="d-flex align-start mb-2">
@@ -87,7 +87,7 @@
       <p class="text-medium-emphasis mb-4" style="max-width: 72ch">
         Es el detalle que hace perder la instancia: uno cuenta días hábiles y el otro días corridos.
       </p>
-      <VCard variant="flat" class="results-card pa-0">
+      <VCard variant="flat" class="cu-panel pa-0">
         <VTable class="cu-mobile-cards" density="comfortable">
           <thead>
             <tr>
@@ -114,7 +114,7 @@
       <p class="text-medium-emphasis mb-4" style="max-width: 72ch">
         Vale la pena saberlo antes de poner la expectativa ahí. El BCU lo dice expresamente.
       </p>
-      <VCard variant="flat" class="cannot-card pa-5">
+      <VCard variant="flat" class="cu-panel cannot-card pa-5">
         <ul class="mb-3 pl-4">
           <li v-for="(c, i) in BCU_CANNOT" :key="i" class="mb-2">{{ c }}</li>
         </ul>
@@ -273,30 +273,10 @@ useHead(() => ({
 .routing-page {
   max-width: 1180px;
 }
-.lead {
-  font-size: 1.075rem;
-  line-height: 1.65;
-  max-width: 72ch;
-  color: rgba(255, 255, 255, 0.82);
-}
-.v-theme--light .lead {
-  color: rgba(0, 0, 0, 0.76);
-}
-
-.warn-card,
-.body-card,
-.results-card,
-.cannot-card {
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.09);
-  border-radius: 12px;
-}
+/* El tema claro conserva la línea neutra en estas dos (la regla de tema le ganaba al color). */
 .v-theme--light .warn-card,
-.v-theme--light .body-card,
-.v-theme--light .results-card,
 .v-theme--light .cannot-card {
-  background: rgba(0, 0, 0, 0.02);
-  border-color: rgba(0, 0, 0, 0.1);
+  border-color: var(--cu-panel-line);
 }
 .warn-card {
   border-color: rgba(var(--v-theme-warning), 0.5);

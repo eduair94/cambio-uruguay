@@ -5,7 +5,7 @@
       <h1 class="text-h4 text-md-h3 font-weight-bold mb-4">
         ¿Cuánto IVA te descuentan por pagar con tarjeta en Uruguay?
       </h1>
-      <p class="lead mb-6">
+      <p class="cu-lead mt-0 mb-6">
         Hay <strong>dos rebajas distintas</strong> y no son intercambiables. En un comercio común
         son <strong>dos puntos</strong> de IVA y sólo con
         <strong>débito o dinero electrónico</strong>: sobre la tasa básica del
@@ -405,12 +405,6 @@ useHead(() => ({
 
 /* Vuetify 4 no cero los márgenes de los bloques de texto, y un <p> que sigue a un hermano se come
    cualquier separación menor a 1em: por eso cada uno declara el suyo. Ver app/AGENTS.md. */
-.lead {
-  font-size: 1.075rem;
-  line-height: 1.65;
-  max-width: 72ch;
-  margin-top: 0;
-}
 .section-intro,
 .formula-note,
 .sources-note,

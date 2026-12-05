@@ -13,7 +13,7 @@
       <h1 class="text-h4 text-md-h3 font-weight-bold mb-4">
         ¿Cuándo prescribe una deuda con un banco, una tarjeta o una financiera?
       </h1>
-      <p class="lead mb-6">
+      <p class="cu-lead cu-ink-soft mb-6">
         No hay un plazo único. Hay <strong>dos relojes sobre la misma deuda</strong> —el derecho a
         ejecutarte se cae a los {{ EXECUTIVE_TERM.months / 12 }} años y la acción personal a los
         {{ ORDINARY_TERM.months / 12 }}— y, encima, el documento que firmaste puede tener uno más
@@ -21,7 +21,7 @@
       </p>
 
       <!-- Lo primero, porque invierte la conclusión de todo lo demás -->
-      <VCard class="warn-card pa-5 pa-md-6" variant="flat">
+      <VCard class="cu-panel warn-card pa-5 pa-md-6" variant="flat">
         <div class="d-flex align-start">
           <VIcon icon="mdi-alert-outline" color="warning" class="mr-3 mt-1" />
           <div>
@@ -81,7 +81,7 @@
       <h2 class="text-h5 font-weight-bold mb-2">Por qué son dos plazos y no uno</h2>
       <VRow>
         <VCol cols="12" md="6">
-          <VCard variant="flat" class="term-card pa-5 h-100">
+          <VCard variant="flat" class="cu-panel term-card pa-5 h-100">
             <div class="term-n">{{ EXECUTIVE_TERM.term }}</div>
             <div class="term-h">Para ejecutarte</div>
             <p class="mb-3">{{ EXECUTIVE_TERM.what }}</p>
@@ -89,7 +89,7 @@
           </VCard>
         </VCol>
         <VCol cols="12" md="6">
-          <VCard variant="flat" class="term-card is-long pa-5 h-100">
+          <VCard variant="flat" class="cu-panel term-card is-long pa-5 h-100">
             <div class="term-n">{{ ORDINARY_TERM.term }}</div>
             <div class="term-h">Para demandarte</div>
             <p class="mb-3">{{ ORDINARY_TERM.what }}</p>
@@ -115,7 +115,7 @@
       </p>
       <VRow>
         <VCol v-for="c in INTERRUPTION_CAUSES" :key="c.article" cols="12" md="6">
-          <VCard variant="flat" class="regime-card pa-5 h-100">
+          <VCard variant="flat" class="cu-panel pa-5 h-100">
             <h3 class="text-subtitle-1 font-weight-bold mb-2">{{ c.label }}</h3>
             <p class="mb-3 text-medium-emphasis">{{ c.detail }}</p>
             <a :href="c.url" target="_blank" rel="noopener noreferrer" class="text-body-2">{{
@@ -129,7 +129,7 @@
     <!-- Dated law: why an undated summary is worthless here -->
     <section class="mb-12">
       <h2 class="text-h5 font-weight-bold mb-2">Estos artículos se reescribieron en 2020</h2>
-      <VCard variant="flat" class="trap-card pa-5 pa-md-6">
+      <VCard variant="flat" class="cu-panel trap-card pa-5 pa-md-6">
         <p class="mb-3">{{ REWRITTEN_IN_2020 }}</p>
         <a class="text-body-2" :href="REWRITE_SOURCE" target="_blank" rel="noopener noreferrer">
           Ver el artículo 463 de la Ley 19.889 en impo.com.uy
@@ -140,7 +140,7 @@
     <!-- Prescription is not the Clearing -->
     <section class="mb-12">
       <h2 class="text-h5 font-weight-bold mb-2">Prescribir no es salir del Clearing</h2>
-      <VCard variant="flat" class="regime-card pa-5 pa-md-6">
+      <VCard variant="flat" class="cu-panel pa-5 pa-md-6">
         <p class="mb-3">
           Son dos relojes distintos y no se arrastran. La prescripción es el plazo para reclamar en
           juicio; la permanencia en un registro de incumplimientos tiene su propia norma y su propio
@@ -314,30 +314,10 @@ useHead(() => ({
 .pdp-page {
   max-width: 1180px;
 }
-.lead {
-  font-size: 1.075rem;
-  line-height: 1.65;
-  max-width: 72ch;
-  color: rgba(255, 255, 255, 0.82);
-}
-.v-theme--light .lead {
-  color: rgba(0, 0, 0, 0.76);
-}
-
-.warn-card,
-.regime-card,
-.term-card,
-.trap-card {
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.09);
-  border-radius: 12px;
-}
+/* El tema claro conserva la línea neutra en estas dos (la regla de tema le ganaba al color). */
 .v-theme--light .warn-card,
-.v-theme--light .regime-card,
-.v-theme--light .term-card,
 .v-theme--light .trap-card {
-  background: rgba(0, 0, 0, 0.02);
-  border-color: rgba(0, 0, 0, 0.1);
+  border-color: var(--cu-panel-line);
 }
 .warn-card {
   border-color: rgba(var(--v-theme-warning), 0.5);

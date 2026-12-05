@@ -15,7 +15,7 @@
     <div class="review__column">
       <template v-if="sent">
         <h1 ref="thanksHeading" tabindex="-1" class="review__title">Gracias, ya llegó.</h1>
-        <p class="review__lead">
+        <p class="review__lead cu-lead">
           Leemos cada respuesta y probamos lo que nos contás. Si dejaste tu correo y nos diste
           permiso, puede que te escribamos para preguntarte algo más.
         </p>
@@ -28,7 +28,7 @@
 
       <template v-else>
         <h1 class="review__title">Contanos en detalle qué cambiarías</h1>
-        <p class="review__lead">
+        <p class="review__lead cu-lead">
           Cada respuesta concreta se vuelve un cambio que podemos probar: qué filtro sobra, cómo lo
           harías vos, los pasos para repetir una falla o qué parte cuesta leer. Lleva de 3 a 5
           minutos. Todo es opcional, pero contanos al menos una cosa además de «Dónde»: una
@@ -171,7 +171,7 @@
             name="website"
             tabindex="-1"
             autocomplete="off"
-            class="review__trap"
+            class="cu-honeypot"
             aria-hidden="true"
           />
 
@@ -434,9 +434,6 @@ async function submit() {
 }
 .review__lead {
   margin-top: 16px;
-  max-width: 72ch;
-  font-size: 1.075rem;
-  line-height: 1.65;
   color: rgba(var(--v-theme-on-surface), 0.76);
 }
 .review__form {
@@ -491,12 +488,5 @@ async function submit() {
 .review__count {
   font-size: 0.875rem;
   color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
-}
-.review__trap {
-  position: absolute;
-  left: -9999px;
-  width: 1px;
-  height: 1px;
-  opacity: 0;
 }
 </style>

@@ -407,8 +407,9 @@ button:focus-visible,
 /* Shared CTA slabs (`.cta-*` translucent-primary cards copied across ~15 pages)
    were authored white-on-dark. In light mode the card tint goes pale, so flip
    the heading to ink. Excludes the home `.cta-section`, a colored gradient slab
-   whose white heading is correct in both themes. */
-.v-theme--light [class*='cta-']:not(.cta-section) .text-white {
+   whose white heading is correct in both themes. `.cu-callout` is the primitive those
+   slabs became (primitives.css): same flip, so a slab no longer needs a `cta-*` name. */
+.v-theme--light :is([class*='cta-']:not(.cta-section), .cu-callout) .text-white {
   color: rgba(0, 0, 0, 0.87) !important;
 }
 

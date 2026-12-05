@@ -21,7 +21,7 @@
 
     <header class="compare-header">
       <h1 class="text-h4 font-weight-bold">Comparar autos usados</h1>
-      <p class="lead">
+      <p class="cu-lead mb-0">
         Dos o tres modelos lado a lado con los avisos de hoy: qué se pide por cada año, a qué año
         llegás con tu plata, cuánto cuesta tenerlo y en qué gana cada uno.
         <template v-if="data">
@@ -632,13 +632,6 @@ useHead({
 .compare-header h1 {
   margin-bottom: 8px;
 }
-.lead {
-  font-size: 1.075rem;
-  line-height: 1.65;
-  margin-bottom: 0;
-  max-width: 72ch;
-}
-
 .bench {
   display: flex;
   flex-direction: column;

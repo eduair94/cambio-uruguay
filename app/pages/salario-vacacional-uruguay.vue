@@ -5,7 +5,7 @@
       <h1 class="text-h4 text-md-h3 font-weight-bold mb-4">
         Salario vacacional en Uruguay: cuándo se cobra y cuánto es
       </h1>
-      <p class="lead mb-6">
+      <p class="cu-lead mt-0 mb-6">
         El salario vacacional —su nombre legal es
         <strong>suma para el mejor goce de la licencia</strong>— se paga
         <strong>antes de que empiece la licencia</strong> y en proporción a los días que te vas a
@@ -602,12 +602,6 @@ useHead(() => ({
 
 /* Vuetify 4 no cero los márgenes de los bloques de texto, y un <p> que sigue a un hermano se come
    cualquier separación menor a 1em: por eso cada uno declara el suyo. Ver app/AGENTS.md. */
-.lead {
-  font-size: 1.075rem;
-  line-height: 1.65;
-  max-width: 72ch;
-  margin-top: 0;
-}
 .lead-link {
   color: var(--cu-primary-ink);
   font-weight: 600;

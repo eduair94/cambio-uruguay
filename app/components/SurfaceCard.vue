@@ -34,7 +34,7 @@ withDefaults(
 <template>
   <VCard
     variant="flat"
-    class="surface-card"
+    class="cu-panel surface-card"
     :class="[
       `surface-card--${padding}`,
       { 'surface-card--accent': accent, 'h-100 d-flex flex-column': stretch },
@@ -49,15 +49,12 @@ withDefaults(
 
 <style scoped>
 .surface-card {
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.09);
-  border-radius: 12px;
   /* Cualquier item de grilla que pueda contener un título largo o una URL. */
   min-width: 0;
 }
-.v-theme--light .surface-card {
-  background: rgba(0, 0, 0, 0.02);
-  border-color: rgba(0, 0, 0, 0.1);
+/* El tema claro conserva la línea neutra (la regla de tema le ganaba al acento). */
+.v-theme--light .surface-card--accent {
+  border-color: var(--cu-panel-line);
 }
 .surface-card--accent {
   border-color: rgba(var(--v-theme-primary), 0.45);

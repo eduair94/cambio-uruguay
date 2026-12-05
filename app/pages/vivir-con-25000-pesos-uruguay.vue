@@ -5,7 +5,7 @@
       <h1 class="text-h4 text-md-h3 font-weight-bold mb-4">
         ¿Se puede vivir con 25.000 o 30.000 pesos por 9 horas?
       </h1>
-      <p class="lead mb-6">
+      <p class="cu-lead cu-ink-soft mb-6">
         La pregunta se hace todo el tiempo y casi siempre se contesta con anécdotas. Acá va con
         números: qué dice el decreto del mínimo, qué dice la ley de la jornada, qué encontramos
         cuando nos pusimos a leer los avisos uno por uno, y —porque quedarse en «no se puede» no le
@@ -14,7 +14,7 @@
 
       <VRow class="mb-2">
         <VCol v-for="a in RESPUESTA_CORTA" :key="a.titulo" cols="12" md="4">
-          <VCard variant="flat" class="answer-card pa-5 h-100">
+          <VCard variant="flat" class="cu-panel pa-5 h-100">
             <div class="text-overline mb-2">{{ a.kicker }}</div>
             <p class="answer-title font-weight-bold mb-2">{{ a.titulo }}</p>
             <p class="mb-0 text-medium-emphasis">{{ a.detalle }}</p>
@@ -38,7 +38,7 @@
         del medio, que casi nunca está escrito. Poné lo que te dijeron y mirá qué sale.
       </p>
 
-      <VCard variant="flat" class="calc-card pa-5 pa-md-6">
+      <VCard variant="flat" class="cu-panel pa-5 pa-md-6">
         <VRow>
           <VCol cols="6" md="3">
             <VSelect
@@ -141,7 +141,7 @@
 
       <VRow>
         <VCol cols="12" md="6">
-          <VCard variant="flat" class="split-card ok pa-5 h-100">
+          <VCard variant="flat" class="cu-panel split-card ok pa-5 h-100">
             <div class="text-overline mb-2">Corte de 1 hora — jornada discontinua</div>
             <p class="split-lead font-weight-bold mb-3">9 horas de ventana = 8 trabajadas</p>
             <p class="mb-3">
@@ -155,7 +155,7 @@
           </VCard>
         </VCol>
         <VCol cols="12" md="6">
-          <VCard variant="flat" class="split-card warn pa-5 h-100">
+          <VCard variant="flat" class="cu-panel split-card warn pa-5 h-100">
             <div class="text-overline mb-2">Corte de 30 minutos — jornada continua</div>
             <p class="split-lead font-weight-bold mb-3">
               9 horas de ventana = 8 y media trabajadas
@@ -172,7 +172,7 @@
         </VCol>
       </VRow>
 
-      <VCard variant="flat" class="trap-card pa-5 pa-md-6 mt-5">
+      <VCard variant="flat" class="cu-panel trap-card pa-5 pa-md-6 mt-5">
         <div class="text-overline mb-2">El error que sale caro</div>
         <p class="mb-3">
           «Estoy en 42,5 horas semanales, el tope del comercio son 44, entonces no hay hora extra.»
@@ -201,14 +201,14 @@
 
       <VRow class="mb-4">
         <VCol v-for="s in censusStats" :key="s.label" cols="6" md="3">
-          <VCard variant="flat" class="stat-card pa-4 h-100">
+          <VCard variant="flat" class="cu-panel pa-4 h-100">
             <div class="stat-value">{{ s.value }}</div>
             <div class="stat-label">{{ s.label }}</div>
           </VCard>
         </VCol>
       </VRow>
 
-      <VCard variant="flat" class="finding-card pa-5 pa-md-6 mb-5">
+      <VCard variant="flat" class="cu-panel finding-card pa-5 pa-md-6 mb-5">
         <div class="text-overline mb-2">El hallazgo</div>
         <p class="finding-lead font-weight-bold mb-3">
           La ventana de nueve horas es la más declarada de todas. Más frecuente que la de ocho.
@@ -227,7 +227,7 @@
         </p>
       </VCard>
 
-      <VCard variant="flat" class="sentinel-card pa-5 pa-md-6">
+      <VCard variant="flat" class="cu-panel pa-5 pa-md-6">
         <div class="text-overline mb-2">Por qué la mediana de los avisos engaña</div>
         <p class="mb-3">
           {{ BOARD_CENSUS.conSalarioMensual }} de los {{ BOARD_CENSUS.avisos }} avisos traían un
@@ -259,7 +259,7 @@
         lectura automática de un aviso es una acusación que no corresponde hacer desde acá.
       </p>
 
-      <VCard variant="flat" class="results-card pa-0">
+      <VCard variant="flat" class="cu-panel pa-0">
         <!-- Dos columnas de prosa: a 640 px medía 578 px en 567. Tarjetas hasta 960 px. -->
         <VTable class="cu-mobile-cards cu-stack-md cu-roomy" density="comfortable">
           <thead>
@@ -322,7 +322,7 @@
         de aportes que usa la calculadora de sueldo líquido del sitio.
       </p>
 
-      <VCard variant="flat" class="math-card pa-5 pa-md-6 mb-5 on-dark">
+      <VCard variant="flat" class="cu-panel math-card pa-5 pa-md-6 mb-5 on-dark">
         <div class="text-overline mb-3">La cuenta, paso a paso</div>
         <ul class="math-list mb-4">
           <li v-for="(l, i) in cuentaMinima" :key="i">
@@ -339,7 +339,7 @@
 
       <VRow>
         <VCol v-for="m in MECANISMOS" :key="m.titulo" cols="12" md="6">
-          <VCard variant="flat" class="mech-card pa-5 h-100">
+          <VCard variant="flat" class="cu-panel pa-5 h-100">
             <h3 class="text-subtitle-1 font-weight-bold mb-2">{{ m.titulo }}</h3>
             <p class="mb-0 text-medium-emphasis">{{ m.detalle }}</p>
           </VCard>
@@ -360,7 +360,7 @@
         <strong>{{ uyu(vida.liquido) }}</strong> líquidos por sueldo.
       </p>
 
-      <VCard variant="flat" class="results-card pa-0 mb-4">
+      <VCard variant="flat" class="cu-panel pa-0 mb-4">
         <VTable class="cu-mobile-cards cu-stack-md cu-roomy arreglos-table" density="comfortable">
           <thead>
             <tr>
@@ -408,7 +408,7 @@
       </VCard>
 
       <!-- Lo que era idéntico en las ocho filas sale de la tabla y se dice una vez. -->
-      <VCard variant="flat" class="fijos-card pa-5 pa-md-6 mb-4">
+      <VCard variant="flat" class="cu-panel pa-5 pa-md-6 mb-4">
         <div class="text-overline mb-3">Lo mismo en todas las filas</div>
         <ul class="fijos-list mb-3">
           <li v-for="f in fijosComunes" :key="f.label">
@@ -426,7 +426,7 @@
 
       <VRow class="mb-2">
         <VCol cols="12" md="6">
-          <VCard variant="flat" class="mech-card pa-5 h-100">
+          <VCard variant="flat" class="cu-panel pa-5 h-100">
             <div class="text-overline mb-2">Lo que la tabla contesta</div>
             <p class="mb-3">{{ lecturaArreglos }}</p>
             <p class="mb-0 text-medium-emphasis">
@@ -437,7 +437,7 @@
           </VCard>
         </VCol>
         <VCol cols="12" md="6">
-          <VCard variant="flat" class="mech-card pa-5 h-100">
+          <VCard variant="flat" class="cu-panel pa-5 h-100">
             <div class="text-overline mb-2">La línea del INE, arreglo por arreglo</div>
             <ul class="linea-list mb-0">
               <li v-for="a in arreglos" :key="a.arreglo.id">
@@ -451,7 +451,7 @@
         </VCol>
       </VRow>
 
-      <VCard variant="flat" class="sentinel-card pa-5 pa-md-6 mb-4">
+      <VCard variant="flat" class="cu-panel pa-5 pa-md-6 mb-4">
         <div class="text-overline mb-2">Cuánto sale una pieza: lo medimos</div>
         <p class="mb-3">
           El alquiler de una vivienda entera lo publica el INE; el de una pieza no lo publica nadie,
@@ -465,7 +465,7 @@
         </p>
         <VRow class="mb-1">
           <VCol v-for="s in roomStats" :key="s.label" cols="6" md="3">
-            <VCard variant="flat" class="stat-card pa-4 h-100">
+            <VCard variant="flat" class="cu-panel pa-4 h-100">
               <div class="stat-value">{{ s.value }}</div>
               <div class="stat-label">{{ s.label }}</div>
             </VCard>
@@ -544,7 +544,7 @@
         <NuxtLink :to="localePath('/subsidio-de-alquiler-uruguay')">subsidio de alquiler</NuxtLink>.
       </p>
 
-      <VCard variant="flat" class="calc-card pa-5 pa-md-6 mb-6">
+      <VCard variant="flat" class="cu-panel pa-5 pa-md-6 mb-6">
         <VRow density="compact">
           <VCol cols="6" md="3">
             <VSelect
@@ -632,7 +632,7 @@
 
       <VRow class="mb-2">
         <VCol cols="12" md="5">
-          <VCard variant="flat" class="math-card pa-5 pa-md-6 h-100 on-dark">
+          <VCard variant="flat" class="cu-panel math-card pa-5 pa-md-6 h-100 on-dark">
             <div class="text-overline mb-3">Por mes, además del sueldo</div>
             <p class="text-h4 font-weight-bold num mb-1">{{ uyu(plan.transferencias) }}</p>
             <p class="mb-4 text-medium-emphasis">
@@ -651,7 +651,7 @@
           </VCard>
         </VCol>
         <VCol cols="12" md="7">
-          <VCard variant="flat" class="mech-card pa-5 pa-md-6 h-100">
+          <VCard variant="flat" class="cu-panel pa-5 pa-md-6 h-100">
             <h3 class="text-subtitle-1 font-weight-bold mb-2">La misma resta, con los apoyos</h3>
             <p class="mb-3 text-medium-emphasis">{{ lecturaApoyos }}</p>
             <VAlert
@@ -732,7 +732,7 @@
       <h3 class="text-subtitle-1 font-weight-bold mb-3">Dónde se toca el timbre</h3>
       <VRow>
         <VCol v-for="p in PUERTAS" :key="p.organismo" cols="12" md="6">
-          <VCard variant="flat" class="mech-card pa-5 h-100">
+          <VCard variant="flat" class="cu-panel pa-5 h-100">
             <div class="d-flex align-center ga-2 mb-2">
               <h4 class="text-subtitle-2 font-weight-bold mb-0">{{ p.organismo }}</h4>
               <VBtn
@@ -1478,45 +1478,9 @@ useHead(() => ({
 .lowwage-page {
   max-width: 1180px;
 }
-.lead {
-  font-size: 1.075rem;
-  line-height: 1.65;
-  max-width: 72ch;
-  color: rgba(255, 255, 255, 0.82);
-}
-.v-theme--light .lead {
-  color: rgba(0, 0, 0, 0.76);
-}
 .section-intro {
   max-width: 72ch;
   margin-top: 0;
-}
-
-.answer-card,
-.calc-card,
-.split-card,
-.trap-card,
-.stat-card,
-.finding-card,
-.sentinel-card,
-.results-card,
-.mech-card,
-.math-card {
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.09);
-  border-radius: 12px;
-}
-.v-theme--light .answer-card,
-.v-theme--light .calc-card,
-.v-theme--light .split-card,
-.v-theme--light .trap-card,
-.v-theme--light .stat-card,
-.v-theme--light .finding-card,
-.v-theme--light .sentinel-card,
-.v-theme--light .results-card,
-.v-theme--light .mech-card {
-  background: rgba(0, 0, 0, 0.02);
-  border-color: rgba(0, 0, 0, 0.1);
 }
 
 .answer-title {
@@ -1537,6 +1501,11 @@ useHead(() => ({
 }
 .finding-card {
   border-color: rgba(var(--v-theme-primary), 0.45);
+}
+/* In the light theme these two have always shown the plain panel line, not their accent. */
+.v-theme--light .trap-card,
+.v-theme--light .finding-card {
+  border-color: var(--cu-panel-line);
 }
 
 .metric-label {
@@ -1676,15 +1645,6 @@ useHead(() => ({
   line-height: 1.25;
 }
 
-.fijos-card {
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.09);
-  border-radius: 12px;
-}
-.v-theme--light .fijos-card {
-  background: rgba(0, 0, 0, 0.02);
-  border-color: rgba(0, 0, 0, 0.1);
-}
 /* Dos columnas y no tres: con `minmax(280px, …)` entraban tres y el cuarto ítem —el de etiqueta
    más larga— quedaba huérfano en una fila para él solo. A 400px la grilla se resuelve en 2×2 en
    desktop y en una sola columna abajo de ~880px. */

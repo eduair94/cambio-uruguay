@@ -22,7 +22,7 @@ history.replaceState.
     <header class="ua-header">
       <p class="ua-eyebrow">Directorio</p>
       <h1 class="ua-title">Apps útiles en Uruguay: las del Estado y las del día a día</h1>
-      <p class="ua-lead">
+      <p class="cu-lead ua-lead">
         {{ USEFUL_APPS.length }} apps que sirven para vivir en Uruguay —{{ publicCount }} son
         públicas: del Estado, de una intendencia, de una empresa pública o de un organismo como la
         Caja de Profesionales—, con el desarrollador tal cual figura en cada tienda para que
@@ -484,10 +484,7 @@ useHead(() => ({
   text-wrap: balance;
 }
 .ua-lead {
-  max-width: 72ch;
   margin-bottom: 24px;
-  font-size: 1.075rem;
-  line-height: 1.65;
 }
 .ua-stats {
   display: grid;

@@ -39,18 +39,19 @@
   --cu-measure: 72ch;
 }
 
-/* Dark is the SSR default theme, so `:root` carries the dark values. */
+/* Light is the first-visit and SSR default (utils/theme.ts, DEFAULT_THEME_MODE), so `:root`
+   carries the light values; the dark block comes after so it wins on a shared element. */
 :root,
-.v-theme--dark {
-  /* Softened reading ink: a lead paragraph. */
-  --cu-ink-soft: rgba(255, 255, 255, 0.82);
-  /* A quiet bordered panel on the canvas (`.cu-panel`). */
-  --cu-panel-bg: rgba(255, 255, 255, 0.03);
-  --cu-panel-line: rgba(255, 255, 255, 0.08);
-}
-
 .v-theme--light {
+  /* Softened reading ink: a lead paragraph. */
   --cu-ink-soft: rgba(0, 0, 0, 0.76);
+  /* A quiet bordered panel on the canvas (`.cu-panel`). */
   --cu-panel-bg: rgba(0, 0, 0, 0.02);
   --cu-panel-line: rgba(0, 0, 0, 0.08);
+}
+
+.v-theme--dark {
+  --cu-ink-soft: rgba(255, 255, 255, 0.82);
+  --cu-panel-bg: rgba(255, 255, 255, 0.03);
+  --cu-panel-line: rgba(255, 255, 255, 0.08);
 }

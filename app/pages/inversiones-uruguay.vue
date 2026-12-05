@@ -431,7 +431,7 @@
         <div
           v-for="absence in CUSTODY_INSOLVENCY.absences"
           :key="absence.missing"
-          class="custodia-absence"
+          class="custodia-absence cu-panel"
         >
           <p class="text-body-2 font-weight-bold mb-1">{{ absence.missing }}</p>
           <p class="text-body-2 mb-1 gletir-detail">{{ absence.instead }}</p>
@@ -657,7 +657,7 @@
       <VCol cols="12" md="6">
         <VCard
           :to="localePath('/invertir-en-proyectos-uruguayos')"
-          class="cross-link pa-4 h-100"
+          class="cross-link cu-panel pa-4 h-100"
           hover
           variant="flat"
         >
@@ -672,7 +672,7 @@
       <VCol cols="12" md="6">
         <VCard
           :to="localePath('/salud-financiera')"
-          class="cross-link pa-4 h-100"
+          class="cross-link cu-panel pa-4 h-100"
           hover
           variant="flat"
         >
@@ -1122,20 +1122,17 @@ useHead(() => ({
    se leen distinto de las tarjetas verdes de protecciones sin inventar otra paleta. */
 .investment-card,
 .custodia-absence {
+  padding: 14px 16px;
+}
+.investment-card {
   background: rgba(255, 255, 255, 0.04);
   border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: 12px;
-  padding: 14px 16px;
 }
 
 .investment-card + .investment-card,
 .custodia-absence + .custodia-absence {
   margin-top: 12px;
-}
-
-.v-theme--light .custodia-absence {
-  background: rgba(0, 0, 0, 0.02);
-  border-color: rgba(0, 0, 0, 0.08);
 }
 
 .investment-risk {
@@ -1182,17 +1179,10 @@ useHead(() => ({
 }
 
 .cross-link {
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 12px;
   text-decoration: none;
   transition: transform 0.2s ease;
 }
 .cross-link:hover {
   transform: translateY(-2px);
-}
-.v-theme--light .cross-link {
-  background: rgba(0, 0, 0, 0.02);
-  border-color: rgba(0, 0, 0, 0.08);
 }
 </style>

@@ -17,7 +17,7 @@
             <th scope="col" class="wl-num">{{ priceHeader }}</th>
             <th scope="col" class="wl-num">Desde tu última visita</th>
             <th scope="col">Dónde</th>
-            <th scope="col"><span class="sr-only">Acciones</span></th>
+            <th scope="col"><span class="d-sr-only">Acciones</span></th>
           </tr>
         </thead>
         <tbody>
@@ -296,17 +296,5 @@ function driftIcon(pct: number): string {
 
 .wl-more {
   margin-top: 8px;
-}
-
-.sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-  border: 0;
 }
 </style>

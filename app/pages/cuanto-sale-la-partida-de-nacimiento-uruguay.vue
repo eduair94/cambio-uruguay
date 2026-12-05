@@ -5,7 +5,7 @@
       <h1 class="text-h4 text-md-h3 font-weight-bold mb-4">
         ¿Cuánto sale la partida de nacimiento en Uruguay?
       </h1>
-      <p class="lead mb-6">
+      <p class="cu-lead mt-0 mb-6">
         La pregunta ya no se contesta con un precio sino con una fecha. Si el nacimiento se
         inscribió <strong>desde el 1º de enero de 2022</strong>, la partida es digital y
         <strong>no tiene costo</strong>: se descarga en línea. Si es anterior, es manuscrita y sale
@@ -425,12 +425,6 @@ useHead(() => ({
 
 /* Vuetify 4 no cero los márgenes de los bloques de texto, y un <p> que sigue a un hermano se come
    cualquier separación menor a 1em: por eso cada uno declara el suyo. Ver app/AGENTS.md. */
-.lead {
-  font-size: 1.075rem;
-  line-height: 1.65;
-  max-width: 72ch;
-  margin-top: 0;
-}
 .section-intro,
 .sources-note {
   max-width: 72ch;

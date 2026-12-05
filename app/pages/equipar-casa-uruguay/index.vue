@@ -139,7 +139,7 @@ planner is client state only and never persists.
                       }}</span>
                     </template>
                     <template v-else>
-                      <span class="sr-only">{{ c.colNew }}: </span>
+                      <span class="d-sr-only">{{ c.colNew }}: </span>
                       <span class="muted">{{ c.noData }}</span>
                     </template>
                   </span>
@@ -156,7 +156,7 @@ planner is client state only and never persists.
                       }}</span>
                     </template>
                     <template v-else>
-                      <span class="sr-only">{{ c.colUsed }}: </span>
+                      <span class="d-sr-only">{{ c.colUsed }}: </span>
                       <span class="muted">{{ c.noUsedData }}</span>
                     </template>
                   </span>
@@ -908,17 +908,6 @@ useHead(() => ({
 .muted {
   opacity: 0.66;
   font-size: 0.8rem;
-}
-.sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-  border: 0;
 }
 
 /* Planner */

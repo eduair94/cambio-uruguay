@@ -13,7 +13,7 @@
     <div class="opinion__column">
       <template v-if="sent">
         <h1 ref="thanksHeading" tabindex="-1" class="opinion__title">Gracias, ya llegó.</h1>
-        <p class="opinion__lead">
+        <p class="opinion__lead cu-lead">
           Leemos cada respuesta. Lo que más se repita es lo próximo que arreglamos en el buscador.
         </p>
         <VBtn :to="backLink" color="primary" class="mt-6">Volver a los alquileres</VBtn>
@@ -21,7 +21,7 @@
 
       <template v-else>
         <h1 class="opinion__title">Ayudanos a mejorar el buscador de alquileres</h1>
-        <p class="opinion__lead">
+        <p class="opinion__lead cu-lead">
           Cinco preguntas, un minuto. Leemos todas las respuestas y con ellas decidimos qué arreglar
           primero.
         </p>
@@ -77,7 +77,7 @@
             name="website"
             tabindex="-1"
             autocomplete="off"
-            class="opinion__trap"
+            class="cu-honeypot"
             aria-hidden="true"
           />
 
@@ -210,9 +210,6 @@ async function submit() {
 }
 .opinion__lead {
   margin-top: 16px;
-  max-width: 72ch;
-  font-size: 1.075rem;
-  line-height: 1.65;
   color: rgba(var(--v-theme-on-surface), 0.76);
 }
 .opinion__note {
@@ -267,12 +264,5 @@ async function submit() {
 .opinion__error {
   font-size: 0.875rem;
   color: rgb(var(--v-theme-error));
-}
-.opinion__trap {
-  position: absolute;
-  left: -9999px;
-  width: 1px;
-  height: 1px;
-  opacity: 0;
 }
 </style>

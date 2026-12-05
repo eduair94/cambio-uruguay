@@ -43,7 +43,9 @@ const DETECTORS = {
     d.get('background') === 'rgba(33, 150, 243, 0.1)' && d.has('border'),
   /** The lead paragraph written out instead of `.cu-lead`. */
   copiedLead: (_rule: Rule, d: Map<string, string>) =>
-    d.get('font-size') === '1.075rem' && d.get('line-height') === '1.65' && d.get('max-width') === '72ch',
+    d.get('font-size') === '1.075rem' &&
+    d.get('line-height') === '1.65' &&
+    d.get('max-width') === '72ch',
   /** The softened ink mirrored by hand instead of `.cu-ink-soft`. */
   mirrorInkSoft: (rule: Rule, d: Map<string, string>) =>
     isLight(rule) && d.get('color') === 'rgba(0, 0, 0, 0.76)',
@@ -99,7 +101,7 @@ function writeBaseline(actual: Record<string, Partial<Record<Kind, number>>>): v
       ...lines,
       '}',
       '',
-    ].join('\n'),
+    ].join('\n')
   )
 }
 
@@ -112,9 +114,9 @@ describe('style debt (docs/app/ESTILOS.md)', () => {
     expect(
       measure(
         sfc(
-          '.a{background:rgba(255, 255, 255, 0.03);border-radius:12px}.v-theme--light .a{background:rgba(0, 0, 0, 0.02)}',
-        ),
-      ),
+          '.a{background:rgba(255, 255, 255, 0.03);border-radius:12px}.v-theme--light .a{background:rgba(0, 0, 0, 0.02)}'
+        )
+      )
     ).toEqual({ copiedPanel: 1, mirrorPanel: 1 })
     expect(measure(sfc('.cu-panel{border-color:red}'))).toEqual({})
   })

@@ -5,7 +5,7 @@
       <h1 class="text-h4 text-md-h3 font-weight-bold mb-4">
         Licencia por maternidad y paternidad en Uruguay: días, fechas y quién paga
       </h1>
-      <p class="lead mb-6">
+      <p class="cu-lead mt-0 mb-6">
         La licencia por paternidad es de
         <strong>{{ PATERNIDAD_DIAS_TOTAL }} días corridos</strong> desde el {{ vigenteDesde }}: al
         dependiente le pagan <strong>{{ PATERNIDAD_DIAS_EMPRESA }} la empresa</strong> y
@@ -456,12 +456,6 @@ useHead(() => ({
 
 /* Vuetify 4 no cero los márgenes de los bloques de texto, y un <p> que sigue a un hermano se come
    cualquier separación menor a 1em: por eso cada uno declara el suyo. Ver app/AGENTS.md. */
-.lead {
-  font-size: 1.075rem;
-  line-height: 1.65;
-  max-width: 72ch;
-  margin-top: 0;
-}
 .section-intro,
 .formula-note,
 .sources-note {

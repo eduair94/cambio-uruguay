@@ -5,7 +5,7 @@
       <h1 class="text-h4 text-md-h3 font-weight-bold mb-4">
         Préstamos entre personas en Uruguay: qué se puede y qué se pierde
       </h1>
-      <p class="lead mb-6">
+      <p class="cu-lead cu-ink-soft mb-6">
         En agosto de 2026 apareció la primera plataforma de préstamos peer to peer inscripta en el
         Banco Central, ocho años después de que se creara la licencia. Toda la cobertura contó
         cuánto se puede ganar. Ninguna contó lo que la propia norma obliga a advertir:
@@ -13,7 +13,7 @@
         de garantía para repartirla está expresamente prohibido.
       </p>
 
-      <VCard class="plain-card pa-5 pa-md-6" variant="flat">
+      <VCard class="cu-panel pa-5 pa-md-6" variant="flat">
         <div class="text-overline mb-2">Cómo leer esta página</div>
         <p class="mb-3">
           El régimen se cita del texto vigente de la Recopilación de Normas de Regulación y Control
@@ -49,7 +49,7 @@
       <h2 class="text-h5 font-weight-bold mb-4">Qué pasó, exactamente</h2>
       <VRow>
         <VCol cols="12" md="7">
-          <VCard class="plain-card pa-5" variant="flat">
+          <VCard class="cu-panel pa-5" variant="flat">
             <p class="mb-3">
               <strong>Lo que dice el Banco Central.</strong> El 29 de junio de 2026 la
               Superintendencia de Servicios Financieros resolvió inscribir a
@@ -85,7 +85,7 @@
           </VCard>
         </VCol>
         <VCol cols="12" md="5">
-          <VCard class="verdict-card pa-5" variant="flat">
+          <VCard class="cu-panel verdict-card pa-5" variant="flat">
             <div class="text-overline mb-2">De dónde sale ese 50%–130%</div>
             <p class="mb-3">
               No es una banda inventada por la plataforma ni un producto especial: son los topes de
@@ -119,7 +119,7 @@
 
       <VRow>
         <VCol cols="12" md="5">
-          <VCard variant="flat" class="form-card pa-5">
+          <VCard variant="flat" class="cu-panel pa-5">
             <div class="text-overline mb-3">Los supuestos</div>
             <VTextField
               v-model.number="form.teaPct"
@@ -200,7 +200,7 @@
         </VCol>
 
         <VCol cols="12" md="7">
-          <VCard variant="flat" class="verdict-card pa-5 mb-4">
+          <VCard variant="flat" class="cu-panel verdict-card pa-5 mb-4">
             <div class="text-overline mb-3">Por cada 100 pesos prestados durante un año</div>
             <VTable density="comfortable" class="calc-table">
               <tbody>
@@ -235,7 +235,7 @@
 
           <VRow density="compact">
             <VCol cols="12" sm="6">
-              <VCard variant="flat" class="plain-card pa-5 h-100">
+              <VCard variant="flat" class="cu-panel pa-5 h-100">
                 <div class="text-overline mb-2">Rendimiento neto</div>
                 <div class="big-n" :class="result.netNominalPct >= 0 ? '' : 'neg'">
                   {{ pct(result.netNominalPct) }}
@@ -248,7 +248,7 @@
               </VCard>
             </VCol>
             <VCol cols="12" sm="6">
-              <VCard variant="flat" class="plain-card pa-5 h-100">
+              <VCard variant="flat" class="cu-panel pa-5 h-100">
                 <div class="text-overline mb-2">Punto de equilibrio</div>
                 <div class="big-n">
                   {{ result.breakEvenDefaultPct === null ? '—' : pct(result.breakEvenDefaultPct) }}
@@ -332,7 +332,7 @@
 
       <VRow class="mt-6">
         <VCol cols="12" md="6">
-          <VCard variant="flat" class="plain-card pa-5 h-100">
+          <VCard variant="flat" class="cu-panel pa-5 h-100">
             <div class="text-overline mb-3">Los topes, en UI y en pesos</div>
             <VTable density="comfortable" class="cu-mobile-cards cu-roomy limits-table">
               <thead>
@@ -364,7 +364,7 @@
           </VCard>
         </VCol>
         <VCol cols="12" md="6">
-          <VCard variant="flat" class="plain-card pa-5 h-100">
+          <VCard variant="flat" class="cu-panel pa-5 h-100">
             <div class="text-overline mb-3">Topes de usura ({{ usuryPeriod }})</div>
             <VTable density="comfortable" class="cu-mobile-cards cu-roomy usury-table">
               <thead>
@@ -445,7 +445,7 @@
 
       <VRow>
         <VCol v-for="c in UY_CASES" :key="c.id" cols="12" md="6">
-          <VCard variant="flat" class="case-card pa-5 h-100">
+          <VCard variant="flat" class="cu-panel pa-5 h-100">
             <div class="d-flex align-center justify-space-between ga-2 flex-wrap mb-2">
               <h3 class="text-h6 font-weight-bold mb-0">{{ c.name }}</h3>
               <VChip size="x-small" variant="tonal" color="warning">{{
@@ -463,7 +463,7 @@
         </VCol>
       </VRow>
 
-      <VCard variant="flat" class="plain-card pa-5 mt-4">
+      <VCard variant="flat" class="cu-panel pa-5 mt-4">
         <p class="mb-0">
           Antes de darle plata a cualquiera de estas figuras conviene pasar el nombre por la lista
           de advertencias del Banco Central, que reúne a las empresas que —según el propio BCU— no
@@ -488,7 +488,7 @@
 
       <VRow>
         <VCol v-for="(w, i) in WORLD_CASES" :key="i" cols="12" md="6">
-          <VCard variant="flat" class="plain-card pa-5 h-100">
+          <VCard variant="flat" class="cu-panel pa-5 h-100">
             <div class="text-overline mb-2">{{ w.country }}</div>
             <p class="font-weight-medium mb-2">{{ w.what }}</p>
             <p class="case-p mb-3">{{ w.numbers }}</p>
@@ -499,7 +499,7 @@
         </VCol>
       </VRow>
 
-      <VCard variant="flat" class="plain-card pa-5 mt-4">
+      <VCard variant="flat" class="cu-panel pa-5 mt-4">
         <div class="text-overline mb-1">
           Rendimiento neto realizado de Mintos, el mayor marketplace europeo
         </div>
@@ -532,7 +532,7 @@
         UI, exentas de IRPF. Todo lo que supere eso es el precio del riesgo que estás tomando.
       </p>
 
-      <VCard variant="flat" class="plain-card pa-2 pa-md-4">
+      <VCard variant="flat" class="cu-panel pa-2 pa-md-4">
         <!-- Seis columnas de texto: tarjetas hasta 960 px (cu-stack-md); a 740 px medía 680 px y se
              deslizaba de costado (30/11/2026). -->
         <VTable density="comfortable" class="cu-mobile-cards cu-stack-md cu-roomy alt-table">
@@ -599,7 +599,7 @@
         cumplir. Cada escalón de tasa compra un requisito menos.
       </p>
 
-      <VCard variant="flat" class="plain-card pa-2 pa-md-4">
+      <VCard variant="flat" class="cu-panel pa-2 pa-md-4">
         <VTable density="comfortable" class="cu-mobile-cards cu-roomy alt-table">
           <thead>
             <tr>
@@ -646,7 +646,7 @@
       <h2 class="text-h5 font-weight-bold mb-5">Antes de entrar</h2>
       <VRow>
         <VCol cols="12" md="7">
-          <VCard variant="flat" class="plain-card pa-5 h-100">
+          <VCard variant="flat" class="cu-panel pa-5 h-100">
             <div class="text-overline mb-4">Si vas a prestar</div>
             <div v-for="(item, i) in LENDER_CHECKLIST" :key="i" class="check-item">
               <VIcon size="18" color="primary" class="check-icon">mdi-check-circle-outline</VIcon>
@@ -658,7 +658,7 @@
           </VCard>
         </VCol>
         <VCol cols="12" md="5">
-          <VCard variant="flat" class="plain-card pa-5 h-100">
+          <VCard variant="flat" class="cu-panel pa-5 h-100">
             <div class="text-overline mb-4">Si vas a pedir</div>
             <div v-for="(item, i) in borrowerChecklist" :key="i" class="check-item">
               <VIcon size="18" color="secondary" class="check-icon">mdi-check-circle-outline</VIcon>
@@ -697,7 +697,7 @@
     <!-- Fuentes -->
     <section id="fuentes" class="mb-8">
       <h2 class="text-h5 font-weight-bold mb-4">Fuentes</h2>
-      <VCard variant="flat" class="plain-card pa-5">
+      <VCard variant="flat" class="cu-panel pa-5">
         <ul class="src-list">
           <li v-for="(s, i) in P2P_SOURCES" :key="i">
             <VChip size="x-small" variant="tonal" class="mr-2 src-kind">{{ s.kind }}</VChip>
@@ -919,36 +919,16 @@ useHead(() => ({
   max-width: 1180px;
 }
 
-.lead {
-  font-size: 1.075rem;
-  line-height: 1.65;
-  max-width: 72ch;
-  color: rgba(255, 255, 255, 0.82);
-}
-.v-theme--light .lead {
-  color: rgba(0, 0, 0, 0.76);
-}
 .measure {
   max-width: 72ch;
 }
 
-.plain-card,
-.form-card,
-.verdict-card,
-.case-card {
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.09);
-  border-radius: 12px;
-}
-.v-theme--light .plain-card,
-.v-theme--light .form-card,
-.v-theme--light .verdict-card,
-.v-theme--light .case-card {
-  background: rgba(0, 0, 0, 0.02);
-  border-color: rgba(0, 0, 0, 0.1);
-}
 .verdict-card {
   border-color: rgba(var(--v-theme-primary), 0.45);
+}
+/* In the light theme the verdict has always shown the plain panel line, not its accent. */
+.v-theme--light .verdict-card {
+  border-color: var(--cu-panel-line);
 }
 
 .big-n {

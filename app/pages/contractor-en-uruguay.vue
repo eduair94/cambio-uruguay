@@ -5,13 +5,13 @@
       <h1 class="text-h4 text-md-h3 font-weight-bold mb-4">
         Contractor en Uruguay: la cuenta contra un sueldo, y qué pasa con tu jubilación
       </h1>
-      <p class="lead mb-6">
+      <p class="cu-lead cu-ink-soft mb-6">
         Dos preguntas que se repiten y casi nunca se responden con números: cuánto tenés que
         facturar para que te convenga contra una oferta en relación de dependencia, y si vas a
         terminar sin jubilación. La segunda tiene una respuesta que casi todos dan al revés.
       </p>
 
-      <VCard class="myth-card pa-5 pa-md-6" variant="flat">
+      <VCard class="cu-panel myth-card pa-5 pa-md-6" variant="flat">
         <div class="text-overline mb-2">El malentendido</div>
         <p class="mb-2">
           «Como contractor aportás sobre una ficta bajita por más que factures, así que te vas a
@@ -31,7 +31,7 @@
 
       <VRow>
         <VCol cols="12" md="5">
-          <VCard variant="flat" class="form-card pa-5">
+          <VCard variant="flat" class="cu-panel pa-5">
             <VTextField
               v-model.number="form.employeeNominal"
               type="number"
@@ -59,7 +59,7 @@
         <VCol cols="12" md="7">
           <VCard
             variant="flat"
-            class="verdict-card pa-5 mb-4"
+            class="cu-panel verdict-card pa-5 mb-4"
             :class="{ 'is-win': result.annualGap > 0 }"
           >
             <div class="text-overline mb-2">El piso de la negociación</div>
@@ -79,7 +79,7 @@
             </p>
           </VCard>
 
-          <VCard variant="flat" class="results-card pa-0">
+          <VCard variant="flat" class="cu-panel pa-0">
             <VTable class="cu-mobile-cards" density="comfortable">
               <tbody>
                 <tr>
@@ -125,7 +125,7 @@
       </p>
       <VRow>
         <VCol v-for="b in CONTRACTOR_LOST_BENEFITS" :key="b.label" cols="12" md="6">
-          <VCard variant="flat" class="lost-card pa-5 h-100">
+          <VCard variant="flat" class="cu-panel pa-5 h-100">
             <h3 class="text-subtitle-1 font-weight-bold mb-1">{{ b.label }}</h3>
             <p class="mb-2 text-medium-emphasis">{{ b.detail }}</p>
             <VBtn v-if="b.to" :to="localePath(b.to)" variant="tonal" size="x-small">
@@ -139,7 +139,7 @@
     <!-- Jubilación -->
     <section class="mb-12">
       <h2 class="text-h5 font-weight-bold mb-2">La jubilación del contractor</h2>
-      <VCard variant="flat" class="highlight-card pa-5 pa-md-6 mb-4">
+      <VCard variant="flat" class="cu-panel highlight-card pa-5 pa-md-6 mb-4">
         <p class="mb-3">{{ CONTRACTOR_BASE_RULE }}</p>
         <div class="rates">
           <div class="rate">
@@ -331,35 +331,6 @@ useHead(() => ({
 .contractor-page {
   max-width: 1180px;
 }
-.lead {
-  font-size: 1.075rem;
-  line-height: 1.65;
-  max-width: 72ch;
-  color: rgba(255, 255, 255, 0.82);
-}
-.v-theme--light .lead {
-  color: rgba(0, 0, 0, 0.76);
-}
-
-.myth-card,
-.form-card,
-.verdict-card,
-.results-card,
-.lost-card,
-.highlight-card {
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.09);
-  border-radius: 12px;
-}
-.v-theme--light .myth-card,
-.v-theme--light .form-card,
-.v-theme--light .verdict-card,
-.v-theme--light .results-card,
-.v-theme--light .lost-card,
-.v-theme--light .highlight-card {
-  background: rgba(0, 0, 0, 0.02);
-  border-color: rgba(0, 0, 0, 0.1);
-}
 .myth-card {
   border-color: rgba(var(--v-theme-warning), 0.5);
 }
@@ -368,6 +339,11 @@ useHead(() => ({
 }
 .highlight-card {
   border-color: rgba(var(--v-theme-primary), 0.45);
+}
+/* In the light theme these two have always shown the plain panel line, not their accent. */
+.v-theme--light .myth-card,
+.v-theme--light .highlight-card {
+  border-color: var(--cu-panel-line);
 }
 
 .rates {

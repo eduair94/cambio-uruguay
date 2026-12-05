@@ -232,7 +232,7 @@
            publica, y contenido distinto en cada URL. -->
       <v-row v-if="records" class="mt-2">
         <v-col cols="12">
-          <v-card variant="flat" class="records-card pa-5 pa-md-6">
+          <v-card variant="flat" class="cu-panel pa-5 pa-md-6">
             <h2 class="text-h6 font-weight-bold mb-1">
               {{ $t('casaPage.recordsTitle', { casa: casaName }) }}
             </h2>
@@ -300,7 +300,7 @@
       <!-- SEO copy + comparator CTA -->
       <v-row class="mt-2">
         <v-col cols="12">
-          <v-card class="cta-casa pa-6 text-center" variant="flat">
+          <v-card class="cu-callout pa-6 text-center" variant="flat">
             <h2 class="text-h6 font-weight-bold mb-2 text-white">
               {{ $t('casaPage.ctaTitle', { casa: casaName }) }}
             </h2>
@@ -730,23 +730,6 @@ useHead({
 
 .casa-details-link:hover {
   text-decoration-thickness: 2px;
-}
-
-/* Readable CTA on dark theme (avoid Vuetify outlined color tinting the text) */
-.cta-casa {
-  background: rgba(33, 150, 243, 0.1);
-  border: 1px solid rgba(33, 150, 243, 0.28);
-  border-radius: 12px;
-}
-
-.records-card {
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.09);
-  border-radius: 12px;
-}
-.v-theme--light .records-card {
-  background: rgba(0, 0, 0, 0.02);
-  border-color: rgba(0, 0, 0, 0.1);
 }
 
 .cu-records {

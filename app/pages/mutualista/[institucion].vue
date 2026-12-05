@@ -55,7 +55,7 @@ FORM: Ficha de tarifario, hereda el sistema visual de /tickets-mutualistas-urugu
       </p>
 
       <VTable class="cu-mobile-cards tariff-table" density="comfortable">
-        <caption class="sr-only">
+        <caption class="d-sr-only">
           Máximo autorizado por concepto en
           {{
             page.name
@@ -434,17 +434,6 @@ useHead({
 }
 .next-step {
   margin-top: 48px;
-}
-.sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-  border: 0;
 }
 @media (max-width: 599px) {
   .value-note {

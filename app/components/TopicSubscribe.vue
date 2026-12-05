@@ -36,7 +36,7 @@
         tabindex="-1"
         autocomplete="off"
         aria-hidden="true"
-        class="topic-subscribe__hp"
+        class="cu-honeypot"
       />
       <VBtn
         type="submit"
@@ -159,13 +159,6 @@ async function submit() {
 }
 .topic-subscribe__submit {
   min-height: 48px;
-}
-.topic-subscribe__hp {
-  position: absolute;
-  left: -9999px;
-  width: 1px;
-  height: 1px;
-  opacity: 0;
 }
 .topic-subscribe__privacy {
   margin: 8px 0 0;

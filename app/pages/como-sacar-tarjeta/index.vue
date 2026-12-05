@@ -6,7 +6,7 @@
         Guías por tarjeta
       </VChip>
       <h1 class="hub-title mb-3">Cómo sacar cada tarjeta</h1>
-      <p class="hub-lead mx-auto mb-0">
+      <p class="hub-lead cu-lead mx-auto mb-0">
         Quién la puede pedir, dónde se pide, qué cuesta y lo que el emisor no publica, para las
         {{ debit.length }} tarjetas de débito y los {{ credit.length }} programas de crédito del
         ranking. Cada dato enlaza a la página oficial de donde salió.
@@ -150,9 +150,6 @@ useHead({
   text-wrap: balance;
 }
 .hub-lead {
-  max-width: 72ch;
-  font-size: 1.075rem;
-  line-height: 1.65;
   color: rgba(var(--v-theme-on-surface), 0.86);
 }
 .hub-card {

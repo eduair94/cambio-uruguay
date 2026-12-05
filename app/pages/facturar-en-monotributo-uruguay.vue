@@ -5,7 +5,7 @@
       <h1 class="text-h4 text-md-h3 font-weight-bold mb-4">
         Facturar en Monotributo: talonario o factura electrónica
       </h1>
-      <p class="lead mb-6">
+      <p class="cu-lead cu-ink-soft mb-6">
         La duda llega siempre con la premisa dada vuelta: se supone que el papel es la obligación y
         que lo electrónico sería la salida barata. Es al revés. Si estás en
         <strong>Monotributo</strong> o en <strong>Monotributo Social MIDES</strong>, DGI te exceptúa
@@ -859,16 +859,6 @@ useHead(() => ({
 
 .mono-invoicing-page {
   max-width: 1180px;
-}
-
-.lead {
-  font-size: 1.075rem;
-  line-height: 1.65;
-  max-width: 72ch;
-  color: rgba(255, 255, 255, 0.82);
-}
-.v-theme--light .lead {
-  color: rgba(0, 0, 0, 0.76);
 }
 
 /* Dos intervalos y nada más: 8px adentro de un grupo, 24px entre grupos. */
