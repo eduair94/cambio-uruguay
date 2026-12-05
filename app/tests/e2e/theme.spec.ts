@@ -86,10 +86,13 @@ test.describe('theme switcher', () => {
       await expect(app).toBeAttached()
       await expect(html).toHaveAttribute('data-theme', 'dark')
       await expect(html).toHaveAttribute('data-theme-pending', '')
-      // Still Vuetify's light class (SSR), painted with the dark palette.
-      await expect(app).toHaveClass(/v-theme--light/)
+      // The SSR markup says v-theme--light; the pre-paint script swapped it before any app JS, so
+      // the site rules keyed on the class apply too (the app bar painted #fff under the light one).
+      await expect(app).toHaveClass(/v-theme--dark/)
+      expect(await page.locator('.v-theme--light').count()).toBe(0)
       await expect(app).toHaveCSS('background-color', 'rgb(10, 14, 26)')
       await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(10, 14, 26)')
+      await expect(page.locator('.v-app-bar')).toHaveCSS('background-color', 'rgb(12, 17, 32)')
     } finally {
       releaseScripts()
     }
