@@ -1,0 +1,185 @@
+<!--
+  La barra del mapa a pantalla completa: lo que hasta el 5/12/2026 obligaba a salir del mapa.
+  A pantalla completa sólo había mapa, zoom y «Salir»: para cambiar un filtro había que volver a la
+  página, tocar Filtros, aplicar y entrar otra vez. Acá quedan a mano los filtros (el mismo panel
+  de la página, que se abre encima del mapa), cuántos avisos se están viendo, los filtros puestos
+  para sacarlos de a uno, y el paso a la lista.
+
+  Flota sobre las teselas, así que es una superficie del sitio con sombra y no un borde: un borde
+  de 1 px se pierde contra las calles del mapa. Una sola caja para los controles y los chips (los
+  chips sueltos sobre el mapa, con su fondo translúcido, no se leían).
+-->
+<template>
+  <div
+    class="rental-map-bar"
+    :class="{ 'rental-map-bar--busy': pending }"
+    role="toolbar"
+    :aria-label="t('mapBar')"
+    data-testid="rental-map-bar"
+  >
+    <div class="rental-map-bar__row">
+      <VBtn
+        color="link"
+        variant="tonal"
+        prepend-icon="mdi-tune-variant"
+        aria-haspopup="dialog"
+        aria-controls="rental-mobile-filters-dialog"
+        :aria-expanded="filtersOpen"
+        data-testid="rental-map-filters"
+        @click="emit('filters', $event)"
+        >{{ t('mobileFilters') }}<span v-if="chips.length"> ({{ chips.length }})</span></VBtn
+      >
+      <!-- Cuántos avisos hay en el mapa. Con más de los que se dibujan, lo dice: «3.000 de
+           39.334»; la frase entera va en el title y para el lector de pantalla. -->
+      <p
+        class="rental-map-bar__count"
+        role="status"
+        :title="summary"
+        data-testid="rental-map-count"
+      >
+        <template v-if="shown === null">{{ t('mapBarLoading') }}</template>
+        <template v-else-if="!shown">{{ t('mapBarEmpty') }}</template>
+        <template v-else>
+          <strong>{{ shown }}</strong>
+          <span v-if="located && located !== shown"> {{ t('mapBarOf', { n: located }) }}</span>
+          <span class="rental-map-bar__noun"> {{ t('mapBarNoun') }}</span>
+        </template>
+        <span class="d-sr-only">. {{ summary }}</span>
+      </p>
+      <VBtn
+        variant="text"
+        icon="mdi-view-grid-outline"
+        :aria-label="t('mapBarList')"
+        :title="t('mapBarList')"
+        data-testid="rental-map-list"
+        @click="emit('list')"
+      />
+    </div>
+    <div
+      v-if="chips.length"
+      class="rental-map-bar__chips"
+      role="group"
+      :aria-label="t('activeFilters')"
+    >
+      <VChip
+        v-for="chip in chips"
+        :key="chip.key"
+        closable
+        variant="tonal"
+        color="primary"
+        :close-label="t('remove', { name: chip.label })"
+        @click:close="emit('remove', chip.keys)"
+        >{{ chip.label }}</VChip
+      >
+    </div>
+    <VProgressLinear
+      v-if="pending"
+      class="rental-map-bar__progress"
+      indeterminate
+      color="primary"
+      height="3"
+      :aria-label="t('mapBarLoading')"
+    />
+  </div>
+</template>
+
+<script setup lang="ts">
+import { rentalMessages } from '~/utils/rentalMessages'
+
+defineProps<{
+  /** Los filtros puestos, como los chips de la página. */
+  chips: ReadonlyArray<{ key: string; keys: string[]; label: string }>
+  /** Avisos dibujados en el mapa, ya con formato; `null` mientras llega la primera respuesta. */
+  shown: string | null
+  /** Avisos con ubicación de la búsqueda, ya con formato; vacío si no se sabe. */
+  located: string
+  /** La frase completa de cobertura («39.334 de 54.412 propiedades tienen ubicación…»). */
+  summary: string
+  pending: boolean
+  filtersOpen: boolean
+}>()
+const emit = defineEmits<{
+  filters: [event: MouseEvent]
+  remove: [keys: string[]]
+  list: []
+}>()
+const { t } = useI18n({ useScope: 'local', messages: rentalMessages })
+</script>
+
+<style scoped>
+.rental-map-bar {
+  position: absolute;
+  top: 12px;
+  /* Lados físicos: el botón de salir de pantalla completa está siempre arriba a la derecha. */
+  right: 68px;
+  left: 12px;
+  max-width: 560px;
+  overflow: hidden;
+  border-radius: 12px;
+  background: rgb(var(--v-theme-surface));
+  color: rgb(var(--v-theme-on-surface));
+  /* Un aro de 1 px y la sombra de «Quiet Lift»: sobre el mapa separan más que un borde. */
+  box-shadow:
+    0 0 0 1px rgba(0, 0, 0, 0.08),
+    0 6px 16px rgba(0, 0, 0, 0.2);
+}
+.rental-map-bar__row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  /* 12 de radio afuera = 8 del botón + 4 de aire: los dos radios quedan concéntricos. */
+  padding: 4px;
+}
+.rental-map-bar__row > .v-btn {
+  flex: 0 0 auto;
+  min-width: 44px;
+  min-height: 44px;
+  text-transform: none;
+  letter-spacing: normal;
+}
+.rental-map-bar__count {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  padding-inline: 8px;
+  overflow: hidden;
+  font-size: 0.8rem;
+  line-height: 1.3;
+  font-variant-numeric: tabular-nums;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: rgba(var(--v-theme-on-surface), var(--v-high-emphasis-opacity));
+}
+.rental-map-bar__count strong {
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+/* Los chips en un renglón que se desliza: en el teléfono dos renglones de chips tapaban el mapa. */
+.rental-map-bar__chips {
+  display: flex;
+  gap: 8px;
+  padding: 4px 8px 8px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  border-top: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
+}
+.rental-map-bar__chips::-webkit-scrollbar {
+  display: none;
+}
+.rental-map-bar__chips > .v-chip {
+  flex: 0 0 auto;
+  max-width: min(240px, 70vw);
+  margin-top: 4px;
+}
+.rental-map-bar__progress {
+  position: absolute;
+  inset: auto 0 0;
+}
+/* Menos de 400 px: el número alcanza; «avisos» se va antes de cortar la cifra. */
+@media (max-width: 399px) {
+  .rental-map-bar__noun {
+    display: none;
+  }
+}
+</style>

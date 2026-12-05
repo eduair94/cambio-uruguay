@@ -35,6 +35,15 @@ En móvil, el acceso a filtros permanece visible bajo la cabecera al recorrer re
 borrador y conserva la posición; Aplicar confirma la búsqueda y enfoca los resultados. Respetar
 el viewport visible y las áreas seguras, con objetivos táctiles de 48 px y texto de campos de 16 px.
 
+## Mapa a pantalla completa — 2026-12-05
+
+A pantalla completa el mapa sigue siendo la búsqueda: lleva una sola barra arriba a la izquierda
+(Filtros, cuántos avisos se ven, los filtros puestos como chips, el paso a la lista), libre del
+botón de salir. Los filtros son el mismo panel de la página, abierto encima del mapa en cualquier
+ancho; aplicar deja al visitante en el mapa. El panel del aviso se ve dentro del mapa (abajo en el
+teléfono, a la derecha en escritorio). Cada punto lleva su precio y los grupos van en un solo
+tono. Esc y Atrás cierran primero lo que está encima.
+
 ## Vista rápida — 2026-12-04
 
 Popup, no tarjeta que se despliega (empuja la lista) ni panel con URL propia. En el teléfono es

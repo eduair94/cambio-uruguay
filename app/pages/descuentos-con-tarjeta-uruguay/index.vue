@@ -427,13 +427,16 @@
               </v-card>
             </template>
           </LocationsMap>
-          <!-- The sheets render eagerly so their mount points exist before a block moves in. -->
-          <v-bottom-sheet
+          <!-- The sheets render eagerly so their mount points exist before a block moves in.
+               Back closes the sheet first and the full-screen map under it next (the map stacks
+               its own history entry): `close-on-back` off so Vuetify does not handle it twice. -->
+          <VBottomSheet
             :model-value="fsSheet !== null"
             eager
             inset
             scrollable
             max-height="85svh"
+            :close-on-back="false"
             @update:model-value="v => !v && (fsSheet = null)"
           >
             <v-card class="fs-sheet">
@@ -467,7 +470,7 @@
                 </v-btn>
               </v-card-actions>
             </v-card>
-          </v-bottom-sheet>
+          </VBottomSheet>
         </v-col>
         <v-col cols="12" md="4" :class="mobileView === 'list' ? undefined : 'd-none d-md-block'">
           <Teleport
@@ -1604,6 +1607,12 @@ function onFullscreenChange(value: boolean) {
   fsActive.value = value
   if (!value) fsSheet.value = null
 }
+// A sheet over the full-screen map is one more Back: it closes before the map does.
+useOverlayHistory(() => fsSheet.value !== null, {
+  close: () => {
+    fsSheet.value = null
+  },
+})
 /** Filters that narrow the list, shown as a badge on «Buscar» in full screen. */
 const activeFilterCount = computed(
   () =>

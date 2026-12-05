@@ -1,6 +1,7 @@
 <template>
   <aside
     class="rental-map-detail"
+    :class="{ 'rental-map-detail--fullscreen': fullscreen }"
     data-testid="rental-map-detail"
     role="region"
     aria-labelledby="rental-map-detail-heading"
@@ -241,6 +242,11 @@ const props = defineProps<{
   error: 'unavailable' | 'failed' | null
   favorite: boolean
   distanceLabel?: string
+  /**
+   * El mapa ocupa la pantalla: el panel se acomoda dentro de su marco (debajo del botón de salir,
+   * sobre la atribución) en vez de fijarse a la ventana de la página.
+   */
+  fullscreen?: boolean
 }>()
 const emit = defineEmits<{
   close: []
@@ -587,6 +593,10 @@ onMounted(async () => {
 .rental-map-detail__error p {
   margin: 12px 0 16px;
 }
+/* A pantalla completa, en escritorio: debajo del botón de salir y sobre la atribución del mapa. */
+.rental-map-detail--fullscreen {
+  inset: 64px 12px 32px auto;
+}
 @media (max-width: 959px) {
   .rental-map-detail {
     position: fixed;
@@ -596,6 +606,13 @@ onMounted(async () => {
     z-index: 1003;
     width: auto;
     max-height: min(62dvh, calc(100dvh - 170px));
+  }
+  /* A pantalla completa es una hoja DENTRO del marco del mapa (que ya descuenta las áreas
+     seguras): abajo, sobre la atribución, y nunca más alta que lo que deja libre la barra. */
+  .rental-map-detail--fullscreen {
+    position: absolute;
+    inset: auto 8px 32px;
+    max-height: min(62%, calc(100% - 160px));
   }
 }
 @media (max-width: 959px), (max-height: 700px) {

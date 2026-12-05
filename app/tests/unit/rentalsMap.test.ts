@@ -121,6 +121,62 @@ describe('la página no manda los puntos en el SSR', () => {
   })
 })
 
+/*
+ * A pantalla completa el mapa era sólo mapa (5/12/2026): para cambiar un filtro había que salir, y
+ * el panel de un punto quedaba DEBAJO de la capa de pantalla completa, o sea que tocar un punto no
+ * mostraba nada. Lo que flota sobre el mapa va dentro de su marco, por el slot `overlay`.
+ */
+describe('el mapa a pantalla completa se puede usar', () => {
+  const componente = readFileSync(join(APP, 'components', 'map', 'LocationsMap.vue'), 'utf8')
+  const overlay = pagina.slice(
+    pagina.indexOf('<template #overlay='),
+    pagina.indexOf('</LocationsMap>')
+  )
+
+  it('la barra y el panel del punto viajan dentro del marco del mapa', () => {
+    expect(overlay).toContain('<RentalsMapBar')
+    expect(overlay).toContain('v-if="fullscreen"')
+    expect(overlay).toContain('<MapPropertyDetail')
+    expect(overlay).toContain(':fullscreen="fullscreen"')
+    // Fuera del slot no queda otra copia del panel.
+    expect(pagina.split('<MapPropertyDetail').length - 1).toBe(1)
+    expect(componente).toContain('<slot name="overlay" :fullscreen="fullscreen"')
+    expect(componente).toContain('data-map-layer')
+  })
+
+  it('los filtros se abren encima del mapa en cualquier ancho', () => {
+    expect(pagina).toContain(':mobile="smAndDown || mapFullscreen"')
+    expect(pagina).toContain('@filters="openMobileFilters"')
+    expect(pagina).toContain('@remove="removeFilter"')
+    expect(pagina).toContain('@fullscreen-change="onMapFullscreen"')
+  })
+
+  it('el mapa no se desmonta si un filtro lo deja sin puntos', () => {
+    expect(pagina).toMatch(/referencePoint \|\| mapFullscreen\) &&\s+!mapError/)
+  })
+
+  it('cada punto lleva su precio escrito y los grupos van en un solo tono', () => {
+    expect(pagina).toContain(
+      'label: rentalTight(rentalMoney(point.price, point.currency, locale.value))'
+    )
+    expect(pagina).toContain('cluster-tone="brand"')
+    expect(componente).toContain('if (b.label) return labelIcon(b, highlighted)')
+    // Las mismas clases que el punto: pruebas y páginas encuentran un marcador por ellas.
+    expect(componente).toContain('className: `casa-pin casa-pin--label${state}`')
+    expect(componente).toContain("className: 'marker-cluster map-group-anchor'")
+  })
+
+  it('Atrás y Esc cierran primero lo que está encima', () => {
+    expect(componente).toMatch(
+      /useOverlayHistory\(\(\) => fullscreen\.value && !historyPaused\.value/
+    )
+    expect(componente).toContain('.v-dialog.v-overlay--active, .v-menu.v-overlay--active')
+    expect(componente).toContain('event.defaultPrevented')
+    expect(pagina).toContain("window.addEventListener('keydown', onMapEscape, true)")
+    expect(pagina).toContain("window.removeEventListener('keydown', onMapEscape, true)")
+  })
+})
+
 describe('lo que el mapa no puede mostrar, lo dice', () => {
   it('la respuesta separa el total de las que tienen coordenada', () => {
     expect(mapa).toContain('located: locatedCount')

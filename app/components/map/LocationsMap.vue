@@ -8,6 +8,7 @@
          otherwise turn position:fixed into position:absolute inside it. -->
     <Teleport to="body" :disabled="!fullscreen">
       <div
+        ref="frame"
         class="locations-map-frame"
         :class="{ 'locations-map-frame--fullscreen': fullscreen }"
         :style="{ height: fullscreen ? undefined : height }"
@@ -35,6 +36,13 @@
              the visitor does not have to leave full screen to change anything. -->
         <div v-if="fullscreen && $slots.fullscreen" class="locations-map-overlay">
           <slot name="fullscreen" :exit="toggleFullscreen" />
+        </div>
+        <!-- What the page floats over the map at ANY size (its own bar, the panel of the selected
+             point). It lives inside the frame, so it travels with it to full screen: a panel the
+             page kept beside the map stayed behind, under the full-screen layer (rentals, until
+             2026-12-05: a point could be tapped in full screen and nothing showed). -->
+        <div v-if="$slots.overlay" class="locations-map-layer" data-map-layer>
+          <slot name="overlay" :fullscreen="fullscreen" :exit="exitFullscreen" />
         </div>
       </div>
     </Teleport>
@@ -70,6 +78,12 @@ interface Branch {
   mapUrl: string
   source: string
   fieldSources?: BranchFieldSources
+  /**
+   * Text drawn ON the marker (a price). With it the marker is a pill instead of a dot: on a map of
+   * things for rent or sale the price is what the visitor is comparing, and a dot makes them tap
+   * every point to read it.
+   */
+  label?: string
 }
 
 interface CashPoint {
@@ -122,6 +136,20 @@ interface Props {
    * /casa-de-cambio-cerca-de-mi, que abren a propósito en una vista fija.
    */
   fitToMarkers?: boolean
+  /** Al cambiar, el próximo render con marcadores vuelve a encuadrar (cambió DÓNDE se busca). */
+  fitKey?: string
+  /**
+   * `brand`: los grupos van en un solo tono, con el número. El arcoíris verde/amarillo/naranja de
+   * markercluster pinta el tamaño del grupo con un color que nadie explica.
+   */
+  clusterTone?: 'default' | 'brand'
+  /**
+   * Radio (px) dentro del que los marcadores se agrupan. Con rótulo conviene algo más que los 50
+   * de los puntos: una píldora es más ancha que un punto. Se lee al crear el mapa.
+   */
+  clusterRadius?: number
+  /** Dónde va el control de zoom: abajo cuando la página pone su barra arriba del mapa. */
+  zoomPosition?: 'topleft' | 'bottomleft' | 'bottomright'
 }
 
 const props = withDefaults(defineProps<Props>(), {
@@ -141,6 +169,10 @@ const props = withDefaults(defineProps<Props>(), {
   cashLabel: 'Retiro de efectivo',
   zones: () => [],
   fitToMarkers: false,
+  fitKey: '',
+  clusterTone: 'default',
+  clusterRadius: 50,
+  zoomPosition: 'topleft',
 })
 
 const emit = defineEmits<{
@@ -156,6 +188,7 @@ const config = useRuntimeConfig()
 const tileUrl = (config.public as any).tileUrl || MAP_TILE_URL_FALLBACK
 
 const el = ref<HTMLElement | null>(null)
+const frame = ref<HTMLElement | null>(null)
 let L: any = null
 let map: any = null
 let cluster: any = null
@@ -207,7 +240,12 @@ function showHint(kind: 'touch' | 'wheel') {
   if (hintTimer) clearTimeout(hintTimer)
   hintTimer = setTimeout(() => (hint.value = null), 1400)
 }
+/** The event started on the page's own layer (its bar, its panel): the map has no say in it. */
+function onPageLayer(event: Event): boolean {
+  return event.target instanceof Element && !!event.target.closest('[data-map-layer]')
+}
 function onWheel(event: WheelEvent) {
+  if (onPageLayer(event)) return
   // Trackpad pinch arrives as ctrl+wheel: it zooms, like Ctrl+wheel does.
   if (fullscreen.value || event.ctrlKey || event.metaKey) {
     hint.value = null
@@ -219,15 +257,43 @@ function onWheel(event: WheelEvent) {
 }
 let oneFinger = false
 function onTouchStart(event: TouchEvent) {
-  oneFinger = coarse && !fullscreen.value && event.touches.length === 1
+  oneFinger = coarse && !fullscreen.value && event.touches.length === 1 && !onPageLayer(event)
   if (event.touches.length > 1) hint.value = null
 }
 function onTouchMove(event: TouchEvent) {
   if (oneFinger && event.touches.length === 1) showHint('touch')
 }
 function onKeydown(event: KeyboardEvent) {
-  if (event.key === 'Escape' && fullscreen.value) toggleFullscreen()
+  if (event.key !== 'Escape' || !fullscreen.value || event.defaultPrevented) return
+  // Something of the page is open on top of the map (the filters, a menu, the point's panel): Esc
+  // is theirs. Leaving full screen from under an open dialog closed the wrong thing.
+  if (document.querySelector('.v-dialog.v-overlay--active, .v-menu.v-overlay--active')) return
+  toggleFullscreen()
 }
+/*
+ * Atrás sale de la pantalla completa en vez de dejar la página (DESIGN.md, «Back closes the
+ * popup»): el mapa a pantalla completa tapa todo, y quien toca Atrás quiere volver a lo que tenía
+ * debajo.
+ *
+ * Una navegación que se queda en esta página (aplicar un filtro desde el mapa, sacar un chip) no
+ * tiene que sacar al visitante de la pantalla completa: el historial retira la entrada antes de
+ * navegar, como con cualquier popup, y acá se vuelve a apilar cuando la ruta ya cambió. Si la
+ * navegación se va a otra página, el componente se desmonta y no queda nada que reponer.
+ */
+const historyPaused = ref(false)
+useOverlayHistory(() => fullscreen.value && !historyPaused.value, {
+  close: reason => {
+    if (reason === 'navigation') historyPaused.value = true
+    else if (fullscreen.value) void toggleFullscreen()
+  },
+})
+// Terminó la navegación (también si se abortó por ir a la misma dirección): se repone la entrada.
+const stopAfterEach = import.meta.client
+  ? useRouter().afterEach(() => {
+      historyPaused.value = false
+    })
+  : null
+
 async function toggleFullscreen() {
   fullscreen.value = !fullscreen.value
   emit('fullscreen-change', fullscreen.value)
@@ -255,7 +321,38 @@ function colorFor(origin: string): string {
   return `hsl(${h}, 70%, 45%)`
 }
 
-function pinIcon(origin: string, highlighted: boolean) {
+const escapeHtml = (text: string) =>
+  String(text).replace(
+    /[&<>"]/g,
+    c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c] as string
+  )
+/** Points already opened in this visit: their pill goes quiet, so the map shows what is left. */
+const seenIds = new Set<string>()
+
+/**
+ * A marker that carries its text. Leaflet needs the icon's size up front and the text is not
+ * measured: the width is estimated from its length (13px bold, tabular figures) and the pill is
+ * centred in that box, so a pixel or two of error only moves its padding. The box is at least
+ * `markerHitSize` tall for the finger.
+ */
+function labelIcon(b: Branch, highlighted: boolean) {
+  const text = b.label || ''
+  // Same class names as the dot (`casa-pin`, `casa-pin--selected`): tests and page code find a
+  // marker by them whatever it looks like.
+  const state = highlighted ? ' casa-pin--selected' : seenIds.has(b.id) ? ' casa-pin--seen' : ''
+  const width = Math.round(text.length * 7.5) + 20
+  const height = Math.max(28, props.markerHitSize)
+  return L.divIcon({
+    className: `casa-pin casa-pin--label${state}`,
+    html: `<span class="map-pill"><span class="map-pill__text">${escapeHtml(text)}</span></span>`,
+    iconSize: [width, height],
+    iconAnchor: [width / 2, height / 2],
+  })
+}
+
+function pinIcon(b: Branch, highlighted: boolean) {
+  if (b.label) return labelIcon(b, highlighted)
+  const origin = b.origin
   const c = colorFor(origin)
   const size = highlighted ? 18 : 12
   const hitSize = Math.max(size, props.markerHitSize)
@@ -350,8 +447,13 @@ async function init() {
     referrerPolicy: MAP_TILE_REFERRER_POLICY,
   }).addTo(map)
 
-  cluster = (L as any).markerClusterGroup({ chunkedLoading: true, maxClusterRadius: 50 })
+  cluster = (L as any).markerClusterGroup({
+    chunkedLoading: true,
+    maxClusterRadius: props.clusterRadius,
+    ...(props.clusterTone === 'brand' ? { iconCreateFunction: brandClusterIcon } : {}),
+  })
   map.addLayer(cluster)
+  if (props.zoomPosition !== 'topleft') map.zoomControl?.setPosition(props.zoomPosition)
   zoneLayer = L.layerGroup().addTo(map)
   renderMarkers()
   renderZones()
@@ -369,6 +471,24 @@ async function init() {
     resizeObserver.observe(container)
   }
   emit('ready')
+}
+
+/**
+ * One tone for every group, sized in three steps by how many it holds; the number is the datum.
+ * Sizes start at 44px: the default groups measured 40px, under the touch target.
+ */
+function brandClusterIcon(group: { getChildCount: () => number }) {
+  const count = group.getChildCount()
+  const step = count < 10 ? 'sm' : count < 100 ? 'md' : 'lg'
+  const size = step === 'sm' ? 44 : step === 'md' ? 48 : 56
+  return L.divIcon({
+    // `marker-cluster` is the class every group carries, whatever its tone: page code and tests
+    // find a group by it. Without its size class the library's rainbow does not apply.
+    className: 'marker-cluster map-group-anchor',
+    html: `<span class="map-group map-group--${step}"><span>${count.toLocaleString(locale.value)}</span></span>`,
+    iconSize: [size, size],
+    iconAnchor: [size / 2, size / 2],
+  })
 }
 
 function renderReference() {
@@ -451,7 +571,7 @@ function renderMarkers() {
     // isn't an unnamed command for screen readers / axe `aria-command-name`.
     const label = b.name || b.origin
     const m = L.marker([b.lat, b.lng], {
-      icon: pinIcon(b.origin, b.id === props.highlightId),
+      icon: pinIcon(b, b.id === props.highlightId),
       title: label,
       alt: label,
     })
@@ -538,13 +658,19 @@ function applyHighlight(id: string | null) {
   if (prev) {
     const m = markersById.get(prev)
     const b = branchById.get(prev)
-    if (m && b) m.setIcon(pinIcon(b.origin, false))
+    seenIds.add(prev)
+    if (m && b) m.setIcon(pinIcon(b, false))
   }
   if (next) {
     const m = markersById.get(next)
     const b = branchById.get(next)
-    if (m && b) m.setIcon(pinIcon(b.origin, true))
+    if (m && b) {
+      m.setIcon(pinIcon(b, true))
+      // Over its neighbours: a selected price under another pill cannot be read.
+      m.setZIndexOffset(1000)
+    }
   }
+  if (prev) markersById.get(prev)?.setZIndexOffset(0)
   currentHighlightId = next
 }
 
@@ -643,7 +769,19 @@ function revealMarker(
 function exitFullscreen() {
   if (fullscreen.value) void toggleFullscreen()
 }
-defineExpose({ focusBranch, focusMarker, revealMarker, getCenter, focusPoint, exitFullscreen })
+/** The frame as drawn (the page's own frame while embedded, the full-screen layer otherwise). */
+function frameElement(): HTMLElement | null {
+  return frame.value
+}
+defineExpose({
+  focusBranch,
+  focusMarker,
+  revealMarker,
+  getCenter,
+  focusPoint,
+  exitFullscreen,
+  frameElement,
+})
 
 // <client-only> renders its default-slot div AFTER this component's onMounted
 // fires, so el.value can still be null here. Watch the ref and init the moment
@@ -653,6 +791,7 @@ watch(el, () => {
   if (el.value) init()
 })
 onBeforeUnmount(() => {
+  stopAfterEach?.()
   lifecycle++
   if (hintTimer) clearTimeout(hintTimer)
   resizeObserver?.disconnect()
@@ -676,10 +815,22 @@ onBeforeUnmount(() => {
   currentHighlightId = null
 })
 
+// Where the search looks changed: the next markers frame the camera again. Before the markers'
+// own watcher, so a new list that arrives in the same tick is the one that fits.
+watch(
+  () => props.fitKey,
+  () => {
+    hasFitted = false
+  }
+)
 watch(
   () => props.branches,
   () => renderMarkers(),
   { deep: false }
+)
+watch(
+  () => props.zoomPosition,
+  position => map?.zoomControl?.setPosition(position)
 )
 watch(
   () => props.zones,
@@ -753,6 +904,118 @@ watch(
 }
 .locations-map-overlay > :deep(*) {
   pointer-events: auto;
+}
+/*
+ * The page's layer covers the frame and lets the map through wherever the page drew nothing. No
+ * z-index of its own on purpose: with one it would be a stacking context, and a panel the page
+ * fixes to the viewport on a phone (z-index 1003, over the page but under the app bar) would be
+ * ranked by the LAYER's index instead of its own. It paints over the map by coming after it.
+ */
+.locations-map-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.locations-map-frame--fullscreen .locations-map-layer {
+  inset: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px)
+    env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
+}
+.locations-map-layer > :deep(*) {
+  pointer-events: auto;
+}
+/*
+ * Marcadores con rótulo: la píldora va centrada en la caja del marcador (que es su zona de toque).
+ * Colores del tema y no literales: sobre las teselas claras de OSM la píldora es una superficie
+ * del sitio (papel en claro, azul noche en oscuro), con su tinta.
+ */
+.locations-map :deep(.map-pill) {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  align-items: center;
+  justify-content: center;
+}
+.locations-map :deep(.map-pill__text) {
+  padding: 4px 8px;
+  border-radius: 999px;
+  background: rgb(var(--v-theme-surface));
+  color: rgb(var(--v-theme-on-surface));
+  box-shadow:
+    0 0 0 1px rgba(0, 0, 0, 0.14),
+    0 2px 6px rgba(0, 0, 0, 0.28);
+  font-size: 0.8rem;
+  font-weight: 700;
+  line-height: 1.25;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  transition:
+    background-color 150ms ease-out,
+    color 150ms ease-out,
+    transform 150ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.locations-map :deep(.casa-pin--label:hover .map-pill__text) {
+  transform: scale(1.06);
+}
+.locations-map :deep(.casa-pin--seen .map-pill__text) {
+  background: color-mix(in srgb, rgb(var(--v-theme-surface)) 86%, rgb(var(--v-theme-on-surface)));
+  color: rgba(var(--v-theme-on-surface), 0.78);
+}
+.locations-map :deep(.casa-pin--label.casa-pin--selected .map-pill__text) {
+  background: rgb(var(--v-theme-primary));
+  color: rgb(var(--v-theme-on-primary));
+  transform: scale(1.1);
+}
+.locations-map :deep(.casa-pin--label:focus-visible) {
+  outline: none;
+}
+.locations-map :deep(.casa-pin--label:focus-visible .map-pill__text) {
+  outline: 3px solid rgb(var(--v-theme-primary));
+  outline-offset: 2px;
+}
+/* Grupos de un solo tono: un disco con su número y un aro que lo despega de las teselas. */
+.locations-map :deep(.map-group) {
+  display: grid;
+  width: 100%;
+  height: 100%;
+  place-items: center;
+}
+.locations-map :deep(.map-group > span) {
+  display: grid;
+  min-width: 32px;
+  height: 32px;
+  padding: 0 8px;
+  place-items: center;
+  border-radius: 999px;
+  background: rgb(var(--v-theme-primary));
+  color: rgb(var(--v-theme-on-primary));
+  box-shadow:
+    0 0 0 4px rgba(var(--v-theme-primary), 0.24),
+    0 2px 6px rgba(0, 0, 0, 0.28);
+  font-size: 0.8rem;
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.locations-map :deep(.map-group--md > span) {
+  min-width: 36px;
+  height: 36px;
+}
+.locations-map :deep(.map-group--lg > span) {
+  min-width: 44px;
+  height: 44px;
+  font-size: 0.875rem;
+}
+.locations-map :deep(.map-group-anchor:focus-visible) {
+  outline: none;
+}
+.locations-map :deep(.map-group-anchor:focus-visible > .map-group > span) {
+  outline: 3px solid rgb(var(--v-theme-primary));
+  outline-offset: 4px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .locations-map :deep(.map-pill__text) {
+    transition: none;
+  }
 }
 .locations-map-hint {
   position: absolute;

@@ -947,6 +947,21 @@ split (`rentalTight`): «$ 541/m²» breaks only between facts.
   `.cu-filter-drawer` in `app/assets/css/dialogs.css`; `app/tests/unit/filterDrawer.test.ts` keeps
   every filter panel on it (rentals, the shared directory panel, sales, property opportunities and
   the rental budget), so none can grow its own copy again.
+- **A full-screen map is still the search.** Whatever the page floats over a map (its bar, the
+  panel of the selected point) lives INSIDE the map's frame, through the `overlay` slot of
+  `app/components/map/LocationsMap.vue`, so it travels with the frame to full screen; a panel kept
+  beside the map stays under the full-screen layer (rentals until 2026-12-05: a point could be
+  tapped in full screen and nothing showed, and changing a filter meant leaving the map). In full
+  screen the map carries one bar, top-left, clear of the exit button: Filters (the page's own
+  panel, opened over the map at any width), how many listings are drawn, the applied filters as
+  removable chips, and the way to the list. It is a site surface with Quiet Lift, not a border: a
+  1px border is lost against the streets. Applying a filter keeps the visitor in full screen; Esc
+  and Back close what is on top first (the filters, then the point's panel, then full screen).
+- **A marker says its number.** On a map of things with a price the marker is a pill with the
+  price (`label` on the marker), in theme surface and ink over the light tiles, Action Blue when
+  selected and muted once opened; a mute dot makes the visitor tap every point to read it. Groups
+  are one tone with their count (`cluster-tone="brand"`), 44px or more: the library's
+  green/yellow/orange ramp paints the size of a group with a colour nothing decodes.
 
 **The Quick View** (`app/components/directory/QuickView.vue`, shared by cars and rentals) shows
 one listing over its list: full screen with a fixed foot on a phone, a 960px two-column dialog
