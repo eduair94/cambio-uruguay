@@ -12,26 +12,66 @@
       </VBtn>
     </div>
 
+    <VBtnToggle
+      v-model="direction"
+      class="ip-direction mb-4"
+      mandatory
+      density="comfortable"
+      variant="outlined"
+      divided
+      color="primary"
+      aria-label="Qué querés hacer"
+    >
+      <VBtn value="vender">Tengo dólares</VBtn>
+      <VBtn value="comprar">Tengo pesos</VBtn>
+    </VBtnToggle>
+
     <h1 class="ip-title">
-      <template v-if="state.kind === 'gain'">
-        ¿Cobrás en dólares y tenés Itaú? Cambiá en Prex:
-        <span class="ip-gain">{{ formatUYU(state.gapPerThousand, 0) }} más</span>
-        cada US$ 1.000
+      <template v-if="direction === 'comprar'">
+        <template v-if="state.kind === 'gain'">
+          ¿Tenés pesos y querés dólares? Comprá en Prex:
+          <span class="ip-gain">{{ formatUYU(state.gapPerThousand, 0) }} menos</span>
+          cada US$ 1.000
+        </template>
+        <template v-else-if="state.kind === 'worse'">
+          Hoy Prex te vende el dólar a {{ formatUYU(state.prex) }} e Itaú a
+          {{ formatUYU(state.itau) }}: hoy no conviene
+        </template>
+        <template v-else>
+          Comprá dólares en Prex con tus pesos de Itaú, sin pagar transferencias
+        </template>
       </template>
-      <template v-else-if="state.kind === 'worse'">
-        Hoy Prex te compra el dólar a {{ formatUYU(state.prexBuy) }} y Itaú a
-        {{ formatUYU(state.itauBuy) }}: hoy no conviene
+      <template v-else>
+        <template v-if="state.kind === 'gain'">
+          ¿Cobrás en dólares y tenés Itaú? Cambiá en Prex:
+          <span class="ip-gain">{{ formatUYU(state.gapPerThousand, 0) }} más</span>
+          cada US$ 1.000
+        </template>
+        <template v-else-if="state.kind === 'worse'">
+          Hoy Prex te compra el dólar a {{ formatUYU(state.prex) }} y Itaú a
+          {{ formatUYU(state.itau) }}: hoy no conviene
+        </template>
+        <template v-else>Cambiá dólares de Itaú en Prex sin pagar transferencias</template>
       </template>
-      <template v-else>Cambiá dólares de Itaú en Prex sin pagar transferencias</template>
     </h1>
     <p class="ip-lead">
-      Mismo banco, mismas apps, cero comisiones: Itaú y Prex no se cobran las transferencias entre
-      ellos. La diferencia es la pizarra.
+      <template v-if="direction === 'comprar'">
+        Mismo banco, mismas apps, cero comisiones: mandás los pesos a Prex, comprás ahí, que vende
+        el dólar más barato que Itaú, y volvés los dólares. La diferencia es la pizarra.
+      </template>
+      <template v-else>
+        Mismo banco, mismas apps, cero comisiones: Itaú y Prex no se cobran las transferencias entre
+        ellos. La diferencia es la pizarra.
+      </template>
     </p>
 
     <div class="ip-hero">
       <VCard class="ip-card" variant="outlined">
-        <h2 class="ip-card-title">Si cambiás todos los meses</h2>
+        <h2 class="ip-card-title">
+          {{
+            direction === 'comprar' ? 'Si comprás todos los meses' : 'Si cambiás todos los meses'
+          }}
+        </h2>
         <div class="ip-amount">
           <VTextField
             v-model="monthlyInput"
@@ -55,6 +95,9 @@
             <VBtn v-for="c in CHIPS" :key="c" :value="c">{{ c.toLocaleString('es-UY') }}</VBtn>
           </VBtnToggle>
         </div>
+        <p v-if="figures.pesosPerMonth !== null && monthly > 0" class="ip-meta mb-0">
+          Son {{ formatUYU(figures.pesosPerMonth, 0) }} por mes a la venta de Prex.
+        </p>
 
         <template v-if="figures.year">
           <div class="ip-months" aria-hidden="true">
@@ -64,13 +107,24 @@
               :style="{ height: `${barHeight(m.cumulativeNetUyu)}%` }"
             />
           </div>
-          <p class="ip-big ip-gain">+ {{ formatUYU(figures.year.yearNetUyu, 0) }}</p>
-          <p class="ip-meta mt-2">
-            en un año, cambiando {{ formatUSD(monthly, 0) }} por mes en Prex en vez de Itaú
-          </p>
+          <template v-if="direction === 'comprar'">
+            <p class="ip-big ip-gain">+ {{ formatUSD(figures.year.yearNetUsd, 0) }}</p>
+            <p class="ip-meta mt-2">
+              más en un año con los mismos pesos, comprando {{ formatUSD(monthly, 0) }} por mes en
+              Prex en vez de Itaú: te ahorrás {{ formatUYU(figures.year.yearNetUyu, 0) }}
+            </p>
+          </template>
+          <template v-else>
+            <p class="ip-big ip-gain">+ {{ formatUYU(figures.year.yearNetUyu, 0) }}</p>
+            <p class="ip-meta mt-2">
+              en un año, cambiando {{ formatUSD(monthly, 0) }} por mes en Prex en vez de Itaú (unos
+              {{ formatUSD(figures.year.yearNetUsd, 0) }})
+            </p>
+          </template>
         </template>
         <p v-else-if="state.kind === 'gain'" class="ip-meta mt-4">
-          Escribí cuántos dólares cambiás por mes y te mostramos lo que dejás en un año.
+          Escribí cuántos dólares {{ direction === 'comprar' ? 'comprás' : 'cambiás' }} por mes y te
+          mostramos lo que dejás en un año.
         </p>
         <p v-else-if="state.kind === 'worse'" class="ip-meta mt-4">
           {{ quotesLine }}. Con la pizarra de hoy la cuenta del año no da ganancia, así que no la
@@ -102,25 +156,9 @@
       <VCard class="ip-card" variant="outlined">
         <h2 class="ip-card-title">La cuenta de hoy, por US$ 1.000</h2>
         <dl class="ip-rows">
-          <div>
-            <dt>Itaú te paga</dt>
-            <dd>{{ itauBuy === null ? 'sin dato' : formatUYU(itauBuy * 1000, 0) }}</dd>
-          </div>
-          <div>
-            <dt>Prex te paga</dt>
-            <dd>{{ prexBuy === null ? 'sin dato' : formatUYU(prexBuy * 1000, 0) }}</dd>
-          </div>
-          <div>
-            <dt>Transferencias</dt>
-            <dd>
-              {{ figures.today.fees === null ? 'sin dato' : formatUYU(figures.today.fees, 0) }}
-            </dd>
-          </div>
-          <div>
-            <dt>Te quedás de más</dt>
-            <dd :class="{ 'ip-gain': (figures.today.net ?? 0) > 0 }">
-              {{ figures.today.net === null ? 'sin dato' : signedUyu(figures.today.net) }}
-            </dd>
+          <div v-for="row in todayRows" :key="row.label">
+            <dt>{{ row.label }}</dt>
+            <dd :class="{ 'ip-gain': row.gain }">{{ row.value }}</dd>
           </div>
         </dl>
         <p class="ip-meta mt-3 mb-0">{{ quotesLine }} · pizarras publicadas hoy</p>
@@ -135,19 +173,71 @@
       </VCard>
     </div>
 
+    <section v-if="plan" class="ip-section">
+      <VCard class="ip-card" variant="outlined">
+        <h2 class="ip-h2">Tu plan para que llegue al instante</h2>
+        <p class="ip-fine mb-4">
+          La transferencia instantánea corta en $ 22.000 o US$ 500 por transferencia, en Itaú y en
+          Prex. Para {{ formatUSD(monthly, 0) }}:
+        </p>
+        <div v-for="(day, i) in plan.days" :key="i">
+          <h3 v-if="plan.days.length > 1" class="ip-card-title ip-plan-day">Día {{ i + 1 }}</h3>
+          <StepList>
+            <StepListItem :n="1" :title="`Itaú → Prex: ${partsLabel(day.outbound)}`" />
+            <StepListItem :n="2" :title="exchangeLabel(day.exchange.to)" />
+            <StepListItem :n="3" :title="`Prex → Itaú: ${partsLabel(day.back)}`" />
+          </StepList>
+        </div>
+        <p class="ip-plan-sum">
+          {{ plan.transfers }} transferencias y
+          {{ plan.days.length === 1 ? 'un cambio' : `${plan.days.length} cambios` }} · unos
+          {{ plan.minutes }} minutos
+        </p>
+        <p class="ip-fine mb-0">
+          Estimado: un minuto por transferencia, contando el código por SMS, y uno por cada cambio.
+          <template v-if="plan.days.length > 1">
+            Prex no admite cargar más de US$ 10.000 por día, así que va en
+            {{ plan.days.length }} días; el cambio de cada día va a la pizarra de ese día y la cifra
+            de arriba usa la de hoy.
+          </template>
+        </p>
+        <VAlert
+          v-if="plan.pesosLoadNotice"
+          type="info"
+          variant="tonal"
+          density="compact"
+          class="mt-4"
+          :text="plan.pesosLoadNotice"
+        />
+        <p v-if="plan.commonOffer" class="ip-fine mt-4 mb-0">
+          ¿No querés partirla? Mandá
+          {{ plan.commonOffer === 'perDay' ? 'la ida de cada día' : 'la ida' }} en una sola
+          transferencia común desde Itaú: {{ arrivalText }}. Mientras tanto la pizarra se puede
+          mover.
+        </p>
+      </VCard>
+    </section>
+    <p v-else-if="planTooLarge" class="ip-fine ip-section">
+      Para más de {{ planMaxLabel }} por mes el plan serían más de diez días de cargas a Prex: no lo
+      armamos. Confirmá tus topes con Itaú y con Prex antes de mover esos montos.
+    </p>
+
     <section class="ip-section">
       <h2 class="ip-h2">Cómo se hace, en 4 pasos</h2>
       <StepList>
-        <StepListItem :n="1" title="Mandá los dólares de Itaú a Prex" title-tag="h3">
+        <StepListItem :n="1" :title="stepTitles[0]" title-tag="h3">
           <div class="ip-step">
             <div>
               <VChip size="small" color="success" variant="tonal" class="mb-2">Gratis</VChip>
-              <p>Desde la app o Itaú Link, a tu cuenta Prex en dólares, a tu nombre.</p>
               <p>
-                <strong>Hasta US$ 500 (o $ 22.000) llega al instante.</strong> Por encima va por
-                transferencia común: si la hacés después de las 16 h o en un día inhábil, se
-                acredita el siguiente día hábil. Podés partirla en giros de hasta US$ 500 o esperar;
-                mientras tanto la pizarra se puede mover.
+                Desde la app o Itaú Link, a tu cuenta Prex en
+                {{ direction === 'comprar' ? 'pesos' : 'dólares' }}, a tu nombre.
+              </p>
+              <p>
+                <strong>Hasta US$ 500 o $ 22.000 por transferencia llega al instante.</strong> Si
+                movés más, partilo: el plan de arriba te dice en cuántas. Una sola transferencia
+                común también sirve, pero si la hacés después de las 16 h o en un día inhábil se
+                acredita el siguiente día hábil, y mientras tanto la pizarra se puede mover.
               </p>
               <p class="mb-0">
                 Tu tope diario de transferencias es el que acordaste con Itaú: lo ves en la app o en
@@ -157,10 +247,17 @@
             <div class="ip-art" style="--ip-art: url('/img/grabados/paso-monto.webp')" />
           </div>
         </StepListItem>
-        <StepListItem :n="2" title="Vendelos en Prex" title-tag="h3">
+        <StepListItem :n="2" :title="stepTitles[1]" title-tag="h3">
           <div class="ip-step">
             <div>
-              <p class="mb-0">
+              <p v-if="direction === 'comprar'" class="mb-0">
+                En la app de Prex: Cambiar, de pesos a dólares.
+                <template v-if="prexSell !== null"
+                  >Hoy Prex vende a {{ formatUYU(prexSell) }}.</template
+                >
+                Manda el número que ves al confirmar.
+              </p>
+              <p v-else class="mb-0">
                 En la app de Prex: Cambiar, de dólares a pesos.
                 <template v-if="prexBuy !== null"
                   >Hoy Prex compra a {{ formatUYU(prexBuy) }}.</template
@@ -171,22 +268,28 @@
             <div class="ip-art" style="--ip-art: url('/img/grabados/ida-vender.webp')" />
           </div>
         </StepListItem>
-        <StepListItem :n="3" title="Volvé los pesos a Itaú" title-tag="h3">
+        <StepListItem :n="3" :title="stepTitles[2]" title-tag="h3">
           <div class="ip-step">
             <div>
               <VChip size="small" color="success" variant="tonal" class="mb-2">Gratis</VChip>
               <p class="mb-0">
-                Transferencia de Prex a tu cuenta de Itaú, en pesos. El mismo corte de la
-                instantánea: hasta $ 22.000 llega al momento.
+                Transferencia de Prex a tu cuenta de Itaú, en
+                {{ direction === 'comprar' ? 'dólares' : 'pesos' }}. El mismo corte de la
+                instantánea: hasta {{ direction === 'comprar' ? 'US$ 500' : '$ 22.000' }} por
+                transferencia llega al momento.
               </p>
             </div>
             <div class="ip-art" style="--ip-art: url('/img/grabados/ida-volver.webp')" />
           </div>
         </StepListItem>
-        <StepListItem :n="4" title="O gastalos desde Prex" title-tag="h3">
+        <StepListItem :n="4" :title="stepTitles[3]" title-tag="h3">
           <div class="ip-step">
             <div>
-              <p class="mb-0">
+              <p v-if="direction === 'comprar'" class="mb-0">
+                Podés dejarlos en tu cuenta Prex en dólares y te salteás la vuelta. Si después
+                recargás de a poco, ojo: una carga menor a US$ 50 o $ 1.500 se cobra.
+              </p>
+              <p v-else class="mb-0">
                 Pagá la tarjeta o tus facturas desde Prex y te salteás la vuelta. Si volvés y
                 recargás de a poco, ojo: una carga menor a US$ 50 o $ 1.500 se cobra.
               </p>
@@ -268,19 +371,50 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import type { FaqItem } from '~/utils/faqAnswers'
 import { formatUSD, formatUYU } from '~/utils/format'
-import { itauPrexFigures, itauPrexTitle, parseMonthlyUsd } from '~/utils/itauPrexCopy'
+import {
+  itauPrexFigures,
+  itauPrexTitle,
+  parseDirection,
+  parseMonthlyUsd,
+  type Direction,
+} from '~/utils/itauPrexCopy'
 import { PREX_CUMULATIVE_CAP_USD, SCHEDULE_BY_ORIGIN } from '~/utils/transferFees'
+import {
+  commonTransferArrival,
+  partsLabel,
+  planFor,
+  PLAN_MAX_USD,
+  type Arrival,
+} from '~/utils/transferPlan'
 
 const localePath = useLocalePath()
 const { quoteFor, frozenNoticeFor } = useTransferQuotes()
 
 const CHIPS = [500, 1_000, 2_000, 5_000] as const
 
+const route = useRoute()
+const router = useRouter()
+
+/**
+ * La dirección viaja en la URL (`?direccion=comprar`): el servidor dibuja la elegida y el borde
+ * guarda una copia por parámetro. Vender es la de siempre y no lleva parámetro.
+ */
+const direction = computed<Direction>({
+  get: () => parseDirection(route.query.direccion),
+  set: d => {
+    router.replace({
+      query: { ...route.query, direccion: d === 'comprar' ? 'comprar' : undefined },
+    })
+  },
+})
+
 const itauBuy = computed<number | null>(() => quoteFor('itau')?.buy ?? null)
+const itauSell = computed<number | null>(() => quoteFor('itau')?.sell ?? null)
 const prexBuy = computed<number | null>(() => quoteFor('prex')?.buy ?? null)
+const prexSell = computed<number | null>(() => quoteFor('prex')?.sell ?? null)
 
 /** El campo guarda lo que se escribe; la cuenta usa sólo un número válido. */
 const monthlyInput = ref<string | number>(2_000)
@@ -294,7 +428,18 @@ const chip = computed<number | null>({
 })
 
 /** Toda la cuenta sale de un helper probado: sin una de las dos pizarras, `null`, nunca un número. */
-const figures = computed(() => itauPrexFigures(itauBuy.value, prexBuy.value, monthly.value))
+const figures = computed(() =>
+  itauPrexFigures(
+    direction.value,
+    {
+      itauBuy: itauBuy.value,
+      itauSell: itauSell.value,
+      prexBuy: prexBuy.value,
+      prexSell: prexSell.value,
+    },
+    monthly.value
+  )
+)
 const state = computed(() => figures.value.state)
 
 /** Doce barras que acumulan; la primera nunca desaparece del todo. */
@@ -307,11 +452,100 @@ const barHeight = (value: number): number => {
 const signedUyu = (n: number): string =>
   n > 0 ? `+ ${formatUYU(n, 0)}` : n < 0 ? `− ${formatUYU(-n, 0)}` : formatUYU(0, 0)
 
-const quotesLine = computed(() => {
-  const i = itauBuy.value === null ? 'sin dato' : formatUYU(itauBuy.value)
-  const p = prexBuy.value === null ? 'sin dato' : formatUYU(prexBuy.value)
-  return `Itaú compra a ${i} · Prex a ${p}`
+const signedUsd = (n: number): string =>
+  n > 0 ? `+ ${formatUSD(n, 0)}` : n < 0 ? `− ${formatUSD(-n, 0)}` : formatUSD(0, 0)
+
+const rateOrNone = (v: number | null): string => (v === null ? 'sin dato' : formatUYU(v))
+const perThousand = (v: number | null): string => (v === null ? 'sin dato' : formatUYU(v * 1000, 0))
+
+/** Las dos pizarras de la dirección: compras para vender, ventas para comprar. */
+const quotesLine = computed(() =>
+  direction.value === 'comprar'
+    ? `Itaú vende a ${rateOrNone(itauSell.value)} · Prex a ${rateOrNone(prexSell.value)}`
+    : `Itaú compra a ${rateOrNone(itauBuy.value)} · Prex a ${rateOrNone(prexBuy.value)}`
+)
+
+const todayRows = computed(() => {
+  const { fees, net, netUsd } = figures.value.today
+  const buying = direction.value === 'comprar'
+  return [
+    buying
+      ? { label: 'Itaú te cobra', value: perThousand(itauSell.value), gain: false }
+      : { label: 'Itaú te paga', value: perThousand(itauBuy.value), gain: false },
+    buying
+      ? { label: 'Prex te cobra', value: perThousand(prexSell.value), gain: false }
+      : { label: 'Prex te paga', value: perThousand(prexBuy.value), gain: false },
+    {
+      label: 'Transferencias',
+      value: fees === null ? 'sin dato' : formatUYU(fees, 0),
+      gain: false,
+    },
+    {
+      label: buying ? 'Te ahorrás' : 'Te quedás de más',
+      value: net === null ? 'sin dato' : signedUyu(net),
+      gain: (net ?? 0) > 0,
+    },
+    {
+      label: buying ? 'Dólares de más, con los mismos pesos' : 'Lo mismo en dólares',
+      value: netUsd === null ? 'sin dato' : signedUsd(netUsd),
+      gain: (netUsd ?? 0) > 0,
+    },
+  ]
 })
+
+/** Cuántas transferencias, de cuánto y cuánto tiempo, para que todo llegue al instante. */
+const plan = computed(() =>
+  planFor(
+    direction.value,
+    {
+      itauBuy: itauBuy.value,
+      itauSell: itauSell.value,
+      prexBuy: prexBuy.value,
+      prexSell: prexSell.value,
+    },
+    monthly.value
+  )
+)
+/** Hoy conviene pero el monto pasa lo que el plan sabe armar. */
+const planTooLarge = computed(() => state.value.kind === 'gain' && monthly.value > PLAN_MAX_USD)
+const planMaxLabel = formatUSD(PLAN_MAX_USD, 0)
+
+const exchangeLabel = (to: number): string =>
+  direction.value === 'comprar'
+    ? `Comprás en Prex: recibís ${formatUSD(to, 0)}`
+    : `Cambiás en Prex: recibís ${formatUYU(to, 0)}`
+
+/**
+ * «Llega hoy / el lunes» depende del reloj, y la página se cachea horas en el borde: el HTML del
+ * servidor lleva la regla y el navegador la resuelve después de montar.
+ */
+const arrival = ref<Arrival | null>(null)
+onMounted(() => {
+  arrival.value = commonTransferArrival(new Date())
+})
+const arrivalText = computed(() => {
+  const a = arrival.value
+  if (a === null) {
+    return 'llega en el día si es hábil y la hacés antes de las 16 h; si no, el siguiente día hábil'
+  }
+  return a.kind === 'today' ? 'si la hacés antes de las 16 h, llega hoy' : `llega ${a.label}`
+})
+
+const stepTitles = computed(() =>
+  direction.value === 'comprar'
+    ? [
+        'Mandá los pesos de Itaú a Prex',
+        'Comprá los dólares en Prex',
+        'Volvé los dólares a Itaú',
+        'O dejalos en Prex',
+      ]
+    : [
+        'Mandá los dólares de Itaú a Prex',
+        'Vendelos en Prex',
+        'Volvé los pesos a Itaú',
+        'O gastalos desde Prex',
+      ]
+)
 
 const frozenNotice = computed(() => frozenNoticeFor('prex', 'Prex'))
 
@@ -336,7 +570,13 @@ const faq: FaqItem[] = [
     id: 'cuanto-tarda',
     question: '¿Cuánto tarda?',
     answer:
-      'Hasta US$ 500 (o $ 22.000) por transferencia, segundos: va por transferencia instantánea. Por encima va por transferencia común, que si la hacés después de las 16 h o en un día inhábil se acredita el siguiente día hábil. Mientras tanto la pizarra se puede mover.',
+      'Hasta US$ 500 o $ 22.000 por transferencia, segundos, en los dos tramos: de Itaú a Prex y de Prex a Itaú. Si movés más, partilo en varias transferencias; el plan de esta página te dice cuántas y cuánto tiempo lleva. Una sola transferencia común desde Itaú también sirve, pero si la hacés después de las 16 h o en un día inhábil se acredita el siguiente día hábil, y mientras tanto la pizarra se puede mover.',
+  },
+  {
+    id: 'comprar-dolares',
+    question: '¿Y si tengo pesos y quiero dólares?',
+    answer:
+      'Lo mismo al revés: mandás los pesos de Itaú a Prex (gratis, hasta $ 22.000 al instante por transferencia), comprás en Prex, que vende el dólar más barato que Itaú, y volvés los dólares a Itaú gratis. Tocá «Tengo pesos» arriba de todo para ver la cuenta de hoy.',
   },
   {
     id: 'hay-tope',
@@ -364,22 +604,28 @@ const faq: FaqItem[] = [
   },
 ]
 
-const title = computed(() => itauPrexTitle(state.value))
-// Fija: sin cifra, así no depende de la pizarra y entra entera en el SERP (≤ 155).
-const description =
+const title = computed(() => itauPrexTitle(direction.value, state.value))
+// Fijas: sin cifra, así no dependen de la pizarra y entran enteras en el SERP (≤ 155). La de
+// vender es la de siempre; la de comprar sólo la ve quien llega con `?direccion=comprar`.
+const SELL_DESCRIPTION =
   'Itaú y Prex no se cobran las transferencias: cambiá tus dólares en Prex y quedate con la diferencia de pizarra. Cuenta de hoy, topes y paso a paso.'
+const BUY_DESCRIPTION =
+  'Itaú y Prex no se cobran las transferencias: comprá tus dólares en Prex, que vende más barato, y volvelos a Itaú. Cuenta de hoy, topes y paso a paso.'
+const description = computed(() =>
+  direction.value === 'comprar' ? BUY_DESCRIPTION : SELL_DESCRIPTION
+)
 const canonicalUrl = 'https://cambio-uruguay.com/cambiar-dolares-itau-prex-uruguay'
 
 useSeoMeta({
   title: () => `${title.value} | Cambio Uruguay`,
-  description,
+  description: () => description.value,
   ogTitle: () => title.value,
-  ogDescription: description,
+  ogDescription: () => description.value,
   ogType: 'website',
   ogUrl: canonicalUrl,
   twitterCard: 'summary_large_image',
   twitterTitle: () => title.value,
-  twitterDescription: description,
+  twitterDescription: () => description.value,
 })
 
 useHead(() => ({
@@ -480,10 +726,23 @@ useHead(() => ({
   .ip-chips {
     flex: 1 1 100%;
   }
-  .ip-chips :deep(.v-btn) {
+  .ip-direction {
+    display: flex;
+    width: 100%;
+  }
+  .ip-chips :deep(.v-btn),
+  .ip-direction :deep(.v-btn) {
     flex: 1 1 0;
     min-width: 0;
   }
+}
+.ip-card-title.ip-plan-day {
+  margin-bottom: 8px;
+}
+.ip-plan-sum {
+  font-size: 1.125rem;
+  font-weight: 700;
+  margin: 8px 0 4px;
 }
 .ip-months {
   display: flex;
