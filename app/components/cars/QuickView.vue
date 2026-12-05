@@ -21,7 +21,7 @@
     review="autos"
     :saved="isSaved(car.key)"
     :saved-count="savedCount"
-    :can-undo="canUndo"
+    :last-action="lastAction"
     :ended="ended"
     @update:open="open => !open && emit('update:index', null)"
     @prev="move(-1)"
@@ -89,7 +89,7 @@ const props = defineProps<{
   /** Modo repaso (docs/app/MODO_REPASO.md): los guardados y el estado del repaso, de la página. */
   isSaved: (key: string) => boolean
   savedCount: number
-  canUndo: boolean
+  lastAction: 'hide' | 'save' | null
   ended: boolean
 }>()
 const emit = defineEmits<{

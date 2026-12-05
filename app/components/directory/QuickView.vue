@@ -110,8 +110,28 @@
         />
       </header>
 
+      <!-- Lo que se acaba de ocultar, con su deshacer, en la vista misma: un aviso flotante tapaba
+           los botones del pie (Ocultar y Guardar se tocan uno tras otro) o el encabezado. Las cartas
+           ya tienen su botón de deshacer. -->
+      <p
+        v-if="lastAction === 'hide' && !deckMode"
+        class="quick-view__hint"
+        role="status"
+        data-testid="quick-view-undo-notice"
+      >
+        <VIcon icon="mdi-eye-off-outline" size="20" aria-hidden="true" />
+        <span class="quick-view__hint-text">{{ t('hiddenNotice') }}</span>
+        <VBtn
+          variant="text"
+          size="small"
+          color="link"
+          data-testid="quick-view-undo"
+          @click="emit('undo')"
+          >{{ t('undo') }}</VBtn
+        >
+      </p>
       <!-- La ayuda del gesto, una sola vez por navegador: lo que el gesto hace en esta vista. -->
-      <p v-if="showHint" class="quick-view__hint" role="note" data-testid="quick-view-hint">
+      <p v-else-if="showHint" class="quick-view__hint" role="note" data-testid="quick-view-hint">
         <VIcon
           :icon="deckMode ? 'mdi-gesture-swipe' : 'mdi-gesture-swipe-horizontal'"
           size="20"
@@ -168,7 +188,7 @@
         :credits="credits"
         :facts="facts"
         :saved="saved"
-        :can-undo="canUndo"
+        :can-undo="lastAction !== null"
         :compact="compact"
         :no-photo-icon="noPhotoIcon"
         @save="onDeckDecision('save')"
@@ -357,7 +377,7 @@
           >
         </template>
         <div v-if="$slots.actions" class="quick-view__extra"><slot name="actions" /></div>
-        <!-- Con una acción propia en el pie (el corazón de alquileres) no entran dos botones de
+        <!-- Con acciones propias en el pie (Ocultar y Guardar del repaso) no entran dos botones de
              texto: «Aviso original» se partía en dos renglones a 390 px, y en escritorio «Ver en
              Mercado Libre» mandaba «Ver ficha completa» a un segundo renglón (medido en producción a
              1280 px, 5/12/2026). El ícono es el mismo que lleva la tarjeta de la lista. -->
@@ -475,8 +495,8 @@ const props = withDefaults(
     saved?: boolean
     /** Cuántos avisos guardó en este directorio. */
     savedCount?: number
-    /** Hay algo para deshacer (lo último que se ocultó o se guardó en la vista de cartas). */
-    canUndo?: boolean
+    /** Lo último que se puede deshacer: ocultar, o guardar desde las cartas; null = nada. */
+    lastAction?: 'hide' | 'save' | null
     /** Se repasaron todos los avisos cargados: en vez del aviso, cómo seguir. */
     ended?: boolean
   }>(),
@@ -484,7 +504,7 @@ const props = withDefaults(
     review: null,
     saved: false,
     savedCount: 0,
-    canUndo: false,
+    lastAction: null,
     ended: false,
     priceNote: null,
     compare: null,
@@ -624,6 +644,8 @@ const { t, locale } = useI18n({
       showDetail: 'Ver la ficha corta del aviso',
       tryCards: 'Probar cartas',
       hintClose: 'Cerrar la ayuda',
+      hiddenNotice: 'Aviso oculto. No vuelve a aparecer en esta lista.',
+      undo: 'Deshacer',
       hintSwipe: 'Deslizá el texto para pasar de aviso. La foto sigue pasando fotos.',
       hintKeys: 'Con el teclado: ← y → pasan de aviso, G guarda y O oculta.',
       hintCards:
@@ -658,6 +680,8 @@ const { t, locale } = useI18n({
       showDetail: 'See the listing summary',
       tryCards: 'Try cards',
       hintClose: 'Close the tip',
+      hiddenNotice: 'Listing hidden. It will not show up in this list again.',
+      undo: 'Undo',
       hintSwipe: 'Swipe the text to move between listings. The photo still swipes photos.',
       hintKeys: 'With the keyboard: ← and → move between listings, G saves and O hides.',
       hintCards:
@@ -692,6 +716,8 @@ const { t, locale } = useI18n({
       showDetail: 'Ver o resumo do anúncio',
       tryCards: 'Testar cartões',
       hintClose: 'Fechar a dica',
+      hiddenNotice: 'Anúncio oculto. Não volta a aparecer nesta lista.',
+      undo: 'Desfazer',
       hintSwipe: 'Deslize o texto para passar de anúncio. A foto continua passando fotos.',
       hintKeys: 'Com o teclado: ← e → passam de anúncio, G salva e O oculta.',
       hintCards:
@@ -1137,7 +1163,11 @@ watch(listingId, () => {
   flex: 1;
   min-width: 0;
 }
-/* En escritorio, ocultar y guardar a la izquierda; los pasos hacia afuera a la derecha. */
+/* En escritorio, ocultar y guardar a la izquierda; los pasos hacia afuera a la derecha. Se tocan
+   uno tras otro al repasar: 44 px como cualquier blanco táctil, también con el mouse. */
+.quick-view__review-btn {
+  min-height: 44px;
+}
 .quick-view__actions--review .quick-view__review-btn + .quick-view__review-btn {
   margin-inline-end: auto;
 }

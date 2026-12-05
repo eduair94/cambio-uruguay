@@ -43,7 +43,7 @@
     review="alquileres"
     :saved="favorite"
     :saved-count="savedCount"
-    :can-undo="canUndo"
+    :last-action="lastAction"
     :ended="ended"
     :position="offset + shownIndex + 1"
     :total="total"
@@ -136,10 +136,10 @@ const props = withDefaults(
     distance?: (property: RentalListItem) => string
     /** Modo repaso (docs/app/MODO_REPASO.md): cuántos guardó y el estado del repaso, de la página. */
     savedCount?: number
-    canUndo?: boolean
+    lastAction?: 'hide' | 'save' | null
     ended?: boolean
   }>(),
-  { photo: 0, distance: undefined, savedCount: 0, canUndo: false, ended: false }
+  { photo: 0, distance: undefined, savedCount: 0, lastAction: null, ended: false }
 )
 const emit = defineEmits<{
   'update:index': [value: number | null]

@@ -34,10 +34,6 @@ export interface ListingReviewOptions<T> {
 export function useListingReview<T>(options: ListingReviewOptions<T>) {
   const { current, keyOf } = options
   const track = useTrack()
-  const undo = useUndo()
-  // Global (i18n/locales/listingReview.ts): la página ya tiene su `useI18n` local, y un segundo
-  // en el mismo componente se ignora.
-  const { t } = useI18n({ useScope: 'global' })
 
   const hidden = useListingMarks(LISTING_HIDDEN_PREFIX + options.feed, LISTING_HIDDEN_LIMITS)
   /** La lista que se ve y que recorre la vista rápida. */
@@ -66,12 +62,23 @@ export function useListingReview<T>(options: ListingReviewOptions<T>) {
 
   /** Se repasó hasta el último aviso cargado: la vista rápida muestra cómo seguir. */
   const ended = ref(false)
-  /** Lo último que se puede deshacer, con cómo deshacerlo. */
+  /**
+   * Lo último que se puede deshacer, con cómo deshacerlo. La vista rápida lo ofrece adentro
+   * («Aviso oculto · Deshacer», o el botón de las cartas): un aviso flotante tapaba sus botones.
+   */
   const last = shallowRef<{ kind: 'hide' | 'save'; revert: () => void } | null>(null)
-  const canUndo = computed(() => last.value !== null)
+  const lastAction = computed(() => last.value?.kind ?? null)
 
-  // Pasar de aviso, o cerrar, deja atrás el final.
-  watch(current, () => (ended.value = false), { flush: 'sync' })
+  // Pasar de aviso deja atrás el final; cerrar, además, lo que se podía deshacer: lo oculto se
+  // recupera desde «Ver ocultos».
+  watch(
+    current,
+    key => {
+      ended.value = false
+      if (key === null) last.value = null
+    },
+    { flush: 'sync' }
+  )
 
   const find = (key: string | null) => {
     if (key === null) return null
@@ -95,14 +102,14 @@ export function useListingReview<T>(options: ListingReviewOptions<T>) {
 
   /** Lo que se hizo sobre `key` se puede deshacer, y deshacerlo vuelve a ese aviso. */
   function remember(kind: 'hide' | 'save', key: string, undoStep: () => void) {
-    const revert = () => {
-      undoStep()
-      // Con la vista rápida abierta vuelve a ese aviso; cerrada, el aviso sólo vuelve a la lista.
-      if (current.value !== null) current.value = key
-      if (last.value?.revert === revert) last.value = null
+    // Sólo con la vista rápida abierta: cerrarla olvida el último paso.
+    last.value = {
+      kind,
+      revert: () => {
+        undoStep()
+        current.value = key
+      },
     }
-    last.value = { kind, revert }
-    return revert
   }
 
   function hide() {
@@ -111,8 +118,7 @@ export function useListingReview<T>(options: ListingReviewOptions<T>) {
     const before = [...hidden.items.value]
     hidden.add(options.snapshot(found.item))
     track('review_hide', { feed: options.feed })
-    const revert = remember('hide', keyOf(found.item), () => hidden.restore(before))
-    undo.offer({ text: t('listingReview.hidden'), undo: revert })
+    remember('hide', keyOf(found.item), () => hidden.restore(before))
     advance(found, true)
   }
 
@@ -138,9 +144,7 @@ export function useListingReview<T>(options: ListingReviewOptions<T>) {
     const step = last.value
     if (!step) return
     last.value = null
-    // Ocultar dejó su aviso con «Deshacer» abajo: se cierra con el mismo deshacer.
-    if (step.kind === 'hide' && undo.canUndo.value) undo.undo()
-    else step.revert()
+    step.revert()
     track('review_undo', { feed: options.feed, kind: step.kind })
   }
 
@@ -151,10 +155,9 @@ export function useListingReview<T>(options: ListingReviewOptions<T>) {
     index,
     isVisible,
     ended: readonly(ended),
-    canUndo,
+    lastAction,
     hide,
     save,
     undoLast,
-    undo,
   }
 }

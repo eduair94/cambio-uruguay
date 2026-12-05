@@ -221,7 +221,7 @@
       :total="quickTotal"
       :is-saved="carSaved.has"
       :saved-count="carSaved.items.value.length"
-      :can-undo="review.canUndo.value"
+      :last-action="review.lastAction.value"
       :ended="review.ended.value"
       @use-costs="applyCosts"
       @save="review.save"
@@ -229,7 +229,6 @@
       @undo="review.undoLast"
       @show-saved="showSavedFromQuickView"
     />
-    <UndoSnackbar :undo="review.undo" testid="review-undo" />
     <CarsSavedPanel
       v-model:open="showSaved"
       :items="carSaved.items.value"

@@ -39,8 +39,11 @@ Lo que salió de mirar a los que ya lo hacen:
 - **El scroll vertical es del navegador**: `touch-action: pan-y` en el texto y en la carta. El eje se
   decide a los 10 px; cuenta a los 80 px (la carta pide 110) o con un golpe rápido de 30 px o más
   (`utils/swipeGesture.ts`).
-- **Todo se deshace**: ocultar y guardar desde el mazo ofrecen «Deshacer» (`useUndo` +
-  `UndoSnackbar`), y el mazo tiene además su botón.
+- **Todo se deshace, sin tapar nada**: en la ficha, ocultar deja «Aviso oculto · Deshacer» en la
+  franja de la ayuda; en las cartas, el botón Deshacer deshace lo último (guardar u ocultar). No es
+  el aviso flotante del sitio (`UndoSnackbar`) a propósito: abajo tapaba Ocultar/Guardar y los
+  botones de las cartas, que se tocan uno tras otro, y arriba el encabezado (lo midió el e2e en el
+  teléfono). Cerrar la vista rápida olvida el último paso; lo oculto vuelve desde «Ver ocultos».
 - Un aviso oculto deja un `<div class="d-none">` en la grilla: `useInfiniteFeed` cuenta un elemento
   por aviso entre los bordes del scroll.
 - La primera vez aparece una línea de ayuda (gesto en el teléfono, teclas en escritorio) con
@@ -74,9 +77,9 @@ descartan.
 
 - `composables/useListingReview.ts`: la lista sin ocultos, «Aviso N de total», el índice del aviso
   abierto por CLAVE (y cerrarlo si sale de la lista), ocultar, guardar, avanzar y deshacer. Cada página
-  sólo le da su lista, su total y sus guardados. Traduce con el espacio global
-  (`i18n/locales/listingReview.ts`): corre en el setup de la página, que ya tiene su `useI18n` local, y
-  un segundo `useI18n` local en el mismo componente se ignora sin error.
+  sólo le da su lista, su total y sus guardados. No traduce nada: corre en el setup de la página, que
+  ya tiene su `useI18n` local, y un segundo `useI18n` local en el mismo componente se ignora sin error
+  (el texto saldría como su clave). Los textos viven en la vista rápida.
 - `components/directory/ListingRow.vue`: la fila de las tres listas cortas (favoritos de alquileres,
   autos guardados, ocultos), con casilla adelante y acción al final.
 - `composables/useListingMarks.ts`: la lista en `localStorage`, compartida entre componentes y

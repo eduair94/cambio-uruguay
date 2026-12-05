@@ -491,7 +491,7 @@ MOBILE: Results first; persistent filters open a right-side drawer with fixed ac
             :gallery-source="gallerySource"
             :distance="referencePoint && !pending ? quickDistance : undefined"
             :saved-count="saved.favorites.length"
-            :can-undo="review.canUndo.value"
+            :last-action="review.lastAction.value"
             :ended="review.ended.value"
             @save="review.save"
             @hide="review.hide"
@@ -500,7 +500,6 @@ MOBILE: Results first; persistent filters open a right-side drawer with fixed ac
             @detail="openProperty"
             @closed="onQuickViewClosed"
           />
-          <UndoSnackbar :undo="review.undo" testid="review-undo" />
           <FeedControls v-if="view === 'lista' && !error" :feed="feed">
             <template #pagination>
               <div v-if="pageCount > 1" class="mt-6">

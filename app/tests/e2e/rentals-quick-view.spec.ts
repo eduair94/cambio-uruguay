@@ -405,13 +405,14 @@ for (const size of sizes) {
       // El siguiente pasa a ser el primero de una lista de cinco.
       await expect(title(page)).toHaveText('Apartamento luminoso de prueba 2')
       await expect(position(page)).toHaveText('Aviso 1 de 5')
-      // El aviso dice qué pasó, traducido (no su clave).
-      await expect(
-        page.getByText('Aviso oculto. No vuelve a aparecer en esta lista.')
-      ).toBeVisible()
-      await page.getByTestId('review-undo').click()
+      // Dice qué pasó y se deshace ahí mismo, sin tapar el pie: Ocultar se vuelve a tocar enseguida.
+      const undoNotice = page.getByTestId('quick-view-undo-notice')
+      await expect(undoNotice).toContainText('Aviso oculto. No vuelve a aparecer en esta lista.')
+      await hide.click({ trial: true })
+      await page.getByTestId('quick-view-undo').click()
       await expect(title(page)).toHaveText('Apartamento luminoso de prueba 1')
       await expect(position(page)).toHaveText('Aviso 1 de 6')
+      await expect(undoNotice).toHaveCount(0)
 
       // Ocultar de nuevo y cerrar: la tarjeta sale de la grilla y queda el aviso para devolverla.
       await hide.click()

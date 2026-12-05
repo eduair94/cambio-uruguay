@@ -65,7 +65,7 @@ describe('las dos páginas lo usan igual', () => {
         'visible: visibleItems, total: quickTotal, index: quickIndex } = review'
       )
       expect(page).not.toContain('LISTING_HIDDEN_PREFIX')
-      expect(page).toContain('<UndoSnackbar :undo="review.undo"')
+      expect(page).toContain(':last-action="review.lastAction.value"')
       expect(page).toContain('<DirectoryHiddenNotice')
       // Un aviso oculto deja su elemento: la ventana del scroll cuenta uno por aviso.
       expect(page).toMatch(/v-if="hidden\.has\([a-z]+\.key\)" class="d-none"/)
@@ -89,12 +89,18 @@ describe('una pieza por cosa', () => {
     expect(source).toContain('<DirectoryListingRow')
     expect(source).not.toMatch(/<img\b/)
   })
+})
 
-  // Un segundo useI18n local en el componente que llama al composable se ignora sin error: el
-  // texto saldría como su clave.
-  it('useListingReview traduce con el espacio global', () => {
+describe('deshacer sin tapar nada', () => {
+  // Un aviso flotante abajo tapaba Ocultar/Guardar (y los botones de las cartas) por cada aviso
+  // oculto; arriba, el encabezado. Deshacer vive dentro de la vista rápida.
+  it('la vista rápida dice qué se ocultó y lo deshace ahí', () => {
+    expect(shell).toContain('data-testid="quick-view-undo-notice"')
+    expect(shell).toMatch(/data-testid="quick-view-undo"[\s\S]*?@click="emit\('undo'\)"/)
+  })
+  it('el composable no abre un aviso flotante ni traduce (un useI18n local más se ignoraría)', () => {
     const composable = read('composables/useListingReview.ts')
-    expect(composable).toContain("useI18n({ useScope: 'global' })")
-    expect(composable).not.toContain("useScope: 'local'")
+    expect(composable).not.toContain('useUndo(')
+    expect(composable).not.toContain('useI18n(')
   })
 })
