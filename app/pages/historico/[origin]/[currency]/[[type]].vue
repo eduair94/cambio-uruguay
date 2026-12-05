@@ -611,6 +611,7 @@ import { casaBrandPath, casaHubPath } from '~/utils/casaBrandPage'
 import { accessForRate, latestRowsByType } from '~/utils/casaHowItWorks'
 import { requiresAccount } from '~/utils/exchangeChannel'
 import { historyDetailMessages } from '~/utils/historyDetailMessages'
+import { readSavedPeriod, writeSavedPeriod } from '~/utils/periodStorage'
 import { computePageRecords, sanitizeSeries } from '~/utils/rateStats'
 import {
   ALL_MONTHS,
@@ -882,7 +883,7 @@ const formatOriginName = (origin: string): string => {
 const loadPeriodFromStorage = () => {
   const fromUrl = parsePeriod(route.query.period)
   if (fromUrl) return savePeriodToStorage(fromUrl)
-  const saved = parsePeriod(localStorage.getItem('cambio-uruguay-period'))
+  const saved = parsePeriod(readSavedPeriod())
   if (saved) {
     selectedPeriod.value = saved
     updateUrlQuery(saved)
@@ -1440,9 +1441,7 @@ const chartOptions = computed(() => ({
 
 // Methods
 const savePeriodToStorage = (period: number) => {
-  if (typeof window !== 'undefined') {
-    localStorage.setItem('cambio-uruguay-period', period.toString())
-  }
+  writeSavedPeriod(period)
 }
 
 const updateUrlQuery = (period: number) => {
