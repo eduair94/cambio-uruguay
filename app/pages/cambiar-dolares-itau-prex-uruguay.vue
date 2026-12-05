@@ -181,7 +181,7 @@
           Prex. Para {{ formatUSD(monthly, 0) }}:
         </p>
         <div v-for="(day, i) in plan.days" :key="i">
-          <h3 v-if="plan.days.length > 1" class="ip-card-title mb-2">Día {{ i + 1 }}</h3>
+          <h3 v-if="plan.days.length > 1" class="ip-card-title ip-plan-day">Día {{ i + 1 }}</h3>
           <StepList>
             <StepListItem :n="1" :title="`Itaú → Prex: ${partsLabel(day.outbound)}`" />
             <StepListItem :n="2" :title="exchangeLabel(day.exchange.to)" />
@@ -735,6 +735,9 @@ useHead(() => ({
     flex: 1 1 0;
     min-width: 0;
   }
+}
+.ip-card-title.ip-plan-day {
+  margin-bottom: 8px;
 }
 .ip-plan-sum {
   font-size: 1.125rem;
