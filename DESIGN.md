@@ -945,8 +945,8 @@ split (`rentalTight`): «$ 541/m²» breaks only between facts.
   Mercado Libre…) use a side drawer on a phone; 13 use full screen or a sheet from the bottom. One
   implementation: `app/composables/useFilterDrawer.ts` (shape, transition, visual viewport) and
   `.cu-filter-drawer` in `app/assets/css/dialogs.css`; `app/tests/unit/filterDrawer.test.ts` keeps
-  the rentals and directory panels on it. The sales, opportunities and budget panels still carry
-  their own side drawer.
+  every filter panel on it (rentals, the shared directory panel, sales, property opportunities and
+  the rental budget), so none can grow its own copy again.
 
 **The Quick View** (`app/components/directory/QuickView.vue`, shared by cars and rentals) shows
 one listing over its list: full screen with a fixed foot on a phone, a 960px two-column dialog

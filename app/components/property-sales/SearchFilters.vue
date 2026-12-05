@@ -308,8 +308,6 @@ const advancedPanelsProps = computed(() =>
     : {}
 )
 const advancedPanelProps = computed(() => (props.mobile ? { value: 'advanced', eager: true } : {}))
-const viewportHeight = ref('100dvh')
-const viewportTop = ref('0px')
 const bedroomItems = computed(() => [
   { title: t('any'), value: '' },
   { title: t('studio'), value: 0 },
@@ -324,36 +322,20 @@ const facetItems = (key: keyof PropertySalesResponse['facets']) =>
     title: `${item.value} (${item.count.toLocaleString()})`,
     value: item.value,
   }))
+// Pantalla completa en el teléfono, cajón de fin de línea en la tablet: la forma, la transición y
+// el arreglo del teclado son los de todos los directorios (composables/useFilterDrawer.ts).
+const { drawerProps } = useFilterDrawer(() => props.mobile && props.open)
 const dialogProps = computed(() =>
   props.mobile
     ? {
+        ...drawerProps.value,
         modelValue: props.open,
         scrollable: true,
-        transition: 'slide-x-reverse-transition',
         'aria-labelledby': 'sale-filter-title',
-        contentProps: {
-          id: 'sale-filter-dialog',
-          style: {
-            position: 'fixed',
-            width: 'min(420px, calc(100vw - 20px))',
-            maxWidth: 'none',
-            height: viewportHeight.value,
-            maxHeight: viewportHeight.value,
-            top: viewportTop.value,
-            right: '0',
-            left: 'auto',
-            margin: '0',
-            borderRadius: '16px 0 0 16px',
-            overflow: 'hidden',
-          },
-        },
+        contentProps: { ...drawerProps.value.contentProps, id: 'sale-filter-dialog' },
       }
     : {}
 )
-function syncViewport() {
-  viewportHeight.value = `${window.visualViewport?.height || window.innerHeight}px`
-  viewportTop.value = `${window.visualViewport?.offsetTop || 0}px`
-}
 function changeLocation(key: 'department' | 'locality') {
   if (key === 'department') draft.value.locality = ''
   draft.value.neighborhood = ''
@@ -432,21 +414,9 @@ watch(
       )
       invalid.value = null
       invalidFields.value = []
-      syncViewport()
     }
   }
 )
-onMounted(() => {
-  syncViewport()
-  window.visualViewport?.addEventListener('resize', syncViewport)
-  window.visualViewport?.addEventListener('scroll', syncViewport)
-  window.addEventListener('resize', syncViewport)
-})
-onBeforeUnmount(() => {
-  window.visualViewport?.removeEventListener('resize', syncViewport)
-  window.visualViewport?.removeEventListener('scroll', syncViewport)
-  window.removeEventListener('resize', syncViewport)
-})
 </script>
 <style scoped>
 .sale-search {

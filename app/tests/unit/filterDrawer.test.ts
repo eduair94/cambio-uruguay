@@ -11,16 +11,25 @@ import {
  * El panel de filtros de los directorios cuando es popup (utils/filterDrawer.ts,
  * composables/useFilterDrawer.ts). Medido el 4/12/2026 a 390 px: 0 de 15 portales abren los filtros
  * como cajón lateral en el teléfono, así que ahí es pantalla completa y sube desde abajo; en la
- * tablet sigue el cajón de 420 px. Hasta ese día alquileres y los directorios llevaban cada uno su
- * copia del cajón (estilo, transición, ventana visual): el trinquete de abajo impide que vuelva.
+ * tablet sigue el cajón de 420 px. Hasta ese día había CINCO copias del cajón (alquileres, el panel
+ * de los directorios, ventas, oportunidades y presupuesto), cada una con su estilo, su transición y
+ * su escucha de la ventana visual: el trinquete de abajo impide que vuelvan.
  */
 const APP = join(__dirname, '..', '..')
 const read = (path: string) => readFileSync(join(APP, path), 'utf8')
 
+/** Los dos que además conservan una clase propia, que buscan pruebas y scripts. */
 const PANELS = {
   'components/rentals/SearchFilters.vue': 'rental-filters-drawer',
   'components/directory/FilterPanel.vue': 'car-filters-drawer',
 } as const
+/** Todos los paneles de filtros que se abren como popup. */
+const ALL_PANELS = [
+  ...Object.keys(PANELS),
+  'components/property-sales/SearchFilters.vue',
+  'components/property-opportunities/Filters.vue',
+  'components/rentals/BudgetRentals.vue',
+]
 
 describe('forma del panel de filtros', () => {
   it('en el teléfono ocupa la pantalla entera con el alto de la ventana visual', () => {
@@ -63,9 +72,18 @@ describe('una sola copia del cajón', () => {
     }
   })
 
+  it('todos los paneles de filtros toman la forma del composable', () => {
+    for (const path of ALL_PANELS) {
+      const text = read(path)
+      expect(text, path).toMatch(/const \{ drawerProps \} = useFilterDrawer\(\(\) => /)
+      expect(text, path).toContain('...drawerProps.value,')
+    }
+  })
+
   it('ninguno vuelve a declarar su forma, su transición ni la ventana visual', () => {
-    const own = /visualViewport|translate[XY]\(|min\(420px|-drawer-transition|innerHeight/
-    const loose = Object.keys(PANELS).filter(path => own.test(read(path)))
+    const own =
+      /visualViewport|translate[XY]\(|min\(420px|-drawer-transition|slide-x-reverse|innerHeight/
+    const loose = ALL_PANELS.filter(path => own.test(read(path)))
     expect(loose).toEqual([])
   })
 
