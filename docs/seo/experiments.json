@@ -4746,6 +4746,12 @@
         "/cortadoras-de-cesped-uruguay"
       ],
       "hypothesis": "Pagina nueva: un directorio de tractores cortacesped, cortadoras de cesped y robots, nuevos y usados, de Mercado Libre, Facebook Marketplace y cinco tiendas uruguayas de jardin y herramientas (Sodimac, Elsue, Kroser, Equus, Grupo Dos), con motor, potencia, ancho de corte y extras leidos del aviso, y el precio tipico (mediana y mitad del medio) de cada tipo y motor, nuevo y usado nunca mezclados. El sitio no tenia ninguna pagina de jardin: quien busca cuanto sale una cortadora o un tractor cortacesped en Uruguay salta entre Mercado Libre, la vidriera de Sodimac y Marketplace sin una referencia de precio. Los repuestos que se titulan como la maquina (poleas, cuchillas, tapones) se descartan por lo que nombran y por un piso de precio por tipo. Se mide la porcion de clics del sitio que trae la ruta a 28 dias archivados del deploy, sin el dia del deploy; sin historia previa, el antes es cero."
+    },
+    {
+      "id": "autos-electricos-imesi-vuelve-al-titulo",
+      "shippedOn": "2026-12-05",
+      "routes": ["/impuesto-autos-electricos-uruguay"],
+      "hypothesis": "Revierte la mitad de respuesta-en-el-titulo-1101 (1/11) que toca esta pagina, con el mismo criterio que tarjetas-mejores-vuelve-al-titulo y casarse-por-civil-vuelve-al-titulo. Aquel cambio puso las tres tasas en el titulo ('Impuesto autos electricos 2027: 0, 5 o 9 %') y el libro lo dictamino empeoro; en los 28 dias siguientes la pagina perdio casi todos sus clics sin moverse de posicion, o sea que se perdio en el renglon sobre el que se hace clic y no en el ranking. Con la tasa en el titulo el resultado se lee como contestado en el propio buscador y no hace falta entrar, que es justo lo que la pagina explica (que tramo toca segun el valor en aduana y como se calcula). Vuelve el titulo anterior, 'IMESI a autos electricos en Uruguay 2027', que entra en 60 caracteres con la marca. La descripcion, el cuerpo, la URL y los anuncios no se tocan, y la mitad de embargo de sueldo tampoco. Medir por porcion de clics del sitio con 28 dias archivados antes y despues, sin el dia del deploy."
     }
   ]
 }
