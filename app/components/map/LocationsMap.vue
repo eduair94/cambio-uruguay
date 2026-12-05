@@ -27,7 +27,7 @@
           :icon="fullscreen ? 'mdi-fullscreen-exit' : 'mdi-fullscreen'"
           :aria-label="fullscreen ? text.exitFullscreen : text.fullscreen"
           :aria-pressed="fullscreen"
-          size="small"
+          :size="fullscreen ? 48 : 'small'"
           variant="elevated"
           color="surface"
           @click="toggleFullscreen"
@@ -903,8 +903,10 @@ watch(
   right: 10px;
   z-index: 2;
 }
+/* In full screen it is the only way out by touch: 48px, and centred on the 56px bar a page may put
+   beside it (top 12 + 28 = 16 + 24). */
 .locations-map-frame--fullscreen .locations-map-fs {
-  top: calc(12px + env(safe-area-inset-top, 0px));
+  top: calc(16px + env(safe-area-inset-top, 0px));
   right: calc(12px + env(safe-area-inset-right, 0px));
 }
 .locations-map-overlay {

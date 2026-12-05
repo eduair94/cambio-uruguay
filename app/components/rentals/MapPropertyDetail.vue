@@ -595,7 +595,7 @@ onMounted(async () => {
 }
 /* A pantalla completa, en escritorio: debajo del botón de salir y sobre la atribución del mapa. */
 .rental-map-detail--fullscreen {
-  inset: 64px 12px 32px auto;
+  inset: 76px 12px 32px auto;
 }
 @media (max-width: 959px) {
   .rental-map-detail {

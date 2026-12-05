@@ -27,7 +27,7 @@
         :aria-expanded="filtersOpen"
         data-testid="rental-map-filters"
         @click="emit('filters', $event)"
-        >{{ t('mobileFilters') }}<span v-if="chips.length"> ({{ chips.length }})</span></VBtn
+        >{{ t('mobileFilters') }}<span v-if="chips.length">{{ ` (${chips.length})` }}</span></VBtn
       >
       <!-- Cuántos avisos hay en el mapa. Con más de los que se dibujan, lo dice: «3.000 de
            39.334»; la frase entera va en el title y para el lector de pantalla. -->
@@ -40,11 +40,15 @@
         <template v-if="shown === null">{{ t('mapBarLoading') }}</template>
         <template v-else-if="!shown">{{ t('mapBarEmpty') }}</template>
         <template v-else>
+          <!-- Los espacios van DENTRO de la interpolación: el compilador se come el espacio con
+               que empieza un elemento y salía «2avisos», «3.000de 39.334». -->
           <strong>{{ shown }}</strong>
-          <span v-if="located && located !== shown"> {{ t('mapBarOf', { n: located }) }}</span>
-          <span class="rental-map-bar__noun"> {{ t('mapBarNoun') }}</span>
+          <span v-if="partial">{{ ' ' + t('mapBarOf', { n: located }) }}</span>
+          <span class="rental-map-bar__noun" :class="{ 'rental-map-bar__noun--spare': partial }">{{
+            ' ' + t('mapBarNoun')
+          }}</span>
         </template>
-        <span class="d-sr-only">. {{ summary }}</span>
+        <span class="d-sr-only">{{ '. ' + summary }}</span>
       </p>
       <VBtn
         variant="text"
@@ -86,7 +90,7 @@
 <script setup lang="ts">
 import { rentalMessages } from '~/utils/rentalMessages'
 
-defineProps<{
+const props = defineProps<{
   /** Los filtros puestos, como los chips de la página. */
   chips: ReadonlyArray<{ key: string; keys: string[]; label: string }>
   /** Avisos dibujados en el mapa, ya con formato; `null` mientras llega la primera respuesta. */
@@ -104,6 +108,8 @@ const emit = defineEmits<{
   list: []
 }>()
 const { t } = useI18n({ useScope: 'local', messages: rentalMessages })
+/** Se dibujan menos avisos de los que hay con ubicación: la barra dice «3.000 de 39.334». */
+const partial = computed(() => !!props.located && props.located !== props.shown)
 </script>
 
 <style scoped>
@@ -177,10 +183,19 @@ const { t } = useI18n({ useScope: 'local', messages: rentalMessages })
   position: absolute;
   inset: auto 0 0;
 }
-/* Menos de 400 px: el número alcanza; «avisos» se va antes de cortar la cifra. */
+/* Menos de 400 px: con «3.000 de 39.334» la palabra «avisos» se va antes de cortar la cifra. */
 @media (max-width: 399px) {
-  .rental-map-bar__noun {
+  .rental-map-bar__noun--spare {
     display: none;
+  }
+}
+/* Desde la tablet la barra mide lo que su contenido: estirada a 560 px dejaba un hueco entre la
+   cifra y el paso a la lista. */
+@media (min-width: 600px) {
+  .rental-map-bar {
+    right: auto;
+    width: max-content;
+    max-width: min(560px, calc(100% - 80px));
   }
 }
 </style>

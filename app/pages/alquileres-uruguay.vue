@@ -74,7 +74,7 @@ MOBILE: Results first; persistent filters open a right-side drawer with fixed ac
             data-testid="rental-mobile-filters-trigger"
             @click="openMobileFilters"
             >{{ t('mobileFilters')
-            }}<span v-if="filterChips.length"> ({{ filterChips.length }})</span></VBtn
+            }}<span v-if="filterChips.length">{{ ` (${filterChips.length})` }}</span></VBtn
           >
           <VBtn
             variant="text"
