@@ -356,7 +356,7 @@ export const tramitesGuides: readonly Guide[] = [
   },
   {
     slug: 'casarse-por-civil-uruguay',
-    title: 'Casarse por civil: $1.149 en la oficina',
+    title: 'Casarse por civil: trámite, testigos, costo',
     description:
       'Casarse por civil cuesta $1.149 en la oficina y $35.130 a domicilio (mayo 2026): dos etapas, cuatro testigos mayores de 18 y edictos en el Diario Oficial.',
     tag: 'REGISTRO CIVIL',

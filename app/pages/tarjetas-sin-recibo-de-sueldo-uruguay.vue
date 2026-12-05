@@ -355,7 +355,7 @@
       <h3 class="text-subtitle-1 font-weight-bold mt-6 mb-3">
         Cómo sacar las {{ topDebit.length }} primeras sin sueldo
       </h3>
-      <ol class="np-top">
+      <ol class="np-top cu-list-reset">
         <li v-for="c in topDebit" :key="c.id" class="np-top__row">
           <span class="np-top__rank">{{ c.rank }}</span>
           <div class="np-top__body">
@@ -621,9 +621,6 @@ useHead({
 }
 /* The first five of the ranking, with what each one asks without a payslip. */
 .np-top {
-  margin: 0;
-  padding: 0;
-  list-style: none;
   border: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
   border-radius: 12px;
   overflow: hidden;

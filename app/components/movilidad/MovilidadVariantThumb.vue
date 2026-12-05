@@ -11,6 +11,7 @@
   <span class="mv-thumb">
     <img
       v-if="src && !failed"
+      class="cu-cover"
       :src="src"
       :alt="alt"
       loading="lazy"
@@ -48,11 +49,5 @@ const failed = ref(false)
 }
 .mv-thumb :deep(.v-icon) {
   opacity: 0.5;
-}
-.mv-thumb img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
 }
 </style>

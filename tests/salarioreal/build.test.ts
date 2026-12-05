@@ -11,7 +11,8 @@ function series(from: string, n: number, f: (i: number) => number): Obs[] {
 const N = 105;
 const real = series("2018-01", N, (i) => 100 * 1.001 ** i * (i >= 24 && i < 36 ? 0.97 : 1));
 const nominal = series("2018-01", N, (i) => 100 * 1.005 ** i);
-const input = { general: real, privado: real.map((o) => ({ ...o, valor: o.valor * 1.02 })), publico: real, nominal };
+const ipcYoy = series("2018-01", N, () => ((1.005 / 1.001) ** 12 - 1) * 100);
+const input = { general: real, privado: real.map((o) => ({ ...o, valor: o.valor * 1.02 })), publico: real, nominal, ipcYoy };
 const SOURCES = [{ label: "INE", url: "https://www5.ine.gub.uy/x.xls", page: "https://www.gub.uy/ine" }];
 
 describe("salario real", () => {
@@ -27,14 +28,12 @@ describe("salario real", () => {
     expect(change(m, "2026-08", 12)).toBeNull();
   });
 
-  it("arma la foto: interanual, inflación implícita que cierra con las otras dos, años completos", () => {
+  it("arma la foto: interanual, IPC oficial del mes, años completos", () => {
     const s = buildSalarioReal(input, SOURCES, new Date("2026-11-30T00:00:00Z"));
     expect(s.latest).toBe("2026-09");
     expect(s.general.yoy).toBeCloseTo((1.001 ** 12 - 1) * 100, 1);
     expect(s.nominalYoy).toBeCloseTo((1.005 ** 12 - 1) * 100, 1);
-    // (1 + nominal) / (1 + real) − 1: las tres cifras de la tarjeta cierran entre sí
-    const implied = ((1 + s.nominalYoy! / 100) / (1 + s.general.yoy! / 100) - 1) * 100;
-    expect(s.impliedInflation).toBeCloseTo(implied, 1);
+    expect(s.ipcYoy).toBeCloseTo(ipcYoy.at(-1)!.valor, 2);
     // el máximo es el último mes (la serie crece) y la brecha es cero
     expect(s.record.periodo).toBe("2026-09");
     expect(s.record.gapPct).toBe(0);
@@ -46,11 +45,34 @@ describe("salario real", () => {
     expect(s.months[0].periodo).toBe("2018-01");
   });
 
-  it("sin el mes de comparación no inventa la inflación", () => {
-    const short = { ...input, nominal: nominal.slice(-6) };
-    const s = buildSalarioReal(short, SOURCES);
-    expect(s.nominalYoy).toBeNull();
-    expect(s.impliedInflation).toBeNull();
+  it("para octubre usa IMS e IPC oficiales aunque ya exista IPC de noviembre", () => {
+    const nominal = [
+      { periodo: "2025-10", valor: 503.77 },
+      { periodo: "2026-10", valor: 533.71 },
+    ];
+    const general = [
+      { periodo: "2025-10", valor: 144.63 },
+      { periodo: "2026-10", valor: 146.11 },
+    ];
+    const ipcYoy = [
+      { periodo: "2026-10", valor: 4.87351103 },
+      { periodo: "2026-11", valor: 5.04031897 },
+    ];
+    const s = buildSalarioReal({ general, privado: general, publico: general, nominal, ipcYoy }, SOURCES);
+    expect([s.latest, s.nominalYoy, s.ipcYoy, s.general.yoy]).toEqual(["2026-10", 5.94, 4.87, 1.02]);
+    const complete = { ...s, months: buildSalarioReal(input, SOURCES).months };
+    expect(validateSnapshot(complete, null)).toEqual({ ok: true });
+    expect(validateSnapshot({ ...complete, nominalYoy: 6.12 }, null).ok).toBe(false);
+  });
+
+  it("sin IPC del mismo mes no lo inventa ni guarda la foto", () => {
+    const s = buildSalarioReal({
+      ...input,
+      ipcYoy: [{ periodo: "2026-10", valor: 5.04 }],
+    }, SOURCES);
+    expect(s.nominalYoy).not.toBeNull();
+    expect(s.ipcYoy).toBeNull();
+    expect(validateSnapshot(s, null)).toEqual({ ok: false, reason: expect.stringContaining("IPC interanual") });
   });
 
   it("valida: rechaza serie corta, índice fuera de banda y planilla más vieja que la guardada", () => {

@@ -139,7 +139,7 @@ planner is client state only and never persists.
                       }}</span>
                     </template>
                     <template v-else>
-                      <span class="sr-only">{{ c.colNew }}: </span>
+                      <span class="d-sr-only">{{ c.colNew }}: </span>
                       <span class="muted">{{ c.noData }}</span>
                     </template>
                   </span>
@@ -156,7 +156,7 @@ planner is client state only and never persists.
                       }}</span>
                     </template>
                     <template v-else>
-                      <span class="sr-only">{{ c.colUsed }}: </span>
+                      <span class="d-sr-only">{{ c.colUsed }}: </span>
                       <span class="muted">{{ c.noUsedData }}</span>
                     </template>
                   </span>
@@ -298,7 +298,7 @@ planner is client state only and never persists.
       <p v-for="(paragraph, index) in c.method" :key="index" class="method-p">{{ paragraph }}</p>
 
       <CollapsibleSection v-if="runs.length" class="sources" :title="c.sourcesLabel">
-        <ul class="source-list">
+        <ul class="source-list cu-list-reset">
           <li v-for="run in runs" :key="run.key" :class="{ failed: !run.ok }">
             <strong>{{ run.label }}</strong>
             <span>{{ run.listings }} · {{ run.note }}</span>
@@ -909,17 +909,6 @@ useHead(() => ({
   opacity: 0.66;
   font-size: 0.8rem;
 }
-.sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-  border: 0;
-}
 
 /* Planner */
 .calc-controls {
@@ -1031,9 +1020,6 @@ useHead(() => ({
   margin-top: 18px;
 }
 .source-list {
-  margin: 0;
-  padding: 0;
-  list-style: none;
   font-size: 0.8rem;
 }
 .source-list li {

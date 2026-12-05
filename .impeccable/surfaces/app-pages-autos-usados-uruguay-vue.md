@@ -36,6 +36,10 @@ cambia acá cambia en las tres.
   anterior medía 758 px y empujaba los resultados fuera de la pantalla al abrirse; en las otras
   dos páginas ni siquiera había botón y el formulario estaba siempre abierto, con el primer
   resultado a 1.976 px del tope.
+  Desde el 4/12/2026, en el teléfono (< 600 px) los filtros ocupan la pantalla entera y suben
+  desde abajo; en la tablet (600–959 px) son un cajón de 420 px desde el fin de línea (ninguno de
+  15 portales medidos usa cajón lateral en el teléfono). Una sola implementación con alquileres:
+  `composables/useFilterDrawer.ts`.
 - **El botón de aplicar dice cuántos avisos hay** («Ver 18.951 avisos»). En móvil el cajón tapa
   la lista: sin el número, aplicar es a ciegas. Es el total de la consulta ya aplicada, nunca una
   previsualización del borrador, que exigiría consultar por cada tecla.

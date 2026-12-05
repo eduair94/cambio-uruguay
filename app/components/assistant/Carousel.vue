@@ -10,7 +10,7 @@
         :href="block.moreUrl"
         target="_blank"
         rel="noopener"
-        class="more"
+        class="more cu-link"
         data-link-area="assistant_cards"
       >
         Ver todos
@@ -153,10 +153,7 @@ onBeforeUnmount(() => observer?.disconnect())
   gap: 2px;
   padding: 8px;
   border-radius: 4px;
-  color: rgb(var(--v-theme-link));
   font-size: 0.875rem;
-  font-weight: 600;
-  text-decoration: none;
   white-space: nowrap;
 }
 .more:hover {

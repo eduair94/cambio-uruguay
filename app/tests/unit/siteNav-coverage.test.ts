@@ -149,6 +149,7 @@ describe('the navigation model has no dead links', () => {
       '/motos-usadas-uruguay/comparar',
       '/offline',
       '/opinion-alquileres',
+      '/opinion-detallada',
       '/opiniones-alquileres',
       '/oportunidades-reddit',
       '/ranking-usuarios-charruadevs',

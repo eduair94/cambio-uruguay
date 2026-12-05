@@ -2,8 +2,8 @@
 // taller independiente de Montevideo (Multicenter, tienda WooCommerce: su Store API pública).
 //
 // No es la lista del representante y la página lo dice. Es la única fuente encontrada con un precio por
-// MODELO para casi todo el parque; las listas oficiales por kilómetro (Peugeot, Opel, BYD) no declaran
-// la moneda y no se usan hasta confirmarla.
+// MODELO para casi todo el parque. Las listas oficiales por kilómetro (Peugeot, Opel, BYD) van aparte,
+// en `official.ts`, y la ficha muestra las dos.
 //
 // La misma tienda publica baterías con precios en dólares rotulados como pesos: acá se leen sólo las
 // categorías de service y correas, con piso y techo.

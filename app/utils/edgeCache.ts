@@ -49,6 +49,7 @@ const NEVER = [
   '/estadisticas-de-uso',
   '/opinion-alquileres',
   '/opiniones-alquileres',
+  '/opinion-detallada',
   '/contactos-comerciales',
   '/ranking-usuarios-charruadevs',
   '/oportunidades-reddit',

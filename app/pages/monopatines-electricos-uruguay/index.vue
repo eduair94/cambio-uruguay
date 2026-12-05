@@ -20,7 +20,7 @@
 
     <!-- ── Cuánto sale, por tipo ─────────────────────────────────────────── -->
     <section class="movilidad-section" aria-labelledby="variantes-title">
-      <h2 id="variantes-title">Cuánto sale hoy, por tipo</h2>
+      <h2 id="variantes-title" class="cu-section-title">Cuánto sale hoy, por tipo</h2>
       <p v-if="!variants.length" class="empty-note">
         Todavía no tenemos avisos recientes de monopatines eléctricos. La página se completa sola
         con la próxima lectura de tiendas y Mercado Libre.
@@ -64,7 +64,7 @@
 
     <!-- ── Asesor ────────────────────────────────────────────────────────── -->
     <section class="movilidad-section" aria-labelledby="asesor-title">
-      <h2 id="asesor-title">¿Cuál te conviene?</h2>
+      <h2 id="asesor-title" class="cu-section-title">¿Cuál te conviene?</h2>
       <p class="section-intro">
         Contanos cómo lo vas a usar y elegimos entre los monopatines con ficha técnica leída: el más
         barato que cumple, el que da más kilómetros por tu plata y el más liviano o el más potente.
@@ -77,79 +77,14 @@
     <!-- Desde el 4/11/2026 los avisos del mismo modelo se juntan entre vendedores
          (classes/movilidad/models/); sin ese catálogo, la tabla vieja de abajo. -->
     <section v-if="modelRows.length" class="movilidad-section" aria-labelledby="modelos-title">
-      <h2 id="modelos-title">Modelos y sus mejores ofertas</h2>
+      <h2 id="modelos-title" class="cu-section-title">Modelos y sus mejores ofertas</h2>
       <p class="section-intro">
         Juntamos los avisos del mismo modelo de todos los vendedores: {{ modelRows.length }} modelos
-        con dos avisos o más. Cada uno tiene su página con todas las ofertas y la ficha técnica.
-        Marcá hasta {{ MONOPATIN_COMPARE_MAX }} para compararlos lado a lado.
+        con dos avisos o más. Tocá la foto para ver sus fotos, su ficha y las ofertas más baratas
+        sin salir de esta página. Marcá hasta {{ MONOPATIN_COMPARE_MAX }} para compararlos lado a
+        lado.
       </p>
-      <!-- VDataTable: por debajo de 960 px cada modelo es una tarjeta con el rótulo de cada columna;
-           en la pantalla ancha ordena por vendedores o por precio. Las filas que esperan a «Ver los
-           N modelos» siguen en el HTML (escondidas, como antes con v-show), y ordenar las muestra
-           todas: ordenar sólo las primeras MODELS_SHOWN sería engañoso. -->
-      <VDataTable
-        :headers="MODEL_HEADERS"
-        :items="modelTableRows"
-        :items-per-page="-1"
-        :row-props="modelRowProps"
-        item-value="slug"
-        density="compact"
-        hide-default-footer
-        class="products-table"
-        @update:sort-by="onModelSort"
-      >
-        <template #item.name="{ item }">
-          <div class="product-cell">
-            <MovilidadVariantThumb
-              :src="item.image ?? null"
-              :alt="item.name"
-              icon="mdi-scooter-electric"
-            />
-            <span class="product-cell__text">
-              <NuxtLink :to="`/monopatines-electricos-uruguay/${item.slug}`" class="cat-link">
-                <strong>{{ item.name }}</strong>
-              </NuxtLink>
-              <span class="cu-cell-note">
-                {{ variantLabelOf(item.variant) }} · {{ item.listings }} avisos
-              </span>
-            </span>
-          </div>
-        </template>
-        <template #item.specs="{ item }">
-          <MovilidadSpecStrip
-            v-if="item.specs"
-            :specs="{ ...item.specs, fromFicha: true }"
-            compact
-          />
-          <span v-else class="muted" aria-label="Sin ficha técnica leída">—</span>
-        </template>
-        <template #item.fromPrice="{ item }">
-          <span class="price">
-            <template v-if="item.newMin">{{ movilidadMoney(item.newMin) }}</template>
-            <template v-else-if="item.usedMin">
-              {{ movilidadMoney(item.usedMin) }} <span class="cu-cell-note">usado</span>
-            </template>
-          </span>
-        </template>
-        <template #item.compare="{ item }">
-          <VCheckbox
-            :model-value="isCompared(item.slug)"
-            :disabled="!isCompared(item.slug) && compare.length >= MONOPATIN_COMPARE_MAX"
-            :aria-label="`Comparar ${item.name}`"
-            density="compact"
-            hide-details
-            @update:model-value="toggleCompare(item)"
-          />
-        </template>
-      </VDataTable>
-      <VBtn
-        v-if="modelRows.length > MODELS_SHOWN && !showAllModels"
-        class="mt-3"
-        variant="tonal"
-        @click="showAllModels = true"
-      >
-        Ver los {{ modelRows.length }} modelos
-      </VBtn>
+      <MovilidadModelTable :models="modelRows" categoria="monopatin-electrico" />
     </section>
 
     <section
@@ -157,7 +92,7 @@
       class="movilidad-section"
       aria-labelledby="modelos-title"
     >
-      <h2 id="modelos-title">Modelos y sus mejores ofertas</h2>
+      <h2 id="modelos-title" class="cu-section-title">Modelos y sus mejores ofertas</h2>
       <p class="section-intro">
         Cada modelo con lo que declara su ficha (autonomía, velocidad, potencia y peso), cuántos
         vendedores lo tienen, el precio más bajo que encontramos y hasta tres ofertas para comparar.
@@ -196,7 +131,7 @@
               {{ movilidadMoney(row.product.bestPriceUyu) }}
             </td>
             <td data-label="Ofertas" class="cu-cell-prose">
-              <ul class="offer-mini">
+              <ul class="offer-mini cu-list-reset">
                 <li v-for="(offer, index) in row.product.offers" :key="`${row.key}:${index}`">
                   <a :href="offer.url" target="_blank" rel="nofollow noopener" class="cat-link">{{
                     sellerLabel(offer)
@@ -234,7 +169,7 @@
       class="movilidad-section"
       aria-labelledby="baratos-title"
     >
-      <h2 id="baratos-title">Las ofertas más baratas</h2>
+      <h2 id="baratos-title" class="cu-section-title">Las ofertas más baratas</h2>
       <p class="section-intro">
         Las ofertas más baratas de la última lectura, con quién la publica y la fecha en que la
         vimos. El precio cambia todos los días: confirmalo en el aviso antes de comprar.
@@ -275,7 +210,9 @@
 
     <!-- ── Directorio con filtros ────────────────────────────────────────── -->
     <section v-if="hasDirectorio" class="movilidad-section" aria-labelledby="directorio-title">
-      <h2 id="directorio-title">Todos los monopatines eléctricos en venta</h2>
+      <h2 id="directorio-title" class="cu-section-title">
+        Todos los monopatines eléctricos en venta
+      </h2>
       <p class="section-intro">
         Todos los avisos vigentes, con foto y filtros por tipo, condición, marca, vendedor, precio y
         ficha técnica: autonomía, velocidad, potencia, peso que soporta, peso del monopatín y
@@ -310,7 +247,7 @@
 
     <!-- ── Qué esperar de cada tipo ──────────────────────────────────────── -->
     <section v-if="specRows.length" class="movilidad-section" aria-labelledby="tipos-title">
-      <h2 id="tipos-title">Qué esperar de cada tipo</h2>
+      <h2 id="tipos-title" class="cu-section-title">Qué esperar de cada tipo</h2>
       <p class="section-intro">
         La mediana de lo que declaran las fichas técnicas de {{ fmt(specStats!.withFicha) }} de los
         {{ fmt(specStats!.total) }} monopatines a la venta. La mitad declara más y la mitad menos:
@@ -364,13 +301,13 @@
 
     <!-- ── Normativa ─────────────────────────────────────────────────────── -->
     <section class="movilidad-section" aria-labelledby="normativa-title">
-      <h2 id="normativa-title">Normativa por departamento</h2>
+      <h2 id="normativa-title" class="cu-section-title">Normativa por departamento</h2>
       <MovilidadNormativaTable />
     </section>
 
     <!-- ── Cómo elegir ───────────────────────────────────────────────────── -->
     <section class="movilidad-section" aria-labelledby="elegir-title">
-      <h2 id="elegir-title">Cómo elegir un monopatín eléctrico</h2>
+      <h2 id="elegir-title" class="cu-section-title">Cómo elegir un monopatín eléctrico</h2>
       <p class="section-intro">
         No recomendamos marcas: esto es lo que diferencia un monopatín de otro, con lo que declara
         hoy el mercado uruguayo al lado. Para cruzarlo con tu caso, usá el asesor de arriba.
@@ -433,7 +370,7 @@
 
     <!-- ── Si se rompe ───────────────────────────────────────────────────── -->
     <section class="movilidad-section" aria-labelledby="garantia-title">
-      <h2 id="garantia-title">Si se rompe</h2>
+      <h2 id="garantia-title" class="cu-section-title">Si se rompe</h2>
       <p class="section-intro">
         Comprado en una tienda o a un vendedor habilitado en Uruguay, un monopatín eléctrico tiene
         la garantía legal de la Ley 17.250 de Defensa del Consumidor: si llega con un defecto de
@@ -453,7 +390,7 @@
 
     <!-- ── Otras páginas ─────────────────────────────────────────────────── -->
     <section class="movilidad-section related" aria-labelledby="related-title">
-      <h2 id="related-title">Seguí leyendo</h2>
+      <h2 id="related-title" class="cu-section-title">Seguí leyendo</h2>
       <ul class="related-list">
         <li>
           <NuxtLink :to="localePath('/bicicletas-electricas-uruguay')" class="cat-link">
@@ -475,7 +412,7 @@
 
     <!-- ── Método ────────────────────────────────────────────────────────── -->
     <section class="movilidad-section" aria-labelledby="metodo-title">
-      <h2 id="metodo-title">De dónde salen estos precios</h2>
+      <h2 id="metodo-title" class="cu-section-title">De dónde salen estos precios</h2>
       <p class="section-intro">
         Relevamos avisos de tiendas online uruguayas y Mercado Libre. Nuevo y usado son dos mercados
         y nunca se promedian: cada uno tiene su propia mediana, y un tipo con pocos avisos dice "sin
@@ -490,17 +427,10 @@
         lo que dice el título.
       </p>
     </section>
-
-    <MovilidadCompareTray
-      :items="compare"
-      @remove="slug => (compare = compare.filter(item => item.slug !== slug))"
-      @clear="compare = []"
-    />
   </VContainer>
 </template>
 
 <script setup lang="ts">
-import { VDataTable } from 'vuetify/components'
 import {
   movilidadCheapestOffers,
   movilidadLongDate,
@@ -687,40 +617,6 @@ const { data: modelsData } = await useFetch<MonopatinModelListResponse>('/api/mo
   key: 'monopatin-modelos',
 })
 const modelRows = computed<MonopatinModelSummary[]>(() => modelsData.value?.models ?? [])
-/** Las primeras 15 a la vista; el resto queda en el HTML (v-show) para que sus enlaces se rastreen. */
-const MODELS_SHOWN = 15
-const showAllModels = ref(false)
-// La tabla de modelos ordena por el número crudo: vendedores y el precio «desde» (nuevo, o usado si
-// no hay nuevo). `rank` es el orden en que llegan, el que decide cuáles se ven antes de «Ver los N».
-const MODEL_HEADERS = [
-  { title: 'Modelo', key: 'name', cellProps: { class: 'cu-cell-title' } },
-  { title: 'Ficha técnica', key: 'specs', sortable: false },
-  { title: 'Vendedores', key: 'sellers', align: 'end' as const },
-  { title: 'Desde', key: 'fromPrice', align: 'end' as const },
-  { title: 'Comparar', key: 'compare', sortable: false },
-]
-const modelTableRows = computed(() =>
-  modelRows.value.map((model, rank) => ({
-    ...model,
-    rank,
-    fromPrice: model.newMin ?? model.usedMin ?? null,
-  }))
-)
-const modelRowProps = ({ item }: { item: { rank: number } }) =>
-  showAllModels.value || item.rank < MODELS_SHOWN ? {} : { class: 'd-none' }
-const onModelSort = (sortBy: readonly unknown[]) => {
-  if (sortBy.length) showAllModels.value = true
-}
-const variantLabelOf = (variant: string) =>
-  items.value.find(item => item.variant === variant)?.variantLabel ?? ''
-
-const compare = ref<Array<{ slug: string; name: string }>>([])
-const isCompared = (slug: string) => compare.value.some(item => item.slug === slug)
-function toggleCompare(model: MonopatinModelSummary) {
-  if (isCompared(model.slug)) compare.value = compare.value.filter(item => item.slug !== model.slug)
-  else if (compare.value.length < MONOPATIN_COMPARE_MAX)
-    compare.value = [...compare.value, { slug: model.slug, name: model.name }]
-}
 
 /** La columna de ficha sólo aparece cuando algún modelo la tiene (antes de la primera corrida, ninguno). */
 const hasProductSpecs = computed(() => productRows.value.some(row => row.product.specs))
@@ -1003,7 +899,6 @@ function offerMove(offer: { priceHistory?: { changePct: number | null; points: u
 }
 .movilidad-section h2 {
   margin: 0;
-  font-size: clamp(1.35rem, 3vw, 1.75rem);
   line-height: 1.25;
 }
 .movilidad-section h3 {
@@ -1093,9 +988,6 @@ function offerMove(offer: { priceHistory?: { changePct: number | null; points: u
   opacity: 0.7;
 }
 .offer-mini {
-  margin: 0;
-  padding: 0;
-  list-style: none;
   font-size: 0.8rem;
 }
 .offer-mini li {

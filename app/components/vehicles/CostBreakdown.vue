@@ -52,7 +52,9 @@
       v-if="covers.length"
       v-model:cover="cover"
       v-model:own="ownText"
+      v-model:zone="zone"
       :options="covers"
+      :zones="insurance?.zones"
       class="mb-4"
     />
 
@@ -135,7 +137,8 @@ import {
   type VehicleCostOptions,
   type VehicleCostPeriod,
   type VehicleCover,
-  type VehicleCoverOption,
+  type VehicleInsuranceChoices,
+  type VehicleZone,
 } from '~/utils/vehicleCosts'
 
 const props = defineProps<{
@@ -151,14 +154,24 @@ const props = defineProps<{
   /** En qué se mide el consumo: litros, o kWh en un eléctrico. */
   energyUnit?: 'L' | 'kWh'
   heading?: string
-  /** Los seguros que se pueden sumar (`carCoverOptions`); una moto no tiene ninguno medido. */
-  covers?: readonly VehicleCoverOption[]
+  /** Los seguros que se pueden sumar y las zonas (`carInsuranceChoices`); una moto no tiene ninguno medido. */
+  insurance?: VehicleInsuranceChoices
   /** Con qué kilómetros y seguro venía mirando la persona en el directorio. */
   preference?: CarCostChoice
 }>()
 const localePath = useLocalePath()
 
-const covers = computed(() => props.covers ?? [])
+/** La de la persona si ya la dijo; si no, la del aviso. */
+const zone = ref<VehicleZone>(props.preference?.zone ?? props.insurance?.zone ?? null)
+const costPreference = useCarCostPreference()
+// Elegida acá, la zona sigue en la próxima ficha y en los paneles del directorio.
+watch(zone, next => {
+  costPreference.value = {
+    ...(costPreference.value ?? { km: CAR_COST_DEFAULT.km, cover: CAR_COST_DEFAULT.cover }),
+    zone: next,
+  }
+})
+const covers = computed(() => props.insurance?.covers(zone.value) ?? [])
 const cover = ref<VehicleCover>(
   props.preference && covers.value.some(item => item.value === props.preference?.cover)
     ? props.preference.cover
@@ -191,6 +204,7 @@ const summary = computed(() =>
       consumption: vehicleCostConsumption(consumptionText.value),
       cover: cover.value,
       ownInsuranceUyu: ownInsuranceUyu.value,
+      zone: zone.value,
     }),
     kmYear.value
   )

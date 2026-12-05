@@ -111,7 +111,7 @@
               <div v-for="(column, ci) in megaMenuColumns" :key="ci" class="mega-menu__col">
                 <div v-for="section in column" :key="section.id" class="mega-menu__section">
                   <p class="mega-menu__heading">{{ $t(section.titleKey) }}</p>
-                  <ul class="mega-menu__list">
+                  <ul class="cu-list-reset">
                     <li v-for="entry in section.entries" :key="entry.to ?? entry.href">
                       <NuxtLink
                         v-if="entry.to"
@@ -283,7 +283,7 @@
 import { useLocalePath } from '#imports'
 import { useLoadingStore } from '~/stores/loading'
 import { normalizeAdPath } from '~/utils/ads'
-import { LOCALE_PREFIX_RE } from '~/utils/locales'
+import { isNavPathActive } from '~/utils/navActive'
 import { authorReference } from '~/utils/authorEntity'
 import { NAV_SECTIONS, type NavEntry, type NavSection } from '~/utils/siteNav'
 import { feedDiscoveryLinks } from '~/utils/publicFeeds'
@@ -354,15 +354,7 @@ watch(
 )
 
 // Methods
-const isActiveRoute = (path: string) => {
-  if (path === '/') {
-    // The home in any locale: `/`, `/es`, `/en`, `/fr`…
-    return (
-      route.path === '/' || route.path === '/es' || route.path.replace(LOCALE_PREFIX_RE, '') === ''
-    )
-  }
-  return route.path.startsWith(path)
-}
+const isActiveRoute = (path: string) => isNavPathActive(route.path, path)
 
 // Every navigation surface below is a projection of NAV_SECTIONS (app/utils/siteNav.ts):
 // the inline bar, the grouped "Más" menu, the mobile drawer and the footer. Add a
@@ -665,12 +657,6 @@ useSchemaOrg([
   }
 }
 
-/* App bar: a bottom hairline. No backdrop blur: the bar is opaque, so the blur showed nothing and
-   still made the compositor re-blur the page under it on every scrolled frame. */
-.app-bar {
-  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
-}
-
 /* Navigation Button Styles — compact so the full bar fits from the lg
    breakpoint (1280px) without colliding with the account/language cluster. */
 .nav-btn {
@@ -692,7 +678,7 @@ useSchemaOrg([
 }
 
 .nav-btn:hover {
-  background-color: rgba(255, 255, 255, 0.08) !important;
+  background-color: rgba(var(--v-theme-on-surface), 0.08) !important;
   transform: translateY(-1px);
 }
 
@@ -746,12 +732,6 @@ useSchemaOrg([
   letter-spacing: 0.07em;
   text-transform: uppercase;
   opacity: 0.55;
-}
-
-.mega-menu__list {
-  margin: 0;
-  padding: 0;
-  list-style: none;
 }
 
 .mega-menu__link {
@@ -1131,6 +1111,12 @@ useSchemaOrg([
 }
 .container_custom.container_custom--wide > .v-container > :not(.cu-listing) > p {
   max-width: 56rem;
+}
+/* A block the page marks `cu-prose` (critical.css) reads at the site's measure, 72ch, not at
+   those 56rem (~100 characters): the rule above out-specifies the utility. */
+.container_custom.container_custom--wide > .v-container > .cu-prose:not(.cu-listing) > p,
+.container_custom.container_custom--wide > .v-container.cu-prose > :not(.cu-listing) > p {
+  max-width: 72ch;
 }
 
 /* Reading column: the page uses the column the layout gives it (reported 2026-12-01 on

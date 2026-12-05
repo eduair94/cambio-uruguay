@@ -32,7 +32,7 @@
         />
       </template>
       <template #default>
-        <CarsToolbar
+        <DirectoryToolbar
           v-if="smAndDown"
           :sort="query.orden"
           :items="sortItems"
@@ -73,10 +73,25 @@
         <VAlert v-if="error" type="warning" variant="outlined" class="mb-4">
           El directorio se está actualizando. Probá de nuevo en unos minutos.
         </VAlert>
-        <p v-else-if="data && !data.items.length" class="text-body-1">
-          No hay avisos con esos filtros. Probá sacar la marca, ampliar el precio o mirar nuevo y
-          usado a la vez.
-        </p>
+        <EmptyResults
+          v-else-if="data && !data.items.length"
+          :art="vertical === 'movilidad' ? 'busqueda' : 'casa'"
+          :title="
+            chips.length ? 'Ningún aviso con estos filtros' : 'No hay avisos publicados ahora'
+          "
+          :suggestions="relaxSuggestions"
+          :clearable="chips.length > 1"
+          noun="aviso"
+          noun-plural="avisos"
+          class="mb-4"
+          @remove="removeChip"
+          @clear="emit('clear')"
+        >
+          <template v-if="chips.length">
+            Sacá un filtro y mirá cuántos aparecen: la marca, el precio y nuevo o usado son los que
+            más recortan.
+          </template>
+        </EmptyResults>
 
         <div v-if="data?.items.length" ref="resultsList" class="eq-grid">
           <FeedEdge :feed="feed" edge="top" />
@@ -126,6 +141,7 @@ import {
   MOVILIDAD_PRODUCTOS_SORT_ITEMS,
   equiparListaFromProducto,
   equiparProductosParams,
+  equiparProductosWithout,
   type EquiparFilterChip,
   type EquiparProductoPublic,
   type EquiparProductosFacets,
@@ -200,6 +216,21 @@ function apply(next: EquiparProductosQuery) {
 function changePage(page: number) {
   emit('update', { ...props.query, page })
   scrollToPageTop(props.anchorId)
+}
+
+/** Sin resultados: cuántos avisos vuelven sacando cada filtro (sólo se cuenta en ese caso). */
+const relaxSuggestions = useRelaxCounts({
+  active: () => !!props.data && !props.data.items.length && !props.error,
+  chips: () => props.chips,
+  count: (keys, signal) =>
+    $fetch<EquiparProductosResponse>(
+      props.vertical === 'movilidad' ? '/api/movilidad/productos' : '/api/equipar/productos',
+      { query: equiparProductosParams(equiparProductosWithout(props.query, keys)), signal }
+    ).then(response => response.total),
+})
+function removeChip(key: string) {
+  const chip = props.chips.find(item => item.key === key)
+  if (chip) emit('remove', chip.keys)
 }
 
 const pageCount = computed(() =>

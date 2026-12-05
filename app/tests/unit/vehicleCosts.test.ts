@@ -8,6 +8,8 @@ import {
   carCostChoiceFor,
   carCostItems,
   carCoverOptions,
+  carInsuranceChoices,
+  carTotalForZone,
   MOTO_COST_KWH_PER_100_KM,
   motoAnnualDrop,
   motoCostItems,
@@ -137,10 +139,12 @@ describe('los costos de un auto con los kilómetros de la persona', () => {
       )[0]!.note
     }
     expect(noteOf(34)).toContain(
-      '66 avisos uruguayos de 16 vendedores, 34 de ellos de una misma automotora; en autos de más valor suele ser más. Puede'
+      '66 avisos uruguayos de 16 vendedores, 34 de ellos de una misma automotora; en autos de más valor suele ser más. Es la cifra de todo el país: no cambia por zona. Puede'
     )
     for (const topSeller of [33, undefined])
-      expect(noteOf(topSeller)).toContain('66 avisos uruguayos de 16 vendedores. Puede')
+      expect(noteOf(topSeller)).toContain(
+        '66 avisos uruguayos de 16 vendedores. Es la cifra de todo el país: no cambia por zona. Puede'
+      )
   })
 
   it('suma la cochera de la persona, sólo si la escribió, y sin nombrar el seguro', () => {
@@ -181,6 +185,12 @@ describe('los costos de un auto con los kilómetros de la persona', () => {
     expect(carCostChoiceFor(own, 'ml-b')).toEqual({ km: 8_000, cover: 'soa' })
     const total = { km: 20_000 as const, cover: 'total' as const }
     expect(carCostChoiceFor(total, 'ml-b')).toEqual(total)
+    // La zona es de la persona: pasa a otro aviso aunque la cotización no pase.
+    expect(carCostChoiceFor({ ...own, zone: 'interior' }, 'ml-b')).toEqual({
+      km: 8_000,
+      cover: 'soa',
+      zone: 'interior',
+    })
   })
 
   it('sin curva de depreciación no muestra una pérdida de valor de cero', () => {
@@ -194,6 +204,101 @@ describe('los costos de un auto con los kilómetros de la persona', () => {
     const items = carCostItems(insightCosts(12_000, { fuel: 'electrico' }), { kmYear: 12_000 })
     expect(items[0]).toMatchObject({ label: 'Electricidad' })
     expect(items[0]!.note).toMatch(/kWh cada 100 km/)
+  })
+})
+
+describe('el todo riesgo según dónde se tiene el auto', () => {
+  type Zone = 'montevideo' | 'canelones' | 'interior'
+  const zones = {
+    montevideo: { factor: 1, adverts: 186, sellers: 78 },
+    canelones: { factor: 1, adverts: 79, sellers: 24 },
+    interior: { factor: 0.79, adverts: 34, sellers: 17 },
+  }
+  const national = { maxUsd: null, p25: 34_000, median: 42_000, p75: 60_000, adverts: 60 }
+  const terceros = { maxUsd: null, p25: 16_000, median: 17_000, p75: 18_000, adverts: 52 }
+  const withZone = (
+    zone: Zone | null,
+    total = national,
+    measured: Partial<typeof zones> = zones
+  ): CarInsightCosts => {
+    const own = zone ? measured[zone] : undefined
+    return {
+      ...insightCosts(12_000),
+      insurance: {
+        terceros,
+        total: zone && own ? { ...total, zone: { zone, ...own } } : total,
+        zone,
+        zones: measured,
+      },
+    }
+  }
+
+  it('con la zona del aviso es la franja tal cual; con otra, la reescala por los dos factores', () => {
+    const montevideo = withZone('montevideo')
+    expect(carTotalForZone(montevideo, undefined)).toBe(montevideo.insurance.total)
+    expect(carTotalForZone(montevideo, 'montevideo')).toBe(montevideo.insurance.total)
+    expect(carTotalForZone(montevideo, 'interior')).toMatchObject({
+      p25: 26_900,
+      median: 33_200,
+      p75: 47_400,
+      zone: { zone: 'interior', factor: 0.79, adverts: 34 },
+    })
+    // Un aviso del interior ya viene con su factor: volver a Montevideo lo divide.
+    const interior = withZone('interior', { ...national, p25: 26_900, median: 33_200, p75: 47_400 })
+    expect(carTotalForZone(interior, 'montevideo')).toMatchObject({
+      median: 42_000,
+      zone: { zone: 'montevideo', factor: 1 },
+    })
+    // Sin departamento la franja es la del país.
+    expect(carTotalForZone(withZone(null), 'interior')).toMatchObject({ median: 33_200 })
+  })
+
+  it('cambia sólo el renglón del todo riesgo, y la nota dice de cuántos avisos de la zona sale', () => {
+    const costs = withZone('montevideo')
+    const total = carCostItems(costs, { kmYear: 12_000, cover: 'total', zone: 'interior' })
+    expect(total[0]).toMatchObject({ id: 'voluntario', annualUyu: 33_200 })
+    expect(total[0]!.note).toContain(
+      'En el resto del país, 34 avisos uruguayos de la zona, de 17 vendedores, declaran 21 % menos que el promedio del país.'
+    )
+    const home = carCostItems(costs, { kmYear: 12_000, cover: 'total' })[0]!
+    expect(home.annualUyu).toBe(42_000)
+    expect(home.note).toContain(
+      'En Montevideo, 186 avisos uruguayos de la zona, de 78 vendedores, declaran más o menos lo mismo que el promedio del país.'
+    )
+    const third = carCostItems(costs, { kmYear: 12_000, cover: 'terceros', zone: 'interior' })[0]!
+    expect(third.annualUyu).toBe(17_000)
+    expect(third.note).toContain('Es la cifra de todo el país')
+    const rest = (items: VehicleCostItem[]) => items.filter(item => item.id !== 'voluntario')
+    expect(rest(total)).toEqual(rest(carCostItems(costs, { kmYear: 12_000, cover: 'total' })))
+  })
+
+  it('una zona sin avisos suficientes usa la cifra del país y lo dice', () => {
+    const costs = withZone('montevideo', national, {
+      montevideo: zones.montevideo,
+      interior: zones.interior,
+    })
+    const item = carCostItems(costs, { kmYear: 12_000, cover: 'total', zone: 'canelones' })[0]!
+    expect(item.annualUyu).toBe(42_000)
+    expect(item.note).toContain('Para Canelones no hay avisos suficientes: es la cifra del país.')
+  })
+
+  it('ofrece las tres zonas sólo si alguna cambia el todo riesgo, con lo que suma en cada una', () => {
+    const choices = carInsuranceChoices(withZone('canelones'))
+    expect(choices.zone).toBe('canelones')
+    expect(choices.zones).toEqual([
+      { value: 'montevideo', label: 'Montevideo', price: '$ 3.500 por mes' },
+      { value: 'canelones', label: 'Canelones', price: '$ 3.500 por mes' },
+      { value: 'interior', label: 'Resto del país', price: '$ 2.767 por mes' },
+    ])
+    const priceOf = (zone: Zone, cover: 'total' | 'terceros') =>
+      choices.covers(zone).find(option => option.value === cover)?.price
+    expect(priceOf('montevideo', 'total')).toBe('+ $ 3.500 por mes')
+    expect(priceOf('interior', 'total')).toBe('+ $ 2.767 por mes')
+    expect(priceOf('interior', 'terceros')).toBe('+ $ 1.417 por mes')
+    const same = { montevideo: zones.montevideo, canelones: zones.canelones }
+    expect(carInsuranceChoices(withZone('montevideo', national, same)).zones).toEqual([])
+    expect(carInsuranceChoices(insightCosts(12_000)).zones).toEqual([])
+    expect(carInsuranceChoices(insightCosts(12_000)).zone).toBeNull()
   })
 })
 

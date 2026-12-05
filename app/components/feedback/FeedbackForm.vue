@@ -47,7 +47,7 @@
         <h2 :id="titleId" class="feedback-form__h">{{ t('form.title') }}</h2>
         <p class="feedback-form__text">{{ t('form.intro') }}</p>
       </div>
-      <p v-else :id="titleId" class="sr-only">{{ t('form.title') }}</p>
+      <p v-else :id="titleId" class="d-sr-only">{{ t('form.title') }}</p>
 
       <fieldset v-if="!lockKind" class="feedback-form__kinds">
         <legend class="feedback-form__legend">{{ t('form.kindLegend') }}</legend>
@@ -351,13 +351,5 @@ function reset() {
 }
 .feedback-form__again {
   justify-self: start;
-}
-.sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip: rect(0 0 0 0);
-  white-space: nowrap;
 }
 </style>

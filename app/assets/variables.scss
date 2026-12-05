@@ -46,7 +46,7 @@ $font: ('Open Sans', sans-serif);
 
   // Restore v3 grid breakpoints (v4 shrank md 960→840, lg 1280→1145, xl
   // 1920→1545, xxl 2560→2138). Keeps every `md=`/`lg=` column reflowing at the
-  // same widths as before. The runtime `display.thresholds` in plugins/vuetify.ts
+  // same widths as before. The runtime `display.thresholds` (utils/vuetifyBlueprint.ts)
   // mirrors these so `useDisplay()` agrees with the CSS.
   $grid-breakpoints: (
     'xs': 0,

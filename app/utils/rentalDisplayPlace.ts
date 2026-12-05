@@ -49,6 +49,77 @@ export function rentalPlaceTitleCase(value: string): string {
   })
 }
 
+/** Siglas que los avisos escriben en mayúsculas y así se quedan: garantías, organismos, gastos. */
+const ACRONYMS = new Set([
+  'anda',
+  'anv',
+  'bhu',
+  'bps',
+  'cgn',
+  'gc',
+  'mevir',
+  'mvd',
+  'ose',
+  'ph',
+  'usd',
+  'ute',
+  'uyu',
+])
+/** Números romanos de un nombre («Torre II», «Etapa IV»): quedan en mayúsculas. */
+const ROMAN = /^(?:ii|iii|iv|vi|vii|viii|ix|xi|xii)$/
+/** Lo que se identifica con una letra: «Torre B», «Block C», «Apto D». La letra queda mayúscula. */
+const LETTERED = new Set([
+  'torre',
+  'block',
+  'bloque',
+  'unidad',
+  'apto',
+  'depto',
+  'dpto',
+  'manzana',
+  'solar',
+  'lote',
+  'local',
+])
+/** En un título, además de las del nombre de un lugar: «Apartamento con garaje a estrenar». */
+const TITLE_JOINERS = new Set([...JOINERS, 'a', 'con', 'sin', 'para', 'por', 'o', 'u', 'e'])
+
+/**
+ * El título de un aviso como se muestra en la tarjeta: con la regla del lugar, sólo si el portal lo
+ * escribió todo en una caja («APARTAMENTO 2 DORMITORIOS EN POCITOS» → «Apartamento 2 Dormitorios en
+ * Pocitos»); uno que ya mezcla mayúsculas y minúsculas se respeta tal cual. Las siglas siguen en
+ * mayúsculas, la letra pegada a un número es una unidad o abreviatura («m2», «2d») y una letra
+ * suelta en medio del título baja («c/ garaje»). Quedan como se escriben las monedas («U$S»,
+ * «US$»), los números romanos («Torre II»), la letra que identifica una torre o un apartamento
+ * («Block B») y la inicial de un apellido con apóstrofo («O'Higgins»). Sólo presentación: el título
+ * de la página, su descripción y los textos de compartir usan el título que guardó el portal.
+ */
+export function rentalDisplayTitle(value: string): string {
+  const text = clean(value)
+  if (/\p{Lu}/u.test(text) && /\p{Ll}/u.test(text)) return text
+  let previous = ''
+  return text.replace(/\p{L}+/gu, (word, offset: number) => {
+    const lower = word.toLocaleLowerCase('es')
+    const after = previous
+    previous = lower
+    const before = text.charAt(offset - 1)
+    const next = text.charAt(offset + word.length)
+    const upper = lower.toLocaleUpperCase('es')
+    if (ACRONYMS.has(lower) || ROMAN.test(lower)) return upper
+    // «U$S», «US$», «$U»: una moneda, no palabras.
+    if (lower.length <= 2 && (before === '$' || next === '$')) return upper
+    if (lower.length === 1 && /['’]/.test(next) && /\p{L}/u.test(text.charAt(offset + 2)))
+      return upper
+    const touchesDigit = /\d/.test(before + next)
+    if (touchesDigit) return lower
+    // «Apto c/ garaje» es una abreviatura, no el apartamento C.
+    if (lower.length === 1 && LETTERED.has(after) && next !== '/' && next !== '.') return upper
+    if (offset > 0 && (lower.length === 1 || TITLE_JOINERS.has(lower))) return lower
+    if (offset > 0 && ARTICLES.has(lower) && after === 'de') return lower
+    return lower.charAt(0).toLocaleUpperCase('es') + lower.slice(1)
+  })
+}
+
 /**
  * The barrio to name, or null when the advert does not give one worth naming.
  *

@@ -15,9 +15,10 @@
 #
 # Usage (on the server):  cd /root/cambio-uruguay/app && bash scripts/deploy.sh
 #
-# Since 2026-11-27 CI does NOT call it that way: the `deploy` job of .github/workflows/deploy.yml
-# builds on a GitHub runner and uses the two other modes. The plain call above is still the manual
-# fallback (it builds here, on the server).
+# Since 2026-11-27 CI does NOT call it that way: .github/workflows/deploy.yml builds on a GitHub
+# runner and uses the two other modes. The plain call above is still the manual fallback (it builds
+# here, on the server). Since 2026-12-03 the build (`build-app`) runs alongside the tests and never
+# calls this script; only the `deploy` job does, after the tests pass.
 #
 #   bash scripts/deploy.sh --check <fingerprint>
 #       Sync the tree, then only decide. Prints `DEPLOY_DECISION=skip` when the live build already
@@ -217,6 +218,18 @@ if [ "$DEPLOY_MODE" = "artifact" ]; then
   trap 'rm -f -- "$ARTIFACT"' EXIT
 fi
 
+# Y los de OTRAS corridas, que llevan el mismo .env. Desde el 2026-12-03 el job `build-app` de CI
+# sube su tarball MIENTRAS corren los tests, no después, así que uno que nunca se publica es un caso
+# normal: la compuerta falló, el run se canceló, el runner murió antes del job que lo limpia. La
+# trampa de arriba sólo borra el de esta corrida; esto barre en cualquier modo los `app-*.tgz` de
+# más de una hora (el de una corrida en curso tiene minutos: se sube y se publica en el mismo run),
+# y los `app-*.meta` que los acompañan (la huella y el sha256 que `deploy` lee y borra).
+DEPLOY_CACHE="${HOME:-}/.cache/cambio-uruguay-deploy"
+if [ -n "${HOME:-}" ] && [ -d "$DEPLOY_CACHE" ]; then
+  find "$DEPLOY_CACHE" -maxdepth 1 -type f \( -name 'app-*.tgz' -o -name 'app-*.meta' \) -mmin +60 -delete \
+    2>/dev/null || true
+fi
+
 # Reinstall only when the dependency set actually changed.
 #
 # Most deploys are a page or a copy change and touch no dependency, but every
@@ -275,6 +288,10 @@ fi
 # Lo que no puede salir mal en silencio: si cualquier parte no se puede calcular la huella queda
 # vacía y se compila (lento, nunca viejo); si la app no contesta 200 se compila igual; y `--force`
 # compila siempre.
+#
+# El job `build-app` de .github/workflows/deploy.yml lee este mismo archivo con un `cat` por SSH para
+# decidir si compila, sin pasar por este script (que sincronizaría el árbol antes de los tests). Si
+# cambia el nombre o el lugar, cambiarlo allá también: lo ata app/tests/unit/deployParallelBuild.test.ts.
 BUILD_STAMP=".build-fingerprint"
 build_fingerprint() {
   local tree node_version env_sum=none

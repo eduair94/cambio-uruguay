@@ -9,6 +9,7 @@
     >
       <img
         v-if="producto.image && !failed"
+        class="cu-cover"
         :src="producto.image"
         :alt="producto.title"
         loading="lazy"
@@ -32,7 +33,9 @@
         }}</span>
       </div>
       <h3 class="eq-card__title">
-        <a :href="producto.url" target="_blank" rel="nofollow noopener">{{ producto.title }}</a>
+        <a :href="producto.url" target="_blank" rel="nofollow noopener" class="cu-stretched-link">{{
+          producto.title
+        }}</a>
       </h3>
       <p class="eq-card__price">
         {{ equiparProductoPrecio(producto) }}
@@ -66,8 +69,7 @@
       </NuxtLink>
       <p class="eq-card__facts">{{ facts }}</p>
       <p class="eq-card__source">
-        {{ producto.sellerName
-        }}<template v-if="producto.source !== 'store'"> · {{ sourceLabel }}</template>
+        {{ producto.sellerName }}<template v-if="showSource"> · {{ sourceLabel }}</template>
         <span class="eq-card__seen"> · visto el {{ seen }}</span>
       </p>
       <VBtn
@@ -112,6 +114,10 @@ const emit = defineEmits<{ toggle: [producto: EquiparProductoPublic] }>()
 
 const failed = ref(false)
 const sourceLabel = computed(() => EQUIPAR_SOURCE_LABELS[props.producto.source])
+/** Facebook no da el vendedor: su nombre ya ES «Facebook Marketplace», no se repite al lado. */
+const showSource = computed(
+  () => props.producto.source !== 'store' && props.producto.sellerName !== sourceLabel.value
+)
 const facts = computed(() =>
   [props.producto.variantLabel, props.producto.brand, props.producto.location]
     .filter(Boolean)
@@ -193,12 +199,6 @@ const modelPath = computed(() =>
   overflow: hidden;
   background: rgba(var(--v-theme-on-surface), 0.06);
 }
-.eq-card__photo img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
 .eq-card__nophoto {
   display: flex;
   align-items: center;
@@ -263,11 +263,6 @@ const modelPath = computed(() =>
    etiqueta «Usado» y el resto de la tarjeta que no llevaban a ningún lado (/equipar-casa-uruguay/
    productos/tv, 21/11/2026). La foto, el enlace al modelo y el botón de la lista quedan encima, con
    su propio destino (las fichas técnicas no tienen controles). */
-.eq-card__title a::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-}
 .eq-card__photo,
 .eq-card__model,
 .eq-card__add {

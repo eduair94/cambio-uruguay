@@ -60,7 +60,7 @@ fichas finas no suman. Se comparte y se navega; el directorio y los rubros son l
     </div>
 
     <section class="emp-about" aria-label="Qué vende">
-      <p v-if="listing.summary" class="emp-lead">{{ listing.summary }}</p>
+      <p v-if="listing.summary" class="emp-lead cu-lead">{{ listing.summary }}</p>
       <ul v-if="listing.tags.length || listing.raro" class="emp-tags" aria-label="Productos">
         <li v-if="listing.raro" class="emp-tag emp-tag--raro">
           <VIcon size="14" aria-hidden="true">mdi-star-four-points-outline</VIcon>
@@ -81,6 +81,7 @@ fichas finas no suman. Se comparte y se navega; el directorio y los rubros son l
             class="emp-photo"
           >
             <img
+              class="cu-cover"
               :src="post.image"
               :alt="`Publicación de @${listing.handle}${post.date ? ` del ${shortDate(post.date)}` : ''}`"
               width="320"
@@ -98,7 +99,9 @@ fichas finas no suman. Se comparte y se navega; el directorio y los rubros son l
     </section>
 
     <section class="emp-section" aria-labelledby="emp-datos">
-      <h2 id="emp-datos" class="emp-section__title">Lo que sabemos de la cuenta</h2>
+      <h2 id="emp-datos" class="emp-section__title cu-section-title">
+        Lo que sabemos de la cuenta
+      </h2>
       <dl class="emp-facts">
         <template v-if="lastPost">
           <dt>Última publicación</dt>
@@ -140,7 +143,7 @@ fichas finas no suman. Se comparte y se navega; el directorio y los rubros son l
     </section>
 
     <section v-if="similares.length" class="emp-section" aria-labelledby="emp-parecidas">
-      <h2 id="emp-parecidas" class="emp-section__title">Parecidas</h2>
+      <h2 id="emp-parecidas" class="emp-section__title cu-section-title">Parecidas</h2>
       <div class="emp-grid">
         <EmprendimientosCard
           v-for="item in similares"
@@ -389,10 +392,7 @@ useHead({
   gap: 10px;
 }
 .emp-lead {
-  max-width: 72ch;
   color: rgba(var(--v-theme-on-surface), 0.82);
-  font-size: 1.075rem;
-  line-height: 1.65;
 }
 .emp-tags {
   display: flex;
@@ -430,10 +430,6 @@ useHead({
   background: rgba(var(--v-theme-on-surface), 0.04);
 }
 .emp-photo img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
   transition: transform 0.2s ease;
 }
 .emp-photo:hover img {
@@ -451,11 +447,6 @@ useHead({
   gap: 12px;
   padding-top: 24px;
   border-top: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
-}
-.emp-section__title {
-  font-size: clamp(1.35rem, 3vw, 1.75rem);
-  font-weight: 700;
-  line-height: 1.2;
 }
 .emp-sub {
   font-size: 1rem;

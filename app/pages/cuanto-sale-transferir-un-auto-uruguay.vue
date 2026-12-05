@@ -5,7 +5,7 @@
       <h1 class="text-h4 text-md-h3 font-weight-bold mb-4">
         ¿Cuánto sale transferir un auto en Uruguay?
       </h1>
-      <p class="lead mb-6">
+      <p class="cu-lead mt-0 mb-6">
         La transferencia se hace en la intendencia donde está empadronado el auto, y las listas de
         requisitos que publican las intendencias no coinciden. El precio, en cambio, es uno solo: la
         libreta nueva sale <strong>{{ pesos(CAR_TRANSFER_DIV_2026) }}</strong> en
@@ -16,7 +16,7 @@
         que dicen otro número son fichas viejas. Fuentes leídas el {{ verificado }}.
       </p>
 
-      <VCard class="answer-card pa-5 pa-md-6" variant="flat">
+      <VCard class="answer-card cu-surface pa-5 pa-md-6" variant="flat">
         <div class="d-flex align-start">
           <VIcon icon="mdi-car-key" color="primary" class="mr-3 mt-1" />
           <div>
@@ -44,7 +44,7 @@
         {{ pesos(CAR_TRANSFER_MODAL_FEE) }}, y las que dicen otro número son de 2025 o antes.
       </p>
 
-      <VCard class="answer-card pa-5 mb-6" variant="flat">
+      <VCard class="answer-card cu-surface pa-5 mb-6" variant="flat">
         <div class="text-overline mb-2">El importe nacional</div>
         <p class="note-text mb-2">
           {{ CAR_TRANSFER_DIV_2026_SOURCE.label }}: <q>{{ CAR_TRANSFER_DIV_2026_SOURCE.quote }}</q
@@ -84,7 +84,7 @@
         </template>
       </DataTableTools>
 
-      <VCard class="note-card pa-5 mt-6" variant="flat">
+      <VCard class="note-card cu-surface pa-5 mt-6" variant="flat">
         <div class="d-flex align-start">
           <VIcon icon="mdi-calendar-alert" color="warning" class="mr-3 mt-1" />
           <div>
@@ -137,7 +137,7 @@
 
       <VRow density="compact">
         <VCol v-for="dept in CAR_TRANSFER_DEPARTMENTS" :key="dept.slug" cols="12" md="6">
-          <VCard class="fact-card pa-4 h-100" variant="flat">
+          <VCard class="fact-card cu-surface pa-4 h-100" variant="flat">
             <div class="text-overline mb-1">{{ dept.departamento }}</div>
             <p class="note-text mb-2">{{ dept.particularidad }}</p>
             <a
@@ -159,7 +159,7 @@
       <h2 class="text-h5 font-weight-bold mb-2">
         Los {{ CAR_TRANSFER_NO_FICHA.length }} departamentos sin ficha en el catálogo nacional
       </h2>
-      <VCard class="unpublished-card pa-5" variant="flat">
+      <VCard class="unpublished-card cu-surface pa-5" variant="flat">
         <div class="d-flex align-start">
           <VIcon icon="mdi-file-remove-outline" color="grey" class="mr-3 mt-1" />
           <div>
@@ -201,7 +201,7 @@
       </p>
       <VRow density="compact">
         <VCol v-for="item in CAR_TRANSFER_UNPUBLISHED" :key="item.topic" cols="12" md="6">
-          <VCard class="waiver-card pa-4 h-100" variant="flat">
+          <VCard class="waiver-card cu-surface pa-4 h-100" variant="flat">
             <div class="text-overline mb-1">{{ item.topic }}</div>
             <p class="waiver-text mb-0">{{ item.why }}</p>
           </VCard>
@@ -224,7 +224,7 @@
       <h2 class="text-h5 font-weight-bold mb-4">Antes de firmar</h2>
       <VRow density="compact">
         <VCol v-for="link in RELATED" :key="link.to" cols="12" sm="6" md="4">
-          <NuxtLink :to="localePath(link.to)" class="related-link d-block pa-4">
+          <NuxtLink :to="localePath(link.to)" class="related-link cu-surface d-block pa-4">
             <span class="font-weight-medium">{{ link.label }}</span>
           </NuxtLink>
         </VCol>
@@ -472,12 +472,6 @@ useHead(() => ({
 
 /* Vuetify 4 no cero los márgenes de los bloques de texto, y un <p> que sigue a un hermano se come
    cualquier separación menor a 1em: por eso cada uno declara el suyo. Ver app/AGENTS.md. */
-.lead {
-  font-size: 1.075rem;
-  line-height: 1.65;
-  max-width: 72ch;
-  margin-top: 0;
-}
 .section-intro,
 .sources-note {
   max-width: 72ch;
@@ -490,15 +484,6 @@ useHead(() => ({
   line-height: 1.6;
 }
 
-.answer-card,
-.note-card,
-.waiver-card,
-.fact-card,
-.unpublished-card {
-  border: 1px solid rgba(var(--v-border-color), 0.14);
-  border-radius: 12px;
-  background: rgba(var(--v-theme-surface), 1);
-}
 .answer-card {
   background: rgba(var(--v-theme-primary), 0.06);
 }
@@ -521,11 +506,8 @@ useHead(() => ({
 }
 
 .related-link {
-  border: 1px solid rgba(var(--v-border-color), 0.14);
-  border-radius: 12px;
   color: inherit;
   text-decoration: none;
-  background: rgba(var(--v-theme-surface), 1);
 }
 .related-link:hover {
   border-color: rgba(var(--v-theme-primary), 0.5);

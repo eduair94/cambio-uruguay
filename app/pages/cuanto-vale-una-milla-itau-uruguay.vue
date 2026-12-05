@@ -243,11 +243,11 @@
           <tbody>
             <tr>
               <td>Millas que juntás por mes</td>
-              <td class="num">{{ fmtPesos(result.milesPerMonth) }}</td>
+              <td class="num cu-num">{{ fmtPesos(result.milesPerMonth) }}</td>
             </tr>
             <tr>
               <td>En un año</td>
-              <td class="num">{{ fmtPesos(result.milesPerYear) }}</td>
+              <td class="num cu-num">{{ fmtPesos(result.milesPerYear) }}</td>
             </tr>
             <tr v-if="card === 'debito'">
               <td>
@@ -256,23 +256,23 @@
                   (${{ fmtPesos(result.averageIdleUyu) }} parados en el banco)
                 </span>
               </td>
-              <td class="num neg">− $ {{ fmtPesos(result.lostYieldUyu) }}</td>
+              <td class="num cu-num neg">− $ {{ fmtPesos(result.lostYieldUyu) }}</td>
             </tr>
             <tr v-if="card === 'credito'">
               <td>Rinde de más hasta el vencimiento</td>
-              <td class="num pos">+ $ {{ fmtPesos(result.floatGainUyu) }}</td>
+              <td class="num cu-num pos">+ $ {{ fmtPesos(result.floatGainUyu) }}</td>
             </tr>
             <tr v-if="result.ivaForgoneUyu > 0">
               <td>IVA que resignás <span class="muted">(2 puntos, sólo débito)</span></td>
-              <td class="num neg">− $ {{ fmtPesos(result.ivaForgoneUyu) }}</td>
+              <td class="num cu-num neg">− $ {{ fmtPesos(result.ivaForgoneUyu) }}</td>
             </tr>
             <tr v-if="result.cardFeeMonthlyUyu > 0">
               <td>Anualidad, prorrateada</td>
-              <td class="num neg">− $ {{ fmtPesos(result.cardFeeMonthlyUyu) }}</td>
+              <td class="num cu-num neg">− $ {{ fmtPesos(result.cardFeeMonthlyUyu) }}</td>
             </tr>
             <tr class="total">
               <td>Tu milla tiene que valer al menos</td>
-              <td class="num">
+              <td class="num cu-num">
                 {{
                   result.breakEvenMileValueUyu === null
                     ? '—'
@@ -282,7 +282,7 @@
             </tr>
             <tr v-if="result.netUyu !== null" class="year-row">
               <td>Con la milla a $ {{ fmtMile(mileValue) }}, te queda por mes</td>
-              <td class="num" :class="result.netUyu >= 0 ? 'pos' : 'neg'">
+              <td class="num cu-num" :class="result.netUyu >= 0 ? 'pos' : 'neg'">
                 {{ result.netUyu >= 0 ? '+' : '−' }} $ {{ fmtPesos(Math.abs(result.netUyu)) }}
               </td>
             </tr>
@@ -409,7 +409,7 @@
         del {{ fmtDate(ITAU_ANNUAL_FEE_UI_DATE) }}. Tarifarios y catálogos cambian: confirmá antes
         de decidir.
       </p>
-      <ul class="src-list">
+      <ul class="src-list cu-list-reset">
         <li v-for="s in SOURCES" :key="s.url">
           <a :href="s.url" target="_blank" rel="noopener noreferrer" class="src-link">
             <VIcon size="12">mdi-open-in-new</VIcon>{{ s.label }}
@@ -723,6 +723,7 @@ function fmtDate(iso: string): string {
   gap: 0.6rem;
 }
 .hero-spoiler {
+  /* on-dark */
   display: inline-flex;
   align-items: flex-start;
   padding: 0.5rem 0.8rem;
@@ -801,11 +802,6 @@ function fmtDate(iso: string): string {
   color: var(--cu-primary-ink);
 }
 /* El desglose es un VTable compacto: el relleno y las líneas son los de la biblioteca. */
-.breakdown .num {
-  text-align: right;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
 .breakdown .total td {
   font-weight: 700;
 }
@@ -834,11 +830,6 @@ function fmtDate(iso: string): string {
 }
 
 /* Sources */
-.src-list {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-}
 .src-list li {
   margin-bottom: 0.4rem;
 }

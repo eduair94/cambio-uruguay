@@ -14,7 +14,7 @@ FORM: página de lectura; sin calculadora ni estado que el visitante edite.
 <template>
   <VContainer class="page py-6 py-md-10">
     <header class="hero mb-6">
-      <p class="eyebrow">CyberLunes y Black Friday · Uruguay</p>
+      <p class="cu-eyebrow">CyberLunes y Black Friday · Uruguay</p>
       <h1 class="text-h4 text-md-h3 font-weight-bold mb-2">
         CyberLunes y Black Friday 2026 en Uruguay: ¿el descuento es real?
       </h1>
@@ -98,7 +98,7 @@ FORM: página de lectura; sin calculadora ni estado que el visitante edite.
 
       <div v-if="pastEditions.length" class="past-editions">
         <p class="text-subtitle-2 font-weight-bold mb-2">Ediciones anteriores</p>
-        <ul class="past-list">
+        <ul class="past-list cu-list-reset">
           <li v-for="edition in pastEditions" :key="edition.id">
             <span class="past-label">{{ edition.label }}</span>
             <span class="past-dates">{{ priceEventRangeLabel(edition) }}</span>
@@ -391,7 +391,7 @@ FORM: página de lectura; sin calculadora ni estado que el visitante edite.
     <!-- ── Enlaces relacionados ─────────────────────────────────────────── -->
     <section class="page-section" aria-labelledby="relacionados-title">
       <h2 id="relacionados-title" class="section-heading mb-3">Seguí comparando</h2>
-      <ul class="related-list">
+      <ul class="related-list cu-list-reset">
         <li>
           <NuxtLink :to="localePath('/descuentos-con-tarjeta-uruguay')"
             >Descuentos con tarjeta</NuxtLink
@@ -680,14 +680,6 @@ useHead(() => ({
 </script>
 
 <style scoped>
-.eyebrow {
-  font-size: 0.75rem;
-  font-weight: 800;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--cu-primary-ink);
-  margin-bottom: 4px;
-}
 .section-heading {
   font-size: 1.25rem;
   font-weight: 800;
@@ -746,9 +738,6 @@ useHead(() => ({
 }
 
 .past-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -813,9 +802,6 @@ useHead(() => ({
 }
 
 .related-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
   gap: 14px;

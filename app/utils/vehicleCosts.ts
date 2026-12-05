@@ -22,11 +22,19 @@ import {
   CAR_COST_COVER_LABELS,
   CAR_COST_COVERS,
   CAR_COST_DEFAULT,
+  CAR_INSURANCE_ZONE_LABELS,
+  CAR_INSURANCE_ZONES,
   carInsuranceFuelNote,
+  carInsuranceZoneClaim,
   carPatenteSource,
   type CarCostKm,
 } from './carOwnership'
-import type { PublicCarCover, PublicCarFuel, PublicCarInsuranceBand } from './carsPublic'
+import type {
+  PublicCarCover,
+  PublicCarFuel,
+  PublicCarInsuranceBand,
+  PublicCarInsuranceZone,
+} from './carsPublic'
 import { CAR_ADVISOR_FIGURES } from './carAdvisorFigures'
 import { calculatePatente, patenteValueFromUsd, PATENTE_MISS_SHORT } from './patenteCalculator'
 import { TRANSPORT_MODE_ASSUMPTIONS } from './transportAssumptions'
@@ -151,17 +159,47 @@ export interface VehicleCoverOption {
   hint: string
 }
 
+/** Dónde se va a tener el auto: una zona del BSE, o null si no se sabe (vale la cifra del país). */
+export type VehicleZone = PublicCarInsuranceZone | null
+
+/**
+ * El todo riesgo del auto llevado a otra zona: la franja del aviso por el factor de la zona elegida sobre el de la
+ * zona del aviso. Sin zona, o con la del aviso, es la franja tal cual. Terceros no se toca: es del país.
+ */
+export function carTotalForZone(
+  costs: CarInsightCosts,
+  zone: VehicleZone | undefined
+): PublicCarInsuranceBand | null {
+  const insurance = costs.insurance
+  const band = insurance?.total ?? null
+  const from = insurance?.zone ?? null
+  if (!band || !zone || zone === from) return band
+  const factorOf = (item: VehicleZone): number => (item && insurance.zones?.[item]?.factor) || 1
+  const ratio = factorOf(zone) / factorOf(from)
+  const scaled = (value: number): number =>
+    ratio === 1 ? value : Math.round((value * ratio) / 100) * 100
+  const own = insurance.zones?.[zone]
+  const moved: PublicCarInsuranceBand = {
+    ...band,
+    p25: scaled(band.p25),
+    median: scaled(band.median),
+    p75: scaled(band.p75),
+  }
+  if (own) moved.zone = { zone, ...own }
+  else delete moved.zone
+  return moved
+}
+
 /** Las opciones de seguro de un auto: sólo las que tienen rango medido, y siempre la propia. */
-export function carCoverOptions(costs: CarInsightCosts): VehicleCoverOption[] {
+export function carCoverOptions(costs: CarInsightCosts, zone?: VehicleZone): VehicleCoverOption[] {
   const measured = CAR_COST_COVERS.filter(cover => cover === 'soa' || !!costs.insurance?.[cover])
+  const median = (cover: 'terceros' | 'total'): number =>
+    (cover === 'total' ? carTotalForZone(costs, zone) : costs.insurance?.terceros)?.median ?? 0
   return [
     ...measured.map(value => ({
       value,
       label: CAR_COST_COVER_LABELS[value],
-      price:
-        value === 'soa'
-          ? 'obligatorio'
-          : `+ $ ${grouped((costs.insurance?.[value]?.median ?? 0) / 12)} por mes`,
+      price: value === 'soa' ? 'obligatorio' : `+ $ ${grouped(median(value) / 12)} por mes`,
       hint: [
         CAR_COST_COVER_HINTS[value],
         value === 'total' && carInsuranceFuelNote(costs.insurance?.total, costs.fuel),
@@ -178,12 +216,48 @@ export function carCoverOptions(costs: CarInsightCosts): VehicleCoverOption[] {
   ]
 }
 
+export interface VehicleZoneOption {
+  value: PublicCarInsuranceZone
+  label: string
+  /** Cuánto suma el todo riesgo por mes en esa zona. */
+  price: string
+}
+
+/** Lo que el desglose ofrece de seguro voluntario: las coberturas según la zona, y las zonas. */
+export interface VehicleInsuranceChoices {
+  covers: (zone: VehicleZone) => VehicleCoverOption[]
+  /** Vacío si ninguna zona cambia el todo riesgo: entonces no se pregunta. */
+  zones: VehicleZoneOption[]
+  /** La zona del aviso, con la que arranca la elección; null si no se sabe. */
+  zone: VehicleZone
+}
+
+/** Las coberturas y las zonas de un auto, las mismas en la ficha, el tasador y el panel de la tarjeta. */
+export function carInsuranceChoices(costs: CarInsightCosts): VehicleInsuranceChoices {
+  const zones = costs.insurance?.zones ?? {}
+  const differs = Object.values(zones).some(item => item && item.factor !== 1)
+  return {
+    covers: zone => carCoverOptions(costs, zone),
+    zones:
+      differs && costs.insurance?.total
+        ? CAR_INSURANCE_ZONES.map(value => ({
+            value,
+            label: CAR_INSURANCE_ZONE_LABELS[value],
+            price: `$ ${grouped((carTotalForZone(costs, value)?.median ?? 0) / 12)} por mes`,
+          }))
+        : [],
+    zone: costs.insurance?.zone ?? null,
+  }
+}
+
 /** Con qué kilómetros y seguro venía mirando la persona los costos, para que la ficha siga de ahí. */
 export interface CarCostChoice {
   km: CarCostKm
   cover: VehicleCover
   /** Con `cover: 'own'`: lo que le cotizaron por año, y el aviso para el que se lo cotizaron. */
   own?: { carKey: string; annualUyu: number }
+  /** Dónde dijo que va a tener el auto: es de la persona, así que pasa de un aviso a otro. */
+  zone?: PublicCarInsuranceZone
 }
 
 /** Lo que de esa elección vale para un aviso: la cotización de otro auto no pasa. */
@@ -193,7 +267,7 @@ export const carCostChoiceFor = (
 ): CarCostChoice | undefined => {
   if (!choice) return undefined
   return choice.cover === 'own' && choice.own?.carKey !== carKey
-    ? { km: choice.km, cover: CAR_COST_DEFAULT.cover }
+    ? { km: choice.km, cover: CAR_COST_DEFAULT.cover, ...(choice.zone && { zone: choice.zone }) }
     : choice
 }
 
@@ -220,6 +294,8 @@ export interface VehicleCostOptions {
   cover?: VehicleCover
   /** Lo que le cotizaron por año, con `cover: 'own'`. */
   ownInsuranceUyu?: number
+  /** Dónde va a tener el auto, para el todo riesgo; sin decir, la zona del aviso. */
+  zone?: VehicleZone
 }
 
 /** Un consumo creíble escrito por la persona, o null: «6,5» y «6.5» valen; «65» de un auto no. */
@@ -234,7 +310,8 @@ export function vehicleCostConsumption(value: unknown): number | null {
 function voluntaryNote(
   cover: 'terceros' | 'total',
   band: PublicCarInsuranceBand,
-  fuel: PublicCarFuel
+  fuel: PublicCarFuel,
+  zone: VehicleZone
 ): string {
   const adjusted = band.fuel?.factor === 1 ? undefined : band.fuel
   const oneSeller = cover === 'terceros' && (band.topSeller ?? 0) * 2 > band.adverts
@@ -247,7 +324,14 @@ function voluntaryNote(
     adjusted &&
       `, ajustado con lo que declaran ${adjusted.adverts} avisos uruguayos de ${fuel === 'electrico' ? 'eléctricos' : 'híbridos'}`,
     oneSeller && '; en autos de más valor suele ser más',
-    '. Puede incluir el SOA',
+    '. ',
+    cover === 'total' && band.zone && `${carInsuranceZoneClaim(band.zone, band.zone.zone)} `,
+    cover === 'total' &&
+      zone &&
+      !band.zone &&
+      `Para ${zone === 'interior' ? 'el resto del país' : CAR_INSURANCE_ZONE_LABELS[zone]} no hay avisos suficientes: es la cifra del país. `,
+    cover === 'terceros' && 'Es la cifra de todo el país: no cambia por zona. ',
+    'Puede incluir el SOA',
   ]
     .filter(Boolean)
     .join('')
@@ -256,7 +340,7 @@ function voluntaryNote(
 /** El seguro voluntario elegido: la mediana que declaran los avisos, con su rango al lado. */
 function voluntaryItem(
   costs: CarInsightCosts,
-  { cover = 'soa', ownInsuranceUyu = 0 }: VehicleCostOptions
+  { cover = 'soa', ownInsuranceUyu = 0, zone }: VehicleCostOptions
 ): VehicleCostItem[] {
   if (cover === 'own')
     return ownInsuranceUyu > 0
@@ -271,13 +355,13 @@ function voluntaryItem(
         ]
       : []
   if (cover === 'soa') return []
-  const band = costs.insurance?.[cover]
+  const band = cover === 'total' ? carTotalForZone(costs, zone) : costs.insurance?.terceros
   if (!band) return []
   return [
     {
       id: 'voluntario',
       label: cover === 'total' ? 'Seguro todo riesgo' : 'Seguro contra terceros o triple',
-      note: voluntaryNote(cover, band, costs.fuel),
+      note: voluntaryNote(cover, band, costs.fuel, zone ?? costs.insurance?.zone ?? null),
       annualUyu: band.median,
       cash: true,
     },

@@ -177,7 +177,7 @@
         <VIcon start size="small" color="primary">mdi-link-variant</VIcon>
         Fuentes
       </h2>
-      <ul class="sources-list">
+      <ul class="sources-list cu-sources-stack cu-links">
         <li v-for="(source, i) in pageSources" :key="i">
           <a :href="source.url" target="_blank" rel="noopener noreferrer">{{ source.label }}</a>
           <span class="source-kind"> — {{ SOURCE_KIND_LABEL[source.kind] }}</span>
@@ -416,20 +416,7 @@ useHead({
 }
 
 .sources-list {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  font-size: 0.85rem;
   line-height: 1.5;
-}
-
-.sources-list a {
-  color: rgb(var(--v-theme-link));
-  text-decoration: none;
-  font-weight: 600;
 }
 
 .sources-list a:hover {

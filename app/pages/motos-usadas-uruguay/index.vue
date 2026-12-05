@@ -21,7 +21,9 @@ idioma, aunque la ruta exista bajo /en/ y /pt/ por `prefix_except_default`.
     />
 
     <header class="mb-6">
-      <h1 class="motos-title">Motos usadas en venta en Uruguay: precios por modelo y cilindrada</h1>
+      <h1 class="motos-title cu-page-title">
+        Motos usadas en venta en Uruguay: precios por modelo y cilindrada
+      </h1>
       <p class="lead">
         Los avisos vigentes de motos usadas de Mercado Libre y Facebook Marketplace, con foto,
         precio, año, kilómetros, cilindrada y departamento, la ficha de cada aviso con su historia
@@ -95,7 +97,7 @@ idioma, aunque la ruta exista bajo /en/ y /pt/ por `prefix_except_default`.
         />
       </template>
       <template #default>
-        <CarsToolbar
+        <DirectoryToolbar
           v-if="smAndDown"
           :sort="query.sort"
           :items="sortItems"
@@ -152,9 +154,23 @@ idioma, aunque la ruta exista bajo /en/ y /pt/ por `prefix_except_default`.
 
         <!-- Lo de la búsqueda anterior se atenúa mientras llega la nueva (mismo arreglo que autos). -->
         <VProgressLinear v-if="searching" indeterminate color="primary" class="mb-4" />
-        <p v-else-if="!payload.items.length" class="empty">
-          No hay avisos con esos filtros. Probá ampliar el año, el precio o la cilindrada.
-        </p>
+        <EmptyResults
+          v-else-if="!payload.items.length"
+          art="motos"
+          :title="chips.length ? 'Ninguna moto con estos filtros' : 'No hay motos publicadas ahora'"
+          :suggestions="relaxSuggestions"
+          :clearable="chips.length > 1"
+          noun="aviso"
+          noun-plural="avisos"
+          class="mb-4"
+          @remove="removeChip"
+          @clear="update(motoNormalizeQuery({ sort: query.sort }))"
+        >
+          <template v-if="chips.length">
+            Sacá un filtro y mirá cuántas aparecen: el año, el precio y la cilindrada son los que
+            más recortan.
+          </template>
+        </EmptyResults>
 
         <div
           v-if="payload.items.length"
@@ -192,7 +208,7 @@ idioma, aunque la ruta exista bajo /en/ y /pt/ por `prefix_except_default`.
       class="hub-section"
       aria-labelledby="motos-mercado"
     >
-      <h2 id="motos-mercado">El mercado en números</h2>
+      <h2 id="motos-mercado" class="cu-section-title">El mercado en números</h2>
       <p class="section-note">
         Sobre {{ market.adverts.toLocaleString('es-UY') }} avisos vigentes sin riesgo declarado. Son
         medianas de lo que se pide, en dólares. Tocá una fila para ver esos avisos. Las marcas, el
@@ -202,7 +218,7 @@ idioma, aunque la ruta exista bajo /en/ y /pt/ por `prefix_except_default`.
       <div class="market-grid">
         <div v-if="market.displacements.length" class="market-block">
           <h3>Por cilindrada</h3>
-          <ul class="market-list">
+          <ul class="market-list cu-list-reset">
             <li v-for="row in market.displacements" :key="row.band">
               <button
                 v-if="row.band !== 'sin-dato'"
@@ -221,7 +237,7 @@ idioma, aunque la ruta exista bajo /en/ y /pt/ por `prefix_except_default`.
         </div>
         <div v-if="market.types.length" class="market-block">
           <h3>Por tipo</h3>
-          <ul class="market-list">
+          <ul class="market-list cu-list-reset">
             <li v-for="row in market.types" :key="row.type">
               <button type="button" class="market-row" @click="applyShortcut({ tipo: row.type })">
                 <span>{{ motoTypeLabel(row.type) }}</span>
@@ -234,7 +250,7 @@ idioma, aunque la ruta exista bajo /en/ y /pt/ por `prefix_except_default`.
         </div>
         <div v-if="market.budgets.length" class="market-block">
           <h3>Qué se compra con cada presupuesto</h3>
-          <ul class="market-list">
+          <ul class="market-list cu-list-reset">
             <li v-for="row in market.budgets" :key="row.maxUsd">
               <button
                 type="button"
@@ -254,7 +270,7 @@ idioma, aunque la ruta exista bajo /en/ y /pt/ por `prefix_except_default`.
 
     <!-- ── Fichas por modelo ──────────────────────────────────────────────── -->
     <section v-if="topModels.length" class="hub-section">
-      <h2>Precios por modelo</h2>
+      <h2 class="cu-section-title">Precios por modelo</h2>
       <p class="section-note">
         El rango de precios de cada modelo, el desglose por año y cuánto pierde por año de
         antigüedad.
@@ -275,7 +291,7 @@ idioma, aunque la ruta exista bajo /en/ y /pt/ por `prefix_except_default`.
 
     <!-- ── Cómo leer estos datos ──────────────────────────────────────────── -->
     <section class="hub-section">
-      <h2>Cómo leer estos datos</h2>
+      <h2 class="cu-section-title">Cómo leer estos datos</h2>
       <ul class="guide-list">
         <li>
           Son precios <strong>pedidos</strong> en avisos vigentes, no precios de venta cerrados. En
@@ -344,7 +360,7 @@ idioma, aunque la ruta exista bajo /en/ y /pt/ por `prefix_except_default`.
 
     <!-- ── Seguí con el detalle ───────────────────────────────────────────── -->
     <section class="hub-section">
-      <h2>Seguí con el detalle</h2>
+      <h2 class="cu-section-title">Seguí con el detalle</h2>
       <VRow dense>
         <VCol cols="12" md="6">
           <VCard variant="outlined" :to="localePath(MOTOS_COMPARADOR_PATH)" class="pa-4 h-100">
@@ -496,6 +512,20 @@ const readAt = computed(() => motoLongDate(payload.value.coverage?.lastReadAt ||
 const sortItems = [...MOTO_SORT_ITEMS]
 
 const chips = computed(() => motoFilterChips(query.value, payload.value.facets))
+/** Sin resultados: cuántos avisos vuelven sacando cada filtro (sólo se cuenta en ese caso). */
+const relaxSuggestions = useRelaxCounts({
+  active: () => !!data.value && !payload.value.items.length && !searching.value,
+  chips: () => chips.value,
+  count: (keys, signal) =>
+    $fetch<MotoListResponse>('/api/motos', {
+      query: motoQueryParams(motoQueryWithout(query.value, keys)),
+      signal,
+    }).then(response => response.total),
+})
+function removeChip(key: string) {
+  const chip = chips.value.find(item => item.key === key)
+  if (chip) update(motoQueryWithout(query.value, chip.keys))
+}
 
 /* Búsquedas recientes (utils/recentSearches.ts), como en autos. */
 const recent = useRecentSearches('motos')
@@ -690,11 +720,6 @@ useHead(() => ({
   font-size: 1rem;
   font-weight: 700;
 }
-.market-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
 .market-row {
   display: flex;
   width: 100%;
@@ -736,11 +761,6 @@ useHead(() => ({
    cinco líneas a 390 px de ancho. */
 .motos-title {
   margin: 0 0 8px;
-  font-size: clamp(1.55rem, 4.4vw, 2.5rem);
-  font-weight: 800;
-  line-height: 1.1;
-  letter-spacing: -0.02em;
-  text-wrap: balance;
 }
 /* El reset de Vuetify 4 no cero-ea el margen de bloque del texto: todo párrafo cuyo espaciado
    importa declara el suyo (app/AGENTS.md). */
@@ -775,9 +795,6 @@ useHead(() => ({
 }
 .hub-section h2 {
   margin: 0 0 12px;
-  font-size: clamp(1.35rem, 3vw, 1.75rem);
-  line-height: 1.2;
-  font-weight: 700;
 }
 .guide-list {
   margin: 0;
@@ -787,7 +804,6 @@ useHead(() => ({
 .guide-list li {
   margin-top: 8px;
 }
-.empty,
 .section-note {
   margin: 12px 0 0;
   max-width: 72ch;

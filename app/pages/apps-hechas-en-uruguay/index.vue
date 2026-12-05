@@ -21,8 +21,10 @@ de sugerencias que el sitio ya tiene.
 
     <header class="ah-header">
       <p class="ah-eyebrow">Lista revisada a mano</p>
-      <h1 class="ah-title">Apps hechas en Uruguay por desarrolladores independientes</h1>
-      <p class="ah-lead">
+      <h1 class="ah-title cu-page-title">
+        Apps hechas en Uruguay por desarrolladores independientes
+      </h1>
+      <p class="cu-lead ah-lead">
         {{ items.length }} apps, webs y herramientas que hacen desarrolladores uruguayos por su
         cuenta, en {{ groups.length }} categorías: entre ellas, un buscador de ropa en más de 400
         tiendas de acá, una app con el dólar y la nafta del día y la caja de un almacén. La lista
@@ -59,7 +61,7 @@ de sugerencias que el sitio ya tiene.
       class="ah-block"
       :aria-labelledby="`ah-cat-${group.category.id}`"
     >
-      <h2 :id="`ah-cat-${group.category.id}`" class="ah-section-title">
+      <h2 :id="`ah-cat-${group.category.id}`" class="ah-section-title cu-section-title">
         <VIcon size="26" aria-hidden="true">{{ group.category.icon }}</VIcon>
         {{ group.category.label }}
       </h2>
@@ -74,6 +76,7 @@ de sugerencias que el sitio ya tiene.
               :aria-label="`Cómo funciona ${item.name}`"
             >
               <img
+                class="cu-cover"
                 :src="thumbOf(item)!.src"
                 :alt="thumbOf(item)!.alt"
                 :width="thumbOf(item)!.w"
@@ -158,7 +161,7 @@ de sugerencias que el sitio ya tiene.
     </section>
 
     <section id="oficiales" class="ah-block" aria-labelledby="ah-oficiales-title">
-      <h2 id="ah-oficiales-title" class="ah-section-title">
+      <h2 id="ah-oficiales-title" class="ah-section-title cu-section-title">
         ¿Buscás la app oficial de un trámite o un servicio?
       </h2>
       <p class="ah-section-intro">
@@ -173,7 +176,7 @@ de sugerencias que el sitio ya tiene.
     </section>
 
     <section id="manda-tu-app" class="ah-block" aria-labelledby="ah-manda-title">
-      <h2 id="ah-manda-title" class="ah-section-title">
+      <h2 id="ah-manda-title" class="ah-section-title cu-section-title">
         <VIcon size="26" aria-hidden="true">mdi-send-outline</VIcon>
         ¿Hiciste una app o una web? Mandala
       </h2>
@@ -192,7 +195,9 @@ de sugerencias que el sitio ya tiene.
     </section>
 
     <section id="metodo" class="ah-block" aria-labelledby="ah-metodo-title">
-      <h2 id="ah-metodo-title" class="ah-section-title">De dónde sale esta lista</h2>
+      <h2 id="ah-metodo-title" class="ah-section-title cu-section-title">
+        De dónde sale esta lista
+      </h2>
       <ul class="ah-steps">
         <li>
           Empezó con el hilo
@@ -392,17 +397,9 @@ useHead(() => ({
 }
 .ah-title {
   margin-bottom: 16px;
-  font-size: clamp(1.55rem, 4.4vw, 2.5rem);
-  font-weight: 800;
-  line-height: 1.1;
-  letter-spacing: -0.02em;
-  text-wrap: balance;
 }
 .ah-lead {
-  max-width: 72ch;
   margin-bottom: 24px;
-  font-size: 1.075rem;
-  line-height: 1.65;
 }
 .ah-lead a,
 .ah-section-intro a,
@@ -426,9 +423,6 @@ useHead(() => ({
   gap: 8px;
   align-items: center;
   margin-bottom: 8px;
-  font-size: clamp(1.35rem, 3vw, 1.75rem);
-  font-weight: 700;
-  line-height: 1.2;
 }
 .ah-section-title .v-icon {
   flex-shrink: 0;
@@ -555,10 +549,6 @@ useHead(() => ({
   aspect-ratio: 16 / 10;
 }
 .ah-card__thumb img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
   object-position: top center;
 }
 </style>

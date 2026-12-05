@@ -404,7 +404,10 @@
             </VExpansionPanelTitle>
             <VExpansionPanelText>
               <p class="rental-search__hint rental-search__hint--lead">{{ t('servicesHint') }}</p>
-              <ul class="rental-search__services" data-testid="rental-filter-services">
+              <ul
+                class="rental-search__services cu-list-reset"
+                data-testid="rental-filter-services"
+              >
                 <li
                   v-for="option in serviceOptions"
                   :key="option.attribute"
@@ -573,7 +576,7 @@
               </div>
               <VSlider
                 v-model="draft.radioKm"
-                :label="t('radius', { n: draft.radioKm })"
+                :label="t('radius', { n: serviceNumber(draft.radioKm) })"
                 :min="0.3"
                 :max="5"
                 :step="0.1"
@@ -655,6 +658,11 @@ const availabilityItems = computed(() =>
   }))
 )
 const dialogHeading = ref<HTMLElement | null>(null)
+// Sólo el cajón del celular es un popup: Atrás lo cierra como la cruz, sin aplicar el borrador.
+useOverlayHistory(() => props.open, {
+  close: () => emit('update:open', false),
+  enabled: () => props.mobile,
+})
 // The six collapsible groups. On desktop a group starts open when the query already uses it; on
 // mobile every group starts closed and its title shows what is active.
 type FilterGroup = 'costs' | 'advanced' | 'conditions' | 'services' | 'source' | 'nearby'
@@ -833,35 +841,28 @@ const powerCollecting = computed(() => {
       }
     : null
 })
-const viewportHeight = ref<number | null>(null)
-const viewportTop = ref(0)
+// Pantalla completa que sube desde abajo en el teléfono, cajón de fin de línea en la tablet: la
+// forma, la transición y el arreglo del teclado (ventana visual) son los mismos del panel de los
+// directorios y viven en composables/useFilterDrawer.ts. Acá queda lo propio: ids, Atrás, scroll.
+const { drawerProps } = useFilterDrawer(() => props.mobile && props.open)
 const dialogProps = computed(() =>
   props.mobile
     ? {
+        ...drawerProps.value,
         modelValue: props.open,
         // Vuetify's default 'block' writes scroll variables on <html>, which every element
         // inherits: two to three full-page style recalculations, ~0.6 s per open on a phone.
         // The background is locked with `overflow: hidden` on <body> instead (lockPageScroll),
         // which nothing inherits; the drawer's own list already contains its overscroll.
+        // Sólo acá a propósito: se midió sobre el DOM de esta página (cientos de avisos, el mapa);
+        // el panel de los directorios se queda con el `block` y el velo de Vuetify.
         scrollStrategy: 'none' as const,
-        transition: 'rental-drawer-transition',
-        class: 'rental-filters-drawer',
+        // Atrás lo cierra useOverlayHistory (arriba); el de Vuetify sólo ve las del router.
+        closeOnBack: false,
+        class: [drawerProps.value.class, 'rental-filters-drawer'],
         id: 'rental-mobile-filters-dialog',
         'data-testid': 'rental-mobile-filters-dialog',
         'aria-labelledby': 'rental-filters-title',
-        contentProps: {
-          style: {
-            width: 'min(420px, calc(100vw - 24px))',
-            maxWidth: 'calc(100vw - 24px)',
-            height: viewportHeight.value ? `${viewportHeight.value}px` : '100dvh',
-            maxHeight: '100%',
-            top: `${viewportTop.value}px`,
-            right: 0,
-            left: 'auto',
-            margin: 0,
-            overflow: 'hidden',
-          },
-        },
       }
     : {}
 )
@@ -889,15 +890,6 @@ function lockPageScroll(lock: boolean) {
     body.style.overflow = lockedOverflow
     lockedOverflow = null
   }
-}
-function syncViewport() {
-  viewportHeight.value = window.visualViewport?.height ?? window.innerHeight
-  viewportTop.value = window.visualViewport?.offsetTop ?? 0
-}
-function stopViewport() {
-  window.visualViewport?.removeEventListener('resize', syncViewport)
-  window.visualViewport?.removeEventListener('scroll', syncViewport)
-  window.removeEventListener('resize', syncViewport)
 }
 function focusDialogHeading() {
   if (dialogHeading.value?.closest('form')?.contains(document.activeElement)) return
@@ -975,7 +967,6 @@ watch(
   () => props.open,
   open => {
     if (!import.meta.client) return
-    stopViewport()
     lockPageScroll(open && props.mobile)
     if (!open) return
     if (props.mobile) buildGroupsAfterPaint()
@@ -983,15 +974,10 @@ watch(
     // Keep the user's open/closed groups. Active criteria remain visible in each group's title.
     institution.value =
       MUTUALISTA_SEDES.find(s => s.osmId === props.query.sedes[0])?.mutualista || ''
-    syncViewport()
-    window.visualViewport?.addEventListener('resize', syncViewport)
-    window.visualViewport?.addEventListener('scroll', syncViewport)
-    window.addEventListener('resize', syncViewport)
   }
 )
 onBeforeUnmount(() => {
   if (!import.meta.client) return
-  stopViewport()
   lockPageScroll(false)
 })
 watch(
@@ -1160,8 +1146,13 @@ const numberField = (key: NumericKey) => ({
   errorMessages: errors.value[key] || [],
 })
 const summary = (values: (string | false)[]) => values.filter(Boolean).join(' · ')
-const amountSummary = (key: NumericKey) =>
-  present(draft.value[key]) && `${t(key)}: ${draft.value[key]}`
+// Con separador de miles en el título del grupo («Total máximo: 25.000», no «25000»).
+const amountSummary = (key: NumericKey) => {
+  const value = draft.value[key]
+  if (!present(value)) return false
+  const amount = Number(value)
+  return `${t(key)}: ${Number.isFinite(amount) ? serviceNumber(amount) : value}`
+}
 const costSummary = computed(() =>
   summary([
     amountSummary('monthlyMax'),
@@ -1266,6 +1257,7 @@ function clearNeighborhoods() {
   grid-column: 1 / -1;
 }
 .rental-search .rental-search__primary {
+  margin-top: 0;
   border-top: 0;
 }
 .rental-search__groups {
@@ -1314,9 +1306,6 @@ function clearNeighborhoods() {
   margin: 0 0 8px;
 }
 .rental-search__services {
-  list-style: none;
-  margin: 0;
-  padding: 0;
   display: grid;
   gap: 4px;
 }
@@ -1378,11 +1367,14 @@ function clearNeighborhoods() {
   align-items: center;
   gap: 4px 24px;
 }
+/* Más aire arriba del título de cada grupo (32) que abajo (20): estaba al revés (20 y 32) y el
+   título parecía cerrar el grupo anterior en vez de abrir el suyo. Abajo suma el margen de 12 del
+   legend y el relleno de 8. */
 fieldset {
   border: 0;
   border-top: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
-  padding: 20px 0 8px;
-  margin: 12px 0 0;
+  padding: 8px 0;
+  margin: 24px 0 0;
   min-width: 0;
 }
 legend {
@@ -1401,11 +1393,12 @@ legend {
   border-radius: 0;
 }
 .rental-search--dialog .rental-search__scroll {
-  padding: 14px 16px 16px;
+  padding: 16px;
 }
+/* El mismo orden en el cajón, más apretado: 24 arriba del título, 16 abajo. */
 .rental-search--dialog fieldset {
-  padding-top: 14px;
-  margin-top: 8px;
+  padding-top: 4px;
+  margin-top: 16px;
 }
 .rental-search--dialog .rental-search__footer {
   padding-top: 8px;
@@ -1455,6 +1448,14 @@ legend {
 .rental-search :deep(.v-selection-control) {
   min-height: 44px;
 }
+/* El cuadrado del ícono arranca 5 px adentro de su caja: -4 lo alinea con el borde de los campos. */
+.rental-search :deep(.v-checkbox) {
+  margin-inline-start: -4px;
+}
+/* El cuadrado queda a 16 del campo de arriba, como un campo del otro. */
+.rental-search__fields + .v-checkbox {
+  margin-top: 4px;
+}
 .rental-search :deep(.v-autocomplete .v-field input) {
   /* Keep the search row stable when a tap moves focus to the next filter. */
   min-width: 64px;
@@ -1493,7 +1494,13 @@ legend {
   min-height: 48px;
 }
 .rental-search--sidebar .rental-search__footer {
-  padding: 12px;
+  /* 16 a los costados, como los campos: con 12 el botón se pasaba 4 px del borde de la columna. */
+  padding: 12px 16px;
+}
+/* Con 16 a los costados «Buscar alquileres» necesita 174 px y en la columna de 304 le quedan 173:
+   partía en dos renglones por menos de un píxel. 12 de relleno propio le deja 8 de margen. */
+.rental-search--sidebar .rental-search__footer > .v-btn:last-child {
+  padding-inline: 12px;
 }
 .rental-search__error {
   grid-column: 1 / -1;
@@ -1514,23 +1521,6 @@ legend {
 @media (max-width: 360px) {
   .rental-search--dialog :deep(.v-field-label:not(.v-field-label--floating)) {
     font-size: 14px;
-  }
-}
-</style>
-
-<style>
-/* Keep Vuetify's focus trap, scroll lock and nested select menus in a side drawer. */
-.rental-filters-drawer > .v-overlay__content.rental-drawer-transition-enter-active,
-.rental-filters-drawer > .v-overlay__content.rental-drawer-transition-leave-active {
-  transition: transform 220ms cubic-bezier(0.16, 1, 0.3, 1);
-}
-.rental-filters-drawer > .v-overlay__content.rental-drawer-transition-enter-from,
-.rental-filters-drawer > .v-overlay__content.rental-drawer-transition-leave-to {
-  transform: translateX(100%);
-}
-@media (prefers-reduced-motion: reduce) {
-  .rental-filters-drawer > .v-overlay__content {
-    transition: none !important;
   }
 }
 </style>

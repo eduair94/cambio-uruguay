@@ -2,7 +2,7 @@
   <VContainer class="mi-lista pb-8">
     <header class="wl-head">
       <p class="wl-eyebrow">Tu lista</p>
-      <h1 class="wl-title">Mi lista de seguimiento</h1>
+      <h1 class="wl-title cu-page-title">Mi lista de seguimiento</h1>
       <p class="wl-lead">
         Armá una sola vez tu zona, las casas que usás y las tarjetas que tenés en la billetera. Cada
         vez que vuelvas vas a ver <strong>solo eso</strong>: los precios que te sirven, a qué
@@ -58,7 +58,7 @@
       </section>
 
       <section v-if="!editing" class="wl-section">
-        <h2 class="wl-section-title">Tu tablero de hoy</h2>
+        <h2 class="wl-section-title cu-section-title">Tu tablero de hoy</h2>
         <p v-if="lastSeenLabel" class="wl-section-note">{{ lastSeenLabel }}</p>
 
         <WatchlistBoard
@@ -75,7 +75,7 @@
       </section>
 
       <section v-if="!editing" class="wl-section">
-        <h2 class="wl-section-title">Tus tarjetas para comprar en dólares</h2>
+        <h2 class="wl-section-title cu-section-title">Tus tarjetas para comprar en dólares</h2>
         <WatchlistCards
           v-if="cardCosts.length"
           :ranked="cardCosts"
@@ -96,7 +96,7 @@
       </section>
 
       <section v-if="!editing" class="wl-section wl-share">
-        <h2 class="wl-section-title">Llevate tu lista</h2>
+        <h2 class="wl-section-title cu-section-title">Llevate tu lista</h2>
         <p class="wl-section-note">
           El link guarda tu configuración: sirve para abrirla en el celular o pasársela a alguien de
           tu ciudad.
@@ -537,11 +537,6 @@ useHead({
 }
 
 .wl-title {
-  font-size: clamp(1.55rem, 4.4vw, 2.5rem);
-  font-weight: 800;
-  line-height: 1.1;
-  letter-spacing: -0.02em;
-  text-wrap: balance;
   margin: 0 0 16px;
 }
 
@@ -578,9 +573,6 @@ useHead({
 }
 
 .wl-section-title {
-  font-size: clamp(1.35rem, 3vw, 1.75rem);
-  font-weight: 700;
-  line-height: 1.2;
   letter-spacing: -0.01em;
   margin: 0 0 8px;
 }

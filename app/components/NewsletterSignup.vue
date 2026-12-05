@@ -23,7 +23,7 @@
       tabindex="-1"
       autocomplete="off"
       aria-hidden="true"
-      class="newsletter-hp"
+      class="cu-honeypot"
     />
 
     <VBtn
@@ -100,13 +100,3 @@ async function submit(): Promise<void> {
   }
 }
 </script>
-
-<style scoped>
-.newsletter-hp {
-  position: absolute;
-  left: -9999px;
-  width: 1px;
-  height: 1px;
-  opacity: 0;
-}
-</style>

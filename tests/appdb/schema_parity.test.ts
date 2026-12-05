@@ -46,6 +46,8 @@ import { TransportSnapshotModel } from "../../classes/models/TransportSnapshot";
 import { ComputerCatalogModel } from "../../classes/models/ComputerCatalog";
 import { ComputerMetaModel } from "../../classes/models/ComputerMeta";
 import { ComputerPartModel } from "../../classes/models/ComputerPart";
+import { CortacespedListingModel } from "../../classes/models/CortacespedListing";
+import { CortacespedMetaModel } from "../../classes/models/CortacespedMeta";
 import { MotoCatalogModel } from "../../classes/models/MotoCatalog";
 import { MotoCatalogMetaModel } from "../../classes/models/MotoCatalogMeta";
 import { MotoMarketSnapshotModel } from "../../classes/models/MotoMarketSnapshot";
@@ -438,6 +440,17 @@ describe("app-Mongo schema parity", () => {
     expect(Object.keys(ComputerMetaModel.schema.obj).sort()).toEqual(appFields(appModel("ComputerMeta")).sort());
     expect(ComputerMetaModel.collection.name).toBe("computermetas");
     expect(appModel("ComputerMeta")).toContain("'computermetas'");
+  });
+
+  it("las dos colecciones de cortadoras de césped declaran exactamente los campos del app", () => {
+    // /cortadoras-de-cesped-uruguay. Un campo que el job escriba y el app no declare no llega a la
+    // tarjeta, y una colección mal escrita deja la página en «el relevamiento está arrancando».
+    expect(Object.keys(CortacespedListingModel.schema.obj).sort()).toEqual(appFields(appModel("CortacespedListing")).sort());
+    expect(CortacespedListingModel.collection.name).toBe("cortacespedlistings");
+    expect(appModel("CortacespedListing")).toContain("'cortacespedlistings'");
+    expect(Object.keys(CortacespedMetaModel.schema.obj).sort()).toEqual(appFields(appModel("CortacespedMeta")).sort());
+    expect(CortacespedMetaModel.collection.name).toBe("cortacespedmetas");
+    expect(appModel("CortacespedMeta")).toContain("'cortacespedmetas'");
   });
 
   it("TransportSnapshot declares exactly the app's top-level fields", () => {

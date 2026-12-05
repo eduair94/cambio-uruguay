@@ -41,7 +41,10 @@
       class="mb-4"
       icon="mdi-calculator-variant-outline"
     >
-      <NuxtLink :to="localePath('/herramientas/calculadora-prestamo')" class="prestamos-link">
+      <NuxtLink
+        :to="localePath('/herramientas/calculadora-prestamo')"
+        class="prestamos-link cu-link"
+      >
         Simulá la cuota de tu préstamo
       </NuxtLink>
       con nuestra calculadora antes de decidirte. Ingresá monto, plazo y tasa para ver la cuota
@@ -55,7 +58,7 @@
       quién retiene, cuánto, hasta cuándo y qué ocurre si el descuento no cubre toda la cuota.
       <NuxtLink
         :to="`${localePath('/saldar-deudas-uruguay')}#sueldo-y-deudas`"
-        class="prestamos-link"
+        class="prestamos-link cu-link"
       >
         Ver la guía sobre préstamos, retención y embargo del sueldo
       </NuxtLink>
@@ -75,7 +78,7 @@
         {{ group.label }}
       </h2>
 
-      <VCard variant="elevated" class="prestamos-card pa-4 pa-sm-6">
+      <VCard variant="elevated" class="prestamos-card cu-panel pa-4 pa-sm-6">
         <!-- Desktop: table. Sólo se ve desde 960 px (abajo van las tarjetas a mano); lleva igual el
              contrato cu-mobile-cards, así que si alguna vez se muestra angosta se apila sola. -->
         <div class="d-none d-md-block">
@@ -126,7 +129,7 @@
                     :href="l.source"
                     target="_blank"
                     rel="noopener noreferrer"
-                    class="prestamos-link"
+                    class="prestamos-link cu-link"
                   >
                     {{ hostOf(l.website) }}
                   </a>
@@ -175,7 +178,7 @@
               :href="l.source"
               target="_blank"
               rel="noopener noreferrer"
-              class="prestamos-link text-caption"
+              class="prestamos-link cu-link text-caption"
             >
               {{ hostOf(l.website) }}
             </a>
@@ -194,7 +197,7 @@
         ¿Los sindicatos dan préstamos? El fondo solidario o la cooperativa de tu gremio
       </h2>
 
-      <VCard variant="elevated" class="prestamos-card pa-4 pa-sm-6">
+      <VCard variant="elevated" class="prestamos-card cu-panel pa-4 pa-sm-6">
         <p class="text-body-2 gremial-intro mb-3">
           Sí, pero conviene separar dos cosas. Muchos gremios tienen un
           <strong>fondo solidario</strong> —se financia con la cuota sindical— que asiste al
@@ -214,7 +217,7 @@
             href="https://www.elobservador.com.uy/nacional/jefe-que-se-masturbaba-el-trabajo-fue-sumariado-la-im-y-recibio-un-prestamo-adeom-apelar-pese-oposicion-los-lideres-n6051034"
             target="_blank"
             rel="noopener noreferrer"
-            class="prestamos-link"
+            class="prestamos-link cu-link"
             >(El Observador)</a
           >
         </p>
@@ -256,7 +259,7 @@
             :href="g.source"
             target="_blank"
             rel="noopener noreferrer"
-            class="prestamos-link text-caption"
+            class="prestamos-link cu-link text-caption"
           >
             {{ hostOf(g.source) }}
           </a>
@@ -331,12 +334,12 @@
     </VAlert>
 
     <!-- Sources -->
-    <VCard variant="flat" class="prestamos-section mt-4 pa-5">
+    <VCard variant="flat" class="prestamos-section cu-panel mt-4 pa-5">
       <h2 class="text-subtitle-2 font-weight-bold mb-2">
         <VIcon start size="small" color="primary">mdi-link-variant</VIcon>
         Fuentes y referencias
       </h2>
-      <ul class="prestamos-sources">
+      <ul class="prestamos-sources cu-links">
         <li v-for="(src, i) in officialSources" :key="'o' + i">
           <a :href="src.url" target="_blank" rel="noopener noreferrer">{{ src.label }}</a>
         </li>
@@ -744,16 +747,9 @@ useHead(() => ({
   padding-block: 8px;
 }
 
-.prestamos-card,
-.prestamos-section {
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 12px;
-}
-
 .prestamos-table :deep(td),
 .prestamos-table :deep(th) {
-  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  border-bottom: 1px solid rgba(var(--v-border-color), 0.06);
 }
 
 .prestamos-sources {
@@ -769,13 +765,6 @@ useHead(() => ({
 }
 .v-theme--light .prestamos-sources li {
   color: rgba(0, 0, 0, 0.78);
-}
-
-.prestamos-link,
-.prestamos-sources a {
-  color: rgb(var(--v-theme-link));
-  font-weight: 600;
-  text-decoration: none;
 }
 
 .prestamos-link:hover,
@@ -809,8 +798,8 @@ useHead(() => ({
 
 /* Mobile card layout for the lender comparison (replaces the table < md). */
 .lender-card {
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(var(--v-theme-on-surface), 0.04);
+  border: 1px solid var(--cu-panel-stroke);
   border-radius: 12px;
   padding: 14px 16px;
 }

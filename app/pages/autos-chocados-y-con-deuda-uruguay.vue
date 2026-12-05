@@ -55,7 +55,7 @@
     </section>
 
     <!-- Fuera de la grilla en mobile, por lo mismo que `pages/autos-usados-uruguay/index.vue`. -->
-    <CarsFilterPanel
+    <DirectoryFilterPanel
       v-if="smAndDown"
       v-model:open="filtersOpen"
       mobile
@@ -86,11 +86,11 @@
         density="comfortable"
         hide-details
       />
-    </CarsFilterPanel>
+    </DirectoryFilterPanel>
 
     <CarsSidebarLayout>
       <template #filters>
-        <CarsFilterPanel
+        <DirectoryFilterPanel
           v-if="!smAndDown"
           :mobile="false"
           :total="data?.total ?? null"
@@ -121,10 +121,10 @@
             density="comfortable"
             hide-details
           />
-        </CarsFilterPanel>
+        </DirectoryFilterPanel>
       </template>
       <template #default>
-        <CarsToolbar
+        <DirectoryToolbar
           v-if="smAndDown"
           :sort="query.sort"
           :items="sortItems"
@@ -160,10 +160,17 @@
             {{ data.stats.declared.toLocaleString('es-UY') }} declaran algo y
             {{ data.stats.measured.toLocaleString('es-UY') }} tienen con qué compararse.
           </p>
-          <p v-if="!data.items.length" class="text-body-1">
-            No hay avisos que declaren esto con esos filtros. Que un auto no declare nada no quiere
-            decir que esté limpio: quiere decir que su aviso no lo dice.
-          </p>
+          <EmptyResults
+            v-if="!data.items.length"
+            art="autos"
+            title="Ningún aviso declara esto con estos filtros"
+            clearable
+            class="mb-4"
+            @clear="clear"
+          >
+            Que un auto no declare nada no quiere decir que esté limpio: quiere decir que su aviso
+            no lo dice.
+          </EmptyResults>
           <div ref="resultsList" class="cars-rows">
             <FeedEdge :feed="feed" edge="top" />
             <template v-for="(item, index) in feed.items" :key="item.subject.key">

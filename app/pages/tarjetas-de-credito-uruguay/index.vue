@@ -233,12 +233,12 @@
                          entra con el banco y el tipo ya preseleccionados; la guía es la lista
                          completa por rubro, con el texto de cada tramo de descuento. -->
                     <span v-if="mapaDescuentos(p.id)" class="d-block mt-1">
-                      <NuxtLink :to="mapaDescuentos(p.id)" class="rank-map-link">
+                      <NuxtLink :to="mapaDescuentos(p.id)" class="rank-map-link cu-link">
                         <VIcon size="14" class="mr-1">mdi-map-marker-radius-outline</VIcon>
                         Ver en el mapa
                       </NuxtLink>
                       <span class="mx-2 text-disabled">·</span>
-                      <NuxtLink :to="guiaDescuentos(p.id)" class="rank-map-link">
+                      <NuxtLink :to="guiaDescuentos(p.id)" class="rank-map-link cu-link">
                         <VIcon size="14" class="mr-1">mdi-tag-multiple-outline</VIcon>
                         Todos los comercios con descuento {{ mapaDescuentosLabel(p.id) }}
                       </NuxtLink>
@@ -283,7 +283,7 @@
                 Ideal para: {{ p.bestFor }}
               </p>
               <p v-if="programLink(p.id)" class="text-body-2 mb-0 mt-2">
-                <NuxtLink :to="programLink(p.id)" class="rank-map-link">
+                <NuxtLink :to="programLink(p.id)" class="rank-map-link cu-link">
                   Ver la ficha completa: puntaje eje por eje, preguntas frecuentes y comparativas
                 </NuxtLink>
               </p>
@@ -323,7 +323,7 @@
     </RedditSentimentSection>
 
     <!-- Transversal benefits -->
-    <VCard variant="flat" class="tarjetas-section mt-6 pa-5 pa-sm-6">
+    <VCard variant="flat" class="cu-panel mt-6 pa-5 pa-sm-6">
       <h2 class="text-h6 font-weight-bold mb-3 tarjetas-section-title">
         <VIcon start size="small" color="primary">mdi-shield-star-outline</VIcon>
         Beneficios que no dependen de la tarjeta
@@ -362,7 +362,7 @@
 
     <!-- What the 22/9/2026 re-verification changed, issuer by issuer, each with the document
          that says so. Answers "¿esto está actualizado?" without opening 23 fichas. -->
-    <VCard variant="flat" class="tarjetas-section mt-4 pa-5 pa-sm-6">
+    <VCard variant="flat" class="cu-panel mt-4 pa-5 pa-sm-6">
       <h2 class="text-subtitle-1 font-weight-bold mb-2 tarjetas-section-title">
         <VIcon start size="small" color="primary">mdi-update</VIcon>
         Qué cambió en la reverificación del {{ reviewedLabel }}
@@ -372,7 +372,7 @@
         publica. Esto es lo que difería de lo que decíamos, con el documento que lo respalda; lo que
         no cambió sigue en cada ficha con su fecha.
       </p>
-      <ul class="tarjetas-changes">
+      <ul class="tarjetas-changes cu-links">
         <li v-for="change in reviewChanges" :key="change.issuer + change.sourceUrl">
           <strong>{{ change.issuer }}:</strong> {{ change.what }}
           <a :href="change.sourceUrl" target="_blank" rel="noopener noreferrer">
@@ -386,7 +386,7 @@
     </VCard>
 
     <!-- Dated macro facts that cut across every card, so no single ficha owns them -->
-    <VCard variant="flat" class="tarjetas-section mt-4 pa-5 pa-sm-6">
+    <VCard variant="flat" class="cu-panel mt-4 pa-5 pa-sm-6">
       <h2 class="text-subtitle-1 font-weight-bold mb-3 tarjetas-section-title">
         <VIcon start size="small" color="primary">mdi-calendar-alert</VIcon>
         Beneficios que no dependen del emisor
@@ -430,12 +430,12 @@
     />
 
     <!-- Sources -->
-    <VCard variant="flat" class="tarjetas-section mt-4 pa-5">
+    <VCard variant="flat" class="cu-panel mt-4 pa-5">
       <h2 class="text-subtitle-2 font-weight-bold mb-2">
         <VIcon start size="small" color="primary">mdi-link-variant</VIcon>
         Fuentes
       </h2>
-      <ul class="tarjetas-sources">
+      <ul class="tarjetas-sources cu-links">
         <li v-for="(s, i) in sources" :key="i">
           <a :href="s.url" target="_blank" rel="noopener noreferrer">{{ s.label }}</a>
         </li>
@@ -447,7 +447,7 @@
       <VCol cols="12" md="4">
         <VCard
           :to="localePath('/descuentos-con-tarjeta-uruguay')"
-          class="cross-link pa-4 h-100"
+          class="cu-panel cross-link pa-4 h-100"
           hover
           variant="flat"
         >
@@ -461,7 +461,7 @@
       <VCol cols="12" md="4">
         <VCard
           :to="localePath('/pagar-cuentas-con-tarjeta')"
-          class="cross-link pa-4 h-100"
+          class="cu-panel cross-link pa-4 h-100"
           hover
           variant="flat"
         >
@@ -475,7 +475,7 @@
       <VCol cols="12" md="4">
         <VCard
           :to="localePath('/salud-financiera')"
-          class="cross-link pa-4 h-100"
+          class="cu-panel cross-link pa-4 h-100"
           hover
           variant="flat"
         >
@@ -714,11 +714,6 @@ useHead(() => ({
 .tarjetas-changes li:last-child {
   margin-bottom: 0;
 }
-.tarjetas-changes a {
-  color: rgb(var(--v-theme-link));
-  font-weight: 600;
-  text-decoration: none;
-}
 .tarjetas-changes a:hover,
 .tarjetas-changes a:focus-visible {
   text-decoration: var(--cu-link-hover, underline);
@@ -759,11 +754,8 @@ useHead(() => ({
 }
 .podium-card {
   border-radius: 16px;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  background: rgba(255, 255, 255, 0.03);
-}
-.v-theme--light .podium-card {
-  background: rgba(0, 0, 0, 0.02);
+  border: 1px solid rgba(var(--v-border-color), 0.1);
+  background: var(--cu-panel-fill);
 }
 .podium-1 {
   border-color: rgba(245, 158, 11, 0.55);
@@ -959,11 +951,6 @@ useHead(() => ({
 .rank-name-link:focus-visible {
   color: rgb(var(--v-theme-link));
 }
-.rank-map-link {
-  color: rgb(var(--v-theme-link));
-  font-weight: 600;
-  text-decoration: none;
-}
 .rank-map-link:hover,
 .rank-map-link:focus-visible {
   text-decoration: var(--cu-link-hover, underline);
@@ -998,17 +985,6 @@ useHead(() => ({
   color: #ef4444;
 }
 
-.tarjetas-section,
-.cross-link {
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 12px;
-}
-.v-theme--light .tarjetas-section,
-.v-theme--light .cross-link {
-  background: rgba(0, 0, 0, 0.02);
-  border-color: rgba(0, 0, 0, 0.08);
-}
 .cross-link {
   text-decoration: none;
   transition: transform 0.2s ease;
@@ -1025,11 +1001,6 @@ useHead(() => ({
   margin-bottom: 0.4rem;
   font-size: 0.88rem;
   line-height: 1.5;
-}
-.tarjetas-sources a {
-  color: rgb(var(--v-theme-link));
-  font-weight: 600;
-  text-decoration: none;
 }
 .tarjetas-sources a:hover {
   text-decoration: var(--cu-link-hover, underline);

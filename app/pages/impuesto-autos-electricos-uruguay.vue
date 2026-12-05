@@ -2,7 +2,7 @@
   <VContainer class="page py-6 py-md-10">
     <!-- Hero -->
     <header class="hero mb-6">
-      <p class="eyebrow">IMESI a autos eléctricos e híbridos · Decreto 147/026</p>
+      <p class="cu-eyebrow">IMESI a autos eléctricos e híbridos · Decreto 147/026</p>
       <h1 class="text-h4 text-md-h3 font-weight-bold mb-2">
         Desde el 1° de enero de 2027, el IMESI de los autos eléctricos e híbridos deja de ser plano
       </h1>
@@ -441,7 +441,7 @@
         <VIcon start size="small" color="primary">mdi-link-variant</VIcon>
         Las normas, sin intermediarios
       </h2>
-      <ul class="sources-list">
+      <ul class="sources-list cu-sources-stack">
         <li v-for="source in ELECTRIC_VEHICLE_TAX_SOURCES" :key="source.label">
           <a :href="source.url" target="_blank" rel="noopener noreferrer">{{ source.label }}</a>
         </li>
@@ -648,14 +648,6 @@ useHead(() => ({
 </script>
 
 <style scoped>
-.eyebrow {
-  font-size: 0.75rem;
-  font-weight: 800;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--cu-primary-ink);
-  margin-bottom: 4px;
-}
 .section-heading {
   font-size: 1.25rem;
   font-weight: 800;
@@ -682,14 +674,5 @@ useHead(() => ({
    960 px (30/11/2026). */
 .matrix-table td {
   vertical-align: top;
-}
-.sources-list {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  font-size: 0.85rem;
 }
 </style>

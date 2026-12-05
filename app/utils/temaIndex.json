@@ -595,6 +595,10 @@
           "label": "Cuánto gastar en un sommier"
         },
         {
+          "to": "/cortadoras-de-cesped-uruguay",
+          "label": "Cortadoras de césped y tractores"
+        },
+        {
           "to": "/productos-que-te-cambian-la-vida-uruguay",
           "label": "Productos que te cambian la vida"
         },
@@ -1705,6 +1709,10 @@
         {
           "to": "/comisiones-de-transferencia-uruguay",
           "label": "Comisiones de transferencia"
+        },
+        {
+          "to": "/cambiar-dolares-itau-prex-uruguay",
+          "label": "Cambiar dólares de Itaú en Prex"
         },
         {
           "to": "/mejores-bancos-uruguay",

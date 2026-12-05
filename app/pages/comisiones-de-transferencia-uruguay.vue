@@ -20,7 +20,7 @@
 
     <!-- El caso que originó la página -->
     <VCard variant="tonal" color="primary" class="pa-4 pa-md-6 mb-8">
-      <div class="cu-section-title mb-2">De dónde salió esto</div>
+      <div class="com-block-title mb-2">De dónde salió esto</div>
       <p class="text-body-2 mb-3">
         Un hilo de r/uruguay del 10 de setiembre de 2026 propuso una ruta de cuatro pasos: mandar
         los dólares de Itaú a Prex, cambiarlos ahí, volver los pesos y pagar la tarjeta. El autor
@@ -53,6 +53,12 @@
         O sea: la ruta es gratis <strong>en ese par y sólo en ese par</strong>. Desde cualquier otro
         banco la ida cuesta lo que cobre ese banco y la vuelta cuesta $ 45 o U$S 1,90. Por eso esta
         página no dice «hacé esto»: pone la cuenta.
+      </p>
+      <p class="text-body-2 mt-3 mb-0">
+        ¿Tenés Itaú?
+        <NuxtLink :to="localePath('/cambiar-dolares-itau-prex-uruguay')">
+          Mirá la cuenta del año en la página del truco Itaú → Prex</NuxtLink
+        >, con los topes de cada transferencia.
       </p>
     </VCard>
 
@@ -118,7 +124,7 @@
         <VRow class="mb-2">
           <VCol cols="12" md="7">
             <VCard variant="outlined" class="pa-4 h-100">
-              <div class="cu-section-title mb-3">La cuenta</div>
+              <div class="com-block-title mb-3">La cuenta</div>
               <VTable density="comfortable" class="cu-mobile-cards ledger">
                 <tbody>
                   <tr>
@@ -460,8 +466,6 @@
 
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import type { ExchangeRate } from '~/types/api'
-import { ACCOUNT_ONLY_TYPES } from '~/utils/exchangeChannel'
 import type { FaqItem } from '~/utils/faqAnswers'
 import type { DataTableToolsHeader } from '~/utils/tableTools'
 import { formatUSD, formatUYU } from '~/utils/format'
@@ -477,8 +481,7 @@ import {
 
 const localePath = useLocalePath()
 
-const { rows } = useExchangeRates(['USD'])
-const { frozenFor } = useFrozenQuotes()
+const { quoteFor, withQuote, frozenNoticeFor } = useTransferQuotes()
 
 const schedules = TRANSFER_SCHEDULES
 const tips = TRANSFER_TIPS
@@ -486,35 +489,10 @@ const tips = TRANSFER_TIPS
 const labelFor = (origin: string): string =>
   schedules.find(s => s.origin === origin)?.label ?? origin
 
-/**
- * La cotización del canal por el que se opera.
- *
- * Un banco publica DOS dólares bajo el mismo origen: el de mostrador y el de
- * cuenta (`TRANSFERENCIA` / `EBROU`). Quien hace esta ruta opera desde su cuenta,
- * así que la comparación honesta es contra el segundo. Hoy la diferencia entre
- * los dos, en el mismo banco, es mayor que toda la comisión de la ruta.
- */
-const quoteFor = (origin: string): { buy: number | null; type: string } | null => {
-  const list = (rows.value ?? []).filter(
-    (r: ExchangeRate) => r.origin === origin && r.code === 'USD'
-  )
-  const account = list.find((r: ExchangeRate) => ACCOUNT_ONLY_TYPES.has(r.type ?? ''))
-  const plain = list.find((r: ExchangeRate) => !(r.type ?? ''))
-  const chosen = account ?? plain ?? null
-  if (!chosen) return null
-  return { buy: typeof chosen.buy === 'number' ? chosen.buy : null, type: chosen.type ?? '' }
-}
-
 const amountUsd = ref(1_000)
 const home = ref('itau')
 const via = ref('prex')
 const returnLeg = ref(true)
-
-const withQuote = computed(() =>
-  schedules
-    .map(s => ({ schedule: s, quote: quoteFor(s.origin) }))
-    .filter(x => x.quote !== null && x.quote.buy !== null)
-)
 
 const homeItems = computed(() => schedules.map(s => ({ title: s.label, value: s.origin })))
 const viaItems = computed(() =>
@@ -587,13 +565,7 @@ function onRankingRowClick(event: MouseEvent, origin: string) {
 }
 
 /** La pizarra que se está usando para decidir, si lleva días quieta. */
-const frozenNotice = computed<string | null>(() => {
-  const q = quoteFor(via.value)
-  if (!q) return null
-  const entry = frozenFor(via.value, 'USD', q.type)
-  if (!entry) return null
-  return `La cotización de ${viaLabel.value} lleva ${entry.days} días publicando el mismo número. Una pizarra quieta puede ser un precio real, pero también puede ser un tablero que dejó de actualizarse: confirmá antes de mover el dinero.`
-})
+const frozenNotice = computed<string | null>(() => frozenNoticeFor(via.value, viaLabel.value))
 
 const headline = computed(() => {
   const best = withQuote.value
@@ -846,7 +818,7 @@ useHead(() => ({
   max-width: 68ch;
   line-height: 1.6;
 }
-.cu-section-title {
+.com-block-title {
   font-weight: 700;
 }
 .cu-hint {

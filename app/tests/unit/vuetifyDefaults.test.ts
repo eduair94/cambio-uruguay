@@ -7,9 +7,10 @@ import { VUETIFY_DEFAULTS, VUETIFY_FACTORY_VALUES } from '../../utils/vuetifyDef
  * EL ESTILO DEL SITIO VIVE EN LA CONFIGURACIÓN DE VUETIFY, no repetido en cada página.
  *
  * `utils/vuetifyDefaults.ts` declara los valores por defecto de cada componente y
- * `plugins/vuetify.ts` se los pasa a `createVuetify`. Este test fija tres cosas:
+ * el blueprint del sitio (`utils/vuetifyBlueprint.ts`) se los pasa a `createVuetify`. Este test fija
+ * tres cosas:
  *
- *   1. que el plugin los use (sin eso el archivo es letra muerta y nada falla);
+ *   1. que el blueprint los lleve (sin eso el archivo es letra muerta y nada falla);
  *   2. los valores, para que cambiar el aspecto de todo el sitio sea una decisión que se ve en un
  *      diff de este archivo y no un efecto de costado;
  *   3. que cada prop con valor del sitio tenga escrito su valor de fábrica: es lo que una página
@@ -45,10 +46,13 @@ function vueFiles(dir: string): string[] {
 }
 
 describe('valores por defecto de Vuetify', () => {
-  it('el plugin se los pasa a createVuetify', () => {
-    const plugin = readFileSync(join(APP, 'plugins/vuetify.ts'), 'utf8')
-    expect(plugin).toMatch(/import \{ VUETIFY_DEFAULTS \} from '~\/utils\/vuetifyDefaults'/)
-    expect(plugin).toMatch(/createVuetify\(\{[\s\S]*?\n {4}defaults: VUETIFY_DEFAULTS,/)
+  // El blueprint llega a createVuetify por el plugin: eso lo fija tests/unit/vuetifyBlueprint.test.ts.
+  it('el blueprint del sitio los lleva', () => {
+    const blueprint = readFileSync(join(APP, 'utils/vuetifyBlueprint.ts'), 'utf8')
+    expect(blueprint).toMatch(/import \{ VUETIFY_DEFAULTS \} from '\.\/vuetifyDefaults'/)
+    expect(blueprint).toMatch(
+      /VUETIFY_BLUEPRINT: Blueprint = \{[\s\S]*?\n {2}defaults: VUETIFY_DEFAULTS,/
+    )
   })
 
   it('son los del sitio', () => {

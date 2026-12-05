@@ -81,6 +81,8 @@ const NO_ADS = [
   // panel privado.
   '/opinion-alquileres',
   '/opiniones-alquileres',
+  // La opinión detallada del sitio: un formulario, no una página para monetizar.
+  '/opinion-detallada',
   '/contactos-comerciales',
   // Los hilos de Reddit para contestar: casi todo el texto es de Reddit citado, y AdSense trata un
   // anuncio al lado de contenido ajeno como contenido raspado — una sanción a la cuenta, no a la página.

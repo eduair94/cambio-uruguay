@@ -51,7 +51,7 @@
               todavía: dejás de ver el video y el video sigue arriba para todos los demás. Guardá
               esto primero. Si después lo borran, es lo único que vas a tener.
             </p>
-            <div v-for="item in evidence" :key="item.title" class="rec-tip mb-3">
+            <div v-for="item in evidence" :key="item.title" class="rec-tip cu-panel mb-3">
               <h3 class="text-subtitle-1 font-weight-bold mb-1">{{ item.title }}</h3>
               <p class="text-body-2 rec-prose mb-0">{{ item.body }}</p>
             </div>
@@ -69,7 +69,7 @@
               <VCol v-for="item in cases" :key="item.id" cols="12" md="6">
                 <VCard
                   variant="flat"
-                  class="rec-case pa-4 h-100"
+                  class="rec-case cu-panel pa-4 h-100"
                   :class="{ 'is-selected': form.caseId === item.id }"
                   role="button"
                   tabindex="0"
@@ -95,7 +95,7 @@
               </VCol>
             </VRow>
 
-            <VCard v-if="selectedCase" variant="flat" class="rec-detail pa-4 mt-4">
+            <VCard v-if="selectedCase" variant="flat" class="cu-panel pa-4 mt-4">
               <VAlert
                 v-if="selectedCase.urgent"
                 type="error"
@@ -146,7 +146,7 @@
                       :href="platform.formUrl"
                       target="_blank"
                       rel="noopener noreferrer"
-                      class="rec-link"
+                      class="rec-link cu-link"
                       :data-cta="`recording_form_${platform.id}`"
                       :aria-label="`Formulario de privacidad de ${platform.name}`"
                     >
@@ -218,7 +218,7 @@
               arriba. Lo que dejes vacío queda marcado como <code>[completar]</code>.
             </p>
 
-            <VCard variant="flat" class="rec-form pa-4 mb-4" data-clarity-mask="true">
+            <VCard variant="flat" class="rec-form cu-panel pa-4 mb-4" data-clarity-mask="true">
               <p class="text-subtitle-2 font-weight-bold mb-2">¿A quién se lo mandás?</p>
               <VBtnToggle
                 v-model="form.target"
@@ -323,7 +323,7 @@
               </ul>
             </VAlert>
 
-            <VCard variant="flat" class="rec-output pa-4">
+            <VCard variant="flat" class="cu-panel pa-4">
               <pre class="rec-text" data-clarity-mask="true">{{ requestText }}</pre>
               <div class="d-flex flex-wrap ga-2 mt-4">
                 <VBtn
@@ -371,7 +371,7 @@
                       :href="channel.url"
                       target="_blank"
                       rel="noopener noreferrer"
-                      class="rec-link"
+                      class="rec-link cu-link"
                     >
                       {{ channel.authority }}
                     </a>
@@ -401,7 +401,7 @@
             <p class="text-body-1 rec-prose mb-4">
               Cuatro expectativas que se caen, dichas ahora y no dentro de tres semanas.
             </p>
-            <div v-for="limit in limits" :key="limit.title" class="rec-tip mb-3">
+            <div v-for="limit in limits" :key="limit.title" class="rec-tip cu-panel mb-3">
               <h3 class="text-subtitle-1 font-weight-bold mb-1">{{ limit.title }}</h3>
               <p class="text-body-2 rec-prose mb-0">{{ limit.body }}</p>
             </div>
@@ -424,12 +424,12 @@
           </section>
 
           <!-- 10. Fuentes -->
-          <VCard variant="flat" class="rec-sources pa-5 mb-6">
+          <VCard variant="flat" class="cu-panel pa-5 mb-6">
             <h2 class="text-subtitle-1 font-weight-bold mb-3">
               <VIcon start size="small" color="primary">mdi-link-variant</VIcon>
               Fuentes
             </h2>
-            <ul class="rec-sources-list">
+            <ul class="rec-sources-list cu-sources-stack cu-links">
               <li v-for="source in sources" :key="source.url">
                 <a :href="source.url" target="_blank" rel="noopener noreferrer">{{
                   source.label
@@ -439,7 +439,7 @@
             </ul>
           </VCard>
 
-          <VCard variant="flat" class="rec-related pa-5">
+          <VCard variant="flat" class="cu-panel pa-5">
             <h2 class="text-subtitle-1 font-weight-bold mb-3">Seguí leyendo</h2>
             <div class="d-flex flex-wrap ga-2">
               <VChip
@@ -671,17 +671,6 @@ useHead(() => ({
   color: rgba(var(--v-theme-on-surface), 0.86);
 }
 
-.rec-tip,
-.rec-case,
-.rec-detail,
-.rec-form,
-.rec-output,
-.rec-sources,
-.rec-related {
-  background: rgba(var(--v-theme-on-surface), 0.03);
-  border: 1px solid rgba(var(--v-theme-on-surface), 0.08);
-  border-radius: 12px;
-}
 .rec-tip {
   padding: 14px 16px;
 }
@@ -768,25 +757,12 @@ useHead(() => ({
   font-weight: 700;
 }
 
-.rec-link,
-.rec-sources-list a {
-  color: rgb(var(--v-theme-link));
-  text-decoration: none;
-  font-weight: 600;
-}
 .rec-link:hover,
 .rec-sources-list a:hover {
   text-decoration: var(--cu-link-hover, underline);
 }
 
 .rec-sources-list {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  font-size: 0.85rem;
   line-height: 1.5;
 }
 .source-publisher {

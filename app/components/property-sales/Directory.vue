@@ -13,7 +13,7 @@
       class="px-0 py-1"
     />
     <header class="sales-directory__header">
-      <h1>{{ t('title') }}</h1>
+      <h1 class="cu-page-title">{{ t('title') }}</h1>
       <p>{{ t(smAndDown ? 'introShort' : 'intro') }}</p>
       <!-- Alquileres, oportunidades, zonas y comprar o alquilar están en la barra "En esta sección". -->
       <div class="sales-directory__coverage-link">
@@ -643,8 +643,6 @@ defineOgImageComponent('Cambio', { title: t('title'), description: t('seoDescrip
   padding: 12px 0 24px;
 }
 .sales-directory h1 {
-  font-size: clamp(1.55rem, 4.4vw, 2.5rem);
-  font-weight: 800;
   line-height: 1.25;
   letter-spacing: -0.025em;
 }

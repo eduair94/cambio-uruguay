@@ -5,8 +5,8 @@
         <VIcon start size="small">mdi-credit-card-plus-outline</VIcon>
         Guías por tarjeta
       </VChip>
-      <h1 class="hub-title mb-3">Cómo sacar cada tarjeta</h1>
-      <p class="hub-lead mx-auto mb-0">
+      <h1 class="cu-page-title mb-3">Cómo sacar cada tarjeta</h1>
+      <p class="hub-lead cu-lead mx-auto mb-0">
         Quién la puede pedir, dónde se pide, qué cuesta y lo que el emisor no publica, para las
         {{ debit.length }} tarjetas de débito y los {{ credit.length }} programas de crédito del
         ranking. Cada dato enlaza a la página oficial de donde salió.
@@ -24,13 +24,13 @@
           <h2 :id="group.id" class="text-h5 font-weight-bold mb-2">{{ group.title }}</h2>
           <p class="text-body-2 text-medium-emphasis mt-0 mb-4">
             {{ group.blurb }}
-            <NuxtLink :to="localePath(group.ranking)" class="hub-link">{{
+            <NuxtLink :to="localePath(group.ranking)" class="hub-link cu-link">{{
               group.rankingLabel
             }}</NuxtLink>
           </p>
           <VRow dense>
             <VCol v-for="item in group.items" :key="item.slug" cols="12" sm="6" md="4">
-              <VCard :to="localePath(item.path)" variant="flat" class="hub-card pa-4 h-100">
+              <VCard :to="localePath(item.path)" variant="flat" class="cu-panel pa-4 h-100">
                 <p class="text-subtitle-1 font-weight-bold mt-0 mb-1">{{ item.name }}</p>
                 <p class="text-body-2 text-medium-emphasis mt-0 mb-3">{{ item.issuer }}</p>
                 <div class="d-flex flex-wrap ga-1">
@@ -142,28 +142,8 @@ useHead({
 </script>
 
 <style scoped>
-.hub-title {
-  font-size: clamp(1.55rem, 4.4vw, 2.5rem);
-  font-weight: 800;
-  line-height: 1.1;
-  letter-spacing: -0.02em;
-  text-wrap: balance;
-}
 .hub-lead {
-  max-width: 72ch;
-  font-size: 1.075rem;
-  line-height: 1.65;
   color: rgba(var(--v-theme-on-surface), 0.86);
-}
-.hub-card {
-  background: rgba(var(--v-theme-on-surface), 0.03);
-  border: 1px solid rgba(var(--v-theme-on-surface), 0.08);
-  border-radius: 12px;
-}
-.hub-link {
-  color: rgb(var(--v-theme-link));
-  font-weight: 600;
-  text-decoration: none;
 }
 .hub-link:hover {
   text-decoration: var(--cu-link-hover, underline);

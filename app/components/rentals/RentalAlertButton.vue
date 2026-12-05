@@ -3,7 +3,7 @@
     :id="id"
     :icon="compact ? 'mdi-bell-plus-outline' : undefined"
     :prepend-icon="compact ? undefined : 'mdi-bell-plus-outline'"
-    variant="tonal"
+    :variant="variant"
     color="primary"
     class="rental-alert-trigger"
     :aria-label="t(notify ? 'notify' : 'createAlert')"
@@ -21,12 +21,17 @@
 <script setup lang="ts">
 import { rentalAlertButtonMessages } from '~/utils/rentalAlertButtonMessages'
 import type { RentalAlertKind } from '~/utils/rentalAlerts'
-const props = defineProps<{
-  kind: RentalAlertKind
-  filters: Record<string, unknown>
-  compact?: boolean
-  notify?: boolean
-}>()
+const props = withDefaults(
+  defineProps<{
+    kind: RentalAlertKind
+    filters: Record<string, unknown>
+    compact?: boolean
+    notify?: boolean
+    /** `text` donde ya hay otro botón con fondo al lado (la barra del celular de alquileres). */
+    variant?: 'tonal' | 'text'
+  }>(),
+  { variant: 'tonal' }
+)
 const { t } = useI18n({ useScope: 'local', messages: rentalAlertButtonMessages })
 const alerts = useRentalAlerts()
 const id = useId()

@@ -139,7 +139,7 @@
             :title="originListTitle(originOptions.length, !!store.list.zone)"
             class="mt-4"
           >
-            <ul class="wl-origins" data-clarity-mask="true">
+            <ul class="wl-origins cu-list-reset" data-clarity-mask="true">
               <li v-for="o in originOptions" :key="o.origin" class="wl-origin">
                 <span>{{ o.name }}</span>
                 <span class="wl-origin-meta">{{ originReachLabel(o) }}</span>
@@ -531,9 +531,6 @@ function applyAdminZone() {
 }
 
 .wl-origins {
-  list-style: none;
-  margin: 0;
-  padding: 0;
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
   gap: 0 24px;

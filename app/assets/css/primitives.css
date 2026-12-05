@@ -1,0 +1,159 @@
+/*
+ * Primitives: the pieces the site repeats and Vuetify does not ship, written once.
+ * Catalog and rules: docs/app/ESTILOS.md. Values come from tokens.css.
+ *
+ * Deliberately OUTSIDE any @layer, one class per selector (specificity 0,1,0). They
+ * replace scoped page rules (`.lead[data-v-…]`, unlayered, 0,2,0) and must behave like
+ * them: they beat Vuetify's layered component CSS and utilities, and a page's own scoped
+ * rule (0,2,0) still wins when the page sets itself apart (another border colour, another
+ * margin). Margins are NOT part of a primitive unless the piece always has them: a page
+ * that wants `margin-top: 0` on a paragraph writes Vuetify's `mt-0`.
+ *
+ * Before adding one: it must already be copied in three or more files
+ * (tests/unit/stylePrimitives.test.ts keeps this file flat and unlayered).
+ */
+
+/* A quiet bordered panel: the box behind a form, a result, a group of facts. */
+.cu-panel {
+  background: var(--cu-panel-fill);
+  border: 1px solid var(--cu-panel-stroke);
+  border-radius: var(--cu-radius-md);
+}
+
+/* The blue call-to-action box that sends the reader to a tool or a related page. */
+.cu-callout {
+  background: rgba(33, 150, 243, 0.1);
+  border: 1px solid rgba(33, 150, 243, 0.28);
+  border-radius: var(--cu-radius-md);
+}
+
+/* The paragraph that answers the page's question (DESIGN.md, Lead). */
+.cu-lead {
+  font-size: var(--cu-font-lead);
+  line-height: 1.65;
+  max-width: var(--cu-measure);
+}
+
+/* Softened reading ink, both themes (pairs with .cu-lead on the guide pages). */
+.cu-ink-soft {
+  color: var(--cu-ink-soft);
+}
+
+/* Reading measure for an intro paragraph that is not a lead. */
+.cu-measure {
+  max-width: var(--cu-measure);
+}
+
+/* The small blue kicker above a section heading. */
+.cu-eyebrow {
+  color: var(--cu-primary-ink);
+  font-size: var(--cu-font-label);
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  margin-bottom: 4px;
+  text-transform: uppercase;
+}
+
+/* A bulleted list inside prose: the indent the reset took away. */
+.cu-list {
+  padding-left: 1.1rem;
+}
+
+/* The "Fuentes" list at the foot of a guide (pairs with .cu-list). */
+.cu-sources {
+  font-size: 0.9rem;
+  line-height: 1.8;
+}
+
+/* Sources as a stacked list of links without bullets. */
+.cu-sources-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.85rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+/* A figure in a table or a breakdown: digits aligned, never broken. */
+.cu-num {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  white-space: nowrap;
+}
+
+/* One term of a worked formula ("sueldo × 1/12"). */
+.cu-term {
+  background: rgba(var(--v-theme-on-surface), 0.06);
+  border-radius: var(--cu-radius-sm);
+  padding: 4px 10px;
+}
+
+/* A form field only bots fill in. Never `display: none`: some bots skip hidden fields. */
+.cu-honeypot {
+  height: 1px;
+  left: -9999px;
+  opacity: 0;
+  position: absolute;
+  width: 1px;
+}
+
+/* A link whose hit area covers its whole positioned card. */
+.cu-stretched-link::after {
+  content: '';
+  inset: 0;
+  position: absolute;
+}
+
+/* A quiet link: link ink, semibold, no underline (`.cu-link` on the anchor itself; `.cu-links`
+   on a container, so the links of a list or of injected v-html content get it too). */
+.cu-link,
+.cu-links a {
+  color: rgb(var(--v-theme-link));
+  font-weight: 600;
+  text-decoration: none;
+}
+/* Hover follows the site's link-hover token (critical.css, none today: owner rule). */
+.cu-link:hover,
+.cu-links a:hover {
+  text-decoration: var(--cu-link-hover, underline);
+}
+
+/* A list that is a layout, not prose: no bullets, no indent, no margin. */
+.cu-list-reset {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+/* A card on the surface colour with a hairline: the boxed item of a grid or a ledger. */
+.cu-surface {
+  background: rgba(var(--v-theme-surface), 1);
+  border: 1px solid rgba(var(--v-border-color), 0.14);
+  border-radius: var(--cu-radius-md);
+}
+
+/* A picture that fills its frame (the frame sets the size and the radius). */
+.cu-cover {
+  display: block;
+  height: 100%;
+  object-fit: cover;
+  width: 100%;
+}
+
+/* The page's H1 on the editorial pages: big, tight, balanced over its lines. */
+.cu-page-title {
+  font-size: clamp(1.55rem, 4.4vw, 2.5rem);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  text-wrap: balance;
+}
+
+/* A section's H2 on the same pages. */
+.cu-section-title {
+  font-size: clamp(1.35rem, 3vw, 1.75rem);
+  font-weight: 700;
+  line-height: 1.2;
+}

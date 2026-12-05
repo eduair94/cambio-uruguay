@@ -12,7 +12,9 @@
   <VContainer class="top-pages py-6 py-md-10">
     <header class="mb-6">
       <p class="top-pages__eyebrow mb-2">Lo más visto · últimos 28 días</p>
-      <h1 class="top-pages__title mb-3">Las páginas más visitadas de Cambio Uruguay</h1>
+      <h1 class="top-pages__title cu-page-title mb-3">
+        Las páginas más visitadas de Cambio Uruguay
+      </h1>
       <p class="text-body-1 top-pages__lead mb-2">
         Qué consulta la gente en Uruguay: las cien páginas con más visitas en una semana normal, las
         que están creciendo, las que recomiendan los asistentes de IA y cómo llega cada visita.
@@ -764,10 +766,7 @@ useHead(() => ({
   color: var(--cu-primary-ink);
 }
 .top-pages__title {
-  font-size: clamp(1.55rem, 4.4vw, 2.5rem);
-  font-weight: 800;
   line-height: 1.15;
-  letter-spacing: -0.02em;
 }
 .top-pages__lead {
   max-width: 48rem;

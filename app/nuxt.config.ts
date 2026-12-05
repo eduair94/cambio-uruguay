@@ -383,6 +383,10 @@ export default defineNuxtConfig({
   // legacy-vuetify.css restores the MD2 elevation shadows + overline/button case.
   css: [
     '~/assets/variables.scss',
+    // Tokens and primitives first: every other global sheet and every page may use them
+    // (docs/app/ESTILOS.md).
+    '~/assets/css/tokens.css',
+    '~/assets/css/primitives.css',
     '@mdi/font/css/materialdesignicons.min.css',
     '~/assets/css/critical.css',
     '~/assets/css/legacy-vuetify.css',
@@ -823,6 +827,15 @@ export default defineNuxtConfig({
       headers: { 'cache-control': 'public, max-age=0, must-revalidate, s-maxage=21600' },
     },
     '/pt/comisiones-de-transferencia-uruguay': {
+      headers: { 'cache-control': 'public, max-age=0, must-revalidate, s-maxage=21600' },
+    },
+    '/cambiar-dolares-itau-prex-uruguay': {
+      headers: { 'cache-control': 'public, max-age=0, must-revalidate, s-maxage=21600' },
+    },
+    '/en/cambiar-dolares-itau-prex-uruguay': {
+      headers: { 'cache-control': 'public, max-age=0, must-revalidate, s-maxage=21600' },
+    },
+    '/pt/cambiar-dolares-itau-prex-uruguay': {
       headers: { 'cache-control': 'public, max-age=0, must-revalidate, s-maxage=21600' },
     },
     '/alquilar-estando-en-clearing': {

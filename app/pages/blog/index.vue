@@ -62,7 +62,7 @@
       </VRow>
 
       <!-- Empty state -->
-      <VCard v-else variant="flat" class="text-center pa-10 empty-box">
+      <VCard v-else variant="flat" class="text-center pa-10 empty-box cu-panel">
         <VIcon size="64" color="grey-lighten-1" class="mb-4">mdi-newspaper-variant-outline</VIcon>
         <h2 class="text-h6 mb-2">El blog se está poniendo al día</h2>
         <p class="text-body-2 text-grey-lighten-1">
@@ -97,7 +97,7 @@
       </VCard>
 
       <!-- CTA -->
-      <VCard class="cta-blog my-8 pa-6 text-center" variant="flat">
+      <VCard class="cu-callout my-8 pa-6 text-center" variant="flat">
         <h2 class="text-h6 font-weight-bold mb-2">Mirá la cotización en tiempo real</h2>
         <p class="text-body-2 text-medium-emphasis mb-4">
           Compará el dólar en más de 40 casas de cambio o leé las noticias del día.
@@ -233,16 +233,6 @@ useHead({
 }
 .post-summary {
   line-height: 1.6;
-}
-.empty-box {
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 12px;
-}
-.cta-blog {
-  background: rgba(33, 150, 243, 0.1);
-  border: 1px solid rgba(33, 150, 243, 0.28);
-  border-radius: 12px;
 }
 /* Both blocks wore white text on a translucent fill, written for the dark theme: in light the
    title measured 1.07:1 against its card (axe, 2026-11-30). Theme ink and theme-relative fills. */

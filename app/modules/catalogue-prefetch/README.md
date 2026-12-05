@@ -110,7 +110,10 @@ After deployment, count the hints on those four pages: about 16-20 per page, no 
 containing `@firebase` or `firebaseLocalStorageDb`, no `alquileres-uruguay.*.css` prefetched
 anywhere, and on `/alquileres-uruguay` about 25 `<link rel="stylesheet">` including
 `alquileres-uruguay.*.css` and about 66 modulepreloads. The build log must not show the
-`has no chunk of its own` warning. Then check that validator routes
+`has no chunk of its own` warning for a page of ours: since 2026-12-04 the build FAILS on it (the
+rentals quick view, loaded lazily, shared `utils/rentalPricePerM2` with the listing card and with
+nothing else, and the page lost its chunk again; the rule now lives in `utils/rentals.ts`, which
+every rentals page imports). Nuxt's `component-stub.js` shows the same warning and is harmless. Then check that validator routes
 (`/comparativas/<familia>/<par>`, `/descuentos-con-tarjeta-uruguay/rubro/<rubro>`,
 `/celulares-uruguay/<modelo>`) answer 200 with a valid slug and 404 with an invalid one, that SPA
 navigation to them renders, and that login and an existing session still work. Separate cache

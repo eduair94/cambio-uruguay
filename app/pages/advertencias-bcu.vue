@@ -1,7 +1,7 @@
 <template>
   <VContainer class="page py-6 py-md-10">
     <header class="hero mb-6">
-      <p class="eyebrow">Advertencias del Banco Central · Uruguay</p>
+      <p class="cu-eyebrow">Advertencias del Banco Central · Uruguay</p>
       <h1 class="text-h4 text-md-h3 font-weight-bold mb-2">¿El BCU advirtió sobre esta empresa?</h1>
       <p class="text-body-1 text-medium-emphasis mb-4">
         Buscá el nombre antes de darle la plata. Acá está, buscable, todo lo que el Banco Central
@@ -306,14 +306,6 @@ useHead(() => ({
 </script>
 
 <style scoped>
-.eyebrow {
-  font-size: 0.75rem;
-  font-weight: 800;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--cu-primary-ink);
-  margin-bottom: 4px;
-}
 .warnings {
   display: flex;
   flex-direction: column;

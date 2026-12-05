@@ -80,7 +80,7 @@ module.exports = {
       log_date_format: "YYYY-MM-DD HH:mm Z",
     },
     {
-      // Salario real del INE (dos planillas, sin LLM) para /salario-real-uruguay. Dos veces por día
+      // Salario real del INE (IMS, ISR e IPC, sin LLM) para /salario-real-uruguay. Dos veces por día
       // porque el INE publica el índice una vez por mes sin fecha fija y a media tarde: la planilla
       // de setiembre de 2026 se subió el 30/10 a las 14:23 UTC, así que una sola corrida a las 12:27
       // la habría tomado al día siguiente. Las 21:27 la toman el mismo día.
@@ -367,6 +367,17 @@ module.exports = {
       script: "dist/sync_computadoras.js",
       args: "--fast",
       cron_restart: "3 * * * *",
+      log_date_format: "YYYY-MM-DD HH:mm Z",
+    },
+    {
+      // /cortadoras-de-cesped-uruguay: tractores cortacésped, cortadoras y robots de Mercado Libre,
+      // Facebook Marketplace y cinco tiendas de jardín (Sodimac por FlareSolverr). Una vez por día:
+      // ~12 min, a una hora sin otra diaria del puente de ML ni del Chrome de Facebook.
+      name: "currency-cortacesped",
+      autorestart: false,
+      exec_mode: "fork",
+      script: "dist/sync_cortacesped.js",
+      cron_restart: "31 19 * * *",
       log_date_format: "YYYY-MM-DD HH:mm Z",
     },
     {

@@ -27,8 +27,10 @@ on:
       - '.github/workflows/e2e.yml'
       - '.github/workflows/deploy.yml'
   schedule:
-    # 09:40 UTC — after the morning scrape cron has refreshed the rates.
-    - cron: '40 9 * * *'
+    # 09:00 UTC. It was 09:40, and the directory specs reached their production reads right at
+    # 10:02-10:08 UTC, the window where the site answered slowly on 30/11, 01/12 and 03/12. A
+    # scheduled run can start late; at 09:00 the suite is done well before 10:00.
+    - cron: '0 9 * * *'
   workflow_dispatch:
     inputs:
       spec:

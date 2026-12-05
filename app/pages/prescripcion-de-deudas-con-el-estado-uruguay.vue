@@ -5,14 +5,14 @@
       <h1 class="text-h4 text-md-h3 font-weight-bold mb-4">
         ¿Prescriben las deudas con el Estado?
       </h1>
-      <p class="lead mb-6">
+      <p class="cu-lead cu-ink-soft mb-6">
         Sí, pero casi todo lo que se repite sobre esto está mezclado. Hay
         <strong>tres regímenes distintos</strong> y la gente los aplica indistintamente: los
         impuestos de DGI, los tributos de la intendencia y la deuda privada. Y hay una trampa que
         arruina el cálculo: <strong>la prescripción tributaria no se aplica sola</strong>.
       </p>
 
-      <VCard class="warn-card pa-5 pa-md-6" variant="flat">
+      <VCard class="cu-panel warn-card pa-5 pa-md-6" variant="flat">
         <div class="d-flex align-start">
           <VIcon icon="mdi-alert-outline" color="warning" class="mr-3 mt-1" />
           <div>
@@ -31,7 +31,7 @@
       </p>
       <VRow>
         <VCol v-for="r in DEBT_REGIMES" :key="r.label" cols="12" md="4">
-          <VCard variant="flat" class="regime-card pa-5 h-100 d-flex flex-column">
+          <VCard variant="flat" class="cu-panel pa-5 h-100 d-flex flex-column">
             <div class="regime-h">{{ r.label }}</div>
             <p class="regime-who mb-3">{{ r.who }}</p>
             <p class="mb-3 text-medium-emphasis flex-grow-1">{{ r.rule }}</p>
@@ -54,14 +54,14 @@
       <h2 class="text-h5 font-weight-bold mb-2">Impuestos nacionales: el plazo del artículo 38</h2>
       <VRow class="mb-4">
         <VCol cols="12" md="6">
-          <VCard variant="flat" class="term-card pa-5 h-100">
+          <VCard variant="flat" class="cu-panel term-card pa-5 h-100">
             <div class="term-n">{{ PRESCRIPTION_YEARS }} años</div>
             <div class="term-h">Plazo general</div>
             <p class="mb-0 text-medium-emphasis">{{ PRESCRIPTION_START }}</p>
           </VCard>
         </VCol>
         <VCol cols="12" md="6">
-          <VCard variant="flat" class="term-card is-long pa-5 h-100">
+          <VCard variant="flat" class="cu-panel term-card is-long pa-5 h-100">
             <div class="term-n">{{ PRESCRIPTION_YEARS_EXTENDED }} años</div>
             <div class="term-h">Si se dio alguno de estos supuestos</div>
             <ul class="mb-0 pl-4 text-medium-emphasis">
@@ -73,7 +73,7 @@
 
       <VRow>
         <VCol cols="12" md="6">
-          <VCard variant="flat" class="regime-card pa-5 h-100">
+          <VCard variant="flat" class="cu-panel pa-5 h-100">
             <h3 class="text-subtitle-1 font-weight-bold mb-2">Qué lo interrumpe</h3>
             <p class="text-medium-emphasis mb-2">
               Interrumpir significa que el plazo vuelve a cero.
@@ -88,7 +88,7 @@
           </VCard>
         </VCol>
         <VCol cols="12" md="6">
-          <VCard variant="flat" class="regime-card pa-5 h-100">
+          <VCard variant="flat" class="cu-panel pa-5 h-100">
             <h3 class="text-subtitle-1 font-weight-bold mb-2">Multas e intereses</h3>
             <p class="mb-0 text-medium-emphasis">{{ SANCTIONS_PRESCRIPTION }}</p>
           </VCard>
@@ -99,7 +99,7 @@
     <!-- The trap -->
     <section class="mb-12">
       <h2 class="text-h5 font-weight-bold mb-2">La confusión más cara: la patente</h2>
-      <VCard variant="flat" class="trap-card pa-5 pa-md-6">
+      <VCard variant="flat" class="cu-panel trap-card pa-5 pa-md-6">
         <p class="mb-3">{{ DEPARTMENTAL_EXCLUSION }}</p>
         <p class="mb-0 text-medium-emphasis">
           Dicho de otra manera: dejar correr una deuda de patente esperando que se caiga a los cinco
@@ -144,7 +144,7 @@
         Contrastado el {{ verifiedAt }}. Esta página es informativa y no sustituye asesoramiento
         profesional: antes de reconocer o pagar una deuda vieja, consultá.
       </p>
-      <ul class="sources-list">
+      <ul class="sources-list cu-list cu-sources">
         <li v-for="s in DGI_SOURCES" :key="s.url">
           <a :href="s.url" target="_blank" rel="noopener noreferrer">{{ s.label }}</a>
         </li>
@@ -256,31 +256,7 @@ useHead(() => ({
 .presc-page {
   max-width: 1180px;
 }
-.lead {
-  font-size: 1.075rem;
-  line-height: 1.65;
-  max-width: 72ch;
-  color: rgba(255, 255, 255, 0.82);
-}
-.v-theme--light .lead {
-  color: rgba(0, 0, 0, 0.76);
-}
 
-.warn-card,
-.regime-card,
-.term-card,
-.trap-card {
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.09);
-  border-radius: 12px;
-}
-.v-theme--light .warn-card,
-.v-theme--light .regime-card,
-.v-theme--light .term-card,
-.v-theme--light .trap-card {
-  background: rgba(0, 0, 0, 0.02);
-  border-color: rgba(0, 0, 0, 0.1);
-}
 .warn-card {
   border-color: rgba(var(--v-theme-warning), 0.5);
 }
@@ -313,11 +289,5 @@ useHead(() => ({
   letter-spacing: 0.05em;
   opacity: 0.65;
   margin-bottom: 0.6rem;
-}
-
-.sources-list {
-  padding-left: 1.1rem;
-  font-size: 0.9rem;
-  line-height: 1.8;
 }
 </style>

@@ -31,7 +31,7 @@
     </VCard>
 
     <!-- TL;DR quick answer -->
-    <VCard class="coins-tldr pa-4 pa-sm-5 mb-4" variant="flat">
+    <VCard class="coins-tldr cu-panel pa-4 pa-sm-5 mb-4" variant="flat">
       <h2 class="text-subtitle-1 font-weight-bold mb-3">
         <VIcon start size="small" color="primary">mdi-lightning-bolt</VIcon>{{ c.ui.tldrTitle }}
       </h2>
@@ -56,7 +56,7 @@
       v-for="section in c.sections"
       :key="section.id"
       variant="flat"
-      class="coins-section mb-4 pa-5"
+      class="coins-section cu-panel mb-4 pa-5"
     >
       <h2 :id="section.id" class="text-h6 font-weight-bold mb-3">{{ section.heading }}</h2>
       <p
@@ -72,7 +72,7 @@
     </VCard>
 
     <!-- Step by step -->
-    <VCard variant="flat" class="coins-section mb-4 pa-5">
+    <VCard variant="flat" class="coins-section cu-panel mb-4 pa-5">
       <h2 class="text-h6 font-weight-bold mb-3">{{ c.ui.stepsTitle }}</h2>
       <StepList class="coins-steps">
         <StepListItem v-for="(step, i) in c.steps" :key="i" :n="i + 1" :title="step.name">
@@ -82,7 +82,7 @@
     </VCard>
 
     <!-- FAQ -->
-    <VCard variant="flat" class="coins-section mb-4 pa-5">
+    <VCard variant="flat" class="coins-section cu-panel mb-4 pa-5">
       <h2 class="text-h6 font-weight-bold mb-3">{{ c.ui.faqTitle }}</h2>
       <VExpansionPanels variant="accordion" class="coins-faq">
         <VExpansionPanel v-for="(item, i) in c.faq" :key="i">
@@ -93,7 +93,7 @@
     </VCard>
 
     <!-- CTA -->
-    <VCard class="cta-coins mb-4 pa-6 text-center" variant="flat">
+    <VCard class="cu-callout mb-4 pa-6 text-center" variant="flat">
       <h2 class="text-h6 font-weight-bold mb-2 text-white">{{ c.ui.ctaTitle }}</h2>
       <p class="text-body-2 text-grey-lighten-1 mb-4">{{ c.ui.ctaText }}</p>
       <VBtn :to="localePath('/mapa')" color="primary" variant="elevated" class="cta-btn">
@@ -102,7 +102,7 @@
     </VCard>
 
     <!-- Related links -->
-    <VCard variant="flat" class="coins-section mb-4 pa-5">
+    <VCard variant="flat" class="coins-section cu-panel mb-4 pa-5">
       <h2 class="text-subtitle-1 font-weight-bold mb-3">{{ c.ui.relatedTitle }}</h2>
       <div class="d-flex flex-wrap ga-2">
         <VChip
@@ -120,11 +120,11 @@
     </VCard>
 
     <!-- Sources -->
-    <VCard variant="flat" class="coins-section pa-5">
+    <VCard variant="flat" class="coins-section cu-panel pa-5">
       <h2 class="text-subtitle-2 font-weight-bold mb-2">
         <VIcon start size="small" color="primary">mdi-link-variant</VIcon>{{ c.ui.sourcesTitle }}
       </h2>
-      <ul class="coins-sources">
+      <ul class="coins-sources cu-links">
         <li v-for="(src, i) in sources" :key="i">
           <a :href="src.to" target="_blank" rel="noopener noreferrer">{{ src.label }}</a>
         </li>
@@ -280,13 +280,6 @@ useHead(() => ({
   line-height: 1.8;
 }
 
-.coins-section,
-.coins-tldr {
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 12px;
-}
-
 .coins-tldr {
   background: rgba(184, 134, 11, 0.1);
   border-color: rgba(184, 134, 11, 0.3);
@@ -317,20 +310,8 @@ useHead(() => ({
   font-size: 0.9rem;
 }
 
-.coins-sources a {
-  color: rgb(var(--v-theme-link));
-  font-weight: 600;
-  text-decoration: none;
-}
-
 .coins-sources a:hover {
   text-decoration: var(--cu-link-hover, underline);
-}
-
-.cta-coins {
-  background: rgba(33, 150, 243, 0.1);
-  border: 1px solid rgba(33, 150, 243, 0.28);
-  border-radius: 12px;
 }
 
 .cta-btn {

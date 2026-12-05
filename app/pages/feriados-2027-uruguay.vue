@@ -216,7 +216,7 @@
         El contraste con los móviles es el punto de toda la regla: el 18 de mayo cae martes y el 12
         de octubre también, y los dos pasan al lunes anterior justamente para no perderse en medio
         de la semana. Cuál se corre y cuál no lo decide la norma que lo declara, no el calendario:
-        <NuxtLink :to="localePath('/feriados-que-se-corren-uruguay')" class="cu-link">
+        <NuxtLink :to="localePath('/feriados-que-se-corren-uruguay')">
           qué feriados se corren al lunes y por qué </NuxtLink
         >.
       </p>

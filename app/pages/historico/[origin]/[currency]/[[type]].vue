@@ -210,7 +210,7 @@
                 <template v-if="isBcu">
                   <p v-if="bcuScope" class="cu-hist__soft">{{ bcuScope }}</p>
                   <p class="mb-0">{{ bcuExplanation }}</p>
-                  <NuxtLink :to="localePath('/cotizacion-del-bcu')" class="cu-hist__link">
+                  <NuxtLink :to="localePath('/cotizacion-del-bcu')" class="cu-hist__link cu-link">
                     {{ bcuText.methodologyLink }}
                   </NuxtLink>
                 </template>
@@ -337,7 +337,7 @@
           <p class="cu-hist__soft">
             {{ $t('historical.recentChangesIntro', { origin: exchangeHouseName }) }}
           </p>
-          <NuxtLink :to="localePath('/ultimos-cambios')" class="cu-hist__link">
+          <NuxtLink :to="localePath('/ultimos-cambios')" class="cu-hist__link cu-link">
             {{ $t('historical.recentChangesAll') }}
           </NuxtLink>
         </section>
@@ -1782,9 +1782,6 @@ useHead(() => ({
   align-items: center;
   justify-self: start;
   min-height: 44px;
-  color: rgb(var(--v-theme-link));
-  font-weight: 600;
-  text-decoration: none;
 }
 .cu-hist__link:hover {
   text-decoration: var(--cu-link-hover, underline);

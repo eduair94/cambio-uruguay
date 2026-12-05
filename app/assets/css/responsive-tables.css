@@ -72,6 +72,14 @@
     padding-block: 8px;
   }
 
+  /* A visible caption is the table's title and sits inside its frame: with no padding of its own
+     it touched the rule (/alquiler/montevideo/pocitos, site audit 2026-12-04). It starts where the
+     cells' text starts. Screen-reader-only captions keep their own unlayered clip rules. */
+  .v-table > .v-table__wrapper > table > caption {
+    padding: 12px 16px 8px;
+    text-align: start;
+  }
+
   /* A right-aligned figure ends where the next column's text begins: they need a channel. */
   .v-data-table
     .v-table__wrapper
@@ -331,7 +339,11 @@
  * `DataTableTools` works it out by itself (`stack` in its headers to overrule it) and adds two
  * more: `cu-cell-lead`, the key figure beside the name, and `cu-cell-sub`, a fact under it.
  * ─────────────────────────────────────────────────────────────────────────── */
-.v-data-table .v-data-table__tr--mobile {
+/* `:not(.d-none)`: this rule has no layer and Vuetify's `d-none` does, so a row hidden through
+   `row-props` (the models of /bicicletas-electricas-uruguay waiting for "Ver los N modelos") was
+   drawn anyway on a phone. */
+.v-data-table .v-data-table__tr--mobile:not(.d-none) {
+  position: relative;
   display: flex;
   flex-wrap: wrap;
   gap: var(--cu-table-gap);
@@ -408,6 +420,39 @@
 
 .v-data-table__tr--mobile > td.cu-cell-title > .v-data-table__td-value > .font-weight-medium {
   font-weight: inherit;
+}
+
+/* The record's own control, top right beside its name: the "Comparar" checkbox of the model tables.
+   Its label is the control's own (`VCheckbox label`), so the column title is not repeated; the name
+   keeps clear of it. On a wide screen it is an ordinary last column whose header already says it,
+   and the control's label is only read out. */
+.v-data-table .v-table__wrapper > table > tbody > tr.v-data-table__tr--mobile > td.cu-cell-corner {
+  position: absolute;
+  top: calc(var(--cu-table-gutter) - 8px);
+  right: var(--cu-table-gutter);
+  min-width: 0;
+}
+
+.v-data-table__tr--mobile > td.cu-cell-corner > .v-data-table__td-title {
+  display: none;
+}
+
+.v-data-table
+  .v-table__wrapper
+  > table
+  > tbody
+  > tr.v-data-table__tr--mobile:has(> td.cu-cell-corner)
+  > td.cu-cell-title {
+  padding-inline-end: 120px;
+}
+
+.v-data-table__tr:not(.v-data-table__tr--mobile) > td.cu-cell-corner .v-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
 }
 
 /* The heading with its key figure: eight tracks, five and three. A grid and not the flex row above,

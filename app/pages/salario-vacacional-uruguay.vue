@@ -5,7 +5,7 @@
       <h1 class="text-h4 text-md-h3 font-weight-bold mb-4">
         Salario vacacional en Uruguay: cuándo se cobra y cuánto es
       </h1>
-      <p class="lead mb-6">
+      <p class="cu-lead mt-0 mb-6">
         El salario vacacional —su nombre legal es
         <strong>suma para el mejor goce de la licencia</strong>— se paga
         <strong>antes de que empiece la licencia</strong> y en proporción a los días que te vas a
@@ -17,7 +17,7 @@
         arma el número con tu sueldo.
       </p>
 
-      <VCard class="warn-card pa-5 pa-md-6" variant="flat">
+      <VCard class="warn-card cu-surface pa-5 pa-md-6" variant="flat">
         <div class="d-flex align-start">
           <VIcon icon="mdi-calculator-variant-outline" color="primary" class="mr-3 mt-1" />
           <div>
@@ -58,7 +58,7 @@
         </StepListItem>
       </StepList>
 
-      <VCard variant="flat" class="note-card pa-5 mt-6">
+      <VCard variant="flat" class="note-card cu-surface pa-5 mt-6">
         <p class="note-text mb-0">
           <VIcon icon="mdi-alert-circle-outline" color="warning" size="18" class="mr-1" />
           <strong
@@ -106,7 +106,7 @@
         </tbody>
       </VTable>
 
-      <VCard variant="flat" class="note-card pa-5 mt-6">
+      <VCard variant="flat" class="note-card cu-surface pa-5 mt-6">
         <p class="note-text mb-0">
           <VIcon icon="mdi-information-outline" color="warning" size="18" class="mr-1" />
           El derecho a la licencia entera se genera al completar
@@ -130,20 +130,20 @@
         y después se multiplica por los días que se van a gozar.
       </p>
 
-      <VCard variant="flat" class="formula-card pa-5 pa-md-6 mb-6">
+      <VCard variant="flat" class="formula-card cu-surface pa-5 pa-md-6 mb-6">
         <div class="formula">
-          <span class="term">jornal nominal de vacaciones</span>
+          <span class="term cu-term">jornal nominal de vacaciones</span>
           <span class="op">−</span>
-          <span class="term">aportes a la seguridad social</span>
+          <span class="term cu-term">aportes a la seguridad social</span>
           <span class="op">=</span>
-          <span class="term is-law">jornal líquido</span>
+          <span class="term cu-term is-law">jornal líquido</span>
         </div>
         <div class="formula">
-          <span class="term is-law">jornal líquido</span>
+          <span class="term cu-term is-law">jornal líquido</span>
           <span class="op">×</span>
-          <span class="term">días de licencia que gozás</span>
+          <span class="term cu-term">días de licencia que gozás</span>
           <span class="op">=</span>
-          <span class="term is-result">salario vacacional mínimo</span>
+          <span class="term cu-term is-result">salario vacacional mínimo</span>
         </div>
         <p class="formula-note text-body-2 text-medium-emphasis mb-0">
           Para un mensual, el MTSS lo dice en una frase: «a ese sueldo mensual se le hacen los
@@ -218,7 +218,7 @@
         </tbody>
       </VTable>
 
-      <VCard variant="flat" class="note-card pa-5 mt-6">
+      <VCard variant="flat" class="note-card cu-surface pa-5 mt-6">
         <p class="note-text mb-0">
           <VIcon icon="mdi-scale-balance" color="warning" size="18" class="mr-1" />
           <strong>Aportes no, IRPF sí.</strong> El Decreto 615/989 declaró en 1989 la suma «libre de
@@ -242,7 +242,7 @@
         del BPS y el IRPF sobre la suma se estima a la tasa marginal máxima que alcanza ese sueldo.
       </p>
 
-      <VCard variant="flat" class="sim-card pa-5 pa-md-6">
+      <VCard variant="flat" class="sim-card cu-surface pa-5 pa-md-6">
         <VRow class="sim-inputs">
           <VCol cols="12" sm="6">
             <VTextField
@@ -317,14 +317,16 @@
         <div class="sim-headline">
           <div class="sim-headline__box">
             <div class="text-overline text-medium-emphasis">Salario vacacional mínimo</div>
-            <div class="sim-headline__value">{{ formatUYU(sim.salarioVacacional, 0) }}</div>
+            <div class="sim-headline__value cu-section-title">
+              {{ formatUYU(sim.salarioVacacional, 0) }}
+            </div>
             <div class="text-caption text-medium-emphasis">
               {{ sim.dias }} días a {{ formatUYU(sim.jornalLiquido) }} de jornal líquido
             </div>
           </div>
           <div class="sim-headline__box is-net">
             <div class="text-overline text-medium-emphasis">Neto estimado después del IRPF</div>
-            <div class="sim-headline__value">{{ formatUYU(sim.neto, 0) }}</div>
+            <div class="sim-headline__value cu-section-title">{{ formatUYU(sim.neto, 0) }}</div>
             <div class="text-caption text-medium-emphasis">
               <template v-if="sim.tasaMarginalMaxima > 0">
                 IRPF a la tasa marginal máxima de tu sueldo ({{ sim.tasaMarginalMaxima }} %): −{{
@@ -338,13 +340,13 @@
 
         <div class="formula sim-formula mt-5">
           <span class="op">(</span>
-          <span class="term">{{ formatUYU(sim.sueldoNominal, 0) }}</span>
+          <span class="term cu-term">{{ formatUYU(sim.sueldoNominal, 0) }}</span>
           <span class="op">−</span>
-          <span class="term">{{ formatUYU(sim.descuentosAplicados, 0) }}</span>
+          <span class="term cu-term">{{ formatUYU(sim.descuentosAplicados, 0) }}</span>
           <span class="op">) ÷ 30 ×</span>
-          <span class="term">{{ sim.dias }} días</span>
+          <span class="term cu-term">{{ sim.dias }} días</span>
           <span class="op">=</span>
-          <span class="term is-result">{{ formatUYU(sim.salarioVacacional, 0) }}</span>
+          <span class="term cu-term is-result">{{ formatUYU(sim.salarioVacacional, 0) }}</span>
         </div>
 
         <dl class="slip mt-4">
@@ -602,12 +604,6 @@ useHead(() => ({
 
 /* Vuetify 4 no cero los márgenes de los bloques de texto, y un <p> que sigue a un hermano se come
    cualquier separación menor a 1em: por eso cada uno declara el suyo. Ver app/AGENTS.md. */
-.lead {
-  font-size: 1.075rem;
-  line-height: 1.65;
-  max-width: 72ch;
-  margin-top: 0;
-}
 .lead-link {
   color: var(--cu-primary-ink);
   font-weight: 600;
@@ -630,14 +626,6 @@ useHead(() => ({
   margin-top: 0;
 }
 
-.warn-card,
-.formula-card,
-.note-card,
-.sim-card {
-  border: 1px solid rgba(var(--v-border-color), 0.14);
-  border-radius: 12px;
-  background: rgba(var(--v-theme-surface), 1);
-}
 .warn-card {
   background: rgba(var(--v-theme-primary), 0.06);
 }
@@ -664,11 +652,6 @@ useHead(() => ({
   gap: 8px;
   font-size: 0.95rem;
   margin-bottom: 12px;
-}
-.formula .term {
-  padding: 4px 10px;
-  border-radius: 8px;
-  background: rgba(var(--v-theme-on-surface), 0.06);
 }
 .formula .term.is-law {
   background: rgba(var(--v-theme-primary), 0.16);
@@ -722,9 +705,6 @@ useHead(() => ({
   background: rgba(var(--v-theme-success), 0.12);
 }
 .sim-headline__value {
-  font-size: clamp(1.35rem, 3vw, 1.75rem);
-  font-weight: 700;
-  line-height: 1.2;
   font-variant-numeric: tabular-nums;
 }
 .slip {

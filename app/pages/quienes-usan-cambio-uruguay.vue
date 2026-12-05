@@ -79,7 +79,7 @@
         anunciarlo a nosotros. Si alguno es tuyo y querés aparecer con nombre, escribinos.
       </p>
       <SurfaceCard>
-        <ul class="showcase__list">
+        <ul class="showcase__list cu-list-reset">
           <li v-for="i in INTEGRATIONS" :key="i.id">
             <span class="text-body-2">{{ i.what }}</span>
             <code class="showcase__endpoint">{{ i.endpoint }}</code>
@@ -137,7 +137,7 @@
         Directorios de APIs que la revisaron y la sumaron.
       </p>
       <SurfaceCard>
-        <ul class="showcase__list">
+        <ul class="showcase__list cu-list-reset">
           <li v-for="c in CATALOGS" :key="c.id">
             <span class="text-body-2">
               <a :href="c.url" target="_blank" rel="noopener" class="showcase__name">{{
@@ -297,12 +297,6 @@ useHead(() => ({
 
 .showcase__quote figcaption {
   margin-top: 4px;
-}
-
-.showcase__list {
-  list-style: none;
-  padding: 0;
-  margin: 0;
 }
 
 .showcase__list li {

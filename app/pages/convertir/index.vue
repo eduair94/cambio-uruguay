@@ -9,7 +9,7 @@
         <h1 class="text-h4 text-md-h3 font-weight-bold mb-4">
           Conversiones de monedas a pesos uruguayos
         </h1>
-        <p class="text-body-1 text-grey-lighten-1 mx-auto convert-intro">
+        <p class="text-body-1 text-grey-lighten-1 mx-auto convert-intro cu-links">
           ¿Cuánto es 100 dólares en pesos uruguayos? ¿Y 1.000 pesos en dólares? Encontrá la
           conversión exacta con la cotización en vivo de más de 40 casas de cambio. Elegí un monto
           frecuente o usá el
@@ -39,7 +39,7 @@
         </div>
       </section>
 
-      <VCard class="cta-convert my-8 pa-6 text-center" variant="flat">
+      <VCard class="cu-callout my-8 pa-6 text-center" variant="flat">
         <h2 class="text-h6 font-weight-bold mb-2 text-white">Compará todas las casas de cambio</h2>
         <p class="text-body-2 text-grey-lighten-1 mb-4">
           Mirá el detalle de compra y venta por casa antes de operar.
@@ -153,17 +153,7 @@ useHead({
   max-width: 760px;
   line-height: 1.7;
 }
-.convert-intro :deep(a) {
-  color: rgb(var(--v-theme-link));
-  font-weight: 600;
-  text-decoration: none;
-}
 .convert-intro :deep(a:hover) {
   text-decoration: var(--cu-link-hover, underline);
-}
-.cta-convert {
-  background: rgba(33, 150, 243, 0.1);
-  border: 1px solid rgba(33, 150, 243, 0.28);
-  border-radius: 12px;
 }
 </style>

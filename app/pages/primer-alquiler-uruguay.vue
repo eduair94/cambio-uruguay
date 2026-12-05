@@ -7,19 +7,17 @@ FORM: Handover checklist with a recurring-bill ledger and an optional budget; gr
 surface seed 98df6264. Read mode, phone at a viewing or signing; respect the user's saved theme.
 -->
 <template>
-  <VContainer class="first-rental py-6 py-md-10">
-    <header class="rental-header">
-      <p class="eyebrow">{{ c.eyebrow }}</p>
-      <h1>{{ c.title }}</h1>
-      <p class="lead">{{ c.intro }}</p>
-    </header>
+  <VContainer class="cu-prose first-rental py-6 py-md-10">
+    <RentalsFamilyHeader :trail="crumbTrail" :eyebrow="c.eyebrow" :title="c.title">
+      <p>{{ c.intro }}</p>
+    </RentalsFamilyHeader>
 
     <nav class="section-nav" :aria-label="c.navLabel">
       <a v-for="item in c.nav" :key="item.id" :href="`#${item.id}`">{{ item.label }}</a>
     </nav>
 
     <section class="quick-answer" aria-labelledby="quick-title">
-      <h2 id="quick-title">{{ c.quickTitle }}</h2>
+      <h2 id="quick-title" class="cu-section-title">{{ c.quickTitle }}</h2>
       <p>{{ c.quickAnswer }}</p>
       <div class="source-links">
         <a
@@ -39,12 +37,12 @@ surface seed 98df6264. Read mode, phone at a viewing or signing; respect the use
     <section id="llaves" class="guide-section" aria-labelledby="keys-title">
       <div class="section-top">
         <div>
-          <h2 id="keys-title">{{ c.checklistTitle }}</h2>
+          <h2 id="keys-title" class="cu-section-title">{{ c.checklistTitle }}</h2>
           <p class="section-intro">{{ c.checklistIntro }}</p>
         </div>
         <span class="check-count" role="status">{{ checklistStatus }}</span>
       </div>
-      <ul class="handover-list">
+      <ul class="handover-list cu-prose">
         <li
           v-for="item in c.checklist"
           :key="item.id"
@@ -90,7 +88,7 @@ surface seed 98df6264. Read mode, phone at a viewing or signing; respect the use
     </section>
 
     <section id="cuentas" class="guide-section" aria-labelledby="bills-title">
-      <h2 id="bills-title">{{ c.billsTitle }}</h2>
+      <h2 id="bills-title" class="cu-section-title">{{ c.billsTitle }}</h2>
       <p class="section-intro">{{ c.billsIntro }}</p>
       <div class="bill-ledger">
         <article v-for="bill in c.bills" :key="bill.id" class="bill-row">
@@ -115,7 +113,7 @@ surface seed 98df6264. Read mode, phone at a viewing or signing; respect the use
     </section>
 
     <section id="territorio" class="guide-section" aria-labelledby="territory-title">
-      <h2 id="territory-title">{{ c.territoryTitle }}</h2>
+      <h2 id="territory-title" class="cu-section-title">{{ c.territoryTitle }}</h2>
       <div class="territory-grid">
         <article v-for="area in c.territory" :key="area.id">
           <h3>{{ area.title }}</h3>
@@ -137,7 +135,7 @@ surface seed 98df6264. Read mode, phone at a viewing or signing; respect the use
     </section>
 
     <section id="tramites" class="guide-section" aria-labelledby="procedures-title">
-      <h2 id="procedures-title">{{ c.proceduresTitle }}</h2>
+      <h2 id="procedures-title" class="cu-section-title">{{ c.proceduresTitle }}</h2>
       <article v-for="step in c.procedures" :key="step.id" class="procedure">
         <h3>{{ step.title }}</h3>
         <p>{{ step.text }}</p>
@@ -161,7 +159,7 @@ surface seed 98df6264. Read mode, phone at a viewing or signing; respect the use
       class="guide-section reading-block"
       aria-labelledby="owner-title"
     >
-      <h2 id="owner-title">{{ c.ownerTitle }}</h2>
+      <h2 id="owner-title" class="cu-section-title">{{ c.ownerTitle }}</h2>
       <p>{{ c.ownerText }}</p>
       <div class="source-links">
         <a
@@ -192,7 +190,7 @@ surface seed 98df6264. Read mode, phone at a viewing or signing; respect the use
     </section>
 
     <section id="entrada" class="guide-section reading-block" aria-labelledby="entry-title">
-      <h2 id="entry-title">{{ c.entryTitle }}</h2>
+      <h2 id="entry-title" class="cu-section-title">{{ c.entryTitle }}</h2>
       <p>{{ c.entryText }}</p>
       <p>
         {{ c.paymentNote }}
@@ -212,7 +210,7 @@ surface seed 98df6264. Read mode, phone at a viewing or signing; respect the use
     </section>
 
     <section id="presupuesto" class="guide-section budget-section" aria-labelledby="budget-title">
-      <h2 id="budget-title">{{ c.budgetTitle }}</h2>
+      <h2 id="budget-title" class="cu-section-title">{{ c.budgetTitle }}</h2>
       <p class="section-intro">{{ c.budgetIntro }}</p>
       <div class="budget-grid">
         <div class="budget-fields">
@@ -269,7 +267,7 @@ surface seed 98df6264. Read mode, phone at a viewing or signing; respect the use
     </section>
 
     <section id="preguntas" class="guide-section" aria-labelledby="faq-title">
-      <h2 id="faq-title">{{ c.faqTitle }}</h2>
+      <h2 id="faq-title" class="cu-section-title">{{ c.faqTitle }}</h2>
       <VExpansionPanels multiple eager class="rental-faq">
         <VExpansionPanel v-for="faq in c.faq" :key="faq.q" :value="faq.q">
           <VExpansionPanelTitle>{{ faq.q }}</VExpansionPanelTitle>
@@ -281,7 +279,7 @@ surface seed 98df6264. Read mode, phone at a viewing or signing; respect the use
     </section>
 
     <section class="guide-section" aria-labelledby="related-title">
-      <h2 id="related-title">{{ c.relatedTitle }}</h2>
+      <h2 id="related-title" class="cu-section-title">{{ c.relatedTitle }}</h2>
       <ul class="related-links">
         <li v-for="link in c.related" :key="link.path">
           <NuxtLink :to="localePath(link.path)">{{ link.label }}</NuxtLink>
@@ -290,7 +288,7 @@ surface seed 98df6264. Read mode, phone at a viewing or signing; respect the use
     </section>
 
     <footer id="fuentes" class="guide-section sources-section">
-      <h2>{{ c.sourcesTitle }}</h2>
+      <h2 class="cu-section-title">{{ c.sourcesTitle }}</h2>
       <p class="section-intro">{{ c.reviewed }}</p>
       <ul class="source-index">
         <li v-for="(source, key) in sources" :key="key">
@@ -304,6 +302,9 @@ surface seed 98df6264. Read mode, phone at a viewing or signing; respect the use
 </template>
 
 <script setup lang="ts">
+import RentalsFamilyHeader from '~/components/rentals/FamilyHeader.vue'
+import { useRentalFamilyCrumbs } from '~/composables/useRentalFamilyCrumbs'
+import { rentalCrumbsSchema, type RentalCrumb } from '~/utils/rentalFamily'
 import {
   BUDGET_FIELDS,
   FIRST_RENTAL_PATH,
@@ -317,11 +318,13 @@ import { firstRentalEs } from '~/utils/firstRentalEs'
 import { firstRentalEn } from '~/utils/firstRentalEn'
 import { firstRentalPt } from '~/utils/firstRentalPt'
 
-const { locale } = useI18n()
+const { locale, t } = useI18n()
 const localePath = useLocalePath()
 const c = computed(() =>
   locale.value === 'en' ? firstRentalEn : locale.value === 'pt' ? firstRentalPt : firstRentalEs
 )
+const crumbTrail = computed<RentalCrumb[]>(() => [{ title: t('nav.primerAlquiler') }])
+const crumbs = useRentalFamilyCrumbs(crumbTrail)
 const quickSources: FirstRentalSource[] = ['cgnFee', 'cgnBills']
 const checked = ref<string[]>([])
 const checklistStatus = computed(() =>
@@ -389,18 +392,7 @@ useHead(() => ({
               acceptedAnswer: { '@type': 'Answer', text: faq.a },
             })),
           },
-          {
-            '@type': 'BreadcrumbList',
-            itemListElement: [
-              {
-                '@type': 'ListItem',
-                position: 1,
-                name: 'Cambio Uruguay',
-                item: `https://cambio-uruguay.com${localePath('/')}`,
-              },
-              { '@type': 'ListItem', position: 2, name: c.value.title, item: canonical.value },
-            ],
-          },
+          rentalCrumbsSchema(crumbs.value, canonical.value),
         ],
       }),
     },
@@ -416,22 +408,12 @@ useHead(() => ({
   margin: 12px 0 0;
   line-height: 1.65;
 }
-.first-rental h1,
 .first-rental h2,
 .first-rental h3 {
   margin: 0;
   text-wrap: balance;
 }
-.first-rental h1 {
-  max-width: 29ch;
-  font-size: clamp(1.55rem, 4.4vw, 2.5rem);
-  font-weight: 800;
-  line-height: 1.14;
-  letter-spacing: -0.02em;
-}
 .first-rental h2 {
-  font-size: clamp(1.35rem, 3vw, 1.75rem);
-  font-weight: 700;
   line-height: 1.25;
 }
 .first-rental h3 {
@@ -450,26 +432,13 @@ useHead(() => ({
   outline: 2px solid rgb(var(--v-theme-primary));
   outline-offset: 4px;
 }
-.rental-header {
-  margin-bottom: 24px;
-}
-.first-rental .eyebrow {
-  margin: 0 0 12px;
-  color: rgb(var(--v-theme-link));
-  font-size: 0.8rem;
-  font-weight: 700;
-}
-.lead {
-  max-width: 72ch;
-  font-size: 1.075rem;
-}
 .quick-answer {
   padding: 24px;
   background: rgb(var(--v-theme-surface));
   border-radius: 12px;
 }
 .quick-answer > p {
-  max-width: 80ch;
+  max-width: 72ch;
 }
 .first-rental .scope-note {
   margin-top: 16px;
@@ -544,7 +513,7 @@ useHead(() => ({
 .check-detail {
   display: block;
   margin-top: 8px;
-  max-width: 80ch;
+  max-width: 72ch;
   font-size: 0.95rem;
   line-height: 1.65;
 }
@@ -590,10 +559,10 @@ useHead(() => ({
 }
 .procedure {
   margin-top: 24px;
-  max-width: 80ch;
+  max-width: 72ch;
 }
 .reading-block {
-  max-width: 80ch;
+  max-width: 72ch;
 }
 .budget-section {
   padding: 24px;

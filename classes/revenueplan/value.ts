@@ -215,6 +215,9 @@ export const DIRECTORIO_PATHS = new Set([
   // oportunidades y el informe del mercado de autos ya están en este tramo.
   "/oportunidades-computadoras-usadas-uruguay",
   "/precios-notebooks-usadas-uruguay",
+  // Cortadoras de césped y tractores (2026-12-04): directorio de avisos relevado por un job, como
+  // computadoras.
+  "/cortadoras-de-cesped-uruguay",
   "/tiendas-online-uruguay",
   "/sillas-escritorio-uruguay",
   "/precios-de-supermercado-uruguay",
@@ -283,6 +286,9 @@ export const CONTENIDO_PATHS = new Set([
   "/mejores-bancos-uruguay",
   "/inversiones-uruguay",
   "/comisiones-de-transferencia-uruguay",
+  // 2026-12-04: el truco Itaú → Prex, hija de la de arriba y con su forma (lectura con la cuenta
+  // del día adentro).
+  "/cambiar-dolares-itau-prex-uruguay",
   "/alquilar-estando-en-clearing",
   "/denunciar-ruidos-molestos-uruguay",
   "/trabajo-para-menores-de-edad-uruguay",

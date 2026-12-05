@@ -1,7 +1,7 @@
 <template>
   <!-- What the assistant is doing right now, one line per tool it called: the wait is a minute at
        worst (rank_rentals_for_household), and a spinner alone says nothing about why. -->
-  <ol class="progress" aria-live="polite">
+  <ol class="progress cu-list-reset" aria-live="polite">
     <li v-for="(step, i) in steps" :key="i" :class="['step', step.state]">
       <span class="step-icon">
         <VProgressCircular
@@ -41,9 +41,6 @@ const thinking = computed(() => !props.steps.some(step => step.state === 'runnin
   display: flex;
   flex-direction: column;
   gap: 4px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
 }
 .step {
   display: flex;

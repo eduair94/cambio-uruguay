@@ -23,8 +23,10 @@
 #   7. start any OTHER root-scoped pm2 app declared in ecosystem.config.js that
 #      isn't registered yet (currency-aduana is brand new and has never been
 #      started on the server) — apps already running are left exactly as they
-#      are; the mcp/ and bots/ apps (own cwd, own build) are out of scope,
-#   8. `pm2 save` so the process list survives a reboot.
+#      are; the bots/ apps (own cwd, own build) are out of scope,
+#   8. `pm2 save` so the process list survives a reboot,
+#   9. hand over to scripts/deploy-mcp.sh, which builds and reloads the MCP (mcp/) only when its
+#      own fingerprint changed (since 2026-12-03; before, the MCP deployed by hand).
 #
 # IMPORTANT — the build happens HERE, on the server, not in CI. `npm run build`
 # (tsc -p tsconfig.production.json) needs sheet_key.json — gitignored Google
@@ -48,7 +50,7 @@ PM2_NAME="currency-server"
 # Root-scoped pm2 apps only (no `cwd` override to ./mcp or ./bots in
 # ecosystem.config.js — those are a separate deploy surface, out of scope here).
 # currency-server is handled separately below (reload, not a plain start-if-missing).
-OTHER_APPS=(currency-sync currency-aduana currency-aduana-daily currency-sheet currency-banks-news currency-figures currency-costs currency-financing currency-debt-relief currency-bcu-rates currency-lrm currency-loans currency-loan-tiers currency-predictions currency-explain currency-bankos currency-chair-tiers currency-chairs currency-chairs-hourly currency-equipar currency-equipar-hourly currency-movilidad currency-movilidad-hourly currency-movilidad-specs currency-equipar-specs currency-phones currency-phones-hourly currency-rentals currency-rentals-hourly currency-property-opportunities currency-property-opportunities-hourly currency-autos currency-autos-hourly currency-autos-guide currency-autos-ncap currency-autos-models currency-autos-care currency-autos-parts currency-autos-detail currency-rentals-detail currency-rentals-ml-detail currency-rentals-casasweb-detail currency-photo-facts currency-rental-reactions currency-property-services currency-property-zones currency-property-zones-hourly currency-power-outages currency-water-interruptions currency-site-analytics currency-gsc currency-search-demand currency-reddit-opportunities currency-revenue-plan currency-store-profiles currency-store-reddit currency-temas-analysis currency-rag-index currency-reddit-bot currency-reddit-bot-watch currency-reddit-stats currency-content-gaps currency-trends currency-videos currency-social-images currency-regional currency-regional-history currency-precios currency-combustibles currency-charruadevs currency-price-events currency-price-events-hourly currency-market-series currency-market-trends currency-price-changes currency-transporte currency-motos currency-motos-hourly currency-motos-detail currency-computadoras currency-computadoras-hourly currency-api-usage currency-competitor-monitor currency-mail-health currency-useful-apps currency-apps-uy currency-armadores currency-productos-vida currency-emprendimientos currency-autotranslate currency-usage-insights currency-salario-real currency-bankos-brands)
+OTHER_APPS=(currency-sync currency-aduana currency-aduana-daily currency-sheet currency-banks-news currency-figures currency-costs currency-financing currency-debt-relief currency-bcu-rates currency-lrm currency-loans currency-loan-tiers currency-predictions currency-explain currency-bankos currency-chair-tiers currency-chairs currency-chairs-hourly currency-equipar currency-equipar-hourly currency-movilidad currency-movilidad-hourly currency-movilidad-specs currency-equipar-specs currency-phones currency-phones-hourly currency-rentals currency-rentals-hourly currency-property-opportunities currency-property-opportunities-hourly currency-autos currency-autos-hourly currency-autos-guide currency-autos-ncap currency-autos-models currency-autos-care currency-autos-parts currency-autos-detail currency-rentals-detail currency-rentals-ml-detail currency-rentals-casasweb-detail currency-photo-facts currency-rental-reactions currency-property-services currency-property-zones currency-property-zones-hourly currency-power-outages currency-water-interruptions currency-site-analytics currency-gsc currency-search-demand currency-reddit-opportunities currency-revenue-plan currency-store-profiles currency-store-reddit currency-temas-analysis currency-rag-index currency-reddit-bot currency-reddit-bot-watch currency-reddit-stats currency-content-gaps currency-trends currency-videos currency-social-images currency-regional currency-regional-history currency-precios currency-combustibles currency-charruadevs currency-price-events currency-price-events-hourly currency-market-series currency-market-trends currency-price-changes currency-transporte currency-motos currency-motos-hourly currency-motos-detail currency-computadoras currency-computadoras-hourly currency-cortacesped currency-api-usage currency-competitor-monitor currency-mail-health currency-useful-apps currency-apps-uy currency-armadores currency-productos-vida currency-emprendimientos currency-autotranslate currency-usage-insights currency-salario-real currency-bankos-brands)
 STAGING="$REPO_DIR/dist_staging"
 PREV="$REPO_DIR/dist_prev"
 LOCK="/tmp/cambio-uruguay-backend-deploy.lock"
@@ -436,5 +438,15 @@ pm2 save
 
 log "Cleaning previous build…"
 rm -rf "$PREV"
+
+# 9. El MCP (mcp/, pm2 currency-mcp) tiene su build y su huella en su propio script. Va al final a
+# propósito: una falla del MCP deja el job en rojo pero nunca frena la API ni los jobs. Se llama con
+# bash y no con source para que corra la copia que el pull acaba de escribir, no la de este inodo.
+if [ "$FORCE_BUILD" = "1" ]; then
+  bash "$REPO_DIR/scripts/deploy-mcp.sh" --force
+else
+  bash "$REPO_DIR/scripts/deploy-mcp.sh"
+fi
+pm2 save >/dev/null
 
 log "Deploy complete: $(git -C "$REPO_DIR" rev-parse --short HEAD)"

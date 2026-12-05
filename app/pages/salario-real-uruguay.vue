@@ -28,8 +28,8 @@
         </VCol>
       </VRow>
       <p class="text-caption text-medium-emphasis mt-2" style="max-width: 68ch">
-        La inflación es la de los mismos doce meses, implícita entre el salario nominal y el real
-        que publica el INE, así que las tres cifras cierran entre sí. {{ asOfLabel }}
+        La inflación es la de los mismos doce meses, medida por el IPC que publica el INE.
+        {{ asOfLabel }}
       </p>
     </section>
 
@@ -118,8 +118,8 @@
       <h2 class="text-h5 font-weight-bold mb-3">Cómo leer estos números</h2>
       <p class="text-body-2 mb-3" style="max-width: 68ch">
         El salario real es el sueldo medido por lo que alcanza a comprar. El INE lo calcula con el
-        Índice Medio de Salarios, que promedia a todos los asalariados del país, y lo deflacta por
-        el IPC. No es tu sueldo: es el promedio, y tu aumento depende de tu convenio.
+        Índice Medio de Salarios de trabajadores dependientes permanentes del sector formal, público
+        y privado, y lo ajusta por el IPC. Tu aumento depende de tu convenio.
       </p>
       <ul class="facts text-body-2" style="max-width: 68ch">
         <li v-if="data">
@@ -228,7 +228,7 @@ const metrics = computed(() => {
     },
     {
       label: 'Inflación, 12 meses',
-      value: pct(s.impliedInflation),
+      value: pct(s.ipcYoy),
       hint: 'la de los mismos meses',
       color: 'primary',
     },
@@ -322,7 +322,7 @@ const title = computed(() => {
 const description = computed(() => {
   const s = data.value
   if (!s || s.general.yoy == null || !latestLabel.value) return STATIC_DESCRIPTION
-  return `Según el INE, a ${latestLabel.value} el salario real ${s.general.yoy >= 0 ? 'subió' : 'bajó'} ${pct(Math.abs(s.general.yoy))} en un año: sueldos ${pct(s.nominalYoy, true)}, inflación ${pct(s.impliedInflation)}. Privado, público y la serie desde 2008.`
+  return `Según el INE, a ${latestLabel.value} el salario real ${s.general.yoy >= 0 ? 'subió' : 'bajó'} ${pct(Math.abs(s.general.yoy))} en un año: sueldos ${pct(s.nominalYoy, true)}, inflación ${pct(s.ipcYoy)}. Privado, público y la serie desde 2008.`
 })
 
 defineOgImageComponent('Cambio', {
@@ -406,14 +406,6 @@ useHead(() => ({
 .chart-wrap {
   position: relative;
   height: clamp(240px, 44vw, 360px);
-}
-.cu-link {
-  color: rgb(var(--v-theme-link));
-  font-weight: 600;
-  text-decoration: none;
-}
-.cu-link:hover {
-  text-decoration: var(--cu-link-hover, underline);
 }
 .facts,
 .sources {

@@ -7,6 +7,7 @@ import type {
 import { PropertyOpportunitySnapshotModel } from '../models/PropertyOpportunitySnapshot'
 import { connectDb } from './db'
 import type { PropertyOpportunitySnapshot } from '../../utils/propertyOpportunityQuery'
+import { publicSellerName } from '../../utils/propertyAdvertiser'
 
 /** Explicit public projection: a later private field added to the stored model cannot leak. */
 export function publicOpportunityListing(row: OpportunityPublicListing): OpportunityPublicListing {
@@ -19,7 +20,7 @@ export function publicOpportunityListing(row: OpportunityPublicListing): Opportu
     url: row.url,
     title: row.title,
     image: row.image,
-    sellerName: row.sellerName,
+    sellerName: publicSellerName(row),
     department: row.department,
     locality: row.locality,
     neighborhood: row.neighborhood,

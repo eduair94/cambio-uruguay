@@ -18,7 +18,7 @@ FAMILY: Sólo español, como el directorio: el canonical es literal.
       class="px-0 mb-2"
     />
     <header class="mb-6">
-      <h1 class="pc-title">Oportunidades en computadoras usadas en Uruguay</h1>
+      <h1 class="pc-title cu-page-title">Oportunidades en computadoras usadas en Uruguay</h1>
       <!-- La lista ENTERA, no la página que se ve: las páginas 2 en adelante y cada filtro van
            noindex, así que sin este resumen la URL indexada sólo contaría las primeras 24. -->
       <p v-if="payload.status === 'ok'" class="lead" data-testid="deal-summary">
@@ -75,7 +75,7 @@ FAMILY: Sólo español, como el directorio: el canonical es literal.
       En el celular el panel es un cajón que se teletransporta al body: va FUERA de la grilla (la
       misma trampa que autos: adentro de la celda, Vue moría en `shouldUpdateComponent`).
     -->
-    <CarsFilterPanel
+    <DirectoryFilterPanel
       v-if="payload.status === 'ok' && smAndDown"
       v-model:open="filtersOpen"
       mobile
@@ -100,11 +100,11 @@ FAMILY: Sólo español, como el directorio: el canonical es literal.
         inputmode="numeric"
       />
       <VSelect v-model="draft.fuente" :items="sourceItems" v-bind="fieldProps" label="Fuente" />
-    </CarsFilterPanel>
+    </DirectoryFilterPanel>
 
     <CarsSidebarLayout v-if="payload.status === 'ok'">
       <template #filters>
-        <CarsFilterPanel
+        <DirectoryFilterPanel
           v-if="!smAndDown"
           :mobile="false"
           :total="payload.total"
@@ -134,11 +134,11 @@ FAMILY: Sólo español, como el directorio: el canonical es literal.
             inputmode="numeric"
           />
           <VSelect v-model="draft.fuente" :items="sourceItems" v-bind="fieldProps" label="Fuente" />
-        </CarsFilterPanel>
+        </DirectoryFilterPanel>
       </template>
       <template #default>
         <AssistantCta topic="oportunidadesComputadoras" class="mb-4" />
-        <CarsToolbar
+        <DirectoryToolbar
           v-if="smAndDown"
           :sort="query.orden"
           :items="sortItems"
@@ -200,7 +200,7 @@ FAMILY: Sólo español, como el directorio: el canonical es literal.
     </CarsSidebarLayout>
 
     <section v-if="payload.summary.kinds.length" class="pc-section">
-      <h2>Qué hay en la lista</h2>
+      <h2 class="cu-section-title">Qué hay en la lista</h2>
       <p class="section-note">Sobre la lista entera, sin filtros. Tocá una fila para verla.</p>
       <ul class="pc-kinds">
         <li v-for="row in payload.summary.kinds" :key="row.kind">
@@ -213,7 +213,7 @@ FAMILY: Sólo español, como el directorio: el canonical es literal.
     </section>
 
     <section id="metodo" class="pc-section">
-      <h2>Cómo se calcula</h2>
+      <h2 class="cu-section-title">Cómo se calcula</h2>
       <ul class="guide-list">
         <li>
           <strong>La referencia depende de lo que es el aviso.</strong> Una PC de escritorio se mide
@@ -249,7 +249,7 @@ FAMILY: Sólo español, como el directorio: el canonical es literal.
     </section>
 
     <section class="pc-section">
-      <h2>Seguí con el detalle</h2>
+      <h2 class="cu-section-title">Seguí con el detalle</h2>
       <VRow dense>
         <VCol cols="12" md="4">
           <VCard variant="outlined" :to="localePath(COMPUTADORAS_PATH)" class="pa-4 h-100">
@@ -501,11 +501,6 @@ useHead(() => ({
 /* Rol Display de DESIGN.md (el idiom .hero-title). */
 .pc-title {
   margin: 0 0 8px;
-  font-size: clamp(1.55rem, 4.4vw, 2.5rem);
-  font-weight: 800;
-  line-height: 1.1;
-  letter-spacing: -0.02em;
-  text-wrap: balance;
 }
 /* El reset de Vuetify 4 no cero-ea el margen de bloque del texto (app/AGENTS.md). */
 .lead {
@@ -554,9 +549,6 @@ useHead(() => ({
 }
 .pc-section h2 {
   margin: 0 0 12px;
-  font-size: clamp(1.35rem, 3vw, 1.75rem);
-  line-height: 1.2;
-  font-weight: 700;
 }
 .pc-kinds {
   list-style: none;

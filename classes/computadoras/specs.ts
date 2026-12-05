@@ -274,7 +274,9 @@ function capacityGb(raw: string, unit: string | undefined, type: DriveType): num
   // Un terabyte se escribe con su unidad: «disco 1» sin unidad no se adivina (medido: «Vega 11 …
   // Ssd» se leía 11 TB).
   const tb = !!unit && /^(tb|t|tera|teras|terabytes?)$/.test(unit);
-  const gb = tb ? Math.round(value * 1000) : Math.round(value);
+  const written = tb ? Math.round(value * 1000) : Math.round(value);
+  // «1TB … HS-SSD-FUTURE 1024G» es el mismo disco escrito dos veces: 1024 GB es 1 TB.
+  const gb = written >= 1024 && written % 1024 === 0 ? (written / 1024) * 1000 : written;
   if (type === "emmc" ? gb < 16 || gb > 512 : gb < 64 || gb > 16_000) return null;
   return gb;
 }
@@ -284,7 +286,19 @@ const STORAGE_UNIT = "(gb|g|tb|t|tera|teras|terabytes?|gigas?)";
 // como unidad («3200g» es un Ryzen) y, sin unidad, el número tiene que estar pegado a la palabra.
 const NUMBER_FIRST = /(?<![0-9.,x])(\d{1,4}(?:[.,]\d{1,2})?)(\s*(?:gb|tb|t|tera|teras|terabytes?|gigas?)\s*|\s?)(?:de\s*)?(?:disco\s*)?(ssd|nvme|m\.?2|hdd|emmc|disco\s*(?:duro|solido|rigido|mecanico)?|sata|solido|de\s*almacenamiento|almacenamiento)(?![a-z])/g;
 // Palabra primero: «ssd 240gb», «hdd 1tb», «disco: hdd 1tb», «almacenamiento: m.2 nv3 1tb».
-const WORD_FIRST = new RegExp(`(ssd|nvme|m\\.?2|hdd|emmc|disco\\s*(?:duro|solido|rigido|mecanico|ssd|hdd)?|almacenamiento)\\s*(?:de\\s*|:\\s*|-\\s*)?(?:(?:nvme|m\\.?2|ssd|hdd|sata|nv\\d|kingston|wd|samsung|crucial|adata|interno|solido|pcie|gen\\s*\\d)\\s*)*(\\d{1,4}(?:[.,]\\d{1,2})?)\\s*${STORAGE_UNIT}?(?![a-z0-9])`, "g");
+//
+// Entre la palabra y la capacidad va lo que el vendedor quiera escribir del disco: el bus («nvme
+// m.2 pcie gen 4») y hasta tres palabras de marca o modelo («hiksemi wave», «kingston a400», «wd
+// blue sn570»). Una lista cerrada de marcas dejaba afuera cualquier otra: «SSD NVMe M.2 HIKSEMI
+// WAVE 1 TB + HDD 1 TB» se leía como un solo disco rígido (3/12/2026). Una palabra de otra pieza
+// («ssd y 8gb ram», «hdd placa 4gb») o una conjunción corta el disco: la capacidad que sigue es
+// de otra cosa.
+const DRIVE_BUS = "(?:nvme|m\\.?2|ssd|hdd|sata|nv\\d|interno|solido|pcie|gen\\s*\\d)";
+const NOT_A_DRIVE_WORD =
+  "(?:y|e|o|u|con|mas|and|ademas|tambien|ram|memorias?|ddr\\d?|placas?|video|graficas?|gpu|rtx|gtx|rx|fuente|procesador|cpu|ryzen|intel|core|i[3579]|monitor|pantalla|gb|tb|de|para|incluye|precio|usd|us)(?![a-z0-9])";
+// Un punto sólo dentro de la palabra («m.2», «2.5»): «ssd crucial. 1 tb de almacenamiento» es otra frase.
+const DRIVE_MODEL = `(?!${NOT_A_DRIVE_WORD})[a-z][a-z0-9+-]{0,14}(?:\\.[a-z0-9+-]{1,6})?`;
+const WORD_FIRST = new RegExp(`(ssd|nvme|m\\.?2|hdd|emmc|disco\\s*(?:duro|solido|rigido|mecanico|ssd|hdd)?|almacenamiento)\\s*(?:de\\s*|:\\s*|-\\s*)?(?:${DRIVE_BUS}\\s*)*((?:${DRIVE_MODEL}\\s+){0,3})(?:${DRIVE_BUS}\\s*)*(\\d{1,4}(?:[.,]\\d{1,2})?)\\s*${STORAGE_UNIT}?(?![a-z0-9])`, "g");
 
 type DriveAt = Drive & { at: number };
 
@@ -310,12 +324,13 @@ function storagePass(text: string, order: "number-first" | "word-first"): DriveA
     for (const match of text.matchAll(WORD_FIRST)) {
       const segment = match[0];
       const type = driveTypeOf(segment, segment);
-      const unit = match[3]?.replace(/^gigas?$/, "gb");
+      const unit = match[4]?.replace(/^gigas?$/, "gb");
       // «Macbook Air M2 2022»: el chip y el año, no un disco. Sin unidad, un año no es una
-      // capacidad, y «m2» suelto sin unidad tampoco.
-      const value = num(match[2]!);
-      if (!unit && ((value >= 1990 && value <= 2035) || /^m\.?2/.test(match[1]!))) continue;
-      push(type, capacityGb(match[2]!, unit, type), match.index!, match.index! + match[0].length);
+      // capacidad, y «m2» suelto sin unidad tampoco. Después de una marca o un modelo, un número
+      // sin unidad es el modelo: «Legend 710», «Micron 5300», «Kioxia M.2 2230», «Samsung 860 evo».
+      const value = num(match[3]!);
+      if (!unit && ((value >= 1990 && value <= 2035) || /^m\.?2/.test(match[1]!) || match[2]!.trim())) continue;
+      push(type, capacityGb(match[3]!, unit, type), match.index!, match.index! + match[0].length);
     }
   };
   if (order === "number-first") {

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { SALARIO_REAL_FALLBACK as S } from '../../server/utils/salarioRealFallback'
 import {
   buildSalarioRealFaq,
+  isSalarioRealSnapshot,
   lastMonths,
   monthlyPattern,
   pct,
@@ -22,22 +23,29 @@ describe('salario real: textos', () => {
     expect(pct(null)).toBe('—')
   })
 
-  it('el veredicto dice sí o no según el interanual, con las tres cifras que cierran', () => {
-    const up = verdict({
-      ...S,
-      latest: '2026-09',
-      general: { index: 146.81, yoy: 1.25 },
-      nominalYoy: 6.16,
-      impliedInflation: 4.85,
-    })
+  it('el titular y el FAQ usan las cifras oficiales del mismo período', () => {
+    const up = verdict(S)
     expect(up).toBe(
-      'Sí: en los doce meses a setiembre de 2026, los sueldos subieron 6,16 % y los precios 4,85 %, así que el salario real creció 1,25 %.'
+      'Sí: en los doce meses a octubre de 2026, los sueldos subieron 5,94 % y los precios 4,87 %, así que el salario real creció 1,02 %.'
     )
+    expect(buildSalarioRealFaq(S).find(f => f.id === 'salario-real-ultimo-anio')?.answer).toBe(up)
+    expect(S.sources.some(source => source.url.includes('IPC%20gral'))).toBe(true)
+  })
+
+  it('no acepta la foto anterior que tenía inflación implícita', () => {
+    const { ipcYoy: _ipcYoy, ...previousSnapshot } = S
+    expect(isSalarioRealSnapshot(S)).toBe(true)
+    expect(isSalarioRealSnapshot({ ...previousSnapshot, ipcYoy: null, nominalYoy: 6.12 })).toBe(
+      false
+    )
+  })
+
+  it('el veredicto dice no si cae el salario real', () => {
     const down = verdict({
       ...S,
       general: { index: 140, yoy: -1.5 },
       nominalYoy: 3,
-      impliedInflation: 4.57,
+      ipcYoy: 4.57,
     })
     expect(down.startsWith('No:')).toBe(true)
     expect(down).toContain('cayó 1,5 %')

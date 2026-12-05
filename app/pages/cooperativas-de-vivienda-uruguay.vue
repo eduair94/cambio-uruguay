@@ -30,7 +30,7 @@
               {{ verifiedDisplay }}.
               <template v-if="urDisplay">
                 La UR que usa esta página es la lectura del BCU que publica
-                <NuxtLink :to="localePath('/indicadores/unidad-reajustable')" class="cu-link">
+                <NuxtLink :to="localePath('/indicadores/unidad-reajustable')">
                   /indicadores </NuxtLink
                 >: {{ urDisplay }}.
               </template>
@@ -158,7 +158,7 @@
             <h2 class="text-h5 font-weight-bold mb-3">Fuentes</h2>
             <ul class="coop-list mb-6">
               <li v-for="source in sources" :key="source.id">
-                <a :href="source.url" target="_blank" rel="noopener noreferrer" class="cu-link">{{
+                <a :href="source.url" target="_blank" rel="noopener noreferrer">{{
                   source.label
                 }}</a>
                 <template v-if="source.shownAt">
@@ -168,13 +168,13 @@
             </ul>
             <p class="text-body-2 coop-prose">
               Si lo que comparás es la cooperativa contra comprar con un crédito, la cuenta está en
-              <NuxtLink :to="localePath('/prestamo-hipotecario-uruguay')" class="cu-link">
+              <NuxtLink :to="localePath('/prestamo-hipotecario-uruguay')">
                 el préstamo hipotecario </NuxtLink
               >y en
-              <NuxtLink :to="localePath('/comprar-o-alquilar-uruguay')" class="cu-link">
+              <NuxtLink :to="localePath('/comprar-o-alquilar-uruguay')">
                 comprar o alquilar </NuxtLink
               >. Las demás páginas del tema están en
-              <NuxtLink :to="localePath('/temas/comprar-vivienda-uruguay')" class="cu-link">
+              <NuxtLink :to="localePath('/temas/comprar-vivienda-uruguay')">
                 Comprar vivienda en Uruguay </NuxtLink
               >.
             </p>

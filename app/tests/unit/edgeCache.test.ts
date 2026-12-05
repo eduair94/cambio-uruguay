@@ -66,6 +66,7 @@ describe('caché de borde por defecto', () => {
       '/estadisticas-por-pagina',
       '/estadisticas-de-uso',
       '/opiniones-alquileres',
+      '/opinion-detallada',
       '/contactos-comerciales',
       '/oportunidades-reddit',
       '/admin/clientes',

@@ -65,7 +65,7 @@
     </VAlert>
 
     <!-- 2. Depósitos y renta fija -->
-    <VCard variant="flat" class="imp-section mb-6 pa-5 pa-sm-6">
+    <VCard variant="flat" class="cu-panel mb-6 pa-5 pa-sm-6">
       <h2 class="text-h6 font-weight-bold mb-3 imp-title">
         <VIcon start size="small" color="primary">mdi-bank-outline</VIcon>
         Depósitos, plazos fijos y obligaciones negociables
@@ -109,14 +109,14 @@
           :href="depositRule('UYU', 'hasta_1a').sourceUrl"
           target="_blank"
           rel="noopener noreferrer"
-          class="imp-link"
+          class="imp-link cu-link"
           >DGI, rendimientos de capital mobiliario</a
         >
       </p>
     </VCard>
 
     <!-- 3. Dividendos -->
-    <VCard variant="flat" class="imp-section mb-6 pa-5 pa-sm-6">
+    <VCard variant="flat" class="cu-panel mb-6 pa-5 pa-sm-6">
       <h2 class="text-h6 font-weight-bold mb-3 imp-title">
         <VIcon start size="small" color="primary">mdi-cash-multiple</VIcon>
         Dividendos y utilidades: 7%
@@ -141,7 +141,7 @@
     </VCard>
 
     <!-- 4. Deuda pública -->
-    <VCard variant="flat" class="imp-section mb-6 pa-5 pa-sm-6">
+    <VCard variant="flat" class="cu-panel mb-6 pa-5 pa-sm-6">
       <h2 class="text-h6 font-weight-bold mb-3 imp-title">
         <VIcon start size="small" color="primary">mdi-file-certificate-outline</VIcon>
         Deuda pública uruguaya: exenta
@@ -165,7 +165,7 @@
     </VCard>
 
     <!-- 5. Alquileres -->
-    <VCard variant="flat" class="imp-section mb-6 pa-5 pa-sm-6">
+    <VCard variant="flat" class="cu-panel mb-6 pa-5 pa-sm-6">
       <h2 class="text-h6 font-weight-bold mb-3 imp-title">
         <VIcon start size="small" color="primary">mdi-home-city-outline</VIcon>
         Alquileres: 12% sobre la renta neta (el 10,5% es la retención)
@@ -219,7 +219,7 @@
     <!-- La unidad intermedia, en un corte de sección a mitad de página (ver
          docs/seo/adsense-growth-loop.md, decimotercera iteración). Sólo dibuja en densidad normal. -->
     <AdSlot placement="in-article" class="mb-6" />
-    <VCard variant="flat" class="imp-section mb-6 pa-5 pa-sm-6">
+    <VCard variant="flat" class="cu-panel mb-6 pa-5 pa-sm-6">
       <h2 class="text-h6 font-weight-bold mb-3 imp-title">
         <VIcon start size="small" color="primary">mdi-trending-up</VIcon>
         Ganancias de capital (incrementos patrimoniales)
@@ -303,7 +303,7 @@
     </VCard>
 
     <!-- 7. FCI -->
-    <VCard variant="flat" class="imp-section mb-6 pa-5 pa-sm-6">
+    <VCard variant="flat" class="cu-panel mb-6 pa-5 pa-sm-6">
       <h2 class="text-h6 font-weight-bold mb-3 imp-title">
         <VIcon start size="small" color="primary">mdi-chart-pie</VIcon>
         Fondos de inversión (FCI) locales
@@ -319,7 +319,7 @@
     </VCard>
 
     <!-- 8. Cripto — NO RATE. -->
-    <VCard variant="flat" class="imp-section mb-6 pa-5 pa-sm-6">
+    <VCard variant="flat" class="cu-panel mb-6 pa-5 pa-sm-6">
       <h2 class="text-h6 font-weight-bold mb-3 imp-title">
         <VIcon start size="small" color="primary">mdi-bitcoin</VIcon>
         Criptomonedas: no está resuelto
@@ -525,7 +525,7 @@
     </VCard>
 
     <!-- 10. Residencia fiscal y tax holiday -->
-    <VCard variant="flat" class="imp-section mb-6 pa-5 pa-sm-6">
+    <VCard variant="flat" class="cu-panel mb-6 pa-5 pa-sm-6">
       <h2 class="text-h6 font-weight-bold mb-3 imp-title">
         <VIcon start size="small" color="primary">mdi-passport</VIcon>
         Residencia fiscal y tax holiday
@@ -645,7 +645,7 @@
     </VCard>
 
     <!-- 11. Impuesto al Patrimonio -->
-    <VCard variant="flat" class="imp-section mb-6 pa-5 pa-sm-6">
+    <VCard variant="flat" class="cu-panel mb-6 pa-5 pa-sm-6">
       <h2 class="text-h6 font-weight-bold mb-3 imp-title">
         <VIcon start size="small" color="primary">mdi-scale-balance</VIcon>
         Impuesto al Patrimonio (personas físicas)
@@ -706,7 +706,7 @@
     </VCard>
 
     <!-- 12. IASS -->
-    <VCard variant="flat" class="imp-section mb-6 pa-5 pa-sm-6">
+    <VCard variant="flat" class="cu-panel mb-6 pa-5 pa-sm-6">
       <h2 class="text-h6 font-weight-bold mb-3 imp-title">
         <VIcon start size="small" color="primary">mdi-account-cash-outline</VIcon>
         IASS 2026 (jubilaciones y pensiones)
@@ -718,7 +718,7 @@
         franjas vigentes, con la BPC de hoy ({{ formatUYU(bpc, 0) }}). Si lo que buscás es cuánto te
         descuentan de una pasividad, la cuenta abierta tramo por tramo y el caso de quien cobra de
         varios organismos están en
-        <NuxtLink :to="localePath('/iass-uruguay')" class="imp-link">IASS en Uruguay</NuxtLink>:
+        <NuxtLink :to="localePath('/iass-uruguay')" class="cu-link">IASS en Uruguay</NuxtLink>:
       </p>
       <VTable density="comfortable" class="imp-table cu-mobile-cards mb-3">
         <thead>
@@ -760,7 +760,7 @@
     </VCard>
 
     <!-- 13. Cómo se declara -->
-    <VCard variant="flat" class="imp-section mb-6 pa-5 pa-sm-6">
+    <VCard variant="flat" class="cu-panel mb-6 pa-5 pa-sm-6">
       <h2 class="text-h6 font-weight-bold mb-3 imp-title">
         <VIcon start size="small" color="primary">mdi-file-document-edit-outline</VIcon>
         Cómo se declara
@@ -804,7 +804,7 @@
     </VCard>
 
     <!-- 14. CRS -->
-    <VCard variant="flat" class="imp-section mb-6 pa-5 pa-sm-6">
+    <VCard variant="flat" class="cu-panel mb-6 pa-5 pa-sm-6">
       <h2 class="text-h6 font-weight-bold mb-3 imp-title">
         <VIcon start size="small" color="primary">mdi-eye-outline</VIcon>
         CRS: ¿la DGI ya ve tu cuenta del exterior?
@@ -837,7 +837,7 @@
     </VCard>
 
     <!-- 15. Mitos -->
-    <VCard variant="flat" class="imp-section mb-6 pa-5 pa-sm-6">
+    <VCard variant="flat" class="cu-panel mb-6 pa-5 pa-sm-6">
       <h2 class="text-h6 font-weight-bold mb-3 imp-title">
         <VIcon start size="small" color="primary">mdi-comment-remove-outline</VIcon>
         Mitos que circulan (y lo que dice la norma)
@@ -888,12 +888,12 @@
     />
 
     <!-- 17. Fuentes -->
-    <VCard variant="flat" class="imp-section mb-6 pa-5">
+    <VCard variant="flat" class="cu-panel mb-6 pa-5">
       <h2 class="text-subtitle-2 font-weight-bold mb-2">
         <VIcon start size="small" color="primary">mdi-link-variant</VIcon>
         Fuentes primarias
       </h2>
-      <ul class="imp-sources mb-3">
+      <ul class="imp-sources cu-links mb-3">
         <li v-for="(src, i) in officialSources" :key="'o' + i">
           <a :href="src.url" target="_blank" rel="noopener noreferrer">{{ src.label }}</a>
         </li>
@@ -911,7 +911,7 @@
       <VCol cols="12" md="3">
         <VCard
           :to="localePath('/herramientas/calculadora-impuestos-inversiones')"
-          class="cross-link pa-4 h-100"
+          class="cross-link cu-panel pa-4 h-100"
           hover
           variant="flat"
         >
@@ -931,7 +931,7 @@
       <VCol cols="12" md="3">
         <VCard
           :to="localePath('/herramientas/costo-real-de-invertir-afuera')"
-          class="cross-link pa-4 h-100"
+          class="cross-link cu-panel pa-4 h-100"
           hover
           variant="flat"
         >
@@ -948,7 +948,7 @@
       <VCol cols="12" md="3">
         <VCard
           :to="localePath('/inversiones-uruguay')"
-          class="cross-link pa-4 h-100"
+          class="cross-link cu-panel pa-4 h-100"
           hover
           variant="flat"
         >
@@ -963,7 +963,7 @@
       <VCol cols="12" md="3">
         <VCard
           :to="localePath('/herramientas/calculadora-irpf')"
-          class="cross-link pa-4 h-100"
+          class="cross-link cu-panel pa-4 h-100"
           hover
           variant="flat"
         >
@@ -1421,20 +1421,10 @@ useHead(() => ({
   line-height: 1.6;
 }
 
-.imp-section {
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 12px;
-}
-
 .imp-reform {
   background: rgba(245, 158, 11, 0.08);
   border: 1px solid rgba(245, 158, 11, 0.3);
   border-radius: 12px;
-}
-.v-theme--light .imp-section {
-  background: rgba(0, 0, 0, 0.02);
-  border-color: rgba(0, 0, 0, 0.08);
 }
 
 /* Tables scroll inside their own box instead of pushing the page sideways. */
@@ -1509,30 +1499,16 @@ useHead(() => ({
   line-height: 1.6;
 }
 
-.imp-link,
-.imp-sources a {
-  color: rgb(var(--v-theme-link));
-  font-weight: 600;
-  text-decoration: none;
-}
-
 .imp-link:hover,
 .imp-sources a:hover {
   text-decoration: var(--cu-link-hover, underline);
 }
 
 .cross-link {
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 12px;
   text-decoration: none;
   transition: transform 0.2s ease;
 }
 .cross-link:hover {
   transform: translateY(-2px);
-}
-.v-theme--light .cross-link {
-  background: rgba(0, 0, 0, 0.02);
-  border-color: rgba(0, 0, 0, 0.08);
 }
 </style>

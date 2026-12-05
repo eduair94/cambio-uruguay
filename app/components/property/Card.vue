@@ -4,9 +4,13 @@
   Diseño aprobado por el dueño el 2026-12-03 sobre una propuesta dibujada.
 
   - El enlace del título cubre la tarjeta: tocarla abre la ficha, y en el HTML del servidor es un
-    `<a>` de verdad. La foto conserva lo suyo (el visor) y el pie, sus botones.
+    `<a>` de verdad. La foto conserva lo suyo (el visor, o la vista rápida en alquileres) y el
+    pie, sus botones (`#actions` suma los de cada directorio delante de la flecha).
+  - `#photo-action` va sobre la foto, arriba a la derecha (guardar, desde el 4/12/2026).
   - La flecha del pie abre el aviso original, con el `rel` y el `data-cta` de cada directorio.
-  - Hasta 959 px es una FILA (foto a la izquierda) de ~250 px; desde 960, `layout` manda: `tile`
+  - Hasta 959 px es una FILA (foto a la izquierda) de ~250 px, salvo con `photo-first`: la foto
+    a lo ancho arriba y el texto debajo, sin caja (alquileres desde el 4/12/2026, ver abajo); desde
+    960, `layout` manda: `tile`
     (foto arriba, para grillas), `row` (foto a la izquierda) o `rail` (`row` que lleva el pie en una
     tercera columna cuando la lista mide 860 px o más).
   - Una sola raíz: la lista virtual (`useInfiniteFeed`) cuenta un elemento por aviso y mide su alto
@@ -15,7 +19,10 @@
   El CSS no es `scoped` para que el contenido de los slots use las mismas clases `property-card__*`.
 -->
 <template>
-  <article class="property-card" :class="`property-card--${layout}`">
+  <article
+    class="property-card"
+    :class="[`property-card--${layout}`, { 'property-card--photo-first': photoFirst }]"
+  >
     <div v-if="$slots.lead" class="property-card__lead"><slot name="lead" /></div>
     <div class="property-card__photo" :class="{ 'is-viewer': opensViewer }">
       <slot name="photo">
@@ -26,9 +33,14 @@
           :aria-label="`${viewerLabel}: ${title}`"
           @click="$emit('photo')"
         >
-          <img v-bind="imageAttrs" @error="failed = true" />
+          <img class="cu-cover" v-bind="imageAttrs" @error="failed = true" />
         </button>
-        <img v-else-if="image && !failed" v-bind="imageAttrs" @error="failed = true" />
+        <img
+          v-else-if="image && !failed"
+          class="cu-cover"
+          v-bind="imageAttrs"
+          @error="failed = true"
+        />
         <span v-else class="property-card__nophoto">
           <VIcon icon="mdi-home-outline" size="32" aria-hidden="true" />
           {{ noPhotoLabel }}
@@ -42,6 +54,11 @@
       <span v-if="photoCredit && image && !failed" class="property-card__credit">{{
         photoCredit
       }}</span>
+      <!-- Guardar, sobre la foto y arriba a la derecha: donde lo busca quien usó un buscador de
+           alojamiento. Sin foto queda en el mismo lugar, sobre el recuadro de «sin foto». -->
+      <div v-if="$slots['photo-action']" class="property-card__photo-action">
+        <slot name="photo-action" />
+      </div>
     </div>
     <div class="property-card__main">
       <p class="property-card__place">{{ place }}</p>
@@ -65,10 +82,20 @@
           :title="mark.note"
           :data-testid="mark.testid"
         >
-          <VIcon v-if="mark.icon" :icon="mark.icon" size="14" aria-hidden="true" />{{ mark.text }}
+          <VIcon v-if="mark.icon" :icon="mark.icon" size="14" aria-hidden="true" />{{ mark.text
+          }}<span v-if="mark.note" class="d-sr-only">: {{ mark.note }}</span>
         </li>
       </ul>
-      <p v-if="features" class="property-card__soft">{{ features }}</p>
+      <!-- Los datos que escribe el portal van en texto suave, uno detrás del otro; los que llevan
+           aclaración la muestran al pasar el mouse y la leen los lectores de pantalla. -->
+      <p v-if="featureLine.length" class="property-card__soft property-card__features">
+        <template v-for="(item, index) in featureLine" :key="item.id">
+          <template v-if="index">{{ FEATURE_SEPARATOR }}</template>
+          <span v-bind="{ title: item.note, 'data-testid': item.testid }"
+            >{{ item.text }}<span v-if="item.note" class="d-sr-only">: {{ item.note }}</span></span
+          >
+        </template>
+      </p>
       <slot name="notes" />
     </div>
     <div class="property-card__rail">
@@ -86,11 +113,15 @@
       </NuxtLink>
       <div class="property-card__foot">
         <div class="property-card__source">
+          <!-- Nombres de portales y anunciantes: la traducción automática los desarmaba. -->
           <p>
-            {{ source }}<template v-if="seen"> · </template
+            <span translate="no">{{ source }}</span
+            ><template v-if="seen"> · </template
             ><time v-if="seen" :datetime="seenAt" :title="seenNote">{{ seen }}</time>
           </p>
-          <p v-if="seller" class="property-card__seller" :title="seller">{{ seller }}</p>
+          <p v-if="seller" class="property-card__seller" :title="seller" translate="no">
+            {{ seller }}
+          </p>
         </div>
         <div class="property-card__actions">
           <slot name="actions" />
@@ -123,12 +154,16 @@ const props = withDefaults(
     /** La ficha. Sin ficha propia, el título lleva al aviso original. */
     to?: string | null
     layout?: 'tile' | 'row' | 'rail'
+    /** Hasta 959 px, la foto a lo ancho arriba en vez de la fila compacta. */
+    photoFirst?: boolean
     place: string
     facts: string
     /** Sólo desde 960 px: en el teléfono está en la ficha. */
     address?: string
     /** Datos sueltos en un renglón: «Admite mascotas · Garaje · ANDA». */
     features?: string
+    /** Más datos para ese renglón, con su aclaración: «3 portales, desde $ 18.000». */
+    featureNotes?: PropertyCardMark[]
     marks?: PropertyCardMark[]
     marksLabel?: string
     source: string
@@ -155,8 +190,10 @@ const props = withDefaults(
   {
     to: null,
     layout: 'tile',
+    photoFirst: false,
     address: '',
     features: '',
+    featureNotes: () => [],
     marks: () => [],
     marksLabel: '',
     seller: '',
@@ -184,6 +221,12 @@ watch(
     failed.value = false
   }
 )
+/** Pegado al dato anterior: el renglón se corta después del «·», nunca antes. */
+const FEATURE_SEPARATOR = '\u00A0· '
+const featureLine = computed<PropertyCardMark[]>(() => [
+  ...(props.features ? [{ id: 'features', text: props.features }] : []),
+  ...props.featureNotes,
+])
 const opensViewer = computed(
   () => props.viewer && Boolean(slots.photo || (props.image && !failed.value))
 )
@@ -258,12 +301,6 @@ const imageAttrs = computed(() => ({
   outline: 2px solid rgb(var(--v-theme-primary));
   outline-offset: -4px;
 }
-.property-card__photo img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
 .property-card__nophoto {
   display: grid;
   place-content: center;
@@ -281,7 +318,7 @@ const imageAttrs = computed(() => ({
   left: 4px;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 4px;
   padding: 4px;
   border-radius: 8px;
   background: rgb(var(--v-theme-surface));
@@ -315,12 +352,28 @@ const imageAttrs = computed(() => ({
   position: absolute;
   inset-inline: 0;
   bottom: 0;
-  padding: 4px 6px;
+  padding: 4px 8px;
   background: #121a2e;
   color: #fff;
   font-size: 0.75rem;
   line-height: 1.3;
   pointer-events: none;
+}
+/* Encima del carrusel y del enlace que cubre la tarjeta: tocarlo guarda, no abre la ficha ni el
+   visor. Un círculo de superficie, macizo y con su filete, se lee igual sobre una foto clara, una
+   oscura o el recuadro sin foto, en los dos temas; el corazón lleva el color del botón. */
+.property-card__photo-action {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  z-index: 2;
+}
+.property-card__photo-action .v-btn {
+  background: rgb(var(--v-theme-surface));
+  box-shadow: 0 0 0 1px var(--property-card-line);
+}
+.property-card__photo-action .v-icon {
+  font-size: 22px;
 }
 .property-card__main {
   display: flex;
@@ -336,7 +389,8 @@ const imageAttrs = computed(() => ({
   color: var(--property-card-soft);
 }
 .property-card__place,
-.property-card__facts {
+.property-card__facts,
+.property-card__address {
   max-width: 100%;
   overflow-wrap: anywhere;
 }
@@ -388,7 +442,7 @@ const imageAttrs = computed(() => ({
 .property-card__marks {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: 8px;
   max-width: 100%;
   list-style: none;
 }
@@ -422,6 +476,7 @@ const imageAttrs = computed(() => ({
 /* Con mouse, la aclaración al pasar por encima vale más que sumar ese renglón al enlace. */
 @media (hover: hover) {
   .property-card__mark[title],
+  .property-card__features [title],
   .property-card__source [title] {
     position: relative;
     z-index: 1;
@@ -440,9 +495,10 @@ const imageAttrs = computed(() => ({
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  min-height: 45px;
   margin-inline: -12px;
-  padding: 2px 4px 2px 12px;
+  /* 8 arriba y abajo: con el vendedor en tres renglones el texto quedaba a 3 px del borde de la
+     tarjeta, que arriba lleva 12. Los botones de 44 ya fijan el alto mínimo. */
+  padding: 8px 4px 8px 12px;
   border-top: 1px solid var(--property-card-line);
 }
 .property-card__source {
@@ -480,6 +536,57 @@ const imageAttrs = computed(() => ({
     display: none;
   }
 }
+/* Desde 360 px: a 320×640 la foto a lo ancho dejaba el primer precio fuera de la primera
+   pantalla, así que ahí sigue la fila compacta. */
+@media (min-width: 360px) and (max-width: 959px) {
+  /* La foto primero, como cualquier buscador de alojamiento (pedido del dueño, 4/12/2026: «¿está
+     bien que sea tan denso todo?»). En la fila compacta la foto medía 100 px al lado de siete
+     renglones, con caja, divisor y pie de dos renglones: mucho marco por aviso. Acá la foto lleva
+     el ancho, el texto va debajo sin caja y el aire entre avisos lo pone la grilla. */
+  .property-card--photo-first {
+    display: flex;
+    flex-direction: column;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+  }
+  .property-card--photo-first .property-card__photo {
+    flex: none;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 4 / 3;
+    border-radius: 16px;
+  }
+  .property-card--photo-first .property-card__main {
+    margin-top: 12px;
+  }
+  .property-card--photo-first .property-card__photo-action {
+    top: 8px;
+    right: 8px;
+  }
+  /* Dónde y qué antes que cuánto: el lugar y el título abren, el precio los sigue. */
+  .property-card--photo-first .property-card__place {
+    order: -2;
+  }
+  .property-card--photo-first .property-card__title {
+    order: -1;
+    margin-top: 0;
+    font-size: 1rem;
+  }
+  .property-card--photo-first .property-card__notes {
+    margin-top: 8px;
+  }
+  .property-card--photo-first .property-card__rail {
+    margin-top: 4px;
+  }
+  /* El pie sin divisor ni sangría negativa: la tarjeta ya no tiene caja que cruzar. */
+  .property-card--photo-first .property-card__foot {
+    margin-inline: 0;
+    padding: 0;
+    border-top: 0;
+  }
+}
 @media (min-width: 960px) {
   .property-card {
     transition: border-color 150ms ease-out;
@@ -488,12 +595,17 @@ const imageAttrs = computed(() => ({
     border-color: rgba(var(--v-theme-primary), 0.45);
   }
   .property-card__zoom {
-    top: 10px;
-    left: 10px;
-    padding: 5px 10px;
+    top: 8px;
+    left: 8px;
+    gap: 8px;
+    padding: 4px 8px;
   }
   .property-card__zoom-label {
     display: inline;
+  }
+  .property-card__photo-action {
+    top: 8px;
+    right: 8px;
   }
   .property-card__price {
     font-size: 1.5rem;
@@ -512,6 +624,8 @@ const imageAttrs = computed(() => ({
     justify-content: space-between;
     gap: 12px;
     min-height: 44px;
+    /* En dos renglones el texto llegaba al filo del pie; en uno manda el alto de 44. */
+    padding-block: 8px;
     color: rgb(var(--v-theme-link));
     font-size: 0.875rem;
     font-weight: 700;
@@ -545,11 +659,15 @@ const imageAttrs = computed(() => ({
   .property-card--tile .property-card__foot {
     flex-wrap: wrap;
     margin-inline: -16px;
-    padding: 6px 8px 2px 16px;
+    padding: 8px 8px 4px 16px;
   }
-  /* Con el riel de anuncios una tarjeta mide 222 px: los botones bajan antes de cortar el texto. */
+  /* Los botones bajan a su propio renglón antes de partir la fuente en cuatro: a 294 px (dos
+     columnas con el riel de anuncios) le quedaban 129 y «Facebook Marketplace · visto 3/12» se
+     partía en tres más el anunciante. Desde unos 340 px de tarjeta van al lado. El relleno de abajo
+     cuida el caso en que el texto queda más alto que los botones: si no, tocaba el borde. */
   .property-card--tile .property-card__source {
-    flex: 1 1 120px;
+    flex: 1 1 160px;
+    padding-block-end: 4px;
   }
   .property-card--tile .property-card__actions {
     margin-inline-start: auto;

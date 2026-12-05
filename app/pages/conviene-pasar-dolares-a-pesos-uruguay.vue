@@ -13,8 +13,10 @@
     </div>
 
     <header class="carry-head">
-      <h1 class="carry-title">¿Te conviene pasar tus dólares a pesos para que rindan?</h1>
-      <p class="carry-lead">
+      <h1 class="carry-title cu-page-title">
+        ¿Te conviene pasar tus dólares a pesos para que rindan?
+      </h1>
+      <p class="carry-lead cu-lead">
         Calculá cuánto ganás —o perdés— dejando la plata en Prex Inversión Violeta o en Mercado
         Pago, contando lo que cuesta cambiar dos veces: vendés los dólares al precio de compra y los
         recomprás al de venta.
@@ -186,7 +188,9 @@
       <aside v-else class="verdict on-dark" aria-live="polite">
         <p class="verdict-line">
           Con el dólar {{ move === 0 ? 'igual que hoy' : moveLabel(move) }}, volvés con
-          <strong ref="verdictFigure" class="verdict-figure">{{ usdFmt(r.usdEnd) }}</strong>
+          <strong ref="verdictFigure" class="verdict-figure cu-section-title">{{
+            usdFmt(r.usdEnd)
+          }}</strong>
         </p>
         <p class="verdict-gain" :class="r.gainUsd >= 0 ? 'is-up' : 'is-down'">
           {{ signed(r.gainUsd, usdFmt) }}
@@ -289,7 +293,7 @@
 
     <!-- Los dos lado a lado -->
     <section class="compare mb-8" aria-labelledby="compare-h">
-      <h2 id="compare-h" class="section-title">Los dos lado a lado</h2>
+      <h2 id="compare-h" class="section-title cu-section-title">Los dos lado a lado</h2>
       <p class="section-lead">
         Mismos dólares, mismo plazo, mismo cambio en {{ venue.name }} y el dólar
         {{ move === 0 ? 'quieto' : moveLabel(move) }}. Lo único que cambia es el rendimiento que
@@ -328,7 +332,7 @@
 
     <!-- Cómo leerlo -->
     <section class="explain mb-8" aria-labelledby="explain-h">
-      <h2 id="explain-h" class="section-title">Cómo se hace la cuenta</h2>
+      <h2 id="explain-h" class="section-title cu-section-title">Cómo se hace la cuenta</h2>
       <div class="explain-cols">
         <div>
           <h3 class="explain-h3">El spread es un peaje fijo</h3>
@@ -369,7 +373,7 @@
 
     <!-- Preguntas -->
     <section class="faq mb-4" aria-labelledby="faq-h">
-      <h2 id="faq-h" class="section-title">Preguntas frecuentes</h2>
+      <h2 id="faq-h" class="section-title cu-section-title">Preguntas frecuentes</h2>
       <VExpansionPanels variant="accordion" flat class="faq-panels">
         <VExpansionPanel v-for="f in faqs" :key="f.q">
           <VExpansionPanelTitle>{{ f.q }}</VExpansionPanelTitle>
@@ -741,19 +745,11 @@ useHead(() => ({
 }
 
 .carry-title {
-  font-size: clamp(1.55rem, 4.4vw, 2.5rem);
-  font-weight: 800;
-  line-height: 1.1;
-  letter-spacing: -0.02em;
-  text-wrap: balance;
   max-width: 28ch;
   margin: 0 0 8px;
 }
 
 .carry-lead {
-  font-size: 1.075rem;
-  line-height: 1.65;
-  max-width: 72ch;
   margin: 0;
   color: rgba(var(--v-theme-on-surface), 0.76);
 }
@@ -1016,9 +1012,6 @@ useHead(() => ({
 
 .verdict-figure {
   display: block;
-  font-size: clamp(1.35rem, 3vw, 1.75rem);
-  font-weight: 700;
-  line-height: 1.2;
   margin-top: 4px;
 }
 
@@ -1057,6 +1050,7 @@ useHead(() => ({
 }
 
 .verdict-ledger > div {
+  /* on-dark */
   display: flex;
   justify-content: space-between;
   gap: 16px;
@@ -1133,9 +1127,6 @@ useHead(() => ({
 
 /* ── Secciones ── */
 .section-title {
-  font-size: clamp(1.35rem, 3vw, 1.75rem);
-  font-weight: 700;
-  line-height: 1.2;
   letter-spacing: -0.01em;
   margin: 0 0 8px;
 }

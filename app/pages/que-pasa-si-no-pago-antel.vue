@@ -467,14 +467,6 @@ useHead(() => ({
 .table-wrap {
   overflow-x: auto;
 }
-.cu-link {
-  color: rgb(var(--v-theme-link));
-  font-weight: 600;
-  text-decoration: none;
-}
-.cu-link:hover {
-  text-decoration: var(--cu-link-hover, underline);
-}
 /* La primera columna (servicio, documento) es el título de la fila: en el teléfono encabeza la
    tarjeta, y en la tabla ancha no se aplasta. Era un `style` en línea de 220 px, que le ganaba a la
    regla de las tarjetas y cortaba la celda a 360 px; a 640 px la tabla de las escaleras se deslizaba

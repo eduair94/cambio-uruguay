@@ -22,7 +22,10 @@
 
           <VRow>
             <VCol v-for="family in families" :key="family.slug" cols="12" sm="6">
-              <NuxtLink :to="localePath(`/comparativas/${family.slug}`)" class="family-tile">
+              <NuxtLink
+                :to="localePath(`/comparativas/${family.slug}`)"
+                class="family-tile cu-panel"
+              >
                 <div class="d-flex align-center ga-2 mb-2">
                   <VIcon size="small" color="primary">{{ family.icon }}</VIcon>
                   <span class="family-title">{{ capitalize(family.label) }}</span>
@@ -167,9 +170,6 @@ useHead({
   display: block;
   height: 100%;
   padding: 16px 18px;
-  border-radius: 12px;
-  border: 1px solid rgba(var(--v-theme-on-surface), 0.08);
-  background: rgba(var(--v-theme-on-surface), 0.03);
   text-decoration: none;
   color: inherit;
   transition: border-color 0.15s ease;

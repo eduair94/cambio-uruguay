@@ -11,7 +11,7 @@
       />
       {{ block.title }}
     </h3>
-    <ol class="links-list" data-link-area="assistant_sources">
+    <ol class="links-list cu-list-reset" data-link-area="assistant_sources">
       <li v-for="(item, i) in block.items" :key="item.url">
         <a :href="item.url" target="_blank" rel="noopener" class="link">
           <span class="n" aria-hidden="true">{{ i + 1 }}</span>
@@ -68,9 +68,6 @@ function meta(item: LinkItem): string {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
   gap: 8px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
 }
 .link {
   display: flex;

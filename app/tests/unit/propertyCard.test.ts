@@ -89,6 +89,28 @@ describe('la tarjeta común de inmuebles', () => {
     expect(read(cards[2]!)).toContain("t('notAppraisal')")
   })
 
+  it('con color en la tarjeta de alquiler sólo va lo que ningún portal puede escribir', () => {
+    const rental = read(cards[0]!)
+    const marks = rental.slice(rental.indexOf('const marks = computed'))
+    const notes = rental.slice(
+      rental.indexOf('const featureNotes = computed'),
+      rental.indexOf('const marks = computed')
+    )
+    // Baja de precio y diferencia entre portales, más la advertencia del alquiler de invierno.
+    expect([...marks.matchAll(/id: '(\w+)'/g)].map(match => match[1])).toEqual([
+      'drop',
+      'gap',
+      'winter',
+    ])
+    // En cuántos portales y desde cuándo: texto suave en el renglón de características.
+    expect([...notes.matchAll(/id: '(\w+)'/g)].map(match => match[1])).toEqual([
+      'portals',
+      'listed',
+    ])
+    expect(rental).toContain(':feature-notes="featureNotes"')
+    expect(read('components/property/Card.vue')).toContain('v-for="(item, index) in featureLine"')
+  })
+
   it('la comparación del barrio que salió de las tarjetas está en las dos fichas', () => {
     for (const file of ['pages/alquileres/[key].vue', 'pages/venta-viviendas-uruguay/[key].vue'])
       expect(read(file), file).toContain('<RentalsZoneBars')

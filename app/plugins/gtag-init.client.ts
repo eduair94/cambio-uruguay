@@ -23,14 +23,19 @@ export default defineNuxtPlugin(nuxtApp => {
 
   // A browser driven by a program is not a visit (utils/automatedClient.ts): GA never starts for
   // it, on any route. A test that needs to see the hits opts in through localStorage.
+  // …and neither is one of our own browsers, marked once with `cu_internal` (same file).
   let measureAutomation = false
+  let internal = false
   try {
-    measureAutomation = window.localStorage?.getItem(MEASURE_AUTOMATION_KEY) === '1'
+    // With the site's data blocked, merely reading `window.localStorage` throws a SecurityError,
+    // so the getter stays inside the try. Outside it, that throw aborted Nuxt's whole startup:
+    // this plugin is sequential (Sentry CAMBIO-URUGUAY-BACKEND-17, 2026-12-04).
+    const storage = window.localStorage
+    measureAutomation = storage?.getItem(MEASURE_AUTOMATION_KEY) === '1'
+    internal = isMarkedInternal(storage)
   } catch {
     // No storage: an automated browser stays unmeasured, which is the safe default.
   }
-  // …and neither is one of our own browsers, marked once with `cu_internal` (same file).
-  const internal = isMarkedInternal(window.localStorage)
   if (isAutomatedClient(window.navigator, measureAutomation, internal)) return
 
   const { initialize } = useGtag()

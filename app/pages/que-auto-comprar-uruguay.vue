@@ -222,7 +222,7 @@
                         {{ result.fuel === 'electrico' ? 'Carga' : 'Combustible' }}
                         <span class="text-medium-emphasis"> ({{ consumptionText(result) }}) </span>
                       </th>
-                      <td>{{ formatUyu(result.costs.fuelUyu / 12) }}</td>
+                      <td class="cu-num">{{ formatUyu(result.costs.fuelUyu / 12) }}</td>
                     </tr>
                     <tr>
                       <th scope="row">
@@ -231,22 +231,22 @@
                           ({{ formatUyu(result.costs.patenteUyu) }} al año, estimada)
                         </span>
                       </th>
-                      <td>{{ formatUyu(result.costs.patenteUyu / 12) }}</td>
+                      <td class="cu-num">{{ formatUyu(result.costs.patenteUyu / 12) }}</td>
                     </tr>
                     <tr>
                       <th scope="row">Seguro obligatorio (SOA promedio)</th>
-                      <td>{{ formatUyu(result.costs.soaUyu / 12) }}</td>
+                      <td class="cu-num">{{ formatUyu(result.costs.soaUyu / 12) }}</td>
                     </tr>
                     <tr>
                       <th scope="row">Mantenimiento</th>
-                      <td>{{ formatUyu(result.costs.maintenanceUyu / 12) }}</td>
+                      <td class="cu-num">{{ formatUyu(result.costs.maintenanceUyu / 12) }}</td>
                     </tr>
                     <tr class="advisor-costs__extra">
                       <th scope="row">
                         Además, lo que pierde de valor
                         <span class="text-medium-emphasis">({{ depreciationText(result) }})</span>
                       </th>
-                      <td>
+                      <td class="cu-num">
                         {{
                           result.costs.depreciationKnown
                             ? formatUyu(result.costs.depreciationUyu / 12)
@@ -256,7 +256,7 @@
                     </tr>
                     <tr v-if="result.costs.depreciationKnown">
                       <th scope="row">Contando lo que pierde de valor</th>
-                      <td>
+                      <td class="cu-num">
                         <strong>{{ formatUyu(result.costs.annualUyu / 12) }}</strong>
                       </td>
                     </tr>
@@ -278,7 +278,7 @@
                     <tbody>
                       <tr v-for="part in result.parts.parts" :key="part.key">
                         <th scope="row">{{ CAR_PART_LABELS[part.key] }}</th>
-                        <td>{{ formatUyu(part.median) }}</td>
+                        <td class="cu-num">{{ formatUyu(part.median) }}</td>
                       </tr>
                     </tbody>
                   </VTable>
@@ -853,11 +853,6 @@ useHead({
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-}
-.advisor-costs td {
-  text-align: right;
-  white-space: nowrap;
-  font-variant-numeric: tabular-nums;
 }
 .advisor-costs__extra th,
 .advisor-costs__extra td {

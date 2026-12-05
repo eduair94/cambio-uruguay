@@ -47,7 +47,7 @@ export function numericValue(title: string, unit: EquiparUnit): number | null {
 export function matchesCategory(category: EquiparCategory, title: string, context = ""): boolean {
   const haystack = norm(`${title} ${context}`);
   const normalisedTitle = norm(title);
-  if (NOT_A_PRODUCT.test(haystack)) return false;
+  if (!category.skipSharedVeto && NOT_A_PRODUCT.test(haystack)) return false;
   if (!category.include.test(normalisedTitle)) return false;
   if (category.titleExclude?.test(normalisedTitle)) return false;
   if (category.exclude?.test(haystack)) return false;
@@ -105,6 +105,12 @@ export function specsFor(registry: readonly EquiparCategory[]): CategorySpec[] {
     fbQueries: category.fbQueries,
     fbPriceBands: category.fbPriceBands,
     usedOk: category.usedOk,
+    ...(category.fromCategoryInclude
+      ? {
+          acceptFromCategory: (title: string) =>
+            matchesCategory({ ...category, include: category.fromCategoryInclude! }, title),
+        }
+      : {}),
   }));
 }
 

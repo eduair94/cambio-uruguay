@@ -99,6 +99,7 @@ export const SPANISH_ONLY_ROUTES: readonly RegExp[] = Object.freeze([
   /^\/autos-usados-uruguay\/hasta-[^/]+-dolares$/,
   /^\/(?:bicicletas-electricas|monopatines-electricos)-uruguay\/[^/]+$/,
   /^\/opinion(?:es)?-alquileres$/,
+  /^\/opinion-detallada$/,
 ])
 
 /** Whether `path` (Spanish, without locale prefix) has a page in Spanish only. */

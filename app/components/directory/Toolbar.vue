@@ -1,5 +1,5 @@
 <template>
-  <div class="car-toolbar" data-testid="car-toolbar">
+  <div class="car-toolbar" :class="{ 'car-toolbar--phone': phoneOnly }" data-testid="car-toolbar">
     <VBtn
       class="car-toolbar__filters"
       color="primary"
@@ -11,7 +11,8 @@
       data-testid="car-filters-trigger"
       @click="emit('open')"
     >
-      Filtros<span v-if="activeCount" class="car-toolbar__count">({{ activeCount }})</span>
+      {{ filtersLabel
+      }}<span v-if="activeCount" class="car-toolbar__count">({{ activeCount }})</span>
     </VBtn>
     <VMenu>
       <template #activator="{ props: menuProps }">
@@ -42,13 +43,26 @@
 </template>
 
 <script setup lang="ts">
-const props = defineProps<{
-  /** El valor de orden vigente, tal cual viaja en la URL. */
-  sort: string
-  items: ReadonlyArray<{ title: string; value: string; short?: string }>
-  activeCount: number
-  open: boolean
-}>()
+// La barra de Filtros y Orden de todos los directorios en el celular: nació en autos y la usan
+// motos, computadoras, equipar, casas de cambio y armadores. Las clases y los `data-testid` siguen
+// diciendo `car-` porque los miran las pruebas y el CSS de esas páginas. Abre el cajón de
+// `directory/FilterPanel.vue`.
+const props = withDefaults(
+  defineProps<{
+    /** El valor de orden vigente, tal cual viaja en la URL. */
+    sort: string
+    items: ReadonlyArray<{ title: string; value: string; short?: string }>
+    activeCount: number
+    open: boolean
+    /** El rótulo del botón, para las páginas traducidas a mano. */
+    filtersLabel?: string
+    /** Para la página que dibuja la barra siempre (también en el servidor) y en el escritorio tiene
+     *  su fila de filtros. Un `d-md-none` de afuera no alcanza: Vuetify lo pone en una capa y el
+     *  `display: flex` de acá le gana. */
+    phoneOnly?: boolean
+  }>(),
+  { filtersLabel: 'Filtros', phoneOnly: false }
+)
 const emit = defineEmits<{ open: []; 'update:sort': [value: string] }>()
 
 // El menú dice qué orden rige. Un VSelect acá mostraba "Vistos más recientem…" cortado:
@@ -77,6 +91,11 @@ const sortLabel = computed(() => {
      distancia, en vez de que cada pagina se lo ponga con una clase distinta (habia `mt-2`
      en una y `mt-3` en las otras dos) y los chips quedaran pegados al borde. */
   margin-bottom: 12px;
+}
+@media (min-width: 960px) {
+  .car-toolbar--phone {
+    display: none;
+  }
 }
 .car-toolbar :deep(.v-btn) {
   min-height: 44px;

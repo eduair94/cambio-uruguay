@@ -1,26 +1,19 @@
 <template>
-  <VContainer class="rental-guarantee py-6" style="max-width: 960px">
-    <VBreadcrumbs
-      class="px-0 pb-2"
-      :items="[
-        { title: 'Inicio', to: localePath('/') },
-        { title: 'Garantía de alquiler', disabled: true },
-      ]"
-    />
-
-    <h1 class="text-h5 text-md-h4 font-weight-bold mb-3">
-      Garantía de alquiler en Uruguay: cuánto cuesta cada opción
-    </h1>
-
-    <p class="intro text-body-1 mb-4" style="max-width: 68ch">
-      Hay tres garantías del Estado, las privadas y un régimen para alquilar sin ninguna. Las del
-      Estado son las únicas con precio publicado: una comisión mensual del 3 % del alquiler
-      <strong>a cada parte</strong>. Sus topes están en unidades reajustables, así que acá van
-      convertidos a pesos con la UR de hoy.
-    </p>
+  <VContainer class="cu-prose rental-guarantee py-6" style="max-width: 960px">
+    <RentalsFamilyHeader
+      :trail="crumbTrail"
+      title="Garantía de alquiler en Uruguay: cuánto cuesta cada opción"
+    >
+      <p>
+        Hay tres garantías del Estado, las privadas y un régimen para alquilar sin ninguna. Las del
+        Estado son las únicas con precio publicado: una comisión mensual del 3 % del alquiler
+        <strong>a cada parte</strong>. Sus topes están en unidades reajustables, así que acá van
+        convertidos a pesos con la UR de hoy.
+      </p>
+    </RentalsFamilyHeader>
 
     <!-- Los topes en pesos: el número que ningún organismo publica -->
-    <VCard variant="flat" class="benchmark-card pa-5 pa-md-6 mb-6">
+    <VCard variant="flat" class="cu-surface pa-5 pa-md-6 mb-6">
       <div class="d-flex align-center ga-3 mb-1">
         <VIcon icon="mdi-home-percent-outline" color="primary" size="32" />
         <div class="text-subtitle-1 font-weight-bold">Los topes del Estado, en pesos</div>
@@ -176,7 +169,7 @@
       {{ verifiedAt }}. Lo que el emisor no publica queda como un guion: ninguna garantía privada
       publica su precio y acá no hay ninguno estimado.
     </p>
-    <ul class="sources mb-6">
+    <ul class="sources cu-prose mb-6">
       <li v-for="src in RENTAL_GUARANTEE_SOURCES" :key="src.url">
         <a :href="src.url" target="_blank" rel="noopener" class="cu-link">{{ src.label }}</a>
       </li>
@@ -205,6 +198,9 @@
 
 <script setup lang="ts">
 import { computed } from 'vue'
+import RentalsFamilyHeader from '~/components/rentals/FamilyHeader.vue'
+import { useRentalFamilyCrumbs } from '~/composables/useRentalFamilyCrumbs'
+import { rentalCrumbsSchema, type RentalCrumb } from '~/utils/rentalFamily'
 import type { ExchangeRate } from '~/types/api'
 import { currentIndicatorValue, indicatorFromSlug } from '~/utils/indicators'
 import type { FaqItem } from '~/utils/faqAnswers'
@@ -292,6 +288,9 @@ defineOgImageComponent('Cambio', {
   tag: 'Alquileres',
 })
 
+const crumbTrail: RentalCrumb[] = [{ title: 'Garantía de alquiler' }]
+const crumbs = useRentalFamilyCrumbs(crumbTrail)
+
 useSeoMeta({
   title: () => `${title} | Cambio Uruguay`,
   description,
@@ -319,23 +318,7 @@ useHead(() => ({
       innerHTML: JSON.stringify({
         '@context': 'https://schema.org',
         '@graph': [
-          {
-            '@type': 'BreadcrumbList',
-            itemListElement: [
-              {
-                '@type': 'ListItem',
-                position: 1,
-                name: 'Inicio',
-                item: 'https://cambio-uruguay.com/',
-              },
-              {
-                '@type': 'ListItem',
-                position: 2,
-                name: 'Garantía de alquiler',
-                item: canonicalUrl,
-              },
-            ],
-          },
+          rentalCrumbsSchema(crumbs.value, canonicalUrl),
           {
             '@type': 'Article',
             headline: title,
@@ -367,19 +350,8 @@ useHead(() => ({
 <style scoped>
 /* Las tablas no se deslizan de costado: la de opciones llevaba anchos mínimos por celda (190, 220 y
    160 px) que la hacían medir 754 px y deslizarse entre 600 y 960 px (30/11/2026). */
-.intro {
-  margin-top: 0;
-}
 .callout-body {
   margin-top: 4px;
-}
-.cu-link {
-  color: rgb(var(--v-theme-link));
-  font-weight: 600;
-  text-decoration: none;
-}
-.cu-link:hover {
-  text-decoration: var(--cu-link-hover, underline);
 }
 .sources {
   padding-left: 1.1rem;
@@ -395,11 +367,6 @@ useHead(() => ({
 .req-list li {
   font-size: 0.9rem;
   margin-bottom: 4px;
-}
-.benchmark-card {
-  border: 1px solid rgba(var(--v-border-color), 0.14);
-  border-radius: 12px;
-  background: rgba(var(--v-theme-surface), 1);
 }
 .benchmark {
   border: 1px solid rgba(var(--v-border-color), 0.12);

@@ -198,6 +198,16 @@ describe('a converter tap stays cheap', () => {
     expect(toggle.getText(source)).toContain('setTimeout(saveFormData, 0)')
   })
 
+  it('the direction swap lifts the live suspension only after its writes', () => {
+    // Queued before them, the nextTick callback ran ahead of the flush and the live watcher took
+    // the flip for a typed amount: a side without a quote zeroed the reader's figure (3/12/2026).
+    const text = declaration('toggleDirection').getText(source)
+    const lifted = text.indexOf('nextTick(')
+    expect(lifted).toBeGreaterThan(-1)
+    expect(lifted).toBeGreaterThan(text.lastIndexOf('isForward.value ='))
+    expect(lifted).toBeGreaterThan(text.lastIndexOf('amountInput.value ='))
+  })
+
   it('the page builds no Intl.NumberFormat of its own', () => {
     let built = 0
     walk(source, node => {

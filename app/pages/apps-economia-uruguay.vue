@@ -34,7 +34,7 @@
     </VCard>
 
     <!-- Filters -->
-    <VCard variant="flat" class="apps-filters pa-4 mb-6">
+    <VCard variant="flat" class="cu-panel pa-4 mb-6">
       <VRow align="center" dense>
         <VCol cols="12" md="6">
           <VTextField
@@ -86,7 +86,7 @@
         </h2>
         <VRow>
           <VCol v-for="app in group.items" :key="app.id" cols="12" sm="6" lg="4">
-            <VCard class="app-card pa-4 h-100 d-flex flex-column" variant="flat">
+            <VCard class="app-card cu-panel pa-4 h-100 d-flex flex-column" variant="flat">
               <div class="d-flex align-start justify-space-between ga-2 mb-1">
                 <span class="text-subtitle-1 font-weight-bold">{{ app.name }}</span>
                 <div class="d-flex flex-column align-end ga-1 flex-shrink-0">
@@ -162,10 +162,15 @@
       </section>
     </template>
 
-    <VAlert v-else type="info" variant="tonal" class="my-8">
-      No encontramos apps que coincidan con tu búsqueda. Probá con otro término o limpiá los
-      filtros.
-    </VAlert>
+    <EmptyResults
+      v-else
+      title="Ninguna app coincide con tu búsqueda"
+      clearable
+      class="my-8"
+      @clear="clearFilters"
+    >
+      Probá con otro término, más general.
+    </EmptyResults>
 
     <!-- Disclaimer -->
     <VAlert
@@ -185,7 +190,12 @@
     <!-- Cross-links -->
     <VRow class="my-6">
       <VCol cols="12" md="4">
-        <VCard :to="localePath('/herramientas')" class="cross-link pa-4 h-100" hover variant="flat">
+        <VCard
+          :to="localePath('/herramientas')"
+          class="cross-link cu-panel pa-4 h-100"
+          hover
+          variant="flat"
+        >
           <VIcon color="primary" class="mb-2">mdi-tools</VIcon>
           <h3 class="text-subtitle-1 font-weight-bold mb-1">Herramientas y calculadoras</h3>
           <p class="text-body-2 text-grey-lighten-1 mb-0">
@@ -196,7 +206,7 @@
       <VCol cols="12" md="4">
         <VCard
           :to="localePath('/salud-financiera')"
-          class="cross-link pa-4 h-100"
+          class="cross-link cu-panel pa-4 h-100"
           hover
           variant="flat"
         >
@@ -210,7 +220,7 @@
       <VCol cols="12" md="4">
         <VCard
           :to="localePath('/desarrolladores')"
-          class="cross-link pa-4 h-100"
+          class="cross-link cu-panel pa-4 h-100"
           hover
           variant="flat"
         >
@@ -375,20 +385,6 @@ useHead(() => ({
 .apps-intro {
   max-width: 780px;
   line-height: 1.6;
-}
-
-.apps-filters,
-.app-card,
-.cross-link {
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 12px;
-}
-.v-theme--light .apps-filters,
-.v-theme--light .app-card,
-.v-theme--light .cross-link {
-  background: rgba(0, 0, 0, 0.02);
-  border-color: rgba(0, 0, 0, 0.08);
 }
 
 .app-card {

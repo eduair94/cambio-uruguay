@@ -117,7 +117,7 @@
                       :href="line.source.url"
                       target="_blank"
                       rel="noopener noreferrer"
-                      class="category-link"
+                      class="category-link cu-link"
                     >
                       {{ line.source.label }}
                     </a>
@@ -147,7 +147,7 @@
                 :href="benefit.url"
                 target="_blank"
                 rel="noopener noreferrer"
-                class="text-caption category-link"
+                class="text-caption category-link cu-link"
               >
                 {{ benefit.norm }}
               </a>
@@ -207,7 +207,7 @@
                 :href="proc.url"
                 target="_blank"
                 rel="noopener noreferrer"
-                class="text-caption category-link"
+                class="text-caption category-link cu-link"
               >
                 Sitio del organismo
               </a>
@@ -223,7 +223,7 @@
           </section>
 
           <!-- Calculadora, precargada con esta categoría -->
-          <VCard class="cta-calc my-8 pa-6" variant="flat">
+          <VCard class="cu-callout my-8 pa-6" variant="flat">
             <h2 class="text-h6 font-weight-bold mb-2">Calculá tu envío</h2>
             <p class="text-body-2 text-grey-lighten-1 mb-4 cta-text">
               La calculadora aplica el tratamiento de esta categoría y compara los dos regímenes
@@ -254,7 +254,7 @@
               <VIcon start size="small" color="primary">mdi-link-variant</VIcon>
               Fuentes
             </h2>
-            <ul class="sources-list">
+            <ul class="sources-list cu-sources-stack cu-links">
               <li v-for="(source, i) in category.sources" :key="i">
                 <a :href="source.url" target="_blank" rel="noopener noreferrer">{{
                   source.label
@@ -561,27 +561,14 @@ useHead({
 }
 
 .pitfall-list,
-.consideration-list,
-.sources-list {
+.consideration-list {
   padding-left: 1.1rem;
   line-height: 1.7;
   margin: 0;
 }
 
 .sources-list {
-  list-style: none;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  font-size: 0.85rem;
-}
-
-.sources-list a,
-.category-link {
-  color: rgb(var(--v-theme-link));
-  text-decoration: none;
-  font-weight: 600;
+  line-height: 1.7;
 }
 
 .sources-list a:hover,
@@ -592,12 +579,6 @@ useHead({
 .source-note {
   color: rgba(var(--v-theme-on-surface), 0.6);
   font-weight: 400;
-}
-
-.cta-calc {
-  background: rgba(33, 150, 243, 0.1);
-  border: 1px solid rgba(33, 150, 243, 0.28);
-  border-radius: 12px;
 }
 
 /* El título de la pregunta se apretaba en varias líneas (line-height de Vuetify). */

@@ -10,7 +10,7 @@
     </template>
 
     <!-- Dos ensayos del mismo año: el aviso no dice cuál versión es, así que van los dos. -->
-    <ul v-if="safety.current.length > 1" class="car-safety__versions">
+    <ul v-if="safety.current.length > 1" class="car-safety__versions cu-list-reset">
       <li v-for="test in safety.current" :key="test.url">
         <span class="car-safety__version">{{ versionLabel(test) }}</span>
         <CarsSafetyRating :test="test" compact />
@@ -68,9 +68,6 @@ const olderLead = (test: PublicCarSafetyTest) => {
 .car-safety__versions {
   display: grid;
   gap: 8px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
 }
 .car-safety__versions li {
   display: grid;

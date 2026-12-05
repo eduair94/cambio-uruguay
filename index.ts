@@ -2928,13 +2928,17 @@ const main = async () => {
    *     tags:
    *       - Indicators
    *     summary: Salario real de Uruguay (INE, base julio 2008 = 100)
-   *     description: Índice de salario real general, privado y público, variación interanual, variación nominal e inflación implícita de los mismos doce meses, máximo histórico, promedio contra 2019, serie mensual desde 2015 y promedios anuales desde 2009. Leído de las planillas del INE por el job `currency-salario-real`. `null` si todavía no hay foto guardada.
+   *     description: Índice de salario real general, privado y público, variación interanual, variación nominal e IPC oficial de los mismos doce meses, máximo histórico, promedio contra 2019, serie mensual desde 2015 y promedios anuales desde 2009. Leído de las planillas del INE por el job `currency-salario-real`. `null` si todavía no hay foto guardada.
    *     responses:
    *       200:
    *         description: La foto calculada o null
    */
   server.getJson("salario-real", async (): Promise<any> => {
-    return await redisCache.getOrSet("salario-real", async () => (await loadSalarioReal()) ?? null, 1800);
+    return await redisCache.getOrSet("salario-real:ipc-oficial", async () => {
+      const snapshot = await loadSalarioReal();
+      // No volver a servir la foto anterior, que mezclaba IMSN e ISR.
+      return Number.isFinite(snapshot?.ipcYoy) ? snapshot : null;
+    }, 1800);
   });
 
   /**

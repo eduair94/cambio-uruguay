@@ -271,9 +271,12 @@ const faq = [
 
 <style scoped>
 .preview-stage {
-  background: repeating-conic-gradient(rgba(255, 255, 255, 0.04) 0% 25%, transparent 0% 50%) 50% /
-    22px 22px;
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: repeating-conic-gradient(
+      rgba(var(--v-theme-on-surface), 0.04) 0% 25%,
+      transparent 0% 50%
+    )
+    50% / 22px 22px;
+  border: 1px solid var(--cu-panel-stroke);
 }
 
 .preview-frame {

@@ -89,7 +89,7 @@
           </article>
 
           <!-- Related amounts -->
-          <VCard v-if="related.length" variant="flat" class="related-box pa-5 mb-5">
+          <VCard v-if="related.length" variant="flat" class="related-box cu-panel pa-5 mb-5">
             <h2 class="text-subtitle-1 font-weight-bold mb-3">Otros montos</h2>
             <div class="d-flex flex-wrap ga-2">
               <VChip
@@ -107,7 +107,7 @@
           </VCard>
 
           <!-- CTA -->
-          <VCard class="cta-convert pa-6 text-center" variant="flat">
+          <VCard class="cu-callout pa-6 text-center" variant="flat">
             <h2 class="text-h6 font-weight-bold mb-2 text-white">Compará antes de operar</h2>
             <p class="text-body-2 text-grey-lighten-1 mb-4">
               Mirá la cotización por casa de cambio o convertí cualquier monto con el conversor en
@@ -310,19 +310,9 @@ useHead({
   background: linear-gradient(135deg, #16c784 0%, #2f81f7 100%);
 }
 .convert-table :deep(td) {
-  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  border-bottom: 1px solid rgba(var(--v-border-color), 0.06);
 }
 .convert-prose {
   line-height: 1.8;
-}
-.related-box {
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 12px;
-}
-.cta-convert {
-  background: rgba(33, 150, 243, 0.1);
-  border: 1px solid rgba(33, 150, 243, 0.28);
-  border-radius: 12px;
 }
 </style>

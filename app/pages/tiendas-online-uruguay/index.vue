@@ -77,7 +77,7 @@ FORM: Read mode. Filters are client state only; the table itself is server-rende
           <NuxtLink
             v-if="store.hasProfile"
             :to="localePath(`/tiendas-online-uruguay/${store.key}`)"
-            class="tiendas-link"
+            class="tiendas-link cu-link"
           >
             {{ store.name }}
           </NuxtLink>
@@ -355,11 +355,6 @@ useHead(() => ({
 }
 .tiendas-table {
   margin-top: 16px;
-}
-.tiendas-link {
-  color: rgb(var(--v-theme-link));
-  font-weight: 600;
-  text-decoration: none;
 }
 .tiendas-link:hover {
   text-decoration: var(--cu-link-hover, underline);

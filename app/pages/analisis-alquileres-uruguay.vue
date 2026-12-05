@@ -7,13 +7,9 @@ FORM: Market explorer and estimation worksheet (surface seed ab18f049, structure
 not decorative charts. On phones the chart rows recompose and the form stays in document flow.
 -->
 <template>
-  <VContainer class="rental-analysis">
-    <VBreadcrumbs :items="breadcrumbs" density="compact" class="px-0 py-1" />
-    <header class="rental-analysis__header">
-      <div>
-        <h1>{{ t('title') }}</h1>
-        <p class="rental-analysis__lead">{{ t('intro') }}</p>
-      </div>
+  <VContainer class="cu-prose rental-analysis">
+    <RentalsFamilyHeader :trail="crumbTrail" :title="t('title')">
+      <p>{{ t('intro') }}</p>
       <div class="rental-analysis__actions">
         <VBtn
           href="#mapa-alquileres"
@@ -27,7 +23,7 @@ not decorative charts. On phones the chart rows recompose and the form stays in 
           {{ t('estimate') }}
         </VBtn>
       </div>
-    </header>
+    </RentalsFamilyHeader>
     <!-- Sólo saltos dentro de esta página: el directorio está en la barra "En esta sección". -->
     <nav class="rental-analysis__links" :aria-label="t('breadcrumb')">
       <a href="#mapa-alquileres" @click.prevent="openMap">{{ t('mapLayers') }}</a>
@@ -114,28 +110,30 @@ not decorative charts. On phones the chart rows recompose and the form stays in 
             <div>
               <dt>{{ t('rentMedian') }}</dt>
               <dd>{{ money(data.summary.rent?.median) }}</dd>
-              <p v-if="data.summary.rent">
+              <dd v-if="data.summary.rent" class="rental-analysis__measure-note">
                 {{
                   t('middle', {
                     low: money(data.summary.rent.p25),
                     high: money(data.summary.rent.p75),
                   })
                 }}
-              </p>
+              </dd>
             </div>
             <div>
               <dt>{{ t('monthlyMedian') }}</dt>
               <dd>{{ money(data.summary.monthly?.median) }}</dd>
-              <p>
+              <dd class="rental-analysis__measure-note">
                 {{
                   expensesLabel(data.summary.expensesKnownCount, data.summary.expensesCoveragePct)
                 }}
-              </p>
+              </dd>
             </div>
             <div>
               <dt>{{ t('perM2') }}</dt>
               <dd>{{ money(data.summary.perM2.built?.median) }}</dd>
-              <p>{{ t('areaCount', { n: integer(data.summary.perM2.built?.count ?? 0) }) }}</p>
+              <dd class="rental-analysis__measure-note">
+                {{ t('areaCount', { n: integer(data.summary.perM2.built?.count ?? 0) }) }}
+              </dd>
             </div>
           </dl>
 
@@ -244,7 +242,7 @@ not decorative charts. On phones the chart rows recompose and the form stays in 
               <h3 id="bedroom-title">{{ t('bedroomTitle') }}</h3>
               <p>{{ t('bedroomHint') }}</p>
               <VTable class="rental-analysis__bedrooms cu-mobile-cards">
-                <caption class="sr-only">
+                <caption class="d-sr-only">
                   {{
                     t('bedroomTitle')
                   }}
@@ -445,6 +443,9 @@ import { withQuery } from 'ufo'
 import { rentalAnalysisMessages } from '~/utils/rentalAnalysisMessages'
 import { normalizeRentalAnalysisQuery, type RentalAnalysisResponse } from '~/utils/rentalAnalysis'
 import { rentalAnalysisIncome } from '~/utils/rentalAnalysisComparison'
+import RentalsFamilyHeader from '~/components/rentals/FamilyHeader.vue'
+import { useRentalFamilyCrumbs } from '~/composables/useRentalFamilyCrumbs'
+import { rentalCrumbsSchema, type RentalCrumb } from '~/utils/rentalFamily'
 
 const { t, locale } = useI18n({ useScope: 'local', messages: rentalAnalysisMessages })
 const localePath = useLocalePath()
@@ -690,10 +691,8 @@ const directoryLink = computed(() =>
     },
   })
 )
-const breadcrumbs = computed(() => [
-  { title: 'Cambio Uruguay', to: localePath('/') },
-  { title: t('breadcrumb'), disabled: true },
-])
+const crumbTrail = computed<RentalCrumb[]>(() => [{ title: t('breadcrumb') }])
+const crumbs = useRentalFamilyCrumbs(crumbTrail)
 const canonical = computed(
   () => `https://cambio-uruguay.com${localePath('/analisis-alquileres-uruguay')}`
 )
@@ -735,17 +734,8 @@ useHead(() => ({
             breadcrumb: { '@id': `${canonical.value}#breadcrumbs` },
           },
           {
-            '@type': 'BreadcrumbList',
+            ...rentalCrumbsSchema(crumbs.value, canonical.value),
             '@id': `${canonical.value}#breadcrumbs`,
-            itemListElement: [
-              {
-                '@type': 'ListItem',
-                position: 1,
-                name: 'Cambio Uruguay',
-                item: `https://cambio-uruguay.com${localePath('/')}`,
-              },
-              { '@type': 'ListItem', position: 2, name: t('breadcrumb'), item: canonical.value },
-            ],
           },
         ],
       }).replace(/</g, '\\u003c'),
@@ -759,7 +749,6 @@ useHead(() => ({
   max-width: 1200px;
   padding-bottom: 56px;
 }
-.rental-analysis h1,
 .rental-analysis h2,
 .rental-analysis h3,
 .rental-analysis p,
@@ -767,13 +756,6 @@ useHead(() => ({
 .rental-analysis dd,
 .rental-analysis ul {
   margin: 0;
-}
-.rental-analysis h1 {
-  font-size: clamp(1.7rem, 3.6vw, 2.5rem);
-  line-height: 1.18;
-  font-weight: 800;
-  letter-spacing: -0.02em;
-  text-wrap: balance;
 }
 .rental-analysis h2 {
   font-size: clamp(1.4rem, 2.5vw, 1.8rem);
@@ -792,28 +774,14 @@ useHead(() => ({
 .rental-analysis a:not(.v-btn) {
   color: rgb(var(--v-theme-link));
 }
-.rental-analysis__header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 32px;
-  margin-top: 20px;
-}
-.rental-analysis__header > div {
-  max-width: 770px;
-}
 .rental-analysis__actions {
   display: flex;
-  flex-direction: column;
+  flex-wrap: wrap;
   gap: 12px;
-  flex-shrink: 0;
+  margin-top: 8px;
 }
 #mapa-alquileres {
   scroll-margin-top: 100px;
-}
-.rental-analysis__lead {
-  margin-top: 16px !important;
-  font-size: 1.05rem;
 }
 .rental-analysis__links {
   display: flex;
@@ -890,9 +858,10 @@ useHead(() => ({
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
-.rental-analysis__measures p {
+.rental-analysis__measures .rental-analysis__measure-note {
   margin-top: 8px;
   font-size: 0.8rem;
+  font-weight: 400;
 }
 .rental-analysis__zones {
   margin-top: 32px;
@@ -1111,22 +1080,7 @@ useHead(() => ({
 .rental-analysis__next > p {
   margin-top: 12px;
 }
-.sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-  border: 0;
-}
 @media (max-width: 959px) {
-  .rental-analysis__header {
-    align-items: flex-start;
-    flex-direction: column;
-    gap: 20px;
-  }
   .rental-analysis__filters {
     grid-template-columns: 1fr 1fr;
   }

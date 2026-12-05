@@ -641,6 +641,14 @@ export const CURATED: Readonly<Record<string, readonly string[]>> = Object.freez
   // vecinas de su propio tema (celulares, la calculadora de importación, tiendas online) ya las
   // muestra «Más sobre este tema», y la tabla de componentes va en la barra de la familia: acá no
   // se repiten (RelatedPages las descartaría).
+  // Quien compara una cortadora o un tractor está por equipar la casa y suele comprarle a un
+  // particular o a una tienda que no conoce (4/12/2026).
+  '/cortadoras-de-cesped-uruguay': [
+    '/tiendas-online-uruguay',
+    '/estafas-uruguay',
+    '/cambios-de-precio-uruguay',
+    '/ciberlunes-y-black-friday-uruguay',
+  ],
   '/computadoras-usadas-uruguay': [
     '/estafas-uruguay',
     '/ciberlunes-y-black-friday-uruguay',

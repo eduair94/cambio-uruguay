@@ -14,8 +14,13 @@ export function validateSnapshot(next: SalarioRealSnapshot, stored: SalarioRealS
     if (s.yoy == null || Math.abs(s.yoy) > 30) return { ok: false, reason: `variación interanual ${k} imposible: ${s.yoy}` };
   }
   if (next.nominalYoy == null || next.nominalYoy < -5 || next.nominalYoy > 60) return { ok: false, reason: `nominal interanual fuera de banda: ${next.nominalYoy}` };
-  if (next.impliedInflation == null || next.impliedInflation < -5 || next.impliedInflation > 60) {
-    return { ok: false, reason: `inflación implícita fuera de banda: ${next.impliedInflation}` };
+  if (next.ipcYoy == null || !Number.isFinite(next.ipcYoy) || next.ipcYoy < -5 || next.ipcYoy > 60) {
+    return { ok: false, reason: `IPC interanual ausente o fuera de banda en ${next.latest}: ${next.ipcYoy}` };
+  }
+  // El ISR oficial es el IMS deflactado por el IPC. Toleramos el redondeo de las planillas.
+  const expectedReal = ((1 + next.nominalYoy / 100) / (1 + next.ipcYoy / 100) - 1) * 100;
+  if (Math.abs(expectedReal - next.general.yoy!) > 0.08) {
+    return { ok: false, reason: `IMS, IPC e ISR no coinciden en ${next.latest}` };
   }
   if (stored && next.latest < stored.latest) return { ok: false, reason: `planilla más vieja que la guardada (${next.latest} < ${stored.latest})` };
   return { ok: true };

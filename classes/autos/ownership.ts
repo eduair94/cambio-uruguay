@@ -9,7 +9,7 @@
 // La pérdida de valor queda afuera: no sale del bolsillo.
 import { RENTALS_RATE_API } from "../rentals/rate";
 import { fetchJson } from "../rentals/net";
-import type { PatenteIndex } from "./declaredCosts";
+import { insuranceZoneOf, type PatenteIndex } from "./declaredCosts";
 import type {
   PublicCarAdvisorModel, PublicCarAdvisorSnapshotData, PublicCarCostBase, PublicCarFuel, PublicCarInsuranceBand, PublicCarMonthlyKey,
   PublicCarOwnership,
@@ -46,18 +46,27 @@ export async function fetchCarFuelPrices(): Promise<CarFuelPrices | null> {
   }
 }
 
-type InsuredCar = Pick<CarListing, "priceUsd" | "year">;
+type InsuredCar = Pick<CarListing, "priceUsd" | "year"> & { department?: string | null };
 
-/** La franja de todo riesgo de un auto, ajustada a su combustible si hay muestra. Espejo de `carInsuranceBand` (app). */
+/**
+ * La franja de todo riesgo de un auto, ajustada a su combustible y a la zona de su departamento si hay muestra (los
+ * dos factores se multiplican). Sin departamento vale la franja del país. Espejo de `carInsuranceBand` (app).
+ */
 export function insuranceBandFor(costs: PublicCarCostBase, car: InsuredCar, fuel: PublicCarFuel | null): PublicCarInsuranceBand | null {
   const from = costs.insuranceFrom;
   if (from && (car.year < from.year || car.priceUsd < from.priceUsd)) return null;
   const band = costs.insuranceTotal.find(item => item.maxUsd === null || car.priceUsd < item.maxUsd);
   if (!band) return null;
   const own = fuel === "hibrido" || fuel === "electrico" ? costs.insuranceFuel?.[fuel] : undefined;
-  if (!own) return band;
-  const scaled = (value: number): number => Math.round((value * own.factor) / 100) * 100;
-  return { ...band, p25: scaled(band.p25), median: scaled(band.median), p75: scaled(band.p75), fuel: own };
+  const zone = insuranceZoneOf(car.department);
+  const place = zone ? costs.insuranceZone?.[zone] : undefined;
+  if (!own && !place) return band;
+  const factor = (own?.factor ?? 1) * (place?.factor ?? 1);
+  const scaled = (value: number): number => Math.round((value * factor) / 100) * 100;
+  return {
+    ...band, p25: scaled(band.p25), median: scaled(band.median), p75: scaled(band.p75),
+    ...(own && { fuel: own }), ...(zone && place && { zone: { zone, ...place } }),
+  };
 }
 
 const median = (values: number[]): number | null => {

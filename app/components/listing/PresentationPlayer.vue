@@ -971,6 +971,7 @@ onBeforeUnmount(() => {
   padding: 10px 16px 0;
 }
 .presentation__segment {
+  /* on-dark */
   flex-basis: 0;
   height: 6px;
   padding: 0;
@@ -1013,6 +1014,7 @@ onBeforeUnmount(() => {
   opacity: 0.78;
 }
 .presentation__poster {
+  /* on-dark */
   display: flex;
   flex-wrap: wrap;
   align-items: center;

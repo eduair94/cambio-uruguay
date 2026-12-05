@@ -80,7 +80,7 @@
         v-for="p in group.items"
         :key="p.id"
         variant="elevated"
-        class="proyecto-card pa-4 pa-sm-5 mb-3"
+        class="cu-panel pa-4 pa-sm-5 mb-3"
         :class="{ 'proyecto-caution': p.caution }"
       >
         <div class="d-flex align-start justify-space-between ga-3 flex-wrap mb-2">
@@ -142,7 +142,7 @@
           :href="p.website"
           target="_blank"
           rel="noopener noreferrer"
-          class="proyecto-link text-caption"
+          class="proyecto-link cu-link text-caption"
         >
           {{ hostOf(p.website) }}
           <VIcon size="13">mdi-open-in-new</VIcon>
@@ -169,12 +169,12 @@
     </VAlert>
 
     <!-- Sources -->
-    <VCard variant="flat" class="proyectos-section mt-4 pa-5">
+    <VCard variant="flat" class="cu-panel mt-4 pa-5">
       <h2 class="text-subtitle-2 font-weight-bold mb-2">
         <VIcon start size="small" color="primary">mdi-link-variant</VIcon>
         Fuentes y referencias
       </h2>
-      <ul class="proyectos-sources">
+      <ul class="proyectos-sources cu-links">
         <li v-for="(src, i) in sources" :key="'s' + i">
           <a :href="src.url" target="_blank" rel="noopener noreferrer">{{ src.label }}</a>
         </li>
@@ -186,7 +186,7 @@
       <VCol cols="12" md="4">
         <VCard
           :to="localePath('/inversiones-uruguay')"
-          class="cross-link pa-4 h-100"
+          class="cu-panel cross-link pa-4 h-100"
           hover
           variant="flat"
         >
@@ -200,7 +200,7 @@
       <VCol cols="12" md="4">
         <VCard
           :to="localePath('/salud-financiera')"
-          class="cross-link pa-4 h-100"
+          class="cu-panel cross-link pa-4 h-100"
           hover
           variant="flat"
         >
@@ -214,7 +214,7 @@
       <VCol cols="12" md="4">
         <VCard
           :to="localePath('/economia-uruguay')"
-          class="cross-link pa-4 h-100"
+          class="cu-panel cross-link pa-4 h-100"
           hover
           variant="flat"
         >
@@ -427,18 +427,6 @@ useHead(() => ({
   white-space: normal;
   padding-block: 8px;
 }
-.proyecto-card,
-.proyectos-section {
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 12px;
-}
-.v-theme--light .proyecto-card,
-.v-theme--light .proyectos-section {
-  background: rgba(0, 0, 0, 0.02);
-  border-color: rgba(0, 0, 0, 0.08);
-}
-
 .proyecto-caution {
   background: rgba(255, 152, 0, 0.08);
   border-color: rgba(255, 152, 0, 0.35);
@@ -535,30 +523,17 @@ useHead(() => ({
   color: rgba(0, 0, 0, 0.78);
 }
 
-.proyecto-link,
-.proyectos-sources a {
-  color: rgb(var(--v-theme-link));
-  font-weight: 600;
-  text-decoration: none;
-}
 .proyecto-link:hover,
 .proyectos-sources a:hover {
   text-decoration: var(--cu-link-hover, underline);
 }
 
 .cross-link {
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 12px;
   text-decoration: none;
   transition: transform 0.2s ease;
 }
 .cross-link:hover {
   transform: translateY(-2px);
-}
-.v-theme--light .cross-link {
-  background: rgba(0, 0, 0, 0.02);
-  border-color: rgba(0, 0, 0, 0.08);
 }
 
 .cta-proyectos {

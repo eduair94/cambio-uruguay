@@ -23,6 +23,7 @@
         v-if="offer.image && !failed"
         :src="offer.image"
         :alt="offer.title"
+        class="cu-cover"
         loading="lazy"
         width="320"
         height="320"
@@ -144,12 +145,6 @@ const move = computed(() => {
   border-radius: 8px;
   overflow: hidden;
   background: rgba(var(--v-theme-on-surface), 0.06);
-}
-.mv-card__photo img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
 }
 .mv-card__nophoto {
   display: flex;

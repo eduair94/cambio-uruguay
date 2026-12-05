@@ -99,7 +99,7 @@
           </h2>
           <NuxtLink
             :to="localePath(`/videos-de-economia-uruguay/${block.topic.slug}`)"
-            class="topic-more"
+            class="topic-more cu-link"
           >
             Ver los {{ block.total }} videos de {{ block.topic.label.toLowerCase() }}
             <VIcon size="small">mdi-arrow-right</VIcon>
@@ -469,9 +469,6 @@ useHead(() => ({
   align-items: center;
   gap: 0.25rem;
   font-size: 0.85rem;
-  font-weight: 600;
-  color: rgb(var(--v-theme-link));
-  text-decoration: none;
 }
 
 @media (pointer: coarse) {

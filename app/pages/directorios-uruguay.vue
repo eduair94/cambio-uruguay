@@ -72,7 +72,7 @@ directorios está vacío de verdad y un cero diría algo falso sobre él.
             </span>
           </p>
 
-          <ul v-if="entry.tambien?.length" class="directorio-card__also">
+          <ul v-if="entry.tambien?.length" class="directorio-card__also cu-list-reset">
             <li v-for="link in entry.tambien" :key="link.to">
               <NuxtLink :to="localePath(link.to)" class="directorio-link">{{
                 link.label
@@ -86,7 +86,7 @@ directorios está vacío de verdad y un cero diría algo falso sobre él.
             data-testid="directorio-card-analisis"
           >
             <span class="directorio-card__analisis-label">Análisis y estadísticas</span>
-            <ul class="directorio-card__also">
+            <ul class="directorio-card__also cu-list-reset">
               <li v-for="to in entry.analisisPropios" :key="to">
                 <NuxtLink :to="localePath(to)" class="directorio-link">{{
                   analisisLabel(to)
@@ -353,9 +353,6 @@ useHead(() => ({
   display: flex;
   flex-wrap: wrap;
   gap: 4px 14px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
   font-size: 0.85rem;
 }
 .como-leer {

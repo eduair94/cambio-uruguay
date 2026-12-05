@@ -35,6 +35,7 @@
         @click="position === moreAt ? expand() : openAt(position)"
       >
         <img
+          class="cu-cover"
           :sizes="sources[position]?.sizes"
           :srcset="sources[position]?.srcset"
           :src="sources[position]?.src ?? photo.url"
@@ -226,10 +227,6 @@ watch(
   cursor: zoom-in;
 }
 .photo-grid__tile img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
   transition: transform 240ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 @media (hover: hover) {

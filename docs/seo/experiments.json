@@ -4706,6 +4706,46 @@
         "lugar y fecha de cobro"
       ],
       "hypothesis": "Solo contenido: titulo, descripcion y H1 quedan iguales. Quien busca la fecha de cobro del BPS quiere el dia, y la pagina explicaba el mecanismo y mandaba a buscar el calendario a otro lado. Ahora abre con las fechas de diciembre de 2026 por forma de cobro (banco, red de cobranza, oficinas centrales, giras del interior, construccion y trabajo a domicilio), leidas de los cuatro PDF oficiales del mes; las de pasivos y activos se cruzaron con la R.D. 37-3/2025. La objecion que dejo la pagina sin fechas era que envejecen: el bloque se muestra solo durante su mes, contado en Uruguay, y un mes sin cargar manda al calendario oficial. El calendario de enero de 2027 no estaba publicado en lo que se leyo. Se espera mas porcion de clics por contestar la consulta en la propia pagina; si enero no se carga, la segunda mitad de la ventana mide la pagina sin fechas."
+    },
+    {
+      "id": "casarse-por-civil-vuelve-al-titulo",
+      "shippedOn": "2026-12-04",
+      "routes": [
+        "/guias/casarse-por-civil-uruguay"
+      ],
+      "hypothesis": "Revierte la mitad de snippets-respuesta-primero-los-tres-libres (29/10) que toca esta guia, con el mismo criterio que tarjetas-mejores-vuelve-al-titulo. Aquel cambio puso el costo en el titulo (\"Casarse por civil: $1.149 en la oficina\") en lugar de los tres temas de la guia, y el libro lo dictamino empeoro; en esta ruta la caida de clics llego sin cambio de posicion, o sea que se perdio en el renglon sobre el que se hace clic y no en el ranking. La guia contesta tres cosas y el titulo pasaba a nombrar una sola, con una tarifa que la hace leer como una pagina de precios. Vuelve a nombrar tramite, testigos y costo, ahora dentro de los 60 caracteres con la marca (sin \"en Uruguay\" y sin la \"y\"), asi que no reabre el pozo de titulos de guideSnippetBudget. La descripcion, que ya abria por el costo de oficina y domicilio con su fecha, no se toca, ni el cuerpo, la URL o los anuncios. Medir por porcion de clics del sitio con 28 dias archivados antes y despues, sin el dia del deploy."
+    },
+    {
+      "id": "no-pagar-prestamo-vuelve-a-la-pregunta",
+      "shippedOn": "2026-12-04",
+      "routes": [
+        "/guias/no-pagar-prestamo-e-irse-del-pais-uruguay"
+      ],
+      "hypothesis": "Revierte la parte de titulos-de-las-guias-respuesta-primero-7 (30/10) que toca esta guia, con el criterio de casarse-por-civil-vuelve-al-titulo y tarjetas-mejores-vuelve-al-titulo. Aquel cambio reemplazo la pregunta del lector ('Que pasa si no pago un prestamo en Uruguay (y me voy del pais)?') por una afirmacion juridica ('No pagar un prestamo no es delito (art. 52)'), y el libro lo dictamino empeoro; en esta ruta los clics cayeron mientras la posicion mejoraba levemente, o sea que se perdieron en el renglon sobre el que se hace clic. El titulo dejo de nombrar la mitad de la consulta (irse del pais) y paso a leerse como una nota legal. Vuelve la pregunta, ahora dentro de los 43 caracteres que deja la marca ('Que pasa si no pago un prestamo y me voy?'), asi que no reabre el pozo de titulos de guideSnippetBudget. La descripcion, que ya contesta con el art. 52, el juicio ejecutivo y el embargo, no se toca, ni el cuerpo, la URL, los enlaces o los anuncios. Medir por porcion de clics del sitio con 28 dias archivados antes y despues, sin el dia del deploy."
+    },
+    {
+      "id": "itau-prex-pagina-dedicada",
+      "shippedOn": "2026-12-04",
+      "routes": [
+        "/cambiar-dolares-itau-prex-uruguay"
+      ],
+      "queries": [
+        "pasar dolares de itau a prex",
+        "cambiar dolares prex itau",
+        "prex itau transferencia gratis",
+        "donde cambiar dolares si tengo itau",
+        "comprar dolares prex",
+        "comprar dolares itau prex"
+      ],
+      "hypothesis": "Pagina nueva. El truco Itau -> Prex -> cambiar -> volver vivia en el segundo bloque de /comisiones-de-transferencia-uruguay, cuyo titulo habla de comisiones. Una pagina con la cifra del dia en el titulo y la cuenta del ano deberia aparecer para quien busca el par Itau/Prex sin restarle a la de comisiones, que conserva su titulo y su H1."
+    },
+    {
+      "id": "cortadoras-de-cesped-pagina-nueva",
+      "shippedOn": "2026-12-04",
+      "routes": [
+        "/cortadoras-de-cesped-uruguay"
+      ],
+      "hypothesis": "Pagina nueva: un directorio de tractores cortacesped, cortadoras de cesped y robots, nuevos y usados, de Mercado Libre, Facebook Marketplace y cinco tiendas uruguayas de jardin y herramientas (Sodimac, Elsue, Kroser, Equus, Grupo Dos), con motor, potencia, ancho de corte y extras leidos del aviso, y el precio tipico (mediana y mitad del medio) de cada tipo y motor, nuevo y usado nunca mezclados. El sitio no tenia ninguna pagina de jardin: quien busca cuanto sale una cortadora o un tractor cortacesped en Uruguay salta entre Mercado Libre, la vidriera de Sodimac y Marketplace sin una referencia de precio. Los repuestos que se titulan como la maquina (poleas, cuchillas, tapones) se descartan por lo que nombran y por un piso de precio por tipo. Se mide la porcion de clics del sitio que trae la ruta a 28 dias archivados del deploy, sin el dia del deploy; sin historia previa, el antes es cero."
     }
   ]
 }

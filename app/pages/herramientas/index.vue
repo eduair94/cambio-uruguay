@@ -53,7 +53,7 @@
       </section>
 
       <!-- CTA -->
-      <VCard class="cta-tools my-8 pa-6 text-center" variant="flat">
+      <VCard class="cu-callout my-8 pa-6 text-center" variant="flat">
         <h2 class="text-h6 font-weight-bold mb-2 text-white">¿Vas a comprar o vender dólares?</h2>
         <p class="text-body-2 text-grey-lighten-1 mb-4">
           Compará la cotización en más de 40 casas de cambio antes de operar.
@@ -153,11 +153,5 @@ useHead({
 
 .tool-desc {
   line-height: 1.6;
-}
-
-.cta-tools {
-  background: rgba(33, 150, 243, 0.1);
-  border: 1px solid rgba(33, 150, 243, 0.28);
-  border-radius: 12px;
 }
 </style>

@@ -8,15 +8,15 @@
     <form
       class="car-panel"
       :class="{ 'car-panel--dialog': mobile, 'car-panel--sidebar': !mobile }"
-      aria-label="Filtros"
+      :aria-label="title"
       @submit.prevent="emit('apply')"
     >
       <header v-if="mobile" class="car-panel__header cu-dialog-tone">
-        <h2 id="car-filters-title" ref="heading" tabindex="-1">Filtros</h2>
+        <h2 id="car-filters-title" ref="heading" tabindex="-1">{{ title }}</h2>
         <VBtn
           icon="mdi-close"
           variant="text"
-          aria-label="Cerrar filtros"
+          :aria-label="closeLabel"
           data-testid="car-filters-close"
           @click="emit('update:open', false)"
         />
@@ -25,7 +25,9 @@
         <slot />
       </div>
       <footer class="car-panel__footer">
-        <VBtn variant="text" data-testid="car-filters-clear" @click="emit('clear')"> Limpiar </VBtn>
+        <VBtn variant="text" data-testid="car-filters-clear" @click="emit('clear')">
+          {{ clearLabel }}
+        </VBtn>
         <VBtn color="primary" type="submit" data-testid="car-filters-apply">
           {{ applyLabel }}
         </VBtn>
@@ -39,7 +41,10 @@ import { VDialog } from 'vuetify/components'
 
 const props = withDefaults(
   defineProps<{
-    /** En mobile el panel es un cajón a pantalla completa; en desktop, la columna de siempre. */
+    /**
+     * En mobile el panel es un popup (pantalla completa en el teléfono, cajón en la tablet:
+     * `composables/useFilterDrawer.ts`); en desktop, la columna de siempre.
+     */
     mobile: boolean
     open?: boolean
     /**
@@ -50,8 +55,23 @@ const props = withDefaults(
     total?: number | null
     noun?: string
     nounPlural?: string
+    /** Los textos propios del panel, para las páginas traducidas a mano. */
+    title?: string
+    closeLabel?: string
+    clearLabel?: string
+    /** Reemplaza «Ver N avisos» entero: el plural de otro idioma no sale de `noun`. */
+    applyText?: string
   }>(),
-  { open: false, total: null, noun: 'aviso', nounPlural: 'avisos' }
+  {
+    open: false,
+    total: null,
+    noun: 'aviso',
+    nounPlural: 'avisos',
+    title: 'Filtros',
+    closeLabel: 'Cerrar filtros',
+    clearLabel: 'Limpiar',
+    applyText: '',
+  }
 )
 const emit = defineEmits<{
   apply: []
@@ -61,45 +81,28 @@ const emit = defineEmits<{
 
 const heading = ref<HTMLElement | null>(null)
 const applyLabel = computed(() => {
+  if (props.applyText) return props.applyText
   if (!props.mobile) return 'Aplicar'
   if (props.total === null) return 'Ver resultados'
   const noun = props.total === 1 ? props.noun : props.nounPlural
   return `Ver ${props.total.toLocaleString('es-UY')} ${noun}`
 })
 
-// El teclado del celular achica la ventana visual sin tocar innerHeight: sin esto el pie
-// del cajón queda debajo del teclado justo cuando se tipea un precio. Mismo arreglo que
-// `components/rentals/SearchFilters.vue`.
-const viewportHeight = ref<number | null>(null)
-const viewportTop = ref(0)
+// Hoja a pantalla completa en el teléfono, cajón de fin de línea en la tablet: la forma, la
+// transición y el arreglo del teclado (ventana visual) son los de alquileres y viven una sola
+// vez en `composables/useFilterDrawer.ts`. Acá queda lo propio: ids, data-testid y la clase.
+// Fondo y scroll son los de VDialog (velo y estrategia `block`); alquileres los cambia por un
+// motivo que es sólo suyo (ver su `scrollStrategy`).
+const { drawerProps } = useFilterDrawer(() => props.mobile && props.open)
 const dialogProps = computed(() =>
   props.mobile
     ? {
+        ...drawerProps.value,
         modelValue: props.open,
-        /*
-         * Una transición CSS con nombre, NO la que VDialog trae por defecto: este repo
-         * registra Vuetify a mano (`app/plugins/vuetify.ts`) y `VDialogTransition` no está
-         * en esa lista. Mismo rodeo que `components/rentals/SearchFilters.vue`.
-         */
-        transition: 'car-drawer-transition',
-        class: 'car-filters-drawer',
+        class: [drawerProps.value.class, 'car-filters-drawer'],
         id: 'car-mobile-filters-dialog',
         'data-testid': 'car-mobile-filters-dialog',
         'aria-labelledby': 'car-filters-title',
-        scrim: true,
-        contentProps: {
-          style: {
-            width: 'min(420px, calc(100vw - 24px))',
-            maxWidth: 'calc(100vw - 24px)',
-            height: viewportHeight.value ? `${viewportHeight.value}px` : '100dvh',
-            maxHeight: '100%',
-            top: `${viewportTop.value}px`,
-            right: '0',
-            left: 'auto',
-            margin: '0',
-            overflow: 'hidden',
-          },
-        },
       }
     : // El envoltorio de desktop necesita clase propia: `position: sticky` se mide contra el
       // BLOQUE CONTENEDOR, y ese envoltorio mide lo mismo que el formulario (535 px), así que
@@ -119,10 +122,6 @@ function syncOpen(value: boolean) {
   emit('update:open', value)
 }
 
-function syncViewport() {
-  viewportHeight.value = window.visualViewport?.height ?? window.innerHeight
-  viewportTop.value = window.visualViewport?.offsetTop ?? 0
-}
 function focusHeading() {
   if (heading.value?.closest('form')?.contains(document.activeElement)) return
   heading.value?.focus({ preventScroll: true })
@@ -140,17 +139,6 @@ watch(
     focusHeading()
   }
 )
-onMounted(() => {
-  syncViewport()
-  window.visualViewport?.addEventListener('resize', syncViewport)
-  window.visualViewport?.addEventListener('scroll', syncViewport)
-  window.addEventListener('resize', syncViewport)
-})
-onBeforeUnmount(() => {
-  window.visualViewport?.removeEventListener('resize', syncViewport)
-  window.visualViewport?.removeEventListener('scroll', syncViewport)
-  window.removeEventListener('resize', syncViewport)
-})
 </script>
 
 <style scoped>
@@ -269,26 +257,5 @@ onBeforeUnmount(() => {
 .car-panel--dialog .car-panel__footer > .v-btn:last-child {
   flex: 1 1 auto;
   font-size: 0.95rem;
-}
-</style>
-
-<style>
-/* El cajón entra desde la derecha y ocupa el alto entero: no es un diálogo centrado. */
-.car-filters-drawer > .v-overlay__content {
-  border-radius: 0;
-  align-items: stretch;
-}
-.car-filters-drawer > .v-overlay__content.car-drawer-transition-enter-active,
-.car-filters-drawer > .v-overlay__content.car-drawer-transition-leave-active {
-  transition: transform 220ms cubic-bezier(0.16, 1, 0.3, 1);
-}
-.car-filters-drawer > .v-overlay__content.car-drawer-transition-enter-from,
-.car-filters-drawer > .v-overlay__content.car-drawer-transition-leave-to {
-  transform: translateX(100%);
-}
-@media (prefers-reduced-motion: reduce) {
-  .car-filters-drawer > .v-overlay__content {
-    transition: none !important;
-  }
 }
 </style>

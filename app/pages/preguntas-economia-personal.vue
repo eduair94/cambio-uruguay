@@ -48,7 +48,7 @@
         <p class="text-body-2 text-medium-emphasis mb-4">
           La etiqueta separa una obligación jurídica de un dato, un trámite o un criterio prudente.
         </p>
-        <ul class="evidence-key__list">
+        <ul class="evidence-key__list cu-list-reset">
           <li v-for="basis in basisKey" :key="basis.id">
             <span :class="['evidence-dot', `evidence-dot--${basis.id}`]" />
             <span>
@@ -205,12 +205,15 @@
         </section>
       </template>
 
-      <VAlert v-else type="info" variant="tonal" class="my-10">
-        No encontramos una respuesta con esos términos.
-        <VBtn variant="text" size="small" class="ml-1" @click="clearFilters">
-          Limpiar filtros
-        </VBtn>
-      </VAlert>
+      <EmptyResults
+        v-else
+        title="Ninguna respuesta con esos términos"
+        clearable
+        class="my-10"
+        @clear="clearFilters"
+      >
+        Probá con una palabra más general.
+      </EmptyResults>
 
       <section class="method-note mt-12" aria-labelledby="method-title">
         <div>
@@ -244,7 +247,7 @@
           </VChip>
         </div>
 
-        <ul class="source-index__list mt-5">
+        <ul class="source-index__list cu-list-reset">
           <li v-for="source in sourceIndex" :key="source.url">
             <a :href="source.url" target="_blank" rel="noopener noreferrer">
               <span>{{ source.label }}</span>
@@ -491,9 +494,6 @@ useHead(() => ({
 .evidence-key__list {
   display: grid;
   gap: 12px;
-  padding: 0;
-  margin: 0;
-  list-style: none;
 }
 
 .evidence-key__list li {
@@ -719,9 +719,6 @@ useHead(() => ({
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 9px 24px;
-  padding: 0;
-  margin: 0;
-  list-style: none;
 }
 
 .source-index__list a {

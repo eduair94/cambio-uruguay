@@ -7,6 +7,7 @@ import { harvestFenicioStore } from "./fenicio";
 import { harvestMercadoLibre, type ChairSourceResult } from "./mercadolibre";
 import { enabledChairStores, type ChairStore, type ChairStoreAdapter } from "./registry";
 import { harvestShopifyStore } from "./shopify";
+import { harvestSodimacStore } from "./sodimac";
 import { harvestVtexStore } from "./vtex";
 import { harvestWooStore } from "./woocommerce";
 
@@ -21,6 +22,9 @@ const HARVESTERS: Record<ChairStoreAdapter, (store: ChairStore) => Promise<Chair
   shopify: harvestShopifyStore,
   woocommerce: harvestWooStore,
   vtex: harvestVtexStore,
+  // A Fenicio store whose product list is a plain sitemap (classes/retail/sources/fenicio.ts).
+  sitemap: harvestFenicioStore,
+  sodimac: harvestSodimacStore,
 };
 
 const safely = async (task: () => Promise<ChairSourceResult>): Promise<ChairSourceResult> => {
@@ -61,7 +65,7 @@ export async function harvestChairMarket(fast = false): Promise<ChairHarvest> {
   for (const store of enabledChairStores()) {
     // Shopify, WooCommerce and VTEX are one JSON request per page; only the Fenicio page-by-page
     // sweep is too heavy to repeat hourly.
-    if (fast && store.adapter === "fenicio") {
+    if (fast && (store.adapter === "fenicio" || store.adapter === "sitemap")) {
       runs.push({
         key: store.key,
         label: store.name,

@@ -220,6 +220,9 @@ const NOINDEXED = [
   'computadoras-usadas-uruguay/index.vue',
   // Panel privado de contactos comerciales (requireAdmin).
   'contactos-comerciales.vue',
+  // Cortadoras de césped y tractores: la URL limpia se indexa y cada combinación de filtros se
+  // sale, como computadoras (4/12/2026).
+  'cortadoras-de-cesped-uruguay.vue',
   // El tasador se indexa en su URL; cada combinación de marca, modelo y año se sale.
   'cuanto-vale-mi-auto-uruguay.vue',
   // Lo mismo el de motos: la URL limpia se indexa y cada moto tasada se sale.
@@ -281,6 +284,8 @@ const NOINDEXED = [
   'offline.vue',
   // La encuesta de alquileres (se llega desde los correos) y su panel privado de respuestas.
   'opinion-alquileres.vue',
+  // La opinión detallada del sitio: se llega por un enlace compartido, noindex.
+  'opinion-detallada.vue',
   'opiniones-alquileres.vue',
   // Index the used-car opportunity list itself; filter combinations opt out.
   'oportunidades-autos-usados-uruguay.vue',
@@ -340,6 +345,8 @@ const SCHEMA_BUILDERS: Record<string, string> = {
   // Las páginas de marca y de local de /descuentos-con-tarjeta-uruguay: migas como primer nodo.
   brandPageJsonLd: 'bankosSeo.ts',
   locationPageJsonLd: 'bankosSeo.ts',
+  // La familia de alquileres: el mismo rastro visible y en JSON-LD (auditoría del 2026-12-04).
+  rentalCrumbsSchema: 'rentalFamily.ts',
 }
 const BUILDER_FILES = Object.values(SCHEMA_BUILDERS).map(file =>
   join(__dirname, '..', '..', 'utils', file)
@@ -514,6 +521,13 @@ function missing(predicate: (source: string) => boolean): string[] {
   return OWES_OWN_SEO.filter(file => predicate(read(file))).sort()
 }
 
+/**
+ * Components whose template always renders the page's one `<h1>`, so a page that uses them owns
+ * its heading the same way `heading-tag="h1"` does. `components/rentals/FamilyHeader.vue` is the
+ * head of every page of the rental family (site audit 2026-12-04).
+ */
+const H1_COMPONENTS: Record<string, string> = { RentalsFamilyHeader: 'rentals/FamilyHeader.vue' }
+
 /** Count headings that can coexist, including templates placed after script setup. */
 function maximumHeadings(nodes: TemplateChildNode[]): number {
   const elements = nodes.filter((node): node is ElementNode => node.type === NodeTypes.ELEMENT)
@@ -521,6 +535,7 @@ function maximumHeadings(nodes: TemplateChildNode[]): number {
     node.props.some(prop => prop.type === NodeTypes.DIRECTIVE && prop.name === name)
   const count = (node: ElementNode): number =>
     (node.tag === 'h1' ||
+    node.tag in H1_COMPONENTS ||
     node.props.some(
       prop =>
         prop.type === NodeTypes.ATTRIBUTE &&
@@ -625,6 +640,14 @@ describe('the legacy SEO debt only shrinks', () => {
     expect(offenders).toEqual([])
   })
 
+  // The other half of that excuse: if the component lost its heading, every page counting on it
+  // would ship none and the contract above would stay green.
+  it.each(Object.values(H1_COMPONENTS))('components/%s renders exactly one H1', file => {
+    const source = readFileSync(join(__dirname, '..', '..', 'components', file), 'utf8')
+    const template = parseSfc(source).descriptor.template?.content ?? ''
+    expect(maximumHeadings(baseParse(template).children)).toBe(1)
+  })
+
   it('noindexes only the pages meant to be invisible', () => {
     const noindexed = files.filter(file => /noindex/i.test(read(file)))
     expect(noindexed.sort()).toEqual(NOINDEXED)
@@ -644,6 +667,9 @@ describe('the legacy SEO debt only shrinks', () => {
     ).toBe(2)
     expect(
       maximumHeadings(baseParse('<PageHeader heading-tag="h1" /><p>Details</p>').children)
+    ).toBe(1)
+    expect(
+      maximumHeadings(baseParse('<RentalsFamilyHeader :trail="t" title="Barrio" />').children)
     ).toBe(1)
   })
 })

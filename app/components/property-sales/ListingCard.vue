@@ -48,10 +48,10 @@
         }}
       </p>
     </template>
-    <template #actions>
+    <template #photo-action>
       <VBtn
         class="sale-card__save"
-        :aria-label="t(favorites.has(property.key) ? 'unsave' : 'save')"
+        :aria-label="`${t(favorites.has(property.key) ? 'unsave' : 'save')}: ${property.title}`"
         :aria-pressed="favorites.has(property.key)"
         :icon="favorites.has(property.key) ? 'mdi-heart' : 'mdi-heart-outline'"
         size="44"

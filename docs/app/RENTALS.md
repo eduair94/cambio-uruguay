@@ -1,5 +1,168 @@
 # Directorio de alquileres (`/alquileres-uruguay`)
 
+## El mapa a pantalla completa con filtros — 5 de diciembre de 2026
+
+Pedido del dueño: «en el mapa pantalla completa permitir selección de filtros». Medido antes en
+producción a 390 px: a pantalla completa había mapa, zoom y «Salir», nada más. Para cambiar un
+filtro había que salir, tocar Filtros, aplicar y volver a entrar; y tocar un punto no mostraba
+nada, porque el panel del aviso vivía al lado del mapa y quedaba debajo de la capa de pantalla
+completa (`z-index` 1003 contra 1900).
+
+**Qué cambió.**
+
+- **Una barra sobre el mapa** (`components/rentals/MapBar.vue`), sólo a pantalla completa: Filtros
+  (con la cantidad puesta), cuántos avisos se dibujan («3.000 de 39.334»; la frase completa de
+  cobertura va en el `title` y para el lector de pantalla), los filtros puestos como chips que se
+  sacan ahí mismo, y «Ver la lista». Con el mapa embebido la página ya tiene todo eso arriba y la
+  barra no aparece.
+- **Los filtros son el panel de siempre** (`SearchFilters`), abierto encima del mapa: pantalla
+  completa en el teléfono, cajón en la tablet y también en escritorio (ahí la columna de filtros
+  queda debajo del mapa, así que `mobile` pasa a ser `smAndDown || mapFullscreen`).
+- **Aplicar no saca de la pantalla completa.** El mapa recarga sus puntos en el lugar. Vuelve a
+  encuadrar sólo si cambió DÓNDE se busca (departamento, barrios, sedes: `fit-key`); si cambió el
+  precio o los dormitorios, la cámara queda donde estaba. Si el filtro deja el mapa sin puntos, el
+  mapa se queda y la barra lo dice.
+- **El panel del aviso va dentro del marco del mapa** (slot `overlay` de `LocationsMap`), así se ve
+  también a pantalla completa: abajo en el teléfono, a la derecha en escritorio.
+- **El precio va escrito en cada punto** (`label`), y los grupos van en un solo tono con su número.
+  Un punto ya abierto queda atenuado, para ver cuáles faltan mirar.
+- **Atrás y Esc cierran primero lo de arriba:** los filtros, después el panel del aviso, después la
+  pantalla completa (`useOverlayHistory` dentro de `LocationsMap`, para todas las páginas con
+  mapa). Una navegación que se queda en la página retira la entrada del historial y la repone al
+  terminar, así el visitante sigue a pantalla completa y Atrás sigue saliendo de ella.
+
+**Qué no cambió.** El tope de 3.000 puntos por búsqueda y su aviso. «Buscar en esta zona» (pedir
+los puntos del encuadre) es el paso siguiente: necesita un parámetro nuevo en `/api/rentals/mapa`.
+
+Pruebas: `tests/e2e/rentals.spec.ts` («full-screen map on a phone…» y «…on a desktop…») y
+`tests/unit/rentalsMap.test.ts`.
+
+### Medido en producción el mismo día: el encuadre y los chips
+
+Con el cambio publicado y datos reales (Montevideo, 2 dormitorios, hasta $ 35.000) aparecieron dos
+defectos que la prueba con dos puntos no podía mostrar:
+
+- **Tres avisos de 2.387 arruinaban el encuadre.** Dicen «Montevideo» y traen el pin en Salto,
+  Durazno y Treinta y Tres (mal puesto en el portal de origen). El mapa encuadraba sobre TODOS
+  los marcadores, así que mostraba el país entero con un solo grupo de 2.384 sobre la capital.
+  Ahora la página le pasa al mapa la caja de donde se busca (`fit-within`, de
+  `utils/uruguayBounds.ts`: el departamento elegido o el país, con ~2 km de aire) y el encuadre sale
+  sólo de los marcadores que caen adentro (`boundsWithin`, `utils/mapFit.ts`). Los de afuera se
+  siguen dibujando: no se esconden ni se corrigen, sólo no deciden la cámara. Si ninguno cae
+  adentro, encuadran todos, como antes. Las cajas son las de los límites administrativos de
+  OpenStreetMap; son cajas y no polígonos, así que sirven para «esto está lejísimos» y no para
+  decidir a qué departamento pertenece un punto.
+- **Un chip largo salía en dos renglones.** La regla global de chips los deja partir el texto;
+  «Presupuesto mensual máximo ($): 35.000» hacía crecer la barra sobre el mapa. El renglón de chips
+  de la barra lleva `text-no-wrap` (la salida que esa regla prevé) y se desliza.
+
+Queda para la cosecha (`classes/rentals`): rechazar una coordenada que cae fuera del departamento
+que el aviso declara, en vez de publicarla. Con eso los tres avisos saldrían del mapa en lugar de
+aparecer a 400 km.
+
+Pruebas: `tests/unit/mapFit.test.ts`, `tests/unit/rentalsMap.test.ts` («el mapa encuadra donde se
+busca») y `tests/e2e/rentals.spec.ts` («frames the map on the searched department…»).
+
+### Y al verificar ese ajuste: el encuadre no seguía al tamaño del mapa
+
+En escritorio el mapa de la página mide unos 300 px de ancho (entre la columna de filtros y los
+anuncios) y a pantalla completa 1.280. El encuadre se hacía una sola vez, con el mapa chico, y
+entrar a pantalla completa conservaba ese zoom: Montevideo quedaba como una mancha en el medio de
+la pantalla, con un grupo de 2.357 avisos y ningún precio a la vista.
+
+`LocationsMap` ahora recuerda sobre qué caja encuadró y dónde dejó la cámara (`framed`). Al entrar
+o salir de pantalla completa, si la cámara sigue ahí (mismo zoom y el centro a menos de 12 px),
+vuelve a encuadrar la misma caja en el lienzo nuevo, sin animación. **Si alguien ya movió el mapa
+(arrastró, hizo zoom, tocó un grupo, eligió un punto), esa vista es suya y cambiar de tamaño la
+conserva.** Vale para todos los mapas del sitio que encuadran sobre sus marcadores.
+
+Lo que no se hizo, a propósito: re-encuadrar con cada cambio de tamaño del contenedor (el
+`ResizeObserver` sigue llamando sólo a `invalidateSize`). Una columna que se acomoda mientras
+carga la página movería la cámara sin que nadie lo pidiera; entrar y salir de pantalla completa es
+un gesto de la persona, y es el único cambio de tamaño que justifica mover la cámara.
+
+De paso, desde 1.280 px la barra del mapa llega a 720 px (antes 560): con tres filtros el tercero
+quedaba cortado por 30 px habiendo media pantalla libre. Más angosto no: a menos de ~1.120 px una
+barra de 720 se mete debajo del panel del aviso.
+
+Pruebas: `tests/unit/rentalsMap.test.ts` («al cambiar de tamaño vuelve a encuadrar…») y
+`tests/e2e/rentals.spec.ts` («reframes the map when it changes size…»), que mide el zoom real.
+
+## Vista rápida — 4 de diciembre de 2026
+
+Pedido del dueño: «replantear popup o desplegable para mostrar datos relevantes del alquiler, como
+lo de la zona y otras cosas que se perdieron y ahora hay que ir a la ficha para ver (incómodo)». De
+la tarjeta habían salido de verdad dos cosas en el #616: la comparación del barrio (`ZoneBars`) y
+la lista de portales con el precio y el enlace de cada uno.
+
+**Qué es.** Un popup compacto, sin URL propia, que se abre sobre la lista: en el teléfono a pantalla
+completa con los pasos que siguen fijos abajo, en la computadora un diálogo de dos columnas (fotos
+a la izquierda). No es una tarjeta que se despliega: eso empuja la lista y hace perder el lugar. No
+lleva parámetro en la URL: un `?aviso=` cambiaría `route.query`, le pisaría el borrador al cajón de
+filtros y sumaría variantes `noindex`; para compartir está el enlace de la ficha.
+
+**Cómo se abre.** Tocando la foto de la tarjeta (abre en esa foto) o el botón «Vista rápida» del pie,
+que reemplaza al enlace «Ver ficha, contacto y servicios» (la tarjeta entera ya es el enlace a la
+ficha). Sobre la foto, Ctrl, Cmd, Shift o el botón del medio abren la ficha en otra pestaña. Flechas
+(y ← → del teclado) pasan al aviso anterior o siguiente de la misma lista. Atrás, la cruz y Esc la
+cierran; Atrás no saca de la lista (`composables/useOverlayHistory.ts`) y, con el visor de fotos
+abierto encima, cierra sólo el visor. Al cerrar, el foco vuelve a la tarjeta del último aviso
+mirado y la lista lo deja a la vista.
+
+**Qué muestra y de dónde sale cada dato.**
+
+| Bloque | Dato | Origen |
+|---|---|---|
+| Fotos | las de la tarjeta al instante; el resto de la galería | `galleryPreview` de la lista; **un** pedido a `GET /api/rentals/propiedad/<key>` sólo si `photoCount` supera lo que mandó la lista |
+| Fotos | «Foto: <portal>» | el aviso dueño de cada foto (`rentalCardPhotoRefs`) |
+| Título y lugar | título con mayúsculas de nombre, «Barrio, Departamento», distancia si hay punto | la lista |
+| Precio | total mensual si el aviso publica gastos comunes; si no, el alquiler | `matchingOffer` de la lista (la regla de la tarjeta) |
+| Nota del precio | alquiler · gastos comunes (y si salieron de la descripción) · cotización si hay dólares | la lista |
+| Avisos | moneda deducida, «¿precio por noche?», alquiler de invierno | `currencyInferred`, `stayPriceSuspect`, `terms` |
+| Comparación | baja de precio o, si no hubo, diferencia entre portales | `priceDrop`, `portalPriceGap` |
+| Datos | tipo, dormitorios, baños, m², $/m², garantías publicadas, lo que el aviso dice (mascotas, garaje, muebles, dueño directo), plazo, antigüedad | la lista; lo que el aviso no dice no aparece |
+| El barrio frente a los demás | `RentalsZoneBars`, el mismo bloque de la ficha | `GET /api/rentals/zone-scores`, una vez por página y compartido |
+| Avisos de esta propiedad | un renglón por portal: alquiler, gastos comunes, total y enlace; «Informar posible alquiler» a la vista | `offers[]` de la lista |
+| Pie | guardar, «Ver en <portal>», «Ver ficha completa» | — |
+
+Todo menos la galería se arma sin pedir nada, en `app/utils/rentalQuickView.ts` (puro, con
+`tests/unit/rentalQuickView.test.ts`).
+
+**Qué queda en la ficha, y por qué.** Contacto del anunciante, servicios cercanos, luz, agua y
+reclamos del barrio con su detalle, descripción, comodidades, mediana del barrio, parecidos, fotos
+según la IA y videos. Cada uno es otro pedido (`/ficha/<key>` trae `similar[]`), y una vista rápida
+que los cargara todos sería la ficha en un popup: más lenta y sin su URL. «Ver ficha completa» está
+siempre a la vista en el pie y pasa por `openProperty(key)`, así «Volver» y Atrás dejan la lista en
+ese aviso (un aviso al que se llegó con las flechas, fuera de pantalla, vuelve cerca del borde de
+arriba: `listReturnAnchorTop`).
+
+**Estados.** Mientras viaja la galería, el contador ya dice el total y la tira de miniaturas reserva
+el lugar de las fotos que faltan (sin ruedita encima). Si el pedido falla, lo de la lista sigue a la
+vista y la columna de fotos ofrece «Volver a intentar». Sin fotos, el recuadro lo dice. Sin zona
+oficial o con datos que no alcanzan, el bloque del barrio lo dice en una línea. Con un solo portal,
+la lista tiene un renglón.
+
+**Piezas.**
+
+- `app/components/directory/QuickView.vue`: la cáscara que comparte con autos. Sumó, todo opcional:
+  ícono y texto de «sin foto», crédito por foto, total de fotos, foto de arranque, descarga
+  apagable (las fotos son de terceros), `rel` del enlace externo, subtítulo, nombre del precio,
+  ranuras `#actions` y `#media-note`, y los eventos `detail` y `closed`. Con `useOverlayHistory`
+  adentro, autos ganó el mismo arreglo de Atrás y la devolución del foco.
+- `app/components/rentals/QuickView.vue`: el adaptador, cargado aparte (`LazyRentalsQuickView`).
+- `app/components/rentals/OfferList.vue`: la lista de portales.
+- `app/composables/usePropertyGalleries.ts`: guarda la respuesta entera de `/propiedad/<key>`; el
+  carrusel de la tarjeta y la vista rápida la piden una sola vez entre los dos.
+
+**Cuidado con el chunk de la página.** La vista rápida se carga con `import()`. Un módulo que
+importen a la vez la página (de forma estática) y la vista rápida, y nadie más, queda dentro del
+chunk de la página y le saca su entrada del manifiesto: la página sale sin su CSS
+(`app/modules/catalogue-prefetch/README.md`, «A chunk without a facade»). Por eso el panel del mapa
+conserva su propia lista de portales en vez de compartir `OfferList`, y `rentalQuickView.ts` no se
+importa desde la tarjeta. El build avisa con `has no chunk of its own`.
+
+**Pruebas.** `app/tests/e2e/rentals-quick-view.spec.ts`, a 390 × 844 y 1280 × 900.
+
 ## Dólares que son pesos: medido y no construido — 20 de noviembre de 2026
 
 El espejo de «Pesos que son dólares» (8/10): el portal mismo trae la moneda equivocada porque quien
@@ -1441,7 +1604,9 @@ se muestran hasta veinticuatro por ficha. La descripción pública se limita a 2
 la evidencia privada de identidad conserva hasta 8.000. Los listados y las cohortes de comparación
 siguen usando proyecciones compactas: los detalles se cargan al abrir una ficha o un punto del mapa.
 
-Los filtros móviles abren un panel lateral derecho, con encabezado y acciones fijas, desplazamiento
+Los filtros móviles ocupan la pantalla entera y suben desde abajo en el teléfono (< 600 px) y abren
+un cajón lateral de 420 px desde el fin de línea en la tablet (600–959 px; desde el 4/12/2026, con
+el panel de los directorios: `composables/useFilterDrawer.ts`), con encabezado y acciones fijas, desplazamiento
 interno y cierre que descarta cambios sin aplicar. El acceso permanece disponible desde resultados
 profundos, sin volver al comienzo de la página. Se conserva el panel lateral de escritorio.
 

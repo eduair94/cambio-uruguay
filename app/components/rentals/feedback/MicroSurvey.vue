@@ -110,7 +110,7 @@
           name="website"
           tabindex="-1"
           autocomplete="off"
-          class="rental-feedback__trap"
+          class="cu-honeypot"
           aria-hidden="true"
         />
 
@@ -179,7 +179,7 @@
           name="website"
           tabindex="-1"
           autocomplete="off"
-          class="rental-feedback__trap"
+          class="cu-honeypot"
           aria-hidden="true"
         />
         <p v-if="failed" class="rental-feedback__error" role="alert">
@@ -260,7 +260,7 @@
           name="website"
           tabindex="-1"
           autocomplete="off"
-          class="rental-feedback__trap"
+          class="cu-honeypot"
           aria-hidden="true"
         />
 
@@ -610,13 +610,6 @@ async function submitBox() {
 .rental-feedback__error {
   font-size: 0.875rem;
   color: rgb(var(--v-theme-error));
-}
-.rental-feedback__trap {
-  position: absolute;
-  left: -9999px;
-  width: 1px;
-  height: 1px;
-  opacity: 0;
 }
 @media (max-width: 599px) {
   .rental-feedback {

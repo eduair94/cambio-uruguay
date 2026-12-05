@@ -20,7 +20,20 @@
         </template>
       </p>
       <!-- Las oportunidades y "¿el auto tiene deudas?" están en la barra "En esta sección". -->
-      <CarsCompareLink />
+      <div class="cars-header-actions">
+        <CarsCompareLink />
+        <!-- Los autos guardados desde la vista rápida (modo repaso, docs/app/MODO_REPASO.md). -->
+        <VBtn
+          v-if="carSaved.items.value.length"
+          variant="outlined"
+          size="small"
+          prepend-icon="mdi-heart-outline"
+          class="cars-saved-link"
+          data-testid="cars-saved-open"
+          @click="showSaved = true"
+          >Guardados ({{ carSaved.items.value.length }})</VBtn
+        >
+      </div>
     </header>
 
     <!--
@@ -51,7 +64,7 @@
         />
       </template>
       <template #default>
-        <CarsToolbar
+        <DirectoryToolbar
           v-if="smAndDown"
           :sort="query.sort"
           :items="sortItems"
@@ -105,7 +118,13 @@
           </div>
         </div>
 
-        <AssistantCta topic="autos" :filters="filterChips.map(chip => chip.label)" class="mb-4" />
+        <!-- Sin resultados, lo primero es qué filtro sacar: la IA pasa abajo, como segunda salida. -->
+        <AssistantCta
+          v-if="!noResults"
+          topic="autos"
+          :filters="filterChips.map(chip => chip.label)"
+          class="mb-4"
+        />
         <VAlert v-if="error" type="warning" variant="outlined" class="mb-4">
           El directorio se está actualizando. Probá de nuevo en unos minutos.
         </VAlert>
@@ -120,10 +139,38 @@
           casos: cotizalo antes de señar.
         </VAlert>
         <VProgressLinear v-if="searching" indeterminate color="primary" class="mb-4" />
-        <p v-else-if="data && !data.items.length" class="text-body-1">
-          No hay avisos con esos filtros. Probá ampliar el año, el precio o los kilómetros.
-        </p>
+        <EmptyResults
+          v-else-if="noResults"
+          art="autos"
+          :title="
+            filterChips.length ? 'Ningún aviso con estos filtros' : 'No hay avisos publicados ahora'
+          "
+          :suggestions="relaxSuggestions"
+          :clearable="filterChips.length > 1"
+          noun="aviso"
+          noun-plural="avisos"
+          class="mb-4"
+          @remove="key => removeChip(key)"
+          @clear="update(normalizeCarsQuery({ sort: query.sort }))"
+        >
+          <template v-if="filterChips.length">
+            Sacá un filtro y mirá cuántos aparecen: el año, el precio y los kilómetros son los que
+            más recortan.
+          </template>
+        </EmptyResults>
+        <AssistantCta
+          v-if="noResults"
+          topic="autos"
+          :filters="filterChips.map(chip => chip.label)"
+          class="mb-4"
+        />
 
+        <DirectoryHiddenNotice
+          v-if="data?.items.length"
+          :items="hidden.items.value"
+          @restore="hidden.remove"
+          @restore-all="hidden.clear"
+        />
         <div
           v-if="data?.items.length"
           ref="resultsList"
@@ -132,9 +179,12 @@
           :aria-busy="searching"
         >
           <FeedEdge :feed="feed" edge="top" />
+          <!-- Un aviso oculto deja un elemento vacío: la ventana del scroll cuenta uno por aviso. -->
           <template v-for="(car, index) in feed.items" :key="car.key">
             <FeedAd :index="index" :feed="feed" />
+            <div v-if="hidden.has(car.key)" class="d-none" aria-hidden="true" />
             <CarsListingCard
+              v-else
               :car="car"
               :costs="costs"
               quick-view
@@ -165,11 +215,25 @@
     <LazyCarsQuickView
       v-if="quickViewUsed"
       v-model:index="quickIndex"
-      :cars="feed.items"
+      :cars="visibleItems"
       :offset="feedOffset"
       :costs="costs"
-      :total="data?.total ?? null"
+      :total="quickTotal"
+      :is-saved="carSaved.has"
+      :saved-count="carSaved.items.value.length"
+      :last-action="review.lastAction.value"
+      :ended="review.ended.value"
       @use-costs="applyCosts"
+      @save="review.save"
+      @hide="review.hide"
+      @undo="review.undoLast"
+      @show-saved="showSavedFromQuickView"
+    />
+    <CarsSavedPanel
+      v-model:open="showSaved"
+      :items="carSaved.items.value"
+      @remove="carSaved.remove"
+      @restore="carSaved.restore"
     />
 
     <CarsDirectoryMarket
@@ -288,6 +352,8 @@ import {
   carsQueryParams,
   carsQueryWithout,
   formatCarDate,
+  formatCarKm,
+  formatCarPrice,
   normalizeCarsQuery,
   type CarSort,
   type CarsQuery,
@@ -296,6 +362,7 @@ import {
 import { carInsuranceFuelClaim, type CarCostPreference } from '~/utils/carOwnership'
 import type { PublicCarListing } from '~/utils/carsPublic'
 import { trackFilterChanges } from '~/utils/directoryFilterTracking'
+import { LISTING_SAVED_LIMITS, LISTING_SAVED_PREFIX } from '~/utils/listingMarks'
 
 // Directorio: filtros + grilla con el ancho del marco (layouts/default.vue, `.container_custom--wide`).
 definePageMeta({ wide: true })
@@ -329,7 +396,9 @@ onMounted(() => {
   watch(
     costs,
     next => {
-      costPreference.value = next
+      // La zona es de la persona, no de la lista: los filtros no la borran.
+      const zone = costPreference.value?.zone
+      costPreference.value = { ...next, ...(zone && { zone }) }
     },
     { immediate: true }
   )
@@ -411,6 +480,24 @@ const feed = useInfiniteFeed<PublicCarListing>({
 
 /** Los filtros puestos, uno por chip, para poder sacarlos de a uno sin abrir el cajón. */
 const filterChips = computed(() => carsFilterChips(query.value, data.value?.facets))
+/** La búsqueda de ahora no trajo nada (ni es la anterior que se está reemplazando). */
+const noResults = computed(
+  () => !!data.value && !data.value.items.length && !searching.value && !error.value
+)
+/** Sin resultados: cuántos avisos vuelven sacando cada filtro (sólo se cuenta en ese caso). */
+const relaxSuggestions = useRelaxCounts({
+  active: () => noResults.value,
+  chips: () => filterChips.value,
+  count: (keys, signal) =>
+    $fetch<CarsResponse>('/api/cars', {
+      query: carsQueryParams(carsQueryWithout(query.value, keys)),
+      signal,
+    }).then(response => response.total),
+})
+function removeChip(key: string) {
+  const chip = filterChips.value.find(item => item.key === key)
+  if (chip) update(carsQueryWithout(query.value, chip.keys))
+}
 
 /*
  * Búsquedas recientes (utils/recentSearches.ts): cada búsqueda con filtros que llega se recuerda,
@@ -430,34 +517,67 @@ watch(
   { immediate: true }
 )
 
-/* Vista rápida: el aviso abierto es un índice en la lista que se está viendo. */
-const quickIndex = ref<number | null>(null)
+/*
+ * Vista rápida: el aviso abierto se sigue por su CLAVE, como en alquileres. Con el modo repaso
+ * (docs/app/MODO_REPASO.md) ocultar un aviso achica la lista, y la misma posición pasaría a ser
+ * otro aviso sin avisar.
+ */
+const carSaved = useListingMarks(LISTING_SAVED_PREFIX + 'autos', LISTING_SAVED_LIMITS)
+const showSaved = ref(false)
+const quickKey = ref<string | null>(null)
+const review = useListingReview<PublicCarListing>({
+  feed: 'autos',
+  all: () => feed.items,
+  total: () => data.value?.total,
+  keyOf: car => car.key,
+  current: quickKey,
+  snapshot: carSnapshot,
+  isSaved: carSaved.has,
+  setSaved: (car, value) => {
+    if (value) carSaved.add(carSnapshot(car))
+    else carSaved.remove(car.key)
+    return true
+  },
+})
+const { hidden, visible: visibleItems, total: quickTotal, index: quickIndex } = review
+function carSnapshot(car: PublicCarListing) {
+  return {
+    key: car.key,
+    title: car.title,
+    price: formatCarPrice(car),
+    picture: car.picture || null,
+    meta: [String(car.year), formatCarKm(car.km)].filter(Boolean).join(' · '),
+  }
+}
 const quickViewUsed = ref(false)
 const feedOffset = computed(
   () => ((feed.active ? feed.windowStart : query.value.page) - 1) * (data.value?.perPage ?? 24)
 )
 function openQuickView(key: string) {
-  const index = feed.items.findIndex(car => car.key === key)
-  if (index < 0) return
+  if (!review.isVisible(key)) return
   quickViewUsed.value = true
-  quickIndex.value = index
+  quickKey.value = key
   track('quick_view', { feed: 'autos' })
 }
 // Al cerrar, la lista queda parada en el último aviso que se miró, no en el primero.
-watch(quickIndex, (next, previous) => {
-  if (next !== null || previous === null || previous === undefined) return
-  const key = feed.items[previous]?.key
-  if (!key) return
+watch(quickKey, (next, key) => {
+  if (next !== null || !key) return
   nextTick(() =>
     document
       .querySelector(`[data-car-key="${CSS.escape(key)}"]`)
       ?.scrollIntoView({ block: 'nearest' })
   )
 })
-// Otra búsqueda es otra lista: el índice ya no apunta al mismo aviso.
+// Otra búsqueda es otra lista.
 watch(query, () => {
-  quickIndex.value = null
+  quickKey.value = null
 })
+
+/** Desde la vista rápida: se cierra y se abre la lista de guardados, con su comparación. */
+function showSavedFromQuickView() {
+  quickKey.value = null
+  showSaved.value = true
+}
 
 const sourceLine = computed(() =>
   (data.value?.coverage.sources ?? [])
@@ -556,6 +676,16 @@ useHead({
 </script>
 
 <style scoped>
+/* «Comparar autos» y, cuando hay, «Guardados»: uno al lado del otro, con el aire del primero. */
+.cars-header-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 0 8px;
+}
+.cars-saved-link {
+  margin-top: 8px;
+}
 .cars-grid {
   display: grid;
   /* En mobile la ficha es una fila a todo el ancho; el minmax recien parte en columnas

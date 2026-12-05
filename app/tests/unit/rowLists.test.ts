@@ -99,7 +99,7 @@ describe('el rojo de borrar', () => {
   })
 
   it('los dos temas declaran el par, con texto legible', () => {
-    const theme = readFileSync(join(APP, 'plugins/vuetify.ts'), 'utf8')
+    const theme = readFileSync(join(APP, 'utils/vuetifyBlueprint.ts'), 'utf8')
     expect(theme.match(/\bdanger: colors\.red\.darken2/g)).toHaveLength(2)
     expect(theme.match(/'danger-ink':/g)).toHaveLength(2)
   })

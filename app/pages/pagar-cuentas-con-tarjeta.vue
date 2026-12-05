@@ -50,7 +50,7 @@
     </VAlert>
 
     <!-- Calculator: the signature element -->
-    <VCard variant="elevated" class="calc-card mb-8 pa-5 pa-sm-6">
+    <VCard variant="elevated" class="cu-panel mb-8 pa-5 pa-sm-6">
       <div class="d-flex align-center mb-4">
         <VIcon color="primary" class="mr-2">mdi-calculator-variant-outline</VIcon>
         <h2 class="text-h6 font-weight-bold mb-0">¿Te conviene? Calculalo</h2>
@@ -150,7 +150,7 @@
         <VIcon start size="small" color="primary">mdi-help-circle-outline</VIcon>
         ¿Qué es pagos.totalnet.uy?
       </h2>
-      <VCard variant="flat" class="pagar-section pa-5">
+      <VCard variant="flat" class="cu-panel pa-5">
         <p class="text-body-2 mb-3">
           <strong>Totalnet es el ex-VisaNet</strong>: la principal procesadora y adquirente de pagos
           con tarjeta del país (fundada en 1997 por los bancos emisores; renombrada Totalnet en 2022
@@ -159,7 +159,7 @@
             href="https://pagos.totalnet.uy"
             target="_blank"
             rel="noopener noreferrer"
-            class="pagar-link"
+            class="pagar-link cu-link"
             >pagos.totalnet.uy</a
           >
           te permite pagar cuentas y servicios con tarjeta de crédito o débito, de forma manual o
@@ -186,7 +186,7 @@
         <VIcon start size="small" color="primary">mdi-star-four-points-outline</VIcon>
         ¿Suma puntos o millas? El caso de Itaú
       </h2>
-      <VCard variant="flat" class="pagar-section pa-5">
+      <VCard variant="flat" class="cu-panel pa-5">
         <p class="text-body-2 mb-3">
           En Uruguay las compras con tarjeta de crédito acumulan puntos/millas del emisor, y pagar
           servicios con la tarjeta es una vía habitual para juntarlos. El programa de Itaú es
@@ -222,7 +222,7 @@
         <VIcon start size="small" color="primary">mdi-cash-remove</VIcon>
         ¿Hay recargo por pagar con crédito?
       </h2>
-      <VCard variant="flat" class="pagar-section pa-5">
+      <VCard variant="flat" class="cu-panel pa-5">
         <p class="text-body-2 mb-3">
           Es el punto que define todo. En la web de Totalnet aparecen comisiones de
           <strong>3,75% + impuestos</strong> (tarjetas locales) y
@@ -246,7 +246,7 @@
     <!-- Pros / cons -->
     <VRow class="mb-2">
       <VCol cols="12" md="6">
-        <VCard variant="flat" class="pagar-section pa-5 h-100">
+        <VCard variant="flat" class="cu-panel pa-5 h-100">
           <h3 class="text-subtitle-1 font-weight-bold mb-3">
             <VIcon start size="small" color="success">mdi-thumb-up-outline</VIcon>
             A favor
@@ -257,7 +257,7 @@
         </VCard>
       </VCol>
       <VCol cols="12" md="6">
-        <VCard variant="flat" class="pagar-section pa-5 h-100">
+        <VCard variant="flat" class="cu-panel pa-5 h-100">
           <h3 class="text-subtitle-1 font-weight-bold mb-3">
             <VIcon start size="small" color="error">mdi-thumb-down-outline</VIcon>
             En contra
@@ -283,12 +283,12 @@
     </VAlert>
 
     <!-- Sources -->
-    <VCard variant="flat" class="pagar-section mt-4 pa-5">
+    <VCard variant="flat" class="cu-panel mt-4 pa-5">
       <h2 class="text-subtitle-2 font-weight-bold mb-2">
         <VIcon start size="small" color="primary">mdi-link-variant</VIcon>
         Fuentes
       </h2>
-      <ul class="pagar-sources">
+      <ul class="pagar-sources cu-links">
         <li v-for="(s, i) in sources" :key="i">
           <a :href="s.url" target="_blank" rel="noopener noreferrer">{{ s.label }}</a>
         </li>
@@ -497,18 +497,6 @@ useHead(() => ({
   line-height: 1.6;
 }
 
-.pagar-section,
-.calc-card {
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 12px;
-}
-.v-theme--light .pagar-section,
-.v-theme--light .calc-card {
-  background: rgba(0, 0, 0, 0.02);
-  border-color: rgba(0, 0, 0, 0.08);
-}
-
 /* Calculator */
 .calc-label {
   font-size: 0.82rem;
@@ -594,12 +582,6 @@ useHead(() => ({
   color: #ef4444;
 }
 
-.pagar-link,
-.pagar-sources a {
-  color: rgb(var(--v-theme-link));
-  font-weight: 600;
-  text-decoration: none;
-}
 .pagar-link:hover,
 .pagar-sources a:hover {
   text-decoration: var(--cu-link-hover, underline);

@@ -245,7 +245,7 @@
       <!-- SEO copy + CTAs -->
       <v-row class="mt-2">
         <v-col cols="12">
-          <v-card class="cta-cotizacion pa-6 text-center" variant="flat">
+          <v-card class="cu-callout pa-6 text-center" variant="flat">
             <h2 class="text-h6 font-weight-bold mb-2 text-white">
               {{ $t('cotizacion.ctaTitle', { currency: currencyName, prep }) }}
             </h2>
@@ -647,12 +647,5 @@ useHead({
 .cotizacion-context {
   max-width: 820px;
   line-height: 1.7;
-}
-
-/* Readable CTA on dark theme (avoid Vuetify outlined color tinting the text) */
-.cta-cotizacion {
-  background: rgba(33, 150, 243, 0.1);
-  border: 1px solid rgba(33, 150, 243, 0.28);
-  border-radius: 12px;
 }
 </style>
