@@ -69,8 +69,7 @@
       </NuxtLink>
       <p class="eq-card__facts">{{ facts }}</p>
       <p class="eq-card__source">
-        {{ producto.sellerName
-        }}<template v-if="producto.source !== 'store'"> · {{ sourceLabel }}</template>
+        {{ producto.sellerName }}<template v-if="showSource"> · {{ sourceLabel }}</template>
         <span class="eq-card__seen"> · visto el {{ seen }}</span>
       </p>
       <VBtn
@@ -115,6 +114,10 @@ const emit = defineEmits<{ toggle: [producto: EquiparProductoPublic] }>()
 
 const failed = ref(false)
 const sourceLabel = computed(() => EQUIPAR_SOURCE_LABELS[props.producto.source])
+/** Facebook no da el vendedor: su nombre ya ES «Facebook Marketplace», no se repite al lado. */
+const showSource = computed(
+  () => props.producto.source !== 'store' && props.producto.sellerName !== sourceLabel.value
+)
 const facts = computed(() =>
   [props.producto.variantLabel, props.producto.brand, props.producto.location]
     .filter(Boolean)
