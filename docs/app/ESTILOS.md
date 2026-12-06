@@ -27,6 +27,7 @@ Antes de escribir una regla, en este orden:
 | `--cu-space-1…6`                                           | 4 / 8 / 12 / 16 / 24 / 40 px                       | gaps y rellenos                                                    |
 | `--cu-font-label/meta/list/secondary/body/lead/title/stat` | .75 / .8 / .875 / .95 / 1 / 1.075 / 1.25 / 1.5 rem | la escala de DESIGN.md                                             |
 | `--cu-measure`                                             | 72ch                                               | ancho de lectura                                                   |
+| `--cu-anchor-offset`                                       | 80px                                               | dónde cae un ancla `#x`: debajo de la barra fija (ver abajo)       |
 | `--cu-ink-soft`                                            | blanco .82 / negro .76                             | texto de entrada atenuado                                          |
 | `--cu-panel-fill`, `--cu-panel-stroke`                     | blanco .03/.08 · negro .02/.08                     | panel tranquilo                                                    |
 | `--cu-primary-ink` (en `critical.css`)                     | azul de acción como TEXTO                          | letras azules                                                      |
@@ -37,6 +38,12 @@ Los tokens de color cambian solos con el tema: **no se escribe una regla espejo
 siendo `rgb(var(--v-theme-…))`; uno de texto azul es `var(--cu-primary-ink)`, y uno de texto
 ámbar, teal o verde, `var(--cu-warning-ink)` / `--cu-info-ink` / `--cu-success-ink` (los del tema
 no llegan a 4,5:1 sobre blanco a 12 px).
+
+**Anclas dentro de la página.** La barra de arriba es fija, así que `critical.css` le da a todo
+`id` dentro de `.v-main` un `scroll-margin-top: var(--cu-anchor-offset)` con especificidad cero
+(`:where()`): un `href="#x"` nuevo ya cae debajo de la barra sin escribir nada. Un componente que
+queda bajo una barra más alta (filtros pegajosos, pestañas) escribe su propio `scroll-margin-top`,
+que gana.
 
 **Blanco con transparencia es un valor del tema oscuro.** `rgba(255, 255, 255, .03)` de fondo o
 `.08` de borde es blanco sobre blanco en el tema claro: el recuadro desaparece. Para un recuadro va

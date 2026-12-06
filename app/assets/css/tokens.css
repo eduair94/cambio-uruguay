@@ -37,6 +37,11 @@
 
   /* Reading measure of a lead paragraph or a section intro. */
   --cu-measure: 72ch;
+
+  /* Where an in-page anchor (`href="#x"`) lands: below the fixed app bar (64 px) plus air.
+     critical.css applies it to every id inside the page; a component that sits under a taller
+     sticky bar writes its own `scroll-margin-top`, which wins. */
+  --cu-anchor-offset: 80px;
 }
 
 /* Light is the first-visit and SSR default (utils/theme.ts, DEFAULT_THEME_MODE), so `:root`

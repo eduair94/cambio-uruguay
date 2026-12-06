@@ -28,6 +28,15 @@ html[data-theme='dark'] body {
 :where(h1, h2, h3, h4) {
   text-wrap: balance;
 }
+
+/* In-page anchors (2026-12-06): the app bar is fixed, so a jump to `#x` put the top of the target
+   under it ("Ver el recorrido completo" in /alquilar-en-uruguay cut the section's intro). Every id
+   inside the page lands below the bar; `:where()` keeps it at zero specificity, so the ~100
+   component rules that already set their own offset still win. Scoped to `.v-main`: dialogs and
+   menus are teleported outside it and keep their inner scroll untouched. */
+:where(.v-main [id]) {
+  scroll-margin-top: var(--cu-anchor-offset);
+}
 :where(p, li, figcaption, dd) {
   text-wrap: pretty;
 }
