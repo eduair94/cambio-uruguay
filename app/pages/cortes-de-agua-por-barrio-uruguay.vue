@@ -168,7 +168,7 @@
       <h2 class="text-h6 font-weight-bold mb-3">Fuentes</h2>
       <ul class="sources">
         <li v-for="source in WATER_CUT_SOURCES" :key="source.url">
-          <a :href="source.url" target="_blank" rel="noopener noreferrer">
+          <a :href="source.url" target="_blank" rel="noopener noreferrer" class="cu-link">
             {{ source.label }}
           </a>
         </li>
