@@ -1,6 +1,6 @@
 import { appConnection } from "../appdb";
 import { buildSaleCatalog, type SaleCatalogInput } from "./project";
-import type { PublicSaleCatalogMeta } from "./types";
+import type { PublicSaleCatalogMeta, PublicSaleListing } from "./types";
 import { PropertySaleListingModel } from "../models/PropertySaleListing";
 import type { CasaswebSaleHarvest } from "./casasweb";
 import { retainCasaswebDetail } from "./casasweb";
@@ -59,8 +59,9 @@ export function saleCatalogRefusal(next: PublicSaleCatalogMeta, previous: Public
 }
 
 /** Public rows are generated only from own-advert inputs, never from an opportunity comparison. */
-export async function publishSaleCatalog(inputs: readonly SaleCatalogInput[], now: string, usdUyu: number): Promise<PublicSaleCatalogMeta> {
-  const { listings, meta } = buildSaleCatalog(inputs, now, usdUyu);
+export async function publishSaleCatalog(inputs: readonly SaleCatalogInput[], now: string, usdUyu: number,
+  enrich?: (listings: PublicSaleListing[]) => PublicSaleListing[]): Promise<PublicSaleCatalogMeta> {
+  const { listings, meta } = buildSaleCatalog(inputs, now, usdUyu, enrich);
   const db = appConnection();
   const collection = db.collection(SALE_CATALOG_COLLECTION), metas = db.collection(SALE_CATALOG_META_COLLECTION);
   const previous = await metas.findOne({ key: "uy-sales" }, { projection: { _id: 0 } }) as unknown as PublicSaleCatalogMeta | null;
@@ -76,6 +77,9 @@ export async function publishSaleCatalog(inputs: readonly SaleCatalogInput[], no
   await collection.createIndex({ department: 1, propertyType: 1, bedrooms: 1, publishedAt: -1, firstSeen: -1, key: 1 }, { collation: { locale: "es", strength: 1 } });
   await collection.createIndex({ neighborhood: 1, lastSeen: -1 });
   await collection.createIndex({ "price.currency": 1, "price.amount": 1 });
+  // Sort by estimated yield (/venta-viviendas-uruguay?sort=yield_desc|season_desc).
+  await collection.createIndex({ "rentability.annual.grossPct": -1 });
+  await collection.createIndex({ "rentability.season.januaryPct": -1 });
   await metas.createIndex({ key: 1 }, { unique: true });
   for (let offset = 0; offset < listings.length; offset += 300) {
     await collection.bulkWrite(listings.slice(offset, offset + 300).map(listing => ({

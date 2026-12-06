@@ -2,6 +2,7 @@ import type { PriceHistorySeries } from './priceHistory'
 /** Public sale adverts. Separate from rentals and the private opportunity-analysis inputs. */
 import { PROPERTY_SALES_SEO_PILOT_KEYS } from './propertySalesSeo'
 import { agencyKey, type AdvertiserMetadata } from './propertyAdvertiser'
+import type { PropertySaleRentability } from './propertyRentability'
 export type PropertySaleCurrency = 'USD' | 'UYU'
 export type PropertySaleSource = 'infocasas' | 'casasweb'
 export type PropertySaleAreaBasis = 'built' | 'total' | 'land' | 'reported'
@@ -45,6 +46,8 @@ export interface PropertySaleListing extends AdvertiserMetadata {
   lastSeen: string
   publishedAt: string | null
   firstSeen: string | null
+  /** Estimated rent and gross yield from comparable asking rents; null when no cohort describes it. */
+  rentability?: PropertySaleRentability | null
 }
 export type PropertySaleSummary = Omit<PropertySaleListing, 'description' | 'images' | 'amenities'>
 export interface PropertySaleSourceCoverage {
@@ -103,7 +106,9 @@ export interface PropertySalesQuery {
   owner: boolean
   photos: boolean
   recent: 'all' | '1' | '3' | '7'
-  sort: 'recent' | 'price_asc' | 'price_desc' | 'area_desc'
+  /** Minimum estimated gross yield of a year-round rental, percent. */
+  minYield: number | null
+  sort: 'recent' | 'price_asc' | 'price_desc' | 'area_desc' | 'yield_desc' | 'season_desc'
   page: number
   perPage: number
   view: 'lista' | 'mapa'
@@ -223,7 +228,13 @@ export function normalizePropertySalesQuery(input: Record<string, unknown>): Pro
     recent: ['1', '3', '7'].includes(String(input.recent))
       ? (String(input.recent) as PropertySalesQuery['recent'])
       : 'all',
-    sort: ['price_asc', 'price_desc', 'area_desc'].includes(String(input.sort))
+    minYield: (() => {
+      const value = number(input.minYield, 20)
+      return value !== null && value > 0 ? value : null
+    })(),
+    sort: ['price_asc', 'price_desc', 'area_desc', 'yield_desc', 'season_desc'].includes(
+      String(input.sort)
+    )
       ? (input.sort as PropertySalesQuery['sort'])
       : 'recent',
     page: integer(input.page, 1, 500),

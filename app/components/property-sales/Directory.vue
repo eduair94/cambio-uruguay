@@ -292,6 +292,7 @@
           <p>{{ t('coverageFresh') }}</p>
           <p>{{ t('disclaimer') }}</p>
         </section>
+        <PropertySalesYieldZones />
       </div>
     </div>
     <PropertySalesComparison v-model:open="compareOpen" :items="compareItems" />
@@ -420,6 +421,8 @@ const sortItems = computed(() => [
   { title: t('priceAsc'), value: 'price_asc' },
   { title: t('priceDesc'), value: 'price_desc' },
   { title: t('areaDesc'), value: 'area_desc' },
+  { title: t('yieldDesc'), value: 'yield_desc' },
+  { title: t('seasonDesc'), value: 'season_desc' },
 ])
 const filterLabels: Record<string, string> = {
   q: 'keywords',
@@ -442,6 +445,7 @@ const filterLabels: Record<string, string> = {
   owner: 'owner',
   recent: 'recent',
   source: 'source',
+  minYield: 'minYield',
 }
 const chips = computed(() =>
   Object.entries(propertySalesQueryToParams(query.value))
@@ -451,7 +455,7 @@ const chips = computed(() =>
       label:
         key === 'agency' && agencyName.value
           ? agencyName.value
-          : `${t(filterLabels[key]!)}${['agency', 'owner', 'parking', 'furnished', 'photos'].includes(key) ? '' : `: ${['type', 'amenity'].includes(key) ? t(value) : key === 'source' ? propertySaleSourceName(value) : value}`}`,
+          : `${t(filterLabels[key]!)}${['agency', 'owner', 'parking', 'furnished', 'photos'].includes(key) ? '' : `: ${['type', 'amenity'].includes(key) ? t(value) : key === 'source' ? propertySaleSourceName(value) : key === 'minYield' ? `${value} %` : value}`}`,
     }))
 )
 const toast = ref('')

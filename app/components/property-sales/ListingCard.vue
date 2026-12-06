@@ -47,6 +47,10 @@
           property.expenses ? `${t('expenses')}: ${money(property.expenses)}` : t('expensesUnknown')
         }}
       </p>
+      <p v-if="yieldLine" class="property-card__soft sale-card__yield" data-test="sale-yield">
+        <VIcon icon="mdi-cash-sync" size="16" aria-hidden="true" />
+        {{ yieldLine }}
+      </p>
     </template>
     <template #photo-action>
       <VBtn
@@ -116,6 +120,19 @@ const facts = computed(() => {
     .filter(Boolean)
     .join(' · ')
 })
+/** Rentabilidad estimada (docs/app/PROPERTY_YIELD.md): bruta, y la de un enero en zona de temporada. */
+const percent = (value: number) =>
+  `${new Intl.NumberFormat(dateLocale(locale.value), { maximumFractionDigits: 1 }).format(value)} %`
+const yieldLine = computed(() => {
+  const estimate = props.property.rentability
+  if (!estimate) return ''
+  return [
+    estimate.annual && t('yieldChip', { pct: percent(estimate.annual.grossPct) }),
+    estimate.season && t('seasonChip', { pct: percent(estimate.season.januaryPct) }),
+  ]
+    .filter(Boolean)
+    .join(' · ')
+})
 /** Lo que obliga a mirar dos veces el precio (ocupada, proyecto, reforma): nunca se esconde. */
 const marks = computed<PropertyCardMark[]>(() =>
   props.property.conditions.map(id => ({ id, tone: 'warn', text: t(id) }))
@@ -134,6 +151,11 @@ const readDate = computed(() =>
 </script>
 
 <style scoped>
+.sale-card__yield {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
 .sale-card__cost {
   display: flex;
   flex-wrap: wrap;

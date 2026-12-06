@@ -94,3 +94,10 @@ operaciones, `utils/propertyInsight.ts#buildPropertyInsight`; los cargadores est
   a reformar y en pozo.
 - El bloque se pinta sólo después de montar: el servidor nunca lo renderiza y la petición ya está en
   curso durante la hidratación (sin la bandera, mismatch medido en dev).
+
+## Rentabilidad para alquilar
+
+Cada fila del catálogo puede llevar `rentability` (alquiler anual y enero de temporada estimados con las
+viviendas parecidas, bruto): lo calcula el job de oportunidades al publicar y lo usan la ficha
+(calculador), el filtro `minYield`, los órdenes `yield_desc`/`season_desc` y la sección «Rentabilidad
+por zona». Ver `PROPERTY_YIELD.md`.
