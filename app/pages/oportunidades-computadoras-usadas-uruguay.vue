@@ -162,7 +162,7 @@ FAMILY: Sólo español, como el directorio: el canonical es literal.
           <!-- Lo guardado desde la vista rápida (modo repaso, docs/app/MODO_REPASO.md). -->
           <DirectorySavedButton
             :count="review.savedCount.value"
-            class="ms-auto"
+            class="cu-trail"
             @click="review.savedOpen.value = true"
           />
           <VSelect
