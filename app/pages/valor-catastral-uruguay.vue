@@ -36,10 +36,10 @@
             <h2 class="text-h5 font-weight-bold mb-3">Qué es, y qué no es</h2>
             <p class="text-body-1 cat-prose mb-4">
               Catastro le pone un valor a cada padrón del país. Ese valor es la base de la
-              <NuxtLink :to="localePath('/contribucion-inmobiliaria-uruguay')">
+              <NuxtLink :to="localePath('/contribucion-inmobiliaria-uruguay')" class="cu-link">
                 contribución inmobiliaria </NuxtLink
               >y del
-              <NuxtLink :to="localePath('/impuesto-de-primaria-uruguay')">
+              <NuxtLink :to="localePath('/impuesto-de-primaria-uruguay')" class="cu-link">
                 impuesto de primaria </NuxtLink
               >, y en la factura de la contribución aparece con otro nombre: «valor imponible».
             </p>
@@ -89,14 +89,15 @@
             <p v-if="urKnown" class="text-caption text-medium-emphasis cat-note">
               La tasa catastral está fijada en <strong>{{ TASA_CATASTRAL_UR }} UR</strong>, no en
               pesos: el equivalente de arriba sale de
-              <NuxtLink :to="localePath('/indicadores/unidad-reajustable')"> la UR de hoy </NuxtLink
+              <NuxtLink :to="localePath('/indicadores/unidad-reajustable')" class="cu-link">
+                la UR de hoy </NuxtLink
               >. La ficha oficial declara ese valor vigente del {{ vigenciaFrom }} al
               {{ vigenciaTo }}.
             </p>
             <p v-else class="text-caption text-medium-emphasis cat-note">
               No pudimos leer el valor de la UR en este momento, así que la tasa va sólo en UR. La
               ficha oficial la declara vigente del {{ vigenciaFrom }} al {{ vigenciaTo }}; mirá
-              <NuxtLink :to="localePath('/indicadores/unidad-reajustable')">
+              <NuxtLink :to="localePath('/indicadores/unidad-reajustable')" class="cu-link">
                 el valor de la UR de hoy </NuxtLink
               >para hacer la cuenta.
             </p>

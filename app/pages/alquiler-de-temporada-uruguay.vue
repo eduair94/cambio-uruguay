@@ -51,9 +51,12 @@
                 usó para disfrazar un alquiler de vivienda permanente, el condenado
                 «preceptivamente» en tributos, costos y daños y perjuicios es el arrendador. Si lo
                 que buscás es un alquiler para vivir todo el año, el directorio está en
-                <NuxtLink :to="localePath('/alquileres-uruguay')"> alquileres </NuxtLink>, y los
-                plazos del régimen común en
-                <NuxtLink :to="localePath('/desalojo-de-alquiler-uruguay')"> desalojo </NuxtLink>.
+                <NuxtLink :to="localePath('/alquileres-uruguay')" class="cu-link">
+                  alquileres </NuxtLink
+                >, y los plazos del régimen común en
+                <NuxtLink :to="localePath('/desalojo-de-alquiler-uruguay')" class="cu-link">
+                  desalojo </NuxtLink
+                >.
               </p>
             </VAlert>
           </section>
@@ -136,7 +139,7 @@
             <h2 class="text-h5 font-weight-bold mb-3">Fuentes</h2>
             <ul class="temporada-list cu-prose mb-6">
               <li v-for="source in sources" :key="source.id">
-                <a :href="source.url" target="_blank" rel="noopener noreferrer">{{
+                <a :href="source.url" target="_blank" rel="noopener noreferrer" class="cu-link">{{
                   source.label
                 }}</a>
                 <template v-if="source.shownAt"> — {{ displayDate(source.shownAt) }} </template>
@@ -144,13 +147,13 @@
             </ul>
             <p class="text-body-2 temporada-prose">
               Los impuestos y los riesgos de ser anfitrión están en la guía de
-              <NuxtLink :to="localePath('/guias/alquiler-temporario-uruguay')">
+              <NuxtLink :to="localePath('/guias/alquiler-temporario-uruguay')" class="cu-link">
                 alquiler temporario y Airbnb </NuxtLink
               >. Por qué la costa concentra la vivienda cerrada nueve meses al año, en
-              <NuxtLink :to="localePath('/por-que-no-baja-el-alquiler-uruguay')">
+              <NuxtLink :to="localePath('/por-que-no-baja-el-alquiler-uruguay')" class="cu-link">
                 por qué no baja el alquiler </NuxtLink
               >. Y las demás páginas del tema, en
-              <NuxtLink :to="localePath('/temas/alquiler-y-vivienda-uruguay')">
+              <NuxtLink :to="localePath('/temas/alquiler-y-vivienda-uruguay')" class="cu-link">
                 Alquilar en Uruguay </NuxtLink
               >.
             </p>

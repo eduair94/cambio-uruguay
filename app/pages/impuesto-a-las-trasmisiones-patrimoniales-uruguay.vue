@@ -74,7 +74,7 @@
             <h2 class="text-h5 font-weight-bold mb-3">La base no es el precio</h2>
             <p class="text-body-1 itp-prose mb-4">
               El monto imponible es el
-              <NuxtLink :to="localePath('/valor-catastral-uruguay')">
+              <NuxtLink :to="localePath('/valor-catastral-uruguay')" class="cu-link">
                 valor real que fija Catastro </NuxtLink
               >para el padrón, vigente al momento de la operación y actualizado por la variación del
               IPC entre el mes en que se fijó y el anterior al de la escritura. El precio aparece
@@ -98,8 +98,8 @@
               Los dos montos van <strong>en pesos</strong>, porque el valor real de Catastro está en
               pesos y el artículo compara dos cifras de la misma unidad. Si el precio está en
               dólares, pasalo a pesos primero con
-              <NuxtLink :to="localePath('/convertir')">el conversor </NuxtLink>y recién después
-              compará.
+              <NuxtLink :to="localePath('/convertir')" class="cu-link">el conversor </NuxtLink>y
+              recién después compará.
             </p>
             <VRow dense class="mb-2">
               <VCol cols="12" sm="6">
@@ -157,7 +157,7 @@
               <p class="text-caption text-medium-emphasis itp-note">
                 Es sólo el ITP. El que vende tiene además el IRPF de la sección siguiente, y los
                 honorarios del escribano no están en ninguna de las dos cuentas: el total de gastos
-                del comprador está en
+                del comprador está en class="cu-link"
                 <NuxtLink :to="localePath('/guias/costos-de-escrituracion-uruguay')">
                   la guía de costos de escrituración </NuxtLink
                 >.
@@ -205,7 +205,8 @@
               <strong>{{ fictoEffectiveLabel }} %</strong> del mayor entre el precio y el valor real
               ({{ IRPF_FICTO_SHARE }} % de renta computable × {{ IRPF_CAPITAL_RATE }} % de tasa). El
               criterio real no se puede resumir así: depende del costo fiscal actualizado por
-              <NuxtLink :to="localePath('/indicadores/unidad-indexada')"> Unidad Indexada </NuxtLink
+              <NuxtLink :to="localePath('/indicadores/unidad-indexada')" class="cu-link">
+                Unidad Indexada </NuxtLink
               >y de las mejoras documentadas, que son datos de cada operación.
             </p>
           </section>
@@ -229,7 +230,7 @@
               Aparte de esa lista, el régimen de <strong>vivienda promovida</strong> exonera el ITP
               de la compra en los proyectos que lo tienen aprobado. Es un beneficio del proyecto, no
               del comprador: lo explicamos en
-              <NuxtLink :to="localePath('/por-que-no-baja-el-alquiler-uruguay')">
+              <NuxtLink :to="localePath('/por-que-no-baja-el-alquiler-uruguay')" class="cu-link">
                 por qué no baja el alquiler </NuxtLink
               >.
             </p>
@@ -292,28 +293,30 @@
             <h2 class="text-h5 font-weight-bold mb-3">Seguir por acá</h2>
             <ul class="itp-list">
               <li>
+                class="cu-link"
                 <NuxtLink :to="localePath('/guias/costos-de-escrituracion-uruguay')">
                   Costos de escrituración </NuxtLink
                 >: el paquete entero que paga el comprador el día de la firma, con los honorarios y
                 los certificados que acá quedan afuera.
               </li>
               <li>
-                <NuxtLink :to="localePath('/valor-catastral-uruguay')"> Valor catastral </NuxtLink>:
-                cómo mirar el número del que sale la base de este impuesto.
+                <NuxtLink :to="localePath('/valor-catastral-uruguay')" class="cu-link">
+                  Valor catastral </NuxtLink
+                >: cómo mirar el número del que sale la base de este impuesto.
               </li>
               <li>
-                <NuxtLink :to="localePath('/venta-viviendas-uruguay')">
+                <NuxtLink :to="localePath('/venta-viviendas-uruguay')" class="cu-link">
                   Viviendas en venta </NuxtLink
                 >: los avisos vigentes, con su precio pedido.
               </li>
               <li>
-                <NuxtLink :to="localePath('/contribucion-inmobiliaria-uruguay')">
+                <NuxtLink :to="localePath('/contribucion-inmobiliaria-uruguay')" class="cu-link">
                   Contribución inmobiliaria </NuxtLink
                 >: el otro impuesto que cuelga del mismo valor catastral, y que se paga todos los
                 años.
               </li>
               <li>
-                <NuxtLink :to="localePath('/comprar-o-alquilar-uruguay')">
+                <NuxtLink :to="localePath('/comprar-o-alquilar-uruguay')" class="cu-link">
                   Comprar o alquilar </NuxtLink
                 >: la comparación donde la escrituración es uno de los costos que no se ven.
               </li>

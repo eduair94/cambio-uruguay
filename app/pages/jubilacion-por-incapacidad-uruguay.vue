@@ -76,11 +76,11 @@
             </VAlert>
             <p class="text-body-1 inc-prose">
               O sea que si ya tenés la edad y los años para la
-              <NuxtLink :to="localePath('/cuando-me-puedo-jubilar-uruguay')">
+              <NuxtLink :to="localePath('/cuando-me-puedo-jubilar-uruguay')" class="cu-link">
                 causal común </NuxtLink
               >, el camino es ése y no éste. Y si te incapacitaste pero no llegás a ninguno de los
               mínimos de abajo, la puerta que queda es la
-              <NuxtLink :to="localePath('/pension-a-la-vejez-uruguay')">
+              <NuxtLink :to="localePath('/pension-a-la-vejez-uruguay')" class="cu-link">
                 pensión por invalidez no contributiva </NuxtLink
               >, que el BPS liquida en la misma fila que la pensión a la vejez.
             </p>
@@ -156,7 +156,7 @@
             <p class="text-body-1 inc-prose">
               El art. 48, que fija la jubilación por incapacidad total, no escribe ningún mínimo. Lo
               que nombra al lado es el
-              <NuxtLink :to="localePath('/suplemento-solidario-bps')">
+              <NuxtLink :to="localePath('/suplemento-solidario-bps')" class="cu-link">
                 suplemento solidario </NuxtLink
               >, que es otra prestación, tiene sus propias condiciones y se pide aparte.
             </p>
@@ -178,7 +178,7 @@
               <strong>desde {{ reviewLeadDays }} días antes de que venza</strong> la prestación: es
               el único plazo que el BPS publica en todo el trámite, y se pierde por no mirar el
               calendario. Los certificados y constancias del organismo se piden por las vías de
-              <NuxtLink :to="localePath('/certificados-bps-uruguay')">
+              <NuxtLink :to="localePath('/certificados-bps-uruguay')" class="cu-link">
                 certificados del BPS </NuxtLink
               >.
             </p>
@@ -188,7 +188,7 @@
           <section class="mb-8">
             <h2 class="text-h5 font-weight-bold mb-3">Qué se cobra mientras se resuelve</h2>
             <p class="text-body-1 inc-prose mb-4">
-              Entre la
+              Entre la class="cu-link"
               <NuxtLink :to="localePath('/guias/me-certifique-subsidio-por-enfermedad-uruguay')">
                 licencia médica </NuxtLink
               >y la prestación por incapacidad hay un puente que casi nadie nombra. Si la Junta
@@ -196,7 +196,7 @@
               imposibilitada para su empleo, ASSE sigue pagando el subsidio por
               <strong>hasta {{ prejubilatorioDays }} días</strong> contados desde ese dictamen, con
               carácter prejubilatorio (Decreto-Ley 14.407, art. 17). Cuánto paga el subsidio por
-              enfermedad según tu sueldo lo calcula la
+              enfermedad según tu sueldo lo calcula la class="cu-link"
               <NuxtLink :to="localePath('/herramientas/calculadora-subsidio-por-enfermedad')"
                 >calculadora del subsidio por enfermedad</NuxtLink
               >.
@@ -236,7 +236,7 @@
             <p class="text-body-1 inc-prose">
               Y un dato que vale para quien cobra del Banco de Seguros: las rentas por incapacidad
               permanente o muerte de la Ley 16.074 —las del
-              <NuxtLink :to="localePath('/accidente-de-trabajo-uruguay')">
+              <NuxtLink :to="localePath('/accidente-de-trabajo-uruguay')" class="cu-link">
                 seguro de accidentes de trabajo </NuxtLink
               >— son «íntegramente compatibles» con las jubilaciones y pensiones de la seguridad
               social (art. 41, último inciso).
