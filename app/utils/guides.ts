@@ -27,6 +27,7 @@ import { trabajoBpsGuides } from './guidesTrabajoBps'
 import { tramitesGuides } from './guidesTramites'
 import { verano2027Guides } from './guidesVerano2027'
 import { viviendaGuides } from './guidesVivienda'
+import { sucursalesItauCajaGuide } from './guideSucursalesItauCaja'
 
 /** An optional comparison table rendered below a section's prose. */
 export interface GuideTable {
@@ -1842,6 +1843,8 @@ export const guides: readonly Guide[] = [
   // `classes/revenueplan/value.ts`, que es backend y se despliega aparte. El detalle entero, con lo
   // que la norma NO dice, en la cabecera de `guidesBilletes.ts`.
   ...billetesGuides,
+  // Qué sucursales de Itaú tienen caja, 2026-12-06: datos y test en `utils/itauSucursales.ts`.
+  sucursalesItauCajaGuide,
 ]
 
 /**

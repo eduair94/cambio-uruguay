@@ -4752,6 +4752,14 @@
       "shippedOn": "2026-12-05",
       "routes": ["/impuesto-autos-electricos-uruguay"],
       "hypothesis": "Revierte la mitad de respuesta-en-el-titulo-1101 (1/11) que toca esta pagina, con el mismo criterio que tarjetas-mejores-vuelve-al-titulo y casarse-por-civil-vuelve-al-titulo. Aquel cambio puso las tres tasas en el titulo ('Impuesto autos electricos 2027: 0, 5 o 9 %') y el libro lo dictamino empeoro; en los 28 dias siguientes la pagina perdio casi todos sus clics sin moverse de posicion, o sea que se perdio en el renglon sobre el que se hace clic y no en el ranking. Con la tasa en el titulo el resultado se lee como contestado en el propio buscador y no hace falta entrar, que es justo lo que la pagina explica (que tramo toca segun el valor en aduana y como se calcula). Vuelve el titulo anterior, 'IMESI a autos electricos en Uruguay 2027', que entra en 60 caracteres con la marca. La descripcion, el cuerpo, la URL y los anuncios no se tocan, y la mitad de embargo de sueldo tampoco. Medir por porcion de clics del sitio con 28 dias archivados antes y despues, sin el dia del deploy."
+    },
+    {
+      "id": "itau-sucursales-con-caja-guia-nueva",
+      "shippedOn": "2026-12-06",
+      "routes": [
+        "/guias/sucursales-itau-con-caja-uruguay"
+      ],
+      "hypothesis": "Guia nueva. La consulta 'banco itau sucursales con caja' aparece en Search Console sin ninguna URL del sitio: /sucursales/itau no la contesta porque su tabla es el padron del BCU, que no dice que sucursal tiene caja, y esa pagina esta reservada por marca-casa-sucursales-dicen-su-intencion hasta el 19/12, asi que la respuesta va en una guia propia y no en la plantilla. Sale del listado oficial de Itau (itau.com.uy/inst/sucursales.html, consultado el 6/12/2026): 21 sucursales y solo 11 con caja (5 en Montevideo, 6 en el interior), las 10 restantes con autoservicio y, en 6, atencion al cliente sin caja, con direccion y horarios de cada una. Datos fechados en app/utils/itauSucursales.ts con su test; titulo y descripcion se calculan de la tabla. Entra al tema bancos-y-pagos-uruguay y recibe un enlace de contexto desde /guias/abrir-una-cuenta-bancaria-uruguay. Se mide como pagina nueva: porcion de clics del sitio que trae la ruta a 28 dias archivados del deploy, sin el dia del deploy; sin historia previa, el antes es cero."
     }
   ]
 }
