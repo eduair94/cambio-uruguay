@@ -4,13 +4,13 @@ const es = {
   lead: 'Estimamos el alquiler con lo que piden hoy las propiedades parecidas (mismo tipo y cantidad de dormitorios) de {zone}. Es lo que se pide, no lo que se firma: tomalo como punto de partida y cambiá los números.',
   annualTab: 'Alquiler todo el año',
   seasonTab: 'Temporada de verano',
-  scopebarrio: 'el barrio',
-  scopelocalidad: 'la localidad',
-  scopedepartamento: 'el departamento',
+  scopebarrio: 'del barrio',
+  scopelocalidad: 'de la localidad',
+  scopedepartamento: 'del departamento',
   rentEstimate: 'Alquiler estimado',
   perMonth: '{amount} por mes',
   approxPesos: '≈ {amount}',
-  typicalRange: 'Rango típico {low} a {high}, de {n} avisos de {scope}.',
+  typicalRange: 'Rango típico {low} a {high}, de {n} avisos {scope}.',
   sizeAdjusted: 'Ajustado por el tamaño, dentro de ese rango.',
   summerMarket:
     'Zona de temporada: acá muchos alquileres "anuales" son de marzo a diciembre y piden más que en una ciudad. Contamos sólo los avisos que dicen anual y pusimos 2 meses vacía; si la alquilás en verano, mirá la pestaña de temporada.',
@@ -57,7 +57,7 @@ const es = {
   januaryEstimate: 'Enero típico',
   februaryEstimate: 'Febrero típico',
   reveillonEstimate: 'Réveillon (25/12 al 6/1) típico',
-  januaryRange: 'Rango típico {low} a {high}, de {n} avisos de alquiler temporal de {scope}.',
+  januaryRange: 'Rango típico {low} a {high}, de {n} avisos de alquiler temporal {scope}.',
   januaries:
     'Un enero equivale al {pct} del precio: harían falta {n} eneros para recuperar lo que piden, antes de gastos.',
   reportCompare:
@@ -77,6 +77,7 @@ const es = {
   zonesLead:
     'Lo que se pide por alquilar las viviendas parecidas contra lo que se pide por comprarlas: mismo barrio, tipo y cantidad de dormitorios. Es bruta, antes de gastos e impuestos; cada ficha tiene la cuenta completa con tus números.',
   zone: 'Zona',
+  zonesNoun: 'zonas',
   type: 'Tipo',
   bedroomsCol: 'Dormitorios',
   saleMedian: 'Venta (mediana)',
@@ -113,13 +114,13 @@ const en: Messages = {
   lead: 'We estimate the rent from what similar homes (same type and number of bedrooms) in {zone} are asking today. Asking prices, not signed leases: use it as a starting point and change the numbers.',
   annualTab: 'Year-round rental',
   seasonTab: 'Summer season',
-  scopebarrio: 'the neighbourhood',
-  scopelocalidad: 'the town',
-  scopedepartamento: 'the department',
+  scopebarrio: 'in the neighbourhood',
+  scopelocalidad: 'in the town',
+  scopedepartamento: 'in the department',
   rentEstimate: 'Estimated rent',
   perMonth: '{amount} a month',
   approxPesos: '≈ {amount}',
-  typicalRange: 'Typical range {low} to {high}, from {n} adverts in {scope}.',
+  typicalRange: 'Typical range {low} to {high}, from {n} adverts {scope}.',
   sizeAdjusted: 'Adjusted for size, within that range.',
   summerMarket:
     'Summer area: many "year-round" rentals here run March to December and ask more than in a city. We count only adverts that say annual and assume 2 empty months; if you let it in summer, see the season tab.',
@@ -167,7 +168,7 @@ const en: Messages = {
   januaryEstimate: 'Typical January',
   februaryEstimate: 'Typical February',
   reveillonEstimate: 'Typical Réveillon (Dec 25 to Jan 6)',
-  januaryRange: 'Typical range {low} to {high}, from {n} holiday-rental adverts in {scope}.',
+  januaryRange: 'Typical range {low} to {high}, from {n} holiday-rental adverts {scope}.',
   januaries:
     'One January is {pct} of the price: it would take {n} Januaries to recover the asking price, before costs.',
   reportCompare:
@@ -187,6 +188,7 @@ const en: Messages = {
   zonesLead:
     'What similar homes ask in rent against what they ask to buy: same neighbourhood, type and number of bedrooms. Gross, before costs and taxes; each listing has the full calculation with your numbers.',
   zone: 'Area',
+  zonesNoun: 'areas',
   type: 'Type',
   bedroomsCol: 'Bedrooms',
   saleMedian: 'Sale (median)',
@@ -221,13 +223,13 @@ const pt: Messages = {
   lead: 'Estimamos o aluguel com o que pedem hoje os imóveis parecidos (mesmo tipo e número de quartos) de {zone}. É o preço pedido, não o contrato assinado: use como ponto de partida e mude os números.',
   annualTab: 'Aluguel o ano todo',
   seasonTab: 'Temporada de verão',
-  scopebarrio: 'o bairro',
-  scopelocalidad: 'a localidade',
-  scopedepartamento: 'o departamento',
+  scopebarrio: 'do bairro',
+  scopelocalidad: 'da localidade',
+  scopedepartamento: 'do departamento',
   rentEstimate: 'Aluguel estimado',
   perMonth: '{amount} por mês',
   approxPesos: '≈ {amount}',
-  typicalRange: 'Faixa típica de {low} a {high}, de {n} anúncios de {scope}.',
+  typicalRange: 'Faixa típica de {low} a {high}, de {n} anúncios {scope}.',
   sizeAdjusted: 'Ajustado pelo tamanho, dentro dessa faixa.',
   summerMarket:
     'Região de temporada: aqui muitos aluguéis "anuais" vão de março a dezembro e pedem mais que numa cidade. Contamos só os anúncios que dizem anual e supomos 2 meses vazio; se alugar no verão, veja a aba de temporada.',
@@ -274,8 +276,7 @@ const pt: Messages = {
   januaryEstimate: 'Janeiro típico',
   februaryEstimate: 'Fevereiro típico',
   reveillonEstimate: 'Réveillon (25/12 a 6/1) típico',
-  januaryRange:
-    'Faixa típica de {low} a {high}, de {n} anúncios de aluguel de temporada de {scope}.',
+  januaryRange: 'Faixa típica de {low} a {high}, de {n} anúncios de aluguel de temporada {scope}.',
   januaries:
     'Um janeiro equivale a {pct} do preço: seriam necessários {n} janeiros para recuperar o pedido, antes dos custos.',
   reportCompare:
@@ -294,6 +295,7 @@ const pt: Messages = {
   zonesLead:
     'O que se pede de aluguel pelos imóveis parecidos contra o que se pede para comprá-los: mesmo bairro, tipo e número de quartos. Bruta, antes de custos e impostos; cada anúncio tem a conta completa com os seus números.',
   zone: 'Região',
+  zonesNoun: 'regiões',
   type: 'Tipo',
   bedroomsCol: 'Quartos',
   saleMedian: 'Venda (mediana)',

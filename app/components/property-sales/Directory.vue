@@ -292,9 +292,10 @@
           <p>{{ t('coverageFresh') }}</p>
           <p>{{ t('disclaimer') }}</p>
         </section>
-        <PropertySalesYieldZones />
       </div>
     </div>
+    <!-- Fuera del workspace: al lado de los filtros la columna mide ~400 px y la tabla no entra. -->
+    <PropertySalesYieldZones />
     <PropertySalesComparison v-model:open="compareOpen" :items="compareItems" />
     <VSnackbar v-model="toastOpen" timeout="4000">{{ toast }}</VSnackbar>
     <RentalAlertDialogHost />
