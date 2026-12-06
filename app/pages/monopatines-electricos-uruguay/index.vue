@@ -9,17 +9,17 @@
   `prefix_except_default`.
 -->
 <template>
-  <VContainer class="movilidad-page py-6 py-md-10">
+  <VContainer class="catalog-page py-6 py-md-10">
     <VBreadcrumbs class="px-0 pb-2" :items="crumbs" />
 
-    <header class="movilidad-header">
+    <header class="catalog-header">
       <h1>Precio de monopatines eléctricos en Uruguay</h1>
       <p class="lead">{{ intro }}</p>
       <p v-if="asOf" class="as-of">Actualizado el {{ movilidadLongDate(asOf) }}.</p>
     </header>
 
     <!-- ── Cuánto sale, por tipo ─────────────────────────────────────────── -->
-    <section class="movilidad-section" aria-labelledby="variantes-title">
+    <section class="catalog-section" aria-labelledby="variantes-title">
       <h2 id="variantes-title" class="cu-section-title">Cuánto sale hoy, por tipo</h2>
       <p v-if="!variants.length" class="cu-note">
         Todavía no tenemos avisos recientes de monopatines eléctricos. La página se completa sola
@@ -41,7 +41,7 @@
     </section>
 
     <!-- ── Asesor ────────────────────────────────────────────────────────── -->
-    <section class="movilidad-section" aria-labelledby="asesor-title">
+    <section class="catalog-section" aria-labelledby="asesor-title">
       <h2 id="asesor-title" class="cu-section-title">¿Cuál te conviene?</h2>
       <p class="section-intro">
         Contanos cómo lo vas a usar y elegimos entre los monopatines con ficha técnica leída: el más
@@ -54,7 +54,7 @@
     <!-- ── Modelos ───────────────────────────────────────────────────────── -->
     <!-- Desde el 4/11/2026 los avisos del mismo modelo se juntan entre vendedores
          (classes/movilidad/models/); sin ese catálogo, la tabla vieja de abajo. -->
-    <section v-if="modelRows.length" class="movilidad-section" aria-labelledby="modelos-title">
+    <section v-if="modelRows.length" class="catalog-section" aria-labelledby="modelos-title">
       <h2 id="modelos-title" class="cu-section-title">Modelos y sus mejores ofertas</h2>
       <p class="section-intro">
         Juntamos los avisos del mismo modelo de todos los vendedores: {{ modelRows.length }} modelos
@@ -65,11 +65,7 @@
       <MovilidadModelTable :models="modelRows" categoria="monopatin-electrico" />
     </section>
 
-    <section
-      v-else-if="productRows.length"
-      class="movilidad-section"
-      aria-labelledby="modelos-title"
-    >
+    <section v-else-if="productRows.length" class="catalog-section" aria-labelledby="modelos-title">
       <h2 id="modelos-title" class="cu-section-title">Modelos y sus mejores ofertas</h2>
       <p class="section-intro">
         Cada modelo con lo que declara su ficha (autonomía, velocidad, potencia y peso), cuántos
@@ -144,7 +140,7 @@
     <!-- ── Los más baratos ───────────────────────────────────────────────── -->
     <section
       v-if="cheapestNew.length || cheapestUsed.length"
-      class="movilidad-section"
+      class="catalog-section"
       aria-labelledby="baratos-title"
     >
       <h2 id="baratos-title" class="cu-section-title">Las ofertas más baratas</h2>
@@ -187,7 +183,7 @@
     </section>
 
     <!-- ── Directorio con filtros ────────────────────────────────────────── -->
-    <section v-if="hasDirectorio" class="movilidad-section" aria-labelledby="directorio-title">
+    <section v-if="hasDirectorio" class="catalog-section" aria-labelledby="directorio-title">
       <h2 id="directorio-title" class="cu-section-title">
         Todos los monopatines eléctricos en venta
       </h2>
@@ -224,7 +220,7 @@
     </section>
 
     <!-- ── Qué esperar de cada tipo ──────────────────────────────────────── -->
-    <section v-if="specRows.length" class="movilidad-section" aria-labelledby="tipos-title">
+    <section v-if="specRows.length" class="catalog-section" aria-labelledby="tipos-title">
       <h2 id="tipos-title" class="cu-section-title">Qué esperar de cada tipo</h2>
       <p class="section-intro">
         La mediana de lo que declaran las fichas técnicas de {{ fmt(specStats!.withFicha) }} de los
@@ -278,13 +274,13 @@
     </section>
 
     <!-- ── Normativa ─────────────────────────────────────────────────────── -->
-    <section class="movilidad-section" aria-labelledby="normativa-title">
+    <section class="catalog-section" aria-labelledby="normativa-title">
       <h2 id="normativa-title" class="cu-section-title">Normativa por departamento</h2>
       <MovilidadNormativaTable />
     </section>
 
     <!-- ── Cómo elegir ───────────────────────────────────────────────────── -->
-    <section class="movilidad-section" aria-labelledby="elegir-title">
+    <section class="catalog-section" aria-labelledby="elegir-title">
       <h2 id="elegir-title" class="cu-section-title">Cómo elegir un monopatín eléctrico</h2>
       <p class="section-intro">
         No recomendamos marcas: esto es lo que diferencia un monopatín de otro, con lo que declara
@@ -347,7 +343,7 @@
     </section>
 
     <!-- ── Si se rompe ───────────────────────────────────────────────────── -->
-    <section class="movilidad-section" aria-labelledby="garantia-title">
+    <section class="catalog-section" aria-labelledby="garantia-title">
       <h2 id="garantia-title" class="cu-section-title">Si se rompe</h2>
       <p class="section-intro">
         Comprado en una tienda o a un vendedor habilitado en Uruguay, un monopatín eléctrico tiene
@@ -367,7 +363,7 @@
     <FaqSection :items="faqItems" heading="Preguntas frecuentes" :expanded="true" :ad="false" />
 
     <!-- ── Otras páginas ─────────────────────────────────────────────────── -->
-    <section class="movilidad-section related" aria-labelledby="related-title">
+    <section class="catalog-section related" aria-labelledby="related-title">
       <h2 id="related-title" class="cu-section-title">Seguí leyendo</h2>
       <ul class="related-list">
         <li>
@@ -389,7 +385,7 @@
     </section>
 
     <!-- ── Método ────────────────────────────────────────────────────────── -->
-    <section class="movilidad-section" aria-labelledby="metodo-title">
+    <section class="catalog-section" aria-labelledby="metodo-title">
       <h2 id="metodo-title" class="cu-section-title">De dónde salen estos precios</h2>
       <p class="section-intro">
         Relevamos avisos de tiendas online uruguayas y Mercado Libre. Nuevo y usado son dos mercados
@@ -851,160 +847,13 @@ function offerMove(offer: { priceHistory?: { changePct: number | null; points: u
 }
 </script>
 
+<style scoped src="../../components/equipar/catalogPage.css"></style>
+<style scoped src="../../components/movilidad/hubPage.css"></style>
 <style scoped>
-.movilidad-page {
-  max-width: 1120px;
-}
-.movilidad-page p {
-  margin: 12px 0 0;
-}
-.movilidad-header h1 {
-  margin: 0;
-  font-size: clamp(1.55rem, 4.4vw, 2.5rem);
-  line-height: 1.2;
-  text-wrap: balance;
-}
-.lead {
-  max-width: 68ch;
-  font-size: 1.075rem;
-}
-.as-of {
-  font-size: 0.875rem;
-  opacity: 0.7;
-}
-.movilidad-section {
-  margin-top: 40px;
-}
-.movilidad-section h2 {
-  margin: 0;
-  line-height: 1.25;
-}
-.movilidad-section h3 {
-  margin: 0;
-  font-size: 1.05rem;
-}
-.section-intro {
-  max-width: 70ch;
-  font-size: 0.95rem;
-  opacity: 0.88;
-}
-/* Enlaces chicos: el azul de enlace del tema, que pasa AA en los dos modos (nunca primary). */
-.cat-link {
-  color: rgb(var(--v-theme-link));
-  font-weight: 600;
-}
-
-/* Tarjetas por tipo */
-.muted {
-  opacity: 0.66;
-  font-size: 0.875rem;
-}
-
-/* Modelos */
-.products-table {
-  margin-top: 16px;
-}
-
-/* Qué esperar de cada tipo */
-.spec-table {
-  margin-top: 16px;
-}
-.num {
-  white-space: nowrap;
-  font-variant-numeric: tabular-nums;
-}
-.price {
-  white-space: nowrap;
-  font-variant-numeric: tabular-nums;
-  font-weight: 600;
-}
-.cu-cell-note {
-  display: block;
-  font-size: 0.75rem;
-  opacity: 0.7;
-}
-.offer-mini {
-  font-size: 0.8rem;
-}
-.offer-mini li {
-  padding: 2px 0;
-}
 .seller-ficha {
   /* Label step (DESIGN.md): 0.75rem es el piso del ramp, nada renderiza por debajo. */
   font-size: 0.75rem;
   font-weight: 400;
   opacity: 0.85;
-}
-
-/* Más baratos */
-.cheap-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-  gap: 16px 32px;
-  margin-top: 18px;
-}
-
-/* Guía */
-.guide-list {
-  max-width: 70ch;
-  margin: 12px 0 0;
-  padding-left: 22px;
-  font-size: 0.95rem;
-}
-.guide-list li {
-  padding: 4px 0;
-}
-
-.related-list {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
-  gap: 12px 20px;
-  margin: 16px 0 0;
-  padding: 0;
-  list-style: none;
-}
-
-.variant-head {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  min-width: 0;
-}
-.product-cell {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  min-width: 0;
-}
-.product-cell__text {
-  display: block;
-  min-width: 0;
-}
-.cheap-title {
-  margin-bottom: 12px;
-}
-.offer-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 12px;
-}
-@media (min-width: 600px) {
-  .offer-grid {
-    grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
-    gap: 16px;
-  }
-}
-.movilidad-directorio {
-  margin-top: 24px;
-}
-
-.offer-move {
-  font-weight: 600;
-}
-.offer-move.is-down {
-  color: rgb(var(--v-theme-success));
-}
-.offer-move.is-up {
-  color: rgb(var(--v-theme-error));
 }
 </style>

@@ -11,10 +11,10 @@
   `prefix_except_default`.
 -->
 <template>
-  <VContainer class="movilidad-page py-6 py-md-10">
+  <VContainer class="catalog-page py-6 py-md-10">
     <VBreadcrumbs class="px-0 pb-2" :items="crumbs" />
 
-    <header class="movilidad-header">
+    <header class="catalog-header">
       <h1>Precio de bicicletas eléctricas en Uruguay</h1>
       <p class="lead">{{ intro }}</p>
       <p v-if="asOf" class="as-of">Actualizado el {{ movilidadLongDate(asOf) }}.</p>
@@ -22,7 +22,7 @@
     </header>
 
     <!-- ── Cuánto sale, por tipo ─────────────────────────────────────────── -->
-    <section class="movilidad-section" aria-labelledby="variantes-title">
+    <section class="catalog-section" aria-labelledby="variantes-title">
       <h2 id="variantes-title" class="cu-section-title">Cuánto sale hoy, por tipo</h2>
       <p v-if="!variants.length" class="cu-note">
         Todavía no tenemos avisos recientes de bicicletas eléctricas. La página se completa sola con
@@ -44,7 +44,7 @@
     </section>
 
     <!-- ── Asesor ────────────────────────────────────────────────────────── -->
-    <section class="movilidad-section" aria-labelledby="asesor-title">
+    <section class="catalog-section" aria-labelledby="asesor-title">
       <h2 id="asesor-title" class="cu-section-title">¿Cuál te conviene?</h2>
       <p class="section-intro">
         Contanos cómo la vas a usar y elegimos entre las bicicletas con ficha técnica leída: la más
@@ -57,7 +57,7 @@
     <!-- ── Modelos ───────────────────────────────────────────────────────── -->
     <!-- Desde el 4/11/2026 los avisos del mismo modelo se juntan entre vendedores
          (classes/movilidad/models/, `category: bicicleta-electrica`). Sin catálogo, no hay tabla. -->
-    <section v-if="modelRows.length" class="movilidad-section" aria-labelledby="modelos-title">
+    <section v-if="modelRows.length" class="catalog-section" aria-labelledby="modelos-title">
       <h2 id="modelos-title" class="cu-section-title">Modelos y sus mejores ofertas</h2>
       <p class="section-intro">
         Juntamos los avisos del mismo modelo de todos los vendedores: {{ modelRows.length }} modelos
@@ -71,7 +71,7 @@
     <!-- ── Los más baratos ───────────────────────────────────────────────── -->
     <section
       v-if="cheapestNew.length || cheapestUsed.length"
-      class="movilidad-section"
+      class="catalog-section"
       aria-labelledby="baratos-title"
     >
       <h2 id="baratos-title" class="cu-section-title">Las ofertas más baratas</h2>
@@ -113,7 +113,7 @@
     </section>
 
     <!-- ── Directorio con filtros ────────────────────────────────────────── -->
-    <section v-if="hasDirectorio" class="movilidad-section" aria-labelledby="directorio-title">
+    <section v-if="hasDirectorio" class="catalog-section" aria-labelledby="directorio-title">
       <h2 id="directorio-title" class="cu-section-title">
         Todas las bicicletas eléctricas en venta
       </h2>
@@ -150,7 +150,7 @@
     </section>
 
     <!-- ── Qué esperar de cada tipo ──────────────────────────────────────── -->
-    <section v-if="specRows.length" class="movilidad-section" aria-labelledby="tipos-title">
+    <section v-if="specRows.length" class="catalog-section" aria-labelledby="tipos-title">
       <h2 id="tipos-title" class="cu-section-title">Qué esperar de cada tipo</h2>
       <p class="section-intro">
         La mediana de lo que declaran las fichas técnicas de {{ fmt(specStats!.withFicha) }} de las
@@ -200,13 +200,13 @@
     </section>
 
     <!-- ── Normativa ─────────────────────────────────────────────────────── -->
-    <section class="movilidad-section" aria-labelledby="normativa-title">
+    <section class="catalog-section" aria-labelledby="normativa-title">
       <h2 id="normativa-title" class="cu-section-title">Normativa por departamento</h2>
       <MovilidadNormativaTable />
     </section>
 
     <!-- ── Cómo elegir ───────────────────────────────────────────────────── -->
-    <section class="movilidad-section" aria-labelledby="elegir-title">
+    <section class="catalog-section" aria-labelledby="elegir-title">
       <h2 id="elegir-title" class="cu-section-title">Cómo elegir una bicicleta eléctrica</h2>
       <p class="section-intro">
         No recomendamos marcas ni modelos: esto es lo que suele diferenciar una bicicleta eléctrica
@@ -251,7 +251,7 @@
     </section>
 
     <!-- ── Si se rompe ───────────────────────────────────────────────────── -->
-    <section class="movilidad-section" aria-labelledby="garantia-title">
+    <section class="catalog-section" aria-labelledby="garantia-title">
       <h2 id="garantia-title" class="cu-section-title">Si se rompe</h2>
       <p class="section-intro">
         Comprada en una tienda o a un vendedor habilitado en Uruguay, una bicicleta eléctrica tiene
@@ -277,7 +277,7 @@
     />
 
     <!-- ── Otras páginas ─────────────────────────────────────────────────── -->
-    <section class="movilidad-section related" aria-labelledby="related-title">
+    <section class="catalog-section related" aria-labelledby="related-title">
       <h2 id="related-title" class="cu-section-title">Seguí leyendo</h2>
       <ul class="related-list">
         <li>
@@ -299,7 +299,7 @@
     </section>
 
     <!-- ── Método ────────────────────────────────────────────────────────── -->
-    <section class="movilidad-section" aria-labelledby="metodo-title">
+    <section class="catalog-section" aria-labelledby="metodo-title">
       <h2 id="metodo-title" class="cu-section-title">De dónde salen estos precios</h2>
       <p class="section-intro">
         Relevamos avisos de tiendas online uruguayas y Mercado Libre. Nuevo y usado son dos mercados
@@ -641,116 +641,12 @@ useHead(() => ({
 }))
 </script>
 
+<style scoped src="../../components/equipar/catalogPage.css"></style>
+<style scoped src="../../components/movilidad/hubPage.css"></style>
 <style scoped>
-.movilidad-page {
-  max-width: 1120px;
-}
-.spec-table {
-  margin-top: 16px;
-}
-.num {
-  white-space: nowrap;
-  font-variant-numeric: tabular-nums;
-}
-.cu-cell-note {
-  display: block;
-  font-size: 0.75rem;
-  opacity: 0.7;
-}
-.movilidad-page p {
-  margin: 12px 0 0;
-}
-.movilidad-header h1 {
-  margin: 0;
-  font-size: clamp(1.55rem, 4.4vw, 2.5rem);
-  line-height: 1.2;
-  text-wrap: balance;
-}
-.lead {
-  max-width: 68ch;
-  font-size: 1.075rem;
-}
-.as-of {
-  font-size: 0.875rem;
-  opacity: 0.7;
-}
-.movilidad-section {
-  margin-top: 40px;
-}
-.movilidad-section h2,
+.catalog-section h2,
 #preguntas {
   /* Los atajos de «En esta página» no dejan el título debajo de la barra superior. */
   scroll-margin-top: 88px;
-}
-.movilidad-section h2 {
-  margin: 0;
-  line-height: 1.25;
-}
-.movilidad-section h3 {
-  margin: 0;
-  font-size: 1.05rem;
-}
-.section-intro {
-  max-width: 70ch;
-  font-size: 0.95rem;
-  opacity: 0.88;
-}
-.cat-link {
-  color: rgb(var(--v-theme-link));
-  font-weight: 600;
-}
-
-/* Tarjetas por tipo */
-
-/* Más baratos */
-.cheap-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-  gap: 16px 32px;
-  margin-top: 18px;
-}
-
-/* Guía */
-.guide-list {
-  max-width: 70ch;
-  margin: 12px 0 0;
-  padding-left: 22px;
-  font-size: 0.95rem;
-}
-.guide-list li {
-  padding: 4px 0;
-}
-
-.related-list {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
-  gap: 12px 20px;
-  margin: 16px 0 0;
-  padding: 0;
-  list-style: none;
-}
-
-.variant-head {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  min-width: 0;
-}
-.cheap-title {
-  margin-bottom: 12px;
-}
-.offer-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 12px;
-}
-@media (min-width: 600px) {
-  .offer-grid {
-    grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
-    gap: 16px;
-  }
-}
-.movilidad-directorio {
-  margin-top: 24px;
 }
 </style>
