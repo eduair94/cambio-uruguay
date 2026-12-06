@@ -306,7 +306,7 @@
         :to="localePath('/tarjetas-de-credito-uruguay')"
         color="primary"
         variant="elevated"
-        class="cta-btn"
+        class="cu-cta-btn"
       >
         <VIcon start>mdi-trophy-outline</VIcon>
         Ver el ranking de tarjetas
@@ -600,15 +600,5 @@ useHead(() => ({
   background: rgba(67, 56, 202, 0.14);
   border: 1px solid rgba(67, 56, 202, 0.3);
   border-radius: 12px;
-}
-.cta-btn {
-  height: auto;
-  min-height: 44px;
-  max-width: 100%;
-  white-space: normal;
-}
-.cta-btn :deep(.v-btn__content) {
-  white-space: normal;
-  padding-block: 8px;
 }
 </style>

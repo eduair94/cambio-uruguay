@@ -239,12 +239,12 @@
           :to="localePath('/herramientas/calculadora-plazo-fijo')"
           color="primary"
           variant="elevated"
-          class="cta-btn"
+          class="cu-cta-btn"
         >
           <VIcon start>mdi-calculator</VIcon>
           Calcular rendimiento
         </VBtn>
-        <VBtn :to="localePath('/convertir')" variant="outlined" class="cta-btn">
+        <VBtn :to="localePath('/convertir')" variant="outlined" class="cu-cta-btn">
           <VIcon start>mdi-swap-horizontal</VIcon>
           Convertir moneda
         </VBtn>
@@ -415,17 +415,6 @@ useHead(() => ({
 .proyectos-intro {
   max-width: 780px;
   line-height: 1.6;
-}
-
-.cta-btn {
-  height: auto;
-  min-height: 44px;
-  max-width: 100%;
-  white-space: normal;
-}
-.cta-btn :deep(.v-btn__content) {
-  white-space: normal;
-  padding-block: 8px;
 }
 .proyecto-caution {
   background: rgba(255, 152, 0, 0.08);

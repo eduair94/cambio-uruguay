@@ -72,6 +72,9 @@ apagado en claro hasta el 5/12/2026).
 | `.cu-sources-stack`  | fuentes como columna de enlaces sin viñetas                                    |
 | `.cu-num`            | cifra en tabla o desglose: tabular, a la derecha, sin cortar                   |
 | `.cu-term`           | un término de una fórmula                                                      |
+| `.cu-formula`        | la línea de una fórmula: términos y `.cu-formula-op` (operadores) en fila      |
+| `.cu-term-law`       | el término que fija la ley; `.cu-term-result`, el que obtiene el lector        |
+| `.cu-note`           | nota corta donde iría una lista (todavía no hay datos, nada que comparar)      |
 | `.cu-honeypot`       | campo trampa para bots (nunca `display: none`)                                 |
 | `.cu-stretched-link` | enlace cuyo clic cubre toda su tarjeta (la tarjeta lleva `position: relative`) |
 | `.cu-link`           | enlace tranquilo: tinta de enlace, semibold, sin subrayado (en el `<a>`)       |

@@ -138,7 +138,7 @@ FAMILY: Sólo español, como autos, motos y computadoras: el canonical es litera
           @remove="keys => update(cortacespedQueryWithout(query, keys))"
           @clear="update(cortacespedNormalizeQuery({ orden: query.orden }))"
         />
-        <div class="results-head">
+        <div class="d-flex flex-wrap align-center justify-space-between ga-3 mb-3">
           <h2 id="cc-resultados" class="results-title cc-anchor">
             {{ payload.total.toLocaleString('es-UY') }}
             {{ payload.total === 1 ? 'aviso' : 'avisos' }}
@@ -147,7 +147,7 @@ FAMILY: Sólo español, como autos, motos y computadoras: el canonical es litera
           <!-- Lo guardado desde la vista rápida (modo repaso, docs/app/MODO_REPASO.md). -->
           <DirectorySavedButton
             :count="review.savedCount.value"
-            class="ms-auto"
+            class="cu-trail"
             @click="review.savedOpen.value = true"
           />
           <VSelect
@@ -706,14 +706,6 @@ useHead(() => ({
 }
 .price-note--tiles {
   margin: 8px 0 0;
-}
-.results-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 12px;
 }
 .results-title {
   margin: 0;

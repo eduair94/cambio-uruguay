@@ -124,7 +124,7 @@ idioma, aunque la ruta exista bajo /en/ y /pt/ por `prefix_except_default`.
           noun-plural="avisos"
           @select="params => update(motoNormalizeQuery(params))"
         />
-        <div class="results-head">
+        <div class="d-flex flex-wrap align-center justify-space-between ga-3 mb-3">
           <h2 id="motos-resultados" class="results-title motos-anchor" aria-live="polite">
             <template v-if="searching">Buscando avisos…</template>
             <template v-else>
@@ -811,14 +811,6 @@ useHead(() => ({
 .lead {
   max-width: 68ch;
   margin: 0 0 8px;
-}
-.results-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 12px;
 }
 .results-actions {
   display: flex;

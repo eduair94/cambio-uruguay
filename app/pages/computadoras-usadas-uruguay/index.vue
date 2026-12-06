@@ -144,7 +144,7 @@ FAMILY: Sólo español, como autos y motos: el canonical es literal, sin prefijo
           @remove="keys => update(computerQueryWithout(query, keys))"
           @clear="update(computerNormalizeQuery({ orden: query.orden }))"
         />
-        <div class="results-head">
+        <div class="d-flex flex-wrap align-center justify-space-between ga-3 mb-3">
           <h2 id="pc-resultados" class="results-title pc-anchor">
             {{ payload.total.toLocaleString('es-UY') }}
             {{ payload.total === 1 ? 'aviso' : 'avisos' }}
@@ -614,14 +614,6 @@ useHead(() => ({
 .lead {
   max-width: 68ch;
   margin: 0 0 8px;
-}
-.results-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 12px;
 }
 .results-title {
   margin: 0;

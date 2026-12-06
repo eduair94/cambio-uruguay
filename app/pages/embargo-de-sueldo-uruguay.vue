@@ -81,18 +81,18 @@
       </p>
 
       <VCard variant="flat" class="formula-card cu-surface pa-5 pa-md-6 mb-6">
-        <div class="formula">
-          <span class="cu-term term">nominal</span>
-          <span class="op">−</span>
-          <span class="cu-term term">IRPF o IASS</span>
-          <span class="op">−</span>
-          <span class="cu-term term">aportes</span>
-          <span class="op">=</span>
-          <span class="cu-term term is-result">base</span>
-          <span class="op">×</span>
-          <span class="cu-term term is-law">{{ RETENTION_FLOOR_PCT }} %</span>
-          <span class="op">=</span>
-          <span class="cu-term term is-result">lo que cobrás igual</span>
+        <div class="cu-formula">
+          <span class="cu-term">nominal</span>
+          <span class="cu-formula-op">−</span>
+          <span class="cu-term">IRPF o IASS</span>
+          <span class="cu-formula-op">−</span>
+          <span class="cu-term">aportes</span>
+          <span class="cu-formula-op">=</span>
+          <span class="cu-term cu-term-result">base</span>
+          <span class="cu-formula-op">×</span>
+          <span class="cu-term cu-term-law">{{ RETENTION_FLOOR_PCT }} %</span>
+          <span class="cu-formula-op">=</span>
+          <span class="cu-term cu-term-result">lo que cobrás igual</span>
         </div>
         <p class="formula-note text-body-2 text-medium-emphasis mb-0">
           Ojo con la base: no es tu líquido de bolsillo. Los descuentos voluntarios no se restan
@@ -468,25 +468,6 @@ useHead(() => ({
 
 .warn-card {
   background: rgba(var(--v-theme-primary), 0.06);
-}
-
-.formula {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-  font-size: 0.95rem;
-}
-.formula .term.is-law {
-  background: rgba(var(--v-theme-primary), 0.16);
-  font-weight: 600;
-}
-.formula .term.is-result {
-  background: rgba(22, 199, 132, 0.16);
-  font-weight: 600;
-}
-.formula .op {
-  opacity: 0.6;
 }
 
 .cap-table :deep(th) {

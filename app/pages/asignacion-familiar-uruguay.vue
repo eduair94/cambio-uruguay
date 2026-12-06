@@ -123,19 +123,19 @@
       </p>
 
       <VCard variant="flat" class="formula-card cu-surface pa-5 pa-md-6 mb-6">
-        <div class="formula">
-          <span class="term cu-term is-law">{{ pesos(EQUIDAD_BASE) }}</span>
-          <span class="op">×</span>
-          <span class="term cu-term">(cantidad de hijos)<sup>0,6</sup></span>
-          <span class="op">=</span>
-          <span class="term cu-term is-result">lo que cobra el hogar por mes</span>
+        <div class="cu-formula mb-3">
+          <span class="cu-term cu-term-law">{{ pesos(EQUIDAD_BASE) }}</span>
+          <span class="cu-formula-op">×</span>
+          <span class="cu-term">(cantidad de hijos)<sup>0,6</sup></span>
+          <span class="cu-formula-op">=</span>
+          <span class="cu-term cu-term-result">lo que cobra el hogar por mes</span>
         </div>
-        <div class="formula">
-          <span class="term cu-term is-result">lo que cobra el hogar</span>
-          <span class="op">÷</span>
-          <span class="term cu-term">cantidad de hijos</span>
-          <span class="op">=</span>
-          <span class="term cu-term is-law">lo que le toca a cada uno</span>
+        <div class="cu-formula mb-3">
+          <span class="cu-term cu-term-result">lo que cobra el hogar</span>
+          <span class="cu-formula-op">÷</span>
+          <span class="cu-term">cantidad de hijos</span>
+          <span class="cu-formula-op">=</span>
+          <span class="cu-term cu-term-law">lo que le toca a cada uno</span>
         </div>
         <p class="formula-note text-body-2 text-medium-emphasis mb-0">
           El monto base es el «$ 700 de enero de 2008» del literal A), ajustado por IPC hasta
@@ -397,26 +397,6 @@ useHead(() => ({
 }
 .note-card {
   background: rgba(var(--v-theme-warning), 0.06);
-}
-
-.formula {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-  font-size: 0.95rem;
-  margin-bottom: 12px;
-}
-.formula .term.is-law {
-  background: rgba(var(--v-theme-primary), 0.16);
-  font-weight: 600;
-}
-.formula .term.is-result {
-  background: rgba(22, 199, 132, 0.16);
-  font-weight: 600;
-}
-.formula .op {
-  opacity: 0.6;
 }
 
 .comp-table :deep(th),

@@ -43,8 +43,7 @@
         las 200.000 UI del tope fijo son
         <strong>{{ formatPesos(uiAPesos(TOPE_FIJO_UI, valorUi)) }}</strong>
         y el techo de 450.000 UI son
-        <strong>{{ formatPesos(uiAPesos(TOPE_PORCENTAJE_MAXIMO_UI, valorUi)) }}</strong
-        >.
+        <strong>{{ formatPesos(uiAPesos(TOPE_PORCENTAJE_MAXIMO_UI, valorUi)) }}</strong>.
       </p>
 
       <VCard variant="flat" class="calc-card cu-surface pa-5 pa-md-6">
@@ -191,19 +190,18 @@
     <section class="mb-12">
       <h2 class="text-h5 font-weight-bold mb-2">Qué pasa si se incumple</h2>
       <VCard variant="flat" class="formula-card cu-surface pa-5 pa-md-6">
-        <div class="formula mb-3">
-          <span class="term cu-term is-law">25 % del monto mal pagado</span>
-          <span class="op">o</span>
-          <span class="term cu-term is-law">10.000 UI</span>
-          <span class="op">→</span>
-          <span class="term cu-term is-result">el mayor de los dos</span>
+        <div class="cu-formula mb-3">
+          <span class="cu-term cu-term-law">25 % del monto mal pagado</span>
+          <span class="cu-formula-op">o</span>
+          <span class="cu-term cu-term-law">10.000 UI</span>
+          <span class="cu-formula-op">→</span>
+          <span class="cu-term cu-term-result">el mayor de los dos</span>
         </div>
         <p class="formula-note mb-3">
           Es una multa <em>máxima</em>: el artículo 46 dice que «podrá alcanzar al mayor» de esos
           dos valores, y lo que se aplique en cada caso lo fija la reglamentación. Con la UI de hoy,
           el piso de 10.000 UI equivale a
-          <strong>{{ formatPesos(uiAPesos(MULTA_PISO_UI, valorUi)) }}</strong
-          >.
+          <strong>{{ formatPesos(uiAPesos(MULTA_PISO_UI, valorUi)) }}</strong>.
         </p>
         <p class="formula-note mb-0">
           <strong>Responden los dos lados.</strong> El mismo artículo hace responsables «en forma
@@ -505,26 +503,6 @@ useHead(() => ({
 }
 .excepciones li {
   line-height: 1.55;
-}
-
-.formula {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-  font-size: 0.95rem;
-  margin-bottom: 12px;
-}
-.formula .term.is-law {
-  background: rgba(var(--v-theme-primary), 0.16);
-  font-weight: 600;
-}
-.formula .term.is-result {
-  background: rgba(22, 199, 132, 0.16);
-  font-weight: 600;
-}
-.formula .op {
-  opacity: 0.6;
 }
 
 .sources-list {

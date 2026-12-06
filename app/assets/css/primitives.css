@@ -89,6 +89,34 @@
   border-radius: var(--cu-radius-sm);
   padding: 4px 10px;
 }
+/* The line that chains terms with operators (the calculator guides: «jornal × días = …»). The term
+   the law fixes and the one the reader gets are tinted; after `.cu-term`, so they win. */
+.cu-formula {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.95rem;
+}
+.cu-formula-op {
+  opacity: 0.6;
+}
+.cu-term-law {
+  background: rgba(var(--v-theme-primary), 0.16);
+  font-weight: 600;
+}
+.cu-term-result {
+  background: rgba(22, 199, 132, 0.16);
+  font-weight: 600;
+}
+
+/* A short note where a list would be (nothing published yet, nothing to compare). */
+.cu-note {
+  background: rgba(var(--v-theme-on-surface), 0.04);
+  border-radius: var(--cu-radius-sm);
+  font-size: 0.95rem;
+  padding: 16px;
+}
 
 /* A form field only bots fill in. Never `display: none`: some bots skip hidden fields. */
 .cu-honeypot {

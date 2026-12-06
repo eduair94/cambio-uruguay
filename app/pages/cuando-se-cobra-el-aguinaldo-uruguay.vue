@@ -123,12 +123,12 @@
       </p>
 
       <VCard variant="flat" class="cu-surface pa-5 pa-md-6 mb-6">
-        <div class="formula">
-          <span class="term cu-term">total cobrado en dinero (12 meses)</span>
-          <span class="op">÷</span>
-          <span class="term cu-term is-law">12</span>
-          <span class="op">=</span>
-          <span class="term cu-term is-result">aguinaldo del período</span>
+        <div class="cu-formula mb-3">
+          <span class="cu-term">total cobrado en dinero (12 meses)</span>
+          <span class="cu-formula-op">÷</span>
+          <span class="cu-term cu-term-law">12</span>
+          <span class="cu-formula-op">=</span>
+          <span class="cu-term cu-term-result">aguinaldo del período</span>
         </div>
         <p class="formula-note text-body-2 text-medium-emphasis mb-0">
           ¿Querés el número de tu caso? La
@@ -569,25 +569,6 @@ useHead(() => ({
   line-height: 1.55;
 }
 
-.formula {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-  font-size: 0.95rem;
-  margin-bottom: 12px;
-}
-.formula .term.is-law {
-  background: rgba(var(--v-theme-primary), 0.16);
-  font-weight: 600;
-}
-.formula .term.is-result {
-  background: rgba(22, 199, 132, 0.16);
-  font-weight: 600;
-}
-.formula .op {
-  opacity: 0.6;
-}
 .formula-note :deep(a),
 .formula-note a {
   color: var(--cu-primary-ink);

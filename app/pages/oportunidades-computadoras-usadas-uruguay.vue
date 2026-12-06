@@ -154,7 +154,7 @@ FAMILY: Sólo español, como el directorio: el canonical es literal.
           @remove="keys => removeChip(keys)"
           @clear="navigate(computerDealNormalizeQuery({ orden: query.orden }))"
         />
-        <div class="results-head">
+        <div class="d-flex flex-wrap align-center justify-space-between ga-3 mb-3">
           <h2 id="deal-results" class="results-title pc-anchor">
             {{ payload.total.toLocaleString('es-UY') }}
             {{ payload.total === 1 ? 'oportunidad' : 'oportunidades' }}
@@ -162,7 +162,7 @@ FAMILY: Sólo español, como el directorio: el canonical es literal.
           <!-- Lo guardado desde la vista rápida (modo repaso, docs/app/MODO_REPASO.md). -->
           <DirectorySavedButton
             :count="review.savedCount.value"
-            class="ms-auto"
+            class="cu-trail"
             @click="review.savedOpen.value = true"
           />
           <VSelect
@@ -554,14 +554,6 @@ useHead(() => ({
     grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
     gap: 16px;
   }
-}
-.results-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 12px;
 }
 .results-title {
   margin: 0;

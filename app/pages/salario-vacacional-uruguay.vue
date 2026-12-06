@@ -131,19 +131,19 @@
       </p>
 
       <VCard variant="flat" class="formula-card cu-surface pa-5 pa-md-6 mb-6">
-        <div class="formula">
-          <span class="term cu-term">jornal nominal de vacaciones</span>
-          <span class="op">−</span>
-          <span class="term cu-term">aportes a la seguridad social</span>
-          <span class="op">=</span>
-          <span class="term cu-term is-law">jornal líquido</span>
+        <div class="cu-formula mb-3">
+          <span class="cu-term">jornal nominal de vacaciones</span>
+          <span class="cu-formula-op">−</span>
+          <span class="cu-term">aportes a la seguridad social</span>
+          <span class="cu-formula-op">=</span>
+          <span class="cu-term cu-term-law">jornal líquido</span>
         </div>
-        <div class="formula">
-          <span class="term cu-term is-law">jornal líquido</span>
-          <span class="op">×</span>
-          <span class="term cu-term">días de licencia que gozás</span>
-          <span class="op">=</span>
-          <span class="term cu-term is-result">salario vacacional mínimo</span>
+        <div class="cu-formula mb-3">
+          <span class="cu-term cu-term-law">jornal líquido</span>
+          <span class="cu-formula-op">×</span>
+          <span class="cu-term">días de licencia que gozás</span>
+          <span class="cu-formula-op">=</span>
+          <span class="cu-term cu-term-result">salario vacacional mínimo</span>
         </div>
         <p class="formula-note text-body-2 text-medium-emphasis mb-0">
           Para un mensual, el MTSS lo dice en una frase: «a ese sueldo mensual se le hacen los
@@ -338,15 +338,15 @@
           </div>
         </div>
 
-        <div class="formula sim-formula mt-5">
-          <span class="op">(</span>
-          <span class="term cu-term">{{ formatUYU(sim.sueldoNominal, 0) }}</span>
-          <span class="op">−</span>
-          <span class="term cu-term">{{ formatUYU(sim.descuentosAplicados, 0) }}</span>
-          <span class="op">) ÷ 30 ×</span>
-          <span class="term cu-term">{{ sim.dias }} días</span>
-          <span class="op">=</span>
-          <span class="term cu-term is-result">{{ formatUYU(sim.salarioVacacional, 0) }}</span>
+        <div class="cu-formula sim-formula mt-5">
+          <span class="cu-formula-op">(</span>
+          <span class="cu-term">{{ formatUYU(sim.sueldoNominal, 0) }}</span>
+          <span class="cu-formula-op">−</span>
+          <span class="cu-term">{{ formatUYU(sim.descuentosAplicados, 0) }}</span>
+          <span class="cu-formula-op">) ÷ 30 ×</span>
+          <span class="cu-term">{{ sim.dias }} días</span>
+          <span class="cu-formula-op">=</span>
+          <span class="cu-term cu-term-result">{{ formatUYU(sim.salarioVacacional, 0) }}</span>
         </div>
 
         <dl class="slip mt-4">
@@ -645,27 +645,7 @@ useHead(() => ({
   line-height: 1.55;
 }
 
-.formula {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-  font-size: 0.95rem;
-  margin-bottom: 12px;
-}
-.formula .term.is-law {
-  background: rgba(var(--v-theme-primary), 0.16);
-  font-weight: 600;
-}
-.formula .term.is-result {
-  background: rgba(22, 199, 132, 0.16);
-  font-weight: 600;
-}
-.formula .op {
-  opacity: 0.6;
-}
 .sim-formula {
-  margin-bottom: 0;
   font-variant-numeric: tabular-nums;
 }
 .formula-note :deep(a),

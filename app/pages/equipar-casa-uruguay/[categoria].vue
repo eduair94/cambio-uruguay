@@ -22,38 +22,18 @@ FAMILY: Spanish only (like comparativas and sucursal): the canonical carries no 
     <!-- ── Cuánto sale, por tamaño ────────────────────────────────────────── -->
     <section class="cat-section" aria-labelledby="variantes-title">
       <h2 id="variantes-title" class="cu-section-title">Cuánto sale hoy, por tamaño o tipo</h2>
-      <p v-if="!variants.length" class="empty-note">
+      <p v-if="!variants.length" class="cu-note">
         Todavía no tenemos avisos recientes de {{ page.plural }}. La página se completa sola con la
         próxima lectura de tiendas, MercadoLibre y Marketplace.
       </p>
 
-      <div v-else class="variant-grid">
-        <article v-for="item in variants" :key="item.key" class="variant-card">
-          <h3>{{ item.variantLabel }}</h3>
-
-          <template v-if="item.newBand">
-            <p class="variant-median">
-              <span class="amount">{{ money(item.newBand.median) }}</span>
-              <span class="variant-tag">mediana nuevo</span>
-            </p>
-            <p class="variant-band">
-              La mitad de los avisos entre {{ money(item.newBand.p25) }} y
-              {{ money(item.newBand.p75) }} ({{ item.newBand.n }} avisos nuevos).
-            </p>
-          </template>
-          <p v-else class="muted">Nuevo: sin datos suficientes.</p>
-
-          <p v-if="!page.usedOk" class="variant-used muted">Usado: no se recomienda.</p>
-          <p v-else-if="item.usedBand" class="variant-used">
-            Usado: mediana {{ money(item.usedBand.median) }} ({{ item.usedBand.n }} avisos)<span
-              v-if="item.usedSavingPct"
-              class="saving"
-              >, usado sale {{ Math.round(item.usedSavingPct) }} % menos</span
-            >.
-          </p>
-          <p v-else class="variant-used muted">Usado: sin datos suficientes.</p>
-        </article>
-      </div>
+      <EquiparVariantBands
+        v-else
+        :items="variants"
+        :money="money"
+        :used-not-advised="!page.usedOk"
+        :saving-text="pct => `, usado sale ${pct} % menos`"
+      />
     </section>
 
     <!-- ── Asesor de tamaño (heladera, lavarropas, tv, aire) ─────────────── -->
@@ -782,12 +762,6 @@ function offerMove(offer: { priceHistory?: { changePct: number | null; points: u
   font-size: 0.95rem;
   opacity: 0.88;
 }
-.empty-note {
-  padding: 16px;
-  border-radius: 8px;
-  background: rgba(var(--v-theme-on-surface), 0.04);
-  font-size: 0.95rem;
-}
 /* Enlaces chicos: el azul de enlace del tema, que pasa AA en los dos modos (nunca primary). */
 .cat-link {
   color: rgb(var(--v-theme-link));
@@ -795,47 +769,6 @@ function offerMove(offer: { priceHistory?: { changePct: number | null; points: u
 }
 
 /* Tarjetas por tamaño */
-.variant-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
-  gap: 16px;
-  margin-top: 18px;
-}
-.variant-card {
-  padding: 20px;
-  border: 1px solid rgba(var(--v-border-color), 0.25);
-  border-radius: 12px;
-  background: rgb(var(--v-theme-surface));
-}
-.variant-median {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 8px;
-}
-.variant-median .amount {
-  font-size: 1.5rem;
-  font-weight: 700;
-  line-height: 1.1;
-  font-variant-numeric: tabular-nums;
-}
-.variant-tag {
-  font-size: 0.8rem;
-  opacity: 0.7;
-}
-.variant-band,
-.variant-used {
-  font-size: 0.875rem;
-}
-.saving {
-  font-weight: 700;
-  color: rgb(var(--v-theme-success));
-}
-/* 0.66 es el piso que todavía pasa 4.5:1 sobre el lienzo claro (medido en el hub). */
-.muted {
-  opacity: 0.66;
-  font-size: 0.875rem;
-}
 
 /* Gráfico */
 .chart-wrap {
