@@ -1926,6 +1926,7 @@ export const guideHubs: readonly GuideHub[] = [
       'enviar-recibir-dinero-exterior',
       'alias-para-transferir-uruguay',
       'usar-tarjeta-uruguaya-en-argentina',
+      'sucursales-itau-con-caja-uruguay',
     ],
     resources: [
       {
