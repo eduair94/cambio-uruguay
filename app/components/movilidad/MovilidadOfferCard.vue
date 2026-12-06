@@ -6,17 +6,19 @@
   (`EquiparOffer.image`) y nunca es de Facebook Marketplace, porque esas URLs son del vendedor y
   vencen — una tarjeta construida sobre una de ésas se rompe sola en unos días.
 
-  Tiene su propia tarjeta y no reusa `EquiparListingCard` por dos datos que sólo existen acá: el
-  tipo (`variantLabel`, que es lo que la banda de arriba compara) y el enlace a la ficha de la
-  tienda cuando esa tienda tiene una.
+  Tiene su propio componente y no reusa `EquiparListingCard` porque recibe otro dato (la oferta del
+  documento del catálogo, no una fila del directorio), con el tipo (`variantLabel`, lo que compara la
+  banda de arriba) y el enlace a la ficha de la tienda. El DIBUJO es el mismo: la tarjeta de aviso
+  compartida en su forma de producto (assets/css/listing-cards.css), igual que la del directorio que
+  esta misma página muestra más abajo.
 -->
 <template>
-  <article class="mv-card">
+  <article class="cu-listing-card cu-listing-card--product">
     <a
       :href="offer.url"
       target="_blank"
       rel="nofollow noopener"
-      class="mv-card__photo"
+      class="cu-listing-card__photo cu-listing-card__photo--product"
       :aria-label="`${offer.title} (abre el aviso en ${sourceLabel})`"
     >
       <img
@@ -30,40 +32,53 @@
         referrerpolicy="no-referrer"
         @error="failed = true"
       />
-      <span v-else class="mv-card__nophoto"><VIcon :icon="icon" size="32" /></span>
+      <span v-else class="cu-listing-card__nophoto"><VIcon :icon="icon" size="32" /></span>
     </a>
 
-    <div class="mv-card__body">
-      <div class="mv-card__badges">
+    <div class="cu-listing-card__body">
+      <div class="cu-listing-card__badges">
         <span
-          class="mv-badge"
-          :class="offer.condition === 'used' ? 'mv-badge--used' : 'mv-badge--new'"
+          class="cu-listing-card__pill"
+          :class="
+            offer.condition === 'used'
+              ? 'cu-listing-card__pill--used'
+              : 'cu-listing-card__pill--new'
+          "
         >
           {{ offer.condition === 'used' ? 'Usado' : 'Nuevo' }}
         </span>
-        <span class="mv-badge mv-badge--variant">{{ variantLabel }}</span>
+        <span class="cu-listing-card__pill cu-listing-card__pill--plain">{{ variantLabel }}</span>
       </div>
 
-      <h3 class="mv-card__title">
-        <a :href="offer.url" target="_blank" rel="nofollow noopener">{{ offer.title }}</a>
+      <h3 class="cu-listing-card__title cu-listing-card__title--product">
+        <a :href="offer.url" target="_blank" rel="nofollow noopener" class="cu-stretched-link">{{
+          offer.title
+        }}</a>
       </h3>
 
-      <p class="mv-card__price">
+      <p class="cu-listing-card__price">
         {{ movilidadMoney(offer.priceUyu)
         }}<span v-if="offer.currency === 'USD'" class="mv-card__usd">{{
           movilidadUsd(offer.price)
         }}</span>
       </p>
-      <p v-if="move" class="mv-card__move" :class="move.down ? 'is-down' : 'is-up'">
+      <p
+        v-if="move"
+        class="cu-listing-card__move"
+        :class="move.down ? 'cu-listing-card__move--down' : 'cu-listing-card__move--up'"
+      >
         {{ move.text }}
       </p>
 
-      <p class="mv-card__source">
-        <NuxtLink v-if="storeKey" :to="localePath(`/tiendas-online-uruguay/${storeKey}`)">{{
-          sellerLabel
-        }}</NuxtLink>
+      <p class="cu-listing-card__meta cu-listing-card__meta--product cu-listing-card__source">
+        <NuxtLink
+          v-if="storeKey"
+          :to="localePath(`/tiendas-online-uruguay/${storeKey}`)"
+          class="cu-link mv-card__store"
+          >{{ sellerLabel }}</NuxtLink
+        >
         <template v-else>{{ sellerLabel }}</template>
-        <span class="mv-card__seen"> · visto el {{ movilidadShortDate(offer.observedAt) }}</span>
+        <span class="text-no-wrap"> · visto el {{ movilidadShortDate(offer.observedAt) }}</span>
       </p>
     </div>
   </article>
@@ -123,138 +138,16 @@ const move = computed(() => {
 </script>
 
 <style scoped>
-/*
- * Dos formas, como la tarjeta de autos y la de equipar: fila en el celular (foto a la izquierda,
- * cuatro o cinco por pantalla) y foto arriba desde 600px, donde la grilla tiene varias columnas.
- * El orden de lectura no cambia entre las dos, así que no hay `order`.
- */
-.mv-card {
-  display: grid;
-  grid-template-columns: 96px minmax(0, 1fr);
-  gap: 12px;
-  align-items: start;
-  height: 100%;
-  padding: 12px;
-  border: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
-  border-radius: 12px;
-  background: rgb(var(--v-theme-surface));
-}
-.mv-card__photo {
-  display: block;
-  aspect-ratio: 1 / 1;
-  border-radius: 8px;
-  overflow: hidden;
-  background: rgba(var(--v-theme-on-surface), 0.06);
-}
-.mv-card__nophoto {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 100%;
-  height: 100%;
-  opacity: 0.5;
-}
-/* Cualquier celda de grilla que pueda contener un título largo o una URL lleva min-width: 0. */
-.mv-card__body {
-  min-width: 0;
-}
-.mv-card__badges {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
-  margin-bottom: 6px;
-}
-.mv-badge {
-  padding: 1px 8px;
-  border-radius: 999px;
-  font-size: 0.75rem;
-  font-weight: 700;
-  line-height: 1.5;
-  letter-spacing: 0.0333em;
-}
-.mv-badge--new {
-  background: rgba(var(--v-theme-success), 0.14);
-  color: rgb(var(--v-theme-success));
-}
-.mv-badge--used {
-  background: rgba(var(--v-theme-secondary), 0.16);
-  color: rgb(var(--v-theme-secondary));
-}
-.mv-badge--variant {
-  background: rgba(var(--v-theme-on-surface), 0.07);
-  opacity: 0.86;
-}
-.mv-card__title {
-  margin: 0;
-  font-size: 0.95rem;
-  font-weight: 600;
-  line-height: 1.3;
-  /* Dos líneas y corta: un título de Mercado Libre trae la ficha técnica entera. */
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-  overflow-wrap: anywhere;
-}
-.mv-card__title a {
-  color: inherit;
-  text-decoration: none;
-}
-.mv-card__title a:hover,
-.mv-card__title a:focus-visible {
-  text-decoration: var(--cu-link-hover, underline);
-}
-.mv-card__price {
-  margin: 8px 0 0;
-  font-size: 1.25rem;
-  font-weight: 700;
-  line-height: 1.2;
-  font-variant-numeric: tabular-nums;
-}
+/* The shared listing card in its product shape (assets/css/listing-cards.css); only this card's here. */
 .mv-card__usd {
   display: block;
   font-size: 0.75rem;
   font-weight: 400;
-  opacity: 0.72;
+  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
 }
-.mv-card__move {
-  margin: 2px 0 0;
-  font-size: 0.8rem;
-  font-weight: 600;
-}
-.mv-card__move.is-down {
-  color: rgb(var(--v-theme-success));
-}
-.mv-card__move.is-up {
-  color: rgb(var(--v-theme-error));
-}
-.mv-card__source {
-  margin: 6px 0 0;
-  font-size: 0.8rem;
-  opacity: 0.78;
-  overflow-wrap: anywhere;
-}
-.mv-card__source :deep(a) {
-  color: rgb(var(--v-theme-link));
-  font-weight: 600;
-}
-.mv-card__seen {
-  white-space: nowrap;
-}
-
-@media (min-width: 600px) {
-  .mv-card {
-    grid-template-columns: minmax(0, 1fr);
-    padding: 0 0 14px;
-    overflow: hidden;
-  }
-  .mv-card__photo {
-    border-radius: 12px 12px 0 0;
-    aspect-ratio: 4 / 3;
-  }
-  .mv-card__body {
-    padding: 0 14px;
-  }
+/* Above the title's link, which covers the card: the store's profile is its own destination. */
+.mv-card__store {
+  position: relative;
+  z-index: 1;
 }
 </style>

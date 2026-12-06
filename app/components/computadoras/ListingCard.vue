@@ -165,9 +165,6 @@ const valuationLines = computed(() => computerValuationLines(props.computer))
   font-weight: 400;
   color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
 }
-.pc-card__title {
-  overflow-wrap: anywhere;
-}
 .pc-card__price {
   font-variant-numeric: tabular-nums;
 }

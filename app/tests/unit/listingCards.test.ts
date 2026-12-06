@@ -6,7 +6,9 @@ import { describe, expect, it } from 'vitest'
 // The listing card of the classified directories lives in ONE sheet, assets/css/listing-cards.css.
 // Until 2026-12-05 autos, motos, computadoras and cortadoras each carried an identical copy of it in
 // their scoped style, and copies drift: motos' body had lost its `flex-grow`, so its source line did
-// not reach the foot of the card like the other three. docs/app/ESTILOS.md, «Tarjeta de aviso».
+// not reach the foot of the card like the other three. Equipar and movilidad (scooters, e-bikes) drew
+// a fifth and a sixth look of the same card, two of them on the same page; they are its product
+// shape now (`--product`). docs/app/ESTILOS.md, «Tarjeta de aviso».
 
 const appRoot = resolve(__dirname, '../..')
 const read = (path: string) => readFileSync(resolve(appRoot, path), 'utf8')
@@ -16,6 +18,8 @@ const CARDS = [
   'components/motos/ListingCard.vue',
   'components/computadoras/ListingCard.vue',
   'components/cortacesped/ListingCard.vue',
+  'components/equipar/ListingCard.vue',
+  'components/movilidad/MovilidadOfferCard.vue',
 ]
 
 describe('listing-cards.css', () => {
@@ -32,7 +36,9 @@ describe('listing-cards.css', () => {
     const strays: string[] = []
     root.walkRules(rule => {
       for (const selector of rule.selectors)
-        if (!/^\.cu-listing-card(?:__[a-z]+(?:--[a-z]+)?)?(?: a)?(?::hover)?$/.test(selector))
+        if (
+          !/^\.cu-listing-card(?:--[a-z]+|__[a-z]+(?:--[a-z]+)?)?(?: a)?(?::hover)?$/.test(selector)
+        )
           strays.push(selector)
     })
     expect(strays).toEqual([])

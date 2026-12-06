@@ -45,6 +45,7 @@
   align-items: center;
   justify-content: center;
   height: 100%;
+  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
 }
 
 .cu-listing-card__body {
@@ -90,6 +91,8 @@
   line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
+  /* A seller's title can be one long run (a model code, a URL): it breaks instead of overflowing. */
+  overflow-wrap: anywhere;
 }
 .cu-listing-card__title a {
   color: inherit;
@@ -114,6 +117,66 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+/*
+ * Products (equipar, scooters, e-bikes): a store shoots a product on a square, so the photo is
+ * square in the row and 4:3 in the card (a vehicle's is 4:3 and 3:2); the title, which names the
+ * product, is semibold; the facts wrap, because brand and place are what the line is for.
+ * The modifiers go on the article, the photo, the title and the facts.
+ */
+.cu-listing-card--product {
+  grid-template-columns: 104px minmax(0, 1fr);
+}
+.cu-listing-card__photo--product {
+  aspect-ratio: 1 / 1;
+}
+.cu-listing-card__title--product {
+  font-size: 0.95rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.cu-listing-card__meta--product {
+  line-height: 1.35;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+/* What the listing IS (new or used, its kind), filled; `__tag` is a signal about its price. */
+.cu-listing-card__pill {
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1.4;
+  letter-spacing: 0.02em;
+  padding: 1px 8px;
+  border-radius: 999px;
+}
+.cu-listing-card__pill--new {
+  background: rgba(var(--v-theme-primary), 0.14);
+  color: var(--cu-primary-ink);
+}
+/* Amber signal as a tint; the text is the surface's own ink, which reads in both themes. */
+.cu-listing-card__pill--used {
+  background: rgba(255, 143, 0, 0.22);
+  color: rgb(var(--v-theme-on-surface));
+}
+.cu-listing-card__pill--plain {
+  background: rgba(var(--v-theme-on-surface), 0.08);
+  color: rgba(var(--v-theme-on-surface), 0.85);
+}
+
+/* How this listing's own price moved since our first reading of it ("bajó 12 % desde el 17/9"). */
+.cu-listing-card__move {
+  font-size: 0.8rem;
+  font-weight: 600;
+  line-height: 1.35;
+  margin: 0;
+}
+.cu-listing-card__move--down {
+  color: var(--cu-success-ink);
+}
+.cu-listing-card__move--up {
+  color: rgb(var(--v-theme-error));
 }
 
 @media (min-width: 600px) {
@@ -145,6 +208,17 @@
   .cu-listing-card__meta {
     font-size: 0.875rem;
     white-space: normal;
+  }
+  .cu-listing-card__photo--product {
+    aspect-ratio: 4 / 3;
+  }
+  .cu-listing-card__title--product {
+    font-size: 0.95rem;
+    line-height: 1.3;
+  }
+  /* A product card carries more small lines (spec strip, model link): its facts stay at their size. */
+  .cu-listing-card__meta--product {
+    font-size: 0.8rem;
   }
   /* The source at the foot: the shorter card's spare room goes above a line that is always there. */
   .cu-listing-card__source {

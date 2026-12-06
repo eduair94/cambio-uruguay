@@ -786,7 +786,7 @@ and one had already lost the rule that kept its source line at the foot.
 | Several buttons together; a choice of options    | `cu-actions`; `VBtnToggle` + `cu-btn-grid`                                  | —                             |
 | A popup, drawer or sheet                         | `<DialogHeader>`, and `useOverlayHistory(open)` when modal                  | `dialogHeader.test.ts`        |
 | A directory's filters                            | `directory/FilterPanel` on `useFilterDrawer`                                | `filterDrawer.test.ts`        |
-| A classified listing (autos, motos, PCs…)        | `.cu-listing-card` (The Listing Card)                                       | `listingCards.test.ts`        |
+| A listing in a directory (autos, PCs, products)  | `.cu-listing-card`, with `--product` for products (The Listing Card)        | `listingCards.test.ts`        |
 | A property listing                               | `property/Card` (The Property Card)                                         | —                             |
 | One listing over its list                        | `directory/QuickView`                                                       | —                             |
 | No results; still loading                        | `<EmptyResults>`; `<LoadingState>`                                          | —                             |
@@ -950,18 +950,21 @@ what the advert declares, how many portals carry it and how long it has been lis
 on the features line (`featureNotes`). Card text is set with no-break spaces where a line must not
 split (`rentalTight`): «$ 541/m²» breaks only between facts.
 
-**The Listing Card** (`app/assets/css/listing-cards.css`, 2026-12-05) is the card of the classified
-directories: autos, motos, used computers and lawn mowers. Below 600px it is a row (a 116px photo at
-4:3 on the left, the facts on the right, about five per screen); from 600px a card with the photo
-on top at 3:2 and the body growing to the card's height, so the source line (`__source`) sits at
-the foot of every card in a grid row. Pieces: `__photo`, `__nophoto`, `__body`, `__badges`, `__tag`
-(fixed 8px radius, not a pill: a long flag wraps onto three lines) with `--drop` (teal ink),
-`--flag` (amber ink) and `--plain`, `__title` (two lines), `__price` (1.25rem, 700) and `__meta`
-(one muted line, wrapping in the card). A directory adds only what sets it apart under its own
-class: autos' `car-card--row`, the computer's tabular price, an unclamped title on desktop. No
-other stylesheet writes a `.cu-listing-card` rule (`app/tests/unit/listingCards.test.ts`). The
-equipar and movilidad directories still draw their own card; joining them changes how they look
-and waits for the owner's comp.
+**The Listing Card** (`app/assets/css/listing-cards.css`, 2026-12-05) is the card of every listing
+directory: autos, motos, used computers, lawn mowers, equipar la casa, scooters and e-bikes. Below
+600px it is a row (photo on the left, facts on the right, about five per screen); from 600px a card
+with the photo on top and the body growing to the card's height, so the source line (`__source`)
+sits at the foot of every card in a grid row. Pieces: `__photo`, `__nophoto`, `__body`, `__badges`,
+`__tag` (an outlined signal about the price: `--drop` teal ink, `--flag` amber ink, `--plain`; fixed
+8px radius, not a pill, because a long flag wraps onto three lines), `__pill` (filled, what the
+listing IS: `--new` blue, `--used` amber tint, `--plain`), `__title` (two lines), `__price` (1.25rem,
+700), `__move` (its own price since our first reading) and `__meta` (one muted line). **Two
+shapes:** vehicles use the base (a 116px 4:3 photo in the row, 3:2 in the card, regular title);
+products add `--product` on the article and on the photo, title and facts (a 104px square photo in
+the row, 4:3 in the card, because stores shoot a product on a square; a semibold title that names
+the product; facts that wrap). A directory adds only what sets it apart under its own class: autos'
+`car-card--row`, the computer's tabular price, equipar's list button. No other stylesheet writes a
+`.cu-listing-card` rule (`app/tests/unit/listingCards.test.ts`).
 
 ### Inputs / Fields
 

@@ -115,9 +115,6 @@ const source = computed(() => cortacespedSourceLine(props.listing))
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.cc-card__title {
-  overflow-wrap: anywhere;
-}
 .cc-card__price {
   font-variant-numeric: tabular-nums;
 }
