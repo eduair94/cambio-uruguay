@@ -33,9 +33,14 @@ export const YIELD_POLICY = Object.freeze({
   minimumSaleCohort: 8,
   /** A zone with this many fresh temporary-rental adverts has a summer market: there only adverts that say "anual" count as year-round. */
   seasonalZoneAdverts: 5,
-  /** Below/above this the cohort does not describe the advert. Percent. */
-  grossBand: [1, 20] as const,
-  januaryBand: [0.5, 15] as const,
+  /**
+   * Below/above this the cohort does not describe the advert. Percent. Measured 2026-12-06 on the
+   * first published run: zone medians span 2.5–12 % gross and 1.7–7.8 % a January, while the adverts
+   * the "highest yield" sort put first at 1–20 % were a 349 m² house compared with flats, a 50 m² unit
+   * in the wrong neighbourhood and a home to renovate.
+   */
+  grossBand: [1, 12] as const,
+  januaryBand: [0.5, 10] as const,
   /** 5 means "5 or more": large houses are few, and their rent scales by land, not by rooms. */
   bedroomsCap: 5,
   /** Values beyond q25/3 … q75×3 of their own cohort are typos (pesos as dollars, a day as a month). */
@@ -288,6 +293,8 @@ export function buildYieldModel(input: YieldModelInput): YieldModel {
   const rentabilityOf = (row: PublicSaleListing): SaleRentability | null => {
     const bedrooms = bedroomsKey(row.bedrooms), priceUsd = saleUsd(row.price, input.usdUyu);
     if (bedrooms === null || priceUsd === null) return null;
+    // What a finished home of the zone rents for does not describe one to renovate or not yet built.
+    if (row.conditions?.some(condition => condition === "needs_renovation" || condition === "project")) return null;
     const annual = annualOf(row, priceUsd, bedrooms), seasonEstimate = seasonOf(row, priceUsd, bedrooms);
     if (!annual && !seasonEstimate) return null;
     let pricePosition: SaleRentability["pricePosition"] = null;
