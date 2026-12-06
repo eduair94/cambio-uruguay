@@ -98,20 +98,24 @@ Para apartarse, la página agrega su clase y una regla con alcance con SÓLO la 
 
 ## Tarjeta de aviso (`app/assets/css/listing-cards.css`)
 
-La tarjeta de los directorios de clasificados (autos, motos, computadoras, cortadoras): una FILA en
+La tarjeta de los directorios de avisos (autos, motos, computadoras, cortadoras, equipar la casa,
+monopatines y bicicletas): una FILA en
 el teléfono (foto a la izquierda) y una TARJETA con la foto arriba desde 600 px. Hasta el 5/12/2026
 cada directorio tenía una copia idéntica y las copias derivaban (la de motos había perdido el
 `flex-grow` del cuerpo y su fuente no llegaba al pie).
 
-| Clase                                         | Pieza                                              |
-| --------------------------------------------- | -------------------------------------------------- |
-| `.cu-listing-card`                            | el marco (en el `<article>`)                       |
-| `__photo`, `__nophoto`                        | la foto 4:3 / 3:2 y el ícono sin foto              |
-| `__body`                                      | la columna de datos                                |
-| `__badges`, `__tag`, `__tag--drop/flag/plain` | etiquetas de radio fijo (teal, ámbar, atenuada)    |
-| `__title`, `__price`                          | título a dos renglones y precio                    |
-| `__meta`                                      | una línea de datos atenuada (lugar, km, fuente)    |
-| `__source`                                    | con `__meta`: la línea que va al pie de la tarjeta |
+| Clase                                                                     | Pieza                                                                                                 |
+| ------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| `.cu-listing-card`                                                        | el marco (en el `<article>`)                                                                          |
+| `__photo`, `__nophoto`                                                    | la foto 4:3 / 3:2 y el ícono sin foto                                                                 |
+| `__body`                                                                  | la columna de datos                                                                                   |
+| `__badges`, `__tag`, `__tag--drop/flag/plain`                             | etiquetas de radio fijo (teal, ámbar, atenuada)                                                       |
+| `__title`, `__price`                                                      | título a dos renglones y precio                                                                       |
+| `__meta`                                                                  | una línea de datos atenuada (lugar, km, fuente)                                                       |
+| `__source`                                                                | con `__meta`: la línea que va al pie de la tarjeta                                                    |
+| `--product` (+ `__photo--product`, `__title--product`, `__meta--product`) | forma de producto: foto cuadrada en la fila y 4:3 en la tarjeta, título semibold, datos que envuelven |
+| `__pill`, `__pill--new/used/plain`                                        | qué ES el aviso (nuevo, usado, su tipo), relleno; `__tag` es una señal sobre su precio                |
+| `__move`, `__move--down/up`                                               | cómo se movió el precio del propio aviso                                                              |
 
 Lo que distingue a una tarjeta va en su propia clase y su estilo con alcance, con SÓLO la
 diferencia (`car-card--row`, `pc-card__price` tabular, el título de autos sin cortar en
