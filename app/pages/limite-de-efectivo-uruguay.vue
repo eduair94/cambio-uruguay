@@ -43,7 +43,8 @@
         las 200.000 UI del tope fijo son
         <strong>{{ formatPesos(uiAPesos(TOPE_FIJO_UI, valorUi)) }}</strong>
         y el techo de 450.000 UI son
-        <strong>{{ formatPesos(uiAPesos(TOPE_PORCENTAJE_MAXIMO_UI, valorUi)) }}</strong>.
+        <strong>{{ formatPesos(uiAPesos(TOPE_PORCENTAJE_MAXIMO_UI, valorUi)) }}</strong
+        >.
       </p>
 
       <VCard variant="flat" class="calc-card cu-surface pa-5 pa-md-6">
@@ -201,7 +202,8 @@
           Es una multa <em>máxima</em>: el artículo 46 dice que «podrá alcanzar al mayor» de esos
           dos valores, y lo que se aplique en cada caso lo fija la reglamentación. Con la UI de hoy,
           el piso de 10.000 UI equivale a
-          <strong>{{ formatPesos(uiAPesos(MULTA_PISO_UI, valorUi)) }}</strong>.
+          <strong>{{ formatPesos(uiAPesos(MULTA_PISO_UI, valorUi)) }}</strong
+          >.
         </p>
         <p class="formula-note mb-0">
           <strong>Responden los dos lados.</strong> El mismo artículo hace responsables «en forma

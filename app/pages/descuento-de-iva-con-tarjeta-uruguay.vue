@@ -13,8 +13,9 @@
         <strong>{{ pct(ivaDiscountOnTicket(2)) }} del total</strong>. En restaurantes, hoteles,
         eventos y alquiler de autos son <strong>nueve puntos</strong>, y ahí la
         <strong>tarjeta de crédito también sirve</strong>:
-        <strong>{{ pct(ivaDiscountOnTicket(9)) }}</strong>, el porcentaje que publica la DGI para
-        IVA Mínimo. Los nueve puntos <strong>siguen hasta el 30 de abril de 2027</strong>.
+        <strong>{{ pct(ivaDiscountOnTicket(9)) }}</strong
+        >, el porcentaje que publica la DGI para IVA Mínimo. Los nueve puntos
+        <strong>siguen hasta el 30 de abril de 2027</strong>.
       </p>
 
       <VCard class="clock-card cu-surface pa-5 pa-md-6" variant="flat">

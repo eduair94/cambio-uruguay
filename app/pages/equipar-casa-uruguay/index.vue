@@ -287,7 +287,8 @@ planner is client state only and never persists.
         {{ vidaLink.before }}
         <NuxtLink :to="localePath('/productos-que-te-cambian-la-vida-uruguay')">{{
           vidaLink.link
-        }}</NuxtLink>.
+        }}</NuxtLink
+        >.
       </p>
     </section>
 
