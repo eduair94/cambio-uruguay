@@ -794,6 +794,7 @@ and one had already lost the rule that kept its source line at the foot.
 | A short note where a list would be               | `.cu-note`                                                                  | `stylePrimitives.test.ts`     |
 | A formula line (terms and operators)             | `.cu-formula` + `.cu-term` (`.cu-term-law`, `.cu-term-result`)              | `stylePrimitives.test.ts`     |
 | Price bands by variant (new / used)              | `equipar/VariantBands`                                                      | —                             |
+| A price-catalog page (header, sections, guide)   | `equipar/catalogPage.css` + `movilidad/hubPage.css`, as scoped src          | `catalogPageShell.test.ts`    |
 | No results; still loading                        | `<EmptyResults>`; `<LoadingState>`                                          | —                             |
 | A calculator or tool page                        | `<ToolShell>`                                                               | —                             |
 | Closing share row                                | `<ShareButtons>`                                                            | —                             |

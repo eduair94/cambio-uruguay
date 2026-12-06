@@ -1,0 +1,102 @@
+/* The shell of a price-catalog page: /equipar-casa-uruguay/<categoria>,
+ * /monopatines-electricos-uruguay and /bicicletas-electricas-uruguay, which used to carry these
+ * rules three times.
+ *
+ * Loaded by each page as `<style scoped src="~/components/equipar/catalogPage.css">`, so it stays
+ * SCOPED: the rules reach the page's own template and slot content, never the inside of a child
+ * component (a global `.catalog-page p` would restyle the paragraphs of every listing card).
+ * The page's own `<style scoped>` comes after this block and wins a tie.
+ *
+ * Root classes the page puts on its template: `catalog-page` (the VContainer), `catalog-header`,
+ * `catalog-section`.
+ */
+.catalog-page {
+  max-width: 1120px;
+}
+/* Vuetify 4 does not zero text-block margins: each block declares its own (DESIGN.md → «The
+   Text Block Owns Its Top Margin Rule»). */
+.catalog-page p {
+  margin: 12px 0 0;
+}
+.catalog-header h1 {
+  margin: 0;
+  font-size: clamp(1.55rem, 4.4vw, 2.5rem);
+  line-height: 1.2;
+  text-wrap: balance;
+}
+.lead {
+  max-width: 68ch;
+  font-size: 1.075rem;
+}
+.catalog-section {
+  margin-top: 40px;
+}
+.catalog-section h2 {
+  margin: 0;
+  line-height: 1.25;
+}
+.catalog-section h3 {
+  margin: 0;
+  font-size: 1.05rem;
+}
+.section-intro {
+  max-width: 70ch;
+  font-size: 0.95rem;
+  opacity: 0.88;
+}
+/* Small links: the theme's link blue, which passes AA in both modes (never primary). */
+.cat-link {
+  color: rgb(var(--v-theme-link));
+  font-weight: 600;
+}
+
+/* Models table */
+.products-table {
+  margin-top: 16px;
+}
+.price {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+.cu-cell-note {
+  display: block;
+  font-size: 0.75rem;
+  opacity: 0.7;
+}
+.offer-mini {
+  font-size: 0.8rem;
+}
+.offer-mini li {
+  padding: 2px 0;
+}
+
+/* Cheapest new / used */
+.cheap-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 16px 32px;
+  margin-top: 18px;
+}
+
+/* Buying guide */
+.guide-list {
+  max-width: 70ch;
+  margin: 12px 0 0;
+  padding-left: 22px;
+  font-size: 0.95rem;
+}
+.guide-list li {
+  padding: 4px 0;
+}
+
+/* Price change beside an offer */
+.offer-move {
+  font-weight: 600;
+}
+.offer-move.is-down {
+  color: rgb(var(--v-theme-success));
+}
+.offer-move.is-up {
+  color: rgb(var(--v-theme-error));
+}

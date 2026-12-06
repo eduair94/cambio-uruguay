@@ -6,10 +6,10 @@ FIRST VIEWPORT: Breadcrumbs, the H1, how many listings back the numbers and when
 FAMILY: Spanish only (like comparativas and sucursal): the canonical carries no locale prefix.
 -->
 <template>
-  <VContainer class="equipar-cat py-6 py-md-10">
+  <VContainer class="catalog-page py-6 py-md-10">
     <VBreadcrumbs class="px-0 pb-2" :items="crumbs" />
 
-    <header class="cat-header">
+    <header class="catalog-header">
       <h1>{{ page.h1 }}</h1>
       <p class="lead">{{ summary }}</p>
       <p class="header-cta">
@@ -20,7 +20,7 @@ FAMILY: Spanish only (like comparativas and sucursal): the canonical carries no 
     </header>
 
     <!-- ── Cuánto sale, por tamaño ────────────────────────────────────────── -->
-    <section class="cat-section" aria-labelledby="variantes-title">
+    <section class="catalog-section" aria-labelledby="variantes-title">
       <h2 id="variantes-title" class="cu-section-title">Cuánto sale hoy, por tamaño o tipo</h2>
       <p v-if="!variants.length" class="cu-note">
         Todavía no tenemos avisos recientes de {{ page.plural }}. La página se completa sola con la
@@ -37,14 +37,14 @@ FAMILY: Spanish only (like comparativas and sucursal): the canonical carries no 
     </section>
 
     <!-- ── Asesor de tamaño (heladera, lavarropas, tv, aire) ─────────────── -->
-    <section v-if="asesorCategoria" class="cat-section" aria-labelledby="asesor-title">
+    <section v-if="asesorCategoria" class="catalog-section" aria-labelledby="asesor-title">
       <h2 id="asesor-title" class="cu-section-title">¿Qué tamaño necesitás?</h2>
       <p class="section-intro">{{ asesorIntro }}</p>
       <EquiparTamanoAsesor :categoria="asesorCategoria" :icon="asesorIcon" />
     </section>
 
     <!-- ── Historia ───────────────────────────────────────────────────────── -->
-    <section v-if="variants.length" class="cat-section" aria-labelledby="historia-title">
+    <section v-if="variants.length" class="catalog-section" aria-labelledby="historia-title">
       <h2 id="historia-title" class="cu-section-title">Cómo se movió la mediana</h2>
       <template v-if="chart">
         <p class="section-intro">
@@ -69,7 +69,7 @@ FAMILY: Spanish only (like comparativas and sucursal): the canonical carries no 
     </section>
 
     <!-- ── Modelos ────────────────────────────────────────────────────────── -->
-    <section v-if="productRows.length" class="cat-section" aria-labelledby="modelos-title">
+    <section v-if="productRows.length" class="catalog-section" aria-labelledby="modelos-title">
       <h2 id="modelos-title" class="cu-section-title">Modelos y sus mejores ofertas</h2>
       <p class="section-intro">
         Cada modelo con cuántos vendedores lo tienen, el precio más bajo que encontramos y hasta
@@ -130,7 +130,7 @@ FAMILY: Spanish only (like comparativas and sucursal): the canonical carries no 
     <!-- ── Los más baratos ────────────────────────────────────────────────── -->
     <section
       v-if="cheapestNew.length || cheapestUsed.length"
-      class="cat-section"
+      class="catalog-section"
       aria-labelledby="baratos-title"
     >
       <h2 id="baratos-title" class="cu-section-title">Los más baratos esta semana</h2>
@@ -207,7 +207,7 @@ FAMILY: Spanish only (like comparativas and sucursal): the canonical carries no 
     </section>
 
     <!-- ── Por qué está en su tier ────────────────────────────────────────── -->
-    <section class="cat-section" aria-labelledby="tier-title">
+    <section class="catalog-section" aria-labelledby="tier-title">
       <h2 id="tier-title" class="cu-section-title">
         Por qué está en el tier {{ page.tier }}: {{ tierName }}
       </h2>
@@ -221,7 +221,7 @@ FAMILY: Spanish only (like comparativas and sucursal): the canonical carries no 
     </section>
 
     <!-- ── Qué mirar ──────────────────────────────────────────────────────── -->
-    <section v-if="page.guide" class="cat-section" aria-labelledby="guia-title">
+    <section v-if="page.guide" class="catalog-section" aria-labelledby="guia-title">
       <h2 id="guia-title" class="cu-section-title">Qué mirar al comprar</h2>
       <ul class="guide-list">
         <li v-for="(line, index) in page.guide" :key="index">{{ line }}</li>
@@ -234,7 +234,7 @@ FAMILY: Spanish only (like comparativas and sucursal): the canonical carries no 
     </section>
 
     <!-- ── Plan Redondo de UTE ────────────────────────────────────────────── -->
-    <section v-if="page.planRedondo" class="cat-section" aria-labelledby="plan-title">
+    <section v-if="page.planRedondo" class="catalog-section" aria-labelledby="plan-title">
       <h2 id="plan-title" class="cu-section-title">Plan Redondo de UTE</h2>
       <!-- Donde la categoría no entra (microondas, horno de mesa, lavarropas común), la ventana y
       "se acredita" contradirían la frase que dice que no entra. -->
@@ -263,7 +263,7 @@ FAMILY: Spanish only (like comparativas and sucursal): the canonical carries no 
     </section>
 
     <!-- ── Costo por hora ─────────────────────────────────────────────────── -->
-    <section v-if="hourlyCost" class="cat-section" aria-labelledby="consumo-title">
+    <section v-if="hourlyCost" class="catalog-section" aria-labelledby="consumo-title">
       <h2 id="consumo-title" class="cu-section-title">Cuánto gasta prendido</h2>
       <p class="section-intro">{{ hourlyCost }}</p>
     </section>
@@ -271,7 +271,7 @@ FAMILY: Spanish only (like comparativas and sucursal): the canonical carries no 
     <FaqSection :items="faq" heading="Preguntas frecuentes" :expanded="true" />
 
     <!-- ── Otras categorías ───────────────────────────────────────────────── -->
-    <section v-if="siblings.length" class="cat-section" aria-labelledby="otras-title">
+    <section v-if="siblings.length" class="catalog-section" aria-labelledby="otras-title">
       <h2 id="otras-title" class="cu-section-title">Otras categorías {{ roomName }}</h2>
       <ul class="sibling-list">
         <li v-for="other in siblings" :key="other.key">
@@ -283,7 +283,7 @@ FAMILY: Spanish only (like comparativas and sucursal): the canonical carries no 
     </section>
 
     <!-- ── Método ─────────────────────────────────────────────────────────── -->
-    <section class="cat-section" aria-labelledby="metodo-title">
+    <section class="catalog-section" aria-labelledby="metodo-title">
       <h2 id="metodo-title" class="cu-section-title">De dónde salen estos precios</h2>
       <p class="section-intro">
         Nuevo y usado son dos mercados y nunca se promedian: cada uno tiene su propia mediana. Un
@@ -729,47 +729,8 @@ function offerMove(offer: { priceHistory?: { changePct: number | null; points: u
 }
 </script>
 
+<style scoped src="../../components/equipar/catalogPage.css"></style>
 <style scoped>
-.equipar-cat {
-  max-width: 1120px;
-}
-.equipar-cat p {
-  margin: 12px 0 0;
-}
-.cat-header h1 {
-  margin: 0;
-  font-size: clamp(1.55rem, 4.4vw, 2.5rem);
-  line-height: 1.2;
-  text-wrap: balance;
-}
-.lead {
-  max-width: 68ch;
-  font-size: 1.075rem;
-}
-.cat-section {
-  margin-top: 40px;
-}
-.cat-section h2 {
-  margin: 0;
-  line-height: 1.25;
-}
-.cat-section h3 {
-  margin: 0;
-  font-size: 1.05rem;
-}
-.section-intro {
-  max-width: 70ch;
-  font-size: 0.95rem;
-  opacity: 0.88;
-}
-/* Enlaces chicos: el azul de enlace del tema, que pasa AA en los dos modos (nunca primary). */
-.cat-link {
-  color: rgb(var(--v-theme-link));
-  font-weight: 600;
-}
-
-/* Tarjetas por tamaño */
-
 /* Gráfico */
 .chart-wrap {
   position: relative;
@@ -777,26 +738,6 @@ function offerMove(offer: { priceHistory?: { changePct: number | null; points: u
   margin-top: 16px;
 }
 
-/* Modelos */
-.products-table {
-  margin-top: 16px;
-}
-.price {
-  white-space: nowrap;
-  font-variant-numeric: tabular-nums;
-  font-weight: 600;
-}
-.cu-cell-note {
-  display: block;
-  font-size: 0.75rem;
-  opacity: 0.7;
-}
-.offer-mini {
-  font-size: 0.8rem;
-}
-.offer-mini li {
-  padding: 2px 0;
-}
 .seller-ficha {
   font-size: 0.72rem;
   font-weight: 400;
@@ -804,12 +745,6 @@ function offerMove(offer: { priceHistory?: { changePct: number | null; points: u
 }
 
 /* Más baratos */
-.cheap-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-  gap: 16px 32px;
-  margin-top: 18px;
-}
 .offer-list {
   margin: 10px 0 0;
   padding: 0;
@@ -848,16 +783,7 @@ function offerMove(offer: { priceHistory?: { changePct: number | null; points: u
   font-weight: 700;
 }
 
-/* Guía y otras categorías */
-.guide-list {
-  max-width: 70ch;
-  margin: 12px 0 0;
-  padding-left: 22px;
-  font-size: 0.95rem;
-}
-.guide-list li {
-  padding: 4px 0;
-}
+/* Otras categorías */
 .sibling-list {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
@@ -875,15 +801,5 @@ function offerMove(offer: { priceHistory?: { changePct: number | null; points: u
 
 .header-cta {
   margin: 8px 0 0;
-}
-
-.offer-move {
-  font-weight: 600;
-}
-.offer-move.is-down {
-  color: rgb(var(--v-theme-success));
-}
-.offer-move.is-up {
-  color: rgb(var(--v-theme-error));
 }
 </style>

@@ -1,0 +1,65 @@
+/* What /monopatines-electricos-uruguay and /bicicletas-electricas-uruguay share on top of the
+ * catalog shell (`~/components/equipar/catalogPage.css`): both hubs are the same page for two
+ * vehicles. Loaded as `<style scoped src>` after the shell, so it stays scoped to the page.
+ */
+.as-of {
+  font-size: 0.875rem;
+  opacity: 0.7;
+}
+/* 0.66 is the floor that still passes 4.5:1 on the light canvas. */
+.muted {
+  opacity: 0.66;
+  font-size: 0.875rem;
+}
+
+/* What to expect from each type */
+.spec-table {
+  margin-top: 16px;
+}
+.num {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.related-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 12px 20px;
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.variant-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+.product-cell {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+.product-cell__text {
+  display: block;
+  min-width: 0;
+}
+.cheap-title {
+  margin-bottom: 12px;
+}
+.offer-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+@media (min-width: 600px) {
+  .offer-grid {
+    grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+    gap: 16px;
+  }
+}
+.movilidad-directorio {
+  margin-top: 24px;
+}

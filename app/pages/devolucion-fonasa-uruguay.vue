@@ -81,7 +81,7 @@
       </p>
 
       <VCard variant="flat" class="formula-card cu-surface pa-5 pa-md-6">
-        <div class="formula">
+        <div class="formula d-flex flex-wrap align-center ga-2">
           <span class="term">CPE mensual</span>
           <span class="op">×</span>
           <span class="term">meses con cobertura</span>
@@ -668,12 +668,8 @@ useHead(() => ({
 .verdict-card.is-ok {
   background: rgba(22, 199, 132, 0.08);
 }
-.formula {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-}
+/* La fórmula del tope lleva términos con borde, no los rellenos de cu-term: es la única que
+   marca la cifra de la ley con el color primario. */
 .formula .term {
   border: 1px solid rgba(var(--v-border-color), 0.2);
   border-radius: 12px;
