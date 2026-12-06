@@ -425,6 +425,8 @@ export default defineNuxtConfig({
     '~/assets/css/records.css',
     '~/assets/css/listing-cards.css',
     '~/assets/css/responsive-tables.css',
+    // En el teléfono las pestañas se acomodan en filas en vez de esconderse: DESIGN.md, «Tabs».
+    '~/assets/css/tabs.css',
   ],
   // Server Configuration
   devServer: {

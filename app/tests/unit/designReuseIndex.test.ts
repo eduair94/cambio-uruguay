@@ -18,6 +18,7 @@ const cells = table
 const globalCss = [
   'primitives.css',
   'listing-cards.css',
+  'tabs.css',
   'records.css',
   'tokens.css',
   'critical.css',
