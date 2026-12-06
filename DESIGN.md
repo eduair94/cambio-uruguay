@@ -784,6 +784,7 @@ and one had already lost the rule that kept its source line at the foot.
 | A record the reader owns; an on/off state        | `<RecordCard>`; `<StateSwitch>`                                             | `rowLists.test.ts`            |
 | Removing something                               | `<RemoveBtn>`, `useUndo()` + `<UndoSnackbar>`, `<ConfirmRemoveDialog>`      | `rowLists.test.ts`            |
 | Several buttons together; a choice of options    | `cu-actions`; `VBtnToggle` + `cu-btn-grid`                                  | —                             |
+| Views of one thing (tabs)                        | `VTabs`; on a phone it wraps by itself, `.cu-tabs-scroll` keeps one line    | `tabsMobile.test.ts`          |
 | A popup, drawer or sheet                         | `<DialogHeader>`, and `useOverlayHistory(open)` when modal                  | `dialogHeader.test.ts`        |
 | A directory's filters                            | `directory/FilterPanel` on `useFilterDrawer`                                | `filterDrawer.test.ts`        |
 | A listing in a directory (autos, PCs, products)  | `.cu-listing-card`, with `--product` for products (The Listing Card)        | `listingCards.test.ts`        |
@@ -859,6 +860,21 @@ taking off a filter stay neutral, so the red still warns. Owner's approval of th
 - **A wrapped chip still has room:** `padding-block: 0.25em` (inside every size's own height, so a
   one-line chip is unchanged), corners at half the chip's own height (a pill on one line, a rounded
   rectangle on two, never an oval) and a balanced split. Inside `text-no-wrap` it does not wrap.
+
+### Tabs
+
+A few views of one thing are a `VTabs` bar (`app/assets/css/tabs.css`). Owner, 2026-12-06: on a phone
+the scrolling bar was «sumamente incómodo» (five stages of /alquilar-en-uruguay, one visible between
+two arrows).
+
+- **Below 600px nothing is hidden:** a horizontal bar, and a `VChipGroup` without `column`, wraps
+  into rows instead of scrolling, and Vuetify's arrows never show. The tabs share each row; each one
+  carries a hairline so a bar of two or more rows still reads as one set, and the selected tab keeps
+  the slider. A bar that fits one line only gains the shared width.
+- **A bar that must stay on one line** on a phone (a long list nobody reads whole) takes
+  `cu-tabs-scroll`, and then needs `show-arrows` or another way to show there is more.
+- **Never a custom tab look per page:** the rules are `:where()`, so a page can adjust spacing, but
+  the wrap is the site's.
 
 ### Tables
 
