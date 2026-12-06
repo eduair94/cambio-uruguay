@@ -62,6 +62,13 @@ export async function downloadServicePbf(): Promise<{ file: string; sourceSha256
       const visited = new Set<string>();
       for (let redirects = 0; ; redirects++) {
         const target = new URL(url);
+        // Since December 2026 Geofabrik answers some hops with a Location on plain `http://` of its
+        // own host (CAMBIO-URUGUAY-BACKEND-1S, 2026-12-06). Only that exact host on the default
+        // port is upgraded back to TLS; the allowlist below still decides the rest, and nothing is
+        // ever requested over plain HTTP.
+        if (redirects > 0 && target.protocol === "http:" && target.hostname === "download.geofabrik.de" && !target.port) {
+          target.protocol = "https:";
+        }
         if (target.origin !== "https://download.geofabrik.de" || target.username || target.password ||
           target.href.includes("?") || target.href.includes("#") ||
           // Both layouts are official: the country file at the top of `/south-america/` (until
