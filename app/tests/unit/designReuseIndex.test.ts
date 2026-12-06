@@ -40,7 +40,7 @@ describe('the reuse index in DESIGN.md', () => {
         const name = m[1]!
         if (!existsSync(resolve(appRoot, 'components', `${name}.vue`))) missing.push(name)
       }
-      for (const m of line.matchAll(/`(directory|property)\/([A-Za-z]+)`/g)) {
+      for (const m of line.matchAll(/`(directory|property|equipar)\/([A-Za-z]+)`/g)) {
         if (!existsSync(resolve(appRoot, 'components', m[1]!, `${m[2]}.vue`))) missing.push(m[0])
       }
       for (const m of line.matchAll(/`(use[A-Z][A-Za-z]+)(?:\(.*?\))?`/g)) {

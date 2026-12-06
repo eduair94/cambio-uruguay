@@ -736,12 +736,12 @@
           :to="localePath('/herramientas/calculadora-plazo-fijo')"
           color="primary"
           variant="elevated"
-          class="cta-btn"
+          class="cu-cta-btn"
         >
           <VIcon start>mdi-calculator</VIcon>
           Calcular plazo fijo
         </VBtn>
-        <VBtn :to="localePath('/convertir')" variant="outlined" class="cta-btn">
+        <VBtn :to="localePath('/convertir')" variant="outlined" class="cu-cta-btn">
           <VIcon start>mdi-swap-horizontal</VIcon>
           Convertir moneda
         </VBtn>
@@ -995,16 +995,6 @@ useHead(() => ({
 }
 
 /* Let the CTA label wrap inside the button instead of spilling out on narrow screens. */
-.cta-btn {
-  height: auto;
-  min-height: 44px;
-  max-width: 100%;
-  white-space: normal;
-}
-.cta-btn :deep(.v-btn__content) {
-  white-space: normal;
-  padding-block: 8px;
-}
 
 .inversiones-table :deep(td),
 .inversiones-table :deep(th) {

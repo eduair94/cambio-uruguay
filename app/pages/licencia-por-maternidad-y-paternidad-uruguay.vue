@@ -223,15 +223,15 @@
       </p>
 
       <VCard variant="flat" class="formula-card cu-surface pa-5 pa-md-6 mb-6">
-        <div class="formula">
-          <span class="term cu-term"
+        <div class="cu-formula mb-3">
+          <span class="cu-term"
             >promedio de las remuneraciones de los últimos
             {{ PROMEDIO_MESES_DEPENDIENTE }} meses</span
           >
-          <span class="op">+</span>
-          <span class="term cu-term">cuota parte de licencia, aguinaldo y salario vacacional</span>
-          <span class="op">=</span>
-          <span class="term cu-term is-result">100 % del subsidio</span>
+          <span class="cu-formula-op">+</span>
+          <span class="cu-term">cuota parte de licencia, aguinaldo y salario vacacional</span>
+          <span class="cu-formula-op">=</span>
+          <span class="cu-term cu-term-result">100 % del subsidio</span>
         </div>
         <p class="formula-note text-body-2 text-medium-emphasis mb-0">
           Para empresarios unipersonales el promedio se toma sobre los últimos
@@ -554,21 +554,6 @@ useHead(() => ({
   line-height: 1.55;
 }
 
-.formula {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-  font-size: 0.95rem;
-  margin-bottom: 12px;
-}
-.formula .term.is-result {
-  background: rgba(22, 199, 132, 0.16);
-  font-weight: 600;
-}
-.formula .op {
-  opacity: 0.6;
-}
 .formula-note :deep(a),
 .formula-note a {
   color: var(--cu-primary-ink);

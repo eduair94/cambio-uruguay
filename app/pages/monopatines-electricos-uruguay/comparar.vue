@@ -33,7 +33,7 @@ FIRST VIEWPORT: el H1, el selector y la tabla con los modelos de la URL.
       />
     </div>
 
-    <p v-if="chosen.length < 2" class="empty-note">
+    <p v-if="chosen.length < 2" class="cu-note">
       {{
         chosen.length
           ? 'Agregá otro modelo para compararlo.'
@@ -166,12 +166,6 @@ useHead({
 .picker {
   max-width: 420px;
   margin-top: 24px;
-}
-.empty-note {
-  padding: 16px;
-  border-radius: 8px;
-  background: rgba(var(--v-theme-on-surface), 0.04);
-  font-size: 0.95rem;
 }
 .notes {
   margin-top: 24px !important;

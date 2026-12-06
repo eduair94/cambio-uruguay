@@ -360,7 +360,7 @@
         :to="localePath('/herramientas/calculadora-prestamo')"
         color="primary"
         variant="elevated"
-        class="cta-btn"
+        class="cu-cta-btn"
       >
         <VIcon start>mdi-calculator</VIcon>
         Calcular cuota de préstamo
@@ -736,16 +736,6 @@ useHead(() => ({
 }
 
 /* Let the CTA label wrap inside the button instead of spilling out on narrow screens. */
-.cta-btn {
-  height: auto;
-  min-height: 44px;
-  max-width: 100%;
-  white-space: normal;
-}
-.cta-btn :deep(.v-btn__content) {
-  white-space: normal;
-  padding-block: 8px;
-}
 
 .prestamos-table :deep(td),
 .prestamos-table :deep(th) {
