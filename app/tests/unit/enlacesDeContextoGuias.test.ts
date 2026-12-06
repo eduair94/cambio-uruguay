@@ -127,7 +127,6 @@ const GUIAS_SIN_ENLACE = [
   'evitar-comisiones-cambio',
   'glosario-terminos-cambiarios',
   'horarios-casas-de-cambio-uruguay',
-  'impuesto-al-patrimonio-uruguay',
   'inflacion-y-dolar-uruguay',
   'no-pagar-prestamo-e-irse-del-pais-uruguay',
   'pedir-que-me-despidan-uruguay',
@@ -140,7 +139,7 @@ const GUIAS_SIN_ENLACE = [
 ]
 
 /** Igual a la lista, a propósito: la holgura de un trinquete absorbe en silencio la página nueva. */
-const GUIAS_DEUDA_MAXIMA = 31
+const GUIAS_DEUDA_MAXIMA = 30
 
 /**
  * Cuántas guías mide este pozo. Si el lector dejara de ver el catálogo —o alguien cambiara la forma
