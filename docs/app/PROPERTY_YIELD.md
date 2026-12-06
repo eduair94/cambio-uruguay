@@ -59,8 +59,11 @@ no se guarda.
   Playa Brava daba 14,5 % bruto (US$ 4.000 por mes); con ella, 7,2 % (US$ 1.980). «Disfrutar todo el año», «seguridad permanente» y «jardín de invierno»
   quedan afuera a propósito: son textos del edificio y marcaban avisos de verano de lujo. La fila
   anual de esas zonas lleva `summerMarket: true`, y el calculador arranca con 2 meses vacía y lo explica.
-- **Fuera de banda no se publica**: año, 1–20 % bruto; un enero, 0,5–15 % del precio. Fuera de eso la
-  cohorte no describe al aviso (un terreno con casa, un alquiler en pesos).
+- **Fuera de banda no se publica**: año, 1–12 % bruto; un enero, 0,5–10 % del precio. Fuera de eso la
+  cohorte no describe al aviso. Hasta el 6/12/2026 la banda era 1–20 % y el orden «más rentable» ponía
+  primero una casona de 349 m² comparada con apartamentos, un apartamento de 50 m² rotulado en otro
+  barrio y una vivienda para reciclar; las medianas por zona van de 2,5 a 12 % y la validación no cambia.
+- **No se estima** una vivienda para reciclar ni un proyecto: el alquiler de una terminada no la describe.
 - **Posición del precio**: por encima del p90 o por debajo del p10 de las ventas limpias de la misma
   cohorte (sin proyecto, ocupada ni para reciclar, n ≥ 8). El alquiler típico subestima una casa de lujo
   y sobreestima una que necesita obra: la ficha lo avisa.

@@ -112,7 +112,15 @@ describe("buildYieldModel: year-round", () => {
     expect(model.rentabilityOf(sale(1, { neighborhood: "Carrasco" }))).toBeNull();
   });
 
+  it("does not estimate homes to renovate or not yet built", () => {
+    expect(model.rentabilityOf(sale(1, { conditions: ["needs_renovation"] }))).toBeNull();
+    expect(model.rentabilityOf(sale(1, { conditions: ["project"] }))).toBeNull();
+    expect(model.rentabilityOf(sale(1, { conditions: ["occupied"] }))).not.toBeNull();
+  });
+
   it("withholds estimates outside the plausible gross band", () => {
+    expect(YIELD_POLICY.grossBand).toEqual([1, 12]);
+    expect(model.rentabilityOf(sale(1, { price: { amount: 95_000, currency: "USD" } }))).toBeNull();
     expect(model.rentabilityOf(sale(1, { price: { amount: 5_000_000, currency: "USD" } }))).toBeNull();
     expect(model.rentabilityOf(sale(1, { price: { amount: 30_000, currency: "USD" } }))).toBeNull();
   });
@@ -241,8 +249,10 @@ describe("rentalTerm and summer zones", () => {
     const sales = Array.from({ length: 10 }, (_, index) => sale(index, zone));
     const model = buildYieldModel({ rentals: [...silent, ...annual], seasonal: summer, sales, now: NOW, usdUyu: USD_UYU });
     expect(model.rentabilityOf(sales[0]!)!.annual).toMatchObject({ n: 8, rentUsd: 1535, summerMarket: true });
-    const inland = buildYieldModel({ rentals: [...silent, ...annual], seasonal: [], sales, now: NOW, usdUyu: USD_UYU });
-    expect(inland.rentabilityOf(sales[0]!)!.annual!.n).toBe(16);
+    // Without a summer market every advert counts (a dearer home keeps the mixed median inside the band).
+    const dear = sales.map(row => ({ ...row, price: { amount: 400_000, currency: "USD" as const } }));
+    const inland = buildYieldModel({ rentals: [...silent, ...annual], seasonal: [], sales: dear, now: NOW, usdUyu: USD_UYU });
+    expect(inland.rentabilityOf(dear[0]!)!.annual!.n).toBe(16);
   });
 
   it("drops adverts that name the season everywhere", () => {
