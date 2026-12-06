@@ -24,13 +24,13 @@
     <!-- ── Cuánto sale, por tipo ─────────────────────────────────────────── -->
     <section class="movilidad-section" aria-labelledby="variantes-title">
       <h2 id="variantes-title" class="cu-section-title">Cuánto sale hoy, por tipo</h2>
-      <p v-if="!variants.length" class="empty-note">
+      <p v-if="!variants.length" class="cu-note">
         Todavía no tenemos avisos recientes de bicicletas eléctricas. La página se completa sola con
         la próxima lectura de tiendas y Mercado Libre.
       </p>
 
-      <div v-else class="variant-grid">
-        <article v-for="item in variants" :key="item.key" class="variant-card">
+      <EquiparVariantBands v-else :items="variants" :money="movilidadMoney">
+        <template #head="{ item }">
           <div class="variant-head">
             <MovilidadVariantThumb
               :src="item.image ?? null"
@@ -39,30 +39,8 @@
             />
             <h3>{{ item.variantLabel }}</h3>
           </div>
-
-          <template v-if="item.newBand">
-            <p class="variant-median">
-              <span class="amount">{{ movilidadMoney(item.newBand.median) }}</span>
-              <span class="variant-tag">mediana nuevo</span>
-            </p>
-            <p class="variant-band">
-              La mitad de los avisos entre {{ movilidadMoney(item.newBand.p25) }} y
-              {{ movilidadMoney(item.newBand.p75) }} ({{ item.newBand.n }} avisos nuevos).
-            </p>
-          </template>
-          <p v-else class="muted">Nuevo: sin datos suficientes.</p>
-
-          <p v-if="item.usedBand" class="variant-used">
-            Usado: mediana {{ movilidadMoney(item.usedBand.median) }} ({{
-              item.usedBand.n
-            }}
-            avisos)<span v-if="item.usedSavingPct" class="saving">
-              , alrededor de {{ Math.round(item.usedSavingPct) }} % menos que la mediana nueva</span
-            >.
-          </p>
-          <p v-else class="variant-used muted">Usado: sin datos suficientes.</p>
-        </article>
-      </div>
+        </template>
+      </EquiparVariantBands>
     </section>
 
     <!-- ── Asesor ────────────────────────────────────────────────────────── -->
@@ -717,58 +695,12 @@ useHead(() => ({
   font-size: 0.95rem;
   opacity: 0.88;
 }
-.empty-note {
-  padding: 16px;
-  border-radius: 8px;
-  background: rgba(var(--v-theme-on-surface), 0.04);
-  font-size: 0.95rem;
-}
 .cat-link {
   color: rgb(var(--v-theme-link));
   font-weight: 600;
 }
 
 /* Tarjetas por tipo */
-.variant-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
-  gap: 16px;
-  margin-top: 18px;
-}
-.variant-card {
-  padding: 20px;
-  border: 1px solid rgba(var(--v-border-color), 0.25);
-  border-radius: 12px;
-  background: rgb(var(--v-theme-surface));
-}
-.variant-median {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 8px;
-}
-.variant-median .amount {
-  font-size: 1.5rem;
-  font-weight: 700;
-  line-height: 1.1;
-  font-variant-numeric: tabular-nums;
-}
-.variant-tag {
-  font-size: 0.8rem;
-  opacity: 0.7;
-}
-.variant-band,
-.variant-used {
-  font-size: 0.875rem;
-}
-.saving {
-  font-weight: 700;
-  color: rgb(var(--v-theme-success));
-}
-.muted {
-  opacity: 0.66;
-  font-size: 0.875rem;
-}
 
 /* Más baratos */
 .cheap-grid {

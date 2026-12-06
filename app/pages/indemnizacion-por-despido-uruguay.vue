@@ -88,12 +88,12 @@
       </p>
 
       <VCard variant="flat" class="cu-surface pa-5 pa-md-6">
-        <div class="formula">
-          <span class="term cu-term is-law">más de 10 años de servicios reconocidos</span>
-          <span class="op">y</span>
-          <span class="term cu-term is-law">40 años de edad</span>
-          <span class="op">→</span>
-          <span class="term cu-term is-result">tope de 3 mensualidades</span>
+        <div class="cu-formula mb-3">
+          <span class="cu-term cu-term-law">más de 10 años de servicios reconocidos</span>
+          <span class="cu-formula-op">y</span>
+          <span class="cu-term cu-term-law">40 años de edad</span>
+          <span class="cu-formula-op">→</span>
+          <span class="cu-term cu-term-result">tope de 3 mensualidades</span>
         </div>
         <p class="formula-note text-body-2 text-medium-emphasis mb-0">
           Se cuentan los servicios «reconocidos o que puedan ser reconocidos por la Caja
@@ -114,12 +114,12 @@
       </p>
 
       <VCard variant="flat" class="cu-surface pa-5 pa-md-6 mb-6">
-        <div class="formula">
-          <span class="term cu-term">más de 100 jornales en el año</span>
-          <span class="op">y</span>
-          <span class="term cu-term">menos de 240</span>
-          <span class="op">→</span>
-          <span class="term cu-term is-result">2 días de salario por cada 25 trabajados</span>
+        <div class="cu-formula mb-3">
+          <span class="cu-term">más de 100 jornales en el año</span>
+          <span class="cu-formula-op">y</span>
+          <span class="cu-term">menos de 240</span>
+          <span class="cu-formula-op">→</span>
+          <span class="cu-term cu-term-result">2 días de salario por cada 25 trabajados</span>
         </div>
         <p class="formula-note text-body-2 text-medium-emphasis mb-0">
           El cómputo se hace <strong>año a año, desde el día del despido hacia atrás</strong>, no
@@ -485,26 +485,6 @@ useHead(() => ({
 }
 .milestone__detail {
   line-height: 1.55;
-}
-
-.formula {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-  font-size: 0.95rem;
-  margin-bottom: 12px;
-}
-.formula .term.is-law {
-  background: rgba(var(--v-theme-primary), 0.16);
-  font-weight: 600;
-}
-.formula .term.is-result {
-  background: rgba(22, 199, 132, 0.16);
-  font-weight: 600;
-}
-.formula .op {
-  opacity: 0.6;
 }
 
 .escala-table :deep(th) {

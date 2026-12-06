@@ -627,15 +627,15 @@
       <h2 class="text-h6 font-weight-bold mb-2 text-white">{{ c.ctaTitle }}</h2>
       <p class="text-body-2 text-grey-lighten-1 mb-4">{{ c.ctaBody }}</p>
       <div class="d-flex justify-center flex-wrap ga-2 cu-actions">
-        <VBtn :to="localePath(ratesCtaPath)" color="primary" variant="elevated" class="cta-btn">
+        <VBtn :to="localePath(ratesCtaPath)" color="primary" variant="elevated" class="cu-cta-btn">
           <VIcon start>mdi-cash-multiple</VIcon>
           {{ c.ctaRates }}
         </VBtn>
-        <VBtn :to="localePath('/mapa')" color="primary" variant="tonal" class="cta-btn">
+        <VBtn :to="localePath('/mapa')" color="primary" variant="tonal" class="cu-cta-btn">
           <VIcon start>mdi-map-marker-radius</VIcon>
           {{ c.ctaMap }}
         </VBtn>
-        <VBtn :to="localePath('/sucursales')" color="primary" variant="tonal" class="cta-btn">
+        <VBtn :to="localePath('/sucursales')" color="primary" variant="tonal" class="cu-cta-btn">
           <VIcon start>mdi-store-outline</VIcon>
           {{ c.ctaBranches }}
         </VBtn>
@@ -1487,18 +1487,6 @@ useHead(() => ({
 /* Bright brand green fails AA on light surfaces; darken like the couriers page. */
 .v-theme--light .best-cell {
   color: #0b7a4a;
-}
-
-.cta-btn {
-  height: auto;
-  min-height: 44px;
-  max-width: 100%;
-  white-space: normal;
-}
-
-.cta-btn :deep(.v-btn__content) {
-  white-space: normal;
-  padding-block: 8px;
 }
 
 /* Mobile stacked card for each house (replaces the table < md). */

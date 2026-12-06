@@ -30,7 +30,7 @@ planner is client state only and never persists.
       <h2 id="canastas-title">{{ c.quickTitle }}</h2>
       <p class="section-intro">{{ c.quickIntro }}</p>
 
-      <p v-if="!baskets.length" class="empty-note">{{ c.noPrices }}</p>
+      <p v-if="!baskets.length" class="cu-note">{{ c.noPrices }}</p>
 
       <div v-else class="basket-grid">
         <article v-for="basket in baskets" :key="basket.key" class="basket-card">
@@ -77,7 +77,7 @@ planner is client state only and never persists.
           </div>
         </div>
 
-        <p v-if="!byTier[tier]?.length" class="empty-note">{{ c.noData }}</p>
+        <p v-if="!byTier[tier]?.length" class="cu-note">{{ c.noData }}</p>
 
         <!--
           One card per CATEGORY, not per variant row. The first version was a table with a row per
@@ -229,7 +229,7 @@ planner is client state only and never persists.
         </ul>
       </CollapsibleSection>
 
-      <p v-if="!budget" class="empty-note">{{ c.calcEmpty }}</p>
+      <p v-if="!budget" class="cu-note">{{ c.calcEmpty }}</p>
 
       <div v-else class="plan">
         <p class="plan-headline">
@@ -657,12 +657,6 @@ useHead(() => ({
 .section-intro {
   max-width: 68ch;
   opacity: 0.85;
-}
-.empty-note {
-  padding: 16px;
-  border-radius: 8px;
-  background: rgba(var(--v-theme-on-surface), 0.04);
-  font-size: 0.95rem;
 }
 
 /* Canastas */

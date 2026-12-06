@@ -43,7 +43,7 @@ FAMILY: Spanish only, like the category pages: the canonical carries no locale p
       <h2 id="numeros-title" class="cu-section-title">
         La respuesta en tres números: {{ sizeLabel }}
       </h2>
-      <p v-if="!band" class="empty-note">
+      <p v-if="!band" class="cu-note">
         Todavía no reunimos avisos suficientes de sommier de {{ sizeLabel }} para publicar una
         mediana ({{ minSample }} como mínimo). La página se completa sola con la próxima lectura de
         tiendas y Mercado Libre.
@@ -102,7 +102,7 @@ FAMILY: Spanish only, like the category pages: the canonical carries no locale p
         comprando construcción. Donde la proporción deja de cambiar, lo que sube es otra cosa: la
         marca, la altura, el respaldo o el nombre.
       </p>
-      <p v-if="!tramos.length" class="empty-note">
+      <p v-if="!tramos.length" class="cu-note">
         Todavía no hay avisos suficientes de {{ sizeLabel }} como para partirlos en tramos.
       </p>
       <template v-else>
@@ -163,7 +163,7 @@ FAMILY: Spanish only, like the category pages: the canonical carries no locale p
         calidad de cada uno: dos sommiers «pocket» pueden tener resortes muy distintos, y por eso la
         pregunta al vendedor es cuántos resortes y de qué calibre, o qué densidad tiene la espuma.
       </p>
-      <p v-if="!analysis.listings" class="empty-note">
+      <p v-if="!analysis.listings" class="cu-note">
         Todavía no hay avisos de sommier de {{ sizeLabel }} vistos en los últimos
         {{ windowDays }} días.
       </p>
@@ -703,12 +703,6 @@ useHead(() => ({
 }
 .section-intro {
   max-width: 70ch;
-  font-size: 0.95rem;
-}
-.empty-note {
-  padding: 16px;
-  border-radius: 8px;
-  background: rgba(var(--v-theme-on-surface), 0.04);
   font-size: 0.95rem;
 }
 /* Enlaces: el azul de enlace del tema, que pasa AA en los dos modos (nunca primary). Los que van

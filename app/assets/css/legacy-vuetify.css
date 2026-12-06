@@ -550,3 +550,20 @@
 :where(.text-no-wrap) :where(.v-chip) {
   white-space: nowrap;
 }
+
+/* ───────────────────────────────────────────────────────────────────────────
+ * A call to action whose label may take two lines (the closing buttons of the guides and
+ * of CasasComparativa): a 44px touch floor, room above and below a wrapped label, never
+ * wider than its column. Eight pages wrote this pair of rules in their scoped CSS.
+ * One class, unlayered: it beats the weightless button rules above and Vuetify's layers.
+ */
+.cu-cta-btn {
+  height: auto;
+  min-height: 44px;
+  max-width: 100%;
+  white-space: normal;
+}
+.cu-cta-btn .v-btn__content {
+  white-space: normal;
+  padding-block: 8px;
+}

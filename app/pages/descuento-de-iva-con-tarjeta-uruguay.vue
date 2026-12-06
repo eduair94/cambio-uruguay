@@ -88,12 +88,12 @@
       </p>
 
       <VCard variant="flat" class="calc-card cu-surface pa-5 pa-md-6 mb-5">
-        <div class="formula mb-3">
-          <span class="cu-term term is-law">puntos de rebaja</span>
-          <span class="op">÷</span>
-          <span class="cu-term term">(100 + tasa de IVA)</span>
-          <span class="op">=</span>
-          <span class="cu-term term is-result">descuento sobre el total</span>
+        <div class="cu-formula mb-3">
+          <span class="cu-term cu-term-law">puntos de rebaja</span>
+          <span class="cu-formula-op">÷</span>
+          <span class="cu-term">(100 + tasa de IVA)</span>
+          <span class="cu-formula-op">=</span>
+          <span class="cu-term cu-term-result">descuento sobre el total</span>
         </div>
         <p class="formula-note text-body-2 text-medium-emphasis mb-0">
           Aplicada a nueve puntos sobre la tasa básica, la fórmula da
@@ -504,25 +504,6 @@ useHead(() => ({
 .regime__detail {
   line-height: 1.6;
   margin-top: 12px;
-}
-
-.formula {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-  font-size: 0.95rem;
-}
-.formula .term.is-law {
-  background: rgba(var(--v-theme-primary), 0.16);
-  font-weight: 600;
-}
-.formula .term.is-result {
-  background: rgba(22, 199, 132, 0.16);
-  font-weight: 600;
-}
-.formula .op {
-  opacity: 0.6;
 }
 
 .calc-table th,

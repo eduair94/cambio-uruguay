@@ -96,7 +96,7 @@
     <VCard class="cu-callout mb-4 pa-6 text-center" variant="flat">
       <h2 class="text-h6 font-weight-bold mb-2 text-white">{{ c.ui.ctaTitle }}</h2>
       <p class="text-body-2 text-grey-lighten-1 mb-4">{{ c.ui.ctaText }}</p>
-      <VBtn :to="localePath('/mapa')" color="primary" variant="elevated" class="cta-btn">
+      <VBtn :to="localePath('/mapa')" color="primary" variant="elevated" class="cu-cta-btn">
         <VIcon start>mdi-map-marker-radius</VIcon>{{ c.ui.ctaButton }}
       </VBtn>
     </VCard>
@@ -312,17 +312,5 @@ useHead(() => ({
 
 .coins-sources a:hover {
   text-decoration: var(--cu-link-hover, underline);
-}
-
-.cta-btn {
-  height: auto;
-  min-height: 44px;
-  max-width: 100%;
-  white-space: normal;
-}
-
-.cta-btn :deep(.v-btn__content) {
-  white-space: normal;
-  padding-block: 8px;
 }
 </style>
