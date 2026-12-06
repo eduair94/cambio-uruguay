@@ -4760,6 +4760,14 @@
         "/guias/sucursales-itau-con-caja-uruguay"
       ],
       "hypothesis": "Guia nueva. La consulta 'banco itau sucursales con caja' aparece en Search Console sin ninguna URL del sitio: /sucursales/itau no la contesta porque su tabla es el padron del BCU, que no dice que sucursal tiene caja, y esa pagina esta reservada por marca-casa-sucursales-dicen-su-intencion hasta el 19/12, asi que la respuesta va en una guia propia y no en la plantilla. Sale del listado oficial de Itau (itau.com.uy/inst/sucursales.html, consultado el 6/12/2026): 21 sucursales y solo 11 con caja (5 en Montevideo, 6 en el interior), las 10 restantes con autoservicio y, en 6, atencion al cliente sin caja, con direccion y horarios de cada una. Datos fechados en app/utils/itauSucursales.ts con su test; titulo y descripcion se calculan de la tabla. Entra al tema bancos-y-pagos-uruguay y recibe un enlace de contexto desde /guias/abrir-una-cuenta-bancaria-uruguay. Se mide como pagina nueva: porcion de clics del sitio que trae la ruta a 28 dias archivados del deploy, sin el dia del deploy; sin historia previa, el antes es cero."
+    },
+    {
+      "id": "patrimonio-guia-recibe-enlace-desde-impuestos-inversiones",
+      "shippedOn": "2026-12-06",
+      "routes": [
+        "/guias/impuesto-al-patrimonio-uruguay"
+      ],
+      "hypothesis": "La guia del Impuesto al Patrimonio (1/11) no recibia ningun enlace de contexto: su unica puerta era el bloque del tema al pie (enlacesDeContextoGuias.test.ts, 31 -> 30). /impuestos-inversiones-uruguay tiene una seccion entera del impuesto con la tasa, el territorio y el minimo no imponible, pero no contestaba la pregunta que sigue: si me toca declarar y como se valua lo que tengo. Se agrega, debajo del minimo, un parrafo con las dos reglas de avaluo que mueven a alguien de un lado al otro del minimo (auto = 25 patentes, inmueble alquilado = 15 alquileres anuales, las mismas de la guia y del instructivo de la DGI que ella cita) y el enlace. No se toca titulo, descripcion ni cuerpo de la guia, ni el titulo o la descripcion de la pagina de origen. Medir por porcion de clics del sitio que trae la guia, 28 dias archivados antes y despues, sin el dia del deploy."
     }
   ]
 }

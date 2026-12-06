@@ -685,6 +685,14 @@
         <strong>El MNI de 2026 todavía no existe</strong>: lo fija un decreto a fines de 2026. Por
         eso mostramos el dato con su año explícito y no lo proyectamos.
       </p>
+      <p class="text-body-2 mb-3">
+        Si querés saber si te toca declarar, tu patrimonio fiscal no es lo que pagaste por las
+        cosas: el auto cuenta 25 veces la patente y el apartamento alquilado, 15 alquileres anuales.
+        La cuenta bien por bien y el núcleo familiar están en
+        <NuxtLink :to="localePath('/guias/impuesto-al-patrimonio-uruguay')"
+          >Impuesto al Patrimonio: quién declara y cómo se calcula</NuxtLink
+        >.
+      </p>
 
       <p class="text-body-2 mb-2"><strong>No computables:</strong></p>
       <ul class="imp-list mb-3">
