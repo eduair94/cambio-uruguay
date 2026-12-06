@@ -192,6 +192,7 @@
         </aside>
       </div>
       <PropertyPriceInsight operation="venta" :property-key="data.property.key" />
+      <PropertySalesRentability :property="data.property" />
       <section v-if="data.similar.length" class="sale-detail__similar">
         <h2>{{ t('similar') }}</h2>
         <div>

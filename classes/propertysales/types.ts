@@ -1,4 +1,5 @@
 import type { RentalAdvertiserFields, RentalSellerType } from "../rentals/types";
+import type { SaleRentability } from "../propertyyield/types";
 /** Public advert catalogue. One key means one source advert, never an inferred physical home. */
 export interface PublicSaleListing extends RentalAdvertiserFields {
   sellerType: RentalSellerType;
@@ -30,6 +31,8 @@ export interface PublicSaleListing extends RentalAdvertiserFields {
   lastSeen: string;
   publishedAt: string | null;
   firstSeen: string | null;
+  /** Estimated rent and gross yield from comparable asking rents (propertyyield/estimate.ts). Absent before the first estimate. */
+  rentability?: SaleRentability | null;
 }
 
 export interface PublicSaleCatalogMeta {

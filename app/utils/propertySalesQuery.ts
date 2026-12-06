@@ -61,6 +61,11 @@ export function propertySalesStages(
   if (query.agency) match['agency.key'] = query.agency
   if (query.owner) match['ownerDirect.declared'] = true
   if (query.keys.length) match.key = { $in: query.keys }
+  if (query.minYield !== null) match['rentability.annual.grossPct'] = { $gte: query.minYield }
+  // Ranking by yield only ranks what has an estimate: the rest would sort as "worst".
+  if (query.sort === 'yield_desc' && query.minYield === null)
+    match['rentability.annual.grossPct'] = { $type: 'number' }
+  if (query.sort === 'season_desc') match['rentability.season.januaryPct'] = { $type: 'number' }
   if (query.amenity) match.amenities = { $regex: amenityExpressions[query.amenity], $options: 'i' }
   if (query.recent !== 'all')
     match.lastSeen = {
@@ -125,6 +130,8 @@ export function propertySalesSort(query: PropertySalesQuery): Record<string, 1 |
   if (query.sort === 'price_asc') return { _displayPrice: 1, key: 1 }
   if (query.sort === 'price_desc') return { _displayPrice: -1, key: 1 }
   if (query.sort === 'area_desc') return { _area: -1, key: 1 }
+  if (query.sort === 'yield_desc') return { 'rentability.annual.grossPct': -1, key: 1 }
+  if (query.sort === 'season_desc') return { 'rentability.season.januaryPct': -1, key: 1 }
   return { _freshAt: -1, key: 1 }
 }
 export function propertySalesLocatedFilter(): Record<string, unknown> {

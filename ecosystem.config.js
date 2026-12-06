@@ -484,6 +484,20 @@ module.exports = {
       log_date_format: "YYYY-MM-DD HH:mm Z",
     },
     {
+      // Summer prices of InfoCasas temporary rentals (Enero, quincenas, Réveillon, Febrero) for the
+      // yield estimate of /venta-viviendas-uruguay (docs/app/PROPERTY_YIELD.md). Weekly: a summer's
+      // prices are set once. Tuesday 00:37 UTC, ~150 min at ~8 s a page, so it ends long before the
+      // full rentals harvest (04:52) and the sale read of currency-property-opportunities (06:21)
+      // that hit the same portal. Writes only the private seasonalrentallistings; the opportunities
+      // job reads it on its next run. Needs APP_MONGO_URI.
+      name: "currency-seasonal-rentals",
+      autorestart: false,
+      exec_mode: "fork",
+      script: "dist/sync_seasonal_rentals.js",
+      cron_restart: "37 0 * * 2",
+      log_date_format: "YYYY-MM-DD HH:mm Z",
+    },
+    {
       // Used-car directory + opportunities (/autos-usados-uruguay): brand -> model sweep of
       // Mercado Libre through the :9656 bridge, after the rentals window that also uses it.
       name: "currency-autos",
