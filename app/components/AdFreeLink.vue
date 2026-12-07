@@ -115,6 +115,7 @@ onBeforeUnmount(() => stop?.())
   padding: 6px 4px;
   margin: -6px -4px;
   color: inherit;
+  font-weight: 600;
   text-decoration: var(--cu-link-line);
 }
 

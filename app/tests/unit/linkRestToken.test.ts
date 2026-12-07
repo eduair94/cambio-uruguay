@@ -7,16 +7,16 @@ import { describe, expect, it } from 'vitest'
 const appRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
 
 /**
- * La línea que un enlace lleva EN REPOSO es una sola en todo el sitio: `--cu-link-line`, definida en
- * `assets/css/critical.css` (un pelo del color del texto al 40 %). Una página escribe
+ * Ningún enlace del sitio lleva línea EN REPOSO (el dueño, 7/12/2026: «queda horrible», sobre los
+ * títulos de tarjeta de /directorios-uruguay, que llevaban el subrayado propio del navegador). La
+ * decisión vive en `assets/css/critical.css`: `--cu-link-line` vale `none` y la capa más baja le
+ * saca a todo `a` el subrayado del navegador. Una página sigue escribiendo
  *
  *   .mi-enlace { text-decoration: var(--cu-link-line); }
  *
- * y nunca un `underline` pelado: el atajo `text-decoration` reinicia el grosor y el color, y hasta
- * el 30/11/2026 había 38 reglas que dibujaban así una barra gruesa del color pleno del enlace. El
- * dueño lo vio en «Seguí leyendo», donde además la barra corría por debajo de los íconos: eso lo
- * corta la otra regla que se comprueba acá. El hover tiene su propio token y su propio test
- * (`linkHoverToken.test.ts`).
+ * y nunca un `underline` pelado, que esquivaría la decisión. Un enlace DENTRO de una oración se
+ * distingue por el peso (600), no por una línea: el color solo no le alcanza contra el texto
+ * (WCAG 1.4.1). El hover tiene su propio token y su propio test (`linkHoverToken.test.ts`).
  */
 const UNDERLINE = /text-decoration(?:-line)?:\s*underline[^;}]*/g
 
@@ -41,10 +41,16 @@ function bareRestUnderlines(css: string): string[] {
 }
 
 describe('la línea de un enlace en reposo', () => {
-  it('critical.css define el token y corta la línea bajo los íconos', () => {
+  it('critical.css apaga la línea, marca el enlace en la oración y corta la línea bajo los íconos', () => {
     const css = readFileSync(resolve(appRoot, 'assets/css/critical.css'), 'utf8')
+    expect(css).toMatch(/:root\s*\{[^}]*--cu-link-line:\s*none;/)
+    // El subrayado del navegador se va en la capa más baja: cualquier regla del sitio le gana.
     expect(css).toMatch(
-      /--cu-link-line:\s*underline 1px color-mix\(in srgb, currentColor 40%, transparent\);/
+      /@layer vuetify-core\.cu-links \{\s*(?:\/\*[\s\S]*?\*\/\s*)?a:any-link \{[^}]*text-decoration-line: none;/
+    )
+    // Dentro de una oración, el peso reemplaza a la línea (WCAG 1.4.1: el color solo no alcanza).
+    expect(css).toMatch(
+      /:where\(p, dd, blockquote, figcaption\) > a:any-link \{\s*font-weight: 600;\s*\}/
     )
     // Un `.v-icon` es una caja flex: dentro de un enlace que también es flex recibía la línea.
     // Y en la capa de overrides, no suelta: sin capa le ganaba a `d-none` y mostraba íconos ocultos.
@@ -61,10 +67,6 @@ describe('la línea de un enlace en reposo', () => {
     expect(css).not.toMatch(/@keyframes\s+cu-ink/)
     // Ninguna animación ni transición toca la decoración del texto.
     expect(css).not.toMatch(/(?:animation|transition)[^;{}]*(?:text-decoration|underline|ink)/)
-    // La línea del hover es fija: un pelo, 72 % del color del texto.
-    expect(css).toMatch(
-      /text-decoration-color: color-mix\(in srgb, currentColor 72%, transparent\) !important;/
-    )
   })
 
   it('ninguna regla subraya en reposo sin pasar por el token', async () => {

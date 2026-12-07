@@ -45,6 +45,7 @@ const localePath = useLocalePath()
 
 .affiliate-disclosure__link {
   color: inherit;
+  font-weight: 600;
   text-decoration: var(--cu-link-line);
 }
 </style>

@@ -914,33 +914,27 @@ One skin and one geometry for every table (`app/assets/css/responsive-tables.css
 
 ### Links
 
-- **At rest:** the theme's link ink (The Link Token Rule). A link inside a sentence may carry a
-  quiet one-pixel line so it does not depend on colour alone; a link that stands on its own — a
-  card title, a source, a "see all" — carries none. When a page does want a line at rest it
-  writes `text-decoration: var(--cu-link-line)` (one pixel, the text's own colour at 40 %), never a
-  bare `underline`, whose shorthand resets the line to a thick full-colour bar.
-- **Icons:** a link's line never runs under its icons. Inside a link a `.v-icon` is an
-  inline-block, which a propagated line does not reach; Vuetify's own flex icon received it.
-- **Pointer:** a still hairline. One pixel thick, in the text's own colour at 72 %, 0.2em under
-  the baseline, there the moment the pointer arrives. No motion: until 2026-11-30 the line slid up
-  and faded in (`cu-ink-in`), and the owner found it ugly on every link of the site. A link already
-  underlined at rest just darkens its line. A link that stands on its own as a whole row (a list of
-  "Seguí leyendo") takes no line at all: the row tints and its arrow steps forward.
-- **Touch:** nothing sticks. `:hover` stays applied after a tap, which left the title of a card
-  underlined under the finger; on a screen without hover the line is not drawn at all and the
-  press answers with the browser's tap highlight, tinted Action Blue.
-- **Keyboard:** the same line plus the global 2px focus ring.
+- **No underline, anywhere** (since 2026-12-07). A link is the theme's link ink (The Link Token
+  Rule) and nothing else: no line at rest, none under the pointer. `critical.css` drops the
+  browser's own underline in the lowest cascade layer, so an anchor no rule dressed (a card title,
+  a source in a cell, a link in injected HTML) is clean too.
+- **Inside a sentence:** colour alone does not set a link apart from body text (1.7:1 in dark,
+  2.7:1 in light; WCAG 1.4.1 wants 3:1 or a second cue). The second cue is weight, never a line: a
+  link that is a direct child of running text (`p`, `dd`, `blockquote`, `figcaption`) is semibold,
+  from one zero-specificity rule. A link inside a sentence that keeps the text's own colour
+  (`color: inherit`) declares `font-weight: 600` itself, or it is not a link to the eye.
+- **Standing on its own** (a card title, a source, a "see all", a whole row of "Seguí leyendo"):
+  its position says "link". A row tints and its arrow steps forward.
+- **Touch:** the press answers with the browser's tap highlight, tinted Action Blue.
+- **Keyboard:** the global 2px focus ring.
 
-**The Ink Line Rule.** No underline appears under the pointer (since 2026-12-01; the hover line
-was called horrible twice, first sliding in and then still). A page's hover rule still writes the
-token, `text-decoration: var(--cu-link-hover, underline)`, and the token is `none`, so the decision
-lives once in `critical.css`. A link that wears the hairline at rest keeps it under the pointer and
-inks it to 72 %, at once and without moving (`!important` declarations in the lowest cascade layer,
-so they sit above every declaration a page could write); on touch the answer is the Action Blue tap
-highlight. Before 2026-11-30 the site had 198 hover rules, one per page, each switching on a bare
-`underline`; `app/tests/unit/linkHoverToken.test.ts` fails on a new one. The same holds at rest with
-`--cu-link-line` and `app/tests/unit/linkRestToken.test.ts`, which also fails if a link's line is ever
-animated again.
+**The Ink Line Rule.** No link draws a line (the owner called it horrible three times: sliding in
+on hover until 2026-11-30, still on hover until 2026-12-01, and at rest on the card titles of
+`/directorios-uruguay` until 2026-12-07). Pages still write the two tokens,
+`text-decoration: var(--cu-link-hover, underline)` on hover and `text-decoration: var(--cu-link-line)`
+at rest, and both are `none`, so the decision lives once in `critical.css`.
+`app/tests/unit/linkHoverToken.test.ts` and `app/tests/unit/linkRestToken.test.ts` fail on a bare
+`underline` in any page rule, on a token that draws a line again, and on an animated link line.
 
 ### Cards / Containers
 

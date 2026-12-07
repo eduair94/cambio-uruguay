@@ -508,38 +508,36 @@ button:focus-visible,
 }
 
 /* ------------------------------------------------------------------ */
-/* Links: a still hairline, never an animated one                      */
+/* Links: no underline, at rest or under the pointer                    */
 /* ------------------------------------------------------------------ */
 
-/* No underline appears under the pointer (DESIGN.md → Components → Links, "The Ink
-   Line Rule"). Until 2026-12-01 every link without a line at rest drew one on hover,
-   sliding up into place; the owner called the effect horrible twice. Today:
+/* No link on the site draws an underline (DESIGN.md → Components → Links, "The Ink
+   Line Rule"). The owner called the line horrible three times: sliding in on hover
+   (gone 2026-11-30), still on hover (gone 2026-12-01), and at rest on the card titles
+   of /directorios-uruguay, which wore the browser's own underline because no rule
+   took it away (gone 2026-12-07). Today:
 
-   1. `--cu-link-hover` is `none`: no underline appears under the pointer, on any
-      link (since 2026-12-01; the owner called the hover line horrible twice). It is
-      still the value a page writes in its hover rule,
-      `text-decoration: var(--cu-link-hover, underline)`, so the decision lives here
-      and not in 206 page rules (tests/unit/linkHoverToken.test.ts).
-   2. A link that wears a line AT REST (the hairline of `--cu-link-line`, 40 % ink)
-      keeps it under the pointer and inks it to 72 %, STILL: same pixel, same offset,
-      at once. Until 2026-11-30 it was an animation (`cu-ink-in`) that slid the line
-      up while fading it in; it is gone for good (tests/unit/linkRestToken.test.ts
-      fails if a `@keyframes` comes back for a link). The pages write the
-      `text-decoration` shorthand, which resets colour and thickness, so the hover
-      values are `!important` inside the LOWEST layer: a layered important
-      declaration beats every normal one.
-   3. On touch the answer is the press: the browser's tap highlight, in Action
-      Blue instead of its stock grey. */
+   1. Every anchor drops the browser's underline in the lowest layer (`cu-links`
+      below), so a link no rule dressed — a card title, a source in a cell, a link
+      in injected HTML — is clean ink in the theme's link colour.
+   2. `--cu-link-hover` and `--cu-link-line` are both `none`. Pages still write
+      `text-decoration: var(--cu-link-hover, underline)` on hover and
+      `text-decoration: var(--cu-link-line)` at rest, so the decision lives here
+      and not in 235 page rules (tests/unit/linkHoverToken.test.ts,
+      tests/unit/linkRestToken.test.ts).
+   3. The one case the line used to earn: a link INSIDE a sentence, where colour
+      alone does not set it apart (link ink against body text is 1.7:1 in dark and
+      2.7:1 in light; WCAG 1.4.1 asks for 3:1 or a second cue). The second cue is
+      weight, not a line: a link that is a direct child of running text (`p`, `dd`,
+      `blockquote`, `figcaption`) is semibold. A link that stands on its own needs
+      neither.
+   4. On touch the answer is the press: the browser's tap highlight, in Action
+      Blue instead of its stock grey. Keyboard focus keeps its focus ring. */
 :root {
   --cu-link-hover: none;
-  /* The one line a link wears AT REST, wherever a page wants one: a hairline in the
-     text's own colour at 40 %, so it marks the link without striking through the
-     sentence. A page writes `text-decoration: var(--cu-link-line)`, never a bare
-     `underline`: the shorthand resets thickness and colour, and 38 rules drew a thick
-     full-colour bar that way until 2026-11-30 (tests/unit/linkRestToken.test.ts). */
-  --cu-link-line: underline 1px color-mix(in srgb, currentColor 40%, transparent);
-  /* Every underline on the site clears the descenders; a rule that sets its own
-     offset still wins. */
+  --cu-link-line: none;
+  /* If a rule ever draws a line (an email template, a third-party embed), it clears
+     the descenders; a rule that sets its own offset still wins. */
   text-underline-offset: 0.2em;
 }
 
@@ -603,24 +601,21 @@ button:focus-visible,
 }
 
 @layer vuetify-core.cu-links {
-  /* An anchor no rule dressed (a source inside a table cell, a link in injected
-     HTML) wore the browser's own: #0000ee under a heavy line, purple once
-     visited, and close to invisible on the dark canvas. It takes the theme's link
-     ink and a quiet hairline. In this layer every other rule on the site still
-     wins: a component, a utility, a page's own class. */
+  /* An anchor no rule dressed (a card title, a source inside a table cell, a link in
+     injected HTML) wore the browser's own: #0000ee under a heavy line, purple once
+     visited, close to invisible on the dark canvas. It takes the theme's link ink and
+     no line. In this layer every other rule on the site still wins: a component, a
+     utility, a page's own class. */
   a:any-link {
     color: rgb(var(--v-theme-link));
-    text-decoration-thickness: 1px;
-    text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
+    text-decoration-line: none;
   }
 
-  @media (hover: hover) {
-    :is(a, button, summary, [role='button'], [role='link']):is(:hover, :focus-visible),
-    :is(a, button, summary, [role='button'], [role='link']):is(:hover, :focus-visible) * {
-      text-decoration-thickness: 1px !important;
-      text-decoration-color: color-mix(in srgb, currentColor 72%, transparent) !important;
-      text-underline-offset: 0.2em !important;
-    }
+  /* A link inside a sentence is told apart by weight, not by a line (point 3 above).
+     `:where` keeps it at zero specificity, so a page or a button that sets its own
+     weight still wins. */
+  :where(p, dd, blockquote, figcaption) > a:any-link {
+    font-weight: 600;
   }
 }
 

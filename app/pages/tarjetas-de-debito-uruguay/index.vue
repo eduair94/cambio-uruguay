@@ -1305,7 +1305,7 @@ function fmtPesos(n: number): string {
 }
 
 /* The card name links to its own page; it keeps the heading colour so the ranking still reads as
-   a list of names, with an underline in the link token saying it goes somewhere. */
+   a list of names; the pointer turns it to link ink (no line: DESIGN.md, «Links»). */
 .rank-name-link {
   color: inherit;
   text-decoration: var(--cu-link-line);
