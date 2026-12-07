@@ -128,3 +128,17 @@ docs/seo/data/
 # Bookkeeping for the quote-plausibility guard (classes/rate_plausibility.ts): one line per
 # rejected quote per day, so the Telegram alert fires once instead of every five minutes.
 rate_rejections.json
+# Local agent worktrees (git worktree add _wt/<name>): each is its own checkout, never part of main
+_wt/
+# Page snapshots dumped by browser-automation sessions (chrome-devtools take_snapshot)
+/gbp-snap-*.txt
+# impeccable detector triage of this machine (references local _wt/ paths); design.json + surfaces/ stay tracked
+.impeccable/config.json
+
+# MercadoLibre session cookies for portal phone reads (public repo)
+ml-cookies.json
+# Scratch of agent sessions (screenshots, logs, dumped pages, probes): `npm run tidy-root` moves
+# stray root files here. Write new scratch here from the start (AGENTS.md, "Archivos de trabajo").
+.scratch/
+# MercadoLibre cookie dumps (base64) left by browser sessions: secrets, public repo
+/mlc.*
