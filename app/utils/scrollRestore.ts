@@ -49,6 +49,30 @@ export function recordedScroll(state: unknown): number | undefined {
   return key ? positions.get(key) : undefined
 }
 
+/*
+ * El Atrás que llega sin la posición de vue-router. Ésta se anota al salir sólo si
+ * `history.scrollRestoration` vale 'manual', y Nuxt lo deja en 'auto' hasta la SEGUNDA navegación
+ * interna (y un popup lo devuelve a 'auto' al cerrarse, `utils/overlayHistory.ts`): «Ver ficha»
+ * desde la vista rápida, primera navegación de la visita, guardaba `scroll: null` y «atrás»
+ * volvía arriba de todo (motos, computadoras y autos, 7/12/2026, cinco de cinco). Cada `popstate`
+ * anota su entrada; si la navegación que sigue termina en ESA entrada, es un traslado del
+ * historial aunque vue-router no traiga posición.
+ */
+let popped: string | null = null
+
+/** Un `popstate` hacia `state`. */
+export function notePopstate(state: unknown): void {
+  popped = entryKey(state)
+}
+
+/** La posición medida de `state` si la navegación en curso llegó ahí por el historial; la consume. */
+export function poppedScroll(state: unknown): number | undefined {
+  const key = entryKey(state)
+  const hit = key !== null && key === popped
+  popped = null
+  return hit ? positions.get(key) : undefined
+}
+
 /** Empieza una navegación a otra página: lo que se scrollee ahora no es de la entrada nueva. */
 export function pauseScrollRecording(): void {
   recording = false
