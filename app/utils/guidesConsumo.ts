@@ -389,23 +389,23 @@ export const consumoGuides: readonly Guide[] = [
   },
   {
     slug: 'titulo-del-auto-uruguay',
-    title: 'Título del auto: inscribirlo es voluntario',
+    title: 'Hacer el título del auto no es obligatorio',
     description:
-      'La inscripción de la compraventa es voluntaria. Qué cambia frente a la libreta, qué pide Montevideo y qué riesgo hay ante un embargo.',
+      'Inscribir la compraventa es voluntario y carga del comprador (Ley 16.871), pero sin inscribirla un embargo puede anotarse aunque la libreta sea tuya.',
     tag: 'TÍTULO',
     updatedAt: '2026-09-13',
     sections: [
       {
         heading: 'Libreta, documento de compraventa e inscripción',
-        body: 'El documento de compraventa, su inscripción en la Dirección General de Registros y la libreta de la intendencia cumplen funciones diferentes. El documento recoge la compra; su inscripción da publicidad registral al acto. La libreta identifica al titular ante la intendencia: cambiarla de nombre no sustituye la inscripción de la compraventa. El Registro de Vehículos Automotores también anota otros actos, como prendas y embargos específicos, según el artículo 25 de la Ley 16.871. Por eso, antes de comprar un auto «sin títulos», conviene aclarar qué falta: la documentación de la compra o su inscripción.',
+        body: 'El documento de compraventa, su inscripción en la Dirección General de Registros y la libreta de la intendencia cumplen funciones diferentes. El documento recoge la compra; su inscripción da publicidad registral al acto. La libreta identifica al titular ante la intendencia: cambiarla de nombre no sustituye la inscripción de la compraventa. El Registro de Vehículos Automotores también anota otros actos, como prendas y embargos específicos, según el artículo 25 de la Ley 16.871. Por eso, antes de comprar un auto «sin títulos», conviene aclarar qué falta: la documentación de la compra o su inscripción. Cuando alguien dice que un auto no tiene títulos, casi siempre quiere decir lo segundo: que ninguna de sus ventas se inscribió en el Registro, aunque la libreta haya cambiado de nombre varias veces.',
       },
       {
-        heading: '¿Es obligatorio inscribir la compraventa?',
-        body: 'La DGR describe la inscripción como voluntaria. El artículo 85 de la Ley 16.871 pone esa carga en quien compra y prevé su responsabilidad frente a quien vende si la omite. Esto se refiere a la inscripción registral, no a prescindir de la documentación de la compra ni de los requisitos para cambiar la libreta. La ficha común de cambio de titularidad de Montevideo pide título inscripto definitivamente o testimonio notarial. Existe también un trámite por parte de la persona vendedora, limitado a vehículos con afectación Particular, Transporte Profesional de Carga o Turismo, que admite otras opciones documentales. Entre ellas hay documentos notariales que acreditan la venta o promesa y la entrega del vehículo; hay que cumplir las condiciones de la ficha correspondiente, y no es una vía general sin documentos. En Maldonado, en cambio, alcanza con acreditar titularidad o representación: que se presente el titular, un apoderado con carta poder certificada, que vale hasta un año, o el título original inscripto. Fuentes sobre inscripción registral y trámites de Montevideo consultadas el 7/11/2026.',
+        heading: '¿Es obligatorio hacer el título?',
+        body: 'No. La DGR describe la inscripción como voluntaria, y el artículo 85 de la Ley 16.871 dice a quién le toca: el adquirente «tiene la carga de la registración y será responsable ante el enajenante si no lo hiciere». O sea que, si comprás y no inscribís, el riesgo lo asumís vos. Esto se refiere a la inscripción registral, no a prescindir de la documentación de la compra ni de los requisitos para cambiar la libreta. La ficha común de cambio de titularidad de Montevideo pide título inscripto definitivamente o testimonio notarial. Existe también un trámite por parte de la persona vendedora, limitado a vehículos con afectación Particular, Transporte Profesional de Carga o Turismo, que admite otras opciones documentales. Entre ellas hay documentos notariales que acreditan la venta o promesa y la entrega del vehículo; hay que cumplir las condiciones de la ficha correspondiente, y no es una vía general sin documentos. En Maldonado, en cambio, alcanza con acreditar titularidad o representación: que se presente el titular, un apoderado con carta poder certificada, que vale hasta un año, o el título original inscripto. Fuentes sobre inscripción registral y trámites de Montevideo consultadas el 7/11/2026.',
       },
       {
-        heading: 'Qué aporta la inscripción frente a un embargo',
-        body: 'El artículo 54 de la Ley 16.871 regula los efectos de la inscripción frente a terceros, incluidas las reglas de prioridad, y el artículo 25 permite inscribir embargos específicos y otras medidas cautelares. Si tu compra no consta inscripta, un embargo sobre el vehículo puede anotarse aunque la libreta ya esté a tu nombre. El manual de la DGR prevé que un oficio de embargo ingrese como primera inscripción cuando no hay un título inscripto anterior. Su Resolución 40/2021 aclara que, en ese caso, no se controla que el embargado coincida con el titular municipal. La inscripción permite hacer valer la compra frente a terceros conforme a las reglas de publicidad y prioridad registral. Tener o no tener una compraventa inscripta no determina por sí solo el resultado de un embargo concreto: hay que revisar los antecedentes y las fechas de los actos.',
+        heading: 'Qué te protege el título frente a un embargo',
+        body: 'Lo que compra la inscripción es protección: según el artículo 54 de la Ley 16.871, los actos registrados son oponibles a terceros desde su presentación al Registro, con las reglas de prioridad de ese mismo artículo, y el artículo 25 permite inscribir embargos específicos y otras medidas cautelares. Si tu compra no consta inscripta, un embargo sobre el vehículo puede anotarse aunque la libreta ya esté a tu nombre. El manual de la DGR prevé que un oficio de embargo ingrese como primera inscripción cuando no hay un título inscripto anterior. Su Resolución 40/2021 aclara que, en ese caso, no se controla que el embargado coincida con el titular municipal. La inscripción permite hacer valer la compra frente a terceros conforme a las reglas de publicidad y prioridad registral. Tener o no tener una compraventa inscripta no determina por sí solo el resultado de un embargo concreto: hay que revisar los antecedentes y las fechas de los actos.',
       },
       {
         heading: 'Cuánto sale: lo que cobra el Registro y lo que no está publicado',
@@ -465,7 +465,7 @@ export const consumoGuides: readonly Guide[] = [
     faqs: [
       {
         q: '¿Hacer título de auto o no?',
-        a: 'La inscripción registral es voluntaria y es carga del comprador (art. 85 de la Ley 16.871). Da publicidad a la compra frente a terceros, conforme a las reglas de prioridad del artículo 54. Es distinta del documento de compraventa y del cambio de titular en la libreta. En Montevideo, el trámite común pide título inscripto o testimonio notarial; la vía iniciada por la persona vendedora tiene otras opciones documentales y un alcance limitado.',
+        a: 'No es obligatorio: la inscripción es voluntaria y la carga de hacerla es del comprador (art. 85 de la Ley 16.871). Lo que da es protección frente a terceros, porque lo inscripto es oponible desde que se presenta al Registro (art. 54). Es distinta del documento de compraventa y del cambio de titular en la libreta. En Montevideo, el trámite común pide título inscripto o testimonio notarial; la vía iniciada por la persona vendedora tiene otras opciones documentales y un alcance limitado.',
       },
       {
         q: '¿Qué pasa si compro un auto sin títulos?',
@@ -477,7 +477,7 @@ export const consumoGuides: readonly Guide[] = [
       },
       {
         q: 'Si embargan al dueño anterior, ¿pierdo el auto?',
-        a: 'No puede determinarse sólo por tener o no tener una compraventa inscripta. Un embargo específico puede anotarse sobre el vehículo, incluso como primera inscripción. Para establecer cómo afecta a tu compra hay que revisar los antecedentes, las fechas y las reglas de prioridad registral. La libreta a tu nombre no sustituye ese análisis.',
+        a: 'Ése es el riesgo de no inscribir: un embargo específico puede anotarse sobre el vehículo, incluso como primera inscripción, aunque la libreta ya esté a tu nombre. Con tu compra inscripta antes, tu derecho es oponible a terceros desde su presentación al Registro (art. 54 de la Ley 16.871). Cómo termina un caso concreto depende de los antecedentes y las fechas de cada acto.',
       },
       {
         q: '¿Un 0 km tiene título?',
