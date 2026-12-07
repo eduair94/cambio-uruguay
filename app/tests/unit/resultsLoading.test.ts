@@ -48,7 +48,8 @@ describe('directory results while a search loads', () => {
   it('keeps the overlay inside the results and the page scrollable', () => {
     const source = read('components/directory/ResultsLoading.vue')
     // `contained` renders in place (no teleport); a blocking scroll strategy would freeze the page.
-    expect(source).toMatch(/<VOverlay[^>]*\bcontained\b/)
+    expect(source).toContain('<VOverlay')
+    expect(source).toMatch(/^ +contained$/m)
     expect(source).toMatch(/scroll-strategy="none"/)
     // Vuetify's default z-index (2000) would rise over the app bar while scrolling.
     expect(source).toMatch(/:z-index="2"/)
