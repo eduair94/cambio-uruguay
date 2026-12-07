@@ -209,21 +209,23 @@ FAMILY: Sólo español, como autos y motos: el canonical es literal, sin prefijo
           </template>
         </EmptyResults>
 
-        <div v-else ref="resultsList" class="pc-grid">
-          <FeedEdge :feed="feed" edge="top" />
-          <!-- Un aviso oculto deja un elemento vacío: la ventana del scroll cuenta uno por aviso. -->
-          <template v-for="(item, index) in feed.items" :key="item.slug">
-            <FeedAd :index="index" :feed="feed" />
-            <div v-if="review.hidden.has(item.slug)" class="d-none" aria-hidden="true" />
-            <ComputadorasListingCard
-              v-else
-              :computer="item"
-              quick-view
-              @quick-view="review.open(item.slug)"
-            />
-          </template>
-          <FeedEdge :feed="feed" edge="bottom" />
-        </div>
+        <DirectoryResultsLoading v-else :busy="pending" label="Buscando computadoras…">
+          <div ref="resultsList" class="pc-grid">
+            <FeedEdge :feed="feed" edge="top" />
+            <!-- Un aviso oculto deja un elemento vacío: la ventana del scroll cuenta uno por aviso. -->
+            <template v-for="(item, index) in feed.items" :key="item.slug">
+              <FeedAd :index="index" :feed="feed" />
+              <div v-if="review.hidden.has(item.slug)" class="d-none" aria-hidden="true" />
+              <ComputadorasListingCard
+                v-else
+                :computer="item"
+                quick-view
+                @quick-view="review.open(item.slug)"
+              />
+            </template>
+            <FeedEdge :feed="feed" edge="bottom" />
+          </div>
+        </DirectoryResultsLoading>
 
         <FeedControls :feed="feed">
           <template #pagination>
@@ -385,7 +387,7 @@ const query = computed<ComputerQuery>(() =>
 
 // Server-rendered: los precios tienen que estar en el HTML que lee el buscador, no llegar después
 // por un fetch client-only.
-const { data } = await useAsyncData(
+const { data, pending } = await useAsyncData(
   'computadoras-directorio',
   () =>
     $fetch<ComputerListResponse>('/api/computadoras', { query: computerQueryParams(query.value) }),

@@ -197,36 +197,38 @@
             }}. Probá con otro departamento, con otra forma o activando más decisiones.
           </template>
         </p>
-        <ul ref="resultsList" class="smn-lista" :class="{ 'smn-cargando': status === 'pending' }">
-          <FeedEdge :feed="feed" edge="top" tag="li" />
-          <li v-for="item in feed.items" :key="item.key" class="smn-aviso">
-            <div class="smn-aviso__cabeza">
-              <NuxtLink
-                :to="localePath(`/alquileres/${item.key}`)"
-                class="text-subtitle-1 font-weight-bold smn-aviso__titulo"
-              >
-                {{ item.title }}
-              </NuxtLink>
-              <span class="smn-aviso__precio">{{ pesos(item.alquiler) }}</span>
-            </div>
-            <p class="text-body-2 text-medium-emphasis mb-2">
-              {{ descripcion(item) }}
-            </p>
-            <p class="text-body-2 mb-2" :class="`smn-veredicto--${item.evaluacion.veredicto}`">
-              {{ veredicto(item) }}
-            </p>
-            <div v-if="marcas(item).length" class="smn-marcas mb-2">
-              <VChip v-for="marca in marcas(item)" :key="marca" size="small" variant="outlined">
-                {{ marca }}
-              </VChip>
-            </div>
-            <p class="text-body-2 mb-0">
-              <span class="font-weight-medium">Cómo entrar:</span>
-              {{ puertas(item.puertas) }}
-            </p>
-          </li>
-          <FeedEdge :feed="feed" edge="bottom" tag="li" />
-        </ul>
+        <DirectoryResultsLoading :busy="status === 'pending'" label="Buscando avisos…">
+          <ul ref="resultsList" class="smn-lista">
+            <FeedEdge :feed="feed" edge="top" tag="li" />
+            <li v-for="item in feed.items" :key="item.key" class="smn-aviso">
+              <div class="smn-aviso__cabeza">
+                <NuxtLink
+                  :to="localePath(`/alquileres/${item.key}`)"
+                  class="text-subtitle-1 font-weight-bold smn-aviso__titulo"
+                >
+                  {{ item.title }}
+                </NuxtLink>
+                <span class="smn-aviso__precio">{{ pesos(item.alquiler) }}</span>
+              </div>
+              <p class="text-body-2 text-medium-emphasis mb-2">
+                {{ descripcion(item) }}
+              </p>
+              <p class="text-body-2 mb-2" :class="`smn-veredicto--${item.evaluacion.veredicto}`">
+                {{ veredicto(item) }}
+              </p>
+              <div v-if="marcas(item).length" class="smn-marcas mb-2">
+                <VChip v-for="marca in marcas(item)" :key="marca" size="small" variant="outlined">
+                  {{ marca }}
+                </VChip>
+              </div>
+              <p class="text-body-2 mb-0">
+                <span class="font-weight-medium">Cómo entrar:</span>
+                {{ puertas(item.puertas) }}
+              </p>
+            </li>
+            <FeedEdge :feed="feed" edge="bottom" tag="li" />
+          </ul>
+        </DirectoryResultsLoading>
         <FeedControls :feed="feed">
           <template #pagination>
             <VPagination

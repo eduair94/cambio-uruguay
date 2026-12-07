@@ -54,8 +54,9 @@
       ><VBtn variant="text" min-height="44" @click="clear">{{ t('clear') }}</VBtn>
     </div>
     <section id="agencies-results" aria-live="polite" :aria-busy="pending">
+      <!-- Sin resultados todavía, el esqueleto; con resultados, se atenúan (ResultsLoading). -->
       <LoadingState
-        v-if="pending"
+        v-if="pending && !data?.items.length"
         variant="skeleton"
         type="list-item-avatar-two-line@6"
         :label="t('loading')"
@@ -66,14 +67,16 @@
       </div>
       <template v-else-if="data?.items.length">
         <p class="agencies-count">{{ data.total.toLocaleString(locale) }} {{ t('agencies') }}</p>
-        <div ref="resultsList">
-          <FeedEdge :feed="feed" edge="top" />
-          <template v-for="(item, index) in feed.items" :key="item.agency.key">
-            <FeedAd :index="index" :feed="feed" />
-            <AgenciesAgencyCard :item="item" />
-          </template>
-          <FeedEdge :feed="feed" edge="bottom" />
-        </div>
+        <DirectoryResultsLoading :busy="pending" :label="t('loading')">
+          <div ref="resultsList">
+            <FeedEdge :feed="feed" edge="top" />
+            <template v-for="(item, index) in feed.items" :key="item.agency.key">
+              <FeedAd :index="index" :feed="feed" />
+              <AgenciesAgencyCard :item="item" />
+            </template>
+            <FeedEdge :feed="feed" edge="bottom" />
+          </div>
+        </DirectoryResultsLoading>
       </template>
       <div v-else class="agencies-empty">
         <h2>{{ t('empty') }}</h2>

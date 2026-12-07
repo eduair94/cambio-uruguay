@@ -109,25 +109,31 @@
           @restore="review.hidden.remove"
           @restore-all="review.hidden.clear"
         />
-        <div v-if="data?.items.length" ref="resultsList" class="eq-grid">
-          <FeedEdge :feed="feed" edge="top" />
-          <template v-for="(producto, index) in feed.items" :key="producto.listingId">
-            <FeedAd :index="index" :feed="feed" />
-            <!-- Un aviso oculto deja un elemento vacío: la ventana del scroll cuenta uno por aviso. -->
-            <div v-if="review.hidden.has(producto.listingId)" class="d-none" aria-hidden="true" />
-            <EquiparListingCard
-              v-else
-              :producto="producto"
-              :in-list="!hideList && lista.has(producto.listingId)"
-              :hide-category="Boolean(fixedCategoria) || hideCategory"
-              :hide-list="hideList"
-              quick-view
-              @toggle="toggle"
-              @quick-view="review.open(producto.listingId)"
-            />
-          </template>
-          <FeedEdge :feed="feed" edge="bottom" />
-        </div>
+        <DirectoryResultsLoading
+          v-if="data?.items.length"
+          :busy="pending"
+          :label="vertical === 'movilidad' ? 'Buscando vehículos…' : 'Buscando productos…'"
+        >
+          <div ref="resultsList" class="eq-grid">
+            <FeedEdge :feed="feed" edge="top" />
+            <template v-for="(producto, index) in feed.items" :key="producto.listingId">
+              <FeedAd :index="index" :feed="feed" />
+              <!-- Un aviso oculto deja un elemento vacío: la ventana del scroll cuenta uno por aviso. -->
+              <div v-if="review.hidden.has(producto.listingId)" class="d-none" aria-hidden="true" />
+              <EquiparListingCard
+                v-else
+                :producto="producto"
+                :in-list="!hideList && lista.has(producto.listingId)"
+                :hide-category="Boolean(fixedCategoria) || hideCategory"
+                :hide-list="hideList"
+                quick-view
+                @toggle="toggle"
+                @quick-view="review.open(producto.listingId)"
+              />
+            </template>
+            <FeedEdge :feed="feed" edge="bottom" />
+          </div>
+        </DirectoryResultsLoading>
         <p
           v-if="!hideList && lista.limited.value"
           class="text-caption text-medium-emphasis mt-2"
@@ -186,6 +192,8 @@ const props = withDefaults(
     query: EquiparProductosQuery
     data: EquiparProductosResponse | null
     error: unknown
+    /** A new search is loading (the results on screen are the previous one). */
+    pending?: boolean
     facets: EquiparProductosFacets
     chips: EquiparFilterChip[]
     fixedCategoria?: string
@@ -203,6 +211,7 @@ const props = withDefaults(
   }>(),
   {
     fixedCategoria: '',
+    pending: false,
     anchorId: 'equipar-resultados',
     hideList: false,
     hideCategory: false,

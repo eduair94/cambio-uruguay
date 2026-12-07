@@ -796,6 +796,7 @@ and one had already lost the rule that kept its source line at the foot.
 | Price bands by variant (new / used)              | `equipar/VariantBands`                                                      | —                             |
 | A price-catalog page (header, sections, guide)   | `app/components/equipar/catalogPage.css` + `app/components/movilidad/hubPage.css`, as scoped src | `catalogPageShell.test.ts`    |
 | No results; still loading                        | `<EmptyResults>`; `<LoadingState>`                                          | —                             |
+| A directory's results while a search loads       | `directory/ResultsLoading`; first load, `directory/ListingSkeleton`         | `resultsLoading.test.ts`      |
 | A calculator or tool page                        | `<ToolShell>`                                                               | —                             |
 | Closing share row                                | `<ShareButtons>`                                                            | —                             |
 | A link with no line; a link that covers its card | `.cu-link` / `.cu-links`; `.cu-stretched-link`                              | `stylePrimitives.test.ts`     |

@@ -37,6 +37,7 @@
       :query="query"
       :data="data"
       :error="error"
+      :pending="pending"
       :facets="facets"
       :chips="chips"
       anchor-id="equipar-resultados"
@@ -111,7 +112,7 @@ import {
 // Directorio: filtros + grilla con el ancho del marco (layouts/default.vue, `.container_custom--wide`).
 definePageMeta({ wide: true })
 const localePath = useLocalePath()
-const { query, data, error, facets, chips, filtered, update, remove, clear } =
+const { query, data, error, pending, facets, chips, filtered, update, remove, clear } =
   await useEquiparProductosDirectorio()
 
 /** Every category, in necessity order, with today's count where the facet has one. */

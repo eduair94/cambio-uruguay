@@ -171,14 +171,16 @@
             Que un auto no declare nada no quiere decir que esté limpio: quiere decir que su aviso
             no lo dice.
           </EmptyResults>
-          <div ref="resultsList" class="cars-rows">
-            <FeedEdge :feed="feed" edge="top" />
-            <template v-for="(item, index) in feed.items" :key="item.subject.key">
-              <FeedAd :index="index" :feed="feed" />
-              <CarsRiskCard :item="item" />
-            </template>
-            <FeedEdge :feed="feed" edge="bottom" />
-          </div>
+          <DirectoryResultsLoading :busy="pending" label="Buscando autos…">
+            <div ref="resultsList" class="cars-rows">
+              <FeedEdge :feed="feed" edge="top" />
+              <template v-for="(item, index) in feed.items" :key="item.subject.key">
+                <FeedAd :index="index" :feed="feed" />
+                <CarsRiskCard :item="item" />
+              </template>
+              <FeedEdge :feed="feed" edge="bottom" />
+            </div>
+          </DirectoryResultsLoading>
           <FeedControls :feed="feed">
             <template #pagination>
               <VPagination
@@ -293,7 +295,7 @@ watch(smAndDown, mobile => {
 })
 
 const query = computed(() => normalizeCarRiskQuery(route.query as Record<string, unknown>))
-const { data, error } = await useAsyncData(
+const { data, error, pending } = await useAsyncData(
   'car-risks',
   () => $fetch<CarRisksResponse>('/api/car-risks', { query: carRiskQueryParams(query.value) }),
   { watch: [query] }

@@ -194,14 +194,16 @@
             Hoy no hay autos que cumplan estas condiciones con esos filtros. Es un resultado válido:
             la regla es exigente a propósito.
           </p>
-          <div ref="resultsList" class="cars-rows">
-            <FeedEdge :feed="feed" edge="top" />
-            <template v-for="(item, index) in feed.items" :key="item.subject.key">
-              <FeedAd :index="index" :feed="feed" />
-              <CarsOpportunityCard :item="item" />
-            </template>
-            <FeedEdge :feed="feed" edge="bottom" />
-          </div>
+          <DirectoryResultsLoading :busy="pending" label="Buscando oportunidades…">
+            <div ref="resultsList" class="cars-rows">
+              <FeedEdge :feed="feed" edge="top" />
+              <template v-for="(item, index) in feed.items" :key="item.subject.key">
+                <FeedAd :index="index" :feed="feed" />
+                <CarsOpportunityCard :item="item" />
+              </template>
+              <FeedEdge :feed="feed" edge="bottom" />
+            </div>
+          </DirectoryResultsLoading>
           <FeedControls :feed="feed">
             <template #pagination>
               <VPagination
@@ -396,7 +398,7 @@ const sortItems: Array<{ title: string; value: CarOpportunitySort }> = [
 ]
 
 const query = computed(() => normalizeCarOpportunityQuery(route.query as Record<string, unknown>))
-const { data, error } = await useAsyncData(
+const { data, error, pending } = await useAsyncData(
   'car-opportunities',
   () =>
     $fetch<CarOpportunitiesWithSummary>('/api/car-opportunities', {
