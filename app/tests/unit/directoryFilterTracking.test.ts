@@ -3,6 +3,7 @@ import {
   IGNORED_FILTER_KEYS,
   filterChanges,
   trackFilterChanges,
+  trackSortChange,
 } from '../../utils/directoryFilterTracking'
 
 // El evento dice QUÉ filtro se tocó y nunca con qué valor: un valor puede ser una dirección, un
@@ -96,15 +97,15 @@ describe('trackFilterChanges', () => {
     let clock = 1_000_000
     const now = () => clock
     for (const typed of ['2', '20', '202', '2026']) {
-      trackFilterChanges(track, 'motos', {}, { yearMin: typed }, now)
+      trackFilterChanges(track, 'motos', {}, { yearMin: typed }, { now })
       clock += 300
     }
     expect(track).toHaveBeenCalledTimes(1)
     clock += 5_000
-    trackFilterChanges(track, 'motos', { yearMin: '2026' }, { yearMin: '2020' }, now)
+    trackFilterChanges(track, 'motos', { yearMin: '2026' }, { yearMin: '2020' }, { now })
     expect(track).toHaveBeenCalledTimes(2)
-    trackFilterChanges(track, 'motos', { yearMin: '2020' }, {}, now)
-    trackFilterChanges(track, 'motos', {}, { yearMin: '2019' }, now)
+    trackFilterChanges(track, 'motos', { yearMin: '2020' }, {}, { now })
+    trackFilterChanges(track, 'motos', {}, { yearMin: '2019' }, { now })
     expect(track.mock.calls.map(([, params]) => params.action)).toEqual([
       'set',
       'set',
@@ -116,6 +117,58 @@ describe('trackFilterChanges', () => {
   it('no manda nada si no cambió ningún filtro', () => {
     const track = vi.fn()
     trackFilterChanges(track, 'autos', { brand: 'toyota' }, { brand: 'toyota', page: '3' })
+    expect(track).not.toHaveBeenCalled()
+  })
+
+  it('con una lista cerrada manda el valor elegido, y sólo si es de la lista', () => {
+    const track = vi.fn()
+    const values = { rent: ['annual', 'season'], minYield: ['4', '6'] }
+    let clock = 5_000_000
+    const now = () => (clock += 10_000)
+    trackFilterChanges(
+      track,
+      'ventas',
+      { department: 'Maldonado' },
+      { department: 'Punta del Este', rent: 'season', minYield: '6' },
+      { values, now }
+    )
+    expect(track.mock.calls).toEqual([
+      ['directory_filter', { directory: 'ventas', filter: 'department', action: 'set' }],
+      [
+        'directory_filter',
+        { directory: 'ventas', filter: 'minYield', action: 'set', filter_value: '6' },
+      ],
+      [
+        'directory_filter',
+        { directory: 'ventas', filter: 'rent', action: 'set', filter_value: 'season' },
+      ],
+    ])
+    track.mockClear()
+    // Un piso que llegó escrito en la URL no es una opción del menú: viaja sin valor.
+    trackFilterChanges(track, 'ventas', { minYield: '6' }, { minYield: '13' }, { values, now })
+    trackFilterChanges(track, 'ventas', { rent: 'season' }, {}, { values, now })
+    expect(track.mock.calls).toEqual([
+      ['directory_filter', { directory: 'ventas', filter: 'minYield', action: 'set' }],
+      ['directory_filter', { directory: 'ventas', filter: 'rent', action: 'clear' }],
+    ])
+  })
+})
+
+describe('trackSortChange', () => {
+  const allowed = ['recent', 'price_asc', 'rent_desc']
+
+  it('manda el orden nuevo cuando cambia', () => {
+    const track = vi.fn()
+    trackSortChange(track, 'ventas', 'recent', 'rent_desc', allowed)
+    expect(track.mock.calls).toEqual([
+      ['directory_sort', { directory: 'ventas', sort: 'rent_desc' }],
+    ])
+  })
+
+  it('no manda nada si el orden es el mismo o no es del menú', () => {
+    const track = vi.fn()
+    trackSortChange(track, 'ventas', 'price_asc', 'price_asc', allowed)
+    trackSortChange(track, 'ventas', 'recent', 'Pocitos 1234', allowed)
     expect(track).not.toHaveBeenCalled()
   })
 })

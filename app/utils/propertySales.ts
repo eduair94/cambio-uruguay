@@ -103,6 +103,27 @@ const PROPERTY_SALE_SORTS: readonly PropertySaleSort[] = [
   'area_desc',
   ...Object.values(PROPERTY_SALE_RENT_SORTS).flatMap(sorts => Object.values(sorts)),
 ]
+/**
+ * The floors the rent lens offers for each rent. A year of rent is about 4–8 % of the asking price;
+ * one January, 2–6 %. Higher usually means a comparison that does not fit the advert.
+ */
+export const PROPERTY_SALE_RENT_FLOORS: Record<RentBasis, readonly number[]> = {
+  annual: [4, 5, 6, 7, 8],
+  season: [2, 3, 4, 5, 6],
+}
+/**
+ * What the directory's analytics may say besides the name of a filter: only options of its own
+ * menus (`utils/directoryFilterTracking.ts`). The rest of the filters travel without a value.
+ */
+export const PROPERTY_SALES_TRACKED_VALUES = {
+  rent: ['annual', 'season'],
+  minYield: [...new Set(Object.values(PROPERTY_SALE_RENT_FLOORS).flat())].map(String),
+} as const
+/** Every order of the «Ordenar» menu, the default included. */
+export const PROPERTY_SALES_TRACKED_SORTS: readonly PropertySaleSort[] = [
+  'recent',
+  ...PROPERTY_SALE_SORTS,
+]
 /** Which rent an order looks at, and whether by percentage or by amount; null for the others. */
 export function propertySaleRentSort(
   sort: PropertySaleSort

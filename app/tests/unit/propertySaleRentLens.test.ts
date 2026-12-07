@@ -4,6 +4,9 @@
 import { describe, expect, it } from 'vitest'
 import {
   normalizePropertySalesQuery,
+  PROPERTY_SALE_RENT_FLOORS,
+  PROPERTY_SALES_TRACKED_SORTS,
+  PROPERTY_SALES_TRACKED_VALUES,
   propertySaleRentSort,
   propertySalesQueryToParams,
   propertySalesWithRent,
@@ -239,5 +242,28 @@ describe('las cifras de la tarjeta', () => {
       { basis: 'season', label: 'roiSeasonFact', summary: null },
     ])
     expect(propertySaleRentSummaries(null, t, 'es').map(row => row.summary)).toEqual([null, null])
+  })
+})
+
+// Qué alquiler, qué piso y qué orden elige la gente: viajan a GA4 sólo como opciones de los menús.
+describe('lo que mide la analítica', () => {
+  it('cada valor medido es una opción que la consulta acepta tal cual', () => {
+    for (const rent of PROPERTY_SALES_TRACKED_VALUES.rent)
+      expect(propertySalesQueryToParams(normalizePropertySalesQuery({ rent })).rent).toBe(rent)
+    for (const sort of PROPERTY_SALES_TRACKED_SORTS)
+      expect(normalizePropertySalesQuery({ sort }).sort).toBe(sort)
+    for (const floor of PROPERTY_SALES_TRACKED_VALUES.minYield)
+      expect(
+        propertySalesQueryToParams(normalizePropertySalesQuery({ minYield: floor })).minYield
+      ).toBe(floor)
+  })
+
+  it('mide los pisos del menú de los dos alquileres y todos los órdenes', () => {
+    expect([...PROPERTY_SALES_TRACKED_VALUES.minYield].map(Number).sort((a, b) => a - b)).toEqual(
+      [...new Set(Object.values(PROPERTY_SALE_RENT_FLOORS).flat())].sort((a, b) => a - b)
+    )
+    expect(PROPERTY_SALES_TRACKED_SORTS).toEqual(
+      expect.arrayContaining(['recent', 'yield_desc', 'rent_desc', 'season_desc', 'january_desc'])
+    )
   })
 })
