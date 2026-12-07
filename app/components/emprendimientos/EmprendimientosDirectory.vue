@@ -89,7 +89,7 @@ URL y la página vuelve a pedir el listado.
 
     <section id="todos" class="emp-dir__all" aria-labelledby="emp-todos">
       <div class="emp-dir__head">
-        <h2 id="emp-todos" class="emp-dir__title">{{ allTitle }}</h2>
+        <h2 id="emp-todos" class="emp-dir__title cu-section-title">{{ allTitle }}</h2>
         <p class="emp-dir__count" role="status">
           {{ countLine }}
           <NuxtLink v-if="filtered" :to="clearHref" class="emp-dir__clear">
@@ -132,8 +132,8 @@ URL y la página vuelve a pedir el listado.
     </section>
 
     <nav class="emp-dir__rubros" aria-labelledby="emp-rubros">
-      <h2 id="emp-rubros" class="emp-dir__title">Por rubro</h2>
-      <ul class="emp-rubros">
+      <h2 id="emp-rubros" class="emp-dir__title cu-section-title">Por rubro</h2>
+      <ul class="emp-rubros cu-list-reset cu-links">
         <li>
           <NuxtLink
             :to="rubroHref(null)"
@@ -353,11 +353,6 @@ async function azar() {
 .emp-dir__filters :deep(.v-checkbox) {
   order: 1;
 }
-.emp-dir__title {
-  font-size: clamp(1.35rem, 3vw, 1.75rem);
-  font-weight: 700;
-  line-height: 1.2;
-}
 .emp-dir__rubros {
   display: grid;
   gap: 8px;
@@ -366,9 +361,6 @@ async function azar() {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr));
   gap: 0 24px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
 }
 .emp-rubro {
   display: flex;
@@ -376,9 +368,6 @@ async function azar() {
   align-items: center;
   min-height: 44px;
   border-bottom: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
-  color: rgb(var(--v-theme-link));
-  font-weight: 600;
-  text-decoration: none;
 }
 .emp-rubro__n {
   margin-left: auto;

@@ -5,7 +5,7 @@ cuentas; las demás están en el HTML y se abren con el botón.
 -->
 <template>
   <section class="emp-strip" :aria-labelledby="titleId">
-    <h2 :id="titleId" class="emp-strip__title">
+    <h2 :id="titleId" class="emp-strip__title cu-section-title">
       <VIcon size="22" aria-hidden="true">{{ icon }}</VIcon>
       {{ title }}
     </h2>
@@ -72,9 +72,6 @@ async function showAll() {
   display: flex;
   gap: 8px;
   align-items: center;
-  font-size: clamp(1.35rem, 3vw, 1.75rem);
-  font-weight: 700;
-  line-height: 1.2;
 }
 .emp-strip__intro {
   max-width: 72ch;
