@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-07-25T16:00:00-03:00",
+  "generatedAt": "2026-12-07T10:48:01.090Z",
   "title": "Design System: Cambio Uruguay",
   "extensions": {
     "colorMeta": {
@@ -8,127 +8,421 @@
         "role": "neutral",
         "displayName": "Midnight Canvas",
         "canonical": "#0a0e1a",
-        "tonalRamp": ["#080b14", "#10182b", "#1d2b49", "#314468", "#526486", "#7f8da5", "#b3bdcc", "#edf0f5"]
+        "tonalRamp": [
+          "#080b14",
+          "#10182b",
+          "#1d2b49",
+          "#314468",
+          "#526486",
+          "#7f8da5",
+          "#b3bdcc",
+          "#edf0f5"
+        ]
       },
       "navy-surface": {
         "role": "neutral",
         "displayName": "Navy Surface",
         "canonical": "#121a2e",
-        "tonalRamp": ["#090d17", "#121a2e", "#202c49", "#354363", "#566581", "#818da0", "#b5bdc9", "#eef0f4"]
+        "tonalRamp": [
+          "#090d17",
+          "#121a2e",
+          "#202c49",
+          "#354363",
+          "#566581",
+          "#818da0",
+          "#b5bdc9",
+          "#eef0f4"
+        ]
       },
       "paper-canvas": {
         "role": "neutral",
         "displayName": "Paper Canvas",
         "canonical": "#f6f7f9",
-        "tonalRamp": ["#202226", "#3a3c42", "#5b5e65", "#81858d", "#a9adb4", "#cdd0d5", "#e7e9ec", "#f6f7f9"]
+        "tonalRamp": [
+          "#202226",
+          "#3a3c42",
+          "#5b5e65",
+          "#81858d",
+          "#a9adb4",
+          "#cdd0d5",
+          "#e7e9ec",
+          "#f6f7f9"
+        ]
       },
       "paper-surface": {
         "role": "neutral",
         "displayName": "Paper Surface",
         "canonical": "#ffffff",
-        "tonalRamp": ["#1f1f1f", "#383838", "#545454", "#737373", "#949494", "#b3b3b3", "#d1d1d1", "#f0f0f0"]
+        "tonalRamp": [
+          "#1f1f1f",
+          "#383838",
+          "#545454",
+          "#737373",
+          "#949494",
+          "#b3b3b3",
+          "#d1d1d1",
+          "#f0f0f0"
+        ]
       },
       "white": {
         "role": "neutral",
         "displayName": "White",
         "canonical": "#ffffff",
-        "tonalRamp": ["#1f1f1f", "#383838", "#545454", "#737373", "#949494", "#b3b3b3", "#d1d1d1", "#f0f0f0"]
+        "tonalRamp": [
+          "#1f1f1f",
+          "#383838",
+          "#545454",
+          "#737373",
+          "#949494",
+          "#b3b3b3",
+          "#d1d1d1",
+          "#f0f0f0"
+        ]
+      },
+      "ink-black": {
+        "role": "neutral",
+        "displayName": "Ink Black",
+        "canonical": "#000000",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#252525",
+          "#424242",
+          "#616161",
+          "#828282",
+          "#a5a5a5",
+          "#c9c9c9",
+          "#eeeeee"
+        ]
       },
       "action-blue": {
         "role": "primary",
         "displayName": "Action Blue",
         "canonical": "#1976d2",
-        "tonalRamp": ["#051f38", "#0a3863", "#0f538f", "#1976d2", "#4794df", "#78b3e9", "#b4d4f3", "#edf7fd"]
+        "tonalRamp": [
+          "#051f38",
+          "#0a3863",
+          "#0f538f",
+          "#1976d2",
+          "#4794df",
+          "#78b3e9",
+          "#b4d4f3",
+          "#edf7fd"
+        ]
       },
       "link-sky": {
         "role": "primary",
         "displayName": "Link Sky",
         "canonical": "#64b5f6",
-        "tonalRamp": ["#03223a", "#063e6a", "#095c9f", "#0d7ed9", "#359ef3", "#6ebaf7", "#a8d6fa", "#e2f1fd"]
+        "tonalRamp": [
+          "#03223a",
+          "#063e6a",
+          "#095c9f",
+          "#0d7ed9",
+          "#359ef3",
+          "#6ebaf7",
+          "#a8d6fa",
+          "#e2f1fd"
+        ]
       },
       "ink-blue": {
         "role": "primary",
         "displayName": "Ink Blue",
         "canonical": "#1565c0",
-        "tonalRamp": ["#061d37", "#0b3565", "#115098", "#176dcf", "#3e8eea", "#75aff0", "#accff6", "#e3effc"]
+        "tonalRamp": [
+          "#061d37",
+          "#0b3565",
+          "#115098",
+          "#176dcf",
+          "#3e8eea",
+          "#75aff0",
+          "#accff6",
+          "#e3effc"
+        ]
       },
       "accent-blue": {
         "role": "primary",
         "displayName": "Accent Blue",
         "canonical": "#448aff",
-        "tonalRamp": ["#00173d", "#002a70", "#003fa8", "#0056e6", "#2979ff", "#669fff", "#a3c6ff", "#e0ecff"]
+        "tonalRamp": [
+          "#00173d",
+          "#002a70",
+          "#003fa8",
+          "#0056e6",
+          "#2979ff",
+          "#669fff",
+          "#a3c6ff",
+          "#e0ecff"
+        ]
       },
       "amber-signal": {
         "role": "secondary",
         "displayName": "Amber Signal",
         "canonical": "#ff8f00",
-        "tonalRamp": ["#452500", "#784100", "#ad5e00", "#ff8f00", "#ffa62f", "#ffc06d", "#ffdaac", "#fff5e7"]
+        "tonalRamp": [
+          "#452500",
+          "#784100",
+          "#ad5e00",
+          "#ff8f00",
+          "#ffa62f",
+          "#ffc06d",
+          "#ffdaac",
+          "#fff5e7"
+        ]
       },
       "amber-deep": {
         "role": "secondary",
         "displayName": "Amber Deep",
         "canonical": "#ff6f00",
-        "tonalRamp": ["#3d1b00", "#703100", "#a84900", "#e66400", "#ff8629", "#ffa966", "#ffcba3", "#ffeee0"]
+        "tonalRamp": [
+          "#3d1b00",
+          "#703100",
+          "#a84900",
+          "#e66400",
+          "#ff8629",
+          "#ffa966",
+          "#ffcba3",
+          "#ffeee0"
+        ]
       },
       "teal-context": {
         "role": "tertiary",
         "displayName": "Teal Context",
         "canonical": "#26a69a",
-        "tonalRamp": ["#07302d", "#0d514b", "#157269", "#26a69a", "#55bbb2", "#83d0c9", "#b8e5e0", "#edfaf8"]
+        "tonalRamp": [
+          "#07302d",
+          "#0d514b",
+          "#157269",
+          "#26a69a",
+          "#55bbb2",
+          "#83d0c9",
+          "#b8e5e0",
+          "#edfaf8"
+        ]
       },
       "teal-deep": {
         "role": "tertiary",
         "displayName": "Teal Deep",
         "canonical": "#00897b",
-        "tonalRamp": ["#003d37", "#007065", "#00a897", "#00c9b4", "#29ded0", "#66e8de", "#a3f1eb", "#e0fbf9"]
+        "tonalRamp": [
+          "#003d37",
+          "#007065",
+          "#00a897",
+          "#00c9b4",
+          "#29ded0",
+          "#66e8de",
+          "#a3f1eb",
+          "#e0fbf9"
+        ]
       },
       "success-green": {
         "role": "tertiary",
         "displayName": "Success Green",
         "canonical": "#00e676",
-        "tonalRamp": ["#003d1f", "#00703a", "#00a856", "#00e676", "#29ff97", "#66ffb4", "#a3ffd2", "#e0fff0"]
+        "tonalRamp": [
+          "#003d1f",
+          "#00703a",
+          "#00a856",
+          "#00e676",
+          "#29ff97",
+          "#66ffb4",
+          "#a3ffd2",
+          "#e0fff0"
+        ]
       },
       "light-success": {
         "role": "tertiary",
         "displayName": "Light Success",
         "canonical": "#2e7d32",
-        "tonalRamp": ["#102d12", "#1e5221", "#2d7b31", "#3ea843", "#62c567", "#8fd693", "#bce6be", "#e9f7e9"]
+        "tonalRamp": [
+          "#102d12",
+          "#1e5221",
+          "#2d7b31",
+          "#3ea843",
+          "#62c567",
+          "#8fd693",
+          "#bce6be",
+          "#e9f7e9"
+        ]
       },
       "warning-amber": {
         "role": "tertiary",
         "displayName": "Warning Amber",
         "canonical": "#ffc107",
-        "tonalRamp": ["#3d2e00", "#705400", "#a87e00", "#e6ac00", "#ffc929", "#ffd966", "#ffe8a3", "#fff7e0"]
+        "tonalRamp": [
+          "#3d2e00",
+          "#705400",
+          "#a87e00",
+          "#e6ac00",
+          "#ffc929",
+          "#ffd966",
+          "#ffe8a3",
+          "#fff7e0"
+        ]
       },
       "error-orange": {
         "role": "tertiary",
         "displayName": "Error Orange",
         "canonical": "#dd2c00",
-        "tonalRamp": ["#3d0c00", "#701600", "#a82200", "#dd2c00", "#ff5329", "#ff8466", "#ffb5a3", "#ffe6e0"]
+        "tonalRamp": [
+          "#3d0c00",
+          "#701600",
+          "#a82200",
+          "#dd2c00",
+          "#ff5329",
+          "#ff8466",
+          "#ffb5a3",
+          "#ffe6e0"
+        ]
       },
       "light-error": {
         "role": "tertiary",
         "displayName": "Light Error",
         "canonical": "#bf360c",
-        "tonalRamp": ["#3a1004", "#6a1e07", "#9e2d0a", "#bf360c", "#f26235", "#f68f6f", "#fabca9", "#fde9e2"]
+        "tonalRamp": [
+          "#3a1004",
+          "#6a1e07",
+          "#9e2d0a",
+          "#bf360c",
+          "#f26235",
+          "#f68f6f",
+          "#fabca9",
+          "#fde9e2"
+        ]
       },
       "sentiment-positive": {
         "role": "tertiary",
         "displayName": "Sentiment Positive",
         "canonical": "#35d07f",
-        "tonalRamp": ["#0c321e", "#155b37", "#208952", "#2bba70", "#35d07f", "#83e2b0", "#b5eed0", "#e6f9ef"]
+        "tonalRamp": [
+          "#0c321e",
+          "#155b37",
+          "#208952",
+          "#2bba70",
+          "#35d07f",
+          "#83e2b0",
+          "#b5eed0",
+          "#e6f9ef"
+        ]
       },
       "sentiment-neutral": {
         "role": "neutral",
         "displayName": "Sentiment Neutral",
         "canonical": "#7d8aa3",
-        "tonalRamp": ["#191d24", "#2e3542", "#465063", "#5f6d86", "#7d8aa3", "#a5aec0", "#c9cfd9", "#edeff2"]
+        "tonalRamp": [
+          "#191d24",
+          "#2e3542",
+          "#465063",
+          "#5f6d86",
+          "#7d8aa3",
+          "#a5aec0",
+          "#c9cfd9",
+          "#edeff2"
+        ]
       },
       "sentiment-negative": {
         "role": "tertiary",
         "displayName": "Sentiment Negative",
         "canonical": "#ff655d",
-        "tonalRamp": ["#3d0300", "#700600", "#a80800", "#e60b00", "#ff655d", "#ff8e88", "#ffb8b4", "#ffe2e0"]
+        "tonalRamp": [
+          "#3d0300",
+          "#700600",
+          "#a80800",
+          "#e60b00",
+          "#ff655d",
+          "#ff8e88",
+          "#ffb8b4",
+          "#ffe2e0"
+        ]
+      },
+      "map-shade-1": {
+        "role": "data",
+        "displayName": "Map Shade 1",
+        "canonical": "#d6e6f5",
+        "tonalRamp": [
+          "#15517e",
+          "#3d80ba",
+          "#75a9d7",
+          "#a8cae8",
+          "#d6e6f5"
+        ]
+      },
+      "map-shade-2": {
+        "role": "data",
+        "displayName": "Map Shade 2",
+        "canonical": "#a8cae8",
+        "tonalRamp": [
+          "#15517e",
+          "#3d80ba",
+          "#75a9d7",
+          "#a8cae8",
+          "#d6e6f5"
+        ]
+      },
+      "map-shade-3": {
+        "role": "data",
+        "displayName": "Map Shade 3",
+        "canonical": "#75a9d7",
+        "tonalRamp": [
+          "#15517e",
+          "#3d80ba",
+          "#75a9d7",
+          "#a8cae8",
+          "#d6e6f5"
+        ]
+      },
+      "map-shade-4": {
+        "role": "data",
+        "displayName": "Map Shade 4",
+        "canonical": "#3d80ba",
+        "tonalRamp": [
+          "#15517e",
+          "#3d80ba",
+          "#75a9d7",
+          "#a8cae8",
+          "#d6e6f5"
+        ]
+      },
+      "map-shade-5": {
+        "role": "data",
+        "displayName": "Map Shade 5",
+        "canonical": "#15517e",
+        "tonalRamp": [
+          "#15517e",
+          "#3d80ba",
+          "#75a9d7",
+          "#a8cae8",
+          "#d6e6f5"
+        ]
+      },
+      "map-no-data": {
+        "role": "data",
+        "displayName": "Map No Data",
+        "canonical": "#d4d9df",
+        "tonalRamp": [
+          "#0a0b0d",
+          "#232528",
+          "#3f4246",
+          "#5e6266",
+          "#7f8388",
+          "#a2a5aa",
+          "#c7c9cd",
+          "#edeff1"
+        ]
+      },
+      "map-ink": {
+        "role": "data",
+        "displayName": "Map Ink",
+        "canonical": "#102c4c",
+        "tonalRamp": [
+          "#040c16",
+          "#182637",
+          "#2f435c",
+          "#486384",
+          "#6985a7",
+          "#90a7c4",
+          "#b9cbe2",
+          "#e4f0ff"
+        ]
       }
     },
     "typographyMeta": {
@@ -136,10 +430,46 @@
         "displayName": "Display",
         "purpose": "The page thesis. Weight 800, clamp(1.55rem, 4.4vw, 2.5rem), balanced wrap — the shared .hero-title idiom."
       },
-      "headline": { "displayName": "Headline", "purpose": "Major section openings inside a page." },
-      "title": { "displayName": "Title", "purpose": "Card, tool, and dialog titles. Matches Vuetify text-h6." },
-      "body": { "displayName": "Body", "purpose": "Primary reading copy, held to 65-75ch." },
-      "label": { "displayName": "Label", "purpose": "Metadata, compact controls, status, and table meta. Never below 0.75rem." },
+      "content-title": {
+        "displayName": "Content Title",
+        "purpose": "A heading whose text is content rather than a written label (a product name, a sentence, a question). Capped below Display; pair with a 24–28ch measure so it breaks at two lines."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Major section openings inside a page."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Card, tool, and dialog titles. Matches Vuetify text-h6."
+      },
+      "lead": {
+        "displayName": "Lead",
+        "purpose": "The paragraph under an h1 that answers the page's question before any section does. Measure 72ch, one per page."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Primary reading copy, held to 65-75ch."
+      },
+      "secondary-body": {
+        "displayName": "Secondary Body",
+        "purpose": "Fourth micro step of dense data surfaces (0.95rem). The Four Steps Rule."
+      },
+      "list-text": {
+        "displayName": "List Text",
+        "purpose": "Third micro step of dense data surfaces (0.875rem). The Four Steps Rule."
+      },
+      "meta": {
+        "displayName": "Meta",
+        "purpose": "Second micro step of dense data surfaces (0.8rem). The Four Steps Rule."
+      },
+      "stat": {
+        "displayName": "Stat",
+        "purpose": "Headline figure in a stat or metric card, tabular nums: the one size above Title that is not a heading."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Metadata, compact controls, status, and table meta. Never below 0.75rem."
+      },
       "eyebrow": {
         "displayName": "Eyebrow",
         "purpose": "Small colored kicker above a display heading or section title. One per section at most."
@@ -168,14 +498,26 @@
       }
     ],
     "motion": [
-      { "name": "state-fast", "value": "150ms ease", "purpose": "Hover, focus, and compact selection changes." },
-      { "name": "surface-standard", "value": "200ms ease", "purpose": "Surface lift, menu state, and card hover." },
+      {
+        "name": "state-fast",
+        "value": "150ms ease",
+        "purpose": "Hover, focus, and compact selection changes."
+      },
+      {
+        "name": "surface-standard",
+        "value": "200ms ease",
+        "purpose": "Surface lift, menu state, and card hover."
+      },
       {
         "name": "ease-exponential",
         "value": "cubic-bezier(0.16, 1, 0.3, 1)",
         "purpose": "The authored ease-out for reordering, evidence expansion, and zoom — arrives fast, settles quietly."
       },
-      { "name": "reveal", "value": "600ms ease", "purpose": "One-time scroll reveal (.reveal / .is-revealed) for authored sections." },
+      {
+        "name": "reveal",
+        "value": "600ms ease",
+        "purpose": "One-time scroll reveal (.reveal / .is-revealed) for authored sections."
+      },
       {
         "name": "theme-crossfade",
         "value": "300ms ease",
@@ -188,11 +530,26 @@
       }
     ],
     "breakpoints": [
-      { "name": "sm", "value": "600px" },
-      { "name": "md", "value": "960px" },
-      { "name": "lg", "value": "1280px" },
-      { "name": "xl", "value": "1920px" },
-      { "name": "xxl", "value": "2560px" }
+      {
+        "name": "sm",
+        "value": "600px"
+      },
+      {
+        "name": "md",
+        "value": "960px"
+      },
+      {
+        "name": "lg",
+        "value": "1280px"
+      },
+      {
+        "name": "xl",
+        "value": "1920px"
+      },
+      {
+        "name": "xxl",
+        "value": "2560px"
+      }
     ]
   },
   "components": [
@@ -252,6 +609,14 @@
       "css": ".ds-evidence { display:grid; gap:8px; padding:24px; border:1px solid rgba(255,255,255,.08); border-radius:16px; background:#121a2e; color:#fff; font-family:'Open Sans',sans-serif; box-shadow:0 6px 16px rgba(0,0,0,.35); } .ds-evidence__head { display:flex; align-items:center; gap:10px; } .ds-evidence strong { font-size:1.25rem; } .ds-tone { display:inline-flex; align-items:center; gap:5px; padding:2px 8px; border:1px solid rgba(53,208,127,.55); border-radius:999px; color:#8fe3b6; font-size:.75rem; font-weight:700; } .ds-tone::before { content:''; width:6px; height:6px; border-radius:50%; background:#35d07f; } .ds-evidence p { margin:0; font-size:.95rem; line-height:1.55; color:#b5bdc9; } .ds-evidence__meta { color:#818da0; font-size:.8rem; } .ds-evidence a { color:#64b5f6; font-weight:700; text-decoration:none; }"
     },
     {
+      "name": "Record Card",
+      "kind": "card",
+      "refersTo": "card-compact",
+      "description": "One record the reader owns: icon, name, status line, a switch at the end, the facts, and a foot of equal 48px cells. Pausing is the switch, never a button.",
+      "html": "<article class=\"ds-record\"><div class=\"ds-record__head\"><span class=\"ds-record__icon\" aria-hidden=\"true\"><svg viewBox=\"0 0 24 24\" width=\"20\" height=\"20\"><path fill=\"currentColor\" d=\"M12 22a2 2 0 0 0 2-2h-4a2 2 0 0 0 2 2Zm6-6V11a6 6 0 0 0-5-5.9V4a1 1 0 0 0-2 0v1.1A6 6 0 0 0 6 11v5l-2 2v1h16v-1Z\"/></svg></span><div class=\"ds-record__name\"><strong>Dólar en BROU</strong><span>Activa · avisa por correo</span></div><label class=\"ds-switch\"><input type=\"checkbox\" checked aria-label=\"Alerta activa\"><span></span></label></div><p class=\"ds-record__facts\">Venta por debajo de $ 39,50</p><div class=\"ds-record__foot\"><button type=\"button\">Editar</button><button type=\"button\">Borrar</button></div></article>",
+      "css": ".ds-record { display:grid; gap:12px; padding:16px; border:1px solid rgba(255,255,255,.08); border-radius:12px; background:#121a2e; color:#fff; font-family:'Open Sans',sans-serif; } .ds-record__head { display:flex; align-items:center; gap:12px; } .ds-record__icon { display:inline-flex; color:#64b5f6; } .ds-record__name { display:grid; flex:1; min-width:0; } .ds-record__name strong { font-size:1rem; } .ds-record__name span { color:#b5bdc9; font-size:.8rem; } .ds-record__facts { margin:0; font-size:.875rem; color:#d1d6de; font-variant-numeric:tabular-nums; } .ds-record__foot { display:grid; grid-template-columns:1fr 1fr; margin:0 -16px -16px; border-top:1px solid rgba(255,255,255,.08); } .ds-record__foot button { height:48px; border:0; background:transparent; color:#64b5f6; font:700 .75rem 'Open Sans',sans-serif; letter-spacing:.0333em; text-transform:uppercase; cursor:pointer; } .ds-record__foot button + button { border-left:1px solid rgba(255,255,255,.08); } .ds-record__foot button:hover { background:rgba(100,181,246,.08); } .ds-record__foot button:focus-visible { outline:2px solid #64b5f6; outline-offset:-2px; } .ds-switch { position:relative; width:36px; height:20px; } .ds-switch input { position:absolute; inset:0; opacity:0; margin:0; cursor:pointer; } .ds-switch span { position:absolute; inset:0; border-radius:999px; background:#354363; transition:background .2s; } .ds-switch span::after { content:''; position:absolute; top:2px; left:2px; width:16px; height:16px; border-radius:50%; background:#fff; transition:transform .2s; } .ds-switch input:checked + span { background:#1976d2; } .ds-switch input:checked + span::after { transform:translateX(16px); } .ds-switch input:focus-visible + span { outline:2px solid #64b5f6; outline-offset:2px; }"
+    },
+    {
       "name": "Permanently Dark Slab",
       "kind": "custom",
       "description": "A hero or feature slab whose dark background does not flip with the theme. Tag the root .on-dark so the light-theme text remaps skip its subtree.",
@@ -268,13 +633,14 @@
   ],
   "narrative": {
     "northStar": "La Mesa de Mercado",
-    "overview": "Cambio Uruguay feels like a well-run market desk after dark: many live signals, one calm frame, and no ambiguity about what is actionable. Deep navy surfaces establish continuity while blue, amber, teal, green, and orange communicate roles rather than decorate.\n\nThe system is information-dense but never cramped. Familiar Material controls, generous container spacing, short transitions, and visible provenance make complex financial content easy to scan on a phone moments before a decision.\n\nThe implementation is Vuetify 4 running a restored Material 2 look: the v3 type ramp, elevation scale, and uppercase button/overline casing are pinned back in app/assets/variables.scss and app/assets/css/legacy-vuetify.css. Theme tokens come from a two-theme Vuetify definition (app/plugins/vuetify.ts); dark is the SSR default and useThemeMode swaps to the persisted or system preference after hydration.",
+    "overview": "Cambio Uruguay feels like a well-run market desk after dark: many live signals, one calm frame, and no ambiguity about what is actionable. Deep navy surfaces establish continuity while blue, amber, teal, green, and orange communicate roles rather than decorate.\n\nThe system is information-dense but never cramped. Familiar Material controls, generous container spacing, short transitions, and visible provenance make complex financial content easy to scan on a phone moments before a decision.\n\nThe implementation is Vuetify 4 running a restored Material 2 look: the v3 type ramp, elevation scale, and uppercase button/overline casing are pinned back in `app/assets/variables.scss` and `app/assets/css/legacy-vuetify.css`. The site's Vuetify look lives in one blueprint, `app/utils/vuetifyBlueprint.ts`: the two themes and their tokens, the component defaults, the v3 display thresholds and the icon set. `app/plugins/vuetify.ts` passes it as `blueprint` and keeps only what depends on the request (locale) or the bundle (registered components). Light is the SSR default and `useThemeMode` swaps to the persisted or system preference after hydration.",
     "keyCharacteristics": [
-      "Light on a first visit; preserve explicitly saved dark or system preferences. Both palettes remain fully usable.",
+      "Light on a first visit, including when the operating system is dark. Preserve an explicitly saved dark or system preference; both palettes remain fully usable. This default follows the mobile property-search feedback of September 2026.",
       "Evidence and freshness stay close to every comparison or recommendation.",
       "Color carries meaning; hierarchy comes from type, spacing, and tonal layering.",
       "Responsive layouts recompose instead of merely shrinking.",
-      "Motion acknowledges state changes without delaying access to content.",
+      "Motion acknowledges state changes without delaying access to content; one authored moment (the rate board) and soft, scripted arrivals everywhere else.",
+      "The only ornament is an engraving in the manner of a banknote vignette, printed in the theme's link ink: never an aurora, a glass panel or a gradient headline.",
       "Every token has a light-theme counterpart chosen for contrast, not for symmetry."
     ],
     "rules": [
@@ -285,27 +651,37 @@
       },
       {
         "name": "The Paired Contrast Rule",
-        "body": "Every colored surface must be checked in both themes; permanent dark slabs use the shared .on-dark treatment.",
+        "body": "Every colored surface must be checked in both themes; permanent dark slabs use the shared `.on-dark` treatment.",
         "section": "colors"
       },
       {
         "name": "The Link Token Rule",
-        "body": "Blue text below 16px uses rgb(var(--v-theme-link)). --v-theme-primary is for fills, strokes, and focus rings — as small text on a tinted panel it fails AA.",
+        "body": "Blue text below 16px uses `rgb(var(--v-theme-link))`. Inside a tonal alert the token is mixed 18% toward the surface ink (`critical.css`): on a tinted fill the bare token measured 4.47:1. `--v-theme-primary` is for fills, strokes, and focus rings — as small text on a tinted panel it fails AA. When blue LETTERS are wanted (a step number on a tint, a badge, a rank) a page writes `color: var(--cu-primary-ink)`: Action Blue mixed toward the surface's own ink by a ratio set on each theme element (`--cu-ink-primary`, `critical.css`). `.text-primary` uses the same token, and `.text-error` its sibling ratio. Raw, they measured 3.76:1 and 3.65:1 on the navy surface (axe, 2026-11-30); 231 page rules painted text with the raw token until that day, and `app/tests/unit/primaryInkToken.test.ts` keeps a new one out. `.text-disabled` is quiet text here, not a disabled control, and sits at 60 % of the ink.",
+        "section": "colors"
+      },
+      {
+        "name": "The Status Ink Rule",
+        "body": "Amber, teal and green as small TEXT (a badge, a verdict, a warning line at 12–13px) are `var(--cu-warning-ink)`, `var(--cu-info-ink)` and `var(--cu-success-ink)` (`app/assets/css/tokens.css`): the theme hue in dark, a darker tone in light, where `#ff8f00` measured 2.28:1 and `#00897b` 4.31:1 on white. The token switches with the theme, so a page never writes a `.v-theme--light X { color: #9a5800 }` mirror again; five did until 2026-12-05. Fills, strokes and dots keep `rgb(var(--v-theme-warning))`.",
+        "section": "colors"
+      },
+      {
+        "name": "The Map Ramp Is Data Rule",
+        "body": "The map shades, Map No Data and Map Ink are the only literals allowed outside the theme tokens, and only inside a map layer: they answer to the tile background, not to the light/dark surfaces. They never become text, chips, borders or panel fills, and a map that uses them always ships the legend that decodes them. The ramp lives twice today — `app/components/rentals/zones/Explorer.vue` and `app/utils/rentalAnalysisMap.ts` — and the two must stay identical; a third map imports one of them instead of pasting new hexes.",
         "section": "colors"
       },
       {
         "name": "The Ramp Not Grey Rule",
-        "body": "Secondary text on a colored surface is tinted from that surface's own hue ramp. A grey on either canvas fails AA and is remapped away globally in critical.css.",
+        "body": "Secondary text on a colored surface is tinted from that surface's own hue ramp. A grey (`#9e9e9e`, `#757575`) on either canvas fails AA and is remapped away globally in `critical.css`.",
         "section": "colors"
       },
       {
         "name": "The Number Breathes Rule",
-        "body": "Important rates and scores get surrounding quiet and tabular alignment; they are not crowded with competing labels.",
+        "body": "Important rates and scores get surrounding quiet and tabular alignment (`font-variant-numeric: tabular-nums`); they are not crowded with competing labels.",
         "section": "typography"
       },
       {
         "name": "The Four Steps Rule",
-        "body": "Dense data surfaces get four micro sizes and no more: 0.75rem, 0.8rem, 0.875rem, 0.95rem. Nothing renders below 0.75rem. A page that grows a fifth step is drifting, not designing.",
+        "body": "Dense data surfaces get four micro sizes and no more: 0.75rem (label), 0.8rem (meta), 0.875rem (list text), 0.95rem (secondary body). Nothing renders below 0.75rem. A page that grows a fifth step is drifting, not designing. The four are now in the front-matter ramp as `label` / `meta` / `list-text` / `secondary-body`, so the detector can tell a documented step from a page-local invention — before, the rule lived in this prose only, and every one of the four read as drift.",
         "section": "typography"
       },
       {
@@ -314,8 +690,88 @@
         "section": "typography"
       },
       {
+        "name": "The Page Fills Its Column Rule",
+        "body": "The page's `<VContainer>` fills the frame (Vuetify's per-viewport 1000/1400px cap is lifted in `app/layouts/default.vue`, «Reading column»), and next to the desktop ad rail a page's single centred column (`<VRow justify=\"center\"><VCol md=\"10\" lg=\"9\">`) takes the whole ~900px reading column. A page that wants a narrower measure says so on purpose (`max-width: 72ch` on its prose), never through a grid span sized for a wider container — that left /tarjetas-de-debito-uruguay/oca-blue at 669 of 900px (2026-12-01). `npm run audit:column` measures every template.",
+        "section": "layout"
+      },
+      {
+        "name": "The Page Brings Its Container Rule",
+        "body": "The layout's 12px is not the gutter; it is the half the layout can promise. Every page root is a `<VContainer>` (or a wrapper whose first child is one), which adds the other 16px and the shared width cap, so content starts 28px from the edge on a phone and sits in the same column on every route. A bare `<div>` or a `<v-row>` at the root gets only the 12px — and Vuetify 4's grid no longer hides that behind the v3 negative row margins — which is how 57 of 214 templates measured 12px on 2026-09-12 while the rest measured 28. Use `fluid` where width is information (charts, wide tables, the branches directory) so the 1200px cap does not crop them; the full-bleed exceptions stay on the route class, never on the page. Directories are the one exception a page declares, and only as a flag the layout reads (The Directory Frame Rule). `app/tests/unit/pageContainer.test.ts` reads the source; `npm run audit:gutters` reads the rendered result.",
+        "section": "layout"
+      },
+      {
+        "name": "The Layout Owns The Top Rule",
+        "body": "The same 28px holds above the page: the layout's 12px plus a 16px first container, so content starts the same distance from the app bar as from the edge. The page's own `py-*` no longer reaches the top — each page had chosen 16, 24, 32, 40 or 48 (56 pages shipped `py-6 py-md-10`, 43 shipped `py-8 py-md-12`) and a breadcrumb added Vuetify's 16 on top, so on 2026-09-22 the crumbs of `/celulares-uruguay` sat 67px under the bar and the H1 at 115: the breadcrumb was farther from the bar than from the title it belongs to. A breadcrumb that opens the page is the layout's on both sides: no top padding, 8px below it, the `<ul>`'s browser margin zeroed and the next block's `margin-top` zeroed, with or without the family bar. Measured the same day across the 47 pages that open with one, the crumb-to-title gap was 20, 24, 31, 32 or 40px: `VBreadcrumbs` renders a `<ul>` that keeps its 16px `margin-bottom` (The Text Block Owns Its Top Margin Rule), a direct `<h1>` adds 22.8 that collapse with it, and two headers brought 16–20 of their own. The one thing the rule cannot reach is a margin that collapses _through_ the next block — equipar's eyebrow carried 12px from `.equipar p` and surfaced above its `<header>` — and that is the page's to zero. The rule lives in `app/layouts/default.vue` next to `.container_custom` and is the sibling of the one `FamiliaNav.vue` applies after the family bar: when the bar renders it is the first child and owns the gap; when it does not, the layout does. `app/tests/unit/layoutTop.test.ts` reads the source.",
+        "section": "layout"
+      },
+      {
+        "name": "The Eyebrow Belongs To Its Title Rule",
+        "body": "The centred head that opens an index page — a chip, the `h1`, a lead — is one group, and on a phone it spends its height on content. Measured at 390px on `/contacto` (2026-11-30) the head took 250px for 147 of chip, title and lead: 39px separated the chip from the title it announces (its own 16 plus the 0.67em a browser gives an `h1`, which cannot collapse against an inline chip), and the lead's browser margin added 16 under the header's 24. `.cu-page-head` on that `<header>` (17 pages) zeroes the browser's margins below 960px, inside the reset layer, so the declared utilities are the only spacing left: nothing above the chip (the layout's 28px is the top), 12px from chip to title, 16 to the lead, 24 to what follows — 199px for the same content. From 960px the header's `py-md-*` sets a roomier scene and is not touched.",
+        "section": "layout"
+      },
+      {
+        "name": "The Rail Is Not The Column Rule",
+        "body": "A desktop ad rail comes out of the 1280px cap; it never widens it. At lg the reading column already fills the cap edge to edge — there is no free gutter until ~1928px — so the only honest place for a 300px rail from 1280 is inside the cap: `.container_custom--rail` turns the container into a two-column grid (reading column, 24px gap, 300px), and `max-width`, `padding` and `.layout-tail` do not change, so the top and side arithmetic (12 + 16 = 28) holds and the tail keeps its own column inside column 1. Everything that is not the rail is pinned to column 1 — the page root, the family bar, the tail, the content-end unit and whatever Auto Ads inserts (`.google-auto-placed`) — because a grid child with no explicit column auto-places into the first free cell, and that cell can be the rail's (the cars directory had exactly this bug with a `VRow`). The rule is unscoped on purpose: half of the container's children carry no layout scope attribute (the page root is rendered by `NuxtPage`, Google's div by Google), so a scoped rule compiles dead without an error. The grid exists only while the rail renders — `useAds().canRender('sidebar')`: publisher id, slot id, `normal` density — and only from 1280px; without it the route is byte-for-byte what it was, including the margin collapsing between the container's children, which a grid stops. The rail sticks at 80px (the 64px bar plus the 16px the page keeps under it), and that is acceptable only because it covers nothing: it lives in its own column. A rail whose unit goes unfilled leaves its column empty rather than reflowing the text to full width — a wider column mid-read is the layout shift the reserved box exists to prevent. `app/tests/unit/adRail.test.ts` reads the source.",
+        "section": "layout"
+      },
+      {
+        "name": "The Directory Frame Rule",
+        "body": "A directory — filters beside a grid of results — is the one page where width is the content: inside the 1280px cap with a rail, a 2048px monitor showed two cards per row and 376px of empty screen on each side (`/autos-usados-uruguay`, 2026-11-22). Such a page declares `definePageMeta({ wide: true })` and the layout swaps the cap for a **frame**: 2200px, centred, with the page AND the rail inside it. So spare width always lands evenly on both sides; never the page flush left with the ad flush right. Its margin grows with the screen, as on any full-width listing (Airbnb steps 24, 40, 80): `clamp(28px, 5vw, 80px)` from the edge to the content — 28 on a phone, the site's usual, 55 at 1100, 72 at 1440, 80 from 1600. A fixed 28 left the grid flush against both edges of a 2048 screen. With the rail, the right side adds the page container's 16 too, so the rail sits exactly as far from the edge as the content does on the left. Inside the frame there is one left edge for everything. What uses the width is what the page marks `cu-listing` (the filter grid, the results, a sticky list bar). Every other block is reading: it stays at 1224px (the tail's inner width) and is **left-aligned**, not centred in a wide column. A loose paragraph in it keeps the 56rem it had in the 900px column. The tail aligns left with them. A child route that is reading (a listing's own page) sets `wide: false`, which wins over its parent's meta. Text pages never take the flag: a guide's measure is its design, and an editorial hub with a directory embedded halfway down stays capped. `app/tests/unit/wideDirectories.test.ts` reads the source.",
+        "section": "layout"
+      },
+      {
         "name": "The Min-Width Zero Rule",
-        "body": "Any grid or flex item that can contain an image, a long thread title, or a URL carries min-width: 0. Without it the item's min-content floor silently widens the whole row past the viewport.",
+        "body": "Any grid or flex item that can contain an image, a long thread title, or a URL carries `min-width: 0`. Without it the item's min-content floor silently widens the whole row past the viewport — the single most common responsive defect in this codebase.",
+        "section": "layout"
+      },
+      {
+        "name": "The Stack Reads From The Left Rule",
+        "body": "Right alignment belongs to a value that shares its line with a label, and to nothing else. The moment the second piece of a row drops below the first — a note under a card title, a value under its label, a date under a headline — it starts where the first piece starts. The defect is never authored: a row is written side by side (`justify-space-between`, `ml-auto`, `text-right`) and the phone wraps it, so the alignment that was right beside the title is wrong beneath it and no test sees the difference. Measured on 2026-11-30, the card mode of `cu-mobile-cards` printed a chip on the left and its own note on the right inside one cell, because the cell carried `text-align: right` for the case where the value fits. Three tools, in this order: let `space-between` (not `text-align`) put the value on the right, so a wrapped value falls back to the start by itself; close a wrapping row with `.cu-trail` instead of `ml-auto`, which pushes the trailing piece only while it shares the line; and where a column really stacks at a breakpoint, use the responsive utility (`text-sm-right`), never the bare one. `npm run audit:stacked` reads the rendered page at 390px and exits 1 on any sub-text that sits under its title and still hugs the right edge.",
+        "section": "layout"
+      },
+      {
+        "name": "The Long Table Has Tools Rule",
+        "body": "A table of comparable records that runs past a screen gets a way to find a row and to put the rows in the reader's order. On a phone each row stacks into a card of four or five lines, so eight rows are already two screens of scrolling to find the cheapest. `<DataTableTools>` is Vuetify's `VDataTable` with that bar on top: a search field, a filter with counts for each text column whose few values repeat (a menu on desktop, one bottom sheet on a phone), and sorting — a click on the header or, while the table is stacked (below 960px), the «Ordenar» button. The page hands it `headers` and `items` and draws each cell in the usual `#item.<key>` slot. Searching, filtering and sorting read what a cell SAYS, not the raw datum, so a column whose text on screen is not the bare value (a formatted price, a name built from two fields) states it with `text`, and one whose text does not say its value («instante») gives the number with `sortValue`. A value that is missing goes last whichever way the column is sorted: the reader sorts to see the cheapest or the dearest first, not what is absent.",
+        "section": "layout"
+      },
+      {
+        "name": "The Table Row Is Not One Line Rule",
+        "body": "Vuetify's table densities are calibrated for a cell holding one line, and every comparison surface here holds two or three: a value plus its caption. At `comfortable` the 8px of vertical padding that separates two one-line rows has to separate two three-line rows, and the table renders as a grey slab — the arrangements comparativa shipped that way and read as compressed even though every individual value was right. `cu-roomy` (in `app/assets/css/responsive-tables.css`) is the shared fix: 14px above and below each cell, a 4px lead-in between a value and its caption, and `vertical-align: top` so rows of unequal height still start on one baseline. Two things it deliberately does not do — flip a short caption's alignment away from the number it belongs to (that stays inherited; `cu-cell-prose` is the opt-in for text that actually wraps), and touch anything below 600px, where the card mode already owns the width.",
+        "section": "layout"
+      },
+      {
+        "name": "The Repeated Constant Is Not A Column Rule",
+        "body": "Before styling a dense table, check what actually varies down each column. The same comparativa carried `salud $ 900` and `limpieza $ 2.100` identical in every row and the boleto in all but one, inside the widest caption on the page: roughly half the ink was spent restating constants, which no amount of padding fixes because the problem is the content, not the rhythm. A value that does not change from row to row leaves the table and is stated once beneath it. Decompression is usually a data edit before it is a CSS edit.",
+        "section": "layout"
+      },
+      {
+        "name": "The Legend Is Not A Flex Item Rule",
+        "body": "A rendered `<legend>` is the fieldset's legend box, so a `display: flex` or `display: grid` fieldset never applies its `gap` to it. The label sits flush on its own controls at 0px and the CSS looks correct while the spacing is absent. Give the legend an explicit `margin-bottom`; never let a fieldset's `gap` be the only thing separating a label from what it labels. The same holds for any element excluded from its parent's layout box — check the computed gap, not the declared one.",
+        "section": "layout"
+      },
+      {
+        "name": "The Two Intervals Rule",
+        "body": "Anything that stacks labelled groups — a facet rail, a settings list, a form — declares exactly two vertical intervals and keeps them at least three times apart: the tight one inside a group, the generous one between groups. If a spacing value has to serve both roles, the grouping is being carried by labels alone, and the reader has to do the work the layout was supposed to.",
+        "section": "layout"
+      },
+      {
+        "name": "The Text Block Owns Its Top Margin Rule",
+        "body": "Vuetify 4's reset does not zero the margins of `<p>`, `<h1>`–`<h6>`, lists, `<blockquote>` or `<pre>`, so every text block still carries the browser's `margin-block: 1em`. Between stacked siblings it collapses and looks deliberate; inside a padded box or a flex/grid item it cannot collapse, and against a smaller declared gap it simply wins. Both failures read as _our_ spacing, which is why they survived on 20 pages: a callout title rendered 16px below the icon it belongs beside, and an intro asking for 2px rendered at 14px. `critical.css` neutralises the `:first-child` case with a zero-specificity `:where()` rule, so any authored margin — including an `mt-*` utility — still wins. Everything else is on the author: a text block whose vertical position matters declares its own `margin-top`, and a page that wants the whole question closed resets `:is(p, h1, h2, h3, ul, ol, pre) { margin-top: 0 }` in its scoped block and declares each gap (see `app/pages/recibir-regalos-del-exterior-uruguay.vue`). Never read a gap off the screen and assume the CSS asked for it — `npm run audit:margins` reports every element still spaced by the browser rather than by us.",
+        "section": "layout"
+      },
+      {
+        "name": "The Four-Pixel Grid Rule",
+        "body": "Vuetify's own spacing scale is multiples of four — `pa-1` is 4px, `pa-2` is 8px, `ga-3` is 12px — so every gap, padding and margin we author by hand must land on that same grid, and preferably on the named steps (4/8/16/24/40). Anything in between reads as a mistake next to a Vuetify control that is exactly on it. The values that slip in are always the ones typed to make one thing look right in isolation: a card body shipped `12px 14px 14px`, a chip row `gap: 6px` with `margin: 10px 0 4px`, a toolbar `padding: 6px 0` and a count badge `margin-left: 5px`. None is visible on its own; together they are why a dense grid looks hand-placed. The exceptions are values that are not spacing at all — a 44px touch target, a 1px border, an optical nudge on an icon — and those state their arithmetic in a comment instead of hiding a 13 in an `inset`.",
+        "section": "layout"
+      },
+      {
+        "name": "The Neighbour Owns The Gap Rule",
+        "body": "Exactly one element declares the space between two siblings, and it is the one that is always present. A conditional element cannot own it: the filter chips render only when a filter is set, so when they owned their top margin the results heading sat 12px below the sticky bar with chips and flush against its border without them — and each of the three autos pages had patched around it with a different utility class (`mt-2` on one, `mt-3` on the other two). Give the permanent element — here the sticky toolbar — a `margin-bottom`, and everything that can follow it inherits the same rhythm for free. Two neighbours that both declare the gap are worse than neither: the larger silently wins and the smaller becomes a lie in the stylesheet.",
+        "section": "layout"
+      },
+      {
+        "name": "The Columns Share A First Line Rule",
+        "body": "In a two-column layout the reader's eye sets a horizontal baseline from whatever ink appears first on each side, so the filter rail's first field and the results column's first element must share a `top`. They drift apart for reasons that look unrelated to alignment: a chip row's own `margin-top` pushed the right column 10px down while the left column started at the container edge. Measure both columns' first child, not the grid cells — the cells were already aligned in the case that shipped.",
         "section": "layout"
       },
       {
@@ -332,23 +788,52 @@
         "name": "The No Side Tab Rule",
         "body": "A card, list item, or callout never carries a colored border above 1px on one side. State goes in a labelled chip, not in a stripe.",
         "section": "shapes"
+      },
+      {
+        "name": "The Engraving Is The Ornament Rule",
+        "body": "A surface that wants character gets an engraving from this set, or a new one made the same way (same style sentence, ink extracted, under 100 KB). It does not get a gradient, a glow, a blurred panel, or an icon blown up to 48px.",
+        "section": "engravings"
+      },
+      {
+        "name": "The One Board Rule",
+        "body": "The rolling digits are the site's signature and appear once per page, on the figure the page exists to answer. A second board on the same screen turns a signature into a slot machine.",
+        "section": "motion"
+      },
+      {
+        "name": "The Token Changes With The Theme Rule",
+        "body": "A colour that has a token is written once; a page never adds a `.v-theme--light X` mirror for it. The mirrors were where the two themes drifted apart: a light mirror with more specificity than the page's own accent rule hid the warning and highlight borders of a dozen guides in the light theme, and panels with no mirror at all drew white on white.",
+        "section": "writing"
+      },
+      {
+        "name": "The Find It First Rule",
+        "body": "A recurring element is built once. Before writing CSS for a piece of a page, look it up in this index; if it is there, use it and add only the difference, under the page's own class, in its scoped style (one (0,2,0) rule beats the shared (0,1,0) one). If it is not there, follow the order in `docs/app/ESTILOS.md`: a Vuetify prop, a Vuetify utility, a `cu-*` primitive, a component, and only then scoped CSS. The same piece in a third file becomes shared in the same commit (a primitive in `app/assets/css/primitives.css` or a component), its copies migrate with it, and it gets a line here. Copies drift: on 2026-12-05 four directories carried the same listing card and one had already lost the rule that kept its source line at the foot.",
+        "section": "components"
+      },
+      {
+        "name": "The Ink Line Rule",
+        "body": "No underline appears under the pointer (since 2026-12-01; the hover line was called horrible twice, first sliding in and then still). A page's hover rule still writes the token, `text-decoration: var(--cu-link-hover, underline)`, and the token is `none`, so the decision lives once in `critical.css`. A link that wears the hairline at rest keeps it under the pointer and inks it to 72 %, at once and without moving (`!important` declarations in the lowest cascade layer, so they sit above every declaration a page could write); on touch the answer is the Action Blue tap highlight. Before 2026-11-30 the site had 198 hover rules, one per page, each switching on a bare `underline`; `app/tests/unit/linkHoverToken.test.ts` fails on a new one. The same holds at rest with `--cu-link-line` and `app/tests/unit/linkRestToken.test.ts`, which also fails if a link's line is ever animated again.",
+        "section": "components"
       }
     ],
     "dos": [
-      "Do keep source, freshness, and uncertainty adjacent to consequential rankings.",
-      "Do compose a distinct mobile reading order rather than scale down a desktop grid.",
-      "Do use shared Vuetify semantics and the existing theme tokens for controls and states.",
-      "Do preserve readable content and meaning when reduced motion is requested — the global prefers-reduced-motion block already flattens durations; do not fight it.",
-      "Do put min-width: 0 on grid and flex items that can hold media or long unbroken strings.",
-      "Do register every new route in utils/siteNav.ts so nav, sitemap, search, and the command palette stay in agreement."
+      "**Do** keep source, freshness, and uncertainty adjacent to consequential rankings.",
+      "**Do** compose a distinct mobile reading order rather than scale down a desktop grid.",
+      "**Do** use shared Vuetify semantics and the existing theme tokens for controls and states.",
+      "**Do** let Vuetify carry the site's look: the defaults in `app/utils/vuetifyDefaults.ts` make a bare `<VTextField>`, `<VCard>`, `<VAlert>`, `<VTable>` or `<VDataTable>` the site's own. A page writes only the prop that sets it apart, and a hand-built `<select>`, `<input>`, `<button>` or `<table>` is debt counted by `app/tests/unit/nativeControls.test.ts`.",
+      "**Do** preserve readable content and meaning when reduced motion is requested — the global `prefers-reduced-motion` block already flattens durations; do not fight it.",
+      "**Do** put `min-width: 0` on grid and flex items that can hold media or long unbroken strings.",
+      "**Do** register every new route in `app/utils/siteNav.ts` so nav, sitemap, search, and the command palette stay in agreement."
     ],
     "donts": [
-      "Don't add a second generic stylesheet or import vuetify/styles.",
-      "Don't use glass, glow, gradients, or icon tiles as substitutes for authored information.",
-      "Don't make permanently dark sections depend on dark-theme inheritance.",
-      "Don't hide a ranking's sample size or present AI prose as the underlying measurement.",
-      "Don't use --v-theme-primary for small blue text, or a raw sentiment hue for any text.",
-      "Don't invent a sixth radius step or a fifth micro type size for one surface."
+      "**Don't** add a second generic stylesheet or import `vuetify/styles`.",
+      "**Don't** use glass, glow, gradients, or icon tiles as substitutes for authored information. When a surface needs character, it gets an engraving (see Engravings).",
+      "**Don't** hide server-rendered content with CSS to animate it in; scripted arrivals only prime what is still below the fold.",
+      "**Don't** make permanently dark sections depend on dark-theme inheritance.",
+      "**Don't** hide a ranking's sample size or present AI prose as the underlying measurement.",
+      "**Don't** use `--v-theme-primary` for small blue text, or a raw sentiment hue for any text.",
+      "**Don't** invent a sixth radius step or a fifth micro type size for one surface.",
+      "**Don't** author a spacing value off the 4px grid (no 6px, 10px, 14px), and don't let two neighbouring elements each declare the gap between them.",
+      "**Don't** copy a shared piece's CSS into a page or component, or restyle it from a scoped rule with its own `cu-*` name. Add a class of your own with only the difference (The Find It First Rule)."
     ]
   }
 }

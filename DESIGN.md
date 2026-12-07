@@ -669,7 +669,7 @@ icon tiles the home had accumulated, all of which this document already banned.
   rosette used only as a watermark: behind a drawing or cut by a panel's corner, never behind a
   line of text, at 0.1–0.14 opacity.
 - **Empty results** (2026-12-03): five vignettes, one per kind of listing, printed by
-  `components/EmptyResults.vue` (the site's one "nothing matched" state) as a mask at 0.8 light /
+  `app/components/EmptyResults.vue` (the site's one "nothing matched" state) as a mask at 0.8 light /
   0.55 dark: `vacio-autos.webp` (an empty parking space on a Ciudad Vieja street, a plane tree and a
   lamp), `vacio-motos.webp` (a helmet alone on the Rambla's wall), `vacio-computadoras.webp` (a bare
   desk under a lit lamp), `vacio-casa.webp` (an unfurnished room with light across the floor) and
@@ -794,7 +794,7 @@ and one had already lost the rule that kept its source line at the foot.
 | A short note where a list would be               | `.cu-note`                                                                  | `stylePrimitives.test.ts`     |
 | A formula line (terms and operators)             | `.cu-formula` + `.cu-term` (`.cu-term-law`, `.cu-term-result`)              | `stylePrimitives.test.ts`     |
 | Price bands by variant (new / used)              | `equipar/VariantBands`                                                      | —                             |
-| A price-catalog page (header, sections, guide)   | `equipar/catalogPage.css` + `movilidad/hubPage.css`, as scoped src          | `catalogPageShell.test.ts`    |
+| A price-catalog page (header, sections, guide)   | `app/components/equipar/catalogPage.css` + `app/components/movilidad/hubPage.css`, as scoped src | `catalogPageShell.test.ts`    |
 | No results; still loading                        | `<EmptyResults>`; `<LoadingState>`                                          | —                             |
 | A calculator or tool page                        | `<ToolShell>`                                                               | —                             |
 | Closing share row                                | `<ShareButtons>`                                                            | —                             |
