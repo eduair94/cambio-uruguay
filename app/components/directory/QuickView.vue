@@ -1497,7 +1497,11 @@ watch(listingId, () => {
   flex: none;
   margin-inline-end: 0;
 }
+/* La nota de Facebook va pegada al botón que la necesita, no debajo de la barra: el `order` de
+   escritorio la manda al final. */
 .quick-view--compact .quick-view__cta-note {
+  order: 0;
+  margin-top: -4px;
   text-align: center;
 }
 /* La barra va debajo, en el orden del HTML (el `order` de escritorio no corre acá). */
