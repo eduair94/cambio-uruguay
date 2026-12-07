@@ -158,7 +158,9 @@ idioma, aunque la ruta exista bajo /en/ y /pt/ por `prefix_except_default`.
         </p>
 
         <!-- Lo de la búsqueda anterior se atenúa mientras llega la nueva (mismo arreglo que autos). -->
-        <VProgressLinear v-if="searching" indeterminate color="primary" class="mb-4" />
+        <div v-if="searching && !payload.items.length" class="motos-grid mb-4">
+          <DirectoryListingSkeleton shape="listing" label="Buscando motos…" />
+        </div>
         <EmptyResults
           v-else-if="!payload.items.length"
           art="motos"
@@ -183,22 +185,27 @@ idioma, aunque la ruta exista bajo /en/ y /pt/ por `prefix_except_default`.
           @restore="review.hidden.remove"
           @restore-all="review.hidden.clear"
         />
-        <div
+        <DirectoryResultsLoading
           v-if="payload.items.length"
-          ref="resultsList"
-          class="motos-grid"
-          :class="{ 'motos-grid--stale': searching }"
-          :aria-busy="searching"
+          :busy="searching"
+          label="Buscando motos…"
         >
-          <FeedEdge :feed="feed" edge="top" />
-          <!-- Un aviso oculto deja un elemento vacío: la ventana del scroll cuenta uno por aviso. -->
-          <template v-for="(item, index) in feed.items" :key="item.key">
-            <FeedAd :index="index" :feed="feed" />
-            <div v-if="review.hidden.has(item.key)" class="d-none" aria-hidden="true" />
-            <MotosListingCard v-else :moto="item" quick-view @quick-view="review.open(item.key)" />
-          </template>
-          <FeedEdge :feed="feed" edge="bottom" />
-        </div>
+          <div ref="resultsList" class="motos-grid">
+            <FeedEdge :feed="feed" edge="top" />
+            <!-- Un aviso oculto deja un elemento vacío: la ventana del scroll cuenta uno por aviso. -->
+            <template v-for="(item, index) in feed.items" :key="item.key">
+              <FeedAd :index="index" :feed="feed" />
+              <div v-if="review.hidden.has(item.key)" class="d-none" aria-hidden="true" />
+              <MotosListingCard
+                v-else
+                :moto="item"
+                quick-view
+                @quick-view="review.open(item.key)"
+              />
+            </template>
+            <FeedEdge :feed="feed" edge="bottom" />
+          </div>
+        </DirectoryResultsLoading>
 
         <FeedControls :feed="feed">
           <template #pagination>
@@ -725,11 +732,6 @@ useHead(() => ({
 </script>
 
 <style scoped>
-.motos-grid--stale {
-  opacity: 0.5;
-  pointer-events: none;
-  transition: opacity 150ms ease-out;
-}
 .motos-grid {
   display: grid;
   /* En el celular la ficha es una fila a todo el ancho; desde 600 px, tarjetas con foto. */

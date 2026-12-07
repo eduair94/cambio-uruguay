@@ -47,7 +47,7 @@ export async function useEquiparProductosDirectorio(
     )
   )
 
-  const { data, error } = await useAsyncData(
+  const { data, error, pending } = await useAsyncData(
     options.key ?? `equipar-productos-${fixedCategoria || 'todo'}`,
     () =>
       $fetch<EquiparProductosResponse>(apiPath, {
@@ -79,5 +79,5 @@ export async function useEquiparProductosDirectorio(
       equiparProductosNormalize({ categoria: fixedCategoria, orden: query.value.orden }, vertical)
     )
 
-  return { query, data, error, facets, chips, filtered, update, remove, clear }
+  return { query, data, error, pending, facets, chips, filtered, update, remove, clear }
 }

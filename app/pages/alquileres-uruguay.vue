@@ -247,7 +247,13 @@ MOBILE: Results first; persistent filters open a right-side drawer with fixed ac
               <VBtn variant="text" @click="removeReference">{{ t('removePoint') }}</VBtn>
             </div>
           </div>
-          <VProgressLinear v-if="pending" indeterminate color="primary" class="mb-4" />
+          <!-- En la lista, la carga la dibuja ResultsLoading sobre los avisos; acá sólo el mapa. -->
+          <VProgressLinear
+            v-if="pending && view !== 'lista'"
+            indeterminate
+            color="primary"
+            class="mb-4"
+          />
           <!--
             El reintento es un botón con borde, debajo del texto y alineado con él: como botón de
             texto suelto al final del párrafo parecía una línea mal sangrada (comp aprobado el
@@ -421,62 +427,75 @@ MOBILE: Results first; persistent filters open a right-side drawer with fixed ac
             @restore="hidden.remove"
             @restore-all="hidden.clear"
           />
-          <div
+          <DirectoryResultsLoading
             v-if="view === 'lista' && !error"
-            ref="resultsList"
-            class="rentals-grid"
-            :class="`rentals-grid--${layout}`"
-            data-testid="rental-results-grid"
+            :busy="pending && items.length > 0"
+            :label="t('searching')"
           >
-            <!-- Sólo los atajos apagados: uno aplicado ya es un chip de arriba, que lo saca. Va dentro
+            <div
+              ref="resultsList"
+              class="rentals-grid"
+              :class="`rentals-grid--${layout}`"
+              data-testid="rental-results-grid"
+            >
+              <!-- Sólo los atajos apagados: uno aplicado ya es un chip de arriba, que lo saca. Va dentro
                  de la grilla para poder ubicarlo con `order`: arriba de los avisos en escritorio y
                  después del primero en el teléfono, donde arriba sacaba el primer precio de pantalla. -->
-            <div
-              v-if="quickFilters.length"
-              class="rentals-quick"
-              role="group"
-              :aria-label="t('quickFilters')"
-              data-testid="rental-quick-filters"
-            >
-              <VChip
-                v-for="key in quickFilters"
-                :key="key"
-                variant="outlined"
-                prepend-icon="mdi-plus"
-                :data-cta="`rental-quick-${key}`"
-                @click="applyQuickFilter(key)"
-                >{{ t(`quick-${key}`) }}</VChip
+              <div
+                v-if="quickFilters.length"
+                class="rentals-quick"
+                role="group"
+                :aria-label="t('quickFilters')"
+                data-testid="rental-quick-filters"
               >
-            </div>
-            <FeedEdge :feed="feed" edge="top" />
-            <!-- `--lead` y no `:first-of-type`: con "cargar más al bajar", el primer aviso del DOM
+                <VChip
+                  v-for="key in quickFilters"
+                  :key="key"
+                  variant="outlined"
+                  prepend-icon="mdi-plus"
+                  :data-cta="`rental-quick-${key}`"
+                  @click="applyQuickFilter(key)"
+                  >{{ t(`quick-${key}`) }}</VChip
+                >
+              </div>
+              <FeedEdge :feed="feed" edge="top" />
+              <!-- `--lead` y no `:first-of-type`: con "cargar más al bajar", el primer aviso del DOM
                  cambia cada vez que una página sale de la ventana y la fila de atajos saltaría. -->
-            <!-- Un aviso oculto (modo repaso) deja un elemento vacío en su lugar: la ventana de
+              <!-- Un aviso oculto (modo repaso) deja un elemento vacío en su lugar: la ventana de
                  «cargar más al bajar» cuenta un elemento por aviso (composables/useInfiniteFeed.ts). -->
-            <template v-for="(property, index) in feed.items" :key="property.key">
-              <FeedAd :index="index" :feed="feed" />
-              <div v-if="hidden.has(property.key)" class="d-none" aria-hidden="true" />
-              <RentalsListingCard
-                v-else
-                :class="{ 'rental-card--lead': index === 0 && feed.atStart }"
-                :data-rental-key="property.key"
-                :property="property"
-                :layout="layout"
-                :usd-uyu="usdUyu"
-                :now="listedNow"
-                :favorite="isFavorite(property.key)"
-                :gallery-source="gallerySource(property)"
-                :photos-failed="failedImages.has(property.key)"
-                :distance="referencePoint && !pending ? distanceLabel(property.distanceKm) : ''"
-                :eager="index < 3"
-                @open="openProperty(property.key)"
-                @favorite="toggleFavorite(property)"
-                @quick-view="openQuickView(property.key, $event)"
-                @photo-failed="failedImages.add(property.key)"
+              <template v-for="(property, index) in feed.items" :key="property.key">
+                <FeedAd :index="index" :feed="feed" />
+                <div v-if="hidden.has(property.key)" class="d-none" aria-hidden="true" />
+                <RentalsListingCard
+                  v-else
+                  :class="{ 'rental-card--lead': index === 0 && feed.atStart }"
+                  :data-rental-key="property.key"
+                  :property="property"
+                  :layout="layout"
+                  :usd-uyu="usdUyu"
+                  :now="listedNow"
+                  :favorite="isFavorite(property.key)"
+                  :gallery-source="gallerySource(property)"
+                  :photos-failed="failedImages.has(property.key)"
+                  :distance="referencePoint && !pending ? distanceLabel(property.distanceKm) : ''"
+                  :eager="index < 3"
+                  @open="openProperty(property.key)"
+                  @favorite="toggleFavorite(property)"
+                  @quick-view="openQuickView(property.key, $event)"
+                  @photo-failed="failedImages.add(property.key)"
+                />
+              </template>
+              <!-- Sin avisos todavía: la forma de la tarjeta, en la misma grilla. -->
+              <DirectoryListingSkeleton
+                v-if="pending && !items.length"
+                shape="property"
+                :layout="layout === 'lista' ? 'rail' : 'tile'"
+                photo-first
+                :label="t('searching')"
               />
-            </template>
-            <FeedEdge :feed="feed" edge="bottom" />
-          </div>
+              <FeedEdge :feed="feed" edge="bottom" />
+            </div>
+          </DirectoryResultsLoading>
           <!-- La vista rápida de un aviso: se descarga recién la primera vez que alguien la abre. -->
           <LazyRentalsQuickView
             v-if="quickViewUsed"

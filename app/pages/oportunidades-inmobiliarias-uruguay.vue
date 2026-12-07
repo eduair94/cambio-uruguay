@@ -171,7 +171,6 @@ MOBILE: Persistent filter access, a side drawer, and comparables expanded inside
               </template>
             </VSelect>
           </div>
-          <VProgressLinear v-if="pending" indeterminate color="primary" class="mb-4" />
           <VAlert
             v-if="error"
             type="warning"
@@ -218,19 +217,32 @@ MOBILE: Persistent filter access, a side drawer, and comparables expanded inside
               >
             </div>
           </div>
-          <div v-if="!error" ref="resultsList" class="opportunities__list">
-            <FeedEdge :feed="feed" edge="top" />
-            <template v-for="(item, index) in feed.items" :key="item.subject.id">
-              <FeedAd :index="index" :feed="feed" />
-              <OpportunityCard
-                :item="item"
-                :signal="query.signal"
-                :stale="data?.stale"
-                @preview="openPreview"
+          <DirectoryResultsLoading
+            v-if="!error"
+            :busy="pending && items.length > 0"
+            :label="t('searching')"
+          >
+            <div ref="resultsList" class="opportunities__list">
+              <FeedEdge :feed="feed" edge="top" />
+              <template v-for="(item, index) in feed.items" :key="item.subject.id">
+                <FeedAd :index="index" :feed="feed" />
+                <OpportunityCard
+                  :item="item"
+                  :signal="query.signal"
+                  :stale="data?.stale"
+                  @preview="openPreview"
+                />
+              </template>
+              <DirectoryListingSkeleton
+                v-if="pending && !items.length"
+                shape="property"
+                layout="row"
+                :count="3"
+                :label="t('searching')"
               />
-            </template>
-            <FeedEdge :feed="feed" edge="bottom" />
-          </div>
+              <FeedEdge :feed="feed" edge="bottom" />
+            </div>
+          </DirectoryResultsLoading>
           <PropertyPhotoLightbox
             v-model="previewOpen"
             :title="preview?.title || ''"

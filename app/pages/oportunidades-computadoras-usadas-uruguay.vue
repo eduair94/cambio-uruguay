@@ -188,21 +188,23 @@ FAMILY: Sólo español, como el directorio: el canonical es literal.
           Hoy no hay avisos que cumplan estas condiciones con esos filtros. Es un resultado válido:
           la regla es exigente a propósito.
         </p>
-        <div v-else ref="resultsList" class="pc-grid">
-          <FeedEdge :feed="feed" edge="top" />
-          <!-- Un aviso oculto deja un elemento vacío: la ventana del scroll cuenta uno por aviso. -->
-          <template v-for="(item, index) in feed.items" :key="item.slug">
-            <FeedAd :index="index" :feed="feed" />
-            <div v-if="review.hidden.has(item.slug)" class="d-none" aria-hidden="true" />
-            <ComputadorasListingCard
-              v-else
-              :computer="item"
-              quick-view
-              @quick-view="review.open(item.slug)"
-            />
-          </template>
-          <FeedEdge :feed="feed" edge="bottom" />
-        </div>
+        <DirectoryResultsLoading v-else :busy="pending" label="Buscando oportunidades…">
+          <div ref="resultsList" class="pc-grid">
+            <FeedEdge :feed="feed" edge="top" />
+            <!-- Un aviso oculto deja un elemento vacío: la ventana del scroll cuenta uno por aviso. -->
+            <template v-for="(item, index) in feed.items" :key="item.slug">
+              <FeedAd :index="index" :feed="feed" />
+              <div v-if="review.hidden.has(item.slug)" class="d-none" aria-hidden="true" />
+              <ComputadorasListingCard
+                v-else
+                :computer="item"
+                quick-view
+                @quick-view="review.open(item.slug)"
+              />
+            </template>
+            <FeedEdge :feed="feed" edge="bottom" />
+          </div>
+        </DirectoryResultsLoading>
         <FeedControls :feed="feed">
           <template #pagination>
             <VPagination
@@ -356,7 +358,7 @@ const query = computed<ComputerDealQuery>(() =>
 const emptyQuery = computerDealNormalizeQuery({})
 
 // Server-rendered: la lista y su resumen tienen que estar en el HTML que lee el buscador.
-const { data } = await useAsyncData(
+const { data, pending } = await useAsyncData(
   'computadoras-oportunidades',
   () =>
     $fetch<ComputerDealsResponse>('/api/computadoras/oportunidades', {

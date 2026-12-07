@@ -196,21 +196,23 @@ FAMILY: Sólo español, como autos, motos y computadoras: el canonical es litera
           </template>
         </EmptyResults>
 
-        <div v-else ref="resultsList" class="cc-grid">
-          <FeedEdge :feed="feed" edge="top" />
-          <!-- Un aviso oculto deja un elemento vacío: la ventana del scroll cuenta uno por aviso. -->
-          <template v-for="(item, index) in feed.items" :key="item.listingId">
-            <FeedAd :index="index" :feed="feed" />
-            <div v-if="review.hidden.has(item.listingId)" class="d-none" aria-hidden="true" />
-            <CortacespedListingCard
-              v-else
-              :listing="item"
-              quick-view
-              @quick-view="review.open(item.listingId)"
-            />
-          </template>
-          <FeedEdge :feed="feed" edge="bottom" />
-        </div>
+        <DirectoryResultsLoading v-else :busy="pending" label="Buscando cortadoras…">
+          <div ref="resultsList" class="cc-grid">
+            <FeedEdge :feed="feed" edge="top" />
+            <!-- Un aviso oculto deja un elemento vacío: la ventana del scroll cuenta uno por aviso. -->
+            <template v-for="(item, index) in feed.items" :key="item.listingId">
+              <FeedAd :index="index" :feed="feed" />
+              <div v-if="review.hidden.has(item.listingId)" class="d-none" aria-hidden="true" />
+              <CortacespedListingCard
+                v-else
+                :listing="item"
+                quick-view
+                @quick-view="review.open(item.listingId)"
+              />
+            </template>
+            <FeedEdge :feed="feed" edge="bottom" />
+          </div>
+        </DirectoryResultsLoading>
 
         <FeedControls :feed="feed">
           <template #pagination>
@@ -383,7 +385,7 @@ const query = computed<CortacespedQuery>(() =>
 )
 
 // Server-rendered: los precios tienen que estar en el HTML que lee el buscador.
-const { data } = await useAsyncData(
+const { data, pending } = await useAsyncData(
   'cortacesped-directorio',
   () =>
     $fetch<CortacespedListResponse>('/api/cortacesped', {

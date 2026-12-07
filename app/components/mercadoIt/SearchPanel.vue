@@ -146,7 +146,6 @@
         </template>
       </template>
     </div>
-    <VProgressLinear v-if="pending && data" indeterminate height="2" color="primary" class="mb-2" />
 
     <div v-if="data && data.total" class="facets">
       <div class="dist" role="img" :aria-label="distAria">
@@ -179,14 +178,16 @@
       </div>
     </div>
 
-    <div ref="resultsList" class="results">
-      <FeedEdge :feed="feed" edge="top" />
-      <ResultCard v-for="item in feed.items" :key="item.rid" :item="item" :terms="terms" />
-      <FeedEdge :feed="feed" edge="bottom" />
-      <p v-if="data && !data.total" class="empty">
-        Nada con esos filtros. Probá sacar alguno o buscar otra palabra.
-      </p>
-    </div>
+    <DirectoryResultsLoading :busy="pending && !!data" label="Buscando…">
+      <div ref="resultsList" class="results">
+        <FeedEdge :feed="feed" edge="top" />
+        <ResultCard v-for="item in feed.items" :key="item.rid" :item="item" :terms="terms" />
+        <FeedEdge :feed="feed" edge="bottom" />
+        <p v-if="data && !data.total" class="empty">
+          Nada con esos filtros. Probá sacar alguno o buscar otra palabra.
+        </p>
+      </div>
+    </DirectoryResultsLoading>
     <FeedControls :feed="feed">
       <template #pagination>
         <VPagination

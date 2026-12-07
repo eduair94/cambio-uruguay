@@ -197,6 +197,7 @@
         :query="dirQuery"
         :data="dirData"
         :error="dirError"
+        :pending="dirPending"
         :facets="dirFacets"
         :chips="dirChips"
         fixed-categoria="monopatin-electrico"
@@ -478,6 +479,7 @@ const {
   query: dirQuery,
   data: dirData,
   error: dirError,
+  pending: dirPending,
   facets: dirFacets,
   chips: dirChips,
   filtered: dirFiltered,

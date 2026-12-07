@@ -187,13 +187,12 @@
             {{ t('error') }}
             <VBtn variant="text" @click="refresh()">{{ t('retry') }}</VBtn>
           </VAlert>
+          <!-- Sin avisos todavía: la forma de la tarjeta. Con avisos, se atenúan (ResultsLoading). -->
           <div
-            v-else-if="pending"
+            v-else-if="pending && !data?.items.length && query.view !== 'mapa'"
             class="sales-directory__grid"
-            role="status"
-            :aria-label="t('loading')"
           >
-            <VSkeletonLoader v-for="n in 4" :key="n" type="image, article" />
+            <DirectoryListingSkeleton shape="property" :label="t('loading')" :count="4" />
           </div>
           <PropertySalesMapBrowser
             v-else-if="query.view === 'mapa'"
@@ -201,25 +200,31 @@
             @list="setView('lista')"
             @zone="selectZone"
           />
-          <div v-else-if="data?.items.length" ref="resultsList" class="sales-directory__grid">
-            <FeedEdge :feed="feed" edge="top" />
-            <!-- Un aviso oculto deja un elemento vacío: la ventana del scroll cuenta uno por aviso. -->
-            <template v-for="(item, index) in feed.items" :key="item.key">
-              <FeedAd :index="index" :feed="feed" />
-              <div v-if="review.hidden.has(item.key)" class="d-none" aria-hidden="true" />
-              <PropertySalesListingCard
-                v-else
-                :property="item"
-                :area-basis="query.areaBasis"
-                :compareable="savedOnly"
-                :compared="compared.includes(item.key)"
-                quick-view
-                @compare="toggleCompare"
-                @quick-view="review.open(item.key)"
-              />
-            </template>
-            <FeedEdge :feed="feed" edge="bottom" />
-          </div>
+          <DirectoryResultsLoading
+            v-else-if="data?.items.length"
+            :busy="pending"
+            :label="t('loading')"
+          >
+            <div ref="resultsList" class="sales-directory__grid">
+              <FeedEdge :feed="feed" edge="top" />
+              <!-- Un aviso oculto deja un elemento vacío: la ventana del scroll cuenta uno por aviso. -->
+              <template v-for="(item, index) in feed.items" :key="item.key">
+                <FeedAd :index="index" :feed="feed" />
+                <div v-if="review.hidden.has(item.key)" class="d-none" aria-hidden="true" />
+                <PropertySalesListingCard
+                  v-else
+                  :property="item"
+                  :area-basis="query.areaBasis"
+                  :compareable="savedOnly"
+                  :compared="compared.includes(item.key)"
+                  quick-view
+                  @compare="toggleCompare"
+                  @quick-view="review.open(item.key)"
+                />
+              </template>
+              <FeedEdge :feed="feed" edge="bottom" />
+            </div>
+          </DirectoryResultsLoading>
           <div v-else class="sales-directory__empty">
             <VIcon icon="mdi-home-search-outline" size="42" />
             <h3>{{ t('empty') }}</h3>

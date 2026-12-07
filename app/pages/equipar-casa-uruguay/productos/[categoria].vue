@@ -49,6 +49,7 @@
       :query="query"
       :data="data"
       :error="error"
+      :pending="pending"
       :facets="facets"
       :chips="chips"
       :fixed-categoria="slug"
@@ -133,7 +134,7 @@ if (!found) {
 }
 const page = computed(() => equiparCategoryPage(slug.value) ?? found)
 
-const { query, data, error, facets, chips, filtered, update, remove, clear } =
+const { query, data, error, pending, facets, chips, filtered, update, remove, clear } =
   await useEquiparProductosDirectorio(slug.value)
 
 const grammar = computed(() => equiparGrammarFor(slug.value))

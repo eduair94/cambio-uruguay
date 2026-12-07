@@ -133,7 +133,9 @@
           <strong>¿El seguro de un híbrido es más caro?</strong> {{ hybridInsurance }} Son pocos
           casos: cotizalo antes de señar.
         </VAlert>
-        <VProgressLinear v-if="searching" indeterminate color="primary" class="mb-4" />
+        <div v-if="searching && !data?.items.length" class="cars-grid mb-4">
+          <DirectoryListingSkeleton shape="listing" label="Buscando autos…" />
+        </div>
         <EmptyResults
           v-else-if="noResults"
           art="autos"
@@ -166,30 +168,30 @@
           @restore="review.hidden.remove"
           @restore-all="review.hidden.clear"
         />
-        <div
+        <DirectoryResultsLoading
           v-if="data?.items.length"
-          ref="resultsList"
-          class="cars-grid"
-          :class="{ 'cars-grid--stale': searching }"
-          :aria-busy="searching"
+          :busy="searching"
+          label="Buscando autos…"
         >
-          <FeedEdge :feed="feed" edge="top" />
-          <!-- Un aviso oculto deja un elemento vacío: la ventana del scroll cuenta uno por aviso. -->
-          <template v-for="(car, index) in feed.items" :key="car.key">
-            <FeedAd :index="index" :feed="feed" />
-            <div v-if="review.hidden.has(car.key)" class="d-none" aria-hidden="true" />
-            <CarsListingCard
-              v-else
-              :car="car"
-              :costs="costs"
-              quick-view
-              adjust-costs
-              @quick-view="review.open(car.key)"
-              @use-costs="applyCosts"
-            />
-          </template>
-          <FeedEdge :feed="feed" edge="bottom" />
-        </div>
+          <div ref="resultsList" class="cars-grid">
+            <FeedEdge :feed="feed" edge="top" />
+            <!-- Un aviso oculto deja un elemento vacío: la ventana del scroll cuenta uno por aviso. -->
+            <template v-for="(car, index) in feed.items" :key="car.key">
+              <FeedAd :index="index" :feed="feed" />
+              <div v-if="review.hidden.has(car.key)" class="d-none" aria-hidden="true" />
+              <CarsListingCard
+                v-else
+                :car="car"
+                :costs="costs"
+                quick-view
+                adjust-costs
+                @quick-view="review.open(car.key)"
+                @use-costs="applyCosts"
+              />
+            </template>
+            <FeedEdge :feed="feed" edge="bottom" />
+          </div>
+        </DirectoryResultsLoading>
 
         <FeedControls v-if="data" :feed="feed">
           <template #pagination>
@@ -648,11 +650,6 @@ useHead({
     grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
     gap: 16px;
   }
-}
-.cars-grid--stale {
-  opacity: 0.5;
-  pointer-events: none;
-  transition: opacity 150ms ease-out;
 }
 .cars-sort {
   max-width: 240px;
