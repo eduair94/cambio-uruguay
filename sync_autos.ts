@@ -15,7 +15,8 @@ import { dropImpossibleYears } from "./classes/autos/modelYears";
 import { dropImplausiblePrices, priceDropSummary } from "./classes/autos/priceSanity";
 import { attachFuelEconomy } from "./classes/autos/fuelEconomy";
 import { inferDealerAccounts } from "./classes/autos/contacts/accounts";
-import { buildCarContacts, contactSummary } from "./classes/autos/contacts/build";
+import { buildCarContacts, CAR_CONTACT_MAX_AGE_DAYS, contactSummary } from "./classes/autos/contacts/build";
+import { carContactHash } from "./classes/autos/contacts/optout";
 import { DEALER_CONTACT_SOURCES, readDealerContacts, type DealerContactRecord } from "./classes/autos/contacts/dealers";
 import { buildCarCostBase, buildPatenteIndex, costClaimOf, INSURANCE_READER_VERSION, type CarCostClaim } from "./classes/autos/declaredCosts";
 import { fetchCarDetails } from "./classes/autos/detail";
@@ -36,7 +37,7 @@ import { harvestWebSource, sourceEnabled, WEB_SOURCES } from "./classes/autos/so
 import type { WebCarContext } from "./classes/autos/sources/common";
 import { harvestMercadoLibreCars } from "./classes/autos/sources/mercadolibre";
 import {
-  collapseRefusal, loadCatalogMeta, loadContactOptOuts, loadCostClaims, loadCostReader, loadDealerContacts, loadGuideEntries, loadHarvestMeta, loadNcapSnapshot, loadOpportunityStats, loadPastCarsWithCosts,
+  collapseRefusal, loadCatalogMeta, loadContactOptOuts, loadCostClaims, loadCostReader, loadDealerContacts, loadGuideEntries, loadHarvestMeta, loadMlContacts, loadNcapSnapshot, loadOpportunityStats, loadPastCarsWithCosts,
   loadRetiredCarSpans, loadSourceMetas, loadStoredCars,
   loadVocabularies, mergeVocabularies, publishCarCatalog, publishCarContacts, publishCarMarkets, saveCarDetails, saveCarHarvest,
   loadCarPartsRecords, saveCarAdvisorSnapshot, saveCarOpportunitySnapshot, saveCarReportSnapshot, saveCarRiskSnapshot, saveCostClaims, saveCostReader, saveDealerContacts, saveFbWanted, saveHarvestMeta, saveRefusal,
@@ -330,6 +331,21 @@ async function main(): Promise<void> {
   const optOuts = dryRun ? new Set<string>() : await loadContactOptOuts();
   const freshCutoff = now.getTime() - CAR_CATALOG_FRESH_DAYS * 86_400_000;
   const contacts = buildCarContacts(listings.filter(listing => Date.parse(listing.lastSeen) >= freshCutoff), { now, dealers, optOuts, accounts: dealerAccounts });
+  // Lo revelado con la sesión de Mercado Libre (sync_ml_contacts.ts) entra acá: es la única forma de
+  // tener el número de los avisos que no lo escriben. Lo del texto propio o de la automotora gana.
+  if (!dryRun) {
+    const coveredContacts = new Set(contacts.map(contact => contact.key));
+    const catalogFreshKeys = new Set(listings.filter(listing => Date.parse(listing.lastSeen) >= freshCutoff).map(listing => listing.key));
+    for (const record of await loadMlContacts()) {
+      if (record.source !== "mercadolibre" || coveredContacts.has(record.key) || !catalogFreshKeys.has(record.key)) continue;
+      const observed = Date.parse(record.observedAt);
+      if (!Number.isFinite(observed) || now.getTime() - observed > CAR_CONTACT_MAX_AGE_DAYS * 86_400_000) continue;
+      const phones = (record.phones || []).filter(phone => !optOuts.has(carContactHash(phone.value)));
+      if (!phones.length) continue;
+      contacts.push({ ...record, phones });
+      coveredContacts.add(record.key);
+    }
+  }
   const contactKeys = new Set(contacts.map(contact => contact.key));
   const contactStats = contactSummary(contacts);
   console.log(`[autos] teléfonos: ${JSON.stringify(contactStats)}`);

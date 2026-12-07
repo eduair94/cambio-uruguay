@@ -95,6 +95,23 @@ describe('publicCarContact', () => {
     })
   })
 
+  it('accepts an ml_session number only on a Mercado Libre advert and its own permalink', () => {
+    const mlDoc = { ...doc, origin: 'ml_session' }
+    expect(publicCarContact(mlDoc, row, options)).toMatchObject({
+      origin: 'ml_session',
+      sourceUrl: row.permalink,
+    })
+    const julio = {
+      key: 'julio-1',
+      source: 'julio',
+      permalink: 'https://julioautomoviles.com.uy/vehiculo/fiat-uno/',
+    }
+    expect(publicCarContact({ ...mlDoc, key: 'julio-1' }, julio, options)).toBeNull()
+    expect(
+      publicCarContact({ ...mlDoc, sourceUrl: 'https://evil.example/' }, row, options)
+    ).toBeNull()
+  })
+
   it("gives a Mercado Libre advert a dealer's number only with the account evidence", () => {
     const carperDoc = {
       ...doc,

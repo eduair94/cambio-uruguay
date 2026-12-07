@@ -311,7 +311,7 @@ export interface PublicCarContactPhone {
  */
 export interface PublicCarContact {
   key: string;
-  origin: "advert_text" | "dealer_site";
+  origin: "advert_text" | "dealer_site" | "ml_session";
   phones: PublicCarContactPhone[];
   sourceUrl: string;
   observedAt: string;

@@ -40,12 +40,16 @@ export function publicCarContact(
   )
     return null
   const origin =
-    doc.origin === 'advert_text' || doc.origin === 'dealer_site'
+    doc.origin === 'advert_text' ||
+    doc.origin === 'dealer_site' ||
+    (doc.origin === 'ml_session' && source === 'mercadolibre')
       ? (doc.origin as PublicCarContact['origin'])
       : null
   // "dealer_site": la página de contacto de la automotora dueña del número. Vale para los avisos de su
   // propia web y para los de Mercado Libre de una cuenta reconocida por los autos que comparte con esa
   // web, que tienen que traer esa evidencia (classes/autos/contacts/accounts.ts).
+  // "ml_session": el número que Mercado Libre devolvió al tocar "Ver teléfono" con la sesión del dueño;
+  // procede del mismo aviso y por eso su URL es su permalink, igual que "advert_text".
   const dealer =
     origin === 'dealer_site'
       ? CAR_SOURCES_PUBLIC.find(
@@ -61,7 +65,7 @@ export function publicCarContact(
     if (source !== dealer && !(source === 'mercadolibre' && accountTwins)) return null
   }
   const expectedUrl =
-    origin === 'advert_text'
+    origin === 'advert_text' || origin === 'ml_session'
       ? carSafePermalink(source, row.permalink)
       : dealer
         ? CAR_SOURCE_RULES[dealer].contactPage

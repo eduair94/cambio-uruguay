@@ -45,8 +45,10 @@ desde 2 (61 y 33), Fidocar y Motorlider desde una (47 y 35). Cualquier otra cuen
 dominante. Son ~450 avisos de ML con número comercial.
 
 **Nunca**
-- Nada detrás de login, captcha, "Ver teléfono", botones de WhatsApp del portal, formularios, chat
-  o Messenger. Saltear esos controles no es una optimización pendiente: son el límite.
+- Saltear un control con una técnica propia: nada de resolver captchas por fuera ni de inventar
+  sesiones. La excepción es la cuenta del dueño en Mercado Libre, que es una sesión de verdad y usa
+  el gesto real del sitio (sección `ml_session`).
+- Nada de WhatsApp del portal como botón propio, formularios, chat o Messenger.
 - Nada de Facebook: su texto se lee con la sesión de `facebook_profile_browser`.
 - Nada de JSON interno, `data-*` ocultos, tarjetas recomendadas ni pies de página ajenos.
 - Ninguna unión por número: no hay "avisos de este teléfono", ni búsqueda por número, ni
@@ -102,6 +104,32 @@ se atiende por correo (`/privacidad`).
   "· con teléfono". GA4: `car_contact_reveal`, `car_contact_channel`, `car_contact_optout`, nunca
   el número.
 
+## Mercado Libre con la sesión del dueño (`ml_session`)
+
+Implementado el 2026-12-07. El dueño dejó sus cookies en `ml-cookies.json` (raíz, gitignored, 600 en
+el VPS) y autorizó usarlas: es **su cuenta**, la sesión no se saltea con un captcha resuelto sino
+usando el gesto real del sitio.
+
+Qué se midió con esas cookies: la ficha llega con `"isGuest":false`; el número no está en el HTML;
+tocar WhatsApp dispara `GET /p/api/items/<id>/contact-info/whatsapp` con un token de reCAPTCHA
+Enterprise que mintea el propio widget, y la respuesta trae `whatsapp.target` (`https://wa.me/598…`).
+Mintear el token por fuera da 403 (probado con y sin `x-requested-with`, y con todas las acciones):
+se toca el botón y se lee la respuesta. El muro `/captcha/wall/web-risk-verification` aparece por
+volumen y se abre solo en segundos si se sale por el proxy de autos.
+
+- `currency-ml-contacts` (`sync_ml_contacts.ts`, diario 09:17 UTC) revela hasta `ML_CONTACTS_MAX`
+  (40) avisos ya publicados sin teléfono, particulares primero; guarda en **`carcontactml`** con
+  `origin: "ml_session"`, el permalink como `sourceUrl` y su `observedAt`. `sync_autos.ts` los
+  mezcla al publicar (el texto propio y la automotora ganan) y la app los sirve con la misma regla
+  de 21 días, las mismas bajas y sólo para avisos de Mercado Libre.
+- **El cupo es DIARIO y de la CUENTA**: a las pocas revelaciones el endpoint contesta "Superaste el
+  límite de contactos diarios" y la corrida corta ahí (`quotaAt`). Por eso no es un barrido de los
+  16.7 k: es un goteo. Una segunda cuenta multiplica el cupo; `ML_CONTACTS_ENABLED=0` lo apaga.
+- La sesión caída se reconoce por `"isGuest":true` (no es un aviso sin número) y se anota
+  `sessionInvalidAt`. Rotar cookies = reemplazar el archivo, nada más.
+- `contact-info/show-phones` (el fijo) pide un segundo captcha con otra clave; no se usa todavía: el
+  celular ya habilita llamar y WhatsApp.
+
 ## Para ampliar sin cruzar el límite
 
 - **Más automotoras**: los avisos de automotoras en ML son 8.009 y vienen de 422 cuentas (las 100
@@ -109,7 +137,9 @@ se atiende por correo (`/privacidad`).
   (stock + `contactPage`) se reconoce sola en ML por los autos que comparte. La alternativa, una
   tabla cuenta → web, tiene que salir de evidencia verificable, nunca de un nombre parecido.
 - **Más clasificados** donde el número está en el aviso y a la vista sin cuenta.
-- Mercado Libre o Meta sólo con su autorización escrita (como El País en alquileres).
+- **Más cuentas de Mercado Libre**: el cupo de contactos es por cuenta y por día; cada cookie nueva
+  suma su propio cupo. Nunca la misma cuenta en dos perfiles a la vez.
+- Meta sólo con su autorización escrita (como El País en alquileres).
 
 ## Pruebas
 

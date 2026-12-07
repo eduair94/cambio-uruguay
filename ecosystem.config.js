@@ -548,6 +548,17 @@ module.exports = {
       log_date_format: "YYYY-MM-DD HH:mm Z",
     },
     {
+      // Teléfonos de Mercado Libre con la sesión del dueño (docs/app/AUTOS_CONTACTOS.md): el gesto
+      // "Ver teléfono" del propio aviso. El cupo de ML es DIARIO y de la cuenta, así que una corrida
+      // al día, después del barrido de autos (07:43) y antes de que el catálogo se vuelva a publicar.
+      name: "currency-ml-contacts",
+      autorestart: false,
+      exec_mode: "fork",
+      script: "dist/sync_ml_contacts.js",
+      cron_restart: "17 9 * * *",
+      log_date_format: "YYYY-MM-DD HH:mm Z",
+    },
+    {
       // La ficha de los avisos de Facebook de /alquileres-uruguay: descripcion, barrio y esquina
       // geocodificada. :15 no pisa a autos (:29 horaria, 07:43 diaria) en el mismo Chrome.
       name: "currency-rentals-detail",
