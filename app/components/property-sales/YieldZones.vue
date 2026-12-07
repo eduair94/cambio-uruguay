@@ -99,6 +99,7 @@
 </template>
 
 <script setup lang="ts">
+import { rentPercent } from '~/utils/propertySaleRentText'
 import { propertySaleMoney } from '~/utils/propertySales'
 import { dateLocale, siteTimeZone } from '~/utils/format'
 import {
@@ -137,8 +138,7 @@ watch(
 )
 
 const number = (value: number) => new Intl.NumberFormat(dateLocale(locale.value)).format(value)
-const pct = (value: number) =>
-  `${new Intl.NumberFormat(dateLocale(locale.value), { maximumFractionDigits: 1 }).format(value)} %`
+const pct = (value: number) => rentPercent(value, locale.value)
 const maybePct = (value: number | null) => (value === null ? '—' : pct(value))
 const usd = (value: number) => propertySaleMoney(value, 'USD', locale.value)
 const date = (value: string) =>

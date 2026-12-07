@@ -1,0 +1,150 @@
+<!--
+  «Rentabilidad por alquiler» de /venta-viviendas-uruguay: con qué alquiler se lee la estimación de
+  cada aviso (todo el año o temporada) y desde qué porcentaje. Apagada no filtra ni agrega nada.
+  Encendida, la lista queda con los avisos que tienen esa estimación, cada tarjeta muestra sus
+  cifras y los órdenes por rentabilidad son los de ese alquiler (docs/app/PROPERTY_YIELD.md).
+
+  No decide nada: avisa qué eligió el lector y el directorio arma la búsqueda
+  (`propertySalesWithRent`).
+-->
+<template>
+  <div class="sale-rent-lens">
+    <p :id="labelId" class="sale-rent-lens__label">{{ t('rentLens') }}</p>
+    <div class="sale-rent-lens__controls">
+      <VBtnToggle
+        :model-value="rent || OFF"
+        mandatory
+        color="primary"
+        class="cu-btn-grid"
+        role="group"
+        :aria-labelledby="labelId"
+        data-testid="sale-rent-lens"
+        @update:model-value="emit('update:rent', $event === OFF ? '' : $event)"
+      >
+        <VBtn
+          v-for="option in OPTIONS"
+          :key="option.value"
+          :value="option.value"
+          :aria-pressed="(rent || OFF) === option.value"
+        >
+          {{ t(option.label) }}
+        </VBtn>
+      </VBtnToggle>
+      <VSelect
+        v-if="rent"
+        :model-value="minYield"
+        :items="floors"
+        :label="t(rent === 'season' ? 'minSeason' : 'minYield')"
+        variant="outlined"
+        density="compact"
+        hide-details
+        class="sale-rent-lens__floor"
+        data-testid="sale-min-yield"
+        @update:model-value="emit('update:minYield', $event)"
+      />
+    </div>
+    <p v-if="rent" class="sale-rent-lens__hint">
+      {{ t(rent === 'season' ? 'rentSeasonHint' : 'rentAnnualHint') }}
+      <NuxtLink
+        :to="{ path: route.path, query: route.query, hash: '#rentabilidad' }"
+        class="cu-link"
+      >
+        {{ t('rentZones') }}
+      </NuxtLink>
+    </p>
+  </div>
+</template>
+
+<script setup lang="ts">
+import type { RentBasis } from '~/utils/propertyRentability'
+import { propertySalesMessages } from '~/utils/propertySalesMessages'
+
+const props = defineProps<{
+  /** El alquiler elegido; '' con la rentabilidad apagada. */
+  rent: '' | RentBasis
+  /** El piso, en porcentaje del precio pedido; `null` sin piso. */
+  minYield: number | null
+}>()
+const emit = defineEmits<{
+  'update:rent': [value: '' | RentBasis]
+  'update:minYield': [value: number | null]
+}>()
+const { t } = useI18n({ useScope: 'local', messages: propertySalesMessages })
+const route = useRoute()
+const labelId = useId()
+
+/** VBtnToggle no distingue '' de «nada elegido»: apagado lleva nombre propio. */
+const OFF = 'off'
+const OPTIONS = [
+  { value: OFF, label: 'rentOff' },
+  { value: 'annual', label: 'rentAnnual' },
+  { value: 'season', label: 'rentSeason' },
+] as const
+/**
+ * Pisos que tienen sentido para cada alquiler. Un año de alquiler ronda el 4–8 % del precio; un
+ * enero, el 2–6 %. Por encima suele ser una comparación que no le calza al aviso.
+ */
+const FLOORS: Record<RentBasis, readonly number[]> = {
+  annual: [4, 5, 6, 7, 8],
+  season: [2, 3, 4, 5, 6],
+}
+const floors = computed(() => {
+  if (!props.rent) return []
+  // Un piso que llegó por la URL y no está en la lista se muestra igual, en su lugar.
+  const values = new Set(FLOORS[props.rent])
+  if (props.minYield !== null) values.add(props.minYield)
+  return [
+    { title: t('minYieldAny'), value: null },
+    ...[...values].sort((a, b) => a - b).map(value => ({ title: `${value} %`, value })),
+  ]
+})
+</script>
+
+<style scoped>
+@layer vuetify-overrides.cu-reset {
+  :where(.sale-rent-lens) :where(p) {
+    margin: 0;
+  }
+}
+.sale-rent-lens {
+  padding-top: 16px;
+}
+.sale-rent-lens__label {
+  margin-bottom: 8px;
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+.sale-rent-lens__controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+}
+/* Tres opciones en un renglón desde 320 px; el tope deja el piso al lado en la columna de siempre. */
+.sale-rent-lens__controls .cu-btn-grid {
+  --cu-btn-grid-min: 5.5rem;
+  --cu-btn-grid-max: 22rem;
+}
+/* Del alto del selector de al lado (44 px), no los 40 de un campo compacto. */
+.sale-rent-lens__floor {
+  --v-input-control-height: 44px;
+  flex: 1 1 14rem;
+  max-width: 18rem;
+}
+.sale-rent-lens__hint {
+  max-width: 72ch;
+  margin-top: 8px;
+  color: rgba(var(--v-theme-on-surface), 0.76);
+  font-size: 0.8125rem;
+  line-height: 1.55;
+}
+@media (max-width: 599px) {
+  .sale-rent-lens {
+    padding-top: 12px;
+  }
+  .sale-rent-lens__controls .cu-btn-grid,
+  .sale-rent-lens__floor {
+    max-width: none;
+  }
+}
+</style>

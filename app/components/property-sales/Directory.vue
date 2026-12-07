@@ -122,7 +122,13 @@
           </VChip>
           <VBtn size="small" variant="text" @click="clearFilters">{{ t('clear') }}</VBtn>
         </div>
-        <div class="sales-directory__result-head">
+        <PropertySalesRentLens
+          :rent="query.rent"
+          :min-yield="query.minYield"
+          @update:rent="setRent"
+          @update:min-yield="setMinYield"
+        />
+        <div class="sales-directory__result-head" :class="{ 'is-ranked': query.rent }">
           <h2 id="sales-results" ref="resultsHeading" tabindex="-1" aria-live="polite">
             {{
               savedEmpty
@@ -217,6 +223,7 @@
                   :area-basis="query.areaBasis"
                   :compareable="savedOnly"
                   :compared="compared.includes(item.key)"
+                  :rent="query.rent"
                   quick-view
                   @compare="toggleCompare"
                   @quick-view="review.open(item.key)"
@@ -312,8 +319,10 @@ import RentalAlertButton from '~/components/rentals/RentalAlertButton.vue'
 import RentalAlertDialogHost from '~/components/rentals/RentalAlertDialogHost.vue'
 import {
   normalizePropertySalesQuery,
+  PROPERTY_SALE_RENT_SORTS,
   propertySalesQueryToParams,
   propertySalesFiltered,
+  propertySalesWithRent,
   propertySaleMoney,
   propertySalePath,
   type PropertySalesQuery,
@@ -422,14 +431,30 @@ const review = useDirectoryReview<PropertySalesResponse['items'][number]>({
 const compareItems = computed(() =>
   (data.value?.items || []).filter(item => compared.value.includes(item.key))
 )
-const sortItems = computed(() => [
-  { title: t('recentSort'), value: 'recent' },
-  { title: t('priceAsc'), value: 'price_asc' },
-  { title: t('priceDesc'), value: 'price_desc' },
-  { title: t('areaDesc'), value: 'area_desc' },
-  { title: t('yieldDesc'), value: 'yield_desc' },
-  { title: t('seasonDesc'), value: 'season_desc' },
-])
+const SORT_LABELS: Record<PropertySalesQuery['sort'], string> = {
+  recent: 'recentSort',
+  price_asc: 'priceAsc',
+  price_desc: 'priceDesc',
+  area_desc: 'areaDesc',
+  yield_desc: 'yieldDesc',
+  rent_desc: 'rentDesc',
+  season_desc: 'seasonDesc',
+  january_desc: 'januaryDesc',
+}
+/**
+ * Con la rentabilidad encendida, los dos órdenes de ese alquiler: por porcentaje y por monto.
+ * Apagada quedan los dos por porcentaje, uno de cada alquiler: elegir uno la enciende.
+ */
+const sortItems = computed(() => {
+  const { rent } = query.value
+  const ranked = rent
+    ? Object.values(PROPERTY_SALE_RENT_SORTS[rent])
+    : [PROPERTY_SALE_RENT_SORTS.annual.pct, PROPERTY_SALE_RENT_SORTS.season.pct]
+  return (['recent', 'price_asc', 'price_desc', 'area_desc', ...ranked] as const).map(value => ({
+    title: t(SORT_LABELS[value]),
+    value,
+  }))
+})
 const filterLabels: Record<string, string> = {
   q: 'keywords',
   department: 'department',
@@ -451,18 +476,32 @@ const filterLabels: Record<string, string> = {
   owner: 'owner',
   recent: 'recent',
   source: 'source',
+  rent: 'rentLens',
   minYield: 'minYield',
+}
+/** Los filtros que son un sí: el nombre alcanza, sin valor al lado. */
+const FLAG_FILTERS = ['agency', 'owner', 'parking', 'furnished', 'photos']
+function chipLabel(key: string, value: string): string {
+  if (key === 'agency' && agencyName.value) return agencyName.value
+  if (key === 'rent') return t(value === 'season' ? 'rentChipSeason' : 'rentChipAnnual')
+  // El piso es de la rentabilidad elegida: un 4 % al año no es un 4 % en un enero.
+  const name = t(
+    key === 'minYield' && query.value.rent === 'season' ? 'minSeason' : filterLabels[key]!
+  )
+  if (FLAG_FILTERS.includes(key)) return name
+  const shown = ['type', 'amenity'].includes(key)
+    ? t(value)
+    : key === 'source'
+      ? propertySaleSourceName(value)
+      : key === 'minYield'
+        ? `${value} %`
+        : value
+  return `${name}: ${shown}`
 }
 const chips = computed(() =>
   Object.entries(propertySalesQueryToParams(query.value))
     .filter(([key]) => key in filterLabels)
-    .map(([key, value]) => ({
-      key,
-      label:
-        key === 'agency' && agencyName.value
-          ? agencyName.value
-          : `${t(filterLabels[key]!)}${['agency', 'owner', 'parking', 'furnished', 'photos'].includes(key) ? '' : `: ${['type', 'amenity'].includes(key) ? t(value) : key === 'source' ? propertySaleSourceName(value) : key === 'minYield' ? `${value} %` : value}`}`,
-    }))
+    .map(([key, value]) => ({ key, label: chipLabel(key, value) }))
 )
 const toast = ref('')
 const toastOpen = ref(false)
@@ -476,7 +515,10 @@ function announce(message: string) {
 }
 const track = useTrack()
 function navigate(next: PropertySalesQuery) {
-  const params = propertySalesQueryToParams(next)
+  // Normalizada: un orden por rentabilidad elegido con ella apagada la enciende, y la URL lo dice.
+  const params = propertySalesQueryToParams(
+    normalizePropertySalesQuery(next as unknown as Record<string, unknown>)
+  )
   // Todo cambio de filtro pasa por acá: qué filtro, por nombre y sin valor
   // (utils/directoryFilterTracking.ts). La carga de la página no pasa, así que no cuenta.
   trackFilterChanges(track, 'ventas', propertySalesQueryToParams(query.value), params)
@@ -515,6 +557,8 @@ function clearFilters() {
   return navigate(normalizePropertySalesQuery({ view: query.value.view }))
 }
 function removeFilter(key: string) {
+  // Apagar la rentabilidad se lleva su orden y su piso: solos la volverían a encender.
+  if (key === 'rent') return setRent('')
   const next = {
     ...query.value,
     [key]: normalizePropertySalesQuery({})[key as keyof PropertySalesQuery],
@@ -534,6 +578,12 @@ async function setView(view: 'lista' | 'mapa') {
 }
 function setSort(sort: PropertySalesQuery['sort']) {
   return navigate({ ...query.value, sort, page: 1 })
+}
+function setRent(rent: PropertySalesQuery['rent']) {
+  return navigate(propertySalesWithRent(query.value, rent))
+}
+function setMinYield(minYield: number | null) {
+  return navigate({ ...query.value, minYield, page: 1 })
 }
 function toggleSaved() {
   savedOnly.value = !savedOnly.value
@@ -787,6 +837,11 @@ defineOgImageComponent('Cambio', { title: t('title'), description: t('seoDescrip
   max-width: 230px;
   min-width: 160px;
 }
+/* Los órdenes por rentabilidad nombran el alquiler y la unidad: a 230 px salían cortados. */
+.sales-directory__result-head.is-ranked .sales-directory__sort {
+  width: 300px;
+  max-width: 300px;
+}
 /* No auto margin: `space-between` on the head already sends the controls to the right while
    they share the line with the count, and when the head wraps (below 960px) they start on the
    left, under it. An auto margin kept them against the right edge one line below the heading. */
@@ -964,6 +1019,15 @@ defineOgImageComponent('Cambio', { title: t('title'), description: t('seoDescrip
   }
   .sales-directory__sort {
     max-width: 190px;
+  }
+  /* Con la rentabilidad encendida el orden baja a su renglón y toma lo que le deje la campana. */
+  .sales-directory__result-head.is-ranked .sales-directory__result-actions {
+    flex: 1 1 100%;
+  }
+  .sales-directory__result-head.is-ranked .sales-directory__sort {
+    flex: 1 1 auto;
+    width: auto;
+    max-width: 360px;
   }
   .sales-directory__header > p {
     font-size: 0.9rem;

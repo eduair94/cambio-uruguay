@@ -33,6 +33,11 @@
               <th scope="row">{{ t(row.key) }}</th>
               <td v-for="item in items" :key="item.key">{{ row.value(item) }}</td>
             </tr>
+            <!-- Los dos alquileres estimados, siempre los dos: comparar es ver también cuál falta. -->
+            <tr v-for="row in rentRows" :key="row.basis">
+              <th scope="row">{{ row.label }}</th>
+              <td v-for="(value, column) in row.values" :key="items[column]!.key">{{ value }}</td>
+            </tr>
           </tbody>
         </VTable>
       </div>
@@ -45,11 +50,23 @@ import {
   propertySalePath,
   type PropertySaleSummary,
 } from '~/utils/propertySales'
+import { propertySaleRentSummaries } from '~/utils/propertySaleRentText'
 import { propertySaleSourceName, propertySalesMessages } from '~/utils/propertySalesMessages'
-defineProps<{ open: boolean; items: PropertySaleSummary[] }>()
+const props = defineProps<{ open: boolean; items: PropertySaleSummary[] }>()
 defineEmits<{ 'update:open': [value: boolean] }>()
 const { t, locale } = useI18n({ useScope: 'local', messages: propertySalesMessages })
 const localePath = useLocalePath()
+/** Una fila por alquiler, con las mismas palabras que la tarjeta (utils/propertySaleRentText.ts). */
+const rentRows = computed(() => {
+  const columns = props.items.map(item =>
+    propertySaleRentSummaries(item.rentability, (key, values) => t(key, values ?? {}), locale.value)
+  )
+  return (columns[0] ?? []).map(({ basis, label }, row) => ({
+    basis,
+    label,
+    values: columns.map(column => column[row]!.summary ?? t('roiNone')),
+  }))
+})
 const rows = computed(() => [
   {
     key: 'price',

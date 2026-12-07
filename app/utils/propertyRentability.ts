@@ -45,6 +45,53 @@ export interface PropertySaleRentability {
   pricePosition: 'premium' | 'below' | null
 }
 
+/** The two rents an estimate is read with. Two businesses: never added, never one for the other. */
+export type RentBasis = 'annual' | 'season'
+
+/** One rent's estimate as the directory shows it: on the card, in the quick view, in the comparison. */
+export interface RentFigures {
+  basis: RentBasis
+  /** Gross share of the asking price: a year of rent, or one January. */
+  pct: number
+  /** Dollars per month (annual) or for one January (season). */
+  incomeUsd: number
+  /** Years of rent, or Januaries, that add up to the asking price. Before costs and taxes. */
+  payback: number
+  /** How many comparable adverts the estimate stands on, and how wide their zone is. */
+  n: number
+  scope: RentabilityScope
+}
+
+export function rentFigures(
+  estimate: PropertySaleRentability | null | undefined,
+  basis: RentBasis
+): RentFigures | null {
+  if (basis === 'annual') {
+    const annual = estimate?.annual
+    return annual
+      ? {
+          basis,
+          pct: annual.grossPct,
+          incomeUsd: annual.rentUsd,
+          payback: 100 / annual.grossPct,
+          n: annual.n,
+          scope: annual.scope,
+        }
+      : null
+  }
+  const season = estimate?.season
+  return season
+    ? {
+        basis,
+        pct: season.januaryPct,
+        incomeUsd: season.januaryUsd,
+        payback: season.januaries,
+        n: season.n,
+        scope: season.scope,
+      }
+    : null
+}
+
 /** Dotted projection: the API never returns the stored object whole (propertySalesPrivacy.test.ts). */
 export const RENTABILITY_PROJECTION = {
   'rentability.version': 1,

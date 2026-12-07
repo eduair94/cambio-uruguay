@@ -47,10 +47,28 @@
           property.expenses ? `${t('expenses')}: ${money(property.expenses)}` : t('expensesUnknown')
         }}
       </p>
-      <p v-if="yieldLine" class="property-card__soft sale-card__yield" data-test="sale-yield">
+      <p
+        v-if="yieldLine && !roi"
+        class="property-card__soft sale-card__yield"
+        data-test="sale-yield"
+      >
         <VIcon icon="mdi-cash-sync" size="16" aria-hidden="true" />
         {{ yieldLine }}
       </p>
+    </template>
+    <!-- Con la rentabilidad encendida, las cifras del alquiler elegido: lo que ordena la lista. -->
+    <template v-if="roi" #notes>
+      <div class="sale-card__roi" data-test="sale-roi">
+        <p class="sale-card__roi-figure">
+          <strong>{{ roi.pct }}</strong>
+          <span>{{ roi.pctLabel }}</span>
+        </p>
+        <p class="sale-card__roi-figure">
+          <strong>{{ roi.income }}</strong>
+          <span>{{ roi.incomeLabel }}</span>
+        </p>
+        <p class="sale-card__roi-basis">{{ roi.payback }} · {{ roi.sample }}</p>
+      </div>
     </template>
     <template #photo-action>
       <VBtn
@@ -86,6 +104,8 @@ import {
   type PropertySaleSummary,
 } from '~/utils/propertySales'
 import { propertyCardDay, propertyCardPlace, type PropertyCardMark } from '~/utils/propertyCard'
+import { rentFigures, type RentBasis } from '~/utils/propertyRentability'
+import { propertySaleRentTexts, rentPercent } from '~/utils/propertySaleRentText'
 import { propertySaleSourceName, propertySalesMessages } from '~/utils/propertySalesMessages'
 
 const props = withDefaults(
@@ -98,8 +118,17 @@ const props = withDefaults(
     quickView?: boolean
     /** Desde 960 px: `tile` (foto arriba, para grillas) o `row` (foto a la izquierda). */
     layout?: 'tile' | 'row'
+    /** La rentabilidad por alquiler elegida en la lista: sus cifras pasan al frente. '' = apagada. */
+    rent?: '' | RentBasis
   }>(),
-  { areaBasis: 'built', compareable: false, compared: false, quickView: false, layout: 'tile' }
+  {
+    areaBasis: 'built',
+    compareable: false,
+    compared: false,
+    quickView: false,
+    layout: 'tile',
+    rent: '',
+  }
 )
 const emit = defineEmits<{ compare: [key: string]; 'quick-view': [] }>()
 const { t, locale } = useI18n({ useScope: 'local', messages: propertySalesMessages })
@@ -121,8 +150,7 @@ const facts = computed(() => {
     .join(' · ')
 })
 /** Rentabilidad estimada (docs/app/PROPERTY_YIELD.md): bruta, y la de un enero en zona de temporada. */
-const percent = (value: number) =>
-  `${new Intl.NumberFormat(dateLocale(locale.value), { maximumFractionDigits: 1 }).format(value)} %`
+const percent = (value: number) => rentPercent(value, locale.value)
 const yieldLine = computed(() => {
   const estimate = props.property.rentability
   if (!estimate) return ''
@@ -133,10 +161,29 @@ const yieldLine = computed(() => {
     .filter(Boolean)
     .join(' · ')
 })
-/** Lo que obliga a mirar dos veces el precio (ocupada, proyecto, reforma): nunca se esconde. */
-const marks = computed<PropertyCardMark[]>(() =>
-  props.property.conditions.map(id => ({ id, tone: 'warn', text: t(id) }))
-)
+/** Con la rentabilidad encendida, las cifras del alquiler elegido (utils/propertySaleRentText.ts). */
+const roi = computed(() => {
+  const figures = props.rent ? rentFigures(props.property.rentability, props.rent) : null
+  return figures
+    ? propertySaleRentTexts(figures, (key, values) => t(key, values ?? {}), locale.value)
+    : null
+})
+/**
+ * Lo que obliga a mirar dos veces el precio (ocupada, proyecto, reforma): nunca se esconde. Con la
+ * rentabilidad a la vista se suma el precio que queda lejos del de sus parecidas: un precio bajo
+ * infla el porcentaje y uno alto lo achica, y el lector tiene que saberlo antes de comparar.
+ */
+const marks = computed<PropertyCardMark[]>(() => {
+  const position = roi.value && props.property.rentability?.pricePosition
+  return [
+    ...props.property.conditions.map(id => ({ id, tone: 'warn' as const, text: t(id) })),
+    ...(position === 'below'
+      ? [{ id: 'roi-below', tone: 'warn' as const, text: t('roiBelow'), note: t('roiBelowNote') }]
+      : position === 'premium'
+        ? [{ id: 'roi-premium', text: t('roiPremium'), note: t('roiPremiumNote') }]
+        : []),
+  ]
+})
 const seller = computed(() =>
   [props.property.sellerName, props.property.ownerDirect?.declared && t('owner')]
     .filter(Boolean)
@@ -155,6 +202,34 @@ const readDate = computed(() =>
   display: flex;
   align-items: center;
   gap: 4px;
+}
+/* Un recuadro quieto, sin borde ni sombra: es una estimación nuestra, no un dato del aviso. Del
+   ancho de la tarjeta (las notas se alinean al inicio) y con las dos cifras a la par. */
+.sale-card__roi {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px 12px;
+  justify-self: stretch;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: rgba(var(--v-theme-on-surface), 0.04);
+}
+.sale-card__roi-figure {
+  display: grid;
+  color: var(--property-card-soft);
+  font-size: 0.75rem;
+  line-height: 1.35;
+}
+.sale-card__roi-figure strong {
+  color: rgb(var(--v-theme-on-surface));
+  font-size: 1.0625rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.3;
+}
+.sale-card__roi-basis {
+  grid-column: 1 / -1;
+  color: var(--property-card-soft);
+  font-size: 0.75rem;
 }
 .sale-card__cost {
   display: flex;

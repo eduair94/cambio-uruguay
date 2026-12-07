@@ -6,6 +6,7 @@ import {
   type PropertySaleAreaBasis,
   type PropertySaleSummary,
 } from '~/utils/propertySales'
+import { propertySaleRentSummaries } from '~/utils/propertySaleRentText'
 import { propertySaleSourceName } from '~/utils/propertySalesMessages'
 
 /** El `t` de la página con `propertySalesMessages`, con plural como el de vue-i18n. */
@@ -31,7 +32,8 @@ export interface PropertySaleQuickViewContext {
  * mismo que dice la tarjeta, con nombre en cada dato: precio pedido y por m² de la superficie
  * elegida, gastos comunes, dormitorios, baños, garaje y superficie. Las condiciones que obligan a
  * mirar dos veces el precio (ocupada, reforma, proyecto) van arriba, como en la tarjeta: nunca se
- * esconden. Descripción, equipamiento y mapa quedan en la ficha.
+ * esconden. Cierra con el alquiler estimado, el de todo el año y el de temporada cuando los hay,
+ * con las mismas palabras que la tarjeta. Descripción, equipamiento y mapa quedan en la ficha.
  */
 export function propertySaleQuickView(
   property: PropertySaleSummary,
@@ -77,6 +79,9 @@ export function propertySaleQuickView(
           .join(' · '),
       ],
       [t('source'), propertySaleSourceName(property.source)],
+      ...propertySaleRentSummaries(property.rentability, t, locale).map(
+        rent => [rent.label, rent.summary] as [string, string | null]
+      ),
     ]),
     detailTo,
     externalHref: property.url || null,
