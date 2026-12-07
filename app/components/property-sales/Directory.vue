@@ -1144,9 +1144,7 @@ defineOgImageComponent('Cambio', { title: t('title'), description: t('seoDescrip
     max-width: 165px;
     min-width: 145px;
   }
-  .sales-directory__toolbar {
-    gap: 3px;
-  }
+  /* El aire entre botones es el de 959 px (8 px): a 3 px el mapa quedaba pegado a «Filtros». */
   .sales-directory__toolbar > .v-btn {
     font-size: 0.75rem;
   }
@@ -1164,6 +1162,13 @@ defineOgImageComponent('Cambio', { title: t('title'), description: t('seoDescrip
     width: 100%;
     text-align: center;
     order: 2;
+  }
+}
+/* A 320 px, con 8 px, compartir bajaba a otro renglón por 1 px (medido: 109 + 3 × 44 + 3 × 8 = 265
+   de 264). */
+@media (max-width: 359px) {
+  .sales-directory__toolbar {
+    gap: 6px;
   }
 }
 </style>
