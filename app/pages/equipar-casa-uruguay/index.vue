@@ -806,8 +806,8 @@ useHead(() => ({
   font-size: 1.075rem;
   line-height: 1.3;
 }
-/* The title is the link to the category page: it keeps the heading's ink and says "link" with the
-   underline, so the card does not turn into a wall of blue. */
+/* The title is the link to the category page: it keeps the heading's ink, so the card does not turn
+   into a wall of blue. A card title is a link by position; it carries no line (DESIGN.md, «Links»). */
 .cat-name__link {
   color: inherit;
   text-decoration: var(--cu-link-line);

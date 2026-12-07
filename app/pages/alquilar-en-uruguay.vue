@@ -1166,6 +1166,7 @@ useHead(() => ({
 }
 .inline-link.on-error {
   color: inherit;
+  font-weight: 600;
   text-decoration: var(--cu-link-line);
 }
 .risk-legend {

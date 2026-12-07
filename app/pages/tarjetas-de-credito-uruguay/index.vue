@@ -942,7 +942,7 @@ useHead(() => ({
 /* El link al mapa vive dentro del <dd>, que baja el contraste del texto: se pinta con el token
    de link (no con `primary`, que en oscuro queda en 4:1 sobre la tarjeta y no llega a AA). */
 /* The programme name links to its own page. It keeps the heading's colour so the ranking still
-   reads as a list of names, with an underline in the link token saying it goes somewhere. */
+   reads as a list of names; the pointer turns it to link ink (no line: DESIGN.md, «Links»). */
 .rank-name-link {
   color: inherit;
   text-decoration: var(--cu-link-line);
