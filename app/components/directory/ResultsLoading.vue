@@ -40,7 +40,6 @@
       scroll-strategy="none"
       :transition="false"
       :z-index="2"
-      scrim="background"
       class="results-loading__overlay"
       content-class="results-loading__float"
     >
@@ -72,6 +71,11 @@ defineProps<{
   --v-overlay-opacity: 0.64;
   border-radius: 12px;
 }
+/* The page's own background, not black: the old results fade toward the page in both themes.
+   `critical.css` paints every scrim black with `!important` (0,2,0), so this one needs (0,3,0). */
+.results-loading .results-loading__overlay > .v-overlay__scrim {
+  background-color: rgb(var(--v-theme-background)) !important;
+}
 .results-loading__overlay,
 .results-loading__bar {
   animation: results-loading-in 0.2s ease-out 0.15s both;
@@ -93,13 +97,14 @@ defineProps<{
 .results-loading__pill.loading-state {
   min-height: 48px;
   padding: 8px 20px 8px 14px;
-  border: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
+  /* Action Blue at a third: on the light veil a grey hairline let the pill sink into the cards. */
+  border: 1px solid rgba(var(--v-theme-primary), 0.36);
   border-radius: 999px;
   background: rgb(var(--v-theme-surface));
   color: rgb(var(--v-theme-on-surface));
   font-weight: 600;
   /* Quiet Lift, softened for the light theme: the pill floats over the dimmed results. */
-  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.16);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
   animation: none;
 }
 @keyframes results-loading-in {
