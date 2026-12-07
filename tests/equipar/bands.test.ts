@@ -39,6 +39,18 @@ describe("cribado por la distribución del propio ítem", () => {
     expect(kept.every((row) => row.priceUyu >= 28_000)).toBe(true);
   });
 
+  it("un precio de relleno en grupo («$ 1», «$ 20» por 20 mil) queda dudoso aunque arrastre al p10", () => {
+    // 40 monopatines usados alrededor de $16.000 y seis a «$ 1»–«$ 20»: son más del 10 %, así que el
+    // p10 cae con ellos y la línea p10/2 no los ve. La mediana no se mueve.
+    const normales = Array.from({ length: 40 }, (_, index) => offer(12_000 + index * 200, "used"));
+    const relleno = [1, 1, 10, 15, 18, 20].map((price) => offer(price, "used"));
+    const { kept, suspect } = screen([...normales, ...relleno]);
+    // Los de «$ 1» ya caen debajo de p10/3 y se van; los de 10 a 20 los marca la mediana.
+    expect(suspect.map((row) => row.priceUyu).sort((a, b) => a - b)).toEqual([10, 15, 18, 20]);
+    expect(kept).toHaveLength(40);
+    expect(kept.every((row) => row.priceUyu >= 12_000)).toBe(true);
+  });
+
   it("no marca nada cuando no hay muestra suficiente para una banda", () => {
     const { kept, suspect } = screen([offer(100), offer(50_000)]);
     expect(suspect).toHaveLength(0);

@@ -45,6 +45,15 @@ export interface ScreenedOffers {
 }
 
 /**
+ * Under one twentieth of its own median a price is not a price, however many rows say it. Measured
+ * on 2026-12-07 over the published directories: ~100 Facebook rows sat there and none was flagged —
+ * "$ 1" is Marketplace's "ask me" (46 used sommiers, sheets, dishes), "$ 20" a scooter or a futón
+ * written in thousands, "$ 14" a 55-inch smart TV. They come in clusters, so they drag p10 down with
+ * them and the p10 lines below cannot catch them; the median needs half the bucket to move.
+ */
+export const PLACEHOLDER_PRICE_RATIO = 20;
+
+/**
  * Drops the impossible and flags the doubtful, using the distribution of the item ITSELF.
  *
  * A fixed multiplier cannot work here: the real spread of a sartén is not the spread of a heladera,
@@ -55,7 +64,8 @@ export function screen(offers: readonly EquiparOffer[]): ScreenedOffers {
   const kept: EquiparOffer[] = [];
   const suspect: EquiparOffer[] = [];
   for (const offer of offers) {
-    const verdict = priceVerdict(offer.priceUyu, band);
+    let verdict = priceVerdict(offer.priceUyu, band);
+    if (verdict === "ok" && band && offer.priceUyu < band.p50 / PLACEHOLDER_PRICE_RATIO) verdict = "suspect";
     if (verdict === "reject") continue;
     if (verdict === "suspect") suspect.push(offer);
     else kept.push(offer);
