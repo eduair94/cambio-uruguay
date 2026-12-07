@@ -22,6 +22,16 @@
 export const MEASURE_AUTOMATION_KEY = 'cu_measure_automation'
 
 /**
+ * localStorage: esta sesión automatizada SÍ quiere el service worker (para probar la PWA).
+ *
+ * `plugins/pwa-automation-guard.client.ts` no deja registrar el worker a un navegador manejado por
+ * un programa: al instalarse, el worker baja el precache entero (unos 280 archivos) y una visita
+ * automatizada, que carga una página y se va, pasaba a costar todo eso. La marca interna
+ * (`cu_internal`) NO cuenta acá: es de medición, y el navegador del dueño sí usa la PWA.
+ */
+export const WORKER_AUTOMATION_KEY = 'cu_worker_automation'
+
+/**
  * localStorage: este navegador es NUESTRO y no es una visita (`'1'`).
  *
  * El hueco que deja `navigator.webdriver`: un Chrome de verdad manejado por CDP (el del dueño en la
