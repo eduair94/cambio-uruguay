@@ -2,7 +2,13 @@ import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { glob } from 'glob'
 import { describe, expect, it } from 'vitest'
-import { hasRoomFor } from '~/utils/scrollRestore'
+import {
+  hasRoomFor,
+  pauseScrollRecording,
+  recordedScroll,
+  recordScroll,
+  resumeScrollRecording,
+} from '~/utils/scrollRestore'
 
 /**
  * «Atrás» vuelve a donde estaba la persona (2026-12-07). Medido en producción a 390 px: volver de
@@ -28,6 +34,34 @@ describe('room for a saved position', () => {
   })
 })
 
+describe('our own record of each history entry', () => {
+  const list = { position: 7, current: '/motos-usadas-uruguay' }
+  const detail = { position: 8, current: '/motos-usadas-uruguay/aviso/x' }
+
+  it('keeps the last real position, not the 0 of a document a popup fixed', () => {
+    // «Ver ficha» desde la vista rápida: vue-router leía scrollY = 0 con el documento fijo.
+    recordScroll(list, 824, false)
+    recordScroll(list, 0, true)
+    expect(recordedScroll(list)).toBe(824)
+  })
+
+  it('ignores what scrolls while a navigation is on its way', () => {
+    // Tras el popstate, history.state ya es la lista y lo que se ve todavía es la ficha.
+    recordScroll(detail, 300, false)
+    pauseScrollRecording()
+    recordScroll(list, 4100, false)
+    expect(recordedScroll(list)).toBe(824)
+    resumeScrollRecording()
+    recordScroll(list, 900, false)
+    expect(recordedScroll(list)).toBe(900)
+  })
+
+  it('knows nothing of entries it did not see', () => {
+    expect(recordedScroll({ position: 99, current: '/x' })).toBeUndefined()
+    expect(recordedScroll(null)).toBeUndefined()
+  })
+})
+
 describe('the router waits for the page before restoring', () => {
   const options = read('router.options.ts')
 
@@ -35,6 +69,8 @@ describe('the router waits for the page before restoring', () => {
     expect(options).toMatch(/scrollBehavior\(/)
     expect(options).toMatch(/waitForRoom\(/)
     expect(options).toMatch(/holdScrollAnchoring\(/)
+    expect(options).toMatch(/recordedScroll\(/)
+    expect(read('plugins/scroll-memory.client.ts')).toMatch(/v-overlay-scroll-blocked/)
   })
 
   it('keeps a list and its listing as sibling pages', () => {

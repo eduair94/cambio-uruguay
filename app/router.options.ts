@@ -5,6 +5,8 @@ import {
   beginScrollRestore,
   endScrollRestore,
   holdScrollAnchoring,
+  recordedScroll,
+  resumeScrollRecording,
   waitForRoom,
 } from '~/utils/scrollRestore'
 
@@ -19,6 +21,7 @@ export default <RouterConfig>{
     const nuxtApp = useNuxtApp()
     const hashBehavior = useRouter().options?.scrollBehaviorType ?? 'auto'
     if (to.path.replace(/\/$/, '') === from.path.replace(/\/$/, '')) {
+      resumeScrollRecording()
       if (from.hash && !to.hash) return { left: 0, top: 0 }
       if (to.hash) return { el: to.hash, top: hashScrollMarginTop(to.hash), behavior: hashBehavior }
       return false
@@ -27,11 +30,16 @@ export default <RouterConfig>{
       typeof to.meta.scrollToTop === 'function'
         ? to.meta.scrollToTop(to, from)
         : to.meta.scrollToTop
+    if (allowsTop === false || from === START_LOCATION) resumeScrollRecording()
     if (allowsTop === false) return false
     if (from === START_LOCATION) return position(to, from, savedPosition, hashBehavior)
 
-    beginScrollRestore(Boolean(savedPosition))
-    const release = savedPosition ? holdScrollAnchoring() : null
+    // La posición medida por nosotros gana a la de vue-router, que lee 0 con un popup abierto.
+    const recorded = savedPosition ? recordedScroll(window.history.state) : undefined
+    const saved =
+      savedPosition && recorded !== undefined ? { ...savedPosition, top: recorded } : savedPosition
+    beginScrollRestore(Boolean(saved))
+    const release = saved ? holdScrollAnchoring() : null
     return new Promise(resolve => {
       const done = (value: ReturnType<typeof position> | false) => {
         resolve(value)
@@ -40,9 +48,9 @@ export default <RouterConfig>{
       }
       const restore = () =>
         requestAnimationFrame(async () => {
-          if (!savedPosition) return done(position(to, from, savedPosition, hashBehavior))
-          const room = await waitForRoom(savedPosition.top ?? 0)
-          done(room ? savedPosition : false)
+          if (!saved) return done(position(to, from, saved, hashBehavior))
+          const room = await waitForRoom(saved.top ?? 0)
+          done(room ? saved : false)
         })
       nuxtApp.hooks.hookOnce('page:loading:end', () => {
         const transition = (nuxtApp as unknown as Record<string, Promise<void> | undefined>)[

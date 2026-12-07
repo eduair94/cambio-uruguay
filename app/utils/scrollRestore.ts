@@ -16,6 +16,48 @@
  * mientras tanto, se le deja el control.
  */
 
+/*
+ * La posición de cada entrada del historial, medida por nosotros. La de vue-router se toma al
+ * salir (`window.scrollY`), y con un popup de Vuetify abierto el documento está fijo y `scrollY`
+ * vale 0: «Ver ficha» desde la vista rápida guardaba 0 y «atrás» volvía arriba de todo (motos y
+ * computadoras, 7/12/2026, cada vez que el popup no había apilado su propia entrada). Ésta se
+ * anota en cada `scroll` real, nunca con el documento bloqueado, y se congela desde que empieza
+ * una navegación hasta que su scroll quedó puesto: en ese lapso `history.state` ya es la entrada
+ * de destino y lo que se ve todavía es la página de antes.
+ */
+const positions = new Map<string, number>()
+let recording = true
+
+function entryKey(state: unknown): string | null {
+  if (!state || typeof state !== 'object') return null
+  const { position, current } = state as { position?: unknown; current?: unknown }
+  return typeof position === 'number' && typeof current === 'string'
+    ? `${position}|${current}`
+    : null
+}
+
+/** Un `scroll` de la página en la entrada `state`; `blocked` si un popup fijó el documento. */
+export function recordScroll(state: unknown, top: number, blocked: boolean): void {
+  if (!recording || blocked) return
+  const key = entryKey(state)
+  if (key) positions.set(key, Math.round(top))
+}
+
+/** Lo último que se vio en esa entrada, si se vio en este documento. */
+export function recordedScroll(state: unknown): number | undefined {
+  const key = entryKey(state)
+  return key ? positions.get(key) : undefined
+}
+
+/** Empieza una navegación a otra página: lo que se scrollee ahora no es de la entrada nueva. */
+export function pauseScrollRecording(): void {
+  recording = false
+}
+
+export function resumeScrollRecording(): void {
+  recording = true
+}
+
 /** Más que esto es una lista que no va a llegar: se repone lo que se pueda. */
 export const SCROLL_RESTORE_WAIT_MS = 4000
 
@@ -58,6 +100,7 @@ export function beginScrollRestore(history: boolean): void {
 
 /** Dos cuadros: el del `scrollTo` del router y el de la página ya pintada. */
 export function endScrollRestore(): void {
+  resumeScrollRecording()
   const done = settle
   settle = null
   if (!done) return
