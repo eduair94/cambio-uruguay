@@ -4768,6 +4768,26 @@
         "/guias/impuesto-al-patrimonio-uruguay"
       ],
       "hypothesis": "La guia del Impuesto al Patrimonio (1/11) no recibia ningun enlace de contexto: su unica puerta era el bloque del tema al pie (enlacesDeContextoGuias.test.ts, 31 -> 30). /impuestos-inversiones-uruguay tiene una seccion entera del impuesto con la tasa, el territorio y el minimo no imponible, pero no contestaba la pregunta que sigue: si me toca declarar y como se valua lo que tengo. Se agrega, debajo del minimo, un parrafo con las dos reglas de avaluo que mueven a alguien de un lado al otro del minimo (auto = 25 patentes, inmueble alquilado = 15 alquileres anuales, las mismas de la guia y del instructivo de la DGI que ella cita) y el enlace. No se toca titulo, descripcion ni cuerpo de la guia, ni el titulo o la descripcion de la pagina de origen. Medir por porcion de clics del sitio que trae la guia, 28 dias archivados antes y despues, sin el dia del deploy."
+    },
+    {
+      "id": "autos-guias-antes-de-comprar-en-modelo-ficha-y-directorio",
+      "shippedOn": "2026-12-20",
+      "routes": [
+        "/guias/credito-prendario-auto-uruguay",
+        "/guias/costos-de-tener-auto-uruguay",
+        "/guias/titulo-del-auto-uruguay",
+        "/comprar-auto-con-deuda-uruguay",
+        "/guias/transferir-un-auto-uruguay",
+        "/cuanto-sale-transferir-un-auto-uruguay",
+        "/guias/pagar-patente-sucive-uruguay",
+        "/autos-chocados-y-con-deuda-uruguay"
+      ],
+      "queries": [
+        "credito prendario auto uruguay",
+        "titulo del auto uruguay",
+        "comprar auto con deuda de patente"
+      ],
+      "hypothesis": "Solo enlazado interno: no se toco el texto de ninguna de las ocho guias de destino. La lista Que revisar antes de comprar vivia como constante local de /autos-usados-uruguay/hasta-<monto>-dolares y ninguna otra plantilla de autos la tenia; pasa a utils/carBuyerGuides.ts y la dibujan tambien la pagina de modelo (/autos-usados-uruguay/precios/<modelo>, arriba de la primera tabla), la ficha de cada aviso y el directorio, y suma credito prendario y costos de tener auto, que no tenian ningun enlace desde autos. Medido el 22/11/2026 en GA4: ChatGPT es la segunda fuente del sitio y su primer destino son justamente las paginas de modelo, una plantilla de tablas que mostraba pocos anuncios por visita frente a las guias. Se publica el 20/12 y no antes porque cinco de los ocho destinos y el propio directorio tenian ventanas abiertas hasta el 19/12. Lo que se espera mover es la porcion de clics de las guias de destino por el enlazado desde miles de paginas de modelo y fichas; sin cambio es un resultado posible porque las fichas casi no reciben clics de busqueda propios."
     }
   ]
 }
