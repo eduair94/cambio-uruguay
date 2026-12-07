@@ -32,7 +32,7 @@ const WIDE: Record<string, readonly string[]> = {
     'components/equipar/Directorio.vue',
     'components/equipar/ListaBar.vue',
   ],
-  'pages/venta-viviendas-uruguay.vue': ['components/property-sales/Directory.vue'],
+  'pages/venta-viviendas-uruguay/index.vue': ['components/property-sales/Directory.vue'],
   'pages/oportunidades-inmobiliarias-uruguay.vue': [
     'pages/oportunidades-inmobiliarias-uruguay.vue',
   ],

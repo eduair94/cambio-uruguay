@@ -18,8 +18,20 @@
       `LoadingState`, which draws the pill).
     - With no results yet there is nothing to dim: the page draws `directory/ListingSkeleton`
       instead.
+    - Back from a listing (the browser's back, or a link to the same search), the listing the
+      reader opened returns to the same height of the screen (`useListReturnAnchor`): the link
+      touched inside the results is remembered on the way out, and used only when the list comes
+      back through the history (a later visit through the menu starts at the top). Since 2026-12-07 for every
+      directory; rentals keeps its own (it also follows the quick view's arrows) and turns this
+      one off with `:return-anchor="false"`.
   -->
-  <div class="results-loading" :class="{ 'results-loading--busy': busy }" :aria-busy="busy">
+  <div
+    ref="root"
+    class="results-loading"
+    :class="{ 'results-loading--busy': busy }"
+    :aria-busy="busy"
+    @click.capture="rememberOpened"
+  >
     <div class="results-loading__content" :inert="busy || undefined">
       <slot />
     </div>
@@ -49,12 +61,37 @@
 </template>
 
 <script setup lang="ts">
-defineProps<{
-  /** A new search is loading while the previous results are on screen. */
-  busy: boolean
-  /** What is loading, in the directory's words ("Buscando alquileres…"). */
-  label: string
-}>()
+const props = withDefaults(
+  defineProps<{
+    /** A new search is loading while the previous results are on screen. */
+    busy: boolean
+    /** What is loading, in the directory's words ("Buscando alquileres…"). */
+    label: string
+    /** Return to the opened listing on the way back (off where the page has its own). */
+    returnAnchor?: boolean
+  }>(),
+  { returnAnchor: true }
+)
+
+const root = ref<HTMLElement | null>(null)
+const route = useRoute()
+/** The search, without the `#`: the same list is the same URL. */
+const search = () => route.fullPath.split('#')[0]!
+const anchor = props.returnAnchor
+  ? useListReturnAnchor({
+      id: `results:${route.path}`,
+      path: search,
+      find: href => root.value?.querySelector<HTMLElement>(`a[href="${CSS.escape(href)}"]`) ?? null,
+      historyOnly: true,
+    })
+  : null
+
+/** A link inside the results, on its way to a listing (or to the quick view that leads to one). */
+function rememberOpened(event: MouseEvent) {
+  if (!anchor || !(event.target instanceof Element)) return
+  const href = event.target.closest('a[href]')?.getAttribute('href')
+  if (href && href.startsWith('/') && !href.startsWith('//')) anchor.remember(href)
+}
 </script>
 
 <style>

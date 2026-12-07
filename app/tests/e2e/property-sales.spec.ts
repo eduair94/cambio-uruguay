@@ -794,4 +794,12 @@ for (const [width, theme] of SHOTS
     await expect(cards).toHaveCount(8)
     await expect(roi).toHaveCount(0)
     await expect(option('Sin calcular')).toHaveAttribute('aria-pressed', 'true')
+
+    // Tocar otra vez la opción encendida también la apaga (pedido del dueño, 7/12/2026).
+    await option('Todo el año').click()
+    await expect(page).toHaveURL(/rent=annual/)
+    await option('Todo el año').click()
+    await expect(page).not.toHaveURL(/rent=|sort=/)
+    await expect(roi).toHaveCount(0)
+    await expect(option('Sin calcular')).toHaveAttribute('aria-pressed', 'true')
   })
