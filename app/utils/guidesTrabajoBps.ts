@@ -1843,7 +1843,7 @@ export const trabajoBpsGuides: readonly Guide[] = [
     sections: [
       {
         heading: '¿Cuánto hay que pagar como mínimo?',
-        body: `Desde el 1.º de julio de 2026 el sector tiene tres categorías y cada una su propio mínimo, según cuál sea la tarea PRINCIPAL de la jornada —el 50 % más una hora, dice el BPS—, no según todo lo que la persona haga. Los valores que rigen ${DOMESTIC_WORK_WAGE_PERIOD.label} los publica el comunicado R 14/2026 del BPS, y son los de la tabla. Dos avisos antes de usarlos. El primero: el mensual y el por hora se publican por separado y no se derivan uno del otro, así que para una jornada de menos de 44 horas semanales la cuenta va con el valor por hora o con una regla de tres sobre el mensual, nunca con el mensual entero. El segundo es una discrepancia real entre dos fuentes oficiales, y conviene saberla: la página del MTSS sigue publicando los mínimos «de referencia» al 30 de junio de 2026 que fijó el acuerdo del 5 de diciembre de 2025 —$ 32.875 para cocina y $ 33.935 para cuidados—, que son anteriores al ajuste de julio. Acá publicamos los del BPS porque es el organismo que liquida y emite la factura, y lo decimos en vez de elegir en silencio.`,
+        body: `Desde el 1.º de julio de 2026 el sector tiene tres categorías y cada una su propio mínimo, según cuál sea la tarea PRINCIPAL de la jornada —el 50 % más una hora, dice el BPS—, no según todo lo que la persona haga. Los valores que rigen ${DOMESTIC_WORK_WAGE_PERIOD.label} los publica el comunicado R 14/2026 del BPS, y son los de la tabla. Dos avisos antes de usarlos. El primero: el mensual y el por hora se publican por separado y no se derivan uno del otro, así que para una jornada de menos de 44 horas semanales la cuenta va con el valor por hora o con una regla de tres sobre el mensual, nunca con el mensual entero. El segundo es una discrepancia real entre dos fuentes oficiales, y conviene saberla: la página del MTSS sigue publicando los mínimos «de referencia» al 30 de junio de 2026 que fijó el acuerdo del 5 de diciembre de 2025 —$ 32.875 para cocina y $ 33.935 para cuidados—, que son anteriores al ajuste de julio. Acá publicamos los del BPS porque es el organismo que liquida y emite la factura, y lo decimos en vez de elegir en silencio. Desde el 1.º de enero de 2027 esos mínimos suben de nuevo, con el ajuste que fijó el acta del 6 de julio de 2026: los montos nuevos están en la guía del aumento salarial de enero.`,
         table: {
           headers: [
             'Categoría',
@@ -1856,6 +1856,7 @@ export const trabajoBpsGuides: readonly Guide[] = [
             `$ ${uyu(category.hourlyUyu)}`,
           ]),
         },
+        links: [{ label: 'Aumento salarial de enero 2027', to: '/guias/aumento-salarial-uruguay' }],
       },
       {
         heading: 'Qué tarea cae en cada categoría',

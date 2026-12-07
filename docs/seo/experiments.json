@@ -4768,6 +4768,22 @@
         "/guias/impuesto-al-patrimonio-uruguay"
       ],
       "hypothesis": "La guia del Impuesto al Patrimonio (1/11) no recibia ningun enlace de contexto: su unica puerta era el bloque del tema al pie (enlacesDeContextoGuias.test.ts, 31 -> 30). /impuestos-inversiones-uruguay tiene una seccion entera del impuesto con la tasa, el territorio y el minimo no imponible, pero no contestaba la pregunta que sigue: si me toca declarar y como se valua lo que tengo. Se agrega, debajo del minimo, un parrafo con las dos reglas de avaluo que mueven a alguien de un lado al otro del minimo (auto = 25 patentes, inmueble alquilado = 15 alquileres anuales, las mismas de la guia y del instructivo de la DGI que ella cita) y el enlace. No se toca titulo, descripcion ni cuerpo de la guia, ni el titulo o la descripcion de la pagina de origen. Medir por porcion de clics del sitio que trae la guia, 28 dias archivados antes y despues, sin el dia del deploy."
+    },
+    {
+      "id": "llegar-tarde-vuelve-la-tolerancia-al-titulo",
+      "shippedOn": "2026-12-07",
+      "routes": [
+        "/guias/llegar-tarde-tolerancia-y-sanciones-uruguay"
+      ],
+      "hypothesis": "Revierte la parte de titulos-de-las-guias-respuesta-primero-8 (30/10) que toca esta guia, con el criterio de no-pagar-prestamo-vuelve-a-la-pregunta y casarse-por-civil-vuelve-al-titulo. Aquel cambio paso de 'Llegar tarde, tolerancia y sanciones en el trabajo (Uruguay)' a 'Llegar tarde: sanciones si, multas no' para entrar en el presupuesto del SERP, y al hacerlo saco del titulo y del H1 la palabra con la que la guia se busca: tolerancia (minutos de tolerancia, tolerancia para llegar tarde). Medida pagina por pagina, 28 dias a cada lado del cambio, la ruta conservo impresiones y posicion y perdio la mayor parte de sus clics, o sea que la perdida esta en el renglon sobre el que se hace clic y no en el ranking. Vuelven las tres palabras del titulo original, ahora dentro de los 43 caracteres que deja la marca ('Llegar tarde: tolerancia y sanciones'), asi que no reabre el pozo de titulos de guideSnippetBudget y el buscador propio conserva 'llegar tarde' y 'sanciones'. La descripcion, que ya contesta que ninguna ley obliga a dar tolerancia y que el descuento es proporcional, no se toca; el cuerpo tampoco. Medir por porcion de clics del sitio que trae la ruta, 28 dias archivados antes y despues, sin el dia del deploy."
+    },
+    {
+      "id": "aumento-salarial-de-enero-guia-nueva",
+      "shippedOn": "2026-12-07",
+      "routes": [
+        "/guias/aumento-salarial-uruguay"
+      ],
+      "hypothesis": "Guia nueva, con el patron de /guias/aumento-de-jubilaciones-uruguay: una pregunta de enero que se repite todos los anos y que el sitio no contestaba en ninguna pagina. El autocompletado uruguayo la pide por sector (aumento salarial enero 2027, funcionarios publicos, sector privado, servicio domestico, construccion, salario minimo, consejo de salarios) y las guias vecinas contestan otra cosa: como pedir un aumento es negociacion individual, salario minimo es el piso y aumento de jubilaciones es el BPS. Una sola pagina con los cuatro casos: privados (la pauta de la 11.a ronda por nivel de sueldo y, como ejemplo de acta firmada, el Grupo 19 residual), servicio domestico (acta del Grupo 21 del 6/7/2026, con los minimos que rigen desde el 1/1/2027), funcionarios de la Administracion Central (art. 4 de la Ley 20.446) y salario minimo nacional, mas la construccion, que ajusta en abril y no en enero. Lo que todavia no se publico (el decreto de los publicos, el del salario minimo y el IPC de 2026) son constantes en null de app/utils/aumentoSalarial.ts: la guia dice que no se publico y que rigio el ano anterior, y titulo, descripcion y cuerpo cambian solos cuando se cargan. Todas las cifras salen de la fuente oficial (MTSS, IMPO, INE, BPS), leidas el 7/12/2026 y fechadas en el modulo con su test. Entra al tema sueldo-trabajo-e-impuestos-uruguay y recibe un enlace de contexto desde /guias/trabajo-domestico-uruguay. El vinculo va en los dos sentidos, asi que esa guia sale de la deuda de enlacesDeContextoGuias.test.ts (30 -> 29). Las guias de jubilaciones y de como pedir un aumento, vecinas naturales, no se enlazan todavia: darles su primer enlace de contexto con sus ventanas abiertas (21/12 y 24/12) ensuciaria esas dos mediciones. Se mide como pagina nueva: porcion de clics del sitio que trae la ruta a 28 dias archivados del deploy, sin el dia del deploy; sin historia previa, el antes es cero."
     }
   ]
 }

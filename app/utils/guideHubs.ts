@@ -1242,6 +1242,7 @@ export const guideHubs: readonly GuideHub[] = [
       'como-funciona-el-irpf-uruguay',
       'trabajar-para-el-exterior-desde-uruguay',
       'salario-minimo-uruguay-cuanto-es',
+      'aumento-salarial-uruguay',
       'trabajo-domestico-uruguay',
       'cuenta-sueldo-elegir-banco-uruguay',
       'me-quede-sin-trabajo-mutualista-fonasa-uruguay',

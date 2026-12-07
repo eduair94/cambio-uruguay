@@ -27,6 +27,7 @@ import { trabajoBpsGuides } from './guidesTrabajoBps'
 import { tramitesGuides } from './guidesTramites'
 import { verano2027Guides } from './guidesVerano2027'
 import { viviendaGuides } from './guidesVivienda'
+import { aumentoSalarialGuide } from './guideAumentoSalarial'
 import { sucursalesItauCajaGuide } from './guideSucursalesItauCaja'
 
 /** An optional comparison table rendered below a section's prose. */
@@ -1845,6 +1846,11 @@ export const guides: readonly Guide[] = [
   ...billetesGuides,
   // Qué sucursales de Itaú tienen caja, 2026-12-06: datos y test en `utils/itauSucursales.ts`.
   sucursalesItauCajaGuide,
+  // El aumento salarial de enero, 2026-12-07: privados (pauta de la 11.ª ronda y el acta de cada
+  // grupo), servicio doméstico, públicos y salario mínimo en una sola página. Lo que todavía no
+  // se publicó (decreto de los públicos, salario mínimo, IPC del año) son constantes en `null` de
+  // `utils/aumentoSalarial.ts`: la guía lo dice y cambia sola cuando se cargan.
+  aumentoSalarialGuide,
 ]
 
 /**

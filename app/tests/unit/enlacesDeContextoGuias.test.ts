@@ -100,6 +100,13 @@ const sinEnlaceDeContexto = medibles
  * tercera ruta que usa cualquier viajero —pagar con la tarjeta— no estaba en ninguna parte de la
  * página; y la guía ya enlazaba a ese tablero y a `/dolar-blue-hoy`, las dos de ida sola.
  *
+ * 30 → 29 el 2026-12-07: `/guias/trabajo-domestico-uruguay` recibe el suyo desde la sección del
+ * servicio doméstico de `/guias/aumento-salarial-uruguay`, que publica los mínimos del Grupo 21 que
+ * rigen desde el 1/1/2027; el vínculo va en los dos sentidos. La guía nueva es vecina natural de
+ * `aumento-de-jubilaciones-uruguay` y de `como-pedir-un-aumento-de-sueldo-uruguay` y NO las enlaza
+ * todavía: las dos tenían una ventana de medición abierta ese día (ver la cabecera de
+ * `utils/guideAumentoSalarial.ts`).
+ *
  * El comentario va DENTRO de la lista por lo que `DEUDA_SIN_ENLACE` en `enlacesDeContexto.test.ts`
  * deja escrito: `classes/revenueplan/debtFree.ts::parseStringList` corta en el primer `\n]`, y
  * prettier aplasta a una sola línea cualquier array que entre en 100 columnas salvo los que llevan
@@ -134,12 +141,11 @@ const GUIAS_SIN_ENLACE = [
   'proyeccion-dolar-uruguay-se-puede-predecir',
   'saldo-a-favor-tarjeta-de-credito-uruguay',
   'tipo-de-cambio-fiscal-dgi-uruguay',
-  'trabajo-domestico-uruguay',
   'usuario-personal-bps-uruguay',
 ]
 
 /** Igual a la lista, a propósito: la holgura de un trinquete absorbe en silencio la página nueva. */
-const GUIAS_DEUDA_MAXIMA = 30
+const GUIAS_DEUDA_MAXIMA = 29
 
 /**
  * Cuántas guías mide este pozo. Si el lector dejara de ver el catálogo —o alguien cambiara la forma
