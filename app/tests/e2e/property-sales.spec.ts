@@ -732,6 +732,97 @@ test('la foto abre la vista rápida: guardar usa los favoritos, ocultar saca el 
   await expect(page.locator('[data-sale-key]:visible')).toHaveCount(8)
 })
 
+// The applied filters wrap on a phone. They used to slide sideways in one row (1,263 px inside
+// 334 with five filters), which hid most of them; and the floating label of the yield floor
+// touched the selector above it once the floor dropped to its own row. A chip that explains
+// itself says only its value, so two of them share a row.
+for (const width of [320, 390])
+  test(`mobile ${width}: applied filters wrap and the yield floor keeps air above it`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 844 })
+    await setup(page, 'light')
+    await page.evaluate(() =>
+      (document.getElementById('__nuxt') as any).__vue_app__.config.globalProperties.$router.push({
+        query: {
+          department: 'Maldonado',
+          locality: 'Punta del Este',
+          type: 'apartamento',
+          bedrooms: '2',
+          maxPrice: '400000',
+          rent: 'season',
+          minYield: '3',
+        },
+      })
+    )
+    const chips = page.getByRole('group', { name: 'Filtros aplicados' })
+    await expect(chips.locator('.v-chip')).toHaveCount(7)
+    await expect(chips).toContainText('Rendimiento mínimo de un enero: 3 %')
+    expect(
+      await chips
+        .locator('.v-chip')
+        .evaluateAll(nodes => nodes.map(node => node.textContent!.trim()))
+    ).toEqual([
+      'Maldonado',
+      'Punta del Este',
+      'Apartamento',
+      '2 dormitorios',
+      'Precio hasta: 400.000',
+      'Rentabilidad: alquiler de temporada',
+      'Rendimiento mínimo de un enero: 3 %',
+    ])
+    const row = await chips.evaluate(node => {
+      const box = node.getBoundingClientRect()
+      const items = [...node.querySelectorAll('.v-chip')].map(chip => {
+        const own = chip.getBoundingClientRect()
+        const close = chip.querySelector('.v-chip__close')!.getBoundingClientRect()
+        return {
+          inside: own.left >= box.left - 1 && own.right <= box.right + 1,
+          top: Math.round(own.top),
+          height: own.height,
+          close: Math.min(close.width, close.height),
+        }
+      })
+      return {
+        slides: node.scrollWidth > node.clientWidth,
+        rows: new Set(items.map(item => item.top)).size,
+        inside: items.every(item => item.inside),
+        height: Math.min(...items.map(item => item.height)),
+        close: Math.min(...items.map(item => item.close)),
+      }
+    })
+    expect(row.slides).toBe(false)
+    expect(row.inside).toBe(true)
+    // Two short ones share a row: seven filters never take seven rows.
+    expect(row.rows).toBeGreaterThan(1)
+    expect(row.rows).toBeLessThan(7)
+    // A finger still finds each cross: a 36 px square in a 36 px chip, rows 8 px apart.
+    expect(row.height).toBeGreaterThanOrEqual(36)
+    expect(row.close).toBeGreaterThanOrEqual(36)
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+      width
+    )
+    // A cross names what it removes, and removes only that.
+    await chips.getByRole('button', { name: 'Quitar filtro: Punta del Este', exact: true }).click()
+    await expect(page).not.toHaveURL(/locality=/)
+    await expect(chips.locator('.v-chip')).toHaveCount(6)
+
+    // The floor sits on its own row here; its label floats above the field and stays clear of
+    // the selector.
+    const air = await page.locator('.sale-rent-lens').evaluate(node => {
+      const toggle = node.querySelector('.v-btn-toggle')!.getBoundingClientRect()
+      const label = node
+        .querySelector('.sale-rent-lens__floor .v-field-label--floating')!
+        .getBoundingClientRect()
+      return label.top - toggle.bottom
+    })
+    expect(air).toBeGreaterThanOrEqual(8)
+    await page
+      .locator('.sales-directory__toolbar')
+      .evaluate(node => window.scrollTo(0, window.scrollY + node.getBoundingClientRect().top - 72))
+    await capture(page, `sale-chips-lens-${width}.png`)
+  })
+
 // «Rentabilidad por alquiler» (docs/app/PROPERTY_YIELD.md): apagada no filtra ni agrega nada;
 // encendida deja los avisos con esa estimación, cada tarjeta lleva sus cifras, los órdenes son los
 // de ese alquiler y el piso vale para él.

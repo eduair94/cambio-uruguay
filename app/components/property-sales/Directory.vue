@@ -119,12 +119,18 @@
             notify
           />
         </div>
-        <div v-if="chips.length" class="sales-directory__chips">
+        <div
+          v-if="chips.length"
+          class="sales-directory__chips"
+          role="group"
+          :aria-label="t('activeFilters')"
+        >
           <VChip
             v-for="chip in chips"
             :key="chip.key"
             closable
             size="small"
+            :close-label="t('removeFilter', { name: chip.label })"
             @click:close="removeFilter(chip.key)"
           >
             {{ chip.label }}
@@ -524,23 +530,35 @@ const filterLabels: Record<string, string> = {
 const FLAG_FILTERS = ['agency', 'owner', 'parking', 'furnished', 'photos']
 /** Los que son una cifra: se escribe como en el resto de la página («400.000», no «400000»). */
 const NUMBER_FILTERS = ['minPrice', 'maxPrice', 'minArea', 'maxArea']
+/** Los que se explican solos: va el valor («Maldonado», no «Departamento: Maldonado»). */
+const PLACE_FILTERS = ['department', 'locality', 'neighborhood']
 function chipLabel(key: string, value: string): string {
   if (key === 'agency' && agencyName.value) return agencyName.value
   if (key === 'rent') return t(value === 'season' ? 'rentChipSeason' : 'rentChipAnnual')
+  // Cortas, como en alquileres: en el teléfono cada palabra de más es un renglón de fichas.
+  if (PLACE_FILTERS.includes(key)) return value
+  if (key === 'type') return t(value)
+  // Los dormitorios son exactos salvo el último escalón («8+»); los baños, un mínimo.
+  if (key === 'bedrooms')
+    return value === '0'
+      ? t('studio')
+      : t('bedroomCount', { n: value === '8' ? '8+' : value }, Number(value))
+  if (key === 'bathrooms') return t('bathroomCount', { n: `${value}+` }, Number(value))
   // El piso es de la rentabilidad elegida: un 4 % al año no es un 4 % en un enero.
   const name = t(
     key === 'minYield' && query.value.rent === 'season' ? 'minSeason' : filterLabels[key]!
   )
   if (FLAG_FILTERS.includes(key)) return name
-  const shown = ['type', 'amenity'].includes(key)
-    ? t(value)
-    : key === 'source'
-      ? propertySaleSourceName(value)
-      : key === 'minYield'
-        ? `${value} %`
-        : NUMBER_FILTERS.includes(key) && Number.isFinite(Number(value))
-          ? Number(value).toLocaleString(locale.value)
-          : value
+  const shown =
+    key === 'amenity'
+      ? t(value)
+      : key === 'source'
+        ? propertySaleSourceName(value)
+        : key === 'minYield'
+          ? `${value} %`
+          : NUMBER_FILTERS.includes(key) && Number.isFinite(Number(value))
+            ? Number(value).toLocaleString(locale.value)
+            : value
   return `${name}: ${shown}`
 }
 const chips = computed(() =>
@@ -1055,28 +1073,34 @@ defineOgImageComponent('Cambio', { title: t('title'), description: t('seoDescrip
     flex: 0 0 44px;
     padding-inline: 0;
   }
+  /* Parten en renglones, como en alquileres: la fila que se deslizaba hacia el costado escondía
+     los filtros puestos (1.263 px en 334 con cinco filtros, 7/12/2026). Fichas de 36 px con la
+     cruz en un cuadrado de 36: con los 8 px entre renglones, cada cruz queda a 44 px de la de
+     arriba y de la de abajo. De 44 de alto, siete filtros ocupaban 388 px antes del primer aviso.
+     Una ficha más ancha que la fila parte su texto. */
   .sales-directory__chips {
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    overscroll-behavior-x: contain;
     padding-top: 8px;
-    gap: 8px;
-    /* Se desliza con el dedo: la barra de scroll dibujaba una franja gris bajo los chips. */
-    scrollbar-width: none;
   }
   .sales-directory__chips :deep(.v-chip) {
-    flex: none;
-    height: 44px;
-    min-height: 44px;
-    max-width: none;
+    flex: 0 1 auto;
+    min-width: 0;
+    min-height: 36px;
+    padding-block: 0;
+    padding-inline-end: 0;
   }
   .sales-directory__chips :deep(.v-chip__content) {
-    white-space: nowrap;
+    min-width: 0;
+    padding-block: 4px;
+    line-height: 1.35;
   }
   .sales-directory__chips :deep(.v-chip__close) {
-    min-width: 44px;
-    min-height: 44px;
+    flex: 0 0 36px;
     justify-content: center;
+    width: 36px;
+    min-width: 36px;
+    height: 36px;
+    min-height: 36px;
+    margin-inline: 0;
   }
   .sales-directory__chips > .v-btn {
     flex: none;

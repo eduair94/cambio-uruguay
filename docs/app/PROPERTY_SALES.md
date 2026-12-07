@@ -157,3 +157,19 @@ lectura, y las notas). El enlace conserva el `href` a la sección —sin JavaScr
 quien llega con ese ancla en la URL ve el popup abierto. Lo usan todos los directorios de avisos
 (`app/tests/unit/coveragePopup.test.ts` tiene la lista y exige el par enlace + popup en cada
 uno).
+
+### Los filtros puestos, en el teléfono
+
+Hasta el 7/12/2026 las fichas de los filtros puestos iban en una sola fila que se deslizaba hacia
+el costado (1.263 px dentro de 334 con cinco filtros): el lector veía una ficha y media y nada le
+decía que había más. Ahora parten en renglones, como en alquileres. Partir solo no alcanzaba —con
+el nombre del filtro delante entraba una ficha por renglón y siete filtros ocupaban 388 px antes
+del primer aviso—, así que la ficha que se explica sola dice sólo su valor («Maldonado»,
+«Apartamento», «2 dormitorios», «2+ baños») y en el teléfono mide 36 px con la cruz en un cuadrado
+de 36: con los 8 px entre renglones, cada cruz queda a 44 px de la de arriba y la de abajo. Las
+mismas etiquetas van a la barra del mapa a pantalla completa, cuya fila sí se desliza a propósito
+(partida, la barra crecía sobre el mapa). Cada cruz se anuncia con lo que quita («Quitar filtro:
+Punta del Este»).
+
+En «Rentabilidad por alquiler», cuando el piso baja a su propio renglón quedan 20 px entre los
+dos: su rótulo flota 9 px por encima del borde del campo y con 8 tocaba el selector de arriba.
