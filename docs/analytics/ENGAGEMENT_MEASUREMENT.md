@@ -104,6 +104,22 @@ abrirse. Hasta el 20/11/2026 los clics de los dos bloques se leían como `conten
    disponibles en informes. Comprobar su metadata antes de consultar los desgloses nuevos.
    `section_kind` y `section_index` son opcionales para estudiar saltos del índice y no se
    intentó registrarlos. Referencia: [dimensiones personalizadas de evento](https://support.google.com/analytics/answer/14239696).
+   El **7/12/2026**, desde la misma interfaz, se registraron las dimensiones de evento de los
+   directorios. Hasta ese día `directory_filter` llegaba a GA4 desde el 23/11 pero ningún
+   parámetro estaba registrado, así que no se podía desglosar por filtro.
+
+   | Nombre visible | Alcance | Parámetro del evento |
+   | --- | --- | --- |
+   | Directorio | Evento | `directory` |
+   | Filtro del directorio | Evento | `filter` |
+   | Acción del filtro | Evento | `action` |
+   | Valor del filtro | Evento | `filter_value` |
+   | Orden del directorio | Evento | `sort` |
+
+   `filter_value` y `sort` sólo llevan opciones de menús declaradas en listas cerradas
+   (`app/utils/directoryFilterTracking.ts`; hoy sólo ventas: alquiler, piso y órdenes, ver
+   `docs/app/PROPERTY_YIELD.md`). Los otros directorios mandan filtro sin valor y no mandan orden
+   hasta que declaren sus listas. No son retroactivas: los datos empiezan el 7/12/2026.
 2. En Exploraciones, filtrar país Uruguay y comparar móvil/escritorio y canal de sesión. Usar
    ventanas equivalentes de 28 días, evitando interpretar la llegada de esta instrumentación
    como una mejora de comportamiento. Nunca sumar usuarios únicos de filas diferentes.

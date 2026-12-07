@@ -55,6 +55,14 @@ donde el lector los cambia.
 Todo esto es del app: el job no cambia y `rentability` es el mismo objeto. Las búsquedas con el
 selector encendido son variantes con filtros, `noindex, follow` como las demás.
 
+**Qué se mide** (desde el 7/12/2026, `app/utils/directoryFilterTracking.ts`): el evento GA4
+`directory_filter` de ventas lleva además `filter_value` cuando el filtro es `rent` (`annual`,
+`season`) o `minYield` (un piso del menú), y `directory_sort` lleva el orden elegido (`sort`). Las
+listas son `PROPERTY_SALES_TRACKED_VALUES` y `PROPERTY_SALES_TRACKED_SORTS`: un valor fuera de ellas
+—un piso escrito a mano en la URL— viaja sin valor. Un orden que cambió porque cambió el alquiler no
+cuenta como elegido. Para leerlos en GA4 hacen falta las dimensiones de evento `directory`, `filter`,
+`filter_value` y `sort` (ver `docs/analytics/ENGAGEMENT_MEASUREMENT.md`).
+
 ## El dato de temporada
 
 Cada aviso temporal de InfoCasas trae en `__NEXT_DATA__` un arreglo `seasons`: el precio que el dueño

@@ -56,6 +56,7 @@
 
 <script setup lang="ts">
 import type { RentBasis } from '~/utils/propertyRentability'
+import { PROPERTY_SALE_RENT_FLOORS } from '~/utils/propertySales'
 import { propertySalesMessages } from '~/utils/propertySalesMessages'
 
 const props = defineProps<{
@@ -82,18 +83,10 @@ const OPTIONS = [
   { value: 'annual', label: 'rentAnnual' },
   { value: 'season', label: 'rentSeason' },
 ] as const
-/**
- * Pisos que tienen sentido para cada alquiler. Un año de alquiler ronda el 4–8 % del precio; un
- * enero, el 2–6 %. Por encima suele ser una comparación que no le calza al aviso.
- */
-const FLOORS: Record<RentBasis, readonly number[]> = {
-  annual: [4, 5, 6, 7, 8],
-  season: [2, 3, 4, 5, 6],
-}
 const floors = computed(() => {
   if (!props.rent) return []
   // Un piso que llegó por la URL y no está en la lista se muestra igual, en su lugar.
-  const values = new Set(FLOORS[props.rent])
+  const values = new Set(PROPERTY_SALE_RENT_FLOORS[props.rent])
   if (props.minYield !== null) values.add(props.minYield)
   return [
     { title: t('minYieldAny'), value: null },

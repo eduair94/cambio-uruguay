@@ -1,8 +1,11 @@
 // Qué filtros usa la gente en los directorios. Hasta acá cambiar un filtro no mandaba ningún
 // evento, así que el sitio no podía saber si alguien filtra por garantía o por kilómetros.
 //
-// Viaja el NOMBRE del filtro y si se puso o se sacó, nunca su VALOR: un valor puede ser una
-// dirección, un precio o texto libre que escribió el visitante, y GA4 no es lugar para eso.
+// Viaja el NOMBRE del filtro y si se puso o se sacó. El VALOR sólo cuando el directorio lo declara
+// en una lista cerrada (`TrackedValues`: opciones de un menú de la página, como «todo el año» o
+// «6 %»), y sólo si es una de ellas: un valor libre puede ser una dirección, un precio o texto que
+// escribió el visitante, y GA4 no es lugar para eso. El orden va en su propio evento
+// (`trackSortChange`), con la misma regla.
 
 export type FilterDirectory = 'alquileres' | 'ventas' | 'autos' | 'motos' | 'computadoras'
 
@@ -24,6 +27,11 @@ export const IGNORED_FILTER_KEYS = [
 ] as const
 
 export type FilterChange = { filter: string; action: 'set' | 'clear' }
+
+/** Por filtro, los valores que pueden viajar en el evento. Lo que no está acá viaja sin valor. */
+export type TrackedValues = Readonly<Record<string, readonly string[]>>
+
+type Track = (event: string, params?: Record<string, unknown>) => void
 
 function isEmpty(value: unknown): boolean {
   return (
@@ -76,13 +84,16 @@ export function filterChanges(
 export const FILTER_REPEAT_WINDOW_MS = 2000
 const lastSet = new Map<string, number>()
 
-/** Un evento `directory_filter` por filtro cambiado, con el nombre y nunca el valor. */
+/**
+ * Un evento `directory_filter` por filtro cambiado, con el nombre. Con `values`, un filtro puesto en
+ * uno de sus valores declarados lleva además `filter_value` (no `value`: GA4 lo reserva para montos).
+ */
 export function trackFilterChanges(
-  track: (event: string, params?: Record<string, unknown>) => void,
+  track: Track,
   directory: FilterDirectory,
   prev: Record<string, unknown>,
   next: Record<string, unknown>,
-  now: () => number = Date.now
+  { values, now = Date.now }: { values?: TrackedValues; now?: () => number } = {}
 ): void {
   for (const { filter, action } of filterChanges(prev, next)) {
     const key = `${directory}|${filter}`
@@ -94,6 +105,31 @@ export function trackFilterChanges(
     } else {
       lastSet.delete(key)
     }
-    track('directory_filter', { directory, filter, action })
+    const value = next?.[filter]
+    const known =
+      action === 'set' && (typeof value === 'string' || typeof value === 'number')
+        ? values?.[filter]?.find(allowed => allowed === String(value))
+        : undefined
+    track('directory_filter', {
+      directory,
+      filter,
+      action,
+      ...(known === undefined ? {} : { filter_value: known }),
+    })
   }
+}
+
+/**
+ * Un evento `directory_sort` cuando cambia el orden, con el orden nuevo si es uno de `allowed` (los
+ * del menú «Ordenar»). Un orden que no es de la lista no viaja: no se puede contar sin su nombre.
+ */
+export function trackSortChange(
+  track: Track,
+  directory: FilterDirectory,
+  prev: string,
+  next: string,
+  allowed: readonly string[]
+): void {
+  if (prev === next || !allowed.includes(next)) return
+  track('directory_sort', { directory, sort: next })
 }

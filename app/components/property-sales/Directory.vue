@@ -360,6 +360,8 @@ import RentalAlertDialogHost from '~/components/rentals/RentalAlertDialogHost.vu
 import {
   normalizePropertySalesQuery,
   PROPERTY_SALE_RENT_SORTS,
+  PROPERTY_SALES_TRACKED_SORTS,
+  PROPERTY_SALES_TRACKED_VALUES,
   propertySalesQueryToParams,
   propertySalesFiltered,
   propertySalesWithRent,
@@ -372,7 +374,7 @@ import {
 import { propertyCardPlace } from '~/utils/propertyCard'
 import { propertySaleSourceName, propertySalesMessages } from '~/utils/propertySalesMessages'
 import { DIRECTORIOS_HUB, directoriosHubListItem } from '~/utils/directorios'
-import { trackFilterChanges } from '~/utils/directoryFilterTracking'
+import { trackFilterChanges, trackSortChange } from '~/utils/directoryFilterTracking'
 import type { CoverageSource } from '~/utils/directoryCoverage'
 const { t, locale } = useI18n({ useScope: 'local', messages: propertySalesMessages })
 const { t: globalT } = useI18n({ useScope: 'global' })
@@ -580,12 +582,22 @@ function announce(message: string) {
 const track = useTrack()
 function navigate(next: PropertySalesQuery) {
   // Normalizada: un orden por rentabilidad elegido con ella apagada la enciende, y la URL lo dice.
-  const params = propertySalesQueryToParams(
-    normalizePropertySalesQuery(next as unknown as Record<string, unknown>)
-  )
-  // Todo cambio de filtro pasa por acá: qué filtro, por nombre y sin valor
-  // (utils/directoryFilterTracking.ts). La carga de la página no pasa, así que no cuenta.
-  trackFilterChanges(track, 'ventas', propertySalesQueryToParams(query.value), params)
+  const normalized = normalizePropertySalesQuery(next as unknown as Record<string, unknown>)
+  const params = propertySalesQueryToParams(normalized)
+  // Todo cambio de filtro pasa por acá: qué filtro, por nombre, y el valor sólo si es una opción de
+  // los menús (el alquiler, el piso). La carga de la página no pasa, así que no cuenta.
+  trackFilterChanges(track, 'ventas', propertySalesQueryToParams(query.value), params, {
+    values: PROPERTY_SALES_TRACKED_VALUES,
+  })
+  // Un orden que cambió porque cambió el alquiler lo eligió la página, no la persona.
+  if (normalized.rent === query.value.rent)
+    trackSortChange(
+      track,
+      'ventas',
+      query.value.sort,
+      normalized.sort,
+      PROPERTY_SALES_TRACKED_SORTS
+    )
   return router.push({ path: route.path, query: params })
 }
 function openFilters(event: MouseEvent) {
