@@ -242,6 +242,8 @@ let map: any = null
 let cluster: any = null
 let cashCluster: any = null
 let zoneLayer: any = null
+/** Every area marker, biggest first: the ones the layer shows are picked from here (see declutterZones). */
+let zoneMarkers: any[] = []
 let userMarker: any = null
 let referenceMarker: any = null
 let radiusCircle: any = null
@@ -526,6 +528,8 @@ async function init() {
   syncZoneLayer()
   map.on('zoomend', syncZoneLayer)
   map.on('moveend', emitView)
+  map.on('moveend', scheduleDeclutter)
+  cluster.on('animationend', scheduleDeclutter)
   renderMarkers()
   renderZones()
 
@@ -550,6 +554,69 @@ function syncZoneLayer() {
   const show = map.getZoom() >= props.zoneMinZoom
   if (show && !map.hasLayer(zoneLayer)) map.addLayer(zoneLayer)
   else if (!show && map.hasLayer(zoneLayer)) map.removeLayer(zoneLayer)
+  if (show) scheduleDeclutter()
+}
+
+/** Half the area badge (44 px) and the air kept around it, in px. */
+const ZONE_HALF = 22
+const ZONE_AIR = 6
+
+type Box = { left: number; top: number; right: number; bottom: number }
+
+/** Where a marker's icon sits, in the map's layer coordinates (the same as latLngToLayerPoint). */
+function iconBox(element: HTMLElement): Box | null {
+  const anchor = L.DomUtil.getPosition(element)
+  if (!anchor || !element.offsetWidth) return null
+  const left = anchor.x + (parseFloat(element.style.marginLeft) || 0)
+  const top = anchor.y + (parseFloat(element.style.marginTop) || 0)
+  return { left, top, right: left + element.offsetWidth, bottom: top + element.offsetHeight }
+}
+
+/**
+ * An area badge is drawn only where it touches nothing. At city zoom Montevideo's 40-odd
+ * neighbourhoods fall a few pixels apart, and their badges piled up into one dark smear under the
+ * clusters and price pins. Properties keep their place; among areas the biggest goes first; the
+ * rest come back as the map zooms in, and every area is still one tap away in the page's own list
+ * of areas.
+ */
+function declutterZones() {
+  if (!map || !zoneLayer || !map.hasLayer(zoneLayer)) return
+  const taken: Box[] = []
+  for (const element of Array.from(map.getPane('markerPane')?.children ?? []) as HTMLElement[]) {
+    if (element.classList.contains('location-zone-pin')) continue
+    const box = iconBox(element)
+    if (box) taken.push(box)
+  }
+  for (const marker of zoneMarkers) {
+    const point = map.latLngToLayerPoint(marker.getLatLng())
+    const reach = ZONE_HALF + ZONE_AIR
+    const free = taken.every(
+      box =>
+        point.x + reach <= box.left ||
+        point.x - reach >= box.right ||
+        point.y + reach <= box.top ||
+        point.y - reach >= box.bottom
+    )
+    if (free)
+      taken.push({
+        left: point.x - ZONE_HALF,
+        top: point.y - ZONE_HALF,
+        right: point.x + ZONE_HALF,
+        bottom: point.y + ZONE_HALF,
+      })
+    if (free && !zoneLayer.hasLayer(marker)) zoneLayer.addLayer(marker)
+    else if (!free && zoneLayer.hasLayer(marker)) zoneLayer.removeLayer(marker)
+  }
+}
+
+/** After the clusters settle: they redraw on zoom and pan, and animate in between. */
+let declutterTimer: ReturnType<typeof setTimeout> | null = null
+function scheduleDeclutter() {
+  if (declutterTimer) clearTimeout(declutterTimer)
+  declutterTimer = setTimeout(() => {
+    declutterTimer = null
+    declutterZones()
+  }, 0)
 }
 
 function currentView(): MapView | null {
@@ -696,12 +763,15 @@ function renderMarkers() {
   hoverElement = null
   fitOnce()
   applyHover(props.hoverId ?? null)
+  // New properties may now sit where an area badge was drawn.
+  scheduleDeclutter()
 }
 
 function renderZones() {
   if (!zoneLayer || !L) return
   zoneLayer.clearLayers()
-  for (const zone of props.zones) {
+  zoneMarkers = []
+  for (const zone of [...props.zones].sort((a, b) => b.count - a.count)) {
     if (
       !Number.isFinite(zone.lat) ||
       !Number.isFinite(zone.lng) ||
@@ -729,8 +799,9 @@ function renderZones() {
     })
     marker.bindTooltip(tooltip, { direction: 'top' })
     marker.on('click', () => emit('zone-click', zone))
-    zoneLayer.addLayer(marker)
+    zoneMarkers.push(marker)
   }
+  syncZoneLayer()
   fitOnce()
 }
 
@@ -974,6 +1045,9 @@ onBeforeUnmount(() => {
   cluster = null
   cashCluster = null
   zoneLayer = null
+  zoneMarkers = []
+  if (declutterTimer) clearTimeout(declutterTimer)
+  declutterTimer = null
   userMarker = null
   referenceMarker = null
   radiusCircle = null

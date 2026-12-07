@@ -1,4 +1,7 @@
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
+import { propertySaleMoney, propertySaleNumber } from '../../utils/propertySales'
 import {
   SALE_MAP_CARDS_MAX,
   SALE_MAP_MAX_POINTS,
@@ -143,5 +146,27 @@ describe('the caps', () => {
   it('draws thousands of pins and asks for a screenful of cards', () => {
     expect(SALE_MAP_MAX_POINTS).toBe(3000)
     expect(SALE_MAP_CARDS_MAX).toBe(24)
+  })
+})
+
+describe('counts on the sales directory and its map', () => {
+  it('groups four digits too: «3.000 de 5.294», never «3000»', () => {
+    expect(propertySaleNumber(3000)).toBe('3.000')
+    expect(propertySaleNumber(14_357)).toBe('14.357')
+    expect(propertySaleNumber(999)).toBe('999')
+    expect(propertySaleNumber(3000, 'en')).toBe('3,000')
+    expect(propertySaleNumber(3000, 'pt')).toBe('3.000')
+    expect(propertySaleMoney(1500)).toBe('U$S 1.500')
+  })
+
+  it('no sales component formats a count with the bare locale', () => {
+    // `toLocaleString('es')` leaves four digits ungrouped: the map read «3000» next to «10.631».
+    for (const name of ['Directory', 'MapBrowser', 'SearchFilters']) {
+      const source = readFileSync(
+        join(__dirname, `../../components/property-sales/${name}.vue`),
+        'utf8'
+      )
+      expect(source, name).not.toMatch(/\.toLocaleString\(/)
+    }
   })
 })

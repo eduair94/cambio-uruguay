@@ -241,6 +241,7 @@ import { propertyCardPlace } from '~/utils/propertyCard'
 import {
   propertySalesQueryToParams,
   propertySaleMoney,
+  propertySaleNumber,
   type PropertySaleDetailResponse,
   type PropertySaleMapPoint,
   type PropertySalesMapResponse,
@@ -284,7 +285,7 @@ const AREA_CHIP = 'map-area'
 /** Tarjetas que la lista recuerda; con más, se van las más viejas. */
 const CARD_MEMORY = 600
 
-const number = (value: number) => value.toLocaleString(locale.value)
+const number = (value: number) => propertySaleNumber(value, locale.value)
 
 // --- La búsqueda -------------------------------------------------------------------------------
 /** «Buscar en esta zona»: la caja pedida. Sin ella, los puntos son los primeros de la búsqueda. */

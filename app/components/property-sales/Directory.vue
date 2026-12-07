@@ -152,7 +152,7 @@
                   ? t('loading')
                   : error
                     ? t('error')
-                    : t('results', { n: (data?.total || 0).toLocaleString(locale) })
+                    : t('results', { n: propertySaleNumber(data?.total || 0, locale) })
             }}
           </h2>
           <div class="sales-directory__result-actions">
@@ -307,13 +307,13 @@
           <h2>{{ t('coverage') }}</h2>
           <p>{{ t('coverageText') }}</p>
           <p v-if="data?.coverage">
-            {{ t('coverageCount', { n: data.coverage.listings.toLocaleString(locale) }) }}
+            {{ t('coverageCount', { n: propertySaleNumber(data.coverage.listings, locale) }) }}
           </p>
           <ul v-if="data?.coverage">
             <li v-for="source in data.coverage.sources" :key="source.key">
               <strong>
                 {{ propertySaleSourceName(source.key) }} ·
-                {{ source.listings.toLocaleString(locale) }}
+                {{ propertySaleNumber(source.listings, locale) }}
               </strong>
               <time
                 v-if="source.lastSeen"
@@ -337,7 +337,7 @@
       anchor="sales-coverage"
       :title="t('coverage')"
       :lead="t('coverageText')"
-      :total="data?.coverage ? data.coverage.listings.toLocaleString(locale) : ''"
+      :total="data?.coverage ? propertySaleNumber(data.coverage.listings, locale) : ''"
       :total-label="t('coverageTotalLabel')"
       :total-note="
         data?.coverage?.computedAt
@@ -364,6 +364,7 @@ import {
   propertySalesFiltered,
   propertySalesWithRent,
   propertySaleMoney,
+  propertySaleNumber,
   propertySalePath,
   type PropertySalesQuery,
   type PropertySalesResponse,
@@ -557,7 +558,7 @@ function chipLabel(key: string, value: string): string {
         : key === 'minYield'
           ? `${value} %`
           : NUMBER_FILTERS.includes(key) && Number.isFinite(Number(value))
-            ? Number(value).toLocaleString(locale.value)
+            ? propertySaleNumber(Number(value), locale.value)
             : value
   return `${name}: ${shown}`
 }
@@ -710,7 +711,7 @@ const coverageRows = computed<CoverageSource[]>(() =>
   (data.value?.coverage?.sources ?? []).map(source => ({
     id: source.key,
     name: propertySaleSourceName(source.key),
-    count: source.listings.toLocaleString(locale.value),
+    count: propertySaleNumber(source.listings, locale.value),
     amount: source.listings,
     note: source.lastSeen ? `${t('read')}: ${date(source.lastSeen)}` : undefined,
   }))

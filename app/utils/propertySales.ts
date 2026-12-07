@@ -368,10 +368,25 @@ export function propertySaleHasPageQuality(
     Object.values(property.areas).some(value => value !== null && value > 0)
   )
 }
+/**
+ * The Intl tag for a site locale. Spanish has to say Uruguay: plain `es` does not group four
+ * digits, so the map read «3000 de 5294 avisos» next to «10.631».
+ */
+export function propertySaleLocaleTag(locale: string): string {
+  return locale === 'en' ? 'en-US' : locale === 'pt' ? 'pt-BR' : 'es-UY'
+}
+
+/** A count or a whole amount, grouped the way the reader writes it: «3.000», «14.357». */
+export function propertySaleNumber(value: number, locale = 'es'): string {
+  return new Intl.NumberFormat(propertySaleLocaleTag(locale), { maximumFractionDigits: 0 }).format(
+    value
+  )
+}
+
 export function propertySaleMoney(
   amount: number,
   currency: PropertySaleCurrency = 'USD',
   locale = 'es'
 ): string {
-  return `${currency === 'USD' ? 'U$S' : '$'} ${new Intl.NumberFormat(locale === 'en' ? 'en-US' : locale === 'pt' ? 'pt-BR' : 'es-UY', { maximumFractionDigits: 0 }).format(amount)}`
+  return `${currency === 'USD' ? 'U$S' : '$'} ${propertySaleNumber(amount, locale)}`
 }
