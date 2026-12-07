@@ -431,6 +431,7 @@ MOBILE: Results first; persistent filters open a right-side drawer with fixed ac
             v-if="view === 'lista' && !error"
             :busy="pending && items.length > 0"
             :label="t('searching')"
+            :return-anchor="false"
           >
             <div
               ref="resultsList"

@@ -68,14 +68,18 @@
               <span class="sales-directory__view-label">{{ t('map') }}</span>
             </VBtn>
           </VBtnToggle>
+          <!-- Un botón como «Filtros» (mismo alto y radio), no un ícono redondo de 48 px que se le
+               pegaba al lado. -->
           <VBtn
             v-else
-            :icon="query.view === 'lista' ? 'mdi-map-outline' : 'mdi-view-list-outline'"
             variant="outlined"
+            class="sales-directory__view-trigger"
             :aria-label="t(query.view === 'lista' ? 'map' : 'list')"
             data-testid="sale-view-trigger"
             @click="setView(query.view === 'lista' ? 'mapa' : 'lista')"
-          />
+          >
+            <VIcon :icon="query.view === 'lista' ? 'mdi-map-outline' : 'mdi-view-list-outline'" />
+          </VBtn>
           <VBtn
             :variant="savedOnly ? 'tonal' : 'text'"
             :color="savedOnly ? 'primary' : undefined"
@@ -953,8 +957,8 @@ defineOgImageComponent('Cambio', { title: t('title'), description: t('seoDescrip
   .sales-directory__toolbar {
     top: 64px;
     margin: 0;
-    padding: 5px 0;
-    gap: 3px;
+    padding: 8px 0;
+    gap: 8px;
     flex-wrap: wrap;
   }
   .sales-directory__toolbar > .v-btn:last-child {
@@ -983,13 +987,19 @@ defineOgImageComponent('Cambio', { title: t('title'), description: t('seoDescrip
     width: 44px;
     flex: 0 0 44px;
   }
+  .sales-directory__toolbar .sales-directory__view-trigger {
+    width: 44px;
+    flex: 0 0 44px;
+    padding-inline: 0;
+  }
   .sales-directory__chips {
     flex-wrap: nowrap;
     overflow-x: auto;
     overscroll-behavior-x: contain;
     padding-top: 8px;
-    gap: 6px;
-    scrollbar-width: thin;
+    gap: 8px;
+    /* Se desliza con el dedo: la barra de scroll dibujaba una franja gris bajo los chips. */
+    scrollbar-width: none;
   }
   .sales-directory__chips :deep(.v-chip) {
     flex: none;

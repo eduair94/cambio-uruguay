@@ -13,13 +13,12 @@
     <div class="sale-rent-lens__controls">
       <VBtnToggle
         :model-value="rent || OFF"
-        mandatory
         color="primary"
         class="cu-btn-grid"
         role="group"
         :aria-labelledby="labelId"
         data-testid="sale-rent-lens"
-        @update:model-value="emit('update:rent', $event === OFF ? '' : $event)"
+        @update:model-value="emit('update:rent', !$event || $event === OFF ? '' : $event)"
       >
         <VBtn
           v-for="option in OPTIONS"
@@ -73,7 +72,10 @@ const { t } = useI18n({ useScope: 'local', messages: propertySalesMessages })
 const route = useRoute()
 const labelId = useId()
 
-/** VBtnToggle no distingue '' de «nada elegido»: apagado lleva nombre propio. */
+/**
+ * VBtnToggle no distingue '' de «nada elegido»: apagado lleva nombre propio. Sin `mandatory`:
+ * tocar otra vez la opción encendida la apaga (llega `undefined`), como la cruz de su chip.
+ */
 const OFF = 'off'
 const OPTIONS = [
   { value: OFF, label: 'rentOff' },

@@ -18,6 +18,7 @@ import {
   parseListReturnAnchor,
   type ListReturnAnchor,
 } from '~/utils/listReturnAnchor'
+import { arrivedFromHistory, SCROLL_RESTORE_WAIT_MS, scrollSettled } from '~/utils/scrollRestore'
 
 const STORAGE_PREFIX = 'cu_return_anchor:'
 /** Cuánto se espera a que el aviso aparezca (la lista se pide de nuevo en una navegación fría). */
@@ -30,11 +31,16 @@ export interface ListReturnAnchorOptions {
   path: () => string
   /** El elemento del aviso en la lista, o null si no está dibujado. */
   find: (key: string) => HTMLElement | null
+  /**
+   * Sólo al volver por el historial («atrás», «adelante», recarga). Para una lista que guarda
+   * cualquier toque (también el que abre una vista rápida y se cierra sin salir): entrar de nuevo a
+   * la búsqueda por un enlace no tiene que saltar a ese aviso.
+   */
+  historyOnly?: boolean
 }
 
 export function useListReturnAnchor(options: ListReturnAnchorOptions) {
   const storageKey = `${STORAGE_PREFIX}${options.id}`
-  const nuxtApp = useNuxtApp()
 
   function read(): ListReturnAnchor | null {
     try {
@@ -71,16 +77,10 @@ export function useListReturnAnchor(options: ListReturnAnchorOptions) {
     }
   }
 
-  // El router de Nuxt pone la posición guardada (o la del `#ancla`) un cuadro después de
-  // `page:finish`: la corrección tiene que llegar después, o el router la pisa.
-  let pageFinished = nuxtApp.isHydrating
-  if (import.meta.client && !pageFinished) {
-    nuxtApp.hooks.hookOnce('page:finish', () => {
-      pageFinished = true
-    })
-  }
-
-  onMounted(() => {
+  // El router pone la posición guardada cuando la página tiene alto para ella
+  // (`router.options.ts`): la corrección tiene que llegar después, o el router la pisa. Una lista
+  // que se monta tarde (la respuesta llegó después de la navegación) encuentra eso ya resuelto.
+  onMounted(async () => {
     const anchor = read()
     if (!anchor) return
     if (!listReturnAnchorDelta(anchor, options.path(), Date.now(), 0).matches) {
@@ -88,11 +88,19 @@ export function useListReturnAnchor(options: ListReturnAnchorOptions) {
       clear()
       return
     }
+    await Promise.race([
+      scrollSettled(),
+      new Promise(resolve => window.setTimeout(resolve, SCROLL_RESTORE_WAIT_MS + 1000)),
+    ])
+    if (options.historyOnly && !arrivedFromHistory()) {
+      clear()
+      return
+    }
     const started = Date.now()
     const tick = () => {
-      const element = pageFinished ? options.find(anchor.key) : null
+      const element = options.find(anchor.key)
       if (element) {
-        // Dos cuadros: el del router y el de la lista ya pintada.
+        // Dos cuadros: la lista ya pintada.
         requestAnimationFrame(() =>
           requestAnimationFrame(() => {
             const { delta } = listReturnAnchorDelta(

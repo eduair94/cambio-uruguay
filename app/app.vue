@@ -9,6 +9,9 @@
       <NuxtPage />
     </NuxtLayout>
 
+    <!-- Catches taps until the app is in place on the first load (components/AppBootVeil.vue). -->
+    <AppBootVeil />
+
     <!-- PWA Network Status - Client Only -->
     <ClientOnly>
       <PWANetworkStatus />

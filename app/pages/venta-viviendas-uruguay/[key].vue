@@ -1,6 +1,19 @@
 <template>
   <VContainer class="sale-detail">
-    <NuxtLink :to="backPath" class="sale-detail__back" :aria-label="t('back')">
+    <!-- Si la página anterior es la búsqueda, «Volver» es el «atrás» del navegador: la lista vuelve
+         con su ventana cargada y a la altura del aviso, como en la ficha de alquiler. Un enlace
+         nuevo la arrancaba en el primer resultado. -->
+    <a
+      v-if="historyBack"
+      :href="backPath"
+      class="sale-detail__back"
+      :aria-label="t('back')"
+      @click.prevent="router.back()"
+    >
+      <VIcon icon="mdi-arrow-left" size="20" />
+      {{ t('back') }}
+    </a>
+    <NuxtLink v-else :to="backPath" class="sale-detail__back" :aria-label="t('back')">
       <VIcon icon="mdi-arrow-left" size="20" />
       {{ t('back') }}
     </NuxtLink>
@@ -221,8 +234,7 @@ import {
   type PropertySaleAreaBasis,
 } from '~/utils/propertySales'
 import { propertySaleSourceName, propertySalesMessages } from '~/utils/propertySalesMessages'
-// La ficha es lectura: no hereda el marco ancho del directorio padre (vue-router mezcla la meta
-// de los registros, y la del hijo gana).
+// La ficha es lectura: el marco de siempre, no el ancho del directorio.
 definePageMeta({ wide: false })
 const route = useRoute()
 const localePath = useLocalePath()
@@ -264,6 +276,10 @@ const favorites = usePropertySaleFavorites()
 const mapOpen = ref(false)
 const LocationsMap = defineAsyncComponent(() => import('~/components/map/LocationsMap.vue'))
 const backPath = ref(localePath('/venta-viviendas-uruguay'))
+const router = useRouter()
+/** La entrada anterior de esta pestaña es una búsqueda del directorio (`history.state.back`). */
+const historyBack = ref(false)
+const SALES_SEARCH = /^\/(?:en\/|pt\/)?venta-viviendas-uruguay(?:\?|$)/
 const preferredArea = computed<PropertySaleAreaBasis>(() =>
   property.value.areas.built
     ? 'built'
@@ -319,11 +335,12 @@ async function share() {
 onMounted(() => {
   try {
     const stored = sessionStorage.getItem('cu_property_sale_search')
-    if (stored && /^\/(?:en\/|pt\/)?venta-viviendas-uruguay(?:\?|$)/.test(stored))
-      backPath.value = stored
+    if (stored && SALES_SEARCH.test(stored)) backPath.value = stored
   } catch {
     /* A direct visit still has a working catalogue link. */
   }
+  const back = (window.history.state as { back?: unknown } | null)?.back
+  historyBack.value = typeof back === 'string' && SALES_SEARCH.test(back)
 })
 useSeoMeta({
   title: () =>
