@@ -6,7 +6,6 @@ export const STYLE_DEBT: Record<string, Record<string, number>> = {
   'components/ToolShell.vue': { copiedLinks: 3 },
   'components/cars/MarketTable.vue': { ownSrOnly: 1 },
   'components/emprendimientos/EmprendimientosCard.vue': { copiedCover: 1, copiedStretched: 1 },
-  'components/emprendimientos/EmprendimientosDirectory.vue': { copiedSectionTitle: 1 },
   'components/ine/McpDemo.vue': { copiedPageTitle: 1 },
   'components/mercadoIt/AuthorTable.vue': { ownSrOnly: 2 },
   'components/productosVida/ProductosVidaFilters.vue': { ownSrOnly: 1 },
