@@ -4879,7 +4879,7 @@ export const redditGuides: readonly Guide[] = [
   },
   {
     slug: 'llegar-tarde-tolerancia-y-sanciones-uruguay',
-    title: 'Llegar tarde: sanciones sí, multas no',
+    title: 'Llegar tarde: tolerancia y sanciones',
     description:
       'Ninguna ley obliga a dar tolerancia en el privado: la fija tu convenio. Dentro de ella no hay falta, y el descuento es proporcional, nunca una multa.',
     tag: 'PUNTUALIDAD',
