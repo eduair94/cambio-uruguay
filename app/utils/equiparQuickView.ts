@@ -6,7 +6,7 @@ import {
   equiparProductoPrecio,
   type EquiparProductoPublic,
 } from '~/utils/equiparProductos'
-import { quickFacts, type QuickViewModel } from '~/utils/directoryQuickView'
+import { cardPriceOf, quickFacts, type QuickViewModel } from '~/utils/directoryQuickView'
 import type { ListingMark } from '~/utils/listingMarks'
 import { monopatinSpecExtras, movilidadSpecChips } from '~/utils/monopatinFicha'
 
@@ -23,6 +23,7 @@ export function equiparQuickView(producto: EquiparProductoPublic): QuickViewMode
     subtitle: [producto.variantLabel, producto.brand].filter(Boolean).join(' · '),
     pictures: producto.image ? [producto.image] : [],
     price: equiparProductoPrecio(producto),
+    cardPrice: cardPriceOf(producto),
     priceNote: equiparPriceNote(producto),
     facts: quickFacts([
       ['Estado', producto.condition === 'used' ? 'Usado' : 'Nuevo'],

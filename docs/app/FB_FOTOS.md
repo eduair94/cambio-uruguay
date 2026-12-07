@@ -93,7 +93,20 @@ La vista rápida pide `/api/facebook/aviso/<id>` cuando el aviso es de Facebook 
 - «Lo que dice el vendedor»;
 - el estado y la marca.
 
-Mientras el aviso no se leyó, la vista rápida muestra lo que trae la tarjeta, y el pedido pone el aviso primero en la cola de la próxima hora.
+Mientras el aviso no se leyó, la vista rápida muestra lo que trae la tarjeta, y el pedido pone el aviso primero en la cola de la corrida siguiente.
+
+### Lo que el texto dice y la tarjeta no
+
+Desde el 7/12/2026 la vista rápida lee la descripción contra el precio de la tarjeta (`cardPrice` del modelo, `app/utils/sellerText.ts`) y CITA al vendedor en un aviso arriba del precio:
+
+- **otro precio**: un monto con moneda escrita que no coincide con la tarjeta, ni en la misma moneda (±3 %) ni en la otra (entre 30 y 50 pesos por dólar). «Precio $28000 no bajo» con la tarjeta a $ 26.000;
+- **«para repuesto»** o «se vende por partes»;
+- **«no prende»**, «no funciona», «a reparar»;
+- **«VENDIDO»** o «ya está vendido» en el texto, si Facebook todavía no lo marcó.
+
+Precisión sobre recall, como el riesgo declarado de autos: lo negado o condicional no cuenta («no le falla nada», «no vendo partes», «si no funciona te devuelvo», «el más vendido»). Y el precio de otra cosa tampoco: en la primera medición, sobre 88 fichas, tres de cuatro «otro precio» eran precios de compra o de lista («$37.000 me valió», «vale 850 dólares», «su valor en el mercado es de 990USD. Pido 25 mil»). Con esas guardas quedaron dos hallazgos y los dos eran reales. Cualquier monto, con moneda o sin ella, que coincide con la tarjeta cuenta como acuerdo.
+
+Se calcula en el navegador sobre la descripción que ya se sirve: no hay campo nuevo en la base y vale para lo ya leído.
 
 ## Comandos
 

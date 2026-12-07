@@ -1,4 +1,9 @@
-import { quickFacts, type QuickViewModel, type QuickViewNotice } from '~/utils/directoryQuickView'
+import {
+  cardPriceOf,
+  quickFacts,
+  type QuickViewModel,
+  type QuickViewNotice,
+} from '~/utils/directoryQuickView'
 import type { ListingMark } from '~/utils/listingMarks'
 import {
   MOTO_COLOR_LABEL,
@@ -31,6 +36,7 @@ export function motoQuickView(moto: MotoPublicListing, detailTo: string): QuickV
     subtitle: sellerTitle ? `«${sellerTitle}»` : '',
     pictures: gallery,
     price: motoMoney(moto.price, moto.currency),
+    cardPrice: cardPriceOf(moto),
     priceNote: motoPriceNote(moto),
     notices: motoNotices(moto),
     facts: quickFacts([

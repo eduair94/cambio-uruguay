@@ -1,3 +1,5 @@
+import type { CardPrice } from '~/utils/sellerText'
+
 /** Lo que muestra la vista rápida de un aviso (components/directory/QuickView.vue). */
 export interface QuickViewFact {
   label: string
@@ -22,6 +24,8 @@ export interface QuickViewModel {
   credits?: readonly (string | null | undefined)[]
   pictureTotal?: number | null
   price: string
+  /** El precio en número: contra él se compara el que escribe el vendedor (avisos de Facebook). */
+  cardPrice?: CardPrice | null
   priceLabel?: string
   priceNote?: string | null
   compare?: string | null
@@ -38,6 +42,21 @@ export interface QuickViewModel {
   noPhotoLabel?: string
   downloadable?: boolean
   downloadName?: string
+}
+
+/**
+ * El precio de la tarjeta en número, para comparar con el que escribe el vendedor en su texto
+ * (utils/sellerText.ts). Null si la moneda no es pesos ni dólares o el precio no es un número.
+ */
+export function cardPriceOf(row: {
+  price?: number | null
+  currency?: string | null
+}): CardPrice | null {
+  const amount = row.price
+  if (typeof amount !== 'number' || !Number.isFinite(amount) || amount <= 0) return null
+  return row.currency === 'UYU' || row.currency === 'USD'
+    ? { amount, currency: row.currency }
+    : null
 }
 
 /** Un dato que puede faltar: sólo entra a la lista de datos si tiene valor. */

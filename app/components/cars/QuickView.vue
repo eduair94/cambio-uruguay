@@ -26,7 +26,12 @@
 
 <script setup lang="ts">
 import type { DirectoryReview } from '~/composables/useDirectoryReview'
-import { quickFacts, type QuickViewModel, type QuickViewNotice } from '~/utils/directoryQuickView'
+import {
+  cardPriceOf,
+  quickFacts,
+  type QuickViewModel,
+  type QuickViewNotice,
+} from '~/utils/directoryQuickView'
 import {
   CAR_FLAG_LABELS,
   CAR_FUEL_LABELS,
@@ -144,6 +149,7 @@ function model(car: PublicCarListing): QuickViewModel {
     title: car.title,
     pictures: gallery?.length ? gallery : car.picture ? [car.picture] : [],
     price: formatCarPrice(car),
+    cardPrice: cardPriceOf(car),
     priceNote: priceNote(car),
     compare: compare(car),
     notices: notices(car),

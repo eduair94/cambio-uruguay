@@ -17,7 +17,12 @@ import {
   computerVerdictLabel,
 } from '~/utils/computadoras'
 import type { ComputerPublicListing } from '~/utils/computadorasPublic'
-import { quickFacts, type QuickViewModel, type QuickViewNotice } from '~/utils/directoryQuickView'
+import {
+  cardPriceOf,
+  quickFacts,
+  type QuickViewModel,
+  type QuickViewNotice,
+} from '~/utils/directoryQuickView'
 import type { ListingMark } from '~/utils/listingMarks'
 
 /**
@@ -37,6 +42,7 @@ export function computerQuickView(
     subtitle: computerIdentityLine(computer) ?? '',
     pictures: computer.image ? [computer.image] : [],
     price: price.main,
+    cardPrice: cardPriceOf(computer),
     priceNote:
       [price.usd, ...computerValuationLines(computer).map(line => line.text)]
         .filter(Boolean)
