@@ -1,7 +1,9 @@
 // La base de teléfonos: un registro por AVISO publicado, nunca por persona. Qué entra:
 //   * "advert_text": lo que el vendedor escribió en el título o la descripción pública de SU aviso;
 //   * "dealer_site": el número comercial de la automotora, sólo si el aviso no trae uno propio: los
-//     avisos de su web, y los de las cuentas de Mercado Libre que ./accounts.ts reconoce como suyas.
+//     avisos de su web, y los de las cuentas de Mercado Libre que ./accounts.ts reconoce como suyas;
+//   * "ml_session": el número que Mercado Libre devuelve al tocar "Ver teléfono" con la sesión del
+//     dueño (./mlSession.ts). Lo escribe otro job; acá sólo se mezcla y se publica.
 // Facebook nunca (su texto se lee con sesión). Vence a los 21 días de su propia lectura, como en
 // viviendas (docs/app/PROPERTY_ADVERTISERS.md). Ver docs/app/AUTOS_CONTACTOS.md.
 import { CAR_SOURCES, safeSourcePermalink } from "../sources/registry";
@@ -18,7 +20,7 @@ export interface CarContactRecord {
   key: string;
   source: CarSource;
   sellerType: CarSellerType | null;
-  origin: "advert_text" | "dealer_site";
+  origin: "advert_text" | "dealer_site" | "ml_session";
   phones: CarPhone[];
   sourceUrl: string;
   observedAt: string;

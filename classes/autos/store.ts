@@ -25,7 +25,7 @@ import type {
   PublicCarAdvisorSnapshot, PublicCarCatalogMeta, PublicCarListing, PublicCarMarketSnapshot, PublicCarOpportunitySnapshot, PublicCarReportSnapshot, PublicCarRiskSnapshot,
 } from "./publicTypes";
 import type { FbCard, FbItem, FbStoredCard } from "./sources/facebook";
-import type { CarDetail, CarHarvestResult, CarModelVocabulary, CarPricePoint, CarSource, CarSourceResult, RawCarListing, StoredCar } from "./types";
+import type { CarDetail, CarHarvestResult, CarModelVocabulary, CarPricePoint, CarSellerType, CarSource, CarSourceResult, RawCarListing, StoredCar } from "./types";
 
 export const CAR_CATALOG_COLLECTION = "carcatalog";
 const CHUNK = 300;
@@ -509,8 +509,7 @@ export async function loadContactOptOuts(): Promise<Set<string>> {
   return new Set(rows.map(row => String(row._id)));
 }
 
-export async function loadDealerContacts(): Promise<Map<CarSource, DealerContactRecord>> {
-  const docs = await CarHarvestMetaModel.find({ key: { $regex: "^uy-cars-dealer-contact-" } }).lean();
+export async function loadDealerContacts(): Promise<Map<CarSource, DealerContactRecord>> {  const docs = await CarHarvestMetaModel.find({ key: { $regex: "^uy-cars-dealer-contact-" } }).lean();
   const records = new Map<CarSource, DealerContactRecord>();
   for (const doc of docs) {
     const data = doc.data as unknown as DealerContactRecord | undefined;
@@ -529,8 +528,99 @@ export async function saveDealerContacts(records: readonly DealerContactRecord[]
   }
 }
 
-const guideCollection = () => appConnection().collection(CarGuideEntryModel.collection.name);
+// Teléfonos revelados con la sesión de Mercado Libre (classes/autos/contacts/mlSession.ts). Viven en
+// su propia colección y `sync_autos` los mezcla al publicar: así ni el catálogo pisa lo revelado ni el
+// job de contactos pisa el catálogo. Se poda lo que ya no está publicado.
+export const CAR_CONTACT_ML_COLLECTION = "carcontactml";
+const ML_CONTACTS_HEALTH_KEY = "uy-cars-ml-contacts";
 
+export interface MlContactsHealth {
+  lastAttemptAt: string | null;
+  note: string | null;
+  failingSince: string | null;
+  quotaAt: string | null;
+  sessionInvalidAt: string | null;
+}
+
+const mlContactCollection = () => appConnection().collection(CAR_CONTACT_ML_COLLECTION);
+
+export async function loadMlContacts(): Promise<CarContactRecord[]> {
+  await nativeReady();
+  return (await mlContactCollection().find({}, { projection: { _id: 0 } }).toArray()) as unknown as CarContactRecord[];
+}
+
+/** Las claves publicadas hoy: lo revelado que ya no está en el catálogo se poda. */
+export async function loadCatalogKeys(): Promise<string[]> {
+  await nativeReady();
+  const rows = await appConnection()
+    .collection(CAR_CATALOG_COLLECTION)
+    .find({}, { projection: { _id: 0, key: 1 } })
+    .toArray();
+  return rows.map(row => String(row.key));
+}
+
+export async function saveMlContact(record: CarContactRecord, updatedAt: string): Promise<void> {
+  await nativeReady();
+  await mlContactCollection().updateOne({ key: record.key }, { $set: { ...record, updatedAt } }, { upsert: true });
+}
+
+export async function pruneMlContacts(keys: readonly string[]): Promise<number> {
+  await nativeReady();
+  const removed = await mlContactCollection().deleteMany({ key: { $nin: [...keys] } });
+  return removed.deletedCount ?? 0;
+}
+
+export interface MlContactTarget {
+  key: string;
+  permalink: string;
+  sellerType: CarSellerType | null;
+}
+
+/**
+ * A quién se le revela el número: avisos de Mercado Libre publicados que todavía no lo tienen, los
+ * particulares primero (son la venta que no está en ninguna automotora) y el resto por novedad. Lo ya
+ * revelado y fresco no se repite: cada revelación gasta cupo diario de la cuenta.
+ */
+export async function loadMlContactTargets(limit: number, skip: ReadonlySet<string>): Promise<MlContactTarget[]> {
+  await nativeReady();
+  const rows = await appConnection()
+    .collection(CAR_CATALOG_COLLECTION)
+    .find(
+      { source: "mercadolibre", hasContact: { $ne: true }, retiredAt: null },
+      { projection: { _id: 0, key: 1, permalink: 1, sellerType: 1, firstSeen: 1 } },
+    )
+    .sort({ firstSeen: -1 })
+    .limit(Math.max(limit * 5, limit))
+    .toArray() as unknown as Array<MlContactTarget & { firstSeen?: string }>;
+  return rows
+    .filter(row => row.key && row.permalink && !skip.has(row.key))
+    .sort((a, b) => Number(b.sellerType === "private") - Number(a.sellerType === "private"))
+    .slice(0, limit)
+    .map(row => ({ key: row.key, permalink: row.permalink, sellerType: row.sellerType ?? null }));
+}
+
+export async function loadMlContactsHealth(): Promise<MlContactsHealth> {
+  const doc = await CarHarvestMetaModel.findOne({ key: ML_CONTACTS_HEALTH_KEY }).lean();
+  const data = (doc?.data ?? {}) as Partial<MlContactsHealth>;
+  return {
+    lastAttemptAt: data.lastAttemptAt ?? null,
+    note: data.note ?? null,
+    failingSince: data.failingSince ?? null,
+    quotaAt: data.quotaAt ?? null,
+    sessionInvalidAt: data.sessionInvalidAt ?? null,
+  };
+}
+
+export async function saveMlContactsHealth(patch: Partial<MlContactsHealth>, now: string): Promise<void> {
+  const current = await loadMlContactsHealth();
+  await CarHarvestMetaModel.updateOne(
+    { key: ML_CONTACTS_HEALTH_KEY },
+    { $set: { updatedAt: now, data: { ...current, ...patch } } },
+    { upsert: true },
+  );
+}
+
+const guideCollection = () => appConnection().collection(CarGuideEntryModel.collection.name);
 export async function loadGuideEntries(): Promise<Map<string, CarGuideEntry>> {
   const rows = (await guideCollection().find({}, { projection: { _id: 0 } }).toArray()) as unknown as CarGuideEntry[];
   return new Map(rows.map(row => [row.key, row]));
