@@ -4784,6 +4784,19 @@
         "/guias/aumento-salarial-uruguay"
       ],
       "hypothesis": "Guia nueva, con el patron de /guias/aumento-de-jubilaciones-uruguay: una pregunta de enero que se repite todos los anos y que el sitio no contestaba en ninguna pagina. El autocompletado uruguayo la pide por sector (aumento salarial enero 2027, funcionarios publicos, sector privado, servicio domestico, construccion, salario minimo, consejo de salarios) y las guias vecinas contestan otra cosa: como pedir un aumento es negociacion individual, salario minimo es el piso y aumento de jubilaciones es el BPS. Una sola pagina con los cuatro casos: privados (la pauta de la 11.a ronda por nivel de sueldo y, como ejemplo de acta firmada, el Grupo 19 residual), servicio domestico (acta del Grupo 21 del 6/7/2026, con los minimos que rigen desde el 1/1/2027), funcionarios de la Administracion Central (art. 4 de la Ley 20.446) y salario minimo nacional, mas la construccion, que ajusta en abril y no en enero. Lo que todavia no se publico (el decreto de los publicos, el del salario minimo y el IPC de 2026) son constantes en null de app/utils/aumentoSalarial.ts: la guia dice que no se publico y que rigio el ano anterior, y titulo, descripcion y cuerpo cambian solos cuando se cargan. Todas las cifras salen de la fuente oficial (MTSS, IMPO, INE, BPS), leidas el 7/12/2026 y fechadas en el modulo con su test. Entra al tema sueldo-trabajo-e-impuestos-uruguay y recibe un enlace de contexto desde /guias/trabajo-domestico-uruguay. El vinculo va en los dos sentidos, asi que esa guia sale de la deuda de enlacesDeContextoGuias.test.ts (30 -> 29). Las guias de jubilaciones y de como pedir un aumento, vecinas naturales, no se enlazan todavia: darles su primer enlace de contexto con sus ventanas abiertas (21/12 y 24/12) ensuciaria esas dos mediciones. Se mide como pagina nueva: porcion de clics del sitio que trae la ruta a 28 dias archivados del deploy, sin el dia del deploy; sin historia previa, el antes es cero."
+    },
+    {
+      "id": "servicios-en-linea-dgi-guia-nueva",
+      "shippedOn": "2026-12-07",
+      "routes": [
+        "/guias/servicios-en-linea-dgi-uruguay"
+      ],
+      "queries": [
+        "servicios en linea dgi",
+        "clave dgi",
+        "como entrar a dgi con usuario gub.uy"
+      ],
+      "hypothesis": "Guia nueva. El autocompletado uruguayo pide 'servicios en linea dgi' y el sitio no tenia ninguna pagina que lo contestara: la guia del usuario BPS lo menciona en una seccion y una guia de deudas lo nombra de pasada, y la pagina de resultados es solo de gub.uy, con las guias de la DGI repartidas en seis publicaciones. La guia junta lo que esas seis publicaciones dicen (leidas el 7/12/2026): que las personas ya no entran con cedula y clave sino con una de cuatro identidades digitales (Usuario gub.uy elevado a intermedio, Identidad Mobile Abitab, TuID Antel, cedula electronica), que el Usuario gub.uy creado solo en la web no alcanza, el doble factor que la DGI anuncio para 2026, la clave sin contrato para empresas no unipersonales, NIE e IASS (formulario 6903, una hora, hasta dos claves en redes de cobranza, la nueva anula la anterior), cuando hace falta contrato de adhesion y que se hace sin usuario. Datos fechados en app/utils/serviciosEnLineaDgi.ts con su test. Entra al tema tramites-y-documentos-uruguay y recibe un enlace de contexto desde /declaracion-de-irpf-uruguay. Se mide como pagina nueva: porcion de clics del sitio que trae la ruta a 28 dias archivados del deploy, sin el dia del deploy; sin historia previa, el antes es cero."
     }
   ]
 }
